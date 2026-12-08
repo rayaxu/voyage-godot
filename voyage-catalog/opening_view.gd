@@ -1685,21 +1685,31 @@ func _investment_counter(side: VBoxContainer) -> void:
 	var countries:=["葡萄牙","西班牙","奥斯曼","英格兰","意大利","荷兰","中立"]
 	_label(side,"%s　商业 %d　工业 %d" % [countries[int(state.owner)],state.commerce,state.industry],17,GOLD)
 	var limit:=game.economy.investment_limit(port_id,sector,game.balance)
-	if limit<=0:return
 	var row:=HBoxContainer.new()
 	side.add_child(row)
+	row.visible = limit > 0
 	var amount:=SpinBox.new()
 	amount.name="InvestmentAmount"
 	amount.min_value=1
-	amount.max_value=limit
-	amount.value=mini(1000,limit)
+	amount.max_value=maxi(1,limit)
+	amount.value=clampi(1000,1,maxi(1,limit))
 	amount.update_on_text_changed=true
 	amount.custom_minimum_size=Vector2(145,44)
 	row.add_child(amount)
+	var market := side.get_node_or_null("TradeCounter")
+	if market != null:
+		market.connect("completed",func(_receipt: String):
+			var available := game.economy.investment_limit(port_id,sector,game.balance)
+			amount.max_value = maxi(1,available)
+			row.visible = available > 0
+		)
 	_button(row,"投资商业" if sector=="commerce" else "投资工业",func():
 		var result:=game.invest(int(amount.value))
 		if result.get("ok",false):
-			_autosave()
+			var saved := _autosave()
 			_render()
-			_message("已投资 %d 金币。%s，贸易声望 +%d。" % [result.cost,countries[int(result.owner)],result.trade_fame_gain])
+			var receipt := "已投资 %d 金币。%s，贸易声望 +%d。" % [result.cost,countries[int(result.owner)],result.trade_fame_gain]
+			if not saved:
+				receipt += " 自动存档失败，请检查可用存储空间。"
+			_message(receipt)
 	)
