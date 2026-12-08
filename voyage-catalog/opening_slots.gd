@@ -37,12 +37,17 @@ func write(slot: String, game: Dictionary, sea: Dictionary) -> bool:
 	var data := JSON.stringify({"version": 1, "sequence": sequence, "game": game, "sea": sea}).to_utf8_buffer()
 	if data.size() > MAX_SAVE_BYTES:
 		return false
-	var file := FileAccess.open(directory.path_join("joao-%s-%d.json" % [slot, bank]), FileAccess.WRITE)
+	var destination := directory.path_join("joao-%s-%d.json" % [slot, bank])
+	var pending := destination + ".tmp"
+	var file := FileAccess.open(pending, FileAccess.WRITE)
 	if file == null:
 		return false
 	file.store_buffer(data)
 	file.flush()
-	if file.get_error() != OK or file.get_position() != data.size():
+	var complete := file.get_error() == OK and file.get_position() == data.size()
+	file.close()
+	if not complete or DirAccess.rename_absolute(pending, destination) != OK:
+		DirAccess.remove_absolute(pending)
 		return false
 	_loaded_banks.erase(slot)
 	return true
