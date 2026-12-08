@@ -69,8 +69,8 @@ func _tick_voyage(voyage: JoaoVoyage, clock: int, window: Rect2i, wind: int, pla
 func _tracking_position(target_slot: int, voyage: JoaoVoyage, player_cell: Vector2i, day: int) -> Vector2i:
 	if target_slot == int(voyage.group.get("player",{}).get("fleet",-1)):
 		return player_cell
-	var contact := _contact("md-%02d" % target_slot,Vector2(player_cell),day,INF)
-	return Vector2i(contact.position) if not contact.is_empty() else Vector2i(-1,-1)
+	var position := _fleet_position("md-%02d" % target_slot,day)
+	return Vector2i(position) if position.is_finite() else Vector2i(-1,-1)
 
 
 func _init(profiles: Array = [], roster: RecruitRoster = null) -> void:
@@ -392,23 +392,33 @@ func _valid_ship_values(values: Variant, expected: int) -> bool:
 	return true
 
 
-func _contact(id: String, player_position: Vector2, sea_day: int, radius: float) -> Dictionary:
-	if not _fleets.has(id) or _resolved.has(id) or sea_day < _available_day.get(id, 0):
-		return {}
+func _fleet_position(id: String, sea_day: int) -> Vector2:
+	if not _fleets.has(id) or _resolved.has(id):
+		return Vector2.INF
 	var fleet: Dictionary = _fleets[id]
-	if sea_day < fleet.start_day or sea_day > fleet.end_day or not player_position.is_finite():
-		return {}
+	if sea_day < fleet.start_day or sea_day > fleet.end_day:
+		return Vector2.INF
 	@warning_ignore("integer_division")
 	var route_step := (sea_day - int(fleet.start_day)) / int(fleet.days_per_stop)
 	var position: Vector2 = fleet.route[route_step % fleet.route.size()]
 	if _reformed.has(id):
-		if sea_day<int(_reformed[id].day): return {}
+		if sea_day<int(_reformed[id].day): return Vector2.INF
 		position=_coordinate(fleet.rebuild_home)
 	elif _joao_voyage != null and id in ["md-%02d" % _joao_voyage.slot,"md-%02d" % _companion_voyage.slot]:
 		var voyage := _joao_voyage if id == "md-%02d" % _joao_voyage.slot else _companion_voyage
 		if voyage.in_port:
-			return {}
+			return Vector2.INF
 		position = Vector2(voyage.position / JoaoVoyage.SUBCELLS)
+	return position
+
+
+func _contact(id: String, player_position: Vector2, sea_day: int, radius: float) -> Dictionary:
+	if not player_position.is_finite() or sea_day < _available_day.get(id, 0):
+		return {}
+	var position := _fleet_position(id, sea_day)
+	if not position.is_finite():
+		return {}
+	var fleet: Dictionary = _fleets[id]
 	var distance := Vector2(_longitude_delta(player_position.x, position.x), position.y - player_position.y).length()
 	if distance > radius:
 		return {}
