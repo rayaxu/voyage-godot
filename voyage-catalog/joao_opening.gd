@@ -2401,15 +2401,20 @@ func trade_limit(id: int,buying: bool,selected:=ALL_SHIPS) -> int:
 	return int(trade_quote(id,buying,MAX_BALANCE,selected).units)
 
 func trade(id: int,buying: bool,quantity: int,selected:=ALL_SHIPS) -> bool:
+	return not settle_trade(id,buying,quantity,selected).is_empty()
+
+func settle_trade(id: int,buying: bool,quantity: int,selected:=ALL_SHIPS) -> Dictionary:
 	var quote:=trade_quote(id,buying,quantity,selected)
-	if quantity<=0 or quote.units!=quantity:return false
+	if quantity<=0 or quote.units!=quantity:return {}
+	var cash_before := balance
 	var port:=current_port_id()
 	var commerce:=int(economy.port_state(port).commerce)
 	for lot: Dictionary in quote.lots:
 		_change_manifest(ship_manifest(lot.ship),id,lot.units if buying else -int(lot.units))
 		market_rates.record_trade(port,id,buying,lot.units,lot.price,commerce)
 	balance=int(quote.cash_after)
-	return true
+	quote["paid"] = absi(balance - cash_before)
+	return quote
 
 
 func recruitment_port() -> String:

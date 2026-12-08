@@ -77,7 +77,9 @@ func _refresh() -> void:
 	buy.text="本港不出售" if good.buy<=0 else ("买入 · %d 金币"%buying.total if not buy.disabled else "无法买入该数量")
 	sell.text="卖出 · %d 金币"%selling.total if not sell.disabled else "无法卖出该数量"
 	if not sell.disabled and selling.cash_after < game.balance + int(selling.total):
-		stock.text += "\n现款携带上限为 6 亿，售后现款 %d 金币。" % selling.cash_after
+		var proceeds := int(selling.cash_after) - game.balance
+		sell.text = "卖出 · 实收 %d 金币" % proceeds
+		stock.text += "\n货款 %d 金币，其中 %d 金币超出现款上限。" % [selling.total, int(selling.total) - proceeds]
 
 
 func _trade(buying: bool) -> void:
@@ -85,15 +87,22 @@ func _trade(buying: bool) -> void:
 		return
 	var good: Dictionary = goods[chooser.selected]
 	var count := int(quantity.value)
-	var cash_before := game.balance
-	var settled := game.trade(int(good.id), buying, count,ship_chooser.selected-1)
-	var paid := absi(game.balance - cash_before)
+	var settled := game.settle_trade(int(good.id), buying, count, ship_chooser.selected-1)
 	_reload_goods()
 	_refresh()
-	if not settled:
+	if settled.is_empty():
 		return
-	completed.emit("已%s%s × %d，%s %d 金币" % [
-		"买入" if buying else "卖出", good.name, count, "支付" if buying else "实收", paid])
+	var receipt := "已%s%s × %d，%s %d 金币" % [
+		"买入" if buying else "卖出", good.name, count, "支付" if buying else "实收", settled.paid]
+	if settled.lots.size() > 1:
+		var details := PackedStringArray()
+		for lot: Dictionary in settled.lots:
+			var ship_label := ship_chooser.get_item_text(int(lot.ship) + 1)
+			details.append("%s %d 箱，每箱 %d 金币" % [ship_label, lot.units, lot.price])
+		receipt += "\n" + "\n".join(details)
+	if not buying and settled.paid < settled.total:
+		receipt += "\n现款已达上限，未收取 %d 金币。" % (int(settled.total) - int(settled.paid))
+	completed.emit(receipt)
 
 
 func _reload_goods() -> void:
