@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://csldnyrpwauci"
+path="res://.godot/imported/world_sea_atlas.png-cf38e7054caf7129ba7a9a0694201d0a.image"
+
+[deps]
+
+source_file="res://data/world_sea_atlas.png"
+dest_files=["res://.godot/imported/world_sea_atlas.png-cf38e7054caf7129ba7a9a0694201d0a.image"]
+
+[params]
+

@@ -1,0 +1,1576 @@
+[
+  {
+    "id": 0,
+    "berth": [
+      118,
+      358
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 44,
+    "town": "lisbon"
+  },
+  {
+    "id": 1,
+    "berth": [
+      142,
+      374
+    ],
+    "food": 19,
+    "berth_source": "existing",
+    "hire": 43,
+    "town": "seville"
+  },
+  {
+    "id": 2,
+    "berth": [
+      354,
+      344
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 45,
+    "town": "istanbul",
+    "exterior_doors": [
+      7
+    ],
+    "mansion_open": false
+  },
+  {
+    "id": 3,
+    "berth": [
+      194,
+      344
+    ],
+    "food": 20,
+    "berth_source": "coast",
+    "hire": 34,
+    "town": "port_03",
+    "exterior_doors": [],
+    "mansion_open": true
+  },
+  {
+    "id": 4,
+    "berth": [
+      200,
+      374
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 13,
+    "town": "port_04",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 5,
+    "berth": [
+      242,
+      370
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 11,
+    "town": "port_05",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 6,
+    "berth": [
+      180,
+      356
+    ],
+    "food": 19,
+    "berth_source": "coast",
+    "hire": 21,
+    "town": "port_06",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 7,
+    "berth": [
+      212,
+      328
+    ],
+    "food": 20,
+    "berth_source": "coast",
+    "hire": 22,
+    "town": "port_07",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 8,
+    "berth": [
+      230,
+      322
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 42,
+    "town": "port_08",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 9,
+    "berth": [
+      238,
+      328
+    ],
+    "food": 20,
+    "berth_source": "coast",
+    "hire": 36,
+    "town": "port_09",
+    "exterior_doors": [],
+    "mansion_open": true
+  },
+  {
+    "id": 10,
+    "berth": [
+      260,
+      350
+    ],
+    "food": 19,
+    "berth_source": "coast",
+    "hire": 36,
+    "town": "port_10",
+    "exterior_doors": [],
+    "mansion_open": true
+  },
+  {
+    "id": 11,
+    "berth": [
+      272,
+      376
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 17,
+    "town": "port_11",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 12,
+    "berth": [
+      194,
+      358
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 19,
+    "town": "port_12",
+    "exterior_doors": [],
+    "mansion_open": true
+  },
+  {
+    "id": 13,
+    "berth": [
+      258,
+      320
+    ],
+    "food": 19,
+    "berth_source": "coast",
+    "hire": 42,
+    "town": "port_13",
+    "exterior_doors": [],
+    "mansion_open": true
+  },
+  {
+    "id": 14,
+    "berth": [
+      286,
+      338
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 12,
+    "town": "port_14",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 15,
+    "berth": [
+      330,
+      384
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 14,
+    "town": "port_15",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 16,
+    "berth": [
+      322,
+      366
+    ],
+    "food": 20,
+    "berth_source": "coast",
+    "hire": 37,
+    "town": "port_16",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 17,
+    "berth": [
+      316,
+      346
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 10,
+    "town": "port_17",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 18,
+    "berth": [
+      356,
+      416
+    ],
+    "food": 20,
+    "berth_source": "existing",
+    "hire": 41,
+    "town": "port_18",
+    "exterior_doors": [],
+    "mansion_open": true
+  },
+  {
+    "id": 19,
+    "berth": [
+      388,
+      410
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 12,
+    "town": "port_19",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 20,
+    "berth": [
+      390,
+      402
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 18,
+    "town": "port_20",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 21,
+    "berth": [
+      378,
+      384
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 12,
+    "town": "port_21",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 22,
+    "berth": [
+      258,
+      404
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 26,
+    "town": "port_22",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 23,
+    "berth": [
+      388,
+      317
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 22,
+    "town": "port_23",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 24,
+    "berth": [
+      408,
+      302
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 10,
+    "town": "port_24",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 25,
+    "berth": [
+      418,
+      342
+    ],
+    "food": 20,
+    "berth_source": "coast",
+    "hire": 23,
+    "town": "port_25",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 26,
+    "berth": [
+      146,
+      384
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 9,
+    "town": "port_26",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 27,
+    "berth": [
+      170,
+      312
+    ],
+    "food": 20,
+    "berth_source": "existing",
+    "hire": 35,
+    "town": "bordeaux",
+    "exterior_doors": [],
+    "mansion_open": true
+  },
+  {
+    "id": 28,
+    "berth": [
+      164,
+      296
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 33,
+    "town": "port_28",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 29,
+    "berth": [
+      180,
+      264
+    ],
+    "food": 19,
+    "berth_source": "existing",
+    "hire": 41,
+    "town": "port_29",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 30,
+    "berth": [
+      158,
+      264
+    ],
+    "food": 20,
+    "berth_source": "existing",
+    "hire": 21,
+    "town": "port_30",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 31,
+    "berth": [
+      138,
+      252
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 23,
+    "town": "port_31",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 32,
+    "berth": [
+      212,
+      258
+    ],
+    "food": 19,
+    "berth_source": "coast",
+    "hire": 38,
+    "town": "port_32",
+    "exterior_doors": [],
+    "mansion_open": true
+  },
+  {
+    "id": 33,
+    "berth": [
+      218,
+      248
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 40,
+    "town": "port_33",
+    "exterior_doors": [],
+    "mansion_open": true
+  },
+  {
+    "id": 34,
+    "berth": [
+      256,
+      230
+    ],
+    "food": 19,
+    "berth_source": "coast",
+    "hire": 31,
+    "town": "port_34",
+    "exterior_doors": [],
+    "mansion_open": true
+  },
+  {
+    "id": 35,
+    "berth": [
+      238,
+      244
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 35,
+    "town": "port_35",
+    "exterior_doors": [],
+    "mansion_open": true
+  },
+  {
+    "id": 36,
+    "berth": [
+      242,
+      192
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 14,
+    "town": "port_36",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 37,
+    "berth": [
+      296,
+      196
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 29,
+    "town": "port_37",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 38,
+    "berth": [
+      244,
+      240
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 21,
+    "town": "port_38",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 39,
+    "berth": [
+      288,
+      238
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 23,
+    "town": "port_39",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 40,
+    "berth": [
+      320,
+      218
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 12,
+    "town": "port_40",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 41,
+    "berth": [
+      208,
+      192
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 12,
+    "town": "port_41",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 42,
+    "berth": [
+      1902,
+      587
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 16,
+    "town": "port_42",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 43,
+    "berth": [
+      1850,
+      592
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 14,
+    "town": "port_43",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 44,
+    "berth": [
+      1816,
+      500
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 15,
+    "town": "port_44",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 45,
+    "berth": [
+      1920,
+      584
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 7,
+    "town": "port_45",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 46,
+    "berth": [
+      1828,
+      602
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 13,
+    "town": "panama",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 47,
+    "berth": [
+      1824,
+      596
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 8,
+    "town": "port_47",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 48,
+    "berth": [
+      1896,
+      541
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 12,
+    "town": "port_48",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 49,
+    "berth": [
+      1738,
+      531
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 9,
+    "town": "port_49",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 50,
+    "berth": [
+      1850,
+      543
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 8,
+    "town": "port_50",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 51,
+    "berth": [
+      1768,
+      566
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 8,
+    "town": "port_51",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 52,
+    "berth": [
+      2064,
+      724
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 15,
+    "town": "pernambuco",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 53,
+    "berth": [
+      2034,
+      826
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 7,
+    "town": "rio",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 54,
+    "berth": [
+      1876,
+      590
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 11,
+    "town": "port_54",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 55,
+    "berth": [
+      1852,
+      528
+    ],
+    "food": 20,
+    "berth_source": "coast",
+    "hire": 9,
+    "town": "port_55",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 56,
+    "berth": [
+      1998,
+      642
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 8,
+    "town": "cayenne",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 57,
+    "berth": [
+      72,
+      402
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 17,
+    "town": "madeira",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 58,
+    "berth": [
+      72,
+      438
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 9,
+    "town": "port_58",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 59,
+    "berth": [
+      164,
+      597
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 15,
+    "town": "port_59",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 60,
+    "berth": [
+      74,
+      546
+    ],
+    "food": 20,
+    "berth_source": "existing",
+    "hire": 9,
+    "town": "port_60",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 61,
+    "berth": [
+      254,
+      702
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 9,
+    "town": "port_61",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 62,
+    "berth": [
+      68,
+      494
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 15,
+    "town": "port_62",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 63,
+    "berth": [
+      70,
+      538
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 8,
+    "town": "port_63",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 64,
+    "berth": [
+      156,
+      531
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 26,
+    "town": "port_64",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 65,
+    "berth": [
+      148,
+      596
+    ],
+    "food": 19,
+    "berth_source": "coast",
+    "hire": 9,
+    "town": "port_65",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 66,
+    "berth": [
+      390,
+      762
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 24,
+    "town": "port_66",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 67,
+    "berth": [
+      420,
+      662
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 23,
+    "town": "port_67",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 68,
+    "berth": [
+      456,
+      615
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 9,
+    "town": "port_68",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 69,
+    "berth": [
+      416,
+      670
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 24,
+    "town": "port_69",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 70,
+    "berth": [
+      422,
+      734
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 14,
+    "town": "port_70",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 71,
+    "berth": [
+      402,
+      749
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 8,
+    "town": "port_71",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 72,
+    "berth": [
+      460,
+      540
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 15,
+    "town": "port_72",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 73,
+    "berth": [
+      518,
+      451
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 10,
+    "town": "port_73",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 74,
+    "berth": [
+      428,
+      528
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 9,
+    "town": "massawa",
+    "exterior_doors": [
+      7
+    ],
+    "mansion_open": false
+  },
+  {
+    "id": 75,
+    "berth": [
+      378,
+      428
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 30,
+    "town": "port_75",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 76,
+    "berth": [
+      472,
+      426
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 29,
+    "town": "basra",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 77,
+    "berth": [
+      414,
+      489
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 30,
+    "town": "port_77",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 78,
+    "berth": [
+      498,
+      458
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 11,
+    "town": "port_78",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 79,
+    "berth": [
+      500,
+      450
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 8,
+    "town": "port_79",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 80,
+    "berth": [
+      534,
+      464
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 14,
+    "town": "port_80",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 81,
+    "berth": [
+      576,
+      460
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 8,
+    "town": "port_81",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 82,
+    "berth": [
+      630,
+      562
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 11,
+    "town": "port_82",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 83,
+    "berth": [
+      658,
+      575
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 14,
+    "town": "port_83",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 84,
+    "berth": [
+      932,
+      651
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 7,
+    "town": "port_84",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 85,
+    "berth": [
+      620,
+      536
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 32,
+    "town": "port_85",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 86,
+    "berth": [
+      784,
+      607
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 9,
+    "town": "port_86",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 87,
+    "berth": [
+      932,
+      622
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 9,
+    "town": "port_87",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 88,
+    "berth": [
+      946,
+      660
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 7,
+    "town": "port_88",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 89,
+    "berth": [
+      932,
+      683
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 7,
+    "town": "port_89",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 90,
+    "berth": [
+      758,
+      604
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 6,
+    "town": "port_90",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 91,
+    "berth": [
+      820,
+      664
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 7,
+    "town": "port_91",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 92,
+    "berth": [
+      626,
+      552
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 31,
+    "town": "port_92",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 93,
+    "berth": [
+      812,
+      628
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 7,
+    "town": "port_93",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 94,
+    "berth": [
+      896,
+      454
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 31,
+    "town": "port_94",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 95,
+    "berth": [
+      864,
+      474
+    ],
+    "food": 19,
+    "berth_source": "native",
+    "hire": 29,
+    "town": "port_95",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 96,
+    "berth": [
+      812,
+      484
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 20,
+    "town": "port_96",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 97,
+    "berth": [
+      840,
+      386
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 34,
+    "town": "port_97",
+    "exterior_doors": [
+      7
+    ],
+    "mansion_open": false
+  },
+  {
+    "id": 98,
+    "berth": [
+      994,
+      390
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 26,
+    "town": "sakai",
+    "exterior_doors": [
+      7
+    ],
+    "mansion_open": false
+  },
+  {
+    "id": 99,
+    "berth": [
+      954,
+      402
+    ],
+    "food": 20,
+    "berth_source": "native",
+    "hire": 15,
+    "town": "nagasaki",
+    "exterior_doors": [],
+    "mansion_open": false
+  },
+  {
+    "id": 100,
+    "berth": [
+      64,
+      212
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 101,
+    "berth": [
+      276,
+      114
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 102,
+    "berth": [
+      286,
+      862
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 103,
+    "berth": [
+      294,
+      312
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 104,
+    "berth": [
+      474,
+      758
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 105,
+    "berth": [
+      664,
+      60
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 106,
+    "berth": [
+      910,
+      359
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 107,
+    "berth": [
+      930,
+      715
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 108,
+    "berth": [
+      938,
+      579
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 109,
+    "berth": [
+      958,
+      78
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 110,
+    "berth": [
+      1018,
+      334
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 111,
+    "berth": [
+      1030,
+      884
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 112,
+    "berth": [
+      1036,
+      538
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 113,
+    "berth": [
+      1048,
+      686
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 114,
+    "berth": [
+      1160,
+      202
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 115,
+    "berth": [
+      1210,
+      902
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 116,
+    "berth": [
+      1240,
+      740
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 117,
+    "berth": [
+      1342,
+      158
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 118,
+    "berth": [
+      1402,
+      498
+    ],
+    "food": 20,
+    "berth_source": "coast"
+  },
+  {
+    "id": 119,
+    "berth": [
+      1412,
+      732
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 120,
+    "berth": [
+      1508,
+      228
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 121,
+    "berth": [
+      1594,
+      121
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 122,
+    "berth": [
+      1614,
+      450
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 123,
+    "berth": [
+      1770,
+      240
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 124,
+    "berth": [
+      1832,
+      724
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 125,
+    "berth": [
+      1862,
+      892
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 126,
+    "berth": [
+      1868,
+      778
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 127,
+    "berth": [
+      1908,
+      372
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 128,
+    "berth": [
+      1954,
+      907
+    ],
+    "food": 20,
+    "berth_source": "native"
+  },
+  {
+    "id": 129,
+    "berth": [
+      2098,
+      190
+    ],
+    "food": 20,
+    "berth_source": "native"
+  }
+]

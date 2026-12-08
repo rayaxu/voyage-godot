@@ -1,0 +1,152 @@
+[
+  {
+    "port": 0,
+    "name": "卡洛塔",
+    "flags": 111
+  },
+  {
+    "port": 0,
+    "name": "露西亚",
+    "flags": 63
+  },
+  {
+    "port": 2,
+    "name": "拉迪娅",
+    "flags": 61
+  },
+  {
+    "port": 3,
+    "name": "芙洛拉",
+    "flags": 31
+  },
+  {
+    "port": 7,
+    "name": "特蕾莎",
+    "flags": 14
+  },
+  {
+    "port": 8,
+    "name": "玛蒂尔达",
+    "flags": 31
+  },
+  {
+    "port": 13,
+    "name": "吉安娜",
+    "flags": 14
+  },
+  {
+    "port": 16,
+    "name": "米里涅",
+    "flags": 45
+  },
+  {
+    "port": 18,
+    "name": "奈莉",
+    "flags": 57
+  },
+  {
+    "port": 26,
+    "name": "安娜",
+    "flags": 30
+  },
+  {
+    "port": 27,
+    "name": "埃莱娜",
+    "flags": 28
+  },
+  {
+    "port": 29,
+    "name": "莉莲",
+    "flags": 31
+  },
+  {
+    "port": 32,
+    "name": "旺达",
+    "flags": 42
+  },
+  {
+    "port": 33,
+    "name": "莉尔",
+    "flags": 63
+  },
+  {
+    "port": 35,
+    "name": "克劳迪娅",
+    "flags": 45
+  },
+  {
+    "port": 37,
+    "name": "安娜",
+    "flags": 61
+  },
+  {
+    "port": 40,
+    "name": "娜塔莉",
+    "flags": 13
+  },
+  {
+    "port": 44,
+    "name": "伊莎贝尔",
+    "flags": 30
+  },
+  {
+    "port": 45,
+    "name": "阿梅莉娅",
+    "flags": 63
+  },
+  {
+    "port": 53,
+    "name": "西尔维娅",
+    "flags": 29
+  },
+  {
+    "port": 59,
+    "name": "韦莉莎",
+    "flags": 60
+  },
+  {
+    "port": 62,
+    "name": "耶尔玛",
+    "flags": 27
+  },
+  {
+    "port": 66,
+    "name": "哈特拉",
+    "flags": 61
+  },
+  {
+    "port": 75,
+    "name": "哈迪",
+    "flags": 37
+  },
+  {
+    "port": 77,
+    "name": "萨莱",
+    "flags": 12
+  },
+  {
+    "port": 85,
+    "name": "昆蒂",
+    "flags": 45
+  },
+  {
+    "port": 86,
+    "name": "露基娅",
+    "flags": 30
+  },
+  {
+    "port": 88,
+    "name": "蒂蒂丝",
+    "flags": 14
+  },
+  {
+    "port": 97,
+    "name": "美华",
+    "flags": 63
+  },
+  {
+    "port": 99,
+    "name": "阿夏",
+    "flags": 45
+  }
+]

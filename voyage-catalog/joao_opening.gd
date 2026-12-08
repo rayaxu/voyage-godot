@@ -1,0 +1,4243 @@
+extends RefCounted
+
+# Verified in the MD E040F0DA shop records ($0D851C, $0D8544, $0D8472).
+const Finale = preload("res://joao_finale.gd")
+const NavalBattle = preload("res://naval_battle.gd")
+const FleetContacts = preload("res://sea_fleet_encounters.gd")
+const SeaObservation = preload("res://sea_observation.gd")
+const SeaHealth = preload("res://sea_health.gd")
+const TreasureCharts = preload("res://treasure_charts.gd")
+var _excavated_royal: Array[int] = []
+var treasure_seed := -1
+var _treasure_rows: Array[int] = []
+var sea_health := SeaHealth.new()
+var sea_item_notice := ""
+const FleetCatalog = preload("res://fleet_contacts_catalog.gd")
+const FleetYard = preload("res://fleet_shipyard.gd")
+const Outfitter = preload("res://outfitter.gd")
+const GuildJobs = preload("res://guild_jobs.gd")
+const RecruitRoster = preload("res://recruit_roster.gd")
+const VoyageExperience = preload("res://voyage_experience.gd")
+const SailingWeather = preload("res://sailing_weather.gd")
+const MarketRates = preload("res://market_rates.gd")
+const Economy = preload("res://economy.gd")
+const Court = preload("res://court.gd")
+const Diplomacy = preload("res://diplomacy.gd")
+const COURT_SHIP_MODELS := ["barcha","hansa_cog","md_ship_02","md_ship_03","md_ship_04","caravela_latina","md_ship_06","brigantine"]
+const COURT_REGIONS := ["欧洲","新大陆","西非","东非","中近东","印度","东南亚","东亚"]
+const Ali = preload("res://ali_story.gd")
+const Catalina = preload("res://catalina_story.gd")
+const Otto = preload("res://otto_story.gd")
+const Pietro = preload("res://pietro_story.gd")
+const Ernst = preload("res://ernst_story.gd")
+const Cartography = preload("res://cartography.gd")
+const Nagasaki = preload("res://joao_nagasaki.gd")
+const Massawa = preload("res://joao_massawa.gd")
+const Harbors = preload("res://md_harbors.gd")
+static var TOWN_IDS := Harbors.town_ids()
+const Pursuit = preload("res://joao_pursuit.gd")
+const Crown = preload("res://joao_crown_story.gd")
+const Seville = preload("res://seville_facilities.gd")
+const ITEM_NAMES := {"cat":"猫","ottoman_tax":"奥斯曼免税证","quadrant": "四分仪", "telescope": "望远镜", "rapier": "刺剑", "hairpin": "银发饰", "flamberge": "波刃剑", "sextant":"六分仪","medal_map":Pietro.MEDAL_MAP,"staff_map":Pietro.STAFF_MAP,"medal":Pietro.MEDAL,"staff":"圣者之杖", "crown":"王家宝冠"}
+const SHIP := "赫尔墨斯二号"
+const LOCATIONS := {
+	"summons": "里斯本 · 宅邸外", "inn_intro": "红鲸亭", "street": "里斯本街头",
+	"manor": "法雷尔宅邸", "palace": "里斯本王宫", "square": "里斯本", "yard": "造船厂", "church": "教堂",
+	"market": "交易所", "guild": "公会", "bank": "银行", "shop": "道具店", "inn": "红鲸亭", "home": "法雷尔宅邸", "pier": "出港所", "sea": "航海", "regional_pier": "出港所", "seville": "塞维利亚", "seville_room": "塞维利亚", "bordeaux": "波尔多", "bordeaux_room": "波尔多", "madeira": "马德拉", "madeira_room": "马德拉", "massawa": "马萨瓦", "massawa_room": "马萨瓦", "basra": "巴士拉", "basra_room": "巴士拉", "istanbul": "伊斯坦布尔", "istanbul_room": "伊斯坦布尔", "nagasaki": "长崎", "nagasaki_room": "长崎"
+}
+const LISBON_SLOTS := {"inn":1, "pier":3, "home":7, "bank":8, "market":0, "guild":6, "yard":2, "church":10, "shop":9, "palace":5}
+const VISIT_LABELS := {
+	"yard": "去造船厂", "church": "去教堂", "market": "去交易所", "guild": "去公会", "shop": "去道具店",
+	"inn": "去红鲸亭", "home": "回宅邸", "pier": "去出港所", "bank": "去银行"
+}
+const BANK_SLOT := 8
+const BANK_CASH_CAP := 600000000
+const BANK_ACCOUNT_CAP := 1000000
+const BANK_DEPOSIT_THRESHOLD := 1000
+const BANK_MONTH_LENGTHS := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+# ROM $013544 grants February 29 in century years divisible by 100 and not 400.
+const BANK_CYCLE_DAYS := 146003
+const BANK_EPOCH := 22 * 365 + 1 + 136 # 1522-05-17, measured from 1500-01-01.
+const HOLD_SPACE := 80
+const STARTING_SUPPLY := 10
+const LEGACY_CARGO_SPACE := HOLD_SPACE - 2 * STARTING_SUPPLY
+const MAX_BALANCE := 2147483647
+const SUPPLY_SCALE := 10
+const SUPPLY_NAMES := {"water": "淡水", "food": "粮食", "materials": "资材", "ammo": "炮弹"}
+const STARTING_SAILORS := 20
+const MAX_SAILORS := 30 # Hermes II's berth limit in the MD hiring counter.
+const SHORTAGE_GRACE := 6
+# Crew counts from the controlled ROM runs, including the starting complement.
+const WATER_SHORTAGE_CREW := [20, 17, 11, 6, 3, 1, 0]
+const FOOD_SHORTAGE_CREW := [20, 15, 8, 4, 2, 0]
+const BOTH_SHORTAGE_CREW := [20, 16, 9, 5, 2, 0]
+const MAX_SHORTAGE_PROGRESS := SHORTAGE_GRACE + 5 # Water-only depletion lasts five more days after the first crew loss.
+# Scale the Lisbon–Seville path to the captured 35 hours sailing plus dock entry.
+const DISTANCE_PER_CLOCK_TICK := 0.654
+const FIRST_DEPARTURE_TICK := 36
+const STOWAWAY_TRIGGER_DAYS := 3
+const STOWAWAY_NOT_STARTED := -1
+const STOWAWAY_JOINED := -2
+const STOWAWAY_ROSTER_STEP := 17
+const DOMINGO := "多明戈·马尼亚纳"
+# Japanese MD deck sequence, captured from the third consecutive midnight.
+const STOWAWAY_LINES := [
+	["洛克", "rocco", "少爷，出事了！我们抓到一个偷渡客。"],
+	["约翰", "joao", "洛克，拜托你叫我提督，好吗？"],
+	["约翰", "joao", "不过，居然有人偷偷溜上我的船，真是个怪人。"],
+	["洛克", "rocco", "现在可不是感叹的时候。喏，就是这家伙。"],
+	["偷渡客", "domingo", "疼疼疼！你干什么，粗鲁的家伙！"],
+	["洛克", "rocco", "谁粗鲁了，你这小子！"],
+	["约翰", "joao", "好了，洛克，住手。喂，你叫什么名字？"],
+	["偷渡客", "domingo", "今天是星期几？"],
+	["约翰", "joao", "是星期日。"],
+	["偷渡客", "domingo", "那就叫多明戈吧。就是星期日。"],
+	["约翰", "joao", "你不肯说真名吗？也罢，你既然这么想上这艘船，就留下吧。"],
+	["洛克", "rocco", "少爷……不，提督。您是认真的吗？"],
+	["洛克", "rocco", "要让这么个来历不明的家伙入伙？"],
+	["约翰", "joao", "有什么不好？伙伴多些也热闹。恩里科神父，您觉得呢？"],
+	["恩里科", "enrico", "在神面前，人人平等。这或许是神赐予我们的考验。"],
+	["洛克", "rocco", "啧，真没办法。喂，小子！"],
+	["洛克", "rocco", "提督肯放你一马，让你留在船上。还不快道谢。"],
+	["多明戈", "domingo", "谢谢，我很感激。"],
+	["约翰", "joao", "不过没有姓也不方便。有了，西班牙语里，‘明天’叫马尼亚纳。"],
+	["约翰", "joao", "就用这个姓吧。"],
+	["多明戈", "domingo", "好，就这么定了。"],
+]
+const MARKET_DATA = preload("res://data/md_markets.json")
+const INTRO := ["summons", "inn_intro", "street", "manor"]
+
+var location := "summons"
+var captain_id := "joao"
+var country_id: int:
+	get:
+		if diplomacy.allegiance>=0: return diplomacy.allegiance
+		return {"joao": 0, "catalina": 1, "otto": 3, "ernst": 5, "pietro": 4, "ali": 2}.get(captain_id, 0)
+var ali := Ali.new()
+var economy := Economy.new()
+var court := Court.new()
+var diplomacy := Diplomacy.new()
+var guild_jobs := GuildJobs.new()
+var market_rates := MarketRates.new()
+var recruit_roster := RecruitRoster.new()
+var voyage_experience := VoyageExperience.new()
+var sailing_weather := SailingWeather.new()
+var weather_notice := ""
+var pending_forecast := ""
+var campaign := Catalina.new()
+var otto := Otto.new()
+var pietro := Pietro.new()
+var collector_port := 27
+var ernst := Ernst.new()
+var chart := Cartography.new()
+var captain_name: String:
+	get: return {"catalina":"卡特琳娜·艾兰茨","ernst":"恩斯特·洛佩斯", "pietro":"皮耶特罗·康迪",
+		"ali":"阿里·维赞","otto":"奥托·斯宾诺拉"}.get(captain_id, "约翰·法雷尔")
+
+func start_ali() -> void:
+	captain_id="ali"
+	voyage_experience = VoyageExperience.new(captain_id)
+	discoveries.set_initial_layout(captain_id)
+	discoveries.japan_unlocked=true
+	location=str(TOWN_IDS.find_key(2))
+	seville_tick=16
+
+func start_otto() -> void:
+	captain_id = "otto"
+	voyage_experience = VoyageExperience.new(captain_id)
+	discoveries.set_initial_layout(captain_id)
+	discoveries.japan_unlocked = true
+	location = str(TOWN_IDS.find_key(29))
+	seville_tick = 16
+
+func start_catalina() -> void:
+	captain_id = "catalina"
+	voyage_experience = VoyageExperience.new(captain_id)
+	discoveries.set_initial_layout(captain_id)
+	discoveries.japan_unlocked = true
+	location = "seville_room"
+	seville_tick = 16
+	seville_slot = 2
+	campaign._open(1,2)
+
+func start_pietro() -> void:
+	captain_id = "pietro"
+	voyage_experience = VoyageExperience.new(captain_id)
+	discoveries.set_initial_layout(captain_id)
+	discoveries.japan_unlocked = true
+	location = str(TOWN_IDS.find_key(8))
+	seville_tick = 16
+
+func start_ernst() -> void:
+	captain_id = "ernst"
+	voyage_experience = VoyageExperience.new(captain_id)
+	location = "port_33"
+	seville_tick = 16
+	chart.trained = true
+	discoveries.changan_locked = true
+
+func at_workshop() -> bool:
+	return location.ends_with("_room") and seville_slot == 7 and Cartography.MASTERS.has(current_port_id()) and facility_open(7)
+
+func workshop_tuition() -> int:
+	if captain_id=="otto" and otto.promise_penalty:return 0
+	return Cartography.tuition(discoveries.STARTS.data[captain_id].aptitudes)
+
+func captain_attribute(index:int) -> int:
+	if captain_id=="otto" and otto.promise_penalty and index in range(6):return 10
+	var base := int(SHORE_RECORDS.data[captain_id].attributes[index])
+	if index==6:return maxi(50,base-raid_charm_loss) if raid_charm_loss>0 else base
+	if index==7:
+		var luck_base := 100 if _church_gift == "donated" else base
+		if devotion_luck >= 0: luck_base = devotion_luck
+		return maxi(0, luck_base - raid_luck_loss)
+	return base
+
+func sailing_captain_profile() -> Vector2i:
+	return Vector2i(captain_attribute(1),captain_attribute(7))
+
+
+@warning_ignore("integer_division")
+func explore_village() -> Dictionary:
+	var result := discoveries.explore(_sailors,captain_attribute(7),captain_attribute(3),captain_attribute(5),voyage_experience.combat)
+	if result.has("casualty_rate"):
+		result.crew_lost = _village_crew_losses(int(result.casualty_rate))
+	return result
+
+
+var raid_food := 0
+var raid_charm_loss := 0
+var raid_luck_loss := 0
+const TAVERN_HOSTS = preload("res://data/md_tavern_hosts.json")
+# MD officer records 69–78, excluding passengers outside the 30 officer slots.
+const STORY_OFFICERS = preload("res://data/md_story_officers.json")
+const STARTING_VICE := {"catalina":"弗朗科·萨努德","otto":"马修","pietro":"卡米洛","ernst":"斯塔滕","ali":"萨利姆"}
+const PARTNER_LUCK := [
+	"你的同伴似乎命中多灾。", "你的同伴近来运势欠佳。", "你的同伴运势平平。",
+	"你的同伴是个有福之人。", "好强的运势！这份好运也会助你一臂之力。"
+]
+const PARTNER_LOYALTY := [
+	"再这样下去，这位同伴恐怕会离你而去。", "这位同伴对你没什么好感。",
+	"这位同伴开始向你敞开心扉了。", "这位同伴开始对你怀有忠心。", "这位同伴对你忠心不二。"
+]
+var _choosing_fortune_partner := false
+var host_affection := {}
+var _host_conversation_port := -1
+var _shared_finding_today := false
+var devotion_luck := -1
+var prayed_this_visit := false
+# Japanese MD $952FE, port entries with religious facility type 2.
+const MOSQUE_PORTS := [2,4,5,18,19,20,21,22,25,72,73,74,75,76,77,78,79,80]
+const LIFE_FORTUNES := [
+	"可怕……我从你的面相中看到了凶兆。难道你注定要与不幸为邻吗？",
+	"你的运势看来不太好。千万小心意外。",
+	"你的运势很平常。人生要靠自己开拓。",
+	"你是个有福气的人。往后要对自己有信心。",
+	"多么旺盛的运势！你的人生看来前途无量。",
+]
+
+@warning_ignore("integer_division")
+func local_host() -> Dictionary:
+	var port := current_port_id()
+	for host: Dictionary in TAVERN_HOSTS.data:
+		var flags := int(host.flags)
+		if int(host.port) == port and flags & 8 and not (flags & 64):
+			return host
+	return {}
+
+
+func fleet_officers() -> Array[Dictionary]:
+	var members: Array[Dictionary] = []
+	for name: String in crew_names:
+		if STORY_OFFICERS.data.has(name):
+			members.append(STORY_OFFICERS.data[name])
+	members.append_array(recruit_roster.officers())
+	return members
+
+
+func fortune_partners() -> Dictionary:
+	var options := {}
+	for officer: Dictionary in fleet_officers():
+		options[officer.id] = [officer.name, int(officer.stats.get("运气", 0)), officer.loyalty]
+	return options
+
+
+func weather_officers() -> Dictionary:
+	var officers := {}
+	var vice := crew_officer("flagship","vice")
+	var navigator := crew_officer("flagship","navigator")
+	for member: Dictionary in fleet_officers():
+		if member.id == vice: officers["vice"] = member
+		elif member.id == navigator: officers["navigator"] = member
+	return officers
+
+
+func weather_luck() -> int:
+	var highest := captain_attribute(7)
+	for member: Dictionary in weather_officers().values():
+		highest = maxi(highest, int(member.stats.get("运气",0)))
+	return highest
+
+
+func weather_reporter() -> Dictionary:
+	var officers := weather_officers()
+	var vice: Dictionary = officers.get("vice",{})
+	var reporter: Dictionary = officers.get("navigator",{})
+	if not vice.is_empty() and (reporter.is_empty() or int(vice.stats["直觉"]) > int(reporter.stats["直觉"])):
+		reporter = vice
+	return reporter
+
+
+func _weather_forecast(event: String) -> String:
+	var reporter := weather_reporter()
+	if reporter.is_empty() or sailing_weather._roll(100) > int(reporter.stats["直觉"]):
+		return ""
+	return "%s　%s" % [reporter.name, weather_report_text(event, reporter)]
+
+
+func weather_report_text(event: String, reporter: Dictionary) -> String:
+	var words: String
+	if int(reporter.stats["知识"]) < 70:
+		words = "提督，我总有种不好的预感。"
+	else:
+		match event:
+			"warning": words = "提督，云势不对。这是暴风雨的前兆。"
+			"calm_warning": words = "提督，海上气氛不对，可能快要没风了。"
+			"fog_warning": words = "提督，风里带着潮气，可能要起雾了。"
+	return words
+
+
+func partner_reading(partner: Array) -> String:
+	return "%s\n%s\n%s" % [partner[0], PARTNER_LUCK[clampi(int(partner[1]),0,100)/25],
+		PARTNER_LOYALTY[clampi(int(partner[2]),0,100)/25]]
+
+
+func love_fortune() -> String:
+	var host := local_host()
+	if host.is_empty():
+		return "只要你还在这座港口，爱神就不会向你微笑。"
+	var affection := int(host_affection.get(str(current_port_id()), 0))
+	if affection < 50:
+		return "你得有所行动。只是一味沉默，谁也赢不来爱情。"
+	if affection < 80:
+		return "继续努力吧。这样下去，你的心意终会得到回应。"
+	return "一位名叫%s的姑娘，似乎已经对你动了心。" % host.name
+
+
+func _offer_host_conversation(options: Array[Dictionary]) -> void:
+	if location == "inn":
+		if not _visited_mother or not Seville.is_open(1, seville_tick): return
+	elif not location.ends_with("_room") or seville_slot != 1 or not facility_open(1):
+		return
+	var host := local_host()
+	if host.is_empty() or captain_id == "catalina": return
+	if _host_conversation_port != current_port_id():
+		_offer(options, "host_visit", "请%s喝一杯 · 10 金币" % host.name)
+		return
+	_offer(options, "host_leave", "结束交谈")
+	var has_story := false
+	for site: Dictionary in discoveries.VILLAGES.data:
+		if discoveries.has_finding(int(site.id)):
+			has_story = true
+			_offer(options, "host_story_%d" % int(site.id), "讲述发现 · " + str(site.finding))
+	if not has_story:
+		_offer(options, "host_no_story", "聊聊航海发现")
+	for item_name: String in inventory:
+		var record := Outfitter.identify(item_name)
+		if int(record.get("kind", -1)) in [10, 11] and item_name != "王家宝冠":
+			_offer(options, "host_gift_%d" % record.id, "把%s送给%s" % [item_name, host.name])
+
+
+@warning_ignore("integer_division")
+func _share_host_finding(id: int) -> void:
+	var host := local_host()
+	var site: Dictionary = discoveries.VILLAGES.data[id - discoveries.FIRST_VILLAGE_ID]
+	var gain := int(site.importance) / 10 + 1
+	var keen_listener := ((int(host.flags) >> 4) & 3) >= 2
+	if keen_listener: gain *= 2
+	if keen_listener or not _shared_finding_today:
+		var key := str(current_port_id())
+		host_affection[key] = mini(100, int(host_affection.get(key, 0)) + gain)
+		_shared_finding_today = true
+	last_receipt = "你向%s讲起了发现%s的经过。" % [host.name, site.finding]
+
+
+func _give_host_gift(id: int) -> void:
+	var host := local_host()
+	var record := Outfitter.item(id)
+	var preference := (int(host.flags) >> 4) & 3
+	var gain := mini(int(record.detail), 10)
+	if preference == 3 or preference == int(record.kind) - 10:
+		gain *= 2
+	var key := str(current_port_id())
+	host_affection[key] = mini(100, int(host_affection.get(key, 0)) + gain)
+	inventory.erase(record.name)
+	last_receipt = "%s收下了%s。" % [host.name, record.name]
+
+
+func life_fortune() -> String:
+	var reading: String = LIFE_FORTUNES[captain_attribute(7) / 25]
+	var expected_flag: int = {"joao":0,"catalina":6,"otto":3,"ali":2}.get(captain_id,-1)
+	if expected_flag >= 0 and fleet_flag() != expected_flag:
+		return reading + "\n你最好恢复原来的国籍。继续留在现在的国籍，很难有新的进展。"
+	var category := "冒险"
+	var fame := adventure_fame
+	var threshold := 40000
+	if captain_id == "ali":
+		category = "贸易"
+		fame = economy.trade_fame
+	elif captain_id in ["catalina","otto"]:
+		category = "海盗"
+		fame = piracy_fame
+		threshold = 30000
+	if fame < threshold: reading += "\n再提高你的%s声望吧。新的命运之门会为你打开。" % category
+	return reading
+
+func career_fortune() -> String:
+	var xp := voyage_experience.remaining_experience()
+	var reading := "你的航海等级还差 %d 点经验就能提升。\n战斗等级还差 %d 点经验。" % [xp.x, xp.y]
+	if fleet_flag() == Diplomacy.PIRATE_FLAG: return reading
+	# Fortune-teller's own rank table at $953CA in the Japanese MD.
+	const FAME_BY_RANK := [500,2000,4500,8000,12500,18000,24500,32000,40000,0]
+	var fame := maxi(adventure_fame, maxi(piracy_fame, economy.trade_fame))
+	var needed := int(FAME_BY_RANK[_court_rank()]) - fame
+	if needed > 0: return reading + "\n想获得下一个爵位，你还需要 %d 点声望。" % needed
+	return reading + "\n我还从水晶球里看到，一位贵人正在找你。"
+
+func at_worship_counter() -> bool:
+	if location == "church":
+		return _enrico and country_id != 2 and (not _second_church_visit or _church_gift != "pending" or _sea_days > 0) and facility_open(10)
+	return location.ends_with("_room") and seville_slot == 10 and facility_open(10) and ((current_port_id() in MOSQUE_PORTS) == (country_id == 2))
+
+func _gain_devotion_luck(amount: int) -> void:
+	devotion_luck = mini(100, captain_attribute(7) + amount)
+	raid_luck_loss = 0
+
+@warning_ignore("integer_division")
+func _donate_at_worship(amount: int) -> bool:
+	if amount < 0 or amount > balance: return false
+	if amount == 0: return true
+	var ratio := balance / amount
+	if ratio <= 10 and amount >= 100 * (1 + sailing_weather._roll(5)):
+		_gain_devotion_luck(11 - ratio)
+	balance -= amount
+	last_receipt = "谢谢您的善意。这些钱会用来帮助穷人。"
+	return true
+
+@warning_ignore("integer_division")
+func _village_crew_losses(rate: int) -> int:
+	var total := 0
+	for index in cargo_ships():
+		var crew := _sailors if index==0 else int(fleet_prizes[index-1].staff)
+		var lost := crew * rate / 100
+		if index==0:_sailors -= lost
+		else:fleet_prizes[index-1].staff -= lost
+		total += lost
+	return total
+
+func raid_village() -> Dictionary:
+	if discoveries.village_id<0 or raid_food>0:return {}
+	raid_food = 20 + 10*sailing_weather._roll(5)
+	var lost := 0
+	if sailing_weather._roll(4)==0:
+		lost = _village_crew_losses(discoveries.village_loss_rate(captain_attribute(5),voyage_experience.combat))
+	raid_charm_loss += clampi(captain_attribute(6)-50,0,2)
+	raid_luck_loss += mini(captain_attribute(7),2)
+	discoveries.hospitality = 0
+	return {"food":raid_food,"lost":lost}
+
+func load_raid_food(index: int, barrels: int) -> bool:
+	if discoveries.village_id<0 or barrels<=0 or barrels>raid_food or index not in cargo_ships() or barrels>ship_hold_space(index):return false
+	_set_ship_supply(index,"food",ship_supply(index,"food")+barrels*SUPPLY_SCALE)
+	raid_food -= barrels
+	return true
+
+func entertain_village() -> bool:
+	for index in cargo_ships():
+		var food_stock := ship_supply(index,"food")
+		var cost := discoveries.entertain(food_stock)
+		if cost>0:
+			_set_ship_supply(index,"food",food_stock-cost)
+			return true
+	return false
+
+var balance := 0
+var bank_account: int:
+	get: return _bank_hundreds * 100 + _bank_coins
+var _bank_hundreds := 0
+var _bank_coins := 0
+var _bank_elapsed_days := 0
+var inventory: Array[String] = []
+var cargo: Dictionary = {} # ROM goods IDs serialized as decimal strings.
+@warning_ignore("integer_division")
+var water: int:
+	get: return _water_tenths / SUPPLY_SCALE
+@warning_ignore("integer_division")
+var food: int:
+	get: return _food_tenths / SUPPLY_SCALE
+var sailors: int:
+	get: return _sailors
+var voyage_lost: bool:
+	get: return _voyage_lost or fleet_defeated or (finale.stage == Finale.LOST and finale.scene.is_empty()) or pursuit.stage == 15 or (massawa.stage == Massawa.LOST and massawa.scene.is_empty())
+var sea_event_active: bool:
+	get: return _stowaway_step >= 0
+var supply_notice: String:
+	get:
+		if not is_at_sea(): return ""
+		if _sailors == 0: return "水手已全部倒下。"
+		if fleet_supply("water")==0 and fleet_supply("food")==0: return "淡水和粮食已耗尽，请尽快靠港补给。"
+		if fleet_supply("water")==0: return "淡水已耗尽，请尽快靠港补给。"
+		if fleet_supply("food")==0: return "粮食已耗尽，请尽快靠港补给。"
+		if _least_supply() < _daily_ration(): return "淡水或粮食不足一天，请尽快靠港补给。"
+		return ""
+var departure_notice: String:
+	get:
+		if not _can_use_departure_counter(): return ""
+		if _least_supply() < _minimum_departure_supply():
+			return "淡水和粮食各至少需要 %.1f 桶，补给后才能出港。" % (float(_minimum_departure_supply()) / SUPPLY_SCALE)
+		if not _departure_confirmation: return ""
+		if _least_supply() < 10 * _sailors: return "出港所职员　补给不多，确定要出港吗？"
+		@warning_ignore("integer_division")
+		return "出港所职员　大约可以航行 %d 天。要出港吗？" % (_least_supply() / _sailors)
+var crew_names: Array[String]:
+	get:
+		if captain_id == "otto":
+			var officers: Array[String] = [captain_name]
+			if otto.stage >= Otto.SCOUT: officers.append("马修")
+			return officers
+		if captain_id == "ali":
+			var members: Array[String] = [captain_name]
+			if ali.stage >= Ali.SUBSCRIPTIONS:members.append("萨利姆")
+			return members
+		if captain_id == "catalina":
+			var members: Array[String] = [captain_name]
+			if _ship: members.append("弗朗科·萨努德")
+			if campaign.stage>=Catalina.JOAO_RUMOR:members.append("安德烈亚·吉吉")
+			if campaign.stage >= Catalina.LISBON_INN and campaign.stage <= Catalina.CEUTA: members.append("露琪亚")
+			return members
+		if captain_id == "pietro":
+			var party: Array[String] = [captain_name]
+			if _ship: party.append("卡米洛")
+			if pietro.stage == Pietro.HOME: party.append("法布里斯·法雷尔")
+			return party
+		if captain_id == "ernst":
+			var members: Array[String] = [captain_name]
+			if _ship: members.append("斯塔滕")
+			if ernst.stage >= Ernst.WITH_PAULA: members.append("保拉")
+			return members
+		var names: Array[String] = ["约翰·法雷尔"]
+		if _commissioned:
+			names.append("洛克·阿莱姆克尔")
+		if _enrico:
+			names.append("恩里科·马廖尼")
+		if crown.stage != 6 and (_stowaway_step == STOWAWAY_JOINED or _stowaway_step >= STOWAWAY_ROSTER_STEP):
+			names.append(DOMINGO)
+		return names
+var ship_name: String:
+	get:
+		if _ship and _yard_fittings.get("flagship", {}).has("name"):
+			return str(_yard_fittings.flagship.name)
+		if _ship and captain_id == "otto": return "巴克斯号" if _fleet_class == "bacchus" else "辛普尔顿号"
+		return {"ali":"萨瓦尼号","catalina":campaign.chosen_ship,"ernst":"墨卡托号","pietro":"猎鹰号"}.get(captain_id,SHIP) if _ship else ""
+var _commissioned := false
+var _ship := false
+var _enrico := false
+var _tavern_gift := false
+var farewell_page := -1
+const FAREWELL_PAYMENT_PAGE := 15
+const FAREWELL_LINES := [
+	"老板娘　约翰少爷，到底出了什么事？满城都在议论呢。",
+	"露琪亚　你真的要出海了？",
+	"约翰　是啊，这是我们法雷尔家的传统。",
+	"约翰　不过，出海的钱还没着落呢。",
+	"露琪亚　那你就当个吟游诗人赚钱吧！我来唱歌。",
+	"老板娘　露琪亚，别说傻话了。",
+	"老板娘　约翰少爷，这里有一千枚金币。请您拿去用吧。",
+	"洛克　嘿，看这酒馆生意冷清，你倒攒下了不少私房钱啊。",
+	"老板娘　我们酒馆生意冷清，还真是对不住您了！",
+	"老板娘　来，约翰少爷，请收下吧。",
+	"约翰　不，这钱我不能收。我现在可还不起。",
+	"老板娘　不要紧的。",
+	"老板娘　公爵原本不让我说，其实这钱是他托我保管的。",
+	"老板娘　他说，要是约翰少爷来了，就交给您。",
+	"约翰　父亲他……",
+	"洛克　不过，拿这些钱出海，还是少了点。",
+	"洛克　对了，少爷，去找夫人商量商量怎么样？",
+	"约翰　这可办不到。我连家门都进不去了。",
+	"露琪亚　什么呀，我替你捎个口信就是了。",
+	"约翰　喂，露琪亚！",
+	"洛克　怎么样？她怎么说？",
+	"露琪亚　她想让你晚上十点到午夜之间去宅邸。",
+	"老板娘　那就去旅馆住下，请他们晚上十点叫你出发。",
+	"老板娘　想自己定时间，他们问你早上八点出发好不好时，选取消就行了。",
+	"约翰　谢谢你，露琪亚。谢谢您，卡洛塔。",
+]
+var _visited_mother := false
+var mother_page := -1
+const MOTHER_LINES := [
+	"母亲　约翰，你父亲都告诉我了。",
+	"母亲　他竟然要你立刻离开这个家，真够狠心的。",
+	"约翰　请别担心。我一定会找到祭司王约翰的国度，回到您身边。",
+	"洛克　夫人，这是法雷尔家的人命里注定要做的事。",
+	"洛克　对了，提督……啊，不，公爵大人，听说他和哪位贵族起了争执？",
+	"母亲　是啊，我听说他和马丁内斯侯爵意见不合。",
+	"洛克　这就是症结了。公爵大人因此走不开，离不了国。",
+	"洛克　依我看，他正需要一位出色的提督替他出海。",
+	"母亲　哎呀，洛克，真看不出你心思这么灵。",
+	"洛克　那是，我跟公爵大人多少年了。",
+	"洛克　不管怎么说，少爷肯出海，总算有了长进。",
+	"洛克　要锻炼男子汉，还有什么地方比船上更好？",
+	"母亲　既然如此，约翰就托付给你了。",
+	"母亲　还有，约翰，露琪亚都告诉我了。你正为出海的盘缠发愁吧？",
+	"母亲　事情来得突然，我没来得及准备金币。这个你拿去吧。",
+	"母亲　这件金发饰，是你父亲当年送给我的。",
+	"母亲　把它卖了，换些盘缠。别告诉你父亲。",
+	"母亲　约翰，一路上千万小心。愿上帝保佑你。",
+]
+var _church_gift := "pending"
+var _second_church_visit := false
+var _departed := false
+var _departure_confirmation := false
+var _water_tenths := 0
+var _food_tenths := 0
+var _sailors := 0
+var _shortage_progress := 0
+var _voyage_lost := false
+var prize_ship_name := ""
+var _sea_days := 0
+var _sea_distance := 0.0
+var _departure_day := 0
+var _continuous_sea_days := 0
+var _stowaway_step := STOWAWAY_NOT_STARTED
+var discoveries := preload("res://adventure_fame.gd").new()
+var massawa := Massawa.new()
+var nagasaki := Nagasaki.new()
+var finale := Finale.new()
+var naval: NavalBattle
+var fleet_battle: NavalBattle
+var fleet_contacts := FleetContacts.new(FleetCatalog.voyages(), recruit_roster)
+var fleet_defeated := false
+var fleet_prizes: Array[Dictionary] = []
+var _fleet_hull := -1
+var _fleet_ammo := -1
+var _fleet_guns := -1
+var _fleet_class := ""
+var _fleet_yard := FleetYard.Shipyard.new()
+var _used_yard_sold := {}
+var _yard_fittings := {}
+var _earned_piracy_fame := 0
+var prize_captain := ""
+var pursuit := Pursuit.new()
+var crown := Crown.new()
+var equipped_weapon := ""
+var equipped_armor := ""
+var adventure_fame: int:
+	get: return mini(50000, chart.fame + discoveries.total() + guild_jobs.adventure_bonus + (1000 if pietro.stage >= Pietro.STAFF_COMMISSION else 0) + (5000 if pietro.stage >= Pietro.ZIPANG_MESSAGE else 0) + (1000 if crown.stage >= 5 else 0) + (5000 if massawa_restored() else 0) + (Nagasaki.DEPARTURE_FAME if nagasaki.stage == Nagasaki.COMPLETE else 0))
+var piracy_fame: int:
+	get:
+		return clampi(_earned_piracy_fame + _story_piracy_fame() - guild_jobs.piracy_loss, 0, NavalBattle.MAX_PIRACY_FAME)
+var collector_contract := false
+# Coordinates are reachable water cells adjoining the ROM harbor symbol.
+# Food quotes are one-barrel transactions measured by measure_regional_piers.py.
+static var REGIONAL_PIERS := Harbors.regional_piers()
+var regional_id := -1
+var identity_armed := false
+var tavern_page := -1
+var tavern_seen := false
+var last_receipt := ""
+const MISSING_LINES := [
+	"洛克　提督，有件事我一直放心不下。",
+	"约翰　怎么了，洛克？",
+	"洛克　刚才在码头上，我听到了一个奇怪的传闻。",
+	"洛克　也不知道是真是假。听说葡萄牙的王储最近失踪了。",
+	"约翰　什么？阿尔贝托殿下失踪了？",
+	"约翰　要是真的，这事可非同小可……",
+	"恩里科　王室和法雷尔公爵家都有不少仇敌。",
+	"恩里科　国外有西班牙和奥斯曼帝国，国内还有一心要闭关的马丁内斯侯爵……",
+	"洛克　对了，提督，您见过阿尔贝托殿下吧？",
+	"约翰　见过，不过那是很久以前的事了。",
+	"约翰　他和我不一样，做什么都很认真。我们俩其实不太谈得来。",
+	"约翰　可他真心为葡萄牙的将来着想，这点我很佩服。",
+	"约翰　咦，多明戈呢？怎么没见到他？",
+	"洛克　说不定是去旅馆了吧。",
+	"约翰　我还是有点担心。我先回旅馆看看。",
+]
+var seville_tick := 11
+var seville_slot := -1
+
+
+static var FOREIGN_TOWNS := Harbors.foreign_towns()
+static var PORT_DOORS := Harbors.door_tables()
+
+func foreign_port() -> String:
+	var port := location.trim_suffix("_room")
+	return port if port in FOREIGN_TOWNS else ""
+
+func facility_steps() -> Dictionary:
+	var steps := {}
+	if PORT_DOORS.has(foreign_port()):
+		var doors: Dictionary = PORT_DOORS[foreign_port()].data
+		for key: String in doors:
+			var pair: Array = doors[key]
+			steps[int(key)] = Vector2i(int(pair[0]), int(pair[1]))
+	else:
+		for slot in Seville.STEPS.size():
+			steps[slot] = Seville.STEPS[slot]
+	return steps
+
+func facility_name(slot: int) -> String:
+	if slot == 10 and current_port_id() in MOSQUE_PORTS: return "清真寺"
+	if slot == 7 and current_port_id() in [9,18,27,34]: return "收藏家宅邸"
+	if captain_id in ["catalina","otto"] and foreign_port() == "seville" and slot == 7: return "司令室"
+	if slot == 7 and Cartography.MASTERS.has(current_port_id()): return Cartography.MASTERS[current_port_id()] + "的地图工房"
+	if foreign_port() == "massawa" and slot == 7:
+		return "王宫" if massawa.stage >= Massawa.SIEGE_RUMOR else "西南宅邸"
+	return "收藏家宅邸" if foreign_port() == "bordeaux" and slot == 7 else Seville.NAMES[slot]
+
+func massawa_restored() -> bool:
+	return massawa.stage in [Massawa.FAREWELL, Massawa.COMPLETE]
+
+func current_port_id() -> int:
+	if location == "regional_pier": return regional_id
+	return int(TOWN_IDS.get(foreign_port(), 0))
+
+func _audience_pending() -> bool:
+	return location == "massawa_room" and seville_slot == 7 and massawa.stage in [Massawa.RETURN_AUDIENCE, Massawa.SIEGE_RUMOR, Massawa.DEFENSE_AUDIENCE, Massawa.CORONATION]
+
+func facility_open(slot: int) -> bool:
+	if captain_id=="otto" and slot==7 and current_port_id()==1 and otto.stage==Otto.APPOINTMENT and not otto.challenged:return true
+	if captain_id=="ali" and current_port_id()==0 and slot==7:return ali.stage==Ali.DUCHESS
+	if captain_id == "catalina" and slot == 7:
+		if foreign_port() == "seville": return campaign.stage <= Catalina.SEIZURE
+		if foreign_port() == "lisbon": return campaign.stage in [Catalina.PEROT_TIP, Catalina.FIFTEEN_THOUSAND, Catalina.CAPTIVE, Catalina.LISBON_MANOR]
+		if foreign_port() == "massawa": return campaign.stage >= Catalina.AKSUM
+	if captain_id == "pietro" and foreign_port() == "lisbon" and slot == 7: return pietro.stage >= Pietro.SPONSOR
+	if captain_id == "ernst" and current_port_id() == Ernst.CHANG_AN and slot == 7: return ernst.stage >= Ernst.FIND_HOME
+	if slot == 7 and foreign_port() == "sakai": return finale.stage == Finale.SAKAI_VISIT
+	if foreign_port() == "massawa" and slot == 7:
+		return massawa.stage in [Massawa.FIRST_AUDIENCE, Massawa.PIETRO_PLAN, Massawa.RETURN_AUDIENCE, Massawa.SIEGE_RUMOR, Massawa.DEFENSE_AUDIENCE, Massawa.PIETRO_DELIVERY, Massawa.CORONATION, Massawa.FAREWELL, Massawa.COMPLETE]
+	if slot == 7:
+		return foreign_port() == "bordeaux" or Harbors.mansion_open(current_port_id())
+	return not Harbors.exterior_only(current_port_id(), slot) and Seville.is_open(slot, seville_tick)
+
+func _appointment_ticks() -> int:
+	if not location.ends_with("_room"):return 0
+	var now:=_bank_elapsed_days*48+seville_tick
+	if captain_id=="catalina" and campaign.stage==Catalina.LISBON_INN and campaign.investigation_step==1 and current_port_id()==0 and seville_slot==4:
+		return maxi(0,campaign.due_tick-now)
+	if captain_id=="otto" and otto.stage==Otto.MEETING and current_port_id()==otto.meeting_port and seville_slot==1:
+		return maxi(0,otto.due-now)
+	return 0
+
+func inn_port_information() -> String:
+	var state := economy.port_state(current_port_id())
+	if state.is_empty():
+		return ""
+	var owner: int = state.owner
+	var status := "中立港" if owner == Economy.NEUTRAL else "%s同盟港" % Court.COUNTRY_NAMES[owner]
+	var lines: Array[String] = ["%s · %s" % [port_display_name(), status]]
+	for nation in Court.COUNTRY_NAMES.size():
+		lines.append("%s　%d%%" % [Court.COUNTRY_NAMES[nation], state.shares[nation]])
+	return "\n".join(lines)
+
+func street_conversations() -> Dictionary:
+	if foreign_port() == "port_29" and not location.ends_with("_room") and seville_tick >= 8 and seville_tick < 40:
+		return {"street_permit_tip": {"position": Vector2i(3, 16), "stand": Vector2i(2, 16)}}
+	return {}
+
+func calendar_text() -> String:
+	var date := calendar_date(_bank_elapsed_days)
+	return "%d年%d月%d日" % [date.x, date.y, date.z]
+
+func port_display_name() -> String:
+	return "阿克苏姆" if foreign_port() == "massawa" and massawa_restored() else str(discoveries.PORTS.data[TOWN_IDS[foreign_port()]].name)
+
+func title_text() -> String:
+	if location == "regional_pier": return str(discoveries.PORTS.data[regional_id].name) + " · 出港所"
+	if location.ends_with("_room"):
+		return port_display_name() + " · " + facility_name(seville_slot)
+	return port_display_name() if location in FOREIGN_TOWNS else str(LOCATIONS[location])
+
+
+func location_kind() -> String:
+	if location in FOREIGN_TOWNS: return "foreign_street"
+	if location.ends_with("_room"): return "foreign_room"
+	return location
+
+func narrative_text() -> String:
+	if not ali.scene.is_empty():
+		var line:String=ali.text()
+		if ali.scene=="second_sultan":line=line.replace("{allies}",str(economy.allied_port_count(2)))
+		return line
+	if captain_id=="ali" and ali.stage==Ali.RAISE_FUNDS and location.ends_with("_room") and seville_slot==8 and current_port_id()==13:return "夏洛克给宅邸的报价是 %d 块金锭（%d 金币）。" % [ali.quotation,ali.quotation*10000]
+	if not otto.scene.is_empty(): return otto.text()
+	if not campaign.scene.is_empty():return campaign.text()
+	if not pietro.scene.is_empty(): return pietro.text()
+	if not ernst.scene.is_empty(): return ernst.text()
+	if at_workshop():
+		if chart.client == current_port_id(): return "已签订测绘契约。已绘 %d 格，本次可报告 %d 格。" % [chart.surveyed, chart.pending]
+		if not chart.trained: return "绘图师可以教授制图术。航海术、知识、直感三项能力均须达到 75。"
+		return "绘图师愿意接受你在海上测绘的成果。"
+	if captain_id != "joao" and location == "sea": return ship_name + "正在航行。"
+	if not finale.scene.is_empty(): return finale.text()
+	if finale.is_complete(): return "约翰·法雷尔航海记　完"
+	if not nagasaki.scene.is_empty(): return nagasaki.text()
+	if massawa.is_battle():
+		return "海战　旗舰已抵达战场边缘，可以撤退。" if massawa.at_battle_edge else "海战　旗舰距北侧边界还有 %d 格，本回合可向北机动 3 格。" % (massawa.edge_steps_remaining * 3)
+	if not massawa.scene.is_empty(): return massawa.text()
+	if pursuit.stage == 16 and pursuit.scene.is_empty():
+		return "海战　十回合内未分胜负。选择机动，拉开与敌舰的距离。"
+	if not pursuit.scene.is_empty(): return pursuit.text()
+	if not crown.scene.is_empty(): return crown.text()
+	if location == "pier" and crown.stage == 2: return "恩里科　提督，得赶快带殿下去王宫。"
+	if location == "palace": return _court_status()
+	if tavern_page >= 0: return MISSING_LINES[tavern_page]
+	if farewell_page >= 0: return FAREWELL_LINES[farewell_page]
+	if mother_page >= 0: return MOTHER_LINES[mother_page]
+	match location_kind():
+		"summons": return "洛克　少爷！约翰少爷！又跑到哪儿去了？\n约翰　要是让洛克逮住，又得听他念叨半天。去红鲸亭坐坐吧。"
+		"inn_intro": return "露琪亚　约翰，你用鲁特琴伴奏，我来唱，好吗？\n老板娘　露琪亚，你跟公子说话也这么随便！约翰少爷，府上的洛克正到处找您呢。"
+		"street": return "约翰　看来躲不过了。我这就回家看看，父亲究竟有什么事。"
+		"manor": return "莱昂　约翰，书本上的东西你已经学得够多了。出海去，替我找到传说中的祭司王约翰王国。你的船在造船厂。\n莱昂　洛克，我把他交给你。海上该怎样掌船、怎样带人，你尽管教他。"
+		"square": return "从港区可去造船厂领船，也可以到教堂拜访神父。"
+		"yard":
+			return "赫尔墨斯二号已交付。这艘三角帆卡拉维尔船在港内等你。" if _ship else "洛克　老师傅，公爵的船可完工了？\n造船师　赫尔墨斯二号早就备好了！跟莱昂公爵当年出海的第一艘船一样，挂三角帆，手生也容易掌舵。"
+		"church":
+			if nagasaki.stage == Nagasaki.COMPLETE: return "恩里科已在长崎踏上传教之旅。"
+			if not _enrico:
+				return "司祭　这位是方济各会派来的恩里科神父。教廷希望他去日本传教，想请你载他一程。\n约翰　日本？父亲说那是远东海上的美丽岛国。可我连伊比利亚都没离开过啊。\n恩里科　哪怕要走上几年也没关系。请带我去日本吧。"
+			if _second_church_visit and _church_gift == "pending" and _sea_days == 0:
+				return "司祭　约翰少爷，恩里科神父就托付给您了。还有，这些金币请收下，贴补些出海的费用吧。"
+			return "恩里科已加入船队，将随约翰一同出航。"
+		"market": return "" if _ship else "交易所老板　您有了船，再来找我吧。"
+		"bank": return "" if at_bank() else "门关着。港内时间　" + Seville.clock_text(seville_tick)
+		"shop":
+			if _may_claim_rapier(): return "店员为约翰留了一柄刺剑，作为启航的赠礼。"
+			if not Outfitter.is_open(seville_tick): return "门关着。港内时间　" + Seville.clock_text(seville_tick)
+			return "今夜柜台开放特别库存。" if Outfitter.is_night(seville_tick) else "道具店柜台正在营业。"
+		"inn":
+			if _visited_mother: return ""
+			return "露琪亚答应替约翰给母亲捎个口信。" if _tavern_gift else "红鲸亭的老板娘和露琪亚都在。"
+		"home":
+			if _visited_mother:
+				return "约翰已经向母亲道过别了。"
+			if _tavern_gift:
+				return "露琪亚捎来了回话。母亲请约翰在晚上十点到午夜之间来宅邸。"
+			return "宅邸的门安静地关着。"
+		"pier":
+			if not _ship: return "洛克提醒约翰，先到造船厂接收公爵为他订造的船。"
+			if nagasaki.stage == Nagasaki.COMPLETE: return "船队已备妥，可以出港。"
+			if not _enrico: return "赫尔墨斯二号已就绪。出发前，先到教堂与恩里科神父会合。"
+			if balance == 0 and not _departed:
+				return "洛克　少爷，咱们身上一枚金币都没有。红鲸亭的老板娘跟公爵是老相识，也许能帮得上忙。\n出港所职员　打算现在启航吗？"
+			return "赫尔墨斯二号已备妥。洛克和恩里科都在船上。"
+		"sea": return "赫尔墨斯二号正在航行。"
+		"foreign_street": return calendar_text() + "　" + Seville.clock_text(seville_tick)
+		"foreign_room":
+			if location in ["bordeaux_room","madeira_room"] and seville_slot == 4 and tavern_seen and crown.stage == 0:
+				return "旅馆老板　多明戈？他刚跟一个人匆匆往造船厂那边去了。"
+			if _at_collector():
+				return "你已与这位收藏家签订独家报告契约。" if collector_contract and collector_port == current_port_id() else "收藏家想与你签订契约，由你向他报告旅途中发现的事物。"
+			if captain_id == "joao" and location == "seville_room" and seville_slot == 7: return "洛克　提督，这座宅邸上了锁，我们进不去。"
+			if not facility_open(seville_slot): return "门关着。港内时间　" + Seville.clock_text(seville_tick)
+			if seville_slot == 5: return _court_status()
+			return ""
+	return ""
+
+
+func actions() -> Array[Dictionary]:
+	if not ali.scene.is_empty() or ali.is_complete():return ali.actions()
+	if fleet_battle != null:
+		if not str(fleet_battle.snapshot().result).is_empty(): return [{"id": "fleet_finish", "label": "确认海战结算"}]
+		return fleet_battle.actions()
+	if otto.is_complete(): return []
+	if otto.duel != null or otto.battle != null or not otto.scene.is_empty(): return otto.actions(balance)
+	if campaign.is_complete():return []
+	if not campaign.scene.is_empty() or campaign.battle != null or campaign.duel != null:return campaign.actions()
+	if pietro.is_complete(): return []
+	if not pietro.scene.is_empty(): return pietro.actions()
+	if ernst.is_complete(): return []
+	if not ernst.scene.is_empty(): return ernst.actions()
+	if finale.is_complete(): return []
+	if finale.is_battle() and naval != null: return naval.actions()
+	if finale.is_duel() or not finale.scene.is_empty(): return finale.actions()
+	if not nagasaki.scene.is_empty(): return nagasaki.actions()
+	if massawa.is_battle():
+		if massawa.at_battle_edge: return [{"id":"massawa_retreat", "label":"下令撤退"}]
+		return [{"id":"massawa_maneuver", "label":"驶向战场边缘"}]
+	if not massawa.scene.is_empty(): return massawa.actions()
+	if pursuit.is_sea_scene() or not pursuit.scene.is_empty(): return pursuit.actions()
+	if not crown.scene.is_empty(): return crown.actions()
+	var result: Array[Dictionary] = []
+	if _choosing_fortune_partner:
+		var members := fortune_partners()
+		for id: String in members:
+			_offer(result, "read_partner_" + id, str(members[id][0]))
+		_offer(result, "cancel_partner", "结束占卜")
+		return result
+	if _host_conversation_port >= 0 and _host_conversation_port == current_port_id():
+		_offer_host_conversation(result)
+		if not result.is_empty(): return result
+	if mother_page >= 0:
+		_offer(result, "mother_next", "继续")
+		return result
+	if farewell_page >= 0:
+		_offer(result, "farewell_next", "继续")
+		return result
+	if not recruitment_port().is_empty() and balance>=10:_offer(result,"tavern_drink","请水手喝酒 · 10 金币")
+	if tavern_page >= 0:
+		_offer(result, "missing_next", "继续")
+		return result
+	match location_kind():
+		"summons", "inn_intro": _offer(result, "next", "继续")
+		"street": _offer(result, "go_home", "回家见父亲")
+		"manor": _offer(result, "accept", "领命，与洛克同行")
+		"square":
+			if _ship or crown.stage in [2, 3] or nagasaki.stage == Nagasaki.TO_NAGASAKI: _offer(result, "palace", "去王宫")
+			for id in VISIT_LABELS:
+				_offer(result, id, VISIT_LABELS[id])
+		"yard":
+			if not _ship: _offer(result, "take_ship", "接收赫尔墨斯二号")
+			elif not facility_open(2): _offer(result, "wait_open", "等到开门")
+		"market":
+			if not facility_open(0): _offer(result, "wait_open", "等到开门")
+		"church":
+			if not _enrico and not _departed: _offer(result, "recruit", "邀请神父同行")
+			elif _sea_days == 0 and _second_church_visit and _church_gift == "pending":
+				_offer(result, "accept_gift", "收下 1,000 金币")
+				_offer(result, "donate_gift", "托司祭捐给穷人")
+				_offer(result, "decline_gift", "婉谢赠礼")
+		"shop":
+			if _may_claim_rapier():
+				_offer(result, "get_rapier", "领取赠礼 · 刺剑")
+			if not Outfitter.is_open(seville_tick):
+				_offer(result, "wait_open", "等到开门")
+		"inn":
+			if pursuit.stage > 0 and not Seville.is_open(1, seville_tick):
+				_offer(result, "wait_open", "等到开门")
+			if not _tavern_gift:
+				_offer(result, "tavern_gift", "向酒馆的朋友道别")
+		"home":
+			if _tavern_gift and not _visited_mother:
+				_offer(result, "night_visit", "拜别母亲" if seville_tick >= 44 else "等到夜间拜别母亲")
+		"pier", "regional_pier":
+			if location == "regional_pier" and TOWN_IDS.find_key(regional_id) != null:
+				_offer(result, "enter_harbor_town", "进入港口街区")
+			_offer_departure(result, "出港")
+		"sea":
+			if sea_event_active: _offer(result, "sea_event_next", "继续")
+		"guild":
+			if not Seville.is_open(6, seville_tick):
+				_offer(result, "wait_open", "等到开门")
+		"bank":
+			if not at_bank():
+				_offer(result, "wait_open", "等到开门")
+		"palace":
+			if not Seville.is_open(5, seville_tick): _offer(result, "wait_open", "等到开门")
+			_offer(result, "back", "回到港区")
+		"foreign_street":
+			for id: String in street_conversations():
+				_offer(result, id, "和路人聊聊免税证")
+			if finale.stage == Finale.DEPARTURE and current_port_id() == finale.south_port:
+				if _bank_elapsed_days < finale.rendezvous_day or seville_tick > Finale.LAST_DEPARTURE_TICK:
+					_offer(result, "wait_rendezvous", "在港内等到次日上午九点")
+				elif seville_tick < Finale.FIRST_DEPARTURE_TICK:
+					_offer(result, "wait_rendezvous", "在港内等到今天上午九点")
+			for slot in facility_steps():
+				_offer(result, "door_%d" % slot, "去" + facility_name(slot))
+			if not (location in ["bordeaux","madeira"] and crown.stage == 1):
+				_offer_departure(result, "离开" + port_display_name())
+		"foreign_room":
+			if seville_slot == 11 and facility_open(11):
+				_offer(result, "fortune_life", "占卜人生运势")
+				_offer(result, "fortune_career", "占卜事业运")
+				if captain_id != "catalina": _offer(result, "fortune_love", "占卜恋爱运")
+				if not fortune_partners().is_empty(): _offer(result, "fortune_partner", "占卜伙伴运")
+			if seville_slot == 4 and facility_open(4):
+				if not Court.CAPITALS.has(current_port_id()) and not economy.port_state(current_port_id()).is_empty():
+					_offer(result, "inn_port_info", "查询本港各国支持率")
+				_offer(result, "inn_stay", "在旅馆住宿")
+			if _appointment_ticks() > 0:
+				_offer(result,"wait_appointment","等到约定时间")
+			if at_workshop():
+				if not chart.trained and workshop_tuition() > 0 and balance >= workshop_tuition():
+					_offer(result, "learn_map", "学习制图术　%d 金币" % workshop_tuition())
+				if chart.trained and chart.client != current_port_id():
+					_offer(result, "sign_map", "与绘图师签约")
+				if chart.client == current_port_id() and chart.pending > 0:
+					_offer(result, "submit_map", "报告地理发现")
+				if not TreasureCharts.first_held(inventory).is_empty() and balance >= TreasureCharts.APPRAISAL_PRICE:
+					_offer(result,"appraise_treasure_map","鉴定藏宝图 · 20000 金币")
+			if _audience_pending(): _offer(result, "massawa_audience", "上前觐见国王")
+			if _at_collector() and (not collector_contract or collector_port != current_port_id()):
+				_offer(result, "sign_collector", "签订独家报告契约")
+			if _at_collector() and collector_contract and collector_port == current_port_id():
+				for report: Dictionary in discoveries.pending_reports():
+					_offer(result, "report_%d" % report.id, "报告发现 · " + str(report.finding))
+			if seville_slot != 7 and not Harbors.exterior_only(current_port_id(), seville_slot) and not facility_open(seville_slot):
+				_offer(result, "wait_open", "等到开门")
+			if seville_slot == 3:
+				_offer_departure(result, "离开" + port_display_name())
+			_offer(result, "to_street", "回到" + port_display_name() + "街头")
+	_offer_court_actions(result)
+	if at_worship_counter():
+		_offer(result, "worship_pray", "礼拜")
+		_offer(result, "worship_donate", "捐款")
+	_offer_host_conversation(result)
+	_offer_outfitter(result)
+	_offer_guild_jobs(result)
+	if treasure_guild_open():_offer(result,"treasure_clue","打听王室寻宝委托")
+	if at_supply_pier() and not prize_ship_name.is_empty():
+		if _enrico and prize_captain != "enrico": _offer(result, "captain_enrico", "任命恩里科为俘获船船长")
+		if prize_captain != "rocco": _offer(result, "captain_rocco", "任命洛克为俘获船船长")
+	_offer_fleet_yard(result)
+	if captain_id == "otto" and otto.stage == Otto.LAST_BATTLE and otto.challenged and _bank_elapsed_days < otto.due:
+		if location.ends_with("_room") and seville_slot == 4 and facility_open(4):
+			_offer(result, "otto_wait_date", "在旅馆等到约定日期")
+	if captain_id == "otto" and otto.stage == Otto.MEETING and current_port_id() == otto.meeting_port:
+		if location.ends_with("_room") and seville_slot == 1 and _bank_elapsed_days * 48 + seville_tick < otto.due and Seville.is_open(1, otto.due % 48):
+			_offer(result, "otto_wait_meeting", "在酒馆等到约定时刻")
+	if location in VISIT_LABELS:
+		_offer(result, "back", "回到港区")
+	return result
+
+
+func rename_prize(name: String) -> bool:
+	var trimmed := name.strip_edges()
+	if prize_ship_name.is_empty() or trimmed.is_empty() or trimmed.length() > 24: return false
+	prize_ship_name = trimmed
+	return true
+
+func _offer(list: Array[Dictionary], id: String, label: String) -> void:
+	list.append({"id": id, "label": label})
+
+
+func has_tax_permit(issuer: int) -> bool:
+	return issuer>=0 and issuer<Court.COUNTRY_NAMES.size() and Outfitter.item(35+issuer).name in inventory
+
+
+func has_privateer_permit(issuer: int) -> bool:
+	return issuer>=0 and issuer<Court.COUNTRY_NAMES.size() and Outfitter.item(29+issuer).name in inventory
+
+
+func fleet_flag() -> int:
+	var seized_under_pirate_colours := captain_id=="catalina" and _ship and diplomacy.allegiance<0
+	return Diplomacy.PIRATE_FLAG if diplomacy.pirate_flag or seized_under_pirate_colours else country_id
+
+
+func _court_fame() -> Dictionary:
+	return {"adventure":adventure_fame,"trade":economy.trade_fame,"piracy":piracy_fame}
+
+
+func _court_rank() -> int:
+	return maxi(court.rank,ali.noble_rank)
+
+
+func _uses_shared_court() -> bool:
+	return captain_id!="ali" or ali.stage>=Ali.RUMORS
+
+
+func _court_issuer() -> int:
+	if location=="palace" or (location.ends_with("_room") and seville_slot==5):
+		return Court.issuer_at(current_port_id())
+	return -1
+
+
+func _court_open() -> bool:
+	return Seville.is_open(5,seville_tick) if location=="palace" else facility_open(5)
+
+
+func _court_can_enter(issuer: int) -> bool:
+	return issuer>=0 and (fleet_flag()==Diplomacy.PIRATE_FLAG or court.admit(issuer,country_id,_court_rank()))
+
+
+func _court_can_request_asylum(issuer: int) -> bool:
+	return _court_can_enter(issuer) and issuer!=fleet_flag() and court.commission.is_empty()
+
+
+func _court_status() -> String:
+	var issuer := _court_issuer()
+	if not _court_open():
+		return "王宫尚未开放。"
+	if not _court_can_enter(issuer):
+		return "卫兵　请携召见通知或爵位凭证入宫。"
+	if diplomacy.requested_asylum==issuer:
+		return "改换国籍和舰队旗帜会改变你效力的国家，部分剧情委托可能无法继续。"
+	var status := "%s王宫　爵位 %d"%[Court.COUNTRY_NAMES[issuer],_court_rank()]
+	status+="\n王室对你的态度 %d"%diplomacy.standing(issuer)
+	if has_tax_permit(issuer):
+		var expiry := Court.expiry(calendar_date(_bank_elapsed_days))
+		status+="\n免税许可证适用于该国同盟港，至 %d 年 %d 月 1 日失效。"%[floori(expiry/100.0),expiry%100]
+	if has_privateer_permit(issuer):
+		status+="\n持有该国的私掠证。"
+	if court.can_deliver(issuer):
+		status+="\n可向该国君主呈交王室委托。"
+	if issuer!=int(court.commission.get("nation",-1)):
+		return status
+	var goal: int=court.commission.target
+	match court.commission.kind:
+		"cargo": status+="\n王室委托　交付 %d 箱%s。"%[goal,MARKET_DATA.data.names[int(court.commission.good)]]
+		"alliance": status+="\n王室委托　将同盟港数量增加到 %d。"%goal
+		"treasure": status+="\n王室委托　寻找%s，带回王宫。公会可以帮你打听消息。"%Outfitter.item(court.commission.treasure).name
+		"discovery": status+="\n王室委托　调查新地点，找到一项此前未知的发现物。"
+		"naval": status+="\n王室委托　击败一支%s海军舰队。"%Court.COUNTRY_NAMES[int(court.commission.adversary)]
+		"letter","treaty":
+			if court.commission.delivered: status+="\n已获得答复，可向本国王室复命。"
+			else:
+				var contact: String = Court.COUNTRY_NAMES[int(court.commission.adversary)]
+				status+="\n王室委托　赴%s呈递国书。"%contact if court.commission.kind=="letter" else "\n王室委托　赴%s商议条约。"%contact
+		"adventure": status+="\n王室委托　将冒险声望提高到 %d。"%goal
+		"piracy": status+="\n王室委托　将海盗声望提高到 %d。"%goal
+	return status
+
+
+func _announce_court_invitation(slot: int) -> void:
+	if not _uses_shared_court() or fleet_flag()==Diplomacy.PIRATE_FLAG or not _ship or not ali.scene.is_empty() or not facility_open(slot):
+		return
+	court.rank=_court_rank()
+	var state := economy.port_state(current_port_id())
+	if court.announce(country_id,int(state.get("owner",-1)),_court_fame()):
+		last_receipt="收到王宫召见通知，请到%s首都觐见。"%Court.COUNTRY_NAMES[country_id]
+
+
+func _offer_court_actions(choices: Array[Dictionary]) -> void:
+	var issuer := _court_issuer()
+	if not _court_open() or not _court_can_enter(issuer):
+		return
+	if diplomacy.requested_asylum==issuer:
+		_offer(choices,"court_asylum_confirm","确认改换国籍")
+		_offer(choices,"court_asylum_cancel","保留原有国籍")
+		return
+	_offer(choices,"court_diplomacy","查看各国关系")
+	_offer(choices,"court_influence","查看各海域同盟与收益")
+	if issuer==fleet_flag():
+		var grant := diplomacy.royal_gold(issuer)
+		_offer(choices,"court_aid_gold","领取王室援助 · %d 金币"%grant if grant>0 else "申请资金援助")
+		var ship_index := diplomacy.royal_ship(issuer)
+		if ship_index>=0:
+			var model := FleetYard.Shipyard.campaign_model(COURT_SHIP_MODELS[ship_index])
+			_offer(choices,"court_aid_ship","领取王室船舶 · %s"%model.name)
+		else:
+			_offer(choices,"court_aid_ship","申请船舶援助")
+	if _court_can_request_asylum(issuer):
+		_offer(choices,"court_asylum","请求归化")
+	if _uses_shared_court() and court.invitation==issuer:
+		_offer(choices,"court_commission","接受王室委托")
+	if court.can_deliver(issuer):
+		_offer(choices,"court_deliver","呈递国书" if court.commission.kind=="letter" else "商议条约")
+	var good: int=court.commission.get("good",-1)
+	if court.commission_ready(issuer,_court_fame(),economy.allied_port_count(country_id),merchant_stock(good),discoveries.findings_count()):
+		_offer(choices,"court_complete","呈报王室委托")
+	var permit_cost := Court.tax_permit_cost(issuer,country_id,_court_rank())
+	if balance>=permit_cost and not has_tax_permit(issuer) and inventory.size()<Outfitter.PACK_LIMIT:
+		_offer(choices,"court_permit","申请免税许可证 · %d 金币"%permit_cost if permit_cost>0 else "申请免税许可证")
+	if Court.eligible_for_privateer(issuer,fleet_flag(),_court_fame()) and not has_privateer_permit(issuer) and inventory.size()<Outfitter.PACK_LIMIT:
+		_offer(choices,"court_privateer","申请私掠证")
+
+
+func _court_action(action_id: String, ship_name_input := "") -> bool:
+	var issuer := _court_issuer()
+	var fame := _court_fame()
+	var allies := economy.allied_port_count(country_id)
+	match action_id:
+		"court_influence":
+			var rows: Array[String] = []
+			var ports: Array[int] = economy.regional_alliances(issuer)
+			var revenues: Array[int] = economy.regional_revenues(issuer)
+			for region in COURT_REGIONS.size():
+				rows.append("%s　同盟港 %d　收益 %d"%[COURT_REGIONS[region],ports[region],revenues[region]])
+			last_receipt="\n".join(rows)
+			return true
+		"court_aid_gold":
+			var grant := diplomacy.royal_gold(issuer)
+			if grant<=0 or balance+grant>BANK_CASH_CAP:
+				last_receipt="王室暂时无法发放援助款。" if grant<=0 else "携带的金币过多，暂无法领款。"
+				return true
+			balance+=grant
+			diplomacy.claim_royal_gold(issuer)
+			last_receipt="已领取王室的资金援助。"
+			return true
+		"court_aid_ship":
+			var ship_index := diplomacy.royal_ship(issuer)
+			if ship_index<0 or not _ship or fleet_prizes.size()>=NavalBattle.FLEET_LIMIT-1:
+				last_receipt="王室暂时没有可以拨给你的船。" if ship_index<0 else "船队当前无法接收新船。"
+				return true
+			var model: String = COURT_SHIP_MODELS[ship_index]
+			var quote := FleetYard.Shipyard.used_offer(ship_index)
+			# Royal vessels have the standard used layout and 90% of the base durability.
+			quote.hull = int(quote.duration) * 9 / 10
+			if not ship_name_input.is_empty(): quote.name = ship_name_input
+			var id := "royal-%d-%d"%[issuer,_bank_elapsed_days]
+			while _yard_fittings.has(id):
+				id+="-"
+			_append_yard_vessel(id,model,quote)
+			diplomacy.claim_royal_ship(issuer)
+			last_receipt="%s已加入船队。"%quote.name
+			return true
+		"court_asylum":
+			return _court_can_request_asylum(issuer) and diplomacy.request_asylum(issuer,fleet_flag())
+		"court_asylum_cancel":
+			diplomacy.requested_asylum=-1
+			return true
+		"court_asylum_confirm":
+			if not _court_can_request_asylum(issuer) or not diplomacy.confirm_asylum(issuer): return false
+			court.invitation=-1
+			last_receipt="你已加入%s，舰队改悬该国旗帜。"%Court.COUNTRY_NAMES[issuer]
+			return true
+		"court_diplomacy":
+			var rows: Array[String] = []
+			for nation in Court.COUNTRY_NAMES.size():
+				rows.append("%s　国间关系 %d　个人态度 %d"%[Court.COUNTRY_NAMES[nation],diplomacy.relation(issuer,nation),diplomacy.standing(nation)])
+			last_receipt="\n".join(rows)
+			return true
+		"court_commission":
+			var available: Array=MARKET_DATA.data.ports[current_port_id()].buy
+			var candidates: Array[int]=[]
+			for good: int in available.size():
+				if int(available[good])>0:candidates.append(good)
+			var chosen := -1 if candidates.is_empty() else candidates[(court.rank+_bank_elapsed_days)%candidates.size()]
+			var targets: Array[int]=[]
+			var defeated: Array=fleet_contacts.save_state().resolved
+			for commander: Dictionary in FleetCatalog.COMMANDERS.data:
+				var fleet_name := "md-%02d"%int(commander.fleet)
+				var nation := FleetCatalog.national_affiliation(fleet_name)
+				if nation>=0 and nation!=country_id and nation not in targets and fleet_name not in defeated:
+					targets.append(nation)
+			var adversary := -1 if targets.is_empty() else targets[(_bank_elapsed_days+court.rank)%targets.size()]
+			var objective := {"discoveries":discoveries.findings_count(),"adversary":adversary,
+				"cargo_units":10+((_bank_elapsed_days+court.rank*7)%11)}
+			var assignment := (_bank_elapsed_days+court.rank)%4
+			var relic := next_royal_treasure()
+			if Court.leading_career(fame)=="adventure" and assignment>=2 and relic>=0:
+				for pair in [[31,84],[23,102]]:
+					var seller:=recruit_roster.contact_details(pair[1])
+					if seller.is_empty() or recruit_roster.is_hired(seller.id):continue
+					objective.treasure={"guild":pair[0],"seller":pair[1],"treasure":relic}
+					break
+			if Court.leading_career(fame)=="trade" and assignment>=2:
+				objective.envoy="letter" if assignment==2 else "treaty"
+			return court.begin_commission(issuer,country_id,fame,allies,chosen,(_bank_elapsed_days+court.rank)%2==0 or chosen<0,objective)
+		"court_deliver":
+			var treaty: bool = court.commission.get("kind")=="treaty"
+			if not court.deliver(issuer): return false
+			diplomacy.deliver_envoy(country_id,issuer,treaty)
+			last_receipt="收到%s王室的答复，请回本国复命。"%Court.COUNTRY_NAMES[issuer]
+			return true
+		"court_privateer":
+			if not Court.eligible_for_privateer(issuer,fleet_flag(),fame) or has_privateer_permit(issuer) or inventory.size()>=Outfitter.PACK_LIMIT: return false
+			inventory.append(Outfitter.item(29+issuer).name)
+			last_receipt="收到%s王室颁发的私掠证。"%Court.COUNTRY_NAMES[issuer]
+			return true
+		"court_complete":
+			var good: int=court.commission.good
+			var units: int=court.commission.target
+			var relic:=royal_relic_name()
+			if not relic.is_empty() and relic not in inventory:return false
+			if not court.complete_commission(issuer,fame,allies,merchant_stock(good),discoveries.findings_count()):return false
+			if captain_id=="ali": ali.noble_rank=1
+			if good>=0:take_goods(good,units)
+			last_receipt="王室确认委托完成，授予第 %d 级爵位。"%court.rank
+			if not relic.is_empty():
+				inventory.erase(relic)
+				var before := balance
+				balance = mini(BANK_CASH_CAP, balance + 100000)
+				last_receipt += "献宝赏金实收 %d 金币。" % maxi(0, balance - before)
+			return true
+		"court_permit":
+			var date := calendar_date(_bank_elapsed_days)
+			var cost := Court.tax_permit_cost(issuer,country_id,_court_rank())
+			balance-=cost
+			inventory.append(Outfitter.item(35+issuer).name)
+			var expiry := Court.expiry(date)
+			last_receipt="收到%s免税许可证，至 %d 年 %d 月 1 日失效。"%[Court.COUNTRY_NAMES[issuer],floori(expiry/100.0),expiry%100]
+			return true
+	return false
+
+
+const SHORE_RECORDS=preload("res://data/native_shore.json")
+const ShoreTerrain = preload("res://lisbon_terrain.gd")
+const NO_CAMP := Vector2i(-1, -1)
+const NATIVE_LANDING_CURSORS := {
+	Vector2i.UP: Vector2i(0,-1), Vector2i(1,-1): Vector2i(1,-1),
+	Vector2i.RIGHT: Vector2i(2,0), Vector2i(1,1): Vector2i(2,1),
+	Vector2i.DOWN: Vector2i(1,2), Vector2i(-1,1): Vector2i(0,2),
+	Vector2i.LEFT: Vector2i(-1,1), Vector2i(-1,-1): Vector2i(-1,0),
+}
+var camp_cell := NO_CAMP
+var camp_spring := false
+
+
+func generate_new_treasure_layout(seed: int) -> void:
+	treasure_seed = seed
+	var layout := TreasureCharts.native_layout(seed)
+	_treasure_rows.assign(layout.charts)
+	discoveries.set_initial_layout(captain_id,layout.active)
+
+
+func treasure_site(item: int) -> Vector2i:
+	if item < 90 or item > 99: return NO_CAMP
+	if _treasure_rows.is_empty(): return TreasureCharts.treasure_site(captain_id,item)
+	return TreasureCharts.site_at_row(_treasure_rows[item-90])
+
+
+func treasure_chart_site(name: String) -> Vector2i:
+	return treasure_site(TreasureCharts.chart_id(name)+10)
+
+
+func next_royal_treasure() -> int:
+	if _treasure_rows.is_empty(): return TreasureCharts.first_royal_treasure(captain_id,_excavated_royal)
+	var best := TreasureCharts.SHORE_ROWS
+	var chosen := -1
+	for item in range(90,97):
+		var row := _treasure_rows[item-90]
+		if row < best and item not in _excavated_royal:
+			best = row
+			chosen = item
+	return chosen
+
+
+func _active_treasure_sites() -> Array[Vector2i]:
+	var sites: Array[Vector2i] = []
+	if court.commission.get("kind")=="treasure" and court.commission.phase==4 and royal_chart_name() in inventory:
+		sites.append(royal_site())
+	if captain_id=="pietro":
+		if pietro.stage==Pietro.FIND_MEDAL and Pietro.MEDAL_MAP in inventory:
+			sites.append(treasure_site(97))
+		if pietro.stage==Pietro.FIND_STAFF and Pietro.STAFF_MAP in inventory:
+			sites.append(treasure_site(98))
+	return sites
+
+
+func _covered_by_shore_cursor(ship_cell: Vector2i, cursor: Vector2i, site: Vector2i) -> bool:
+	# Native $54E26 considers the 2 × 2 cells just above and left of the cursor.
+	var delta := ship_cell + cursor - site
+	delta.x = posmod(delta.x+1080,2160)-1080
+	return delta.x in [0,1] and delta.y in [0,1]
+
+
+func shore_target(ship_cell: Vector2i, direction: Vector2i) -> Vector2i:
+	var standard := ship_cell + direction*2
+	standard.x = posmod(standard.x,ShoreTerrain.WORLD.x)
+	if treasure_seed < 0: return standard
+	var sites := _active_treasure_sites()
+	if standard in sites: return standard
+	var cursor: Vector2i = NATIVE_LANDING_CURSORS[direction]
+	for site in sites:
+		if _covered_by_shore_cursor(ship_cell,cursor,site): return site
+	return standard
+
+
+func shore_landing_allowed(ship_cell: Vector2i, land_cell: Vector2i) -> bool:
+	if not is_at_sea() or voyage_lost or sea_event_active or discoveries.village_id >= 0: return false
+	var dx := absi(posmod(land_cell.x - ship_cell.x + 1080, 2160) - 1080)
+	var dy := absi(land_cell.y - ship_cell.y)
+	var allowed := dx in [0,2] and dy in [0,2] and maxi(dx,dy)==2
+	if not allowed and treasure_seed>=0 and (land_cell==camp_cell or land_cell in _active_treasure_sites()):
+		for cursor: Vector2i in NATIVE_LANDING_CURSORS.values():
+			if _covered_by_shore_cursor(ship_cell,cursor,land_cell):
+				allowed=true
+				break
+	if not allowed: return false
+	var terrain := ShoreTerrain.new()
+	if not terrain.is_water(ship_cell): return false
+	var tile := terrain.shore_tile(land_cell)
+	if (tile >= 0x80 and tile <= 0x86) or (tile >= 0xbc and tile <= 0xc7): return true
+	# Preserve existing quest coordinates in saves that started before common shore landing.
+	return not terrain.is_water(land_cell) and (land_cell == royal_site() or
+		(captain_id == "pietro" and land_cell in [treasure_site(97),treasure_site(98)]))
+
+
+func begin_camp(ship_cell: Vector2i, land_cell: Vector2i) -> bool:
+	if camp_cell != NO_CAMP or not shore_landing_allowed(ship_cell, land_cell): return false
+	camp_cell = land_cell
+	var luck := captain_attribute(7)
+	var chance := posmod(hash(Vector3i(land_cell.x, land_cell.y, _bank_elapsed_days * 48 + seville_tick)), 100)
+	camp_spring = ShoreTerrain.new().shore_tile(land_cell) != 0x86 and chance < luck
+	return true
+
+
+func leave_camp() -> void:
+	camp_cell = NO_CAMP
+	camp_spring = false
+
+
+@warning_ignore("integer_division")
+func camp_collect_water(index: int, barrels: int) -> bool:
+	if camp_cell == NO_CAMP or not camp_spring or barrels <= 0 or index not in cargo_ships(): return false
+	if barrels > ship_hold_space(index): return false
+	_set_ship_supply(index, "water", (ship_supply(index, "water") / SUPPLY_SCALE + barrels) * SUPPLY_SCALE)
+	return true
+
+
+func camp_repair_damage(index: int, part: String) -> int:
+	if camp_cell == NO_CAMP or index not in cargo_ships(): return 0
+	if index == 0:
+		match part:
+			"hull": return _flagship_hull_max() - _flagship_hull()
+			"rudder": return sailing_weather.rudder_wear
+			"propulsion": return sailing_weather.propulsion_wear
+	if index > 0 and part == "hull":
+		var vessel: Dictionary = fleet_prizes[index - 1]
+		return int(vessel.hull_max) - int(vessel.hull)
+	if index > 0 and part in ["rudder", "propulsion"]:
+		return int(_yard_fittings.get(fleet_prizes[index - 1].id, {}).get(part + "_wear",0))
+	return 0
+
+
+@warning_ignore("integer_division")
+func camp_repair_limit(index: int, part: String) -> int:
+	var damage := camp_repair_damage(index, part)
+	return mini((damage + 4) / 5, fleet_supply("materials") / SUPPLY_SCALE)
+
+
+func camp_repair(index: int, part: String, cost: int) -> int:
+	if cost <= 0 or cost > camp_repair_limit(index,part): return 0
+	var damage := camp_repair_damage(index,part)
+	var remaining := cost * SUPPLY_SCALE
+	for source in cargo_ships():
+		var stock := ship_supply(source, "materials")
+		var used := mini(remaining, stock)
+		_set_ship_supply(source, "materials", stock - used)
+		remaining -= used
+		if remaining == 0: break
+	var repaired := mini(damage, cost * 5)
+	if index > 0:
+		var vessel: Dictionary = fleet_prizes[index - 1]
+		if part == "hull": vessel.hull += repaired
+		else: _yard_fittings[vessel.id][part + "_wear"] -= repaired
+	else:
+		match part:
+			"hull": _fleet_hull = _flagship_hull() + repaired
+			"rudder": sailing_weather.rudder_wear -= repaired
+			"propulsion": sailing_weather.propulsion_wear -= repaired
+	return repaired
+
+func royal_relic_name() -> String:
+	if court.commission.get("kind")!="treasure":return ""
+	return Outfitter.item(int(court.commission.treasure)).name
+
+func royal_chart_name() -> String:
+	if royal_relic_name().is_empty():return ""
+	return Outfitter.item(int(court.commission.treasure)-10).name
+
+func royal_site() -> Vector2i:
+	if royal_relic_name().is_empty():return Vector2i(-1,-1)
+	return treasure_site(int(court.commission.treasure))
+
+func treasure_guild_open() -> bool:
+	return court.commission.get("kind")=="treasure" and int(court.commission.phase)<4 and _open_facility_slot()==6
+
+func treasure_seller(id: String) -> bool:
+	return court.commission.get("kind")=="treasure" and id=="md_crew_%03d"%int(court.commission.seller)
+
+func buy_treasure_chart(id: String) -> bool:
+	if not treasure_seller(id) or court.commission.phase!=3 or balance<1000 or inventory.size()>=Outfitter.PACK_LIMIT:return false
+	if recruit_roster.offer(id,current_port_id(),officer_facility(),_bank_elapsed_days,seville_tick).is_empty():return false
+	var chart_name:=royal_chart_name()
+	if chart_name in inventory:return false
+	inventory.append(chart_name)
+	balance-=1000
+	court.commission.phase=4
+	return true
+
+func search_shore(ship_cell: Vector2i, land_cell: Vector2i) -> String:
+	if not shore_landing_allowed(ship_cell,land_cell): return ""
+	var treasure := ""
+	var map := ""
+	if court.commission.get("kind")=="treasure" and court.commission.phase==4 and land_cell==royal_site():
+		var chart_index:=inventory.find(royal_chart_name())
+		if chart_index<0:return ""
+		var relic:=royal_relic_name()
+		inventory[chart_index]=relic
+		court.commission.phase=5
+		if int(court.commission.treasure) not in _excavated_royal:
+			_excavated_royal.append(int(court.commission.treasure))
+		return relic
+	if captain_id!="pietro":return ""
+	if pietro.stage == Pietro.FIND_MEDAL and land_cell == treasure_site(97):
+		treasure = Pietro.MEDAL
+		map = Pietro.MEDAL_MAP
+	elif pietro.stage == Pietro.FIND_STAFF and land_cell == treasure_site(98):
+		treasure = Pietro.STAFF
+		map = Pietro.STAFF_MAP
+	var index := inventory.find(map)
+	if index < 0 or treasure in inventory: return ""
+	inventory[index] = treasure
+	return treasure
+
+func _at_collector() -> bool:
+	return location.ends_with("_room") and seville_slot == 7 and (current_port_id() in [9,18,27,34] or (captain_id == "pietro" and location == "lisbon_room" and pietro.stage >= Pietro.LISBON_OFFICE))
+
+func _can_use_departure_counter() -> bool:
+	if captain_id=="ali":return _ship and _sailors>0 and (at_supply_pier() or location in FOREIGN_TOWNS)
+	if captain_id in ["pietro","catalina","otto"]:
+		return _ship and (captain_id != "otto" or otto.stage >= Otto.SCOUT) and (at_supply_pier() or location in FOREIGN_TOWNS)
+	if captain_id == "ernst":
+		return _ship and ernst.stage >= Ernst.SURVEYING and (at_supply_pier() or location in FOREIGN_TOWNS)
+	if pursuit.stage in [4,8] and foreign_port() == pursuit.rumor_port: return false
+	return _ship and (_enrico or _departed) and (at_supply_pier() or location in FOREIGN_TOWNS)
+
+
+func _least_supply() -> int:
+	return mini(fleet_supply("water"),fleet_supply("food"))
+
+
+func _minimum_departure_supply() -> int:
+	return 2 * _sailors
+
+
+func _offer_departure(list: Array[Dictionary], label: String) -> void:
+	if not _can_use_departure_counter() or _least_supply() < _minimum_departure_supply():
+		return
+	if _departure_confirmation:
+		_offer(list, "confirm_sail", "确认出港")
+		_offer(list, "cancel_sail", "取消出港")
+	else:
+		_offer(list, "sail", label)
+
+
+func act(action_id: String, inn_hour: int = 8, donation: int = 0, ship_name_input := "") -> bool:
+	if not actions().any(func(entry: Dictionary): return entry.id == action_id):
+		return false
+	if action_id == "court_aid_ship" or action_id.begins_with("fleet_yard_used_"):
+		if ship_name_input.contains("\n") or ship_name_input.contains("\r"):
+			return false
+		ship_name_input = ship_name_input.strip_edges()
+		if ship_name_input.length() > 24:
+			return false
+	if action_id == "inn_stay" and (inn_hour < 0 or inn_hour > 23):
+		return false
+	_departure_confirmation = false
+	last_receipt = ""
+	if action_id == "host_visit":
+		if balance < 10:
+			last_receipt = "请客需要 10 金币，你带的钱不够。"
+		else:
+			balance -= 10
+			_host_conversation_port = current_port_id()
+		return true
+	if action_id == "host_no_story":
+		last_receipt = "等你在旅途中有了新发现，再来讲给我听吧。"
+		return true
+	if action_id.begins_with("host_story_"):
+		_share_host_finding(action_id.trim_prefix("host_story_").to_int())
+		return true
+	if action_id.begins_with("host_gift_"):
+		_give_host_gift(action_id.trim_prefix("host_gift_").to_int())
+		return true
+	_host_conversation_port = -1
+	if action_id == "host_leave": return true
+	if action_id == "cancel_partner" or action_id.begins_with("read_partner_"):
+		_choosing_fortune_partner = false
+		if action_id != "cancel_partner":
+			last_receipt = partner_reading(fortune_partners()[action_id.trim_prefix("read_partner_")])
+		return true
+	if action_id in ["fortune_life","fortune_career","fortune_love","fortune_partner"]:
+		if balance < 50:
+			last_receipt = "占卜需要 50 金币，你带的钱不够。"
+		else:
+			balance -= 50
+			match action_id:
+				"fortune_life": last_receipt = life_fortune()
+				"fortune_career": last_receipt = career_fortune()
+				"fortune_love": last_receipt = love_fortune()
+				"fortune_partner":
+					_choosing_fortune_partner = true
+					last_receipt = "你想问哪位同伴的运势？"
+		return true
+	if action_id == "worship_pray":
+		if not prayed_this_visit:
+			_gain_devotion_luck(sailing_weather._roll(2))
+			prayed_this_visit = true
+		last_receipt = "让我们祈祷吧。"
+		return true
+	if action_id == "worship_donate": return _donate_at_worship(donation)
+	if action_id in ["church","door_10"]: prayed_this_visit = false
+	if action_id.begins_with("guild_job_"):
+		return _guild_job_action(action_id.trim_prefix("guild_job_"))
+	if action_id=="treasure_clue":
+		var hunt:=court.commission
+		if not treasure_guild_open():return false
+		if current_port_id()==int(hunt.guild) and int(hunt.phase)>=1:
+			hunt.phase=maxi(int(hunt.phase),2)
+			var dealer:=recruit_roster.officer_whereabouts(int(hunt.seller))
+			if dealer.is_empty() or int(dealer.port) < 0:
+				last_receipt="%s的线索人%s目前不在港内。"%[Outfitter.item(hunt.treasure).name,dealer.get("name","")]
+			else:
+				last_receipt="%s知道%s的下落。去%s找这位航海士吧。"%[dealer.name,Outfitter.item(hunt.treasure).name,discoveries.PORTS.data[int(dealer.port)].name]
+		else:
+			hunt.phase=maxi(int(hunt.phase),1)
+			last_receipt="%s公会可能有%s的消息。"%[discoveries.PORTS.data[int(hunt.guild)].name,Outfitter.item(hunt.treasure).name]
+		return true
+	if action_id.begins_with("court_"):
+		return _court_action(action_id, ship_name_input)
+	if action_id=="tavern_drink":
+		balance-=10
+		last_receipt="酒馆收取了 10 金币。"
+		_announce_court_invitation(1)
+		return true
+	if not ali.scene.is_empty():
+		var effect := ali.advance(action_id,self)
+		if effect=="repairs":_commissioned=true
+		if effect=="ship":
+			_ship=true
+			configure_campaign_flagship("coastal_caravel")
+		if effect in ["accept_assignment","decline_assignment","repairs","bank","tavern","office","ship","rank","first_sultan","second_sultan","joao","decoy_pier"]:
+			location=foreign_port()
+			seville_slot=-1
+		return true
+	if fleet_battle != null:
+		return _finish_fleet_battle() if action_id == "fleet_finish" else fleet_battle.act(action_id)
+	if otto.duel != null:return otto.play_card(action_id)
+	if otto.battle != null:
+		return otto.finish_battle(self) if action_id == "otto_settle" else otto.battle.act(action_id)
+	if not otto.scene.is_empty():
+		var effect := otto.advance(action_id, self)
+		match effect:
+			"commission":
+				_commissioned = true
+				balance += 300
+				court.rank = 1
+				equipped_weapon = Outfitter.item(1).name
+				equipped_armor = Outfitter.item(16).name
+				inventory.append_array([equipped_weapon,equipped_armor,Outfitter.item(32).name])
+			"simpleton":
+				_ship = true
+				configure_campaign_flagship("coastal_caravel")
+				_sailors = 20
+				_water_tenths = 200
+				_food_tenths = 200
+			"bacchus":
+				configure_campaign_flagship("bacchus")
+				_sailors = 150
+				_water_tenths = 2000
+				_food_tenths = 2000
+			"audience", "exterior", "matthew_joins":
+				if location.ends_with("_room"):
+					location = foreign_port()
+					seville_slot = -1
+		return true
+	if action_id.begins_with("fleet_yard_") or action_id.begins_with("fleet_staff_") or action_id.begins_with("fleet_recall_"):
+		return _fleet_yard_action(action_id, ship_name_input)
+	if action_id == "otto_wait_date":
+		_advance_bank_calendar(otto.due - _bank_elapsed_days)
+		return true
+	if action_id == "otto_wait_meeting":
+		_advance_bank_calendar(floori(float(otto.due) / 48.0) - _bank_elapsed_days)
+		seville_tick = otto.due % 48
+		_check_pursuit_entry()
+		return true
+	if campaign.battle != null:
+		return campaign.finish_battle(self) if action_id == "campaign_settle" else campaign.battle.act(action_id)
+	if not campaign.scene.is_empty() or campaign.duel != null:
+		var change := campaign.advance(action_id,self)
+		if change == "seizure":
+			_ship = true
+			_commissioned = true
+			configure_campaign_flagship("rebellion")
+			_sailors = 120
+			_water_tenths = 750
+			_food_tenths = 750
+			cargo["31"] = 10
+		if change in ["yard","orders","saber","encouragement","rumor","refusal","defection","manor_reward","manor_greeting","avoid_lisbon_manor","avoid_lisbon_tavern"]:
+			location = foreign_port()
+			seville_slot = -1
+		if change == "allies": campaign.target = Vector2(1922,656)
+		return true
+	if not pietro.scene.is_empty():
+		var result := pietro.advance(action_id)
+		match result:
+			"debt": _bank_hundreds = -10
+			"camilo":
+				_ship = true
+				_commissioned = true
+				_sailors = 20
+				_water_tenths = 200
+				_food_tenths = 200
+			"sponsor":
+				balance += 5000
+				_bank_hundreds = 0
+				_bank_coins = 0
+				for item: String in ["望远镜","六分仪"]:
+					if not inventory.has(item): inventory.append(item)
+				collector_contract = true
+				collector_port = 0
+			"full_price","discount":
+				balance -= 2000 if result == "full_price" else 1000
+				inventory.append(Pietro.MEDAL_MAP)
+			"renew_sponsor":
+				collector_contract = true
+				collector_port = 0
+			"guardian": inventory.append(Pietro.STAFF_MAP)
+			"delivery": inventory.erase(Pietro.STAFF)
+			"ali": discoveries.japan_unlocked = true
+		if result in ["debt","debt_bank","debt_church","camilo","sponsor","commission"]:
+			location = foreign_port()
+			seville_slot = -1
+		return true
+	if not ernst.scene.is_empty():
+		var effect := ernst.advance(action_id)
+		if effect == "ernst_contract":
+			balance += Ernst.STARTING_GOLD
+			_ship = true
+			_commissioned = true
+			_sailors = Ernst.STARTING_SAILORS
+			_water_tenths = Ernst.STARTING_SUPPLIES
+			_food_tenths = Ernst.STARTING_SUPPLIES
+			chart.sign(Ernst.AMSTERDAM)
+		if effect in ["exterior", "ernst_contract"]:
+			location = foreign_port()
+			seville_slot = -1
+		if effect == "ernst_renew_contract": chart.sign(Ernst.AMSTERDAM)
+		if effect == "ernst_japan_unlocked": discoveries.japan_unlocked = true
+		if effect == "ernst_chang_an_unlocked": discoveries.changan_locked = false
+		return true
+	if action_id == "learn_map":
+		balance -= workshop_tuition()
+		chart.trained = true
+		return true
+	if action_id == "sign_map": return chart.sign(current_port_id())
+	if action_id == "submit_map":
+		var previous_cash := balance
+		var previous_fame := adventure_fame
+		var receipt := chart.report(current_port_id())
+		if receipt.is_empty(): return false
+		balance = mini(BANK_CASH_CAP, balance + int(receipt.gold))
+		last_receipt = "报告地理发现，获得 %d 金币和 %d 冒险声望。" % [maxi(0, balance - previous_cash), adventure_fame - previous_fame]
+		return true
+	if action_id == "appraise_treasure_map":
+		if not at_workshop() or balance < TreasureCharts.APPRAISAL_PRICE: return false
+		var map := TreasureCharts.first_held(inventory)
+		var site := treasure_chart_site(map)
+		if site.x < 0: return false
+		balance -= TreasureCharts.APPRAISAL_PRICE
+		last_receipt = "%s所指的大致位置是%s。" % [map,SeaObservation.bearing(Vector2(site),5)]
+		return true
+	if finale.is_battle() and naval != null:
+		if not naval.act(action_id): return false
+		var state := naval.snapshot()
+		if not str(state.result).is_empty():
+			if not finale.battle_ended(state.result, state.result == "retreat"): return false
+			if state.result == "win":
+				balance = mini(BANK_CASH_CAP, balance + 3600)
+				last_receipt = "敌方旗舰投降，获得 3,600 金币。"
+			if state.result != "loss":
+				_sailors = int(state.player.crew)
+				_fleet_ammo = int(state.player.ammo)
+			naval = null
+		return true
+	if finale.is_duel() or not finale.scene.is_empty():
+		match finale.advance(action_id, equipped_weapon, duel_armor(), captain_duel_attributes()):
+			"finale_battle":
+				naval = _martinez_battle(_sailors, equipped_weapon, duel_armor(), campaign_flagship_profile())
+			"exterior":
+				location = foreign_port() if not foreign_port().is_empty() else "square"
+				seville_slot = -1
+		return true
+	if action_id == "wait_appointment":
+		var ticks:=_appointment_ticks()
+		if ticks<=0:return false
+		var arrival:=seville_tick+ticks
+		_advance_bank_calendar(floori(arrival/48.0))
+		seville_tick=arrival%48
+		if captain_id=="catalina" and campaign.stage==Catalina.LISBON_INN:
+			campaign.investigation_step=maxi(2,campaign.investigation_step)
+		_check_pursuit_entry()
+		return true
+	if action_id == "wait_rendezvous":
+		var days := maxi(0, finale.rendezvous_day - _bank_elapsed_days)
+		if seville_tick > Finale.LAST_DEPARTURE_TICK:
+			days = maxi(1, days)
+		_advance_bank_calendar(days)
+		seville_tick = Finale.FIRST_DEPARTURE_TICK
+		return true
+	if not nagasaki.scene.is_empty():
+		match nagasaki.advance(action_id):
+			"japan_unlocked": discoveries.japan_unlocked = true
+			"enrico_departed": _enrico = false
+			"exterior":
+				location = foreign_port() if not foreign_port().is_empty() else "square"
+				seville_slot = -1
+		return true
+	if action_id in ["captain_enrico", "captain_rocco"]:
+		prize_captain = action_id.trim_prefix("captain_")
+		return true
+	if not massawa.scene.is_empty():
+		match massawa.advance(action_id):
+			"exterior":
+				location = foreign_port() if not foreign_port().is_empty() else "square"
+				seville_slot = -1
+			"massawa_staff":
+				if "圣者之杖" not in inventory: inventory.append("圣者之杖")
+			"massawa_crown":
+				inventory.erase("圣者之杖")
+				if "王家宝冠" not in inventory: inventory.append("王家宝冠")
+				location = "massawa"
+				seville_slot = -1
+		return true
+	if action_id == "massawa_maneuver": return massawa.maneuver_to_edge()
+	if action_id == "massawa_retreat": return massawa.battle_ended("retreat")
+	if action_id == "massawa_audience":
+		_check_massawa_entry(true)
+		return true
+	if pursuit.is_sea_scene() or not pursuit.scene.is_empty():
+		if action_id == "maneuver":
+			seville_tick = (seville_tick + 1) % 48
+			if seville_tick == 0: _advance_bank_calendar(1)
+		match pursuit.advance(action_id, equipped_weapon, duel_armor(), captain_duel_attributes()):
+			"exterior":
+				location = "square" if foreign_port().is_empty() else foreign_port()
+				seville_slot = -1
+			"catalina_gold": balance = mini(MAX_BALANCE, balance + 100)
+			"catalina_ship": prize_ship_name = "拉·雷亚尔号"
+		return true
+	if not crown.scene.is_empty():
+		match crown.advance(action_id, equipped_weapon, duel_armor(), captain_duel_attributes()):
+			"sword":
+				if not inventory.has("波刃剑"): inventory.append("波刃剑")
+			"lisbon_exterior": location = "square"
+			"bordeaux_exterior":
+				location = foreign_port()
+				seville_slot = -1
+		return true
+	if action_id.begins_with("outfit_") or action_id.begins_with("equip_") or action_id in ["unequip", "unequip_armor"]:
+		return _apply_outfitter_action(action_id)
+	match action_id:
+		"next": location = "inn_intro" if location == "summons" else "street"
+		"go_home": location = "manor"
+		"accept":
+			_commissioned = true
+			location = "square"
+		"take_ship":
+			_ship = true
+			_sailors = STARTING_SAILORS
+			_water_tenths = STARTING_SUPPLY * SUPPLY_SCALE
+			_food_tenths = STARTING_SUPPLY * SUPPLY_SCALE
+		"recruit": _enrico = true
+		"accept_gift":
+			_church_gift = "kept"
+			balance = mini(MAX_BALANCE, balance + 1000)
+			last_receipt = "约翰　谢谢您。那我就不客气了。"
+		"donate_gift":
+			_church_gift = "donated"
+			devotion_luck = 100
+			raid_luck_loss = 0
+			last_receipt = "约翰　司祭，我不能收您这么贵重的金币。请替我捐给那些生活困苦的人吧。\n司祭　您真是位虔诚的人。愿上帝保佑您。"
+		"decline_gift":
+			_church_gift = "declined"
+			last_receipt = "约翰　不行，我不能再给您添麻烦了。\n司祭　您真是位谦逊的人。"
+		"tavern_gift":
+			farewell_page = 0
+		"farewell_next":
+			farewell_page += 1
+			if farewell_page == FAREWELL_PAYMENT_PAGE:
+				balance = mini(MAX_BALANCE, balance + 1000)
+			if farewell_page == FAREWELL_LINES.size():
+				_tavern_gift = true
+				farewell_page = -1
+		"sign_collector":
+			collector_contract = true
+			collector_port = current_port_id()
+		"missing_next":
+			tavern_page += 1
+			if tavern_page == MISSING_LINES.size():
+				tavern_seen = true
+				tavern_page = -1
+				location = foreign_port()
+				seville_slot = -1
+		"night_visit":
+			seville_tick = maxi(seville_tick, 44)
+			mother_page = 0
+		"mother_next":
+			mother_page += 1
+			if mother_page == MOTHER_LINES.size():
+				mother_page = -1
+				_visited_mother = true
+				if "银发饰" not in inventory: inventory.append("银发饰")
+				location = "square"
+		"get_rapier": inventory.append("刺剑")
+		"to_street":
+			diplomacy.requested_asylum=-1
+			location = foreign_port()
+			seville_slot = -1
+		"inn_stay":
+			_advance_bank_calendar(1)
+			seville_tick = inn_hour * 2
+			diplomacy.requested_asylum = -1
+			location = foreign_port()
+			seville_slot = -1
+		"inn_port_info":
+			last_receipt = inn_port_information()
+		"street_permit_tip":
+			last_receipt = "在王宫可以申请免税证。买卖货物时出示当地认可的免税证，可以免缴交易税。"
+		"enter_harbor_town":
+			location = str(TOWN_IDS.find_key(regional_id))
+			regional_id = -1
+			seville_slot = -1
+		"wait_open":
+			var facility := int(LISBON_SLOTS.get(location, seville_slot))
+			var previous_tick := seville_tick
+			while not Seville.is_open(facility, seville_tick):
+				seville_tick = (seville_tick + 1) % 48
+			if seville_tick < previous_tick:
+				_advance_bank_calendar(1)
+		"back":
+			diplomacy.requested_asylum=-1
+			location = "square"
+		"sail": _departure_confirmation = true
+		"confirm_sail": _depart()
+		"cancel_sail": pass
+		"sea_event_next": _advance_stowaway()
+		_:
+			if action_id.begins_with("door_"):
+				seville_slot = action_id.trim_prefix("door_").to_int()
+				location = foreign_port() + "_room"
+			elif action_id.begins_with("report_"):
+				var previous_fame := adventure_fame
+				var previous_cash := balance
+				var receipt := discoveries.report(action_id.trim_prefix("report_").to_int(),collector_port)
+				balance = mini(BANK_CASH_CAP, balance + int(receipt.gold))
+				last_receipt = "%s：获得 %d 金币，冒险声望 +%d" % [receipt.finding, maxi(0, balance - previous_cash), adventure_fame - previous_fame]
+			else:
+				if action_id == "church" and _enrico:
+					_second_church_visit = true
+				location = action_id
+	if (location in ["pier", "regional_pier"] or (location.ends_with("_room") and seville_slot == 3)) and _stowaway_step == STOWAWAY_JOINED and discoveries.total() >= 2000:
+		identity_armed = true
+	if action_id == "door_1" and location in ["bordeaux_room","madeira_room"] and identity_armed and not tavern_seen and seville_tick >= 16 and seville_tick <= 35:
+		tavern_page = 0
+	if action_id in ["palace","door_5","wait_open"] and _guard_blocks_palace():
+		return true
+	if action_id in ["home","palace","pier","door_2","door_3","wait_open"]:
+		_check_crown_entry()
+	if action_id.begins_with("door_") or action_id == "wait_open" or action_id in VISIT_LABELS or action_id == "palace":
+		_check_pursuit_entry()
+		if action_id in ["door_3","pier","wait_open"] and at_supply_pier():
+			_announce_court_invitation(3)
+	return true
+
+func _check_massawa_entry(audience := false) -> void:
+	if pursuit.stage != 14 or (_audience_pending() and not audience): return
+	var slot := seville_slot if location.ends_with("_room") else int(LISBON_SLOTS.get(location, 3 if location == "regional_pier" else -1))
+	if slot < 0: return
+	var is_open := facility_open(slot) if location.ends_with("_room") else slot == 7 or Seville.is_open(slot, seville_tick)
+	if not is_open: return
+	var date := calendar_date(_bank_elapsed_days)
+	if nagasaki.stage == Nagasaki.COMPLETE:
+		finale.enter(current_port_id(), slot, seville_tick, adventure_fame, true, _bank_elapsed_days)
+		return
+	if massawa.stage == Massawa.COMPLETE:
+		nagasaki.enter(current_port_id(), slot, adventure_fame, true, prize_captain == "enrico")
+		return
+	massawa.enter(current_port_id(), slot, adventure_fame, _sea_days - _departure_day, date.x, date.y, date.z, true)
+
+func _check_pursuit_entry() -> void:
+	if captain_id=="ali":
+		if location.ends_with("_room") and facility_open(seville_slot):ali.enter(current_port_id(),seville_slot,self)
+		return
+	if captain_id == "otto":
+		if location.ends_with("_room") and facility_open(seville_slot):
+			otto.enter(current_port_id(), seville_slot, self)
+		return
+	if captain_id == "catalina":
+		if location.ends_with("_room") and facility_open(seville_slot):
+			campaign.enter(current_port_id(),seville_slot,self)
+		return
+	if captain_id == "pietro":
+		if location.ends_with("_room") and facility_open(seville_slot):
+			pietro.enter(current_port_id(), seville_slot, self)
+		return
+	if captain_id == "ernst":
+		if location.ends_with("_room") and facility_open(seville_slot):
+			ernst.enter(current_port_id(), seville_slot, adventure_fame, chart.client == Ernst.AMSTERDAM)
+		return
+	_check_massawa_entry()
+	if pursuit.stage == 0: return
+	if location.ends_with("_room"):
+		pursuit.enter(foreign_port(), seville_slot, seville_tick, adventure_fame, facility_open(seville_slot), _sea_days - _departure_day)
+	elif location == "regional_pier":
+		pursuit.enter("pier_%d" % regional_id, 3, seville_tick, adventure_fame, true, _sea_days - _departure_day)
+	else:
+		if LISBON_SLOTS.has(location):
+			var slot: int = LISBON_SLOTS[location]
+			pursuit.enter("lisbon", slot, seville_tick, adventure_fame, slot == 7 or Seville.is_open(slot, seville_tick), _sea_days - _departure_day)
+
+func _check_crown_entry() -> void:
+	if captain_id != "joao": return
+	var open := facility_open(seville_slot) if location.ends_with("_room") else (location != "palace" or Seville.is_open(5,seville_tick))
+	crown.enter(crown.room_key(location,seville_slot), tavern_seen, open)
+
+
+func _depart() -> void:
+	if not finale.depart(current_port_id(), seville_tick, _bank_elapsed_days):
+		if location in FOREIGN_TOWNS:
+			location += "_room"
+			seville_slot = 3
+		return
+	if not _departed:
+		# Match the first playable sea state, where the first ration has already been deducted.
+		if captain_id == "joao":
+			seville_tick = FIRST_DEPARTURE_TICK
+			fleet_contacts.first_joao_departure(sailing_weather.seed)
+		elif captain_id == "otto":
+			fleet_contacts.first_otto_departure(sailing_weather.seed)
+		_consume_sea_days(1)
+	if pursuit.stage == 10 and _sea_days > _departure_day:
+		pursuit.sailed_since_second_reunion = true
+	_departure_day = _sea_days
+	pursuit.depart(crown.stage == 6)
+	massawa.depart(current_port_id())
+	if captain_id == "ali":ali.departure()
+	if captain_id == "catalina": campaign.departure(current_port_id())
+	if captain_id == "otto": otto.departure(current_port_id(), self)
+	_departed = true
+	location = "sea"
+	regional_id = -1
+	seville_slot = -1
+
+
+func investment_sector() -> String:
+	if not _ship or not ali.scene.is_empty() or not campaign.scene.is_empty() or not otto.scene.is_empty():return ""
+	if not trading_port().is_empty():return "commerce"
+	if _at_fleet_shipyard():return "industry"
+	return ""
+
+func invest(amount: int) -> Dictionary:
+	var sector:=investment_sector()
+	if sector.is_empty():return {}
+	var previous_owner: int = economy.port_state(current_port_id()).get("owner",-1)
+	var result:=economy.invest(current_port_id(),country_id,sector,amount,balance)
+	if result.ok:
+		balance-=int(result.cost)
+		if result.owner!=previous_owner: diplomacy.switch_alliance(previous_owner,result.owner)
+	return result
+
+func trading_port() -> String:
+	if _ship and _open_facility_slot() == 0:
+		return "lisbon" if location == "market" else foreign_port()
+	return ""
+
+
+func at_bank() -> bool:
+	return (location == "bank" or (location.ends_with("_room") and seville_slot == BANK_SLOT)) \
+		and Seville.is_open(BANK_SLOT, seville_tick)
+
+
+func bank_limit(operation: String) -> int:
+	if not at_bank(): return 0
+	var account := bank_account
+	match operation:
+		"deposit":
+			if balance <= BANK_DEPOSIT_THRESHOLD or account < 0: return 0
+			return mini(balance, BANK_ACCOUNT_CAP - account)
+		"withdraw":
+			if balance > BANK_CASH_CAP - 100: return 0
+			return mini(maxi(account, 0), BANK_CASH_CAP - balance)
+		"borrow":
+			# MD bank counter $44d56 compares the signed hundreds before adding coins.
+			var rank := _court_rank()
+			var credit_hundreds := 10 + 100 * rank * rank
+			if account > 0 or _bank_hundreds <= -credit_hundreds: return 0
+			return mini(credit_hundreds * 100 + account, maxi(0, BANK_CASH_CAP - balance))
+		"repay": return mini(balance, maxi(-account, 0))
+		_: return 0
+
+
+func bank_transaction(operation: String, quantity: int) -> bool:
+	if quantity <= 0 or quantity > bank_limit(operation): return false
+	var transfer := quantity if operation in ["deposit", "repay"] else -quantity
+	balance -= transfer
+	_set_bank_account(bank_account + transfer, true)
+	return true
+
+
+@warning_ignore("integer_division")
+func _guard_blocks_palace() -> bool:
+	var issuer := _court_issuer()
+	if issuer<0 or not _court_open() or diplomacy.standing(issuer)>80: return false
+	var response := diplomacy.guard_response(issuer,captain_id,voyage_experience.combat,randi_range(0,99),randi_range(0,149))
+	if response.is_empty(): return false
+	location = "square" if location=="palace" else foreign_port()
+	seville_slot = -1
+	if response=="escape":
+		last_receipt="卫兵试图拘捕船长。你脱身回到街上。"
+	else:
+		balance /= 5
+		if bank_account>0:
+			var account := bank_account
+			_set_bank_account(account-account*4/5,false)
+		last_receipt="卫兵拘捕了船长。王室收走约五分之四的钱财，随后赦免并释放你。"
+	return true
+
+
+func _set_bank_account(amount: int, at_counter: bool) -> void:
+	# The ROM till and monthly update encode exact negative hundreds differently.
+	@warning_ignore("integer_division")
+	var hundreds := amount / 100 - int(at_counter and amount < 0)
+	_bank_hundreds = hundreds if at_counter else floori(amount / 100.0)
+	_bank_coins = amount - 100 * _bank_hundreds
+
+
+func _advance_bank_calendar(days: int) -> void:
+	if days <= 0: return
+	sailing_weather.oil_days = maxi(0, sailing_weather.oil_days - days)
+	_shared_finding_today = false
+	var previous_days := _bank_elapsed_days
+	_bank_elapsed_days = mini(_bank_elapsed_days + days, MAX_BALANCE)
+	var months := _bank_month_index(_bank_elapsed_days) - _bank_month_index(previous_days)
+	if months>0:
+		var date := calendar_date(_bank_elapsed_days)
+		if date.x*100+date.y>=Court.expiry(calendar_date(previous_days)):
+			for issuer in Court.COUNTRY_NAMES.size():
+				var permit: String=Outfitter.item(35+issuer).name
+				while permit in inventory:inventory.erase(permit)
+	for month in months:
+		economy.settle_month()
+		var monthly_revenues: Array[int] = []
+		var total_revenue := 0
+		for nation in Court.COUNTRY_NAMES.size():
+			var revenue := 0
+			for amount in economy.regional_revenues(nation):
+				revenue += amount
+			monthly_revenues.append(revenue)
+			total_revenue+=revenue
+			diplomacy.accrue_royal_aid(nation,revenue,_court_rank())
+		@warning_ignore("integer_division")
+		monthly_revenues.append(total_revenue/6)
+		fleet_contacts.advance_month(_sea_days,monthly_revenues)
+		market_rates.settle_month()
+		recruit_roster.advance_month()
+	balance = maxi(0, balance - months * recruit_roster.monthly_wages())
+	if bank_account==0:return
+	for month in months:
+		var account := bank_account
+		var percentage := 3 if account > 0 else 10
+		@warning_ignore("integer_division")
+		var interest := account * percentage / 100
+		var next := clampi(account + interest, -BANK_ACCOUNT_CAP, BANK_ACCOUNT_CAP)
+		_set_bank_account(next, false)
+		if next == account: break
+
+
+func _bank_month_index(elapsed_days: int) -> int:
+	var date := calendar_date(elapsed_days)
+	return date.x * 12 + date.y - 1
+
+func calendar_date(elapsed_days: int) -> Vector3i:
+	var day := BANK_EPOCH + elapsed_days
+	@warning_ignore("integer_division")
+	var cycle := day / BANK_CYCLE_DAYS
+	day %= BANK_CYCLE_DAYS
+	for year in 400:
+		var leap := int(year in [0, 200, 300])
+		if day >= 365 + leap:
+			day -= 365 + leap
+			continue
+		for month in BANK_MONTH_LENGTHS.size():
+			var month_days: int = BANK_MONTH_LENGTHS[month] + (leap if month == 1 else 0)
+			if day < month_days:
+				return Vector3i(1500 + cycle * 400 + year, month + 1, day + 1)
+			day -= month_days
+	return Vector3i.ZERO
+
+
+func cargo_count() -> int:
+	var total := 0
+	for quantity: int in cargo.values():
+		total += quantity
+	return total
+
+
+func hold_used() -> int:
+	return ship_supply_space(0) + cargo_count()
+
+
+func hold_capacity() -> int:
+	return int(_flagship_class().get("hold", HOLD_SPACE))
+
+func hold_free() -> int:
+	return maxi(0,hold_capacity() - hold_used())
+
+
+var _materials_tenths := 0
+
+func ship_supply(index: int, kind: String) -> int:
+	if kind == "ammo":
+		return (_flagship_ammo() if index == 0 else int(fleet_prizes[index - 1].ammo)) * SUPPLY_SCALE
+	if index > 0:
+		return int(fleet_prizes[index - 1].get(kind + "_tenths", 0))
+	match kind:
+		"water": return _water_tenths
+		"food": return _food_tenths
+		"materials": return _materials_tenths
+	return 0
+
+func _set_ship_supply(index: int,kind: String,value: int) -> void:
+	if kind == "ammo":
+		@warning_ignore("integer_division")
+		var barrels := value / SUPPLY_SCALE
+		if index == 0:
+			_fleet_ammo = barrels
+		else:
+			fleet_prizes[index - 1].ammo = barrels
+	elif index > 0:
+		fleet_prizes[index - 1][kind + "_tenths"] = value
+	else:
+		match kind:
+			"water": _water_tenths = value
+			"food": _food_tenths = value
+			"materials": _materials_tenths = value
+
+func fleet_supply(kind: String) -> int:
+	var total:=0
+	for index in cargo_ships():total+=ship_supply(index,kind)
+	return total
+
+func stock_text(kind: String,index:=0) -> String:
+	if not SUPPLY_NAMES.has(kind):return ""
+	var tenths:=fleet_supply(kind) if index==ALL_SHIPS else ship_supply(index,kind)
+	var barrels:=float(tenths)/SUPPLY_SCALE
+	return str(int(barrels)) if tenths%SUPPLY_SCALE==0 else "%.1f"%barrels
+
+
+func at_supply_pier() -> bool:
+	if not otto.scene.is_empty() or otto.battle != null or otto.is_complete(): return false
+	return ali.scene.is_empty() and campaign.scene.is_empty() and pietro.scene.is_empty() and not finale.is_complete() and finale.scene.is_empty() and not finale.is_duel() and nagasaki.scene.is_empty() and massawa.scene.is_empty() and crown.scene.is_empty() and pursuit.scene.is_empty() and _ship and (location in ["pier", "regional_pier"] or (location.ends_with("_room") and seville_slot == 3))
+
+
+func supply_price(kind: String) -> int:
+	if not at_supply_pier(): return 0
+	return market_rates.provision_price(current_port_id(), kind)
+
+
+func supply_limit(kind: String,index:=0) -> int:
+	if not at_supply_pier() or not SUPPLY_NAMES.has(kind) or index<0 or index>fleet_prizes.size():return 0
+	var free:=ship_hold_space(index)
+	var price:=supply_price(kind)
+	if price==0:return free
+	@warning_ignore("integer_division")
+	return mini(free,balance/price)
+
+func resupply(kind: String,quantity: int,index:=0) -> bool:
+	if quantity<=0 or quantity>supply_limit(kind,index):return false
+	balance-=quantity*supply_price(kind)
+	_set_ship_supply(index,kind,ship_supply(index,kind)+quantity*SUPPLY_SCALE)
+	return true
+
+@warning_ignore("integer_division")
+func discard_limit(kind: String,index:=0) -> int:
+	if not at_supply_pier() or not SUPPLY_NAMES.has(kind) or index<0 or index>fleet_prizes.size():return 0
+	return ship_supply(index,kind)/SUPPLY_SCALE
+
+func discard_supply(kind: String,quantity: int,index:=0) -> bool:
+	if quantity<=0 or quantity>discard_limit(kind,index):return false
+	_set_ship_supply(index,kind,ship_supply(index,kind)-quantity*SUPPLY_SCALE)
+	if _least_supply()<_minimum_departure_supply():_departure_confirmation=false
+	return true
+
+
+func _escort_layout(ship: Dictionary) -> Dictionary:
+	var layout: Dictionary = _yard_fittings.get(ship.id, {}).get("layout", {})
+	if not layout.is_empty():
+		return layout
+	var model := FleetYard.Shipyard.native_shipyard_model(ship.get("type", ""))
+	if str(ship.id).begins_with("md-") and not model.is_empty():
+		return {"hold": int(model.used_hold), "gunports": int(model.used_guns)}
+	return {"hold": int(model.get("hold", 0)), "gunports": int(model.get("guns", ship.guns))}
+
+
+func _escort_capacity(ship: Dictionary) -> int:
+	return int(_escort_layout(ship).hold)
+
+func merchant_stock(id: int) -> int:
+	var units:=int(cargo.get(str(id),0))
+	for ship: Dictionary in fleet_prizes:
+		units+=int(ship.get("cargo",{}).get(str(id),0))
+	return units
+
+func merchant_capacity() -> int:
+	var total:=hold_capacity()
+	for ship: Dictionary in fleet_prizes:
+		if int(ship.get("staff",0))>0:total+=_escort_capacity(ship)
+	return total
+
+const MANIFEST_SLOTS := 5
+const ALL_SHIPS := -1
+
+func ship_manifest(index: int) -> Dictionary:
+	return cargo if index==0 else fleet_prizes[index-1].cargo
+
+func ship_hold_space(index: int) -> int:
+	if index==0:return hold_free()
+	var ship:=fleet_prizes[index-1]
+	return maxi(0,_escort_capacity(ship)-_manifest_units(ship.cargo)-ship_supply_space(index))
+
+func ship_supply_space(index: int) -> int:
+	var occupied := 0
+	for kind: String in SUPPLY_NAMES:
+		@warning_ignore("integer_division")
+		occupied += ship_supply(index, kind) / SUPPLY_SCALE
+	return occupied
+
+func cargo_ships(selected:=ALL_SHIPS,include_unstaffed:=false) -> Array[int]:
+	var ships: Array[int]=[]
+	for index in range(fleet_prizes.size()+1):
+		if selected!=ALL_SHIPS and selected!=index:continue
+		if index==0 or include_unstaffed or int(fleet_prizes[index-1].get("staff",0))>0:ships.append(index)
+	return ships
+
+func room_for_goods(index: int,id: int) -> int:
+	var hold:=ship_manifest(index)
+	# The MD vessel selector ($3DD52) requires one unoccupied slot even for a top-up.
+	if id>=0 and hold.size()>=MANIFEST_SLOTS:return 0
+	return ship_hold_space(index)
+
+func merchant_space(id: int=-1, selected:=ALL_SHIPS) -> int:
+	var space:=0
+	for index in cargo_ships(selected):space+=room_for_goods(index,id)
+	return space
+
+func _manifest_units(hold: Dictionary) -> int:
+	var total:=0
+	for n in hold.values():total+=int(n)
+	return total
+
+func _change_manifest(hold: Dictionary,id: int,delta: int) -> void:
+	var key:=str(id)
+	var amount:=int(hold.get(key,0))+delta
+	if amount>0:hold[key]=amount
+	else:hold.erase(key)
+
+func take_goods(id: int,units: int) -> bool:
+	if units<=0 or merchant_stock(id)<units:return false
+	for index in range(fleet_prizes.size()+1):
+		var hold:=ship_manifest(index)
+		var used:=mini(units,int(hold.get(str(id),0)))
+		_change_manifest(hold,id,-used)
+		units-=used
+		if units==0:break
+	return true
+
+func _load_goods(id: int, units: int) -> bool:
+	var loads := {}
+	for index in cargo_ships():
+		var manifest := ship_manifest(index)
+		if manifest.size() >= MANIFEST_SLOTS and not manifest.has(str(id)):
+			continue
+		var amount := mini(units, ship_hold_space(index))
+		if amount > 0:
+			loads[index] = amount
+			units -= amount
+		if units == 0: break
+	if units > 0: return false
+	for index: int in loads:
+		_change_manifest(ship_manifest(index), id, loads[index])
+	return true
+
+func market_goods() -> Array[Dictionary]:
+	var goods: Array[Dictionary] = []
+	var port := trading_port()
+	if port.is_empty(): return goods
+	for id in MARKET_DATA.data.names.size():
+		var purchase:=market_price(id,true)
+		if purchase > 0 or merchant_stock(id)>0:
+			goods.append({"id":id, "name":MARKET_DATA.data.names[id], "buy":purchase, "sell":market_price(id,false)})
+	return goods
+
+
+func market_price(id: int, buying: bool) -> int:
+	var port := trading_port()
+	if port.is_empty() or id < 0 or id >= MARKET_DATA.data.names.size(): return 0
+	var port_id:=int(TOWN_IDS[port])
+	var state:=economy.port_state(port_id)
+	var owner:=int(state.owner)
+	var exempt := has_tax_permit(owner)
+	return market_rates.price(port_id,id,buying,int(state.commerce),exempt)
+
+
+func market_terms_text() -> String:
+	if trading_port().is_empty():
+		return ""
+	var port := current_port_id()
+	var state := economy.port_state(port)
+	var terms := "持证免征买入税" if has_tax_permit(int(state.owner)) else "买入税 20%"
+	var rules: Dictionary = MarketRates.RULES.data.ports[port]
+	var special := int(rules.special)
+	if special < MARKET_DATA.data.names.size() and int(state.commerce) >= int(rules.offers[str(special)][0]):
+		terms += "　特产 " + str(MARKET_DATA.data.names[special])
+		if market_price(special, true) == 0:
+			terms += "（暂缺）"
+	return terms
+
+
+@warning_ignore("integer_division")
+func trade_quote(id: int,buying: bool,requested: int,selected:=ALL_SHIPS) -> Dictionary:
+	var plan:={"units":0,"total":0,"lots":[],"cash_after":balance}
+	if requested<=0 or trading_port().is_empty() or id<0 or id>=MARKET_DATA.data.names.size():return plan
+	var port:=current_port_id()
+	var state:=economy.port_state(port)
+	var commerce:=int(state.commerce)
+	var exempt:=has_tax_permit(int(state.owner))
+	var rate:=market_rates.percent(port,id)
+	for index in cargo_ships(selected,not buying):
+		var price:=market_rates.price_at(port,id,buying,commerce,exempt,rate)
+		if price<=0:break
+		var available:=room_for_goods(index,id) if buying else int(ship_manifest(index).get(str(id),0))
+		var units:=mini(available,requested-int(plan.units))
+		if buying:
+			units=mini(units,int(plan.cash_after)/price)
+		if units<=0:continue
+		plan.lots.append({"ship":index,"units":units,"price":price})
+		plan.units+=units
+		plan.total+=units*price
+		# The MD sale counter unloads the entire lot, then caps the purse ($3F05C).
+		plan.cash_after=int(plan.cash_after)-units*price if buying else mini(BANK_CASH_CAP,int(plan.cash_after)+units*price)
+		if plan.units==requested:break
+		var effect:=market_rates.trade_effect(port,id,buying,units,price,commerce,rate)
+		rate=clampi(effect.x+effect.y,50,150)
+	return plan
+
+func trade_limit(id: int,buying: bool,selected:=ALL_SHIPS) -> int:
+	return int(trade_quote(id,buying,MAX_BALANCE,selected).units)
+
+func trade(id: int,buying: bool,quantity: int,selected:=ALL_SHIPS) -> bool:
+	var quote:=trade_quote(id,buying,quantity,selected)
+	if quantity<=0 or quote.units!=quantity:return false
+	var port:=current_port_id()
+	var commerce:=int(economy.port_state(port).commerce)
+	for lot: Dictionary in quote.lots:
+		_change_manifest(ship_manifest(lot.ship),id,lot.units if buying else -int(lot.units))
+		market_rates.record_trade(port,id,buying,lot.units,lot.price,commerce)
+	balance=int(quote.cash_after)
+	return true
+
+
+func recruitment_port() -> String:
+	if not _ship: return ""
+	if location == "inn" and _visited_mother and Seville.is_open(1,seville_tick): return "lisbon"
+	if location.ends_with("_room") and seville_slot == 1 and facility_open(1):
+		return foreign_port()
+	return ""
+
+
+@warning_ignore("integer_division")
+func hire_price() -> int:
+	if recruitment_port().is_empty(): return 0
+	return int(economy.port_state(current_port_id()).commerce) / 20 + 5
+
+
+func sailor_capacity(ship: int) -> int:
+	if ship == 0: return int(_flagship_class().crew)
+	if ship < 1 or ship > fleet_prizes.size(): return 0
+	return int(fleet_prizes[ship-1].crew_max)
+
+
+func hire_limit(ship := 0) -> int:
+	var price := hire_price()
+	var capacity := sailor_capacity(ship)
+	if price == 0 or capacity == 0: return 0
+	var aboard := _sailors if ship == 0 else int(fleet_prizes[ship-1].staff)
+	@warning_ignore("integer_division")
+	return maxi(0, mini(capacity - aboard, balance / price))
+
+
+func hire_sailors(quantity: int, ship := 0) -> bool:
+	if quantity <= 0 or quantity > hire_limit(ship): return false
+	balance -= quantity * hire_price()
+	if ship == 0: _sailors += quantity
+	else: fleet_prizes[ship-1].staff += quantity
+	return true
+
+
+func officer_offers() -> Array[Dictionary]:
+	var facility := officer_facility()
+	if facility < 0:
+		return []
+	return recruit_roster.offers(current_port_id(), facility, _bank_elapsed_days, seville_tick)
+
+
+func officer_facility() -> int:
+	if not _ship: return -1
+	if location=="inn" and Seville.is_open(1,seville_tick): return 1
+	if location.ends_with("_room") and seville_slot in [1,4] and facility_open(seville_slot):
+		return seville_slot
+	return -1
+
+
+func officer_capacity_count() -> int:
+	return crew_names.size() - 1 + recruit_roster.count()
+
+
+func officer_response(entry: Dictionary) -> String:
+	if officer_capacity_count() >= RecruitRoster.MAX_OFFICERS:
+		return "航海士名额已满。"
+	if int(entry.facility) == 1 and int(entry.loyalty) <= 30:
+		return "对方谢绝了邀请。可以先请对方喝酒。"
+	if voyage_experience.navigation + voyage_experience.combat <= int(entry.rank):
+		return "对方请您多积累一些航海或海战经验。"
+	return ""
+
+
+func hire_officer(id: String) -> bool:
+	var entry := recruit_roster.offer(id, current_port_id(), officer_facility(), _bank_elapsed_days, seville_tick)
+	if treasure_seller(id) and int(court.commission.phase)<4:return false
+	if entry.is_empty() or not officer_response(entry).is_empty():
+		return false
+	recruit_roster.hire(entry)
+	return true
+
+
+func treat_officer(id: String) -> bool:
+	var entry := recruit_roster.offer(id, current_port_id(), officer_facility(), _bank_elapsed_days, seville_tick)
+	if entry.is_empty() or int(entry.facility) != 1 or balance < int(entry.drink_cost):
+		return false
+	var pending := guild_jobs.job
+	if pending.get("kind") == "debt" and pending.phase == GuildJobs.ACTIVE and pending.get("borrower", -1) == entry.get("md_record"):
+		return _guild_job_action("deliver")
+	balance -= int(entry.drink_cost)
+	recruit_roster.buy_drink(entry, captain_id)
+	if treasure_seller(id) and court.commission.phase==2:court.commission.phase=3
+	return true
+
+
+func is_at_sea() -> bool:
+	return location == "sea"
+
+
+func sea_event_speaker() -> String:
+	return STOWAWAY_LINES[_stowaway_step][0] if sea_event_active else ""
+
+
+func sea_event_portrait() -> String:
+	return STOWAWAY_LINES[_stowaway_step][1] if sea_event_active else ""
+
+
+func sea_event_text() -> String:
+	return STOWAWAY_LINES[_stowaway_step][2] if sea_event_active else ""
+
+
+func _advance_stowaway() -> void:
+	_stowaway_step += 1
+	if _stowaway_step == STOWAWAY_LINES.size():
+		_stowaway_step = STOWAWAY_JOINED
+		_continuous_sea_days = 0
+
+
+func advance_sea_day() -> void:
+	if is_at_sea() and ali.scene.is_empty() and not sea_event_active and not finale.is_sea_scene() and not massawa.is_sea_scene() and not pursuit.is_sea_scene() and not voyage_lost:
+		_advance_voyage_days(1)
+		if captain_id=="ali":ali.sea_time(48,1)
+		if sea_event_active:
+			seville_tick = 0
+			_sea_distance = 0.0
+
+
+func pass_sea_ticks(ticks: int) -> void:
+	if ticks<=0 or not is_at_sea() or voyage_lost or sea_event_active or not ali.scene.is_empty():return
+	var elapsed:=seville_tick+ticks
+	var days:=floori(elapsed/48.0)
+	_advance_voyage_days(days,true)
+	if captain_id=="ali":ali.sea_time(ticks,days)
+	seville_tick=0 if sea_event_active else elapsed%48
+
+func sail_distance(distance: float) -> void:
+	if not ali.scene.is_empty() or not otto.scene.is_empty() or otto.battle != null or not campaign.scene.is_empty() or campaign.battle != null or fleet_battle != null: return
+	if not is_at_sea() or sea_event_active or finale.is_sea_scene() or massawa.is_sea_scene() or pursuit.is_sea_scene() or voyage_lost or not is_finite(distance) or distance <= 0.0:
+		return
+	var traveled := _sea_distance + distance
+	var ticks := floorf(traveled / DISTANCE_PER_CLOCK_TICK)
+	if not is_finite(ticks): return
+	var elapsed := ticks + seville_tick
+	var days := int(minf(floorf(elapsed / 48.0), MAX_BALANCE))
+	_advance_voyage_days(days)
+	if captain_id=="ali":ali.sea_time(int(ticks),days)
+	seville_tick = 0 if sea_event_active else int(fmod(elapsed, 48.0))
+	_sea_distance = 0.0 if sea_event_active else fmod(traveled, DISTANCE_PER_CLOCK_TICK)
+
+
+func _advance_voyage_days(days: int, roll_hazards := false) -> void:
+	if days == 0: return
+	var stowaway_pending := captain_id == "joao" and _stowaway_step == STOWAWAY_NOT_STARTED and _sailors > 0
+	if stowaway_pending:
+		days = mini(days, STOWAWAY_TRIGGER_DAYS - _continuous_sea_days)
+	_consume_sea_days(days,roll_hazards)
+	_advance_bank_calendar(days)
+	if captain_id == "catalina": campaign.sea_day(_sea_days - _departure_day,piracy_fame)
+	if captain_id == "otto": otto.sea_day(_sea_days - _departure_day, piracy_fame, self)
+	if stowaway_pending and _sailors > 0:
+		_continuous_sea_days += days
+		if _continuous_sea_days == STOWAWAY_TRIGGER_DAYS:
+			_stowaway_step = 0
+
+
+func _consume_sea_days(days: int, roll_hazards := false) -> void:
+	for day in days:
+		if _voyage_lost: break
+		_sea_days = mini(_sea_days + 1, MAX_BALANCE)
+		if _sailors == 0:
+			_voyage_lost = true
+			break
+		_apply_shortage(fleet_supply("water")==0,fleet_supply("food")==0)
+		_consume_stores("water")
+		_consume_stores("food")
+		if roll_hazards:
+			var profile := sailing_captain_profile()
+			sea_health.advance_day(_sea_days - _departure_day + 1, profile.y, voyage_experience.navigation, Outfitter.CAT in inventory, sailing_weather._roll)
+		_apply_sea_health()
+
+
+func _apply_sea_health() -> void:
+	if not sea_health.rats and not sea_health.scurvy: return
+	for index in cargo_ships():
+		if sea_health.rats:
+			_set_ship_supply(index,"food",maxi(0,ship_supply(index,"food") - SUPPLY_SCALE))
+		if sea_health.scurvy:
+			var knowledge := captain_attribute(2)
+			if index > 0:
+				var assigned := crew_officer(fleet_prizes[index - 1].id,"captain")
+				for member: Dictionary in fleet_officers():
+					if member.id == assigned:
+						knowledge = int(member.stats.get("知识",knowledge))
+						break
+			var lost := SeaHealth.scurvy_losses(knowledge,sailing_weather._roll(2))
+			if index == 0:
+				_sailors = maxi(0,_sailors - lost)
+			else:
+				var escort: Dictionary = fleet_prizes[index - 1]
+				escort.staff = maxi(0,int(escort.staff) - lost)
+	if _sailors == 0: _voyage_lost = true
+
+func _consume_stores(kind: String) -> void:
+	var ships:=cargo_ships()
+	for index in ships:
+		var source:=index
+		if ship_supply(source,kind)==0:
+			source=-1
+			for other in ships:
+				if ship_supply(other,kind)>0:
+					source=other
+					break
+			if source<0:return
+		var crew:=_sailors if index==0 else int(fleet_prizes[index-1].staff)
+		_set_ship_supply(source,kind,maxi(0,ship_supply(source,kind)-crew-1))
+
+func _daily_ration() -> int:
+	var ration:=_sailors+1
+	for ship: Dictionary in fleet_prizes:
+		if int(ship.get("staff",0))>0:ration+=int(ship.staff)+1
+	return ration
+
+
+func _apply_shortage(no_water: bool, no_food: bool) -> void:
+	if not (no_water or no_food):
+		_shortage_progress = 0
+		return
+	var both := no_water and no_food
+	var next := _shortage_progress + 1
+	if _shortage_progress < SHORTAGE_GRACE and both:
+		next = mini(SHORTAGE_GRACE, _shortage_progress + 2)
+	_shortage_progress = mini(next, MAX_SHORTAGE_PROGRESS)
+	if _shortage_progress < SHORTAGE_GRACE: return
+	var reference := BOTH_SHORTAGE_CREW
+	if not both:
+		reference = WATER_SHORTAGE_CREW if no_water else FOOD_SHORTAGE_CREW
+	var stage := mini(_shortage_progress - SHORTAGE_GRACE + 1, reference.size() - 1)
+	_sailors = roundi(float(_sailors) * reference[stage] / reference[stage - 1])
+
+
+func dock_seville() -> bool:
+	return dock_foreign("seville")
+
+
+func dock_regional(id: int) -> bool:
+	if (id in [98, 99] and not discoveries.japan_unlocked) or (id == 97 and discoveries.changan_locked): return false
+	if discoveries.village_id >= 0 or not REGIONAL_PIERS.has(id) or not is_at_sea() or sea_event_active or finale.is_sea_scene() or massawa.is_sea_scene() or pursuit.is_sea_scene() or voyage_lost or _sailors == 0: return false
+	regional_id = id
+	_enter_harbor("regional_pier")
+	return true
+
+
+func dock_foreign(port: String) -> bool:
+	if port == "lisbon": return dock_lisbon()
+	if port not in FOREIGN_TOWNS or (port in ["nagasaki","sakai"] and not discoveries.japan_unlocked) or (port == "port_97" and discoveries.changan_locked): return false
+	if discoveries.village_id >= 0 or not is_at_sea() or sea_event_active or finale.is_sea_scene() or massawa.is_sea_scene() or pursuit.is_sea_scene() or voyage_lost or _sailors == 0: return false
+	_enter_harbor(port)
+	return true
+
+
+func dock_lisbon() -> bool:
+	if discoveries.village_id >= 0 or not is_at_sea() or sea_event_active or finale.is_sea_scene() or massawa.is_sea_scene() or pursuit.is_sea_scene() or voyage_lost or _sailors == 0: return false
+	_enter_harbor("pier" if captain_id == "joao" else "lisbon")
+	return true
+
+
+func _enter_harbor(port_location: String) -> void:
+	location = port_location
+	sailing_weather.enter_port()
+	weather_notice = ""
+	pending_forecast = ""
+	sea_health = SeaHealth.new()
+	sea_item_notice = ""
+	if port_location in ["pier", "regional_pier"] and _stowaway_step == STOWAWAY_JOINED and discoveries.total() >= 2000:
+		identity_armed = true
+	voyage_experience.arrive(_sea_days - _departure_day)
+	_continuous_sea_days = 0
+	seville_tick = (seville_tick + 1) % 48
+	if seville_tick == 0: _advance_bank_calendar(1)
+	_arrive_used_yard(current_port_id())
+	var date := calendar_date(_bank_elapsed_days)
+	massawa.docked(current_port_id(), date.x, date.y, date.z, adventure_fame, _sea_days - _departure_day)
+	if port_location == "pier": _check_crown_entry()
+	if port_location in ["pier","regional_pier"]: _check_pursuit_entry()
+
+
+static func _martinez_battle(crew: int, weapon: String, armor := 0, flagship := {}) -> NavalBattle:
+	# The commander who closes to challenge João is the reinforcing Hayreddin.
+	var profile := {"equipped_weapon": weapon, "player": {"crew": crew, "hull": 100, "guns": 0, "ammo": 0},
+		"enemy": {"crew": 320, "guns": 50}}
+	if not flagship.is_empty():
+		profile.player = flagship
+	if armor > 0:
+		profile.duel_attributes = {"armor": armor}
+	return NavalBattle.new(profile)
+
+
+func can_contact_fleets() -> bool:
+	if not otto.scene.is_empty() or otto.battle != null or otto.is_complete(): return false
+	return (is_at_sea() and campaign.battle == null and campaign.scene.is_empty() and _sailors > 0 and fleet_battle == null and not voyage_lost and not sea_event_active
+		and discoveries.village_id < 0 and not finale.is_sea_scene() and not massawa.is_sea_scene() and not pursuit.is_sea_scene())
+
+
+func _flagship_class() -> Dictionary:
+	return _with_flagship_layout(FleetYard.flagship(_fleet_class, captain_id), _yard_fittings)
+
+
+static func _with_flagship_layout(spec: Dictionary, fittings: Dictionary) -> Dictionary:
+	var layout: Dictionary = fittings.get("flagship", {}).get("layout", {})
+	if layout.is_empty():
+		return spec
+	var custom := spec.duplicate()
+	custom.merge({"hold": layout.hold, "crew": layout.crew, "guns": layout.gunports}, true)
+	return custom
+
+
+func configure_campaign_flagship(model_id: String) -> bool:
+	if not FleetYard.STARTER_CLASSES.has(model_id) or fleet_battle != null:
+		return false
+	_fleet_class = model_id
+	_yard_fittings.erase("flagship")
+	sailing_weather.refit()
+	var spec := _flagship_class()
+	_fleet_hull = int(spec.hull)
+	_fleet_guns = int(spec.battery)
+	_fleet_ammo = _fleet_guns
+	return true
+
+
+func _flagship_guns() -> int:
+	return (50 if captain_id == "catalina" else 0) if _fleet_guns < 0 else _fleet_guns
+
+
+func _flagship_ammo() -> int:
+	return (50 if captain_id == "catalina" else 0) if _fleet_ammo < 0 else _fleet_ammo
+
+
+func _flagship_hull() -> int:
+	var maximum := _flagship_hull_max()
+	return maximum if _fleet_hull < 0 else mini(_fleet_hull, maximum)
+
+
+@warning_ignore("integer_division")
+func _flagship_hull_max() -> int:
+	var spec := _flagship_class()
+	var base := int(spec.hull)
+	var stock := int(SailingWeather.fittings(_fleet_class, spec).stock_hull)
+	return maxi(mini(base, stock / 4), base - sailing_weather.hull_wear)
+
+
+@warning_ignore("integer_division")
+func sailing_knots(course: int) -> int:
+	var flagship := SailingWeather.fittings(_fleet_class, _flagship_class())
+	var captain := sailing_captain_profile()
+	flagship.merge({"crew": _sailors, "navigation_watch": crew_watch("flagship")[0], "minimum_watch": flagship.crew,
+		"load_percent": hold_used() * 100 / hold_capacity(), "navigation_level": voyage_experience.navigation,
+		"navigation_skill": captain.x}, true)
+	flagship.rudder = maxi(0, int(flagship.rudder) - sailing_weather.rudder_wear)
+	flagship.propulsion = maxi(0, int(flagship.propulsion) - sailing_weather.propulsion_wear)
+	var speed := SailingWeather.knots(sailing_weather.direction, sailing_weather.strength, course, flagship)
+	for index in cargo_ships():
+		if index == 0:
+			continue
+		var escort: Dictionary = fleet_prizes[index - 1]
+		var profile := _escort_weather_fittings(escort)
+		var capacity := _escort_capacity(escort)
+		var load := capacity - ship_hold_space(index)
+		var seamanship := _escort_seamanship(escort)
+		profile.merge({"crew": int(escort.staff), "navigation_watch": crew_watch(escort.id)[0], "minimum_watch": profile.crew,
+			"load_percent": load * 100 / maxi(1, capacity), "navigation_level": seamanship.x,
+			"navigation_skill": seamanship.y}, true)
+		speed = mini(speed, SailingWeather.knots(sailing_weather.direction, sailing_weather.strength, course, profile))
+	return speed
+
+
+func _escort_seamanship(escort: Dictionary) -> Vector2i:
+	var skill := captain_attribute(1)
+	var level: int = voyage_experience.navigation
+	var assigned := crew_officer(escort.id, "captain")
+	if not assigned.is_empty():
+		for member: Dictionary in fleet_officers():
+			if member.id == assigned:
+				return Vector2i(int(member.stats.get("航海等级",level)), int(member.stats.get("航海术",skill)))
+	return Vector2i(level,skill)
+
+
+func _escort_weather_fittings(escort: Dictionary) -> Dictionary:
+	var type := str(escort.type)
+	var build := SailingWeather.fittings(type, FleetYard.flagship(type, captain_id))
+	var settings: Dictionary = _yard_fittings.get(escort.id, {})
+	build.rudder = maxi(0, int(build.rudder) - int(settings.get("rudder_wear",0)))
+	build.propulsion = maxi(0, int(build.propulsion) - int(settings.get("propulsion_wear",0)))
+	return build
+
+
+@warning_ignore("integer_division")
+func update_sailing_weather(position: Vector2) -> void:
+	if not is_at_sea() or not _ship or voyage_lost or fleet_defeated:
+		return
+	var now := _bank_elapsed_days * 48 + seville_tick
+	if sailing_weather.period == now / 8:
+		return
+	var captain := sailing_captain_profile()
+	var month := calendar_date(_bank_elapsed_days).y
+	var change := sailing_weather.advance(position, month, now, weather_luck(), _fleet_figurehead_protection())
+	weather_notice = ""
+	if change in ["warning","calm_warning","fog_warning"]:
+		weather_notice = _weather_forecast(change)
+		if not weather_notice.is_empty(): pending_forecast = change
+	elif change == "fog":
+		weather_notice = "雾太浓了，四周什么也看不清。"
+	elif change == "fog_end":
+		weather_notice = "雾终于散了。"
+	elif change == "calm":
+		weather_notice = "海面无风，帆已经垂下来了。"
+	elif change == "calm_end":
+		weather_notice = "无风期过去了。"
+	elif change == "hit":
+		sailing_weather.storm_animation_roll()
+		_storm_damage(captain.x)
+		sailing_weather.finish_storm_phase(position, month)
+
+
+@warning_ignore("integer_division")
+func _storm_damage(navigation_skill: int) -> void:
+	var fittings := SailingWeather.fittings(_fleet_class, _flagship_class())
+	var damage := sailing_weather.damage(voyage_experience.navigation, navigation_skill, fittings.seaworthy)
+	var remaining := maxi(0, _flagship_hull() - damage)
+	sailing_weather.hull_wear = mini(int(_flagship_class().hull), sailing_weather.hull_wear + 1)
+	sailing_weather.rudder_wear = mini(int(fittings.rudder), sailing_weather.rudder_wear + damage / 2)
+	sailing_weather.propulsion_wear = mini(int(fittings.propulsion), sailing_weather.propulsion_wear + damage / 2)
+	_fleet_hull = mini(remaining, _flagship_hull_max())
+	weather_notice = "暴风雨损伤旗舰，剩余耐久 %d。" % _fleet_hull
+	if _fleet_hull == 0:
+		_sailors = 0
+		_voyage_lost = true
+		return
+	var sunk: Array[int] = []
+	var damaged := 0
+	for index in cargo_ships():
+		if index == 0: continue
+		var ship: Dictionary = fleet_prizes[index - 1]
+		var profile := _escort_seamanship(ship)
+		var spec := FleetYard.flagship(str(ship.type), captain_id)
+		var build := SailingWeather.fittings(ship.type,spec)
+		var points := sailing_weather.damage(profile.x, profile.y, build.seaworthy)
+		ship.hull_max = maxi(int(build.stock_hull) / 4, int(ship.hull_max) - 1)
+		ship.hull = clampi(int(ship.hull) - points, 0, int(ship.hull_max))
+		var settings: Dictionary = _yard_fittings.get(ship.id, {})
+		settings.rudder_wear = mini(int(build.rudder), int(settings.get("rudder_wear",0)) + points / 2)
+		settings.propulsion_wear = mini(int(build.propulsion), int(settings.get("propulsion_wear",0)) + points / 2)
+		_yard_fittings[ship.id] = settings
+		damaged += 1
+		if ship.hull == 0: sunk.append(index - 1)
+	for offset in range(sunk.size() - 1, -1, -1):
+		var index := sunk[offset]
+		_yard_fittings.erase(fleet_prizes[index].id)
+		fleet_prizes.remove_at(index)
+	if damaged > 0:
+		weather_notice += " %d 艘伴舰受损。" % damaged
+	if not sunk.is_empty():
+		weather_notice += " %d 艘伴舰沉没。" % sunk.size()
+
+
+@warning_ignore("integer_division")
+func _fleet_figurehead_protection() -> int:
+	var installed := 0
+	var ships := cargo_ships()
+	for index in ships:
+		var id: String = "flagship" if index == 0 else fleet_prizes[index - 1].id
+		installed += int(_yard_fittings.get(id, {}).get("figure", -1)) + 1
+	return installed / ships.size()
+
+
+func use_storm_oil(item: String, position: Vector2) -> bool:
+	if item != Outfitter.STORM_OIL or item not in inventory or not is_at_sea() or voyage_lost: return false
+	inventory.remove_at(inventory.find(item))
+	var stopped := sailing_weather.storm
+	if stopped:
+		sailing_weather.resume_normal_wind(position, calendar_date(_bank_elapsed_days).y)
+	sailing_weather.use_oil()
+	weather_notice = "暴风雨平息。" if stopped else "使用了圣香油。"
+	return true
+
+
+func use_sea_consumable(item: String, position: Vector2) -> bool:
+	if not is_at_sea() or voyage_lost or item not in inventory: return false
+	if Outfitter.identify(item).get("kind", -1) != Outfitter.CONSUMABLE_KIND: return false
+	if item == Outfitter.STORM_OIL: return use_storm_oil(item,position)
+	inventory.remove_at(inventory.find(item))
+	match item:
+		Outfitter.RAT_POISON:
+			sea_item_notice = "船上的老鼠消失了。" if sea_health.rats else "用掉了灭鼠药，船上没有发现老鼠。"
+			sea_health.rats = false
+		Outfitter.LIME_JUICE:
+			sea_item_notice = "船员的坏血病痊愈了。" if sea_health.scurvy else "用掉了青柠汁，船员没有坏血病。"
+			sea_health.scurvy = false
+		_:
+			sea_item_notice = "在这里无法使用。"
+	return true
+
+
+func fleet_roster_text() -> String:
+	if not _ship:
+		return ""
+	var ready := 0
+	for prize: Dictionary in fleet_prizes:
+		if int(prize.get("staff", 0)) > 0:
+			ready += 1
+	var text := "%s　耐久 %d　火炮 %d　弹药 %d" % [_flagship_class().name, _flagship_hull(), _flagship_guns(), _flagship_ammo()]
+	text += "\n舰队旗帜　%s" % ("海盗旗" if fleet_flag()==Diplomacy.PIRATE_FLAG else Court.COUNTRY_NAMES[country_id])
+	if not fleet_prizes.is_empty():
+		text += "\n随队船只 %d 艘，已配员 %d 艘" % [fleet_prizes.size(), ready]
+	return text
+
+
+func _at_fleet_shipyard() -> bool:
+	return _ship and _open_facility_slot() == 2
+
+
+func _yard_services() -> Dictionary:
+	var spec := _flagship_class()
+	return {
+		"fleet_yard_repair": maxi(int(spec.hull) - _flagship_hull(), maxi(sailing_weather.rudder_wear, sailing_weather.propulsion_wear)) * FleetYard.REPAIR_PRICE,
+	}
+
+
+func _offer_fleet_yard(options: Array[Dictionary]) -> void:
+	if _at_fleet_shipyard():
+		var labels := {"fleet_yard_repair": "修理旗舰"}
+		var services := _yard_services()
+		for id: String in services:
+			var cost: int = services[id]
+			if cost > 0 and cost <= balance:
+				_offer(options, id, "%s · %d 金币" % [labels[id], cost])
+		for index in fleet_prizes.size():
+			var owned: Dictionary = fleet_prizes[index]
+			if int(owned.get("staff", 0)) == 0 and not owned.get("cargo",{}).keys().any(func(good):return str(good).is_valid_int()):
+				_offer(options, "fleet_yard_sell_%d" % index, "出售%s · %d 金币" % [owned.name, FleetYard.resale_value(owned)])
+		var port := current_port_id()
+		var pending := _fleet_yard.contract(str(port))
+		if not pending.is_empty():
+			var days := int(pending.ready_day) - _bank_elapsed_days
+			if days > 0:
+				_offer(options, "fleet_yard_wait", "等待造船 · %d 天" % days)
+			elif fleet_prizes.size() < NavalBattle.FLEET_LIMIT - 1:
+				_offer(options, "fleet_yard_collect", "领取订造船")
+		elif fleet_prizes.size() < NavalBattle.FLEET_LIMIT - 1:
+			var industry := int(economy.port_state(port).industry)
+			var models := FleetYard.Shipyard.campaign_models(port, industry)
+			if not models.is_empty():
+				for material: String in FleetYard.Shipyard.campaign_materials(industry):
+					if material != _fleet_yard.campaign_material:
+						_offer(options, "fleet_yard_material_" + material, "船材改用%s" % FleetYard.Shipyard.CAMPAIGN_MATERIALS[material])
+			for id: String in models:
+				var spec := FleetYard.Shipyard.campaign_quote(port, id, industry, _fleet_yard.campaign_material)
+				_offer(options, "fleet_yard_build_" + id, "订购%s · %d 金币 · %d 天" % [spec.name, spec.price, spec.days])
+		if fleet_prizes.size() < NavalBattle.FLEET_LIMIT - 1:
+			for slot in 5:
+				var lot := _used_yard_offer(port, slot)
+				if not lot.is_empty():
+					_offer(options, "fleet_yard_used_%d" % slot, "现船%s · %d 金币" % [lot.name, lot.price])
+	if at_supply_pier() and not fleet_prizes.is_empty():
+		for index in fleet_prizes.size():
+			var escort: Dictionary = fleet_prizes[index]
+			var staff := int(escort.get("staff", 0))
+			if staff == 0 and _sailors > 1:
+				var hands := mini(FleetYard.STAFF_BATCH, mini(_sailors - 1, escort.crew_max))
+				_offer(options, "fleet_staff_%d" % index, "调派 %d 名水手至%s" % [hands, escort.name])
+			elif staff > 0 and _sailors + staff <= int(_flagship_class().crew):
+				_offer(options, "fleet_recall_%d" % index, "召回%s的水手" % escort.name)
+
+
+@warning_ignore("integer_division")
+func _fleet_yard_action(id: String, ship_name_input := "") -> bool:
+	if id.begins_with("fleet_staff_"):
+		var prize := fleet_prizes[int(id.get_slice("_", 2))]
+		var hands := mini(FleetYard.STAFF_BATCH, mini(_sailors - 1, prize.crew_max))
+		prize.staff = hands
+		_sailors -= hands
+	elif id.begins_with("fleet_recall_"):
+		var prize := fleet_prizes[int(id.get_slice("_", 2))]
+		_sailors += int(prize.staff)
+		prize.staff = 0
+	elif id.begins_with("fleet_yard_material_"):
+		_fleet_yard.campaign_material = id.trim_prefix("fleet_yard_material_")
+		last_receipt = "当前船材为%s。" % FleetYard.Shipyard.CAMPAIGN_MATERIALS[_fleet_yard.campaign_material]
+	elif id.begins_with("fleet_yard_used_"):
+		var port := current_port_id()
+		var slot := id.get_slice("_", 3).to_int()
+		var lot := _used_yard_offer(port, slot)
+		if lot.is_empty() or balance < int(lot.price):
+			last_receipt = "金币不足，无法购买现船。"
+			return true
+		balance -= int(lot.price)
+		_fleet_yard.remove_used_lot(port, slot)
+		if not ship_name_input.is_empty():
+			lot.name = ship_name_input
+		var base_id := "used-%d-%d" % [port, slot]
+		var vessel_id := base_id
+		var ordinal := 2
+		while fleet_prizes.any(func(ship): return ship.id == vessel_id):
+			vessel_id = "%s-%d" % [base_id, ordinal]
+			ordinal += 1
+		_append_yard_vessel(vessel_id, lot.id, lot)
+		last_receipt = "%s已立即加入船队。" % lot.name
+	elif id.begins_with("fleet_yard_build_"):
+		var model := id.trim_prefix("fleet_yard_build_")
+		var port := current_port_id()
+		var material := _fleet_yard.campaign_material
+		var quote := FleetYard.Shipyard.campaign_quote(port, model, int(economy.port_state(port).industry), material)
+		if quote.is_empty() or quote.price > balance:
+			last_receipt = "金币不足，无法订造这艘船。"
+			return true
+		_fleet_yard.order(str(port), model, _bank_elapsed_days, int(quote.days), quote.material)
+		balance -= int(quote.price)
+		last_receipt = "已订造%s，%d 天后交船。" % [quote.name, quote.days]
+	elif id.begins_with("fleet_yard_sell_"):
+		var index := int(id.get_slice("_", 3))
+		var vessel: Dictionary = fleet_prizes[index]
+		var proceeds := FleetYard.resale_value(vessel)
+		_yard_fittings.erase(vessel.id)
+		fleet_prizes.remove_at(index)
+		balance = mini(BANK_CASH_CAP, balance + proceeds)
+		last_receipt = "已出售%s，收到 %d 金币。" % [vessel.name, proceeds]
+	elif id == "fleet_yard_wait":
+		var pending := _fleet_yard.contract(str(current_port_id()))
+		_advance_bank_calendar(int(pending.ready_day) - _bank_elapsed_days)
+	elif id == "fleet_yard_collect":
+		var port := current_port_id()
+		var pending := _fleet_yard.contract(str(port))
+		var quote := FleetYard.Shipyard.campaign_build(pending.id, pending.get("material", "teak"))
+		_append_yard_vessel("yard-%d-%d" % [port, pending.ready_day], pending.id, quote)
+		_fleet_yard.collect(str(port))
+		last_receipt = "%s已加入船队。" % quote.name
+	else:
+		var cost: int = _yard_services()[id]
+		match id:
+			"fleet_yard_repair":
+				_fleet_hull = int(_flagship_class().hull)
+				sailing_weather.repair()
+		balance -= cost
+	return true
+
+
+func _used_yard_offer(port: int, slot: int) -> Dictionary:
+	if not _fleet_yard.has_used_yard(port):
+		_arrive_used_yard(port)
+	return _fleet_yard.cached_used_offer(port, slot)
+
+
+func _arrive_used_yard(port: int) -> void:
+	var state := economy.port_state(port)
+	if state.is_empty():
+		return
+	_fleet_yard.arrive_used_yard(port, int(state.industry), int(state.commerce), captain_id == "joao" and not _departed)
+	# Earlier saves kept tombstones for every port instead of three live stocks.
+	for slot in 5:
+		var key := "%d-%d" % [port, slot]
+		if _used_yard_sold.erase(key):
+			_fleet_yard.remove_used_lot(port, slot)
+
+
+func _append_yard_vessel(id: String, model: String, quote: Dictionary) -> void:
+	fleet_prizes.append({"id": id, "name": quote.name, "type": model, "hull": quote.hull,
+		"hull_max": quote.hull, "crew": 0, "crew_max": quote.crew, "guns": 0, "ammo": 0,
+		"cargo": {}, "movement": quote.movement, "cell": [0, 0], "staff": 0})
+	_yard_fittings[id] = {"layout": {"crew": quote.crew, "gunports": quote.guns, "hold": quote.hold}}
+
+
+func fleet_yard_roster() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not _ship:
+		return result
+	var flagship := _flagship_class()
+	var ship := {"id": "flagship", "name": ship_name, "type": _fleet_class, "hull": _flagship_hull(),
+		"hull_max": _flagship_hull_max(), "crew_max": flagship.crew, "crew": _sailors, "guns": _flagship_guns(),
+		"gunports": flagship.guns, "ammo": _flagship_ammo(), "hold": hold_capacity(), "occupied": hold_used()}
+	var flagship_build := SailingWeather.fittings(_fleet_class, flagship)
+	ship.rudder = maxi(0, int(flagship_build.rudder) - sailing_weather.rudder_wear)
+	ship.propulsion = maxi(0, int(flagship_build.propulsion) - sailing_weather.propulsion_wear)
+	result.append(_yard_vessel_details(ship))
+	for index in fleet_prizes.size():
+		var owned: Dictionary = fleet_prizes[index]
+		var entry := owned.duplicate()
+		var layout := _escort_layout(owned)
+		entry.gunports = int(layout.gunports)
+		entry.crew = int(owned.staff)
+		entry.hold = int(layout.hold)
+		entry.occupied = _manifest_units(owned.cargo) + ship_supply_space(index + 1)
+		var current := _escort_weather_fittings(owned)
+		entry.rudder = current.rudder
+		entry.propulsion = current.propulsion
+		result.append(_yard_vessel_details(entry))
+	return result
+
+
+func _yard_vessel_details(ship: Dictionary) -> Dictionary:
+	var fittings: Dictionary = _yard_fittings.get(ship.id, {})
+	var model := FleetYard.Shipyard.native_shipyard_model(ship.type)
+	ship.minimum_crew = int(model.get("minimum_crew", ship.crew_max))
+	ship.maximum_crew = int(model.get("crew", ship.crew_max))
+	ship.maximum_gunports = int(model.get("guns", ship.gunports))
+	ship.can_refit = not model.is_empty()
+	ship.figure = int(fittings.get("figure", -1))
+	ship.gun_kind = str(fittings.get("gun_kind", "demi_cannon"))
+	return ship
+
+
+func fleet_yard_quote(vessel_id: String, service: String, first: int, second: int, detail: String) -> Dictionary:
+	if not _at_fleet_shipyard():
+		return {}
+	var ship := {}
+	for vessel: Dictionary in fleet_yard_roster():
+		if vessel.id == vessel_id:
+			ship = vessel
+			break
+	if ship.is_empty(): return {}
+	var quote := {"ship": ship}
+	match service:
+		"repair":
+			if vessel_id == "flagship":
+				quote.price = _yard_services().fleet_yard_repair
+			else:
+				var fittings: Dictionary = _yard_fittings.get(vessel_id, {})
+				quote.price = maxi(int(ship.hull_max) - int(ship.hull), maxi(int(fittings.get("rudder_wear",0)), int(fittings.get("propulsion_wear",0)))) * FleetYard.REPAIR_PRICE
+			if int(quote.price) == 0: return {}
+		"arm":
+			if first < 0 or first > int(ship.gunports) or not FleetYard.CANNONS.has(detail): return {}
+			quote.price = first * int(FleetYard.CANNONS[detail].price)
+		"layout":
+			quote.layout = FleetYard.refit_quote(ship.type, first, second)
+			if quote.layout.is_empty() or int(quote.layout.hold) < int(ship.occupied): return {}
+			quote.price = quote.layout.price
+		"figure":
+			var price := FleetYard.figurehead_price(first)
+			if price < 0 or first == int(ship.figure): return {}
+			quote.price = price
+		"rename":
+			var name := detail.strip_edges()
+			if name.is_empty() or name.length() > 24 or name.contains("\n") or name.contains("\r") or name == ship.name: return {}
+			quote.name = name
+			quote.price = 0
+		_: return {}
+	return quote
+
+
+func fleet_yard_service(vessel_id: String, service: String, first := 0, second := 0, detail := "") -> bool:
+	var quote := fleet_yard_quote(vessel_id, service, first, second, detail)
+	if quote.is_empty() or int(quote.price) > balance:
+		return false
+	var ship: Dictionary = quote.ship
+	var fittings: Dictionary = _yard_fittings.get(vessel_id, {})
+	match service:
+		"repair":
+			ship.hull = ship.hull_max
+			if vessel_id == "flagship":
+				ship.hull = int(_flagship_class().hull)
+				sailing_weather.repair()
+			else:
+				fittings.erase("rudder_wear")
+				fittings.erase("propulsion_wear")
+		"arm":
+			ship.guns = first
+			fittings.gun_kind = detail
+		"layout":
+			fittings.layout = {"crew": first, "gunports": second, "hold": int(quote.layout.hold)}
+			ship.crew_max = first
+			ship.crew = mini(int(ship.crew), first)
+			ship.guns = mini(int(ship.guns), second)
+		"figure":
+			fittings.figure = first
+		"rename":
+			ship.name = quote.name
+			if vessel_id == "flagship": fittings.name = quote.name
+	if vessel_id == "flagship":
+		_fleet_hull = int(ship.hull)
+		_fleet_guns = int(ship.guns)
+		_fleet_ammo = int(ship.ammo)
+		_sailors = int(ship.crew)
+	else:
+		for owned: Dictionary in fleet_prizes:
+			if owned.id != vessel_id: continue
+			for field: String in ["hull", "ammo", "guns", "crew_max", "name"]:
+				owned[field] = ship[field]
+			owned.staff = ship.crew
+			owned.crew = mini(int(owned.crew), int(ship.crew_max))
+			break
+	if fittings.is_empty(): _yard_fittings.erase(vessel_id)
+	else: _yard_fittings[vessel_id] = fittings
+	balance -= int(quote.price)
+	return true
+
+
+@warning_ignore("integer_division")
+func sea_lookout_reach() -> int:
+	var lookouts := _sailors * int(crew_watch("flagship")[1]) / 100
+	for index in cargo_ships():
+		if index > 0:
+			var escort: Dictionary = fleet_prizes[index - 1]
+			lookouts = maxi(lookouts, int(escort.staff) * int(crew_watch(escort.id)[1]) / 100)
+	return SeaObservation.reach(lookouts, SeaObservation.SPYGLASS in inventory)
+
+
+func sea_lookout_intuition() -> int:
+	var intuition := captain_attribute(3)
+	for member: Dictionary in fleet_officers():
+		intuition = maxi(intuition, int(member.stats.get("直觉", 0)))
+	return intuition
+
+
+func crew_watch(vessel_id: String) -> Array:
+	return _yard_fittings.get(vessel_id, {}).get("watch", FleetYard.DEFAULT_WATCH).duplicate()
+
+
+func crew_officer(vessel_id: String, post: String) -> String:
+	var assigned: Dictionary = _yard_fittings.get(vessel_id, {}).get("officers", {})
+	if assigned.has(post): return str(assigned[post])
+	if vessel_id == "flagship" and post == "vice":
+		var name: String = STARTING_VICE.get(captain_id,"")
+		if name in crew_names: return str(STORY_OFFICERS.data[name].id)
+	return ""
+
+
+func _crew_management_allowed(vessel_id: String) -> bool:
+	if not _ship or fleet_battle != null or naval != null or otto.battle != null or campaign.battle != null or voyage_lost:
+		return false
+	return vessel_id == "flagship" or fleet_prizes.any(func(ship: Dictionary): return ship.id == vessel_id)
+
+
+func set_crew_watch(vessel_id: String, navigation: int, lookout: int) -> bool:
+	if not _crew_management_allowed(vessel_id) or navigation < 0 or lookout < 0 or navigation + lookout > 100:
+		return false
+	var data: Dictionary = _yard_fittings.get(vessel_id, {})
+	data.watch = [navigation, lookout, 100 - navigation - lookout]
+	_yard_fittings[vessel_id] = data
+	return true
+
+
+func assign_crew_officer(vessel_id: String, post: String, officer_id: String) -> bool:
+	if not _crew_management_allowed(vessel_id) or not FleetYard.POSTS.has(post) or (post == "captain") == (vessel_id == "flagship"):
+		return false
+	if not officer_id.is_empty() and not fleet_officers().any(func(member: Dictionary): return member.id == officer_id):
+		return false
+	# Record the default appointment before moving or relieving the starting mate.
+	var flagship: Dictionary = _yard_fittings.get("flagship",{})
+	var flag_posts: Dictionary = flagship.get("officers",{})
+	var vice := crew_officer("flagship","vice")
+	if not vice.is_empty() and (officer_id == vice or (vessel_id == "flagship" and post == "vice")):
+		flag_posts["vice"] = ""
+		flagship.officers = flag_posts
+		_yard_fittings["flagship"] = flagship
+	for info: Dictionary in _yard_fittings.values():
+		if not info.has("officers") or officer_id.is_empty(): continue
+		for existing: String in info.officers.keys():
+			if info.officers[existing] == officer_id:
+				if existing == "vice": info.officers[existing] = ""
+				else: info.officers.erase(existing)
+	var data: Dictionary = _yard_fittings.get(vessel_id, {})
+	var officers: Dictionary = data.get("officers", {})
+	if officer_id.is_empty() and post != "vice":
+		officers.erase(post)
+	else:
+		officers[post] = officer_id
+	data.officers = officers
+	_yard_fittings[vessel_id] = data
+	return true
+
+
+func captain_duel_attributes() -> Dictionary:
+	return {"strength": captain_attribute(5), "fencing": voyage_experience.combat, "armor": duel_armor()}
+
+
+func campaign_flagship_profile() -> Dictionary:
+	var spec := _flagship_class()
+	return {"id": "flagship", "name": ship_name, "crew": _sailors,
+		"crew_max": spec.crew, "type": spec.name, "movement": spec.movement,
+		"hull": _flagship_hull(), "hull_max": _flagship_hull_max(),
+		"guns": _flagship_guns(), "ammo": _flagship_ammo(),
+		"gun_kind": _yard_fittings.get("flagship", {}).get("gun_kind", ""),
+		"duel_attributes": captain_duel_attributes()}
+
+
+func campaign_escort_profiles() -> Array[Dictionary]:
+	var escorts: Array[Dictionary] = []
+	for prize: Dictionary in fleet_prizes:
+		var staff: int = prize.get("staff", 0)
+		if staff <= 0:
+			continue
+		var escort := prize.duplicate(true)
+		escort.erase("cell")
+		escort.crew = staff
+		escort.gun_kind = _yard_fittings.get(prize.id, {}).get("gun_kind", "")
+		escorts.append(escort)
+	return escorts
+
+
+func _may_claim_rapier() -> bool:
+	return captain_id == "joao" and not _departed and "刺剑" not in inventory and inventory.size() < Outfitter.PACK_LIMIT
+
+
+func _at_outfitter() -> bool:
+	return (location == "shop" or (location.ends_with("_room") and seville_slot == 9)) and Outfitter.is_open(seville_tick)
+
+
+func _offer_outfitter(options: Array[Dictionary]) -> void:
+	if _at_outfitter():
+		for id: int in Outfitter.stock(current_port_id(), seville_tick):
+			var record := Outfitter.item(id)
+			_offer(options, "outfit_buy_%d" % id, "买入%s · %d 金币%s" % [record.name, record.price, Outfitter.description(record)])
+		for name: String in inventory:
+			var record := Outfitter.identify(name)
+			var price := Outfitter.resale(record)
+			if price > 0 and name != "王家宝冠" and not (name == "刺剑" and captain_id == "joao" and not _departed):
+				_offer(options, "outfit_sell_%d" % record.id, "出售%s · %d 金币" % [name, price])
+	for name: String in inventory:
+		var record := Outfitter.identify(name)
+		if Outfitter.is_weapon(record) and equipped_weapon != name:
+			_offer(options, "equip_" + name, "装备" + name)
+		elif Outfitter.is_armor(record) and equipped_armor != name:
+			_offer(options, "equip_" + name, "装备" + name)
+	if not equipped_weapon.is_empty():
+		_offer(options, "unequip", "卸下" + equipped_weapon)
+	if not equipped_armor.is_empty():
+		_offer(options, "unequip_armor", "卸下" + equipped_armor)
+
+
+func _apply_outfitter_action(id: String) -> bool:
+	if id == "unequip":
+		equipped_weapon = ""
+	elif id == "unequip_armor":
+		equipped_armor = ""
+	elif id.begins_with("equip_"):
+		var name := id.trim_prefix("equip_")
+		if Outfitter.is_armor(Outfitter.identify(name)):
+			equipped_armor = name
+		else:
+			equipped_weapon = name
+	else:
+		var record := Outfitter.item(id.get_slice("_", 2).to_int())
+		var name: String = record.name
+		if id.begins_with("outfit_buy_"):
+			if name in inventory:
+				last_receipt = "您已经有%s了。" % name
+				return true
+			if balance < record.price or inventory.size() >= Outfitter.PACK_LIMIT:
+				last_receipt = "金币不足。" if balance < record.price else "行囊已满。"
+				return true
+			balance -= int(record.price)
+			inventory.append(name)
+			last_receipt = "已买入%s。" % name
+		else:
+			inventory.erase(name)
+			if name == equipped_weapon: equipped_weapon = ""
+			if name == equipped_armor: equipped_armor = ""
+			balance = mini(MAX_BALANCE, balance + Outfitter.resale(record))
+			last_receipt = "已出售%s。" % name
+	return true
+
+
+func duel_armor() -> int:
+	if equipped_armor.is_empty(): return 0
+	return int(Outfitter.identify(equipped_armor).get("detail", 0))
+
+
+func _guild_terms(pending: Dictionary) -> Dictionary:
+	var date := calendar_date(_bank_elapsed_days)
+	var terms := GuildJobs.terms_for(pending, date)
+	if pending.has("slot_seed") and pending.phase == GuildJobs.REFERRAL:
+		var quote := GuildJobs.merchant_quote(pending.kind, int(terms.origin), date, voyage_experience.navigation + voyage_experience.navigation_xp, merchant_space())
+		return terms.merged({"good": quote[0], "quantity": quote[1]}, true)
+	if pending.kind != "debt" or not pending.has("borrower"):
+		return terms
+	var record := int(pending.borrower)
+	if record < 0 and current_port_id() == int(terms.origin) and _open_facility_slot() == 8:
+		var eligible := {}
+		for candidate in range(79, 120):
+			var person := recruit_roster.contact_details(candidate)
+			if not person.is_empty() and int(person.port) < 42 and not recruit_roster.is_hired(person.id):
+				eligible[candidate] = true
+		record = GuildJobs.draw_borrower(date, voyage_experience.navigation, voyage_experience.navigation_xp, eligible)
+	var person := recruit_roster.officer_whereabouts(record)
+	if person.is_empty(): return terms.merged({"debtor": -1}, true)
+	return terms.merged({"debtor": record, "name": person.name, "destination": int(person.port),
+		"facility": int(person.facility), "drink": int(person.drink_cost) if person.facility == 1 else 0}, true)
+
+
+func guild_job_status() -> String:
+	var pending := guild_jobs.job
+	if pending.is_empty():
+		return ""
+	var terms := _guild_terms(pending)
+	var label: String = GuildJobs.LABELS[pending.kind]
+	if pending.phase == GuildJobs.REFERRAL:
+		return "%s · 去%s的%s确认委托" % [label, discoveries.PORTS.data[terms.origin].name, facility_name(GuildJobs.origin_slot(pending.kind))]
+	if pending.phase == GuildJobs.CLAIM:
+		if pending.kind == "debt":
+			return "%s · 到%s归还 %d 金币本金，领取报酬" % [label, discoveries.PORTS.data[terms.origin].name, terms.principal]
+		return "%s · 回%s领赏" % [label, discoveries.PORTS.data[terms.origin].name]
+	var remaining := int(pending.deadline) - _bank_elapsed_days
+	if pending.has("issued"):
+		remaining = _guild_clock(int(pending.issued)) + 30 - _guild_clock(_bank_elapsed_days)
+	var time := "已逾期" if remaining < 0 else "尚余 %d 天" % remaining
+	if pending.kind == "hunt":
+		return "%s · %s · 击败一名海盗提督" % [label, time]
+	if pending.kind == "debt" and int(terms.destination) < 0:
+		return "%s · %s · 债务人%s目前不在港内" % [label, time, terms.name]
+	var destination: String = discoveries.PORTS.data[int(pending.get("destination",terms.destination))].name
+	if pending.kind == "debt":
+		return "%s · %s · 到%s的%s找%s" % [label, time, destination, facility_name(int(terms.get("facility", 1))), terms.get("name", "让·拉穆西奥")]
+	if terms.has("good"):
+		return "%s · %s · 向%s交付 %d 箱%s" % [label, time, destination, int(terms.quantity) - int(pending.units), MARKET_DATA.data.names[terms.good]]
+	return "%s · %s · 目的地%s" % [label, time, destination]
+
+
+func _open_facility_slot() -> int:
+	var slot := seville_slot if location.ends_with("_room") else int(LISBON_SLOTS.get(location, -1))
+	return slot if slot >= 0 and facility_open(slot) else -1
+
+
+func _offer_guild_jobs(options: Array[Dictionary]) -> void:
+	if not _ship:
+		return
+	var port := current_port_id()
+	var slot := _open_facility_slot()
+	if slot < 0:
+		return
+	var pending := guild_jobs.job
+	if pending.is_empty():
+		if slot == 6:
+			var listings := guild_jobs.available_at(port, calendar_date(_bank_elapsed_days), voyage_experience.navigation + voyage_experience.navigation_xp)
+			for id: String in listings:
+				var entry: Dictionary = listings[id]
+				var detail: String = "1 名 · 10000 金币" if entry.kind == "hunt" else discoveries.PORTS.data[entry.port].name
+				if entry.kind == "transport":
+					var freight := GuildJobs.terms_for(entry)
+					detail += " → " + str(discoveries.PORTS.data[freight.destination].name)
+				_offer(options, "guild_job_list_" + id, "%s · %s" % [GuildJobs.LABELS[entry.kind], detail])
+		return
+	var kind: String = pending.kind
+	var terms := _guild_terms(pending)
+	var qualifying_origin := port == int(terms.origin) and slot == GuildJobs.origin_slot(kind)
+	if qualifying_origin and pending.phase == GuildJobs.REFERRAL:
+		if kind == "debt" and terms.debtor < 0: return
+		var description := "接受委托 · 报酬 %d 金币" % terms.reward
+		if terms.has("good"):
+			description += " · %d 箱%s" % [terms.quantity, MARKET_DATA.data.names[terms.good]]
+		if kind == "debt" and terms.has("name"):
+			description += " · 债务人%s" % terms.name
+		_offer(options, "guild_job_start", description)
+	elif qualifying_origin and pending.phase == GuildJobs.CLAIM:
+		_offer(options, "guild_job_claim", "领取公会委托报酬")
+	elif pending.phase == GuildJobs.ACTIVE and port == int(pending.get("destination",terms.destination)) and slot == int(terms.get("facility", GuildJobs.delivery_slot(kind))):
+		var label := "投递书信" if kind == "letter" else "交付委托货物"
+		if kind == "debt":
+			if pending.has("borrower") and recruit_roster.offer("md_crew_%03d" % int(terms.debtor), port, slot, _bank_elapsed_days, seville_tick).is_empty(): return
+			var borrower_name: String = terms.get("name", "让·拉穆西奥")
+			label = "向%s收款" % borrower_name if terms.drink == 0 else "请%s喝酒 · %d 金币" % [borrower_name, terms.drink]
+		_offer(options, "guild_job_deliver", label)
+	if pending.phase != GuildJobs.ACTIVE: return
+	var missing_goods := terms.has("good") and port == int(terms.destination) and slot == 0 and merchant_stock(int(terms.good)) == 0
+	if qualifying_origin or missing_goods:
+		if _bank_elapsed_days > int(pending.deadline):
+			_offer(options, "guild_job_expired", "确认委托逾期")
+		elif not (kind == "procure" and not missing_goods):
+			_offer(options, "guild_job_cancel_hunt" if kind == "hunt" else "guild_job_cancel", "放弃%s委托" % GuildJobs.LABELS[kind])
+
+
+func _guild_clock(day: int) -> int:
+	var date := calendar_date(day)
+	# The Japanese MD guild counts each month as 30 ticks, including for deadlines.
+	return (date.x - 1501) * 360 + (date.y - 1) * 30 + date.z - 1
+
+func _guild_deadline() -> int:
+	var due := _guild_clock(_bank_elapsed_days) + 30
+	var day := _bank_elapsed_days + 1
+	while _guild_clock(day) <= due:
+		day += 1
+	return day - 1
+
+
+func _guild_job_action(action: String) -> bool:
+	if action.begins_with("list_"):
+		var listed := action.trim_prefix("list_")
+		if not guild_jobs.accept_listing(listed, current_port_id(), calendar_date(_bank_elapsed_days), _bank_elapsed_days, _guild_deadline(), voyage_experience.navigation + voyage_experience.navigation_xp):
+			return false
+		last_receipt = guild_job_status()
+		return true
+	var pending := guild_jobs.job
+	var kind: String = pending.kind
+	var terms := _guild_terms(pending)
+	if action == "start":
+		if kind == "transport":
+			if terms.quantity <= 0:
+				last_receipt = "货舱空间不足，暂时无法承运。"
+				return true
+			if not _load_goods(int(terms.good), int(terms.quantity)):
+				last_receipt = "请腾出可装%s的货舱，共需 %d 个空位。" % [MARKET_DATA.data.names[terms.good], terms.quantity]
+				return true
+		var advance_paid := mini(BANK_CASH_CAP - balance, int(terms.get("advance", 0)))
+		balance += advance_paid
+		if pending.has("borrower"): pending.borrower = terms.debtor
+		if pending.has("slot_seed"): pending.accepted_cargo = [terms.good, terms.quantity]
+		guild_jobs.start(_bank_elapsed_days, _guild_deadline(), calendar_date(_bank_elapsed_days))
+		last_receipt = guild_job_status()
+		if terms.has("advance"):
+			last_receipt += "。预付款 %d 金币，实收 %d 金币。" % [terms.advance, advance_paid]
+		return true
+	if action in ["expired", "cancel", "cancel_hunt"] or (action == "deliver" and terms.has("good") and _bank_elapsed_days > int(pending.deadline)):
+		var cancelled := action in ["cancel", "cancel_hunt"]
+		var retained := 9 if cancelled else 8
+		if kind in ["hunt", "debt"]:
+			_set_piracy_fame(GuildJobs.reduced_fame(piracy_fame, retained))
+		# An overdue freight referral closed by the shipper carries no fame
+		# penalty. The consignee applies the normal late-delivery reduction.
+		if kind != "hunt" and not (kind == "transport" and not cancelled and current_port_id() == int(terms.origin)):
+			economy.trade_fame = GuildJobs.reduced_fame(economy.trade_fame, retained)
+		guild_jobs.finish()
+		last_receipt = "已放弃委托。" if cancelled else "委托已逾期，无法领取报酬。"
+		if cancelled and kind == "procure":
+			var refunded := mini(balance, int(terms.advance))
+			balance -= refunded
+			last_receipt += "已从现款退还预付款 %d 金币。" % refunded
+		return true
+	if action == "deliver":
+		if kind == "debt":
+			if balance < int(terms.drink):
+				last_receipt = "请酒的金币不足。"
+				return true
+			balance -= int(terms.drink)
+			var collected := mini(BANK_CASH_CAP - balance, int(terms.principal))
+			balance += collected
+			pending.phase = GuildJobs.CLAIM
+			pending.late = _bank_elapsed_days > int(pending.deadline)
+			last_receipt = "已收回欠款 %d 金币。" % collected
+			if collected < int(terms.principal):
+				last_receipt += "现款已达上限。"
+			last_receipt += "请到%s银行归还 %d 金币本金。" % [discoveries.PORTS.data[terms.origin].name, terms.principal]
+			return true
+		if terms.has("good"):
+			var needed := int(terms.quantity) - int(pending.units)
+			var supplies := mini(needed, merchant_stock(int(terms.good)))
+			if supplies > 0:
+				take_goods(int(terms.good), supplies)
+				pending.units += supplies
+			if supplies < needed:
+				last_receipt = "尚缺 %d 箱货物。" % (needed - supplies)
+				if supplies > 0:
+					last_receipt = "本次交付 %d 箱%s，尚缺 %d 箱。" % [supplies, MARKET_DATA.data.names[terms.good], needed - supplies]
+				return true
+		if kind != "procure":
+			pending.phase = GuildJobs.CLAIM
+			pending.late = _bank_elapsed_days > int(pending.deadline)
+			last_receipt = guild_job_status()
+			return true
+	var reward := int(terms.reward)
+	if kind == "debt":
+		if balance < int(terms.principal):
+			economy.trade_fame = GuildJobs.reduced_fame(economy.trade_fame, 5)
+			guild_jobs.finish()
+			last_receipt = "追回的款项不足，银行拒绝结算。"
+			return true
+		balance -= int(terms.principal)
+	if pending.late or (kind == "debt" and _bank_elapsed_days > int(pending.deadline)):
+		reward = floori(reward / 2.0)
+	else:
+		economy.grant_trade_fame(int(terms.get("trade", 0)))
+		credit_piracy_fame(int(terms.get("piracy", 0)))
+		guild_jobs.adventure_bonus = mini(50000, guild_jobs.adventure_bonus + int(terms.get("adventure", 0)))
+	var credited := clampi(BANK_CASH_CAP - balance, 0, reward)
+	balance = mini(BANK_CASH_CAP, balance + credited)
+	guild_jobs.finish()
+	if kind == "debt":
+		last_receipt = "已归还本金 %d 金币，收到报酬 %d 金币。" % [terms.principal, credited]
+		if reward < int(terms.reward): last_receipt += "逾期报酬减半。"
+	elif credited < reward:
+		last_receipt = "委托报酬 %d 金币，实收 %d 金币。现款已达上限。" % [reward, credited]
+	else:
+		last_receipt = "收到公会委托报酬 %d 金币。" % reward
+	return true
+
+
+func contact_fleet(id: String, position: Vector2) -> bool:
+	if not can_contact_fleets():
+		return false
+	fleet_battle = fleet_contacts.begin(id, position, _sea_days, campaign_flagship_profile(),
+		campaign_escort_profiles(), equipped_weapon)
+	return fleet_battle != null
+
+
+func apply_campaign_ship_damage(settlement: Dictionary) -> void:
+	voyage_experience.gain_combat(int(settlement.get("combat_experience", 0)))
+	var flagship: Dictionary = settlement.player_fleet[0]
+	_fleet_hull = flagship.hull
+	_fleet_ammo = flagship.ammo
+	_sailors = flagship.crew
+	fleet_defeated = settlement.result == "loss"
+	for escort: Dictionary in settlement.player_fleet.slice(1):
+		for index in range(fleet_prizes.size() - 1, -1, -1):
+			if fleet_prizes[index].id != escort.id:
+				continue
+			if escort.hull <= 0:
+				_yard_fittings.erase(escort.id)
+				fleet_prizes.remove_at(index)
+			else:
+				escort.staff = escort.crew
+				for supply in ["water_tenths","food_tenths","materials_tenths"]:
+					escort[supply]=fleet_prizes[index].get(supply,0)
+				fleet_prizes[index] = escort
+			break
+
+
+func _story_piracy_fame() -> int:
+	var won := pursuit.stage == 14 or pursuit.scene in ["catalina_win", "catalina_aftermath"]
+	return (1000 if crown.stage >= 5 else 0) + (500 if won else 0)
+
+
+func _set_piracy_fame(value: int) -> void:
+	var earned := clampi(value, 0, NavalBattle.MAX_PIRACY_FAME) - _story_piracy_fame()
+	_earned_piracy_fame = maxi(0, earned)
+	guild_jobs.piracy_loss = maxi(0, -earned)
+
+
+func credit_piracy_fame(amount: int) -> int:
+	var previous := piracy_fame
+	_set_piracy_fame(previous + maxi(0, amount))
+	return piracy_fame - previous
+
+
+func _finish_fleet_battle() -> bool:
+	var settlement := fleet_battle.claim_settlement()
+	var id := fleet_contacts.active_id()
+	if settlement.is_empty() or not fleet_contacts.finish(id, settlement, _sea_days):
+		return false
+	apply_campaign_ship_damage(settlement)
+	if settlement.result == "win":
+		var opposing_nation := FleetCatalog.national_affiliation(id)
+		court.record_naval_victory(opposing_nation)
+		if FleetCatalog.is_pirate(id): opposing_nation = Diplomacy.PIRATE_FLAG
+		var flag := fleet_flag()
+		var licensed := has_privateer_permit(flag)
+		var fame := diplomacy.victory_fame(settlement.piracy_fame,flag,opposing_nation,licensed)
+		var sanction := diplomacy.record_victory(flag,opposing_nation,licensed,
+			Vector3i(randi_range(0,4),randi_range(0,4),randi_range(0,4)))
+		if sanction==1 and _court_rank()==0: sanction=0
+		if sanction>0:
+			court.rank=0
+			if captain_id=="ali": ali.noble_rank=0
+			court.commission.clear()
+			court.invitation=-1
+		if not fleet_contacts.is_reformed(id):
+			recruit_roster.release_fleet_commander(id)
+		if captain_id == "catalina": campaign.ordinary_win()
+		var earned := credit_piracy_fame(fame)
+		balance = mini(BANK_CASH_CAP, balance + settlement.gold)
+		var captured := 0
+		for prize: Dictionary in settlement.captured_ships:
+			if fleet_prizes.size() >= NavalBattle.FLEET_LIMIT - 1:
+				break
+			prize.staff = 0
+			FleetCatalog.restore_prize_type(prize)
+			fleet_prizes.append(prize)
+			captured += 1
+		last_receipt = "海战获胜：%d 金币，%d 海盗声望，接收 %d 艘缴获船。" % [settlement.gold, earned, captured]
+		if sanction==2: last_receipt+="\n王室撤销了本国的庇护，舰队改悬海盗旗。"
+		elif sanction==1: last_receipt+="\n王室撤销了你的爵位。"
+		if FleetCatalog.is_pirate(id) and guild_jobs.record_pirate_victory(_bank_elapsed_days):
+			last_receipt += "\n已完成讨伐，回委托公会领取报酬。"
+	elif settlement.result == "retreat":
+		last_receipt = "舰队撤离，船员伤亡与弹药消耗已登记。"
+	elif settlement.result == "draw":
+		last_receipt = "日落休战，双方舰队已脱离。"
+	fleet_battle = null
+	return true
+
+
+func to_save() -> Dictionary:
+	return {"version": 2, "location": location, "balance": balance, "inventory": inventory.duplicate(), "cargo": cargo.duplicate(),
+		"court":court.save_state(),
+		"diplomacy":diplomacy.save_state(),
+		"guild_jobs":guild_jobs.save_state(),
+		"captain_id": captain_id, "ali":ali.save_state(),"economy":economy.save_state(),"market_rates":market_rates.save_state(), "campaign":campaign.save_state(), "otto":otto.save_state(), "pietro":pietro.save_state(), "collector_port":collector_port, "ernst": ernst.save_state(), "chart": chart.save_state(),
+		"naval": naval.save_state() if naval != null else {},
+		"fleet_battle": fleet_battle.save_state() if fleet_battle != null else {},
+		"fleet_contacts": fleet_contacts.save_state(), "fleet_defeated": fleet_defeated,
+		"recruit_roster": recruit_roster.save_state(),
+		"voyage_experience": voyage_experience.save_state(),
+		"pending_forecast":pending_forecast, "sailing_weather": sailing_weather.save_state(), "sea_health": sea_health.save_state(), "shore_camp": [camp_cell.x, camp_cell.y, camp_spring],
+		"raid_food":raid_food,"raid_charm_loss":raid_charm_loss,"raid_luck_loss":raid_luck_loss,
+		"shared_finding_today":_shared_finding_today, "host_affection":host_affection.duplicate(), "devotion_luck":devotion_luck,"prayed_this_visit":prayed_this_visit,
+		"paid_visit": "partner" if _choosing_fortune_partner else ("host" if _host_conversation_port >= 0 else ""),
+		"excavated_royal": _excavated_royal.duplicate(), "treasure_seed": treasure_seed,
+		"fleet_prizes": fleet_prizes.duplicate(true), "fleet_hull": _fleet_hull, "fleet_ammo": _fleet_ammo,
+		"fleet_class": _fleet_class, "fleet_guns": _fleet_guns,
+		"fleet_yard_contracts": _fleet_yard.save_campaign_contracts(),
+		"fleet_yard_material": _fleet_yard.campaign_material,
+		"used_yard_sold": _used_yard_sold.duplicate(),
+		"used_yard_stock": _fleet_yard.save_used_yards(),
+		"fleet_yard_fittings": _yard_fittings.duplicate(true),
+		"earned_piracy_fame": _earned_piracy_fame,
+		"water_tenths": _water_tenths, "food_tenths": _food_tenths, "materials_tenths": _materials_tenths,
+		"sailors": _sailors, "shortage_progress": _shortage_progress, "voyage_lost": _voyage_lost,
+		"commissioned": _commissioned, "ship": _ship, "enrico": _enrico, "tavern_gift": _tavern_gift, "visited_mother": _visited_mother,
+		"church_gift": _church_gift, "second_church_visit": _second_church_visit,
+		"farewell_page": farewell_page,
+		"mother_page": mother_page,
+		"departed": _departed, "departure_confirmation": _departure_confirmation,
+		"sea_days": _sea_days, "sea_distance": _sea_distance, "departure_day": _departure_day,
+		"continuous_sea_days": _continuous_sea_days, "stowaway_step": _stowaway_step,
+		"discovered_ports": discoveries.export_state(), "collector_contract": collector_contract,
+		"finale": finale.save_state(), "nagasaki": nagasaki.save_state(), "prize_captain": prize_captain, "massawa": massawa.save_state(), "prize_ship_name": prize_ship_name, "pursuit": pursuit.save_state(), "crown": crown.save_state(), "equipped_weapon": equipped_weapon, "equipped_armor": equipped_armor,
+		"regional_id": regional_id, "identity_armed": identity_armed, "tavern_seen": tavern_seen, "tavern_page": tavern_page,
+		"seville_tick": seville_tick, "seville_slot": seville_slot,
+		"bank_hundreds": _bank_hundreds, "bank_coins": _bank_coins, "bank_elapsed_days": _bank_elapsed_days}
+
+
+func restore(data: Dictionary) -> bool:
+	var confirm_sail: Variant = data.get("departure_confirmation", false)
+	if not confirm_sail is bool: return false
+	var paid_visit: Variant = data.get("paid_visit", "")
+	if paid_visit not in ["", "partner", "host"]: return false
+	var saved_captain: Variant = data.get("captain_id", "joao")
+	if saved_captain not in ["joao", "ernst","pietro","catalina","otto","ali"]: return false
+	var next_recruits := RecruitRoster.new()
+	if data.has("recruit_roster") and not next_recruits.restore(data.recruit_roster): return false
+	var next_experience := VoyageExperience.new(saved_captain)
+	if data.has("voyage_experience") and not next_experience.restore(data.voyage_experience): return false
+	var next_weather := SailingWeather.new()
+	if data.has("sailing_weather") and not next_weather.restore(data.sailing_weather): return false
+	var saved_treasure_seed: Variant = data.get("treasure_seed",-1)
+	if not (saved_treasure_seed==-1 or _whole_number(saved_treasure_seed,0xffffffff)): return false
+	var next_layout := TreasureCharts.native_layout(int(saved_treasure_seed)) if saved_treasure_seed>=0 else {}
+	var next_health := SeaHealth.new()
+	if data.has("sea_health") and not next_health.restore(data.sea_health): return false
+	if data.get("location") != "sea" and (next_health.rats or next_health.scurvy): return false
+	var shore: Variant = data.get("shore_camp", [-1, -1, false])
+	if not shore is Array or shore.size() != 3 or not shore[2] is bool: return false
+	for coordinate in 2:
+		var component: Variant = shore[coordinate]
+		if not (component is int or component is float) or not is_finite(component) or component != floor(component): return false
+	var next_camp := Vector2i(shore[0], shore[1])
+	if next_camp != NO_CAMP and (data.get("location") != "sea" or not Rect2i(Vector2i.ZERO, ShoreTerrain.WORLD).has_point(next_camp)): return false
+	if next_camp == NO_CAMP and shore[2]: return false
+	var next_rates:=MarketRates.new()
+	if data.has("market_rates") and not next_rates.restore(data.market_rates):return false
+	var next_economy:=Economy.new()
+	if data.has("economy") and (not data.economy is Dictionary or not next_economy.restore(data.economy)):return false
+	var next_court:=Court.new()
+	if data.has("court") and (not data.court is Dictionary or not next_court.restore(data.court)):return false
+	var dug: Variant = data.get("excavated_royal",[])
+	if not dug is Array or dug.size()>7: return false
+	var next_excavated: Array[int] = []
+	for value in dug:
+		if not _whole_number(value,96) or int(value)<90 or int(value) in next_excavated: return false
+		next_excavated.append(int(value))
+	if next_court.commission.get("kind")=="treasure" and int(next_court.commission.phase)==5 and int(next_court.commission.treasure) not in next_excavated:
+		next_excavated.append(int(next_court.commission.treasure))
+	var next_diplomacy := Diplomacy.new()
+	if data.has("diplomacy") and (not data.diplomacy is Dictionary or not next_diplomacy.restore(data.diplomacy)):return false
+	var next_guild_jobs := GuildJobs.new()
+	if not next_guild_jobs.restore(data.get("guild_jobs", {})): return false
+	var next_ali:=Ali.new()
+	if data.has("ali") and not next_ali.restore(data.ali):return false
+	if saved_captain=="ali":
+		if not data.has("ali") or data.get("ship")!=(next_ali.stage>=Ali.FIRST_SAIL) or data.get("commissioned")!=(next_ali.stage>=Ali.SUBSCRIPTIONS):return false
+		if next_ali.scene_port>=0 and (not str(data.location).ends_with("_room") or TOWN_IDS.get(str(data.location).trim_suffix("_room"),-1)!=next_ali.scene_port or data.get("seville_slot")!=next_ali.scene_slot):return false
+		if not next_ali.scene.is_empty() and next_ali.scene_port<0 and data.location!="sea":return false
+	elif next_ali.stage!=Ali.REPAIRS or not next_ali.scene.is_empty():return false
+	var next_otto := Otto.new()
+	if data.has("otto") and not next_otto.restore(data.otto): return false
+	if saved_captain == "otto":
+		if not data.has("otto") or data.get("ship") != (next_otto.stage >= Otto.PIER) or data.get("commissioned") != (next_otto.stage >= Otto.YARD): return false
+	elif next_otto.stage != Otto.AUDIENCE or not next_otto.scene.is_empty() or next_otto.battle != null:
+		return false
+	var next_chart := Cartography.new()
+	if not next_chart.restore(data.get("chart", {})): return false
+	var next_campaign := Catalina.new()
+	if data.has("campaign") and not next_campaign.restore(data.campaign):return false
+	if saved_captain == "catalina":
+		if not data.has("campaign") or data.get("ship") != (next_campaign.stage >= Catalina.BRIEFING) or data.get("commissioned") != data.get("ship"):return false
+		if next_campaign.battle != null and data.location != "sea":return false
+		if not next_campaign.scene.is_empty():
+			if next_campaign.scene_port == -1 and data.location != "sea":return false
+			if next_campaign.scene_port >= 0 and (not str(data.location).ends_with("_room") or TOWN_IDS.get(str(data.location).trim_suffix("_room"),-1) != next_campaign.scene_port or data.seville_slot != next_campaign.scene_slot):return false
+	elif next_campaign.stage != Catalina.YARD or not next_campaign.scene.is_empty() or next_campaign.battle != null:return false
+	var next_pietro := Pietro.new()
+	if data.has("pietro") and not next_pietro.restore(data.pietro): return false
+	if saved_captain == "pietro":
+		if not data.has("pietro") or data.get("ship") != (next_pietro.stage >= Pietro.SPONSOR) or data.get("commissioned") != data.get("ship"): return false
+	elif next_pietro.stage != Pietro.CREDITORS or not next_pietro.scene.is_empty(): return false
+	var next_ernst := Ernst.new()
+	if data.has("ernst") and not next_ernst.restore(data.ernst): return false
+	if saved_captain == "ernst" and (not data.has("ernst") or not next_chart.trained): return false
+	if saved_captain != "ernst" and (next_ernst.stage != Ernst.SEEK_MERCATOR or not next_ernst.scene.is_empty()): return false
+	var version: Variant = data.get("version")
+	if not (version is int or version is float) or (version != 1 and version != 2) or not data.get("location") is String:
+		return false
+	if not LOCATIONS.has(data.location) and str(data.location).trim_suffix("_room") not in FOREIGN_TOWNS:
+		return false
+	for key in ["balance", "sea_days"]:
+		var n: Variant = data.get(key)
+		if not _whole_number(n, MAX_BALANCE):
+			return false
+	for key in ["commissioned", "ship", "enrico", "tavern_gift", "second_church_visit", "departed"]:
+		if not data.get(key) is bool: return false
+	if data.get("church_gift") not in ["pending", "donated", "kept", "declined"] or not data.get("inventory") is Array:
+		return false
+	var items: Array[String] = []
+	var saved_farewell: Variant = data.get("farewell_page", -1)
+	if not (saved_farewell is int or saved_farewell is float) or not _whole_number(saved_farewell + 1, FAREWELL_LINES.size()): return false
+	if saved_farewell >= 0 and (saved_captain != "joao" or data.location != "inn" or data.tavern_gift or not data.commissioned): return false
+	for item in data.inventory:
+		if item == "银梳": item = "铂金梳"
+		elif item == "银胸针": item = "铂金胸针"
+		elif item == "金牌地图": item = Pietro.MEDAL_MAP
+		elif item == "圣者之杖地图": item = Pietro.STAFF_MAP
+		elif item == "黄金奖章": item = Pietro.MEDAL
+		elif item == "赎罪券": item = "免罪符"
+		if not item is String or (item not in ITEM_NAMES.values() and Outfitter.identify(item).is_empty()) or item in items:
+			return false
+		items.append(item)
+	if saved_captain == "joao" and data.commissioned == (data.location in INTRO):
+		return false
+	if saved_captain == "ernst":
+		if (next_ernst.stage != Ernst.SEEK_MERCATOR) != data.ship or data.commissioned != data.ship: return false
+		if not data.departed and str(data.location).trim_suffix("_room") != "port_33": return false
+		if data.enrico or data.tavern_gift or data.second_church_visit or data.church_gift != "pending": return false
+	if not data.commissioned:
+		if data.ship or data.enrico or data.tavern_gift:return false
+		var can_have_property:bool = saved_captain=="catalina" and next_campaign.inherited_saber
+		if not can_have_property and (not items.is_empty() or data.balance!=0):return false
+	var next_finale := Finale.new()
+	if data.has("finale") and not next_finale.restore(data.finale): return false
+	var next_nagasaki := Nagasaki.new()
+	if data.has("nagasaki") and not next_nagasaki.restore(data.nagasaki): return false
+	var enrico_left := next_nagasaki.stage == Nagasaki.COMPLETE
+	if enrico_left and data.enrico: return false
+	if (data.second_church_visit and not (data.enrico or enrico_left)) or (data.church_gift != "pending" and not data.second_church_visit):
+		return false
+	var visited_mother: Variant = data.get("visited_mother",saved_captain=="joao" and data.tavern_gift and "银发饰" in items)
+	if not visited_mother is bool or (visited_mother and (saved_captain!="joao" or not data.tavern_gift)): return false
+	var saved_mother: Variant = data.get("mother_page", -1)
+	if not (saved_mother is int or saved_mother is float) or not _whole_number(saved_mother + 1, MOTHER_LINES.size()): return false
+	if saved_mother >= 0 and (saved_captain != "joao" or data.location != "home" or not data.tavern_gift or visited_mother): return false
+	if data.departed and not (data.ship and (saved_captain != "joao" or data.enrico or enrico_left)):
+		return false
+	if (data.location == "sea" or (saved_captain == "joao" and str(data.location).trim_suffix("_room") in FOREIGN_TOWNS) or data.sea_days > 0) and not data.departed:
+		return false
+	var tick: Variant = data.get("seville_tick", 11)
+	var slot: Variant = data.get("seville_slot", -1)
+	if not _whole_number(tick, 47):
+		return false
+	if not (slot is int or slot is float) or not is_finite(float(slot)) or slot != int(slot):
+		return false
+	var saved_port := str(data.location).trim_suffix("_room")
+	if next_diplomacy.requested_asylum>=0:
+		var pending_capital := 0 if data.location=="palace" else int(TOWN_IDS.get(saved_port,-1))
+		if (data.location!="palace" and (not str(data.location).ends_with("_room") or int(slot)!=5)) or Court.issuer_at(pending_capital)!=next_diplomacy.requested_asylum:
+			return false
+	if not next_otto.scene.is_empty():
+		if next_otto.scene_port == -1:
+			if data.location != "sea": return false
+		elif not str(data.location).ends_with("_room") or TOWN_IDS.get(saved_port, -1) != next_otto.scene_port or int(slot) != next_otto.scene_slot:
+			return false
+	if next_otto.battle != null and data.location != "sea": return false
+	if next_otto.duel != null and (TOWN_IDS.get(saved_port,-1)!=29 or not str(data.location).ends_with("_room") or int(slot)!=1):return false
+	if not next_pietro.scene.is_empty() and (not str(data.location).ends_with("_room") or TOWN_IDS.get(saved_port,-1) != next_pietro.scene_port or int(slot) != next_pietro.scene_slot): return false
+	if not next_ernst.scene.is_empty() and (not str(data.location).ends_with("_room") or TOWN_IDS.get(saved_port, -1) != next_ernst.scene_port or int(slot) != next_ernst.scene_slot): return false
+	if str(data.location).ends_with("_room") and PORT_DOORS.has(saved_port):
+		if not PORT_DOORS[saved_port].data.has(str(int(slot))): return false
+	elif data.location == "seville_room":
+		if slot < 0 or slot >= Seville.STEPS.size(): return false
+	elif slot != -1:
+		return false
+	var holds: Variant = data.get("cargo", {})
+	if not holds is Dictionary: return false
+	var manifest := {}
+	var total := 0
+	var saved_fleet_class: Variant = data.get("fleet_class", "")
+	if not saved_fleet_class is String: return false
+	if (not saved_fleet_class.is_empty() and FleetYard.Shipyard.campaign_model(saved_fleet_class).is_empty()
+			and not FleetYard.LEGACY_CLASSES.has(saved_fleet_class) and not FleetYard.STARTER_CLASSES.has(saved_fleet_class)): return false
+	var fittings: Variant = FleetYard.restore_fittings(data.get("fleet_yard_fittings", {}))
+	if fittings == null: return false
+	var saved_fleet_spec := _with_flagship_layout(FleetYard.flagship(saved_fleet_class, saved_captain), fittings)
+	var hold_max := int(saved_fleet_spec.get("hold",HOLD_SPACE))
+	var cargo_capacity := LEGACY_CARGO_SPACE if version == 1 else hold_max
+	for id: Variant in holds:
+		var units: Variant = holds[id]
+		if not id is String or not id.is_valid_int() or str(id.to_int()) != id or id.to_int() < 0 or id.to_int() >= MARKET_DATA.data.names.size():
+			return false
+		if not _whole_number(units, cargo_capacity) or units == 0:
+			return false
+		total += int(units)
+		if total > cargo_capacity or not data.ship: return false
+		manifest[id] = int(units)
+	var legacy_supply := STARTING_SUPPLY * SUPPLY_SCALE if data.ship else 0
+	var saved_water: Variant = legacy_supply if version == 1 else data.get("water_tenths")
+	var saved_food: Variant = legacy_supply if version == 1 else data.get("food_tenths")
+	var saved_materials: Variant = data.get("materials_tenths", 0)
+	var supply_capacity := hold_max * SUPPLY_SCALE + SUPPLY_SCALE - 1 if data.ship else 0
+	if not _whole_number(saved_water, supply_capacity) or not _whole_number(saved_food, supply_capacity):
+		return false
+	if not _whole_number(saved_materials, supply_capacity) or int(saved_materials) % SUPPLY_SCALE != 0:
+		return false
+	if total + floori(float(saved_water) / SUPPLY_SCALE) + floori(float(saved_food) / SUPPLY_SCALE) + floori(float(saved_materials) / SUPPLY_SCALE) > hold_max:
+		return false
+	var saved_distance: Variant = 0.0 if version == 1 else data.get("sea_distance")
+	if not (saved_distance is int or saved_distance is float) or not is_finite(float(saved_distance)):
+		return false
+	if saved_distance < 0.0 or saved_distance >= DISTANCE_PER_CLOCK_TICK or (saved_distance != 0.0 and not data.departed):
+		return false
+	var legacy_sailors := STARTING_SAILORS if data.ship else 0
+	var saved_sailors: Variant = data.get("sailors", legacy_sailors) if version == 2 else legacy_sailors
+	var saved_shortage: Variant = data.get("shortage_progress", 0) if version == 2 else 0
+	var saved_loss: Variant = data.get("voyage_lost", false) if version == 2 else false
+	var saved_fleet_defeat: Variant = data.get("fleet_defeated", false)
+	var crew_capacity := int(saved_fleet_spec.crew)
+	if not _whole_number(saved_sailors, crew_capacity if data.ship else 0) or not _whole_number(saved_shortage, MAX_SHORTAGE_PROGRESS) or not saved_loss is bool or not saved_fleet_defeat is bool:
+		return false
+	if not data.departed and saved_shortage != 0:
+		return false
+	var storm_loss: bool = saved_loss and next_weather.hull_wear > 0 and data.get("fleet_hull", -1) == 0
+	if data.ship and saved_sailors == 0 and not (saved_captain=="ali" and not data.departed) and not saved_fleet_defeat and not storm_loss and not (saved_loss and next_health.scurvy) and (data.location != "sea" or saved_shortage < SHORTAGE_GRACE):
+		return false
+	if saved_loss and (saved_sailors != 0 or data.location != "sea"):
+		return false
+	if data.has("continuous_sea_days") != data.has("stowaway_step"):
+		return false
+	var departure_day: Variant = data.get("departure_day", data.sea_days)
+	if not _whole_number(departure_day, int(data.sea_days)): return false
+	var saved_streak: Variant = data.get("continuous_sea_days", 0)
+	var saved_stowaway: Variant = data.get("stowaway_step", STOWAWAY_NOT_STARTED)
+	if not _whole_number(saved_streak, STOWAWAY_TRIGGER_DAYS) or saved_streak > data.sea_days:
+		return false
+	if not (saved_stowaway is int or saved_stowaway is float) or not _whole_number(saved_stowaway - STOWAWAY_JOINED, STOWAWAY_LINES.size() - STOWAWAY_JOINED - 1):
+		return false
+	if (saved_streak > 0 and data.location != "sea") or (saved_stowaway != STOWAWAY_NOT_STARTED and not data.departed):
+		return false
+	if saved_stowaway != STOWAWAY_NOT_STARTED and data.sea_days < STOWAWAY_TRIGGER_DAYS:
+		return false
+	if saved_stowaway >= 0:
+		if saved_streak != STOWAWAY_TRIGGER_DAYS or saved_sailors == 0 or tick != 0 or saved_distance != 0.0:
+			return false
+	elif saved_streak == STOWAWAY_TRIGGER_DAYS or (saved_stowaway == STOWAWAY_JOINED and saved_streak != 0):
+		return false
+	var elapsed_at_sea := maxi(0, int(data.sea_days) - 1)
+	var has_bank := data.has("bank_elapsed_days")
+	if data.has("bank_hundreds") != has_bank or data.has("bank_coins") != has_bank:
+		return false
+	var bank_days: Variant = data.get("bank_elapsed_days", elapsed_at_sea)
+	var bank_hundreds: Variant = data.get("bank_hundreds", 0)
+	var bank_coins: Variant = data.get("bank_coins", 0)
+	if not _whole_number(bank_days, MAX_BALANCE) or bank_days < elapsed_at_sea:
+		return false
+	if not (bank_hundreds is int or bank_hundreds is float) or not _whole_number(bank_hundreds + 10000, 20000):
+		return false
+	if not _whole_number(bank_coins, 100) or (bank_coins == 100 and bank_hundreds >= -1):
+		return false
+	var opening_debt := -10 if saved_captain == "pietro" and next_pietro.stage == Pietro.CAMILO else 0
+	if bank_hundreds * 100 + bank_coins > BANK_ACCOUNT_CAP or (not data.commissioned and (bank_hundreds != opening_debt or bank_coins != 0 or bank_days != 0)):
+		return false
+	var contract: Variant = data.get("collector_contract", false)
+	if not contract is bool or (contract and not data.departed): return false
+	var saved_collector: Variant = data.get("collector_port", 27 if contract else -1)
+	if not (saved_collector == -1 or _whole_number(saved_collector, 34)): return false
+	var collector_id := int(saved_collector)
+	if collector_id not in [-1,0,9,18,27,34] or (contract and collector_id == -1) or (collector_id == 0 and saved_captain != "pietro"): return false
+	var ledger := preload("res://adventure_fame.gd").new()
+	ledger.japan_unlocked = next_nagasaki.is_japan_unlocked() or (saved_captain in ["pietro","catalina","otto","ali"]) or (saved_captain == "ernst" and next_ernst.stage >= Ernst.VISIT_ZIPANG)
+	ledger.changan_locked = saved_captain == "ernst" and next_ernst.stage < Ernst.FIND_HOME
+	if not ledger.restore_state(data.get("discovered_ports", []),next_layout.get("active",PackedByteArray())): return false
+	if ledger.village_id >= 0 and (data.location != "sea" or saved_loss or saved_stowaway >= 0): return false
+	var attr: Array = SHORE_RECORDS.data[saved_captain].attributes
+	if not _whole_number(data.get("raid_food",0),60) or (data.get("raid_food",0)>0 and ledger.village_id<0):return false
+	var luck_base := 100 if data.church_gift == "donated" else int(attr[7])
+	if not data.get("shared_finding_today", false) is bool: return false
+	var saved_affection: Variant = data.get("host_affection", {})
+	if not saved_affection is Dictionary: return false
+	for key: Variant in saved_affection:
+		if not key is String or not _whole_number(saved_affection[key], 100): return false
+		if not TAVERN_HOSTS.data.any(func(host): return str(int(host.port)) == key and (int(host.flags) & 72) == 8): return false
+	var saved_forecast: Variant = data.get("pending_forecast","")
+	if saved_forecast not in ["","warning","calm_warning","fog_warning"]: return false
+	if not saved_forecast.is_empty() and data.location != "sea": return false
+	var saved_devotion: Variant = data.get("devotion_luck",-1)
+	if not (saved_devotion is int or saved_devotion is float) or not _whole_number(saved_devotion + 1,101): return false
+	if not data.get("prayed_this_visit",false) is bool: return false
+	if saved_devotion >= 0: luck_base = int(saved_devotion)
+	if not _whole_number(data.get("raid_charm_loss",0),maxi(0,int(attr[6])-50)) or not _whole_number(data.get("raid_luck_loss",0),luck_base):return false
+	var pier_id: Variant = data.get("regional_id", -1)
+	if not (pier_id is int or pier_id is float) or pier_id != int(pier_id): return false
+	if data.location == "regional_pier":
+		if not REGIONAL_PIERS.has(int(pier_id)) or not data.departed: return false
+	elif pier_id != -1: return false
+	var armed: Variant = data.get("identity_armed", false)
+	var seen: Variant = data.get("tavern_seen", false)
+	var page: Variant = data.get("tavern_page", -1)
+	if not armed is bool or not seen is bool or not (page is int or page is float): return false
+	if not _whole_number(page + 1, MISSING_LINES.size()): return false
+	if armed and (saved_stowaway != STOWAWAY_JOINED or ledger.total() < 2000): return false
+	if (seen or page >= 0) and not armed: return false
+	if page >= 0 and (seen or data.location not in ["bordeaux_room","madeira_room"] or slot != 1 or tick < 16 or tick > 35): return false
+	var next_crown := Crown.new()
+	if not next_crown.restore(data.get("crown", {}), next_crown.room_key(data.location, int(slot)), seen): return false
+	var weapon: Variant = data.get("equipped_weapon", "")
+	if not weapon is String or (weapon != "" and (weapon not in items or not Outfitter.is_weapon(Outfitter.identify(weapon)))): return false
+	var armor: Variant = data.get("equipped_armor", "")
+	if not armor is String or (armor != "" and (armor not in items or not Outfitter.is_armor(Outfitter.identify(armor)))): return false
+	if data.location == "palace" and not data.ship and next_crown.stage not in [2,3] and next_nagasaki.stage != Nagasaki.TO_NAGASAKI: return false
+	var next_pursuit := Pursuit.new()
+	if data.has("pursuit"):
+		if not next_pursuit.restore(data.pursuit): return false
+		if next_pursuit.stage > 0 and next_crown.stage != 6: return false
+		if next_pursuit.stage >= 2 and ledger.total() + next_chart.fame + next_guild_jobs.adventure_bonus + 1000 < Pursuit.FAME_REQUIRED: return false
+		if next_pursuit.is_sea_scene():
+			if data.location != "sea" or ledger.village_id >= 0 or saved_loss: return false
+		elif not next_pursuit.scene.is_empty():
+			var in_foreign_room := str(data.location).ends_with("_room")
+			var current_port := saved_port if in_foreign_room else "lisbon"
+			var current_slot := int(slot) if in_foreign_room else int(LISBON_SLOTS.get(data.location, -1))
+			if next_pursuit.rumor_port != current_port or current_slot < 0: return false
+			if next_pursuit.scene.ends_with("rumor") and current_slot != Pursuit.TAVERN: return false
+			if (next_pursuit.scene.ends_with("reunion") or next_pursuit.scene == "third_pier") != (current_slot == Pursuit.PIER): return false
+	elif data.location in ["sea","regional_pier"] or data.location in FOREIGN_TOWNS or data.location.ends_with("_room"):
+		next_pursuit.depart(next_crown.stage == 6)
+	var prize: Variant = data.get("prize_ship_name", "")
+	if not prize is String or prize.length() > 24 or prize != prize.strip_edges(): return false
+	if not prize.is_empty() and next_pursuit.stage != 14 and next_pursuit.scene != "catalina_aftermath": return false
+	if next_pursuit.stage == 15 and data.location != "sea": return false
+	var next_massawa := Massawa.new()
+	if data.has("massawa") and not next_massawa.restore(data.massawa): return false
+	if next_pursuit.stage != 14 and (next_massawa.stage != Massawa.AL_REQUEST or not next_massawa.scene.is_empty()): return false
+	if next_massawa.is_sea_scene() and (data.location != "sea" or ledger.village_id >= 0 or saved_stowaway >= 0 or saved_loss): return false
+	if not next_massawa.is_sea_scene() and data.location == "sea" and not next_massawa.scene.is_empty(): return false
+	if ("王家宝冠" in items) != (next_massawa.stage in [Massawa.FAREWELL,Massawa.COMPLETE]): return false
+	if saved_captain != "pietro" and ("圣者之杖" in items) != (next_massawa.stage == Massawa.CORONATION): return false
+	if next_massawa.stage != Massawa.COMPLETE and (next_nagasaki.stage != Nagasaki.WAITING or not next_nagasaki.scene.is_empty()): return false
+	if (saved_port in ["nagasaki","sakai"] or pier_id in [98,99]) and not ledger.japan_unlocked: return false
+	if (saved_port == "port_97" or pier_id == 97) and ledger.changan_locked: return false
+	if not next_nagasaki.scene.is_empty():
+		var scene_port := int(TOWN_IDS.get(saved_port, 0))
+		var scene_slot := int(slot) if str(data.location).ends_with("_room") else int(LISBON_SLOTS.get(data.location,-1))
+		if scene_port != next_nagasaki.scene_port or scene_slot != next_nagasaki.scene_slot: return false
+	var captain: Variant = data.get("prize_captain", "")
+	if captain not in ["","rocco","enrico"] or (captain != "" and prize.is_empty()) or (captain == "enrico" and not data.enrico): return false
+	if next_nagasaki.stage != Nagasaki.COMPLETE and (next_finale.stage != Finale.WAITING or not next_finale.scene.is_empty()): return false
+	if next_finale.is_sea_scene():
+		if data.location != "sea" or ledger.village_id >= 0 or saved_loss or saved_stowaway >= 0: return false
+	elif not next_finale.scene.is_empty() or next_finale.is_duel():
+		var town := int(TOWN_IDS.get(saved_port, 0))
+		var room := int(slot) if str(data.location).ends_with("_room") else int(LISBON_SLOTS.get(data.location, -1))
+		if next_finale.is_duel():
+			if town != next_finale.south_port or room != Finale.TAVERN: return false
+		elif next_finale.scene_port != town or next_finale.scene_slot != room: return false
+	var stored_battle: Variant = data.get("naval", {})
+	if not stored_battle is Dictionary: return false
+	var next_contacts := FleetContacts.new(FleetCatalog.voyages(), next_recruits)
+	var contacts_state: Variant = data.get("fleet_contacts", {})
+	if not contacts_state is Dictionary or not next_contacts.restore_state(contacts_state): return false
+	var stored_fleet: Variant = data.get("fleet_battle", {})
+	var saved_fleet_hull: Variant = data.get("fleet_hull", -1)
+	var saved_fleet_ammo: Variant = data.get("fleet_ammo", -1)
+	var saved_fleet_guns: Variant = data.get("fleet_guns", -1)
+	var saved_earned_fame: Variant = data.get("earned_piracy_fame", 0)
+	var saved_fleet_prizes: Variant = data.get("fleet_prizes", [])
+	var next_fleet_yard := FleetYard.Shipyard.new()
+	if not next_fleet_yard.restore_campaign_contracts(data.get("fleet_yard_contracts", {})): return false
+	var yard_material: Variant = data.get("fleet_yard_material", "teak")
+	if not yard_material is String or not FleetYard.Shipyard.CAMPAIGN_MATERIALS.has(yard_material) or yard_material == "ironclad": return false
+	next_fleet_yard.campaign_material = yard_material
+	var legacy_yard_seed := hash([saved_captain, int(data.get("bank_elapsed_days", 0))]) & 0xffffffff
+	var saved_yard_stock: Variant = data.get("used_yard_stock", {"seed": legacy_yard_seed, "stock": []})
+	if not next_fleet_yard.restore_used_yards(saved_yard_stock): return false
+	var sold_lots: Variant = data.get("used_yard_sold", {})
+	if not sold_lots is Dictionary or sold_lots.size() > 500:
+		return false
+	for lot: Variant in sold_lots:
+		if not lot is String or lot.get_slice_count("-") != 2 or sold_lots[lot] != true:
+			return false
+		var lot_port := int(lot.get_slice("-", 0))
+		var lot_index := int(lot.get_slice("-", 1))
+		if lot != "%d-%d" % [lot_port, lot_index] or lot_port < 0 or lot_port >= 100 or lot_index < 0 or lot_index >= 5:
+			return false
+	if not (saved_fleet_hull == -1 or _whole_number(saved_fleet_hull, int(saved_fleet_spec.hull))): return false
+	if not (saved_fleet_guns == -1 or _whole_number(saved_fleet_guns, int(saved_fleet_spec.guns))): return false
+	# Old saves did not charge hold space for an existing stock of rounds.
+	if not (saved_fleet_ammo == -1 or _whole_number(saved_fleet_ammo, hold_max)): return false
+	if not _whole_number(saved_earned_fame, NavalBattle.MAX_PIRACY_FAME) or not stored_fleet is Dictionary: return false
+	if not saved_fleet_prizes is Array or saved_fleet_prizes.size() >= NavalBattle.FLEET_LIMIT: return false
+	if saved_fleet_defeat and (data.location != "sea" or not data.departed or saved_loss or not stored_fleet.is_empty()): return false
+	if saved_fleet_hull == 0 and not (saved_fleet_defeat or storm_loss): return false
+	if not data.ship and (saved_fleet_hull != -1 or saved_earned_fame != 0): return false
+	if stored_fleet.is_empty() != next_contacts.active_id().is_empty(): return false
+	var next_fleet: NavalBattle
+	var prizes: Array[Dictionary] = []
+	var prize_ids := {}
+	var prize_validator := NavalBattle.new()
+	var fleet_sailors := int(saved_sailors)
+	for captured: Variant in saved_fleet_prizes:
+		if not prize_validator.is_captured_ship(captured) or prize_ids.has(captured.id): return false
+		if not _whole_number(captured.get("staff", 0), int(captured.get("crew_max", captured.crew))): return false
+		for field in ["water_tenths","food_tenths","materials_tenths"]:
+			if not _whole_number(captured.get(field,0),65535):return false
+		if int(captured.get("materials_tenths", 0)) % SUPPLY_SCALE != 0: return false
+		prize_ids[captured.id] = true
+		var owned: Dictionary = captured.duplicate(true)
+		FleetCatalog.restore_prize_type(owned)
+		owned.staff = int(captured.get("staff", 0))
+		fleet_sailors += owned.staff
+		owned.crew_max = int(captured.get("crew_max", captured.crew))
+		prizes.append(owned)
+	if not data.departed and saved_captain != "ali" and fleet_sailors < legacy_sailors:
+		return false
+	if not stored_fleet.is_empty():
+		if data.location != "sea" or saved_loss or saved_stowaway >= 0 or ledger.village_id >= 0 or not data.ship: return false
+		if next_otto.battle != null or not next_otto.scene.is_empty(): return false
+		if next_finale.is_sea_scene() or next_massawa.is_sea_scene() or next_pursuit.is_sea_scene(): return false
+		next_fleet = NavalBattle.new()
+		if not next_fleet.restore_state(stored_fleet) or stored_fleet.get("settlement_claimed", false): return false
+		var fleet_state := next_fleet.snapshot()
+		if not fleet_state.fleet_mode or int(fleet_state.player.crew) > int(saved_sailors): return false
+	var next_battle: NavalBattle
+	if next_finale.is_battle():
+		next_battle = _martinez_battle(int(saved_sailors), str(weapon), int(Outfitter.identify(armor).get("detail", 0)))
+		if not stored_battle.is_empty():
+			if not next_battle.restore_state(stored_battle): return false
+			var tactical := next_battle.snapshot()
+			if not str(tactical.result).is_empty() or int(tactical.player.crew) > int(saved_sailors): return false
+	elif not stored_battle.is_empty(): return false
+	naval = next_battle
+	fleet_battle = next_fleet
+	fleet_contacts = next_contacts
+	recruit_roster = next_recruits
+	voyage_experience = next_experience
+	if data.location != "sea": next_weather.enter_port()
+	sailing_weather = next_weather
+	weather_notice = ""
+	_excavated_royal = next_excavated
+	treasure_seed = int(saved_treasure_seed)
+	_treasure_rows.assign(next_layout.get("charts",[]))
+	sea_health = next_health
+	sea_item_notice = ""
+	camp_cell = next_camp
+	camp_spring = shore[2]
+	fleet_defeated = saved_fleet_defeat
+	fleet_prizes = prizes
+	_fleet_hull = int(saved_fleet_hull)
+	_fleet_ammo = int(saved_fleet_ammo)
+	_fleet_class = saved_fleet_class
+	_fleet_guns = int(saved_fleet_guns)
+	_fleet_yard = next_fleet_yard
+	_used_yard_sold = sold_lots.duplicate()
+	_yard_fittings = fittings
+	_earned_piracy_fame = int(saved_earned_fame)
+	captain_id = str(saved_captain)
+	otto = next_otto
+	economy=next_economy
+	court=next_court
+	diplomacy=next_diplomacy
+	guild_jobs=next_guild_jobs
+	market_rates=next_rates
+	ali=next_ali
+	campaign = next_campaign
+	pietro = next_pietro
+	collector_port = int(saved_collector)
+	ernst = next_ernst
+	chart = next_chart
+	finale = next_finale
+	prize_captain = captain
+	nagasaki = next_nagasaki
+	massawa = next_massawa
+	prize_ship_name = prize
+	pursuit = next_pursuit
+	equipped_weapon = weapon
+	equipped_armor = armor
+	crown = next_crown
+	discoveries = ledger
+	raid_food = int(data.get("raid_food",0))
+	raid_charm_loss = int(data.get("raid_charm_loss",0))
+	raid_luck_loss = int(data.get("raid_luck_loss",0))
+	_host_conversation_port = -1
+	_choosing_fortune_partner = false
+	_shared_finding_today = data.get("shared_finding_today", false)
+	host_affection = saved_affection.duplicate()
+	pending_forecast = saved_forecast
+	devotion_luck = int(saved_devotion)
+	prayed_this_visit = data.get("prayed_this_visit",false)
+	regional_id = int(pier_id)
+	identity_armed = armed
+	tavern_seen = seen
+	tavern_page = int(page)
+	collector_contract = contract
+	_bank_hundreds = int(bank_hundreds)
+	_bank_coins = int(bank_coins)
+	_bank_elapsed_days = int(bank_days)
+	cargo = manifest
+	_water_tenths = int(saved_water)
+	_food_tenths = int(saved_food)
+	_materials_tenths = int(saved_materials)
+	_sailors = int(saved_sailors)
+	_shortage_progress = int(saved_shortage)
+	_voyage_lost = saved_loss
+	seville_tick = int(tick)
+	seville_slot = int(slot)
+	location = data.location
+	balance = int(data.balance)
+	inventory = items
+	_commissioned = data.commissioned
+	if saved_captain=="otto" and _commissioned and not has_privateer_permit(3) and inventory.size()<Outfitter.PACK_LIMIT:
+		inventory.append(Outfitter.item(32).name)
+	_ship = data.ship
+	_enrico = data.enrico
+	_tavern_gift = data.tavern_gift
+	farewell_page = int(saved_farewell)
+	_visited_mother = visited_mother
+	mother_page = int(saved_mother)
+	_church_gift = data.church_gift
+	_second_church_visit = data.second_church_visit
+	_departed = data.departed
+	_departure_confirmation = confirm_sail and _can_use_departure_counter() and _least_supply() >= _minimum_departure_supply()
+	_sea_days = int(data.sea_days)
+	_sea_distance = float(saved_distance)
+	_departure_day = int(departure_day)
+	_continuous_sea_days = int(saved_streak)
+	_stowaway_step = int(saved_stowaway)
+	if paid_visit == "partner" and _open_facility_slot() == 11:
+		_choosing_fortune_partner = not fortune_partners().is_empty()
+	elif paid_visit == "host" and _open_facility_slot() == 1 and not local_host().is_empty():
+		_host_conversation_port = current_port_id()
+	return true
+
+
+func _whole_number(value: Variant, maximum: int) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and value >= 0 and value <= maximum and value == int(value)
+

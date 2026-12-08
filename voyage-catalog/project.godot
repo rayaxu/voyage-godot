@@ -1,0 +1,24 @@
+config_version=5
+
+[application]
+
+config/name="大航海时代 II"
+config/icon="res://art/naval/flagship.png"
+run/main_scene="res://opening.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/stretch/mode="canvas_items"
+
+[gui]
+
+theme/custom_font="res://fonts/NotoSansSC.ttf"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

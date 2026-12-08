@@ -1,0 +1,1383 @@
+[
+  {
+    "id": "md_crew_079",
+    "name": "皮里·雷斯",
+    "port": 2,
+    "md_record": 79,
+    "stats": {
+      "年龄": 37,
+      "航海等级": 60,
+      "战斗等级": 50,
+      "航海术": 100,
+      "知识": 100,
+      "直觉": 100,
+      "剑术": 52
+    },
+    "ability_bytes": [
+      80,
+      100,
+      100,
+      100,
+      68,
+      52,
+      74,
+      100
+    ],
+    "flags": 34,
+    "skills": 31,
+    "facility": 4
+  },
+  {
+    "id": "md_crew_080",
+    "name": "艾哈迈德·格拉尼耶",
+    "port": 18,
+    "md_record": 80,
+    "stats": {
+      "年龄": 27,
+      "航海等级": 1,
+      "战斗等级": 1,
+      "航海术": 79,
+      "知识": 53,
+      "直觉": 78,
+      "剑术": 58
+    },
+    "ability_bytes": [
+      82,
+      79,
+      53,
+      78,
+      83,
+      58,
+      66,
+      88
+    ],
+    "flags": 98,
+    "skills": 0,
+    "facility": 4
+  },
+  {
+    "id": "md_crew_081",
+    "name": "阿尔·法西",
+    "port": 22,
+    "md_record": 81,
+    "stats": {
+      "年龄": 19,
+      "航海等级": 2,
+      "战斗等级": 3,
+      "航海术": 67,
+      "知识": 89,
+      "直觉": 81,
+      "剑术": 86
+    },
+    "ability_bytes": [
+      73,
+      67,
+      89,
+      81,
+      63,
+      86,
+      89,
+      74
+    ],
+    "flags": 34,
+    "skills": 2,
+    "facility": 4
+  },
+  {
+    "id": "md_crew_082",
+    "name": "扎加诺斯·贝伊",
+    "port": 75,
+    "md_record": 82,
+    "stats": {
+      "年龄": 35,
+      "航海等级": 2,
+      "战斗等级": 1,
+      "航海术": 58,
+      "知识": 87,
+      "直觉": 82,
+      "剑术": 88
+    },
+    "ability_bytes": [
+      51,
+      58,
+      87,
+      82,
+      61,
+      88,
+      61,
+      73
+    ],
+    "flags": 98,
+    "skills": 3,
+    "facility": 4
+  },
+  {
+    "id": "md_crew_083",
+    "name": "费尔南·平托",
+    "port": 13,
+    "md_record": 83,
+    "stats": {
+      "年龄": 19,
+      "航海等级": 12,
+      "战斗等级": 7,
+      "航海术": 73,
+      "知识": 77,
+      "直觉": 83,
+      "剑术": 69
+    },
+    "ability_bytes": [
+      78,
+      73,
+      77,
+      83,
+      88,
+      69,
+      66,
+      42
+    ],
+    "flags": 96,
+    "skills": 24,
+    "facility": 1,
+    "drink_cost": 4,
+    "drink_bonus": {
+      "joao": 36,
+      "catalina": 12,
+      "otto": 12,
+      "ernst": 36,
+      "pietro": 12,
+      "ali": 12
+    }
+  },
+  {
+    "id": "md_crew_084",
+    "name": "若昂·卡斯特罗",
+    "port": 8,
+    "md_record": 84,
+    "stats": {
+      "年龄": 22,
+      "航海等级": 2,
+      "战斗等级": 1,
+      "航海术": 52,
+      "知识": 75,
+      "直觉": 56,
+      "剑术": 79
+    },
+    "ability_bytes": [
+      75,
+      52,
+      75,
+      56,
+      69,
+      79,
+      54,
+      88
+    ],
+    "flags": 32,
+    "skills": 0,
+    "facility": 1,
+    "drink_cost": 4,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 18,
+      "otto": 18,
+      "ernst": 6,
+      "pietro": 18,
+      "ali": 18
+    }
+  },
+  {
+    "id": "md_crew_085",
+    "name": "米格尔·雷亚尔",
+    "port": 0,
+    "md_record": 85,
+    "stats": {
+      "年龄": 34,
+      "航海等级": 7,
+      "战斗等级": 6,
+      "航海术": 73,
+      "知识": 77,
+      "直觉": 84,
+      "剑术": 54
+    },
+    "ability_bytes": [
+      84,
+      73,
+      77,
+      84,
+      84,
+      54,
+      86,
+      64
+    ],
+    "flags": 96,
+    "skills": 21,
+    "facility": 4
+  },
+  {
+    "id": "md_crew_086",
+    "name": "迪奥戈·法贡德斯",
+    "port": 6,
+    "md_record": 86,
+    "stats": {
+      "年龄": 20,
+      "航海等级": 6,
+      "战斗等级": 6,
+      "航海术": 83,
+      "知识": 64,
+      "直觉": 65,
+      "剑术": 81
+    },
+    "ability_bytes": [
+      53,
+      83,
+      64,
+      65,
+      76,
+      81,
+      88,
+      83
+    ],
+    "flags": 96,
+    "skills": 0,
+    "facility": 1,
+    "drink_cost": 4,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 18,
+      "otto": 18,
+      "ernst": 6,
+      "pietro": 18,
+      "ali": 18
+    }
+  },
+  {
+    "id": "md_crew_087",
+    "name": "杜阿尔特·佩雷拉",
+    "port": 10,
+    "md_record": 87,
+    "stats": {
+      "年龄": 39,
+      "航海等级": 1,
+      "战斗等级": 1,
+      "航海术": 79,
+      "知识": 68,
+      "直觉": 61,
+      "剑术": 66
+    },
+    "ability_bytes": [
+      67,
+      79,
+      68,
+      61,
+      76,
+      66,
+      65,
+      61
+    ],
+    "flags": 96,
+    "skills": 16,
+    "facility": 1,
+    "drink_cost": 4,
+    "drink_bonus": {
+      "joao": 12,
+      "catalina": 36,
+      "otto": 36,
+      "ernst": 12,
+      "pietro": 36,
+      "ali": 36
+    }
+  },
+  {
+    "id": "md_crew_088",
+    "name": "曼努埃尔·佩雷斯特雷洛",
+    "port": 92,
+    "md_record": 88,
+    "stats": {
+      "年龄": 20,
+      "航海等级": 2,
+      "战斗等级": 2,
+      "航海术": 83,
+      "知识": 67,
+      "直觉": 79,
+      "剑术": 78
+    },
+    "ability_bytes": [
+      65,
+      83,
+      67,
+      79,
+      60,
+      78,
+      71,
+      15
+    ],
+    "flags": 96,
+    "skills": 0,
+    "facility": 1,
+    "drink_cost": 3,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 18,
+      "otto": 18,
+      "ernst": 6,
+      "pietro": 18,
+      "ali": 18
+    }
+  },
+  {
+    "id": "md_crew_089",
+    "name": "弗朗西斯科·阿尔瓦雷斯",
+    "port": 52,
+    "md_record": 89,
+    "stats": {
+      "年龄": 41,
+      "航海等级": 5,
+      "战斗等级": 5,
+      "航海术": 74,
+      "知识": 67,
+      "直觉": 54,
+      "剑术": 64
+    },
+    "ability_bytes": [
+      51,
+      74,
+      67,
+      54,
+      57,
+      64,
+      74,
+      68
+    ],
+    "flags": 96,
+    "skills": 4,
+    "facility": 1,
+    "drink_cost": 5,
+    "drink_bonus": {
+      "joao": 18,
+      "catalina": 6,
+      "otto": 6,
+      "ernst": 18,
+      "pietro": 6,
+      "ali": 6
+    }
+  },
+  {
+    "id": "md_crew_090",
+    "name": "鲁伊·法莱罗",
+    "port": 37,
+    "md_record": 90,
+    "stats": {
+      "年龄": 22,
+      "航海等级": 1,
+      "战斗等级": 1,
+      "航海术": 55,
+      "知识": 62,
+      "直觉": 64,
+      "剑术": 53
+    },
+    "ability_bytes": [
+      58,
+      55,
+      62,
+      64,
+      58,
+      53,
+      63,
+      5
+    ],
+    "flags": 96,
+    "skills": 16,
+    "facility": 1,
+    "drink_cost": 2,
+    "drink_bonus": {
+      "joao": 12,
+      "catalina": 36,
+      "otto": 36,
+      "ernst": 12,
+      "pietro": 36,
+      "ali": 36
+    }
+  },
+  {
+    "id": "md_crew_091",
+    "name": "胡安·德拉科萨",
+    "port": 3,
+    "md_record": 91,
+    "stats": {
+      "年龄": 36,
+      "航海等级": 1,
+      "战斗等级": 2,
+      "航海术": 87,
+      "知识": 52,
+      "直觉": 74,
+      "剑术": 85
+    },
+    "ability_bytes": [
+      87,
+      87,
+      52,
+      74,
+      82,
+      85,
+      72,
+      65
+    ],
+    "flags": 33,
+    "skills": 0,
+    "facility": 4
+  },
+  {
+    "id": "md_crew_092",
+    "name": "马丁·巴尔博亚",
+    "port": 77,
+    "md_record": 92,
+    "stats": {
+      "年龄": 30,
+      "航海等级": 13,
+      "战斗等级": 8,
+      "航海术": 77,
+      "知识": 60,
+      "直觉": 62,
+      "剑术": 87
+    },
+    "ability_bytes": [
+      87,
+      77,
+      60,
+      62,
+      85,
+      87,
+      71,
+      43
+    ],
+    "flags": 97,
+    "skills": 21,
+    "facility": 1,
+    "drink_cost": 3,
+    "drink_bonus": {
+      "joao": 36,
+      "catalina": 12,
+      "otto": 12,
+      "ernst": 36,
+      "pietro": 12,
+      "ali": 12
+    }
+  },
+  {
+    "id": "md_crew_093",
+    "name": "贝尔纳多·戈麦斯",
+    "port": 18,
+    "md_record": 93,
+    "stats": {
+      "年龄": 25,
+      "航海等级": 14,
+      "战斗等级": 12,
+      "航海术": 70,
+      "知识": 80,
+      "直觉": 71,
+      "剑术": 88
+    },
+    "ability_bytes": [
+      83,
+      70,
+      80,
+      71,
+      65,
+      88,
+      83,
+      77
+    ],
+    "flags": 97,
+    "skills": 26,
+    "facility": 1,
+    "drink_cost": 3,
+    "drink_bonus": {
+      "joao": 12,
+      "catalina": 36,
+      "otto": 36,
+      "ernst": 12,
+      "pietro": 36,
+      "ali": 36
+    }
+  },
+  {
+    "id": "md_crew_094",
+    "name": "迭戈·贝拉斯克斯",
+    "port": 1,
+    "md_record": 94,
+    "stats": {
+      "年龄": 33,
+      "航海等级": 11,
+      "战斗等级": 7,
+      "航海术": 75,
+      "知识": 69,
+      "直觉": 78,
+      "剑术": 54
+    },
+    "ability_bytes": [
+      73,
+      75,
+      69,
+      78,
+      64,
+      54,
+      76,
+      79
+    ],
+    "flags": 33,
+    "skills": 17,
+    "facility": 1,
+    "drink_cost": 4,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 18,
+      "otto": 18,
+      "ernst": 6,
+      "pietro": 18,
+      "ali": 18
+    }
+  },
+  {
+    "id": "md_crew_095",
+    "name": "潘菲洛·奥利德",
+    "port": 42,
+    "md_record": 95,
+    "stats": {
+      "年龄": 35,
+      "航海等级": 6,
+      "战斗等级": 5,
+      "航海术": 78,
+      "知识": 81,
+      "直觉": 84,
+      "剑术": 61
+    },
+    "ability_bytes": [
+      64,
+      78,
+      81,
+      84,
+      59,
+      61,
+      86,
+      10
+    ],
+    "flags": 33,
+    "skills": 20,
+    "facility": 1,
+    "drink_cost": 2,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 6,
+      "otto": 6,
+      "ernst": 6,
+      "pietro": 6,
+      "ali": 6
+    }
+  },
+  {
+    "id": "md_crew_096",
+    "name": "阿隆索·门多萨",
+    "port": 0,
+    "md_record": 96,
+    "stats": {
+      "年龄": 24,
+      "航海等级": 1,
+      "战斗等级": 1,
+      "航海术": 65,
+      "知识": 80,
+      "直觉": 71,
+      "剑术": 53
+    },
+    "ability_bytes": [
+      59,
+      65,
+      80,
+      71,
+      68,
+      53,
+      64,
+      77
+    ],
+    "flags": 33,
+    "skills": 0,
+    "facility": 4
+  },
+  {
+    "id": "md_crew_097",
+    "name": "安东尼·詹森",
+    "port": 16,
+    "md_record": 97,
+    "stats": {
+      "年龄": 19,
+      "航海等级": 2,
+      "战斗等级": 3,
+      "航海术": 66,
+      "知识": 76,
+      "直觉": 84,
+      "剑术": 67
+    },
+    "ability_bytes": [
+      62,
+      66,
+      76,
+      84,
+      89,
+      67,
+      72,
+      54
+    ],
+    "flags": 99,
+    "skills": 20,
+    "facility": 1,
+    "drink_cost": 3,
+    "drink_bonus": {
+      "joao": 36,
+      "catalina": 12,
+      "otto": 12,
+      "ernst": 36,
+      "pietro": 12,
+      "ali": 12
+    }
+  },
+  {
+    "id": "md_crew_098",
+    "name": "劳伦斯·爱德华兹",
+    "port": 29,
+    "md_record": 98,
+    "stats": {
+      "年龄": 31,
+      "航海等级": 7,
+      "战斗等级": 9,
+      "航海术": 88,
+      "知识": 84,
+      "直觉": 66,
+      "剑术": 52
+    },
+    "ability_bytes": [
+      51,
+      88,
+      84,
+      66,
+      62,
+      52,
+      79,
+      60
+    ],
+    "flags": 99,
+    "skills": 5,
+    "facility": 4
+  },
+  {
+    "id": "md_crew_099",
+    "name": "拉尔夫·菲奇",
+    "port": 29,
+    "md_record": 99,
+    "stats": {
+      "年龄": 23,
+      "航海等级": 2,
+      "战斗等级": 1,
+      "航海术": 76,
+      "知识": 51,
+      "直觉": 63,
+      "剑术": 74
+    },
+    "ability_bytes": [
+      85,
+      76,
+      51,
+      63,
+      73,
+      74,
+      84,
+      63
+    ],
+    "flags": 35,
+    "skills": 18,
+    "facility": 1,
+    "drink_cost": 5,
+    "drink_bonus": {
+      "joao": 12,
+      "catalina": 36,
+      "otto": 36,
+      "ernst": 12,
+      "pietro": 36,
+      "ali": 36
+    }
+  },
+  {
+    "id": "md_crew_100",
+    "name": "安东尼·舍利",
+    "port": 30,
+    "md_record": 100,
+    "stats": {
+      "年龄": 21,
+      "航海等级": 2,
+      "战斗等级": 1,
+      "航海术": 87,
+      "知识": 67,
+      "直觉": 68,
+      "剑术": 53
+    },
+    "ability_bytes": [
+      66,
+      87,
+      67,
+      68,
+      65,
+      53,
+      78,
+      41
+    ],
+    "flags": 99,
+    "skills": 0,
+    "facility": 1,
+    "drink_cost": 5,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 18,
+      "otto": 18,
+      "ernst": 6,
+      "pietro": 18,
+      "ali": 18
+    }
+  },
+  {
+    "id": "md_crew_101",
+    "name": "阿洛伊西·乔瓦尼",
+    "port": 1,
+    "md_record": 101,
+    "stats": {
+      "年龄": 17,
+      "航海等级": 14,
+      "战斗等级": 9,
+      "航海术": 85,
+      "知识": 89,
+      "直觉": 60,
+      "剑术": 86
+    },
+    "ability_bytes": [
+      61,
+      85,
+      89,
+      60,
+      70,
+      86,
+      76,
+      61
+    ],
+    "flags": 36,
+    "skills": 17,
+    "facility": 1,
+    "drink_cost": 4,
+    "drink_bonus": {
+      "joao": 36,
+      "catalina": 12,
+      "otto": 12,
+      "ernst": 36,
+      "pietro": 12,
+      "ali": 12
+    }
+  },
+  {
+    "id": "md_crew_102",
+    "name": "让·拉穆西奥",
+    "port": 9,
+    "md_record": 102,
+    "stats": {
+      "年龄": 37,
+      "航海等级": 2,
+      "战斗等级": 2,
+      "航海术": 71,
+      "知识": 80,
+      "直觉": 75,
+      "剑术": 77
+    },
+    "ability_bytes": [
+      85,
+      71,
+      80,
+      75,
+      80,
+      77,
+      76,
+      85
+    ],
+    "flags": 36,
+    "skills": 0,
+    "facility": 1,
+    "drink_cost": 4,
+    "drink_bonus": {
+      "joao": 18,
+      "catalina": 6,
+      "otto": 6,
+      "ernst": 18,
+      "pietro": 6,
+      "ali": 6
+    }
+  },
+  {
+    "id": "md_crew_103",
+    "name": "尼科洛·斯特凡诺",
+    "port": 8,
+    "md_record": 103,
+    "stats": {
+      "年龄": 41,
+      "航海等级": 8,
+      "战斗等级": 5,
+      "航海术": 79,
+      "知识": 65,
+      "直觉": 70,
+      "剑术": 73
+    },
+    "ability_bytes": [
+      79,
+      79,
+      65,
+      70,
+      74,
+      73,
+      78,
+      56
+    ],
+    "flags": 100,
+    "skills": 16,
+    "facility": 1,
+    "drink_cost": 4,
+    "drink_bonus": {
+      "joao": 12,
+      "catalina": 36,
+      "otto": 36,
+      "ernst": 12,
+      "pietro": 36,
+      "ali": 36
+    }
+  },
+  {
+    "id": "md_crew_104",
+    "name": "亚历桑德罗·巴乔",
+    "port": 25,
+    "md_record": 104,
+    "stats": {
+      "年龄": 18,
+      "航海等级": 7,
+      "战斗等级": 8,
+      "航海术": 74,
+      "知识": 76,
+      "直觉": 60,
+      "剑术": 64
+    },
+    "ability_bytes": [
+      83,
+      74,
+      76,
+      60,
+      77,
+      64,
+      83,
+      72
+    ],
+    "flags": 36,
+    "skills": 4,
+    "facility": 4
+  },
+  {
+    "id": "md_crew_105",
+    "name": "阿尔贝罗·斯基拉奇",
+    "port": 2,
+    "md_record": 105,
+    "stats": {
+      "年龄": 35,
+      "航海等级": 5,
+      "战斗等级": 5,
+      "航海术": 68,
+      "知识": 71,
+      "直觉": 79,
+      "剑术": 79
+    },
+    "ability_bytes": [
+      54,
+      68,
+      71,
+      79,
+      67,
+      79,
+      58,
+      0
+    ],
+    "flags": 36,
+    "skills": 0,
+    "facility": 1,
+    "drink_cost": 3,
+    "drink_bonus": {
+      "joao": 36,
+      "catalina": 12,
+      "otto": 12,
+      "ernst": 36,
+      "pietro": 12,
+      "ali": 12
+    }
+  },
+  {
+    "id": "md_crew_106",
+    "name": "科内利斯·斯豪滕",
+    "port": 33,
+    "md_record": 106,
+    "stats": {
+      "年龄": 31,
+      "航海等级": 5,
+      "战斗等级": 6,
+      "航海术": 61,
+      "知识": 76,
+      "直觉": 80,
+      "剑术": 62
+    },
+    "ability_bytes": [
+      75,
+      61,
+      76,
+      80,
+      53,
+      62,
+      88,
+      56
+    ],
+    "flags": 101,
+    "skills": 0,
+    "facility": 4
+  },
+  {
+    "id": "md_crew_107",
+    "name": "安布罗斯·埃因格尔",
+    "port": 83,
+    "md_record": 107,
+    "stats": {
+      "年龄": 22,
+      "航海等级": 1,
+      "战斗等级": 2,
+      "航海术": 77,
+      "知识": 77,
+      "直觉": 55,
+      "剑术": 84
+    },
+    "ability_bytes": [
+      81,
+      77,
+      77,
+      55,
+      78,
+      84,
+      59,
+      54
+    ],
+    "flags": 101,
+    "skills": 0,
+    "facility": 1,
+    "drink_cost": 3,
+    "drink_bonus": {
+      "joao": 36,
+      "catalina": 12,
+      "otto": 12,
+      "ernst": 36,
+      "pietro": 12,
+      "ali": 12
+    }
+  },
+  {
+    "id": "md_crew_108",
+    "name": "格奥尔格·施派尔",
+    "port": 85,
+    "md_record": 108,
+    "stats": {
+      "年龄": 26,
+      "航海等级": 3,
+      "战斗等级": 4,
+      "航海术": 71,
+      "知识": 58,
+      "直觉": 78,
+      "剑术": 83
+    },
+    "ability_bytes": [
+      57,
+      71,
+      58,
+      78,
+      67,
+      83,
+      71,
+      76
+    ],
+    "flags": 101,
+    "skills": 16,
+    "facility": 4
+  },
+  {
+    "id": "md_crew_109",
+    "name": "汉斯·施塔登",
+    "port": 33,
+    "md_record": 109,
+    "stats": {
+      "年龄": 38,
+      "航海等级": 7,
+      "战斗等级": 9,
+      "航海术": 57,
+      "知识": 52,
+      "直觉": 51,
+      "剑术": 86
+    },
+    "ability_bytes": [
+      82,
+      57,
+      52,
+      51,
+      57,
+      86,
+      84,
+      50
+    ],
+    "flags": 37,
+    "skills": 24,
+    "facility": 1,
+    "drink_cost": 3,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 18,
+      "otto": 18,
+      "ernst": 6,
+      "pietro": 18,
+      "ali": 18
+    }
+  },
+  {
+    "id": "md_crew_110",
+    "name": "雅各布·瓦尔韦克",
+    "port": 27,
+    "md_record": 110,
+    "stats": {
+      "年龄": 18,
+      "航海等级": 5,
+      "战斗等级": 3,
+      "航海术": 52,
+      "知识": 82,
+      "直觉": 53,
+      "剑术": 77
+    },
+    "ability_bytes": [
+      64,
+      52,
+      82,
+      53,
+      88,
+      77,
+      67,
+      51
+    ],
+    "flags": 101,
+    "skills": 2,
+    "facility": 1,
+    "drink_cost": 4,
+    "drink_bonus": {
+      "joao": 12,
+      "catalina": 12,
+      "otto": 12,
+      "ernst": 12,
+      "pietro": 12,
+      "ali": 12
+    }
+  },
+  {
+    "id": "md_crew_111",
+    "name": "让·阿尔方斯",
+    "port": 48,
+    "md_record": 111,
+    "stats": {
+      "年龄": 24,
+      "航海等级": 1,
+      "战斗等级": 3,
+      "航海术": 75,
+      "知识": 43,
+      "直觉": 54,
+      "剑术": 84
+    },
+    "ability_bytes": [
+      54,
+      75,
+      43,
+      54,
+      78,
+      84,
+      75,
+      29
+    ],
+    "flags": 38,
+    "skills": 4,
+    "facility": 1,
+    "drink_cost": 3,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 6,
+      "otto": 6,
+      "ernst": 6,
+      "pietro": 6,
+      "ali": 6
+    }
+  },
+  {
+    "id": "md_crew_112",
+    "name": "安东尼奥·平泰阿多",
+    "port": 59,
+    "md_record": 112,
+    "stats": {
+      "年龄": 21,
+      "航海等级": 1,
+      "战斗等级": 1,
+      "航海术": 44,
+      "知识": 65,
+      "直觉": 87,
+      "剑术": 75
+    },
+    "ability_bytes": [
+      70,
+      44,
+      65,
+      87,
+      82,
+      75,
+      46,
+      67
+    ],
+    "flags": 38,
+    "skills": 0,
+    "facility": 1,
+    "drink_cost": 1,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 6,
+      "otto": 6,
+      "ernst": 6,
+      "pietro": 6,
+      "ali": 6
+    }
+  },
+  {
+    "id": "md_crew_113",
+    "name": "切萨雷·费代里奇",
+    "port": 7,
+    "md_record": 113,
+    "stats": {
+      "年龄": 21,
+      "航海等级": 1,
+      "战斗等级": 2,
+      "航海术": 62,
+      "知识": 68,
+      "直觉": 80,
+      "剑术": 70
+    },
+    "ability_bytes": [
+      85,
+      62,
+      68,
+      80,
+      74,
+      70,
+      59,
+      81
+    ],
+    "flags": 102,
+    "skills": 4,
+    "facility": 1,
+    "drink_cost": 6,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 6,
+      "otto": 6,
+      "ernst": 6,
+      "pietro": 6,
+      "ali": 6
+    }
+  },
+  {
+    "id": "md_crew_115",
+    "name": "亨利·曼斯费尔德",
+    "port": 69,
+    "md_record": 115,
+    "stats": {
+      "年龄": 20,
+      "航海等级": 2,
+      "战斗等级": 3,
+      "航海术": 72,
+      "知识": 58,
+      "直觉": 61,
+      "剑术": 70
+    },
+    "ability_bytes": [
+      60,
+      72,
+      58,
+      61,
+      78,
+      70,
+      43,
+      11
+    ],
+    "flags": 38,
+    "skills": 4,
+    "facility": 1,
+    "drink_cost": 1,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 6,
+      "otto": 6,
+      "ernst": 6,
+      "pietro": 6,
+      "ali": 6
+    }
+  },
+  {
+    "id": "md_crew_116",
+    "name": "加文·费舍尔",
+    "port": 35,
+    "md_record": 116,
+    "stats": {
+      "年龄": 29,
+      "航海等级": 1,
+      "战斗等级": 1,
+      "航海术": 87,
+      "知识": 73,
+      "直觉": 59,
+      "剑术": 72
+    },
+    "ability_bytes": [
+      69,
+      87,
+      73,
+      59,
+      81,
+      72,
+      76,
+      72
+    ],
+    "flags": 102,
+    "skills": 4,
+    "facility": 1,
+    "drink_cost": 3,
+    "drink_bonus": {
+      "joao": 12,
+      "catalina": 36,
+      "otto": 36,
+      "ernst": 12,
+      "pietro": 36,
+      "ali": 36
+    }
+  },
+  {
+    "id": "md_crew_117",
+    "name": "爱德华·丹皮尔",
+    "port": 99,
+    "md_record": 117,
+    "stats": {
+      "年龄": 27,
+      "航海等级": 5,
+      "战斗等级": 8,
+      "航海术": 71,
+      "知识": 54,
+      "直觉": 58,
+      "剑术": 79
+    },
+    "ability_bytes": [
+      71,
+      71,
+      54,
+      58,
+      62,
+      79,
+      41,
+      88
+    ],
+    "flags": 102,
+    "skills": 20,
+    "facility": 1,
+    "drink_cost": 2,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 6,
+      "otto": 6,
+      "ernst": 6,
+      "pietro": 6,
+      "ali": 6
+    }
+  },
+  {
+    "id": "md_crew_118",
+    "name": "罗伯特·洛",
+    "port": 66,
+    "md_record": 118,
+    "stats": {
+      "年龄": 26,
+      "航海等级": 9,
+      "战斗等级": 12,
+      "航海术": 67,
+      "知识": 62,
+      "直觉": 62,
+      "剑术": 89
+    },
+    "ability_bytes": [
+      69,
+      67,
+      62,
+      62,
+      73,
+      89,
+      82,
+      86
+    ],
+    "flags": 102,
+    "skills": 20,
+    "facility": 1,
+    "drink_cost": 1,
+    "drink_bonus": {
+      "joao": 12,
+      "catalina": 36,
+      "otto": 36,
+      "ernst": 12,
+      "pietro": 36,
+      "ali": 36
+    }
+  },
+  {
+    "id": "md_crew_119",
+    "name": "理查德·赫胥黎",
+    "port": 50,
+    "md_record": 119,
+    "stats": {
+      "年龄": 22,
+      "航海等级": 1,
+      "战斗等级": 2,
+      "航海术": 69,
+      "知识": 48,
+      "直觉": 83,
+      "剑术": 67
+    },
+    "ability_bytes": [
+      51,
+      69,
+      48,
+      83,
+      87,
+      67,
+      50,
+      75
+    ],
+    "flags": 102,
+    "skills": 4,
+    "facility": 1,
+    "drink_cost": 3,
+    "drink_bonus": {
+      "joao": 6,
+      "catalina": 6,
+      "otto": 6,
+      "ernst": 6,
+      "pietro": 6,
+      "ali": 6
+    }
+  }
+]

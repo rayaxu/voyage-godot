@@ -1,0 +1,151 @@
+{
+  "source": {
+    "rom_crc32": "E040F0DA",
+    "market_prices": "opening",
+    "purchase_tax_percent": 20,
+    "port_record_table": "0x0D7244",
+    "regional_market_table": "0x0D96A2"
+  },
+  "ports": {
+    "lisbon": {
+      "goods": [
+        {
+          "id": 11,
+          "name": "乳制品",
+          "buy": 36,
+          "sell": 20
+        },
+        {
+          "id": 12,
+          "name": "鱼肉",
+          "buy": 24,
+          "sell": 10
+        },
+        {
+          "id": 14,
+          "name": "橄榄油",
+          "buy": 33,
+          "sell": 10
+        },
+        {
+          "id": 15,
+          "name": "葡萄酒",
+          "buy": 43,
+          "sell": 20
+        },
+        {
+          "id": 16,
+          "name": "岩盐",
+          "buy": 45,
+          "sell": 19
+        },
+        {
+          "id": 21,
+          "name": "棉织品",
+          "buy": 79,
+          "sell": 38
+        },
+        {
+          "id": 24,
+          "name": "天鹅绒",
+          "buy": 91,
+          "sell": 47
+        },
+        {
+          "id": 25,
+          "name": "麻布",
+          "buy": 56,
+          "sell": 23
+        },
+        {
+          "id": 41,
+          "name": "染料",
+          "buy": 145,
+          "sell": 50
+        },
+        {
+          "id": 42,
+          "name": "陶瓷器",
+          "buy": 0,
+          "sell": 121
+        },
+        {
+          "id": 44,
+          "name": "武器",
+          "buy": 145,
+          "sell": 101
+        }
+      ]
+    },
+    "seville": {
+      "goods": [
+        {
+          "id": 11,
+          "name": "乳制品",
+          "buy": 34,
+          "sell": 19
+        },
+        {
+          "id": 12,
+          "name": "鱼肉",
+          "buy": 22,
+          "sell": 9
+        },
+        {
+          "id": 14,
+          "name": "橄榄油",
+          "buy": 32,
+          "sell": 9
+        },
+        {
+          "id": 15,
+          "name": "葡萄酒",
+          "buy": 42,
+          "sell": 19
+        },
+        {
+          "id": 16,
+          "name": "岩盐",
+          "buy": 0,
+          "sell": 64
+        },
+        {
+          "id": 21,
+          "name": "棉织品",
+          "buy": 85,
+          "sell": 40
+        },
+        {
+          "id": 24,
+          "name": "天鹅绒",
+          "buy": 97,
+          "sell": 51
+        },
+        {
+          "id": 25,
+          "name": "麻布",
+          "buy": 61,
+          "sell": 25
+        },
+        {
+          "id": 41,
+          "name": "染料",
+          "buy": 136,
+          "sell": 47
+        },
+        {
+          "id": 42,
+          "name": "陶瓷器",
+          "buy": 114,
+          "sell": 47
+        },
+        {
+          "id": 44,
+          "name": "武器",
+          "buy": 136,
+          "sell": 95
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,139 @@
+extends Control
+
+const CatalogData = preload("res://catalog_data.gd")
+const PortMarket = preload("res://port_market.gd")
+const PortWindow = preload("res://port_window.gd")
+const Shipyard = preload("res://shipyard.gd")
+const ShipyardWindow = preload("res://shipyard_window.gd")
+const DATA_PATH := "res://data/expansion.json"
+
+var _catalog := CatalogData.new()
+var _categories: OptionButton
+var _items: ItemList
+var _detail: RichTextLabel
+var _records: Array = []
+var _selected_record: Dictionary
+var _port_button: Button
+var _port_window: AcceptDialog
+var _shipyard_button: Button
+var _shipyard_window: AcceptDialog
+var _market := PortMarket.new()
+
+
+func _ready() -> void:
+	var error := _catalog.load_file(DATA_PATH)
+	if "--check" in OS.get_cmdline_user_args():
+		if not error.is_empty():
+			push_error(error)
+			get_tree().quit(1)
+			return
+		for category in CatalogData.CATEGORIES:
+			print("%s %d" % [category, _catalog.records(category).size()])
+		get_tree().quit()
+		return
+	var inset := MarginContainer.new()
+	add_child(inset)
+	inset.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		inset.add_theme_constant_override("margin_" + side, 24)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 16)
+	inset.add_child(layout)
+	var heading := Label.new()
+	heading.text = "航海资料库"
+	heading.add_theme_font_size_override("font_size", 28)
+	layout.add_child(heading)
+	if not error.is_empty():
+		heading.text = error
+		push_error(error)
+		return
+	_categories = OptionButton.new()
+	_items = ItemList.new()
+	_detail = RichTextLabel.new()
+	layout.add_child(_categories)
+	var split := HSplitContainer.new()
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(split)
+	_items.custom_minimum_size.x = 220
+	split.add_child(_items)
+	var detail_panel := VBoxContainer.new()
+	detail_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.add_child(detail_panel)
+	_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_detail.selection_enabled = true
+	detail_panel.add_child(_detail)
+	_port_button = Button.new()
+	_port_button.text = "查看港区布局"
+	_port_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_port_button.pressed.connect(_open_port)
+	var actions := HBoxContainer.new()
+	detail_panel.add_child(actions)
+	actions.add_child(_port_button)
+	_shipyard_button = Button.new()
+	_shipyard_button.text = "进入船厂"
+	_shipyard_button.pressed.connect(_open_shipyard)
+	actions.add_child(_shipyard_button)
+	_port_window = PortWindow.new()
+	add_child(_port_window)
+	_shipyard_window = ShipyardWindow.new()
+	add_child(_shipyard_window)
+	for category in CatalogData.CATEGORIES:
+		_categories.add_item(CatalogData.CATEGORIES[category])
+	_categories.item_selected.connect(_show_category)
+	_items.item_selected.connect(_show_item)
+	_show_category(0)
+
+
+func _show_category(index: int) -> void:
+	var category: String = CatalogData.CATEGORIES.keys()[index]
+	_records = _catalog.records(category)
+	_items.clear()
+	for record in _records:
+		if category == "ships" and record.has("md_base_price"):
+			_items.add_item("%s　%d（原版基价）" % [record.name, record.md_base_price])
+		elif category == "ships" and Shipyard.MODELS.has(record.id):
+			_items.add_item("%s　%d（订造价）" % [record.name, Shipyard.MODELS[record.id].price])
+		else:
+			_items.add_item(record.name)
+	_items.select(0)
+	_show_item(0)
+
+
+func _show_item(index: int) -> void:
+	var record: Dictionary = _records[index]
+	_selected_record = record
+	_port_button.visible = record.has("layout")
+	_shipyard_button.visible = record.has("trade_region") and Shipyard.PORTS.has(record.id)
+	_detail.clear()
+	_detail.push_font_size(26)
+	_detail.add_text(record.name)
+	_detail.pop()
+	_detail.add_text("\n%s\n\n%s" % [record.origin, record.description])
+	if record.has("name_ja"):
+		_detail.add_text("\n日文名　" + record.name_ja)
+	if record.has("md_base_price"):
+		_detail.add_text("\n原版船体基价　%d 金币\n当前收录于图鉴" % record.md_base_price)
+	elif Shipyard.MODELS.has(record.id):
+		_detail.add_text("\nGodot 船厂订造价　%d 金币" % Shipyard.MODELS[record.id].price)
+	var links: Dictionary = record.get("links", {})
+	for category in links:
+		var names := PackedStringArray()
+		for id in links[category]:
+			names.append(_catalog.record(category, id).name)
+		_detail.add_text("\n\n%s　%s" % [CatalogData.CATEGORIES[category], "、".join(names)])
+	if record.has("market"):
+		var products := PackedStringArray()
+		for offer in record.market:
+			products.append(_catalog.record("goods", offer.good).name)
+		_detail.add_text("\n\n港口特产　%s" % "、".join(products))
+	_detail.add_text("\n\n资料来源")
+	for source in record.sources:
+		_detail.add_text("\n" + _catalog.source_url(source))
+
+
+func _open_port() -> void:
+	_port_window.open_port(_selected_record, _catalog, _market)
+
+
+func _open_shipyard() -> void:
+	_shipyard_window.open_yard(_selected_record, _catalog, _market)
