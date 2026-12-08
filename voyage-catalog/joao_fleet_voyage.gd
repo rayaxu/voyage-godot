@@ -83,7 +83,7 @@ func update_tracking(target_cell: Vector2i) -> void:
 	destination_node = node
 
 @warning_ignore("integer_division")
-func tick(clock: int, window: Rect2i, wind: int, current: int, peer_in_port: bool) -> void:
+func tick(clock: int, window: Rect2i, wind: int, current: int, peer_in_port: bool, lookup := Callable()) -> void:
 	var cell := position / SUBCELLS
 	var local := window.has_point(cell)
 	var phase := posmod(clock,48)
@@ -96,7 +96,7 @@ func tick(clock: int, window: Rect2i, wind: int, current: int, peer_in_port: boo
 			return
 		var home := int(profile.home)
 		var order := sailing_order(slot,_port,home,group.nation,group.get("player",{}),_roll)
-		var issued := issue_order(order,slot,home,_ports,_peers,window,_blocked)
+		var issued := issue_order(order,slot,home,_ports,_peers,window,_blocked,lookup)
 		if issued.has("port"):
 			_port = int(issued.port)
 		if not issued.has("destination"):

@@ -135,7 +135,7 @@ static func group_at_limit(slot: int, records: Array) -> bool:
 
 ## Apply $5772C / $577EC to a dispatched $FF order. The separate destination
 ## is the port or fleet's current cell, not the next waypoint in the sea chart.
-func issue_order(order: Dictionary, slot: int, home: int, ports: Array, records: Array, window: Rect2i, blocked: Callable) -> Dictionary:
+func issue_order(order: Dictionary, slot: int, home: int, ports: Array, records: Array, window: Rect2i, blocked: Callable, lookup := Callable()) -> Dictionary:
 	if in_port and port_timer > 0:
 		return {}
 	var flags := int(records[slot].flags)
@@ -147,12 +147,16 @@ func issue_order(order: Dictionary, slot: int, home: int, ports: Array, records:
 	var destination: Vector2i
 	if order.has("fleet"):
 		var other: Dictionary = records[int(order.fleet)]
-		if (int(other.flags) & 1) == 0 or not other.has("captain") or not other.has("cell"):
+		destination = Vector2i(-1,-1)
+		if lookup.is_valid():
+			destination = lookup.call(int(order.fleet))
+		elif (int(other.flags) & 1) != 0 and other.has("captain") and other.has("cell"):
+			destination = other.cell
+		if destination == Vector2i(-1,-1):
 			result = wait_order.duplicate()
 			destination = ports[home]
-		else:
+		elif other.has("captain"):
 			result.captain = int(other.captain)
-			destination = other.cell
 	else:
 		destination = ports[int(order.port)]
 	var cell := position / SUBCELLS

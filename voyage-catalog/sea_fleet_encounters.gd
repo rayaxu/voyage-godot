@@ -57,18 +57,19 @@ func sail_ticks(first_clock: int, ticks: int, player_cell: Vector2i, wind: int) 
 
 @warning_ignore("integer_division")
 func _tick_voyage(voyage: JoaoVoyage, clock: int, window: Rect2i, wind: int, player_cell: Vector2i, peer_in_port: bool) -> void:
-	var previous := voyage.tracking_slot
-	if previous >= 0:
-		voyage.update_tracking(_tracking_position(voyage,player_cell,clock / 48))
-	voyage.tick(clock,window,wind,_local_current,peer_in_port)
-	if voyage.tracking_slot >= 0 and voyage.tracking_slot != previous:
-		voyage.update_tracking(_tracking_position(voyage,player_cell,clock / 48))
+	var day := clock / 48
+	if voyage.tracking_slot >= 0:
+		voyage.update_tracking(_tracking_position(voyage.tracking_slot,voyage,player_cell,day))
+	var lookup := Callable()
+	if voyage.in_port:
+		lookup = _tracking_position.bind(voyage,player_cell,day)
+	voyage.tick(clock,window,wind,_local_current,peer_in_port,lookup)
 
 
-func _tracking_position(voyage: JoaoVoyage, player_cell: Vector2i, day: int) -> Vector2i:
-	if voyage.tracking_slot == int(voyage.group.get("player",{}).get("fleet",-1)):
+func _tracking_position(target_slot: int, voyage: JoaoVoyage, player_cell: Vector2i, day: int) -> Vector2i:
+	if target_slot == int(voyage.group.get("player",{}).get("fleet",-1)):
 		return player_cell
-	var contact := _contact("md-%02d" % voyage.tracking_slot,Vector2(player_cell),day,INF)
+	var contact := _contact("md-%02d" % target_slot,Vector2(player_cell),day,INF)
 	return Vector2i(contact.position) if not contact.is_empty() else Vector2i(-1,-1)
 
 
