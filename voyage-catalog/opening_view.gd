@@ -622,10 +622,7 @@ func _play_page() -> void:
 		market.name = "TradeCounter"
 		market.game = game
 		side.add_child(market)
-		market.completed.connect(func(receipt: String):
-			if _autosave():
-				_message(receipt)
-		)
+		market.completed.connect(_save_receipt)
 	if not game.investment_sector().is_empty():
 		_investment_counter(side)
 	if game._at_fleet_shipyard():
@@ -635,10 +632,7 @@ func _play_page() -> void:
 		bank.name = "BankCounter"
 		bank.game = game
 		side.add_child(bank)
-		bank.completed.connect(func(receipt: String):
-			if _autosave():
-				_message(receipt)
-		)
+		bank.completed.connect(_save_receipt)
 	if game.at_supply_pier():
 		var supplies := preload("res://provision_counter.gd").new()
 		supplies.name = "SupplyCounter"
@@ -655,8 +649,7 @@ func _play_page() -> void:
 			counter.quantity.value = amount
 			counter.operation.select(mode)
 			counter.operation.item_selected.emit(mode)
-			if _autosave():
-				_message(receipt)
+			_save_receipt(receipt)
 		)
 	if game.at_supply_pier() and not game.prize_ship_name.is_empty():
 		var officer := str({"enrico":"恩里科", "rocco":"洛克"}.get(game.prize_captain, "未任命"))
@@ -753,11 +746,7 @@ func _open_fleet_fittings(crew: bool) -> void:
 	var window := preload("res://fleet_fit_window.gd").new()
 	window.name = "FleetFitWindow"
 	add_child(window)
-	window.completed.connect(func(receipt: String):
-		if _autosave():
-			_render()
-			_message(receipt)
-	)
+	window.completed.connect(_save_receipt.bind(true))
 	window.open(game, crew)
 
 
@@ -851,8 +840,7 @@ func _add_recruitment(side: VBoxContainer) -> void:
 		var count := int(quantity.value)
 		if game.hire_sailors(count, vessel.selected):
 			_render()
-			if _autosave():
-				_message("已雇用 %d 名水手。" % count)
+			_save_receipt("已雇用 %d 名水手。" % count)
 	)
 	hire.disabled = game.hire_limit() < 1
 	vessel.item_selected.connect(func(index: int):
@@ -1553,6 +1541,15 @@ func _save(slot: String) -> bool:
 	return slots.write(slot, saved, sea.ship_state() if is_instance_valid(sea) else {})
 
 
+func _save_receipt(receipt: String, refresh := false) -> void:
+	var saved := _autosave()
+	if refresh:
+		_render()
+	if not saved:
+		receipt += "\n自动存档失败，请在离开游戏前重新保存。"
+	_message(receipt)
+
+
 func _autosave() -> bool:
 	if not _save("auto"):
 		_message("自动存档失败，请检查可用存储空间。")
@@ -1706,10 +1703,6 @@ func _investment_counter(side: VBoxContainer) -> void:
 	_button(row,"投资商业" if sector=="commerce" else "投资工业",func():
 		var result:=game.invest(int(amount.value))
 		if result.get("ok",false):
-			var saved := _autosave()
-			_render()
 			var receipt := "已投资 %d 金币。%s，贸易声望 +%d。" % [result.cost,countries[int(result.owner)],result.trade_fame_gain]
-			if not saved:
-				receipt += " 自动存档失败，请检查可用存储空间。"
-			_message(receipt)
+			_save_receipt(receipt, true)
 	)
