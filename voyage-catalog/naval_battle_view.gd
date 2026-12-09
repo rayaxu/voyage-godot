@@ -106,20 +106,56 @@ func _fleet_summary(parent: Control, title: String, ship: Dictionary, tint: Colo
 	column.add_child(status)
 
 
+## Board zoom. The whole 15x13 grid used to be squeezed into the panel, which
+## made every ship a speck; we now show a window around the active hull.
+const VIEW_RADIUS := 4
+var _view_scale := 1.0
+var _view_origin := Vector2.ZERO
+var _view_center := Vector2i.ZERO
+
+
+func _focus_cell() -> Vector2i:
+	for index in _state.player_fleet.size():
+		if index == _state.active_ship:
+			return _state.player_fleet[index].cell
+	if not _state.player_fleet.is_empty():
+		return _state.player_fleet[0].cell
+	var enemy: Dictionary = _state.get("enemy", {})
+	if enemy.has("cell"):
+		return enemy.cell
+	return Vector2i(Battle.WIDTH / 2, Battle.HEIGHT / 2)
+
+
+## Recomputes scale and origin so the focus cell sits in the middle.
+func _layout_view() -> Vector2i:
+	var center := _focus_cell()
+	var side := float(VIEW_RADIUS * 2 + 1)
+	var span := Vector2(side, side * 0.87)
+	_view_scale = minf((_map.size.x - 16.0) / span.x, (_map.size.y - 14.0) / span.y)
+	var anchor := Vector2(center.x + center.y * 0.5, center.y * 0.87) * _view_scale
+	_view_origin = _map.size * 0.5 - anchor
+	return center
+
+
 func _draw_chart() -> void:
 	_map.draw_texture_rect(WATER,Rect2(Vector2.ZERO,_map.size),true)
 	_map.draw_rect(Rect2(Vector2.ZERO,_map.size),Color(0.025,0.09,0.14,0.22))
-	var span := Vector2(Battle.WIDTH + (Battle.HEIGHT - 1) * 0.5, Battle.HEIGHT * 0.87)
-	var scale_factor := minf((_map.size.x - 16.0) / span.x, (_map.size.y - 14.0) / span.y)
-	var origin := (_map.size - span * scale_factor) * 0.5 + Vector2.ONE * scale_factor * 0.5
-	for row in Battle.HEIGHT:
-		for column in Battle.WIDTH:
+	var center := _layout_view()
+	_view_center = center
+	var scale_factor := _view_scale
+	var origin := _view_origin
+	var first_row := maxi(0, center.y - VIEW_RADIUS)
+	var last_row := mini(Battle.HEIGHT, center.y + VIEW_RADIUS + 1)
+	var first_col := maxi(0, center.x - VIEW_RADIUS)
+	var last_col := mini(Battle.WIDTH, center.x + VIEW_RADIUS + 1)
+	for row in range(first_row, last_row):
+		for column in range(first_col, last_col):
 			var cell := Vector2i(column, row)
-			var center := _project_cell(cell, origin, scale_factor)
+			var center_px := _project_cell(cell, origin, scale_factor)
 			var outline := PackedVector2Array()
 			for side in 7:
 				var angle := PI / 6.0 + float(side) * TAU / 6.0
-				outline.append(center + Vector2.from_angle(angle) * scale_factor * 0.55)
+				outline.append(center_px + Vector2.from_angle(angle) * scale_factor * 0.55)
 			_map.draw_polyline(outline, Color(0.63,0.84,1,0.37), 0.8, true)
 	for action: Dictionary in _state.actions:
 		if action.has("cell"):
@@ -149,6 +185,9 @@ func _project_cell(cell: Vector2i, origin: Vector2, scale_factor: float) -> Vect
 
 
 func _draw_ship(cell: Vector2i, origin: Vector2, scale_factor: float, art: Texture2D, active: bool) -> void:
+	# anything outside the zoom window would spill over the panel chrome
+	if absi(cell.x - _view_center.x) > VIEW_RADIUS + 1 or absi(cell.y - _view_center.y) > VIEW_RADIUS + 1:
+		return
 	var center:=_project_cell(cell,origin,scale_factor)
 	var extent:=Vector2.ONE*scale_factor*0.95
 	if active:
@@ -161,9 +200,11 @@ func _chart_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed:touch=event.position
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:touch=event.position
 	else:return
-	var span:=Vector2(Battle.WIDTH+(Battle.HEIGHT-1)*0.5,Battle.HEIGHT*0.87)
+	var span:=Vector2(VIEW_RADIUS*2+1.0,(VIEW_RADIUS*2+1.0)*0.87)
 	var zoom:=minf((_map.size.x-16.0)/span.x,(_map.size.y-14.0)/span.y)
-	var origin:=(_map.size-span*zoom)*0.5+Vector2.ONE*zoom*0.5
+	var center:=_focus_cell()
+	var anchor:=Vector2(center.x+center.y*0.5,center.y*0.87)*zoom
+	var origin:=_map.size*0.5-anchor
 	for action: Dictionary in _state.actions:
 		if action.has("cell") and touch.distance_to(_project_cell(action.cell,origin,zoom))<=zoom*0.5:
 			_map.accept_event()
