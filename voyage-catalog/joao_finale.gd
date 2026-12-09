@@ -24,6 +24,14 @@ const LEGACY_CHASE_SEED := 3
 const CHASE_RNG_MULTIPLIER := 0x5D588B65
 const CHASE_RNG_MASK := 0xFFFFFFFF
 const BATTLE_EDGE_MOVES := 4
+# Martinez's fleet surrenders ten ships after the duel; the player may keep two.
+const PRIZE_COUNT := 10
+const PRIZE_LIMIT := 2
+const PRIZE_NAME := "威尼斯桨帆船"
+const PRIZE_HULL := 60
+const PRIZE_CREW := 160
+const PRIZE_GUNS := 40
+const PRIZE_AMMO := 15
 
 const LINES := {
 	"letter": [
@@ -209,6 +217,21 @@ const LINES := {
 		"莱昂　我会向国王举荐你，接任葡萄牙宰相。",
 		"莱昂　就这么定了。",
 	],
+	"prize_notice": [
+		"洛克　提督，敌人投降了。马丁内斯的舰队全数挂起白旗。",
+		"卡特琳娜　清点完毕。敌舰十艘，船况都还能用。",
+		"洛克　按规矩，打赢的一方可以收编俘获的船。不过咱们舰队眼下只腾得出两个位置。",
+		"约翰　十艘里挑两艘吗。那就好好看看。",
+	],
+	"prize_pick": [
+		"洛克　提督，挑哪两艘？看中了说一声，也可以一艘都不收。",
+	],
+	"prize_taken": [
+		"洛克　收编好了。船名先沿用原来的，想改的话到出港所或船厂登记。",
+	],
+	"prize_full": [
+		"洛克　两艘都收下了。剩下的船解开缆绳，让它们漂走吧。",
+	],
 	"epilogue": [
 		"航海日志　从安东尼奥手中救出阿尔贝托王子的，是一直把我当作仇敌的红发女海盗卡特琳娜。",
 		"航海日志　我们在马萨瓦见到阿克苏姆的塔法里一世，随后与奥斯曼舰队交战。",
@@ -235,6 +258,8 @@ const ROOM_STAGES := {
 const SEA_STAGES := {
 	"alliance": SEEK_ALLIES, "martinez": SEEK_MARTINEZ,
 	"martinez_rematch": SEEK_MARTINEZ, "victory": SEEK_MARTINEZ, "lost": LOST,
+	"prize_notice": SEEK_MARTINEZ, "prize_pick": SEEK_MARTINEZ,
+	"prize_taken": SEEK_MARTINEZ, "prize_full": SEEK_MARTINEZ,
 }
 
 var stage := WAITING
@@ -251,6 +276,8 @@ var duel: Duel
 var battle_active := false
 var edge_steps_remaining := 0
 var retreats := 0
+var captured: Array[Dictionary] = []
+var prizes_taken := 0
 var at_battle_edge: bool:
 	get:
 		return battle_active and edge_steps_remaining == 0
@@ -359,6 +386,7 @@ func battle_ended(outcome: String, left_tactical_map := false) -> bool:
 		return false
 	match outcome:
 		"win":
+			_fill_prizes()
 			open_scene("victory")
 		"retreat", "draw":
 			retreats += 1
@@ -383,12 +411,32 @@ func actions() -> Array[Dictionary]:
 		for index in cards.size():
 			choices.append({"id": "card_%d" % index, "label": "%s %d" % [cards[index].action, cards[index].value]})
 		return choices
+	if scene == "prize_pick" and not captured.is_empty():
+		var options: Array[Dictionary] = [{"id": "finale_prize_skip", "label": "放弃收编"}]
+		for index in captured.size():
+			options.append({"id": "finale_prize_%d" % index,
+				"label": "收编%s（候选第 %d 艘，船况 %d）" % [captured[index].name, index + 1, int(captured[index].hull)]})
+		return options
 	if scene.is_empty():
 		return []
 	return [{"id": "finale_next", "label": "继续"}]
 
 
-func advance(action: String, weapon: String = "", armor := 0, attributes: Dictionary = {}) -> String:
+func prize_summary() -> String:
+	if captured.is_empty():
+		return ""
+	return "已收编 %d / %d 艘，尚有 %d 艘候选" % [prizes_taken, PRIZE_LIMIT, captured.size()]
+
+
+func _fill_prizes() -> void:
+	captured.clear()
+	prizes_taken = 0
+	for index in PRIZE_COUNT:
+		captured.append({"id": "martinez-prize-%d" % index, "name": PRIZE_NAME,
+			"hull": PRIZE_HULL, "crew": PRIZE_CREW, "guns": PRIZE_GUNS, "ammo": PRIZE_AMMO})
+
+
+func advance(action: String, weapon: String = "", armor := 0, attributes: Dictionary = {}, host = null, ship_name_input := "") -> String:
 	if is_duel():
 		if action not in ["card_0", "card_1", "card_2", "card_3", "card_4", "card_5"]:
 			return ""
@@ -398,7 +446,11 @@ func advance(action: String, weapon: String = "", armor := 0, attributes: Dictio
 			duel = null
 			open_scene("rudolf_win" if result == "win" else "rudolf_loss", south_port, TAVERN)
 		return ""
-	if action != "finale_next" or scene.is_empty():
+	if scene.is_empty():
+		return ""
+	if scene == "prize_pick":
+		return _resolve_prize_pick(action, host, ship_name_input)
+	if action != "finale_next":
 		return ""
 	page += 1
 	if page < LINES[scene].size():
@@ -411,6 +463,15 @@ func advance(action: String, weapon: String = "", armor := 0, attributes: Dictio
 	scene_port = -1
 	scene_slot = -1
 	match completed:
+		"prize_notice":
+			open_scene("prize_pick")
+		"prize_taken":
+			if prizes_taken < PRIZE_LIMIT and not captured.is_empty():
+				open_scene("prize_pick")
+			else:
+				stage = RETURN_LISBON
+		"prize_full":
+			stage = RETURN_LISBON
 		"letter":
 			stage = SAKAI_VISIT
 		"letter_manor":
@@ -445,7 +506,7 @@ func advance(action: String, weapon: String = "", armor := 0, attributes: Dictio
 			edge_steps_remaining = BATTLE_EDGE_MOVES
 			return "finale_battle"
 		"victory":
-			stage = RETURN_LISBON
+			open_scene("prize_notice")
 		"ending":
 			open_scene("epilogue", LISBON, MANOR)
 		"epilogue":
@@ -456,11 +517,39 @@ func advance(action: String, weapon: String = "", armor := 0, attributes: Dictio
 	return ""
 
 
+func _resolve_prize_pick(action: String, host, ship_name_input: String) -> String:
+	if action == "finale_prize_skip":
+		captured.clear()
+		prizes_taken = 0
+		scene = ""
+		page = 0
+		stage = RETURN_LISBON
+		return ""
+	if not action.begins_with("finale_prize_"):
+		return ""
+	var selection := action.trim_prefix("finale_prize_")
+	var index := selection.to_int()
+	if selection != str(index) or index < 0 or index >= captured.size() or host == null:
+		return ""
+	if not host.receive_prize(captured[index], ship_name_input):
+		return ""
+	captured.remove_at(index)
+	prizes_taken += 1
+	if prizes_taken >= PRIZE_LIMIT or captured.is_empty():
+		open_scene("prize_full")
+	else:
+		open_scene("prize_taken")
+	return ""
+
+
 func save_state() -> Dictionary:
 	var data := {"stage": stage, "scene": scene, "page": page, "port": scene_port, "slot": scene_slot,
 		"south_port": south_port, "south_visits": south_visits, "rendezvous_day": rendezvous_day,
 		"chase_seed": chase_seed, "chase_pending": chase_pending,
 		"battle_active": battle_active, "edge_steps_remaining": edge_steps_remaining, "retreats": retreats}
+	if not captured.is_empty():
+		data["captured"] = captured.duplicate(true)
+		data["prizes_taken"] = prizes_taken
 	if is_duel():
 		data["duel"] = duel.save_state()
 	return data
@@ -514,6 +603,19 @@ func restore(data: Variant) -> bool:
 			return false
 	elif SEA_STAGES.get(next_scene, -1) != next_stage or next_port != -1 or next_slot != -1:
 		return false
+	var next_captured: Variant = data.get("captured", [])
+	var next_prizes: Variant = data.get("prizes_taken", 0)
+	if not next_captured is Array or next_captured.size() > PRIZE_COUNT:
+		return false
+	if not valid_integer(next_prizes, 0, PRIZE_LIMIT):
+		return false
+	var restored_captured: Array[Dictionary] = []
+	for entry: Variant in next_captured:
+		if not entry is Dictionary or not entry.get("id", "") is String:
+			return false
+		restored_captured.append(entry.duplicate(true))
+	if next_scene == "prize_pick" and restored_captured.is_empty():
+		return false
 	var next_duel: Duel
 	if data.has("duel"):
 		if next_stage != SOUTH_AMERICA or not next_scene.is_empty() or next_south < SOUTH_FIRST or not data.duel is Dictionary:
@@ -535,6 +637,8 @@ func restore(data: Variant) -> bool:
 	edge_steps_remaining = int(next_edge)
 	retreats = int(next_retreats)
 	duel = next_duel
+	captured = restored_captured
+	prizes_taken = int(next_prizes)
 	return true
 
 

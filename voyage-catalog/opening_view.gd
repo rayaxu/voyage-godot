@@ -784,6 +784,8 @@ func _show_crown_room(frame: Control) -> void:
 
 func _show_dialogue_text(side: VBoxContainer) -> void:
 	_label(side, game.title_text(), 23, GOLD)
+	if not game.finale.prize_summary().is_empty():
+		_label(side, game.finale.prize_summary(), 17, GOLD)
 	var line := game.narrative_text().split("　", true, 1)
 	var speaker := HBoxContainer.new()
 	side.add_child(speaker)
@@ -812,6 +814,12 @@ func _show_dialogue_text(side: VBoxContainer) -> void:
 			name_entry.max_length = 24
 			side.add_child(name_entry)
 			_button(side, action.label, func(): _act("take_prize", name_entry.text))
+		elif str(action.id).begins_with("finale_prize_") and action.id != "finale_prize_skip":
+			_label(side, "船名（留空沿用船型名）", 17, GOLD)
+			name_entry = LineEdit.new()
+			name_entry.max_length = 24
+			side.add_child(name_entry)
+			_button(side, action.label, func(): _act(str(action.id), name_entry.text))
 		else:
 			_button(side, action.label, _act.bind(str(action.id)))
 

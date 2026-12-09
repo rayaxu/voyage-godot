@@ -1767,7 +1767,7 @@ func act(action_id: String, inn_hour: int = 8, donation: int = 0, ship_name_inpu
 			naval = null
 		return true
 	if finale.is_duel() or not finale.scene.is_empty():
-		match finale.advance(action_id, equipped_weapon, duel_armor(), captain_duel_attributes()):
+		match finale.advance(action_id, equipped_weapon, duel_armor(), captain_duel_attributes(), self, ship_name_input):
 			"finale_battle":
 				naval = _martinez_battle(_sailors, equipped_weapon, duel_armor(), campaign_flagship_profile())
 			"exterior":
