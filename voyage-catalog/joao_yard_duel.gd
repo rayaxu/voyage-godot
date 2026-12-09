@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Outfitter := preload("res://outfitter.gd")
+const VoyageMusic := preload("res://voyage_music.gd")
 
 const ATTACK_NAMES := ["突刺", "劈砍", "重击"]
 const DEFENSE_NAMES := ["招架", "格挡", "闪避"]
@@ -106,6 +107,7 @@ func choose(index: int) -> bool:
 		"score_change": _score - before,
 	}
 	_step += 1
+	VoyageMusic.sfx("duel_evade" if damage <= 0 else "duel_hit")
 	if _score == 0 or _score == 200 or _step == EXCHANGES:
 		_result = _outcome(_score)
 	else:

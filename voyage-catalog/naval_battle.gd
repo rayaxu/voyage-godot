@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Battery := preload("res://fleet_shipyard.gd")
+const VoyageMusic := preload("res://voyage_music.gd")
 
 # Fleet mode supports escorts and selectable targets; the flagship mode retains
 # the established encounter rules. Damage and enemy steering are shared rules.
@@ -471,6 +472,7 @@ func _fire_range(ship: Dictionary) -> int:
 
 func _fire(attacker: Dictionary, defender: Dictionary) -> void:
 	attacker.ammo -= 1
+	VoyageMusic.sfx("cannon")
 	@warning_ignore("integer_division")
 	var power := int(Battery.CANNONS.get(attacker.get("gun_kind", ""), {}).get("power", 14))
 	var damage := maxi(1, mini(attacker.guns, attacker.crew) * power / 56)
