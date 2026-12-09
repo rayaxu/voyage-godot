@@ -1,0 +1,1756 @@
+{
+ "source": "coldshineb/koukai2 story1 vs voyage-catalog joao_*.gd",
+ "groups": 118,
+ "summary": {
+  "missing": 1,
+  "partial": 10,
+  "covered": 93,
+  "generic": 14
+ },
+ "rows": [
+  {
+   "chapter": 0,
+   "section": 0,
+   "handler": "h_44",
+   "lines": 157,
+   "entities": 9,
+   "matched": [
+    "马丁内斯",
+    "露琪亚",
+    "洛克",
+    "管家",
+    "莱昂",
+    "夫人",
+    "里斯本",
+    "海盗"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.89,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / $n，很對不起，公爵有令，不許您進家門．{00}"
+  },
+  {
+   "chapter": 0,
+   "section": 0,
+   "handler": "h_612",
+   "lines": 32,
+   "entities": 2,
+   "matched": [
+    "露琪亚",
+    "洛克"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，快回公爵府吧！{00}"
+  },
+  {
+   "chapter": 0,
+   "section": 0,
+   "handler": "h_972",
+   "lines": 2,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "哎呀，是$n先生呀，$s公爵正在找您呢．{00}"
+  },
+  {
+   "chapter": 0,
+   "section": 0,
+   "handler": "h_994",
+   "lines": 35,
+   "entities": 3,
+   "matched": [
+    "恩里科",
+    "洛克"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.67,
+   "verdict": "partial",
+   "first": "$n先生，回公爵府了嗎？{00}"
+  },
+  {
+   "chapter": 0,
+   "section": 0,
+   "handler": "h_1375",
+   "lines": 7,
+   "entities": 2,
+   "matched": [
+    "洛克",
+    "莱昂"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "少爺，我是受$s公爵之命造船的，到底是哪位要用這條船呀？{00}"
+  },
+  {
+   "chapter": 0,
+   "section": 0,
+   "handler": "h_1444",
+   "lines": 34,
+   "entities": 3,
+   "matched": [
+    "恩里科",
+    "洛克",
+    "里斯本"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n先生，你如果有什麼困難就去酒館吧．{00}"
+  },
+  {
+   "chapter": 0,
+   "section": 0,
+   "handler": "h_1865",
+   "lines": 6,
+   "entities": 1,
+   "matched": [
+    "洛克"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "經常受到$s公爵的關照．{00}"
+  },
+  {
+   "chapter": 0,
+   "section": 0,
+   "handler": "h_1916",
+   "lines": 6,
+   "entities": 2,
+   "matched": [
+    "洛克",
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n先生，洛克先生從公爵府來找您了．{00}"
+  },
+  {
+   "chapter": 0,
+   "section": 0,
+   "handler": "h_1991",
+   "lines": 10,
+   "entities": 2,
+   "matched": [
+    "洛克"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.5,
+   "verdict": "partial",
+   "first": "經常受到$s公爵的關照．{00}"
+  },
+  {
+   "chapter": 0,
+   "section": 1,
+   "handler": "h_12",
+   "lines": 17,
+   "entities": 2,
+   "matched": [
+    "恩里科",
+    "洛克"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "先生，有一個想搭船的人．{00}"
+  },
+  {
+   "chapter": 0,
+   "section": 1,
+   "handler": "h_169",
+   "lines": 1,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / $n，很對不起，公爵有令，不許您進家門．{00}"
+  },
+  {
+   "chapter": 1,
+   "section": 0,
+   "handler": "h_16",
+   "lines": 5,
+   "entities": 2,
+   "matched": [
+    "管家",
+    "夫人"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，你向麥克要了零花錢嗎？{00}"
+  },
+  {
+   "chapter": 1,
+   "section": 1,
+   "handler": "h_36",
+   "lines": 1,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / $n，很對不起，公爵有令，不許您進家門．{00}"
+  },
+  {
+   "chapter": 1,
+   "section": 1,
+   "handler": "h_47",
+   "lines": 19,
+   "entities": 2,
+   "matched": [
+    "马丁内斯",
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "我太緊張了，趕快離開這個港口．{00}"
+  },
+  {
+   "chapter": 1,
+   "section": 1,
+   "handler": "h_301",
+   "lines": 26,
+   "entities": 4,
+   "matched": [
+    "卡特琳娜",
+    "洛克",
+    "里斯本",
+    "海盗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "說實話，我對船長有點不放心，所以跟著他．{00}"
+  },
+  {
+   "chapter": 1,
+   "section": 1,
+   "handler": "h_538",
+   "lines": 5,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "啊，太緊張了，趕快離開這個港吧！{00}"
+  },
+  {
+   "chapter": 1,
+   "section": 1,
+   "handler": "h_607",
+   "lines": 30,
+   "entities": 3,
+   "matched": [
+    "卡特琳娜",
+    "洛克",
+    "海盗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "啊，太緊張了，趕快離開這個港吧！{00}"
+  },
+  {
+   "chapter": 1,
+   "section": 1,
+   "handler": "h_929",
+   "lines": 4,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "啊，太緊張了，趕快離開這個港．{00}"
+  },
+  {
+   "chapter": 1,
+   "section": 2,
+   "handler": "h_24",
+   "lines": 53,
+   "entities": 2,
+   "matched": [
+    "马丁内斯"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.5,
+   "verdict": "partial",
+   "first": "$n，祝願你一路平安．{00}"
+  },
+  {
+   "chapter": 1,
+   "section": 2,
+   "handler": "h_775",
+   "lines": 9,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "請你為我保管的船選一位新船長，或把它賣掉．{00}"
+  },
+  {
+   "chapter": 1,
+   "section": 2,
+   "handler": "h_969",
+   "lines": 24,
+   "entities": 3,
+   "matched": [
+    "马丁内斯",
+    "莱昂",
+    "里斯本"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "嘿，$n，還未出海呀？{00}"
+  },
+  {
+   "chapter": 1,
+   "section": 2,
+   "handler": "h_1207",
+   "lines": 8,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "殿下，趕快去皇宮吧．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 0,
+   "handler": "h_16",
+   "lines": 13,
+   "entities": 2,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.5,
+   "verdict": "partial",
+   "first": "$n，可不要勉強行事，願上帝保佑你．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 1,
+   "handler": "h_32",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 1,
+   "handler": "h_54",
+   "lines": 14,
+   "entities": 2,
+   "matched": [
+    "洛克",
+    "海盗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "洛克出事了嗎？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 1,
+   "handler": "h_231",
+   "lines": 9,
+   "entities": 2,
+   "matched": [
+    "卡特琳娜",
+    "洛克"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "洛克不會有事吧？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 1,
+   "handler": "h_331",
+   "lines": 10,
+   "entities": 1,
+   "matched": [
+    "洛克"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "洛克不會有事吧？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 2,
+   "handler": "h_32",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，回來了．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 2,
+   "handler": "h_54",
+   "lines": 16,
+   "entities": 3,
+   "matched": [
+    "卡特琳娜",
+    "洛克",
+    "海盗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "洛克不會有事吧？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 2,
+   "handler": "h_246",
+   "lines": 9,
+   "entities": 2,
+   "matched": [
+    "卡特琳娜",
+    "洛克"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "洛克不會有事吧？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 2,
+   "handler": "h_345",
+   "lines": 10,
+   "entities": 2,
+   "matched": [
+    "卡特琳娜",
+    "洛克"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "洛克不會有事吧．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 3,
+   "handler": "h_12",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 3,
+   "handler": "h_32",
+   "lines": 6,
+   "entities": 2,
+   "matched": [
+    "卡特琳娜",
+    "海盗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "您是$n吧？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 4,
+   "handler": "h_12",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 4,
+   "handler": "h_32",
+   "lines": 3,
+   "entities": 1,
+   "matched": [
+    "海盗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，這次可不能饒了你，讓你跟那個可恨的老頭一起去死．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 5,
+   "handler": "h_8",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "海盗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，記住，再見到你，就把你亂刀分屍．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 6,
+   "handler": "h_12",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎光臨．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 6,
+   "handler": "h_32",
+   "lines": 35,
+   "entities": 4,
+   "matched": [
+    "露琪亚",
+    "露琪亚",
+    "里斯本",
+    "海盗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "船長，那個女海盜現在怎麼樣了？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 7,
+   "handler": "h_12",
+   "lines": 2,
+   "entities": 2,
+   "matched": [
+    "露琪亚",
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 7,
+   "handler": "h_32",
+   "lines": 9,
+   "entities": 4,
+   "matched": [
+    "卡特琳娜",
+    "露琪亚",
+    "洛克",
+    "海盗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，你回來了．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 8,
+   "handler": "h_16",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 8,
+   "handler": "h_36",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 8,
+   "handler": "h_81",
+   "lines": 65,
+   "entities": 3,
+   "matched": [
+    "露琪亚",
+    "卡特琳娜",
+    "海盗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "這是中東的港口，不知那姑娘在這嗎？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 9,
+   "handler": "h_34",
+   "lines": 5,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "你知道叫阿蘭的商人嗎？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 9,
+   "handler": "h_82",
+   "lines": 9,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "請問有個叫阿蘭的商人……{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 9,
+   "handler": "h_167",
+   "lines": 2,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "你知道叫阿蘭的商人嗎？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 9,
+   "handler": "h_183",
+   "lines": 3,
+   "entities": 2,
+   "matched": [
+    "露琪亚",
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，找到薩莎小姐了嗎？{00}"
+  },
+  {
+   "chapter": 2,
+   "section": 9,
+   "handler": "h_212",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 0,
+   "handler": "h_16",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 0,
+   "handler": "h_36",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 1,
+   "handler": "h_24",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 1,
+   "handler": "h_44",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 1,
+   "handler": "h_91",
+   "lines": 28,
+   "entities": 6,
+   "matched": [
+    "露琪亚",
+    "洛克",
+    "马萨瓦",
+    "里斯本",
+    "海盗"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.83,
+   "verdict": "covered",
+   "first": "那不是$n嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 2,
+   "handler": "h_20",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 2,
+   "handler": "h_40",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 2,
+   "handler": "h_85",
+   "lines": 5,
+   "entities": 2,
+   "matched": [
+    "马萨瓦"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.5,
+   "verdict": "partial",
+   "first": "船長，終於到達馬沙華了．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 2,
+   "handler": "h_131",
+   "lines": 13,
+   "entities": 1,
+   "matched": [],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.0,
+   "verdict": "missing",
+   "first": "有人嗎？有人在嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 3,
+   "handler": "h_16",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 3,
+   "handler": "h_36",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 3,
+   "handler": "h_77",
+   "lines": 39,
+   "entities": 4,
+   "matched": [
+    "恩里科",
+    "洛克",
+    "管家"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.75,
+   "verdict": "partial",
+   "first": "船長，奇怪呀，好像沒有人．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 4,
+   "handler": "h_16",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 唷，是$n，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 4,
+   "handler": "h_36",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 4,
+   "handler": "h_81",
+   "lines": 8,
+   "entities": 4,
+   "matched": [
+    "夫人",
+    "里斯本",
+    "皮耶特罗",
+    "康迪"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "說實話，船長，您有線索嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 5,
+   "handler": "h_12",
+   "lines": 23,
+   "entities": 4,
+   "matched": [
+    "夫人",
+    "马萨瓦",
+    "皮耶特罗",
+    "康迪"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "哎唷，$n，你怎麼突然回來啦？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 5,
+   "handler": "h_227",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 6,
+   "handler": "h_20",
+   "lines": 3,
+   "entities": 2,
+   "matched": [
+    "管家",
+    "皮耶特罗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎歸來．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 6,
+   "handler": "h_49",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 6,
+   "handler": "h_94",
+   "lines": 4,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "$n，找到那根寶杖了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 6,
+   "handler": "h_183",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "皮耶特罗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "找到聖人寶杖了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 7,
+   "handler": "h_20",
+   "lines": 3,
+   "entities": 2,
+   "matched": [
+    "管家",
+    "皮耶特罗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎歸來．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 7,
+   "handler": "h_49",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 7,
+   "handler": "h_94",
+   "lines": 10,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "$n先生，找到那根寶杖了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 7,
+   "handler": "h_272",
+   "lines": 3,
+   "entities": 1,
+   "matched": [
+    "马萨瓦"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "先生，您知道嗎？伊斯蘭勢力就要向馬沙華大舉進攻了！{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 8,
+   "handler": "h_16",
+   "lines": 3,
+   "entities": 2,
+   "matched": [
+    "管家",
+    "皮耶特罗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎歸來．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 8,
+   "handler": "h_45",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 8,
+   "handler": "h_90",
+   "lines": 19,
+   "entities": 4,
+   "matched": [
+    "卡特琳娜",
+    "露琪亚",
+    "里斯本",
+    "海盗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "我可找到你了，$n．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 9,
+   "handler": "h_16",
+   "lines": 3,
+   "entities": 2,
+   "matched": [
+    "管家",
+    "皮耶特罗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 9,
+   "handler": "h_45",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 9,
+   "handler": "h_90",
+   "lines": 3,
+   "entities": 1,
+   "matched": [
+    "马萨瓦"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "不能讓那些傢伙去馬沙華，把所有的艦隻都擊沉．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 10,
+   "handler": "h_16",
+   "lines": 3,
+   "entities": 2,
+   "matched": [
+    "管家",
+    "皮耶特罗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 10,
+   "handler": "h_45",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 10,
+   "handler": "h_86",
+   "lines": 10,
+   "entities": 2,
+   "matched": [
+    "卡特琳娜",
+    "皮耶特罗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "嘿，敵人的艦隊到底有多少？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 12,
+   "handler": "h_32",
+   "lines": 3,
+   "entities": 2,
+   "matched": [
+    "管家",
+    "皮耶特罗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n啊！歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 12,
+   "handler": "h_61",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n先生，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 12,
+   "handler": "h_106",
+   "lines": 4,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "噢，$n先生，你可好啊？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 12,
+   "handler": "h_144",
+   "lines": 14,
+   "entities": 1,
+   "matched": [
+    "皮耶特罗"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，我正等著你呢！{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 12,
+   "handler": "h_288",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "马萨瓦"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "船長，敵人艦隊基本上已經被消滅了．{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 13,
+   "handler": "h_16",
+   "lines": 4,
+   "entities": 3,
+   "matched": [
+    "管家",
+    "马萨瓦",
+    "里斯本"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 噢，是$n啊，歡迎您歸來！{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 13,
+   "handler": "h_60",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n先生，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 13,
+   "handler": "h_105",
+   "lines": 19,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "$n先生，你沒事吧？{00}"
+  },
+  {
+   "chapter": 3,
+   "section": 14,
+   "handler": "h_8",
+   "lines": 24,
+   "entities": 4,
+   "matched": [
+    "卡特琳娜",
+    "莱昂",
+    "皮耶特罗",
+    "康迪"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "我可等到你啦，$n．{00}"
+  },
+  {
+   "chapter": 4,
+   "section": 0,
+   "handler": "h_16",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 4,
+   "section": 0,
+   "handler": "h_36",
+   "lines": 4,
+   "entities": 1,
+   "matched": [
+    "露琪亚"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 4,
+   "section": 0,
+   "handler": "h_81",
+   "lines": 11,
+   "entities": 2,
+   "matched": [
+    "恩里科",
+    "长崎"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "船長，對不起，我有一個請求．{00}"
+  },
+  {
+   "chapter": 4,
+   "section": 1,
+   "handler": "h_24",
+   "lines": 4,
+   "entities": 3,
+   "matched": [
+    "恩里科",
+    "管家",
+    "长崎"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 4,
+   "section": 1,
+   "handler": "h_62",
+   "lines": 7,
+   "entities": 2,
+   "matched": [
+    "恩里科",
+    "长崎"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n先生，歡迎．{00}"
+  },
+  {
+   "chapter": 4,
+   "section": 1,
+   "handler": "h_121",
+   "lines": 6,
+   "entities": 3,
+   "matched": [
+    "露琪亚",
+    "恩里科",
+    "长崎"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "是$n呀．{00}"
+  },
+  {
+   "chapter": 4,
+   "section": 1,
+   "handler": "h_180",
+   "lines": 6,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "船長，離別之前，請您幫我保管的船選個船長，或者把它賣掉吧．{00}"
+  },
+  {
+   "chapter": 4,
+   "section": 1,
+   "handler": "h_347",
+   "lines": 4,
+   "entities": 2,
+   "matched": [
+    "莱昂",
+    "长崎"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "這就是長崎，一個風景秀麗的港口，我想住在這樣的地方．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 0,
+   "handler": "h_16",
+   "lines": 3,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 0,
+   "handler": "h_45",
+   "lines": 4,
+   "entities": 2,
+   "matched": [
+    "露琪亚",
+    "恩里科"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 1,
+   "handler": "h_30",
+   "lines": 2,
+   "entities": 1,
+   "matched": [
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 1,
+   "handler": "h_50",
+   "lines": 5,
+   "entities": 2,
+   "matched": [
+    "露琪亚",
+    "恩里科"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 1,
+   "handler": "h_104",
+   "lines": 14,
+   "entities": 2,
+   "matched": [
+    "恩里科"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.5,
+   "verdict": "partial",
+   "first": "噢，有封給您的信寄到了．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 1,
+   "handler": "h_231",
+   "lines": 1,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "$n先生，聽說有封給你的信在事務所．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 2,
+   "handler": "h_20",
+   "lines": 7,
+   "entities": 2,
+   "matched": [
+    "恩里科",
+    "管家"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 2,
+   "handler": "h_88",
+   "lines": 5,
+   "entities": 2,
+   "matched": [
+    "露琪亚",
+    "恩里科"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "$n先生，找到路琪亞了嗎？{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 2,
+   "handler": "h_142",
+   "lines": 29,
+   "entities": 4,
+   "matched": [
+    "恩里科",
+    "管家",
+    "恩斯特"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.75,
+   "verdict": "partial",
+   "first": "恩里克，你現在定居在這個城市呀！{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 2,
+   "handler": "h_410",
+   "lines": 5,
+   "entities": 1,
+   "matched": [
+    "恩里科"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "對不起，{#93D3}擾一下．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 3,
+   "handler": "h_20",
+   "lines": 5,
+   "entities": 3,
+   "matched": [
+    "恩里科",
+    "管家"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.67,
+   "verdict": "partial",
+   "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 3,
+   "handler": "h_74",
+   "lines": 5,
+   "entities": 2,
+   "matched": [
+    "露琪亚",
+    "恩里科"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "是$n呀，恩里克神父怎麼說？{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 3,
+   "handler": "h_128",
+   "lines": 16,
+   "entities": 3,
+   "matched": [
+    "卡特琳娜",
+    "露琪亚",
+    "洛克"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "哎呀，別靠近我，再靠近我我就咬斷我的舌頭死給你看．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 3,
+   "handler": "h_349",
+   "lines": 7,
+   "entities": 1,
+   "matched": [
+    "洛克"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "船長，這裡不是酒館呀．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 4,
+   "handler": "h_18",
+   "lines": 42,
+   "entities": 6,
+   "matched": [
+    "马丁内斯",
+    "卡特琳娜",
+    "露琪亚",
+    "洛克",
+    "海盗"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.83,
+   "verdict": "covered",
+   "first": "到這裡就不會有問題了．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 5,
+   "handler": "h_12",
+   "lines": 7,
+   "entities": 0,
+   "matched": [],
+   "unmatched": [],
+   "ratio": 0.0,
+   "verdict": "generic",
+   "first": "約定是明早呀，今天我們住旅館吧．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 5,
+   "handler": "h_83",
+   "lines": 23,
+   "entities": 4,
+   "matched": [
+    "马丁内斯",
+    "亚马孙",
+    "海盗"
+   ],
+   "unmatched": [
+    "普莱斯特"
+   ],
+   "ratio": 0.75,
+   "verdict": "partial",
+   "first": "〔艾澤格〕 / 那裡的艦隊停下來，不然攻擊啦．{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 6,
+   "handler": "h_12",
+   "lines": 25,
+   "entities": 2,
+   "matched": [
+    "马丁内斯",
+    "卡特琳娜"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "要跑到幾時呀？{00}"
+  },
+  {
+   "chapter": 5,
+   "section": 6,
+   "handler": "h_773",
+   "lines": 16,
+   "entities": 4,
+   "matched": [
+    "马丁内斯",
+    "卡特琳娜",
+    "洛克",
+    "里斯本"
+   ],
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
+   "first": "噢，我的艦隊，我的夢，我的野心就……{00}"
+  }
+ ]
+}
