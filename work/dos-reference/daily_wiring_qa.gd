@@ -66,8 +66,17 @@ func _initialize() -> void:
 	_check(catalina_line != first, "catalina does not reuse João's line")
 	g.captain_id = "otto"
 	_check(g.daily_place() == "manor", "otto has his own manor greeting")
-	g.captain_id = "ali"
-	_check(g.daily_greeting().is_empty(), "captains without a table stay silent")
+	# every captain now has his or her own three lines, and none of them share
+	var seen_by_captain := {}
+	for id in ["joao", "catalina", "otto", "ernst", "pietro", "ali"]:
+		g.captain_id = id
+		var text := g.daily_greeting()
+		_check(not text.is_empty(), "%s has a manor greeting" % id)
+		seen_by_captain[id] = text
+	var unique := {}
+	for id: String in seen_by_captain:
+		unique[seen_by_captain[id]] = true
+	_check(unique.size() == seen_by_captain.size(), "all six captains use distinct lines")
 
 	# rotation: visits advance the line, and it wraps inside the table
 	var g2 = Opening.new()

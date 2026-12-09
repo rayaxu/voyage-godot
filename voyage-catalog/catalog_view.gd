@@ -4,6 +4,7 @@ const CatalogData = preload("res://catalog_data.gd")
 const PortMarket = preload("res://port_market.gd")
 const PortWindow = preload("res://port_window.gd")
 const Shipyard = preload("res://shipyard.gd")
+const ShipArt = preload("res://ship_art.gd")
 const ShipyardWindow = preload("res://shipyard_window.gd")
 const DATA_PATH := "res://data/expansion.json"
 
@@ -108,6 +109,11 @@ func _show_item(index: int) -> void:
 	_detail.push_font_size(26)
 	_detail.add_text(record.name)
 	_detail.pop()
+	var plate := ShipArt.plate(str(record.get("id", "")))
+	if plate != null:
+		_detail.add_text("\n")
+		_detail.add_image(plate, 256, 192)
+		_detail.add_text("\n")
 	_detail.add_text("\n%s\n\n%s" % [record.origin, record.description])
 	if record.has("name_ja"):
 		_detail.add_text("\n日文名　" + record.name_ja)
