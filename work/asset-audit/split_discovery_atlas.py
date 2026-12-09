@@ -44,7 +44,7 @@ def main() -> int:
         cell = atlas.crop((x, y, x + CELL, y + CELL))
         if cell.getbbox() is None:
             continue
-        cell = cell.resize((CELL * 4, CELL * 4), Image.NEAREST)
+        # keep native 32x32; callers scale with NEAREST where they need it
         cell.save(os.path.join(OUT_DIR, "%d.png" % discovery_id))
         written += 1
 
@@ -59,7 +59,7 @@ def main() -> int:
             "name_ja": ja.get(discovery_id, ""),
             "file": "art/discoveries/%d.png" % discovery_id,
         })
-    json.dump({"count": len(index_rows), "note": "由 320x320 图集按 id-130 切分并 4 倍最近邻放大",
+    json.dump({"count": len(index_rows), "note": "由 320x320 图集按 id-130 切分，保持原版 32x32；显示端按需放大",
                "items": index_rows},
               io.open(os.path.join(PROJ, "data", "discovery_icons.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)

@@ -135,7 +135,7 @@ func _show_item(index: int) -> void:
 		var icon_path := "res://art/discoveries/%s.png" % str(record.id).trim_prefix("md_disc_")
 		if ResourceLoader.exists(icon_path):
 			_detail.add_text("\n")
-			_detail.add_image(load(icon_path), 128, 128)
+			_detail.add_image(load(icon_path), 96, 96)
 			_detail.add_text("\n")
 	_detail.add_text("\n%s\n\n%s" % [record.origin, record.description])
 	if record.has("name_ja"):
