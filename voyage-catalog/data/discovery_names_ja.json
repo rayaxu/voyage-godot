@@ -1,0 +1,575 @@
+{
+ "source": "MD JP ROM E040F0DA, pointer tables 0x0980D8 / 0x098164 / 0x0981F0",
+ "note": "name 来自工程 adventure_villages.json，name_ja 从 ROM 表读出；gaps 是 15 个未定位到表的 id，未做猜测。",
+ "mapped": 78,
+ "gaps": [
+  148,
+  158,
+  159,
+  160,
+  161,
+  162,
+  163,
+  164,
+  169,
+  185,
+  194,
+  195,
+  196,
+  197,
+  198,
+  199,
+  212,
+  225,
+  226,
+  227
+ ],
+ "discoveries": {
+  "130": {
+   "id": 130,
+   "name": "巨石阵",
+   "name_ja": "ストーン・ヘンジ",
+   "rom_address": "0x07B6B2",
+   "table": "0x0980D8"
+  },
+  "131": {
+   "id": 131,
+   "name": "罗塞塔石碑",
+   "name_ja": "ロゼッタ",
+   "rom_address": "0x07B6A6",
+   "table": "0x0980D8"
+  },
+  "132": {
+   "id": 132,
+   "name": "金字塔",
+   "name_ja": "ピラミッド",
+   "rom_address": "0x07B69A",
+   "table": "0x0980D8"
+  },
+  "133": {
+   "id": 133,
+   "name": "鳄鱼",
+   "name_ja": "クロコダイル",
+   "rom_address": "0x07B68E",
+   "table": "0x0980D8"
+  },
+  "134": {
+   "id": 134,
+   "name": "努比亚金字塔",
+   "name_ja": "ヌビア・ピラミッド",
+   "rom_address": "0x07B67C",
+   "table": "0x0980D8"
+  },
+  "135": {
+   "id": 135,
+   "name": "蒂斯伊萨特瀑布",
+   "name_ja": "ティシサット",
+   "rom_address": "0x07B66E",
+   "table": "0x0980D8"
+  },
+  "136": {
+   "id": 136,
+   "name": "努瓦族",
+   "name_ja": "ヌヴァ",
+   "rom_address": "0x07B662",
+   "table": "0x0980D8"
+  },
+  "137": {
+   "id": 137,
+   "name": "孔加马托",
+   "name_ja": "コンガマトー",
+   "rom_address": "0x07B656",
+   "table": "0x0980D8"
+  },
+  "138": {
+   "id": 138,
+   "name": "维多利亚湖",
+   "name_ja": "ビクトリア",
+   "rom_address": "0x07B648",
+   "table": "0x0980D8"
+  },
+  "139": {
+   "id": 139,
+   "name": "迪奥戈石碑",
+   "name_ja": "ディオゴ",
+   "rom_address": "0x07B638",
+   "table": "0x0980D8"
+  },
+  "140": {
+   "id": 140,
+   "name": "多贡族",
+   "name_ja": "ドゴン",
+   "rom_address": "0x07B62C",
+   "table": "0x0980D8"
+  },
+  "141": {
+   "id": 141,
+   "name": "马查伊族",
+   "name_ja": "マチャイ",
+   "rom_address": "0x07B620",
+   "table": "0x0980D8"
+  },
+  "142": {
+   "id": 142,
+   "name": "犰狳",
+   "name_ja": "アルマジロ",
+   "rom_address": "0x07B614",
+   "table": "0x0980D8"
+  },
+  "143": {
+   "id": 143,
+   "name": "莫克莱姆贝姆贝",
+   "name_ja": "モケーレムベンベ",
+   "rom_address": "0x07B604",
+   "table": "0x0980D8"
+  },
+  "144": {
+   "id": 144,
+   "name": "内格鲁里亚",
+   "name_ja": "ネグルリヤ",
+   "rom_address": "0x07B5F8",
+   "table": "0x0980D8"
+  },
+  "145": {
+   "id": 145,
+   "name": "桑族",
+   "name_ja": "サン",
+   "rom_address": "0x07B5EE",
+   "table": "0x0980D8"
+  },
+  "146": {
+   "id": 146,
+   "name": "迪亚士石碑",
+   "name_ja": "ディアス",
+   "rom_address": "0x07B5DE",
+   "table": "0x0980D8"
+  },
+  "147": {
+   "id": 147,
+   "name": "科伊族",
+   "name_ja": "コイ",
+   "rom_address": "0x07B5D4",
+   "table": "0x0980D8"
+  },
+  "149": {
+   "id": 149,
+   "name": "渡渡鸟",
+   "name_ja": "ドードー",
+   "rom_address": "0x07B5C0",
+   "table": "0x0980D8"
+  },
+  "150": {
+   "id": 150,
+   "name": "变色龙",
+   "name_ja": "カメレオン",
+   "rom_address": "0x07B5B6",
+   "table": "0x0980D8"
+  },
+  "151": {
+   "id": 151,
+   "name": "纸莎草",
+   "name_ja": "パピルス",
+   "rom_address": "0x07B5AA",
+   "table": "0x0980D8"
+  },
+  "152": {
+   "id": 152,
+   "name": "会燃烧的水",
+   "name_ja": "エル",
+   "rom_address": "0x07B5A2",
+   "table": "0x0980D8"
+  },
+  "153": {
+   "id": 153,
+   "name": "摩亨佐-达罗",
+   "name_ja": "モヘンジョダロ",
+   "rom_address": "0x07B594",
+   "table": "0x0980D8"
+  },
+  "154": {
+   "id": 154,
+   "name": "眼镜王蛇",
+   "name_ja": "キング・コブラ",
+   "rom_address": "0x07B586",
+   "table": "0x0980D8"
+  },
+  "155": {
+   "id": 155,
+   "name": "尼格利陀人",
+   "name_ja": "ネグリート",
+   "rom_address": "0x07B57A",
+   "table": "0x0980D8"
+  },
+  "156": {
+   "id": 156,
+   "name": "阿瑜陀耶佛首",
+   "name_ja": "アユタヤ",
+   "rom_address": "0x07B56C",
+   "table": "0x0980D8"
+  },
+  "157": {
+   "id": 157,
+   "name": "犀鸟",
+   "name_ja": "サイチョウ",
+   "rom_address": "0x07B562",
+   "table": "0x0980D8"
+  },
+  "165": {
+   "id": 165,
+   "name": "刺猬",
+   "name_ja": "ハリネズミ",
+   "rom_address": "0x07B510",
+   "table": "0x098164"
+  },
+  "166": {
+   "id": 166,
+   "name": "熊猫",
+   "name_ja": "パンダ",
+   "rom_address": "0x07B506",
+   "table": "0x098164"
+  },
+  "167": {
+   "id": 167,
+   "name": "旅鸽",
+   "name_ja": "リョコウバト",
+   "rom_address": "0x07B4FA",
+   "table": "0x098164"
+  },
+  "168": {
+   "id": 168,
+   "name": "安迪因人",
+   "name_ja": "アンディイン",
+   "rom_address": "0x07B4EE",
+   "table": "0x098164"
+  },
+  "170": {
+   "id": 170,
+   "name": "瓜塔维塔湖",
+   "name_ja": "グァタビータ",
+   "rom_address": "0x07B4D4",
+   "table": "0x098164"
+  },
+  "171": {
+   "id": 171,
+   "name": "仙人掌",
+   "name_ja": "サボテン",
+   "rom_address": "0x07B4CA",
+   "table": "0x098164"
+  },
+  "172": {
+   "id": 172,
+   "name": "鬣蜥",
+   "name_ja": "イグアナ",
+   "rom_address": "0x07B4C0",
+   "table": "0x098164"
+  },
+  "173": {
+   "id": 173,
+   "name": "捕蝇草",
+   "name_ja": "ハエトリ",
+   "rom_address": "0x07B4B4",
+   "table": "0x098164"
+  },
+  "174": {
+   "id": 174,
+   "name": "尼亚加拉瀑布",
+   "name_ja": "ナイアガラ",
+   "rom_address": "0x07B4A6",
+   "table": "0x098164"
+  },
+  "175": {
+   "id": 175,
+   "name": "大王莲",
+   "name_ja": "オオオニバス",
+   "rom_address": "0x07B49A",
+   "table": "0x098164"
+  },
+  "176": {
+   "id": 176,
+   "name": "森蚺",
+   "name_ja": "アナコンダ",
+   "rom_address": "0x07B48E",
+   "table": "0x098164"
+  },
+  "177": {
+   "id": 177,
+   "name": "波罗罗卡涌潮",
+   "name_ja": "ボロロッカ",
+   "rom_address": "0x07B482",
+   "table": "0x098164"
+  },
+  "178": {
+   "id": 178,
+   "name": "玛塔龟",
+   "name_ja": "マタマタ",
+   "rom_address": "0x07B478",
+   "table": "0x098164"
+  },
+  "179": {
+   "id": 179,
+   "name": "轻木筏",
+   "name_ja": "バルサ",
+   "rom_address": "0x07B46C",
+   "table": "0x098164"
+  },
+  "180": {
+   "id": 180,
+   "name": "佩奥特仙人掌",
+   "name_ja": "ペヨーテ",
+   "rom_address": "0x07B462",
+   "table": "0x098164"
+  },
+  "181": {
+   "id": 181,
+   "name": "塔兰图拉蛛",
+   "name_ja": "タランチュラ",
+   "rom_address": "0x07B456",
+   "table": "0x098164"
+  },
+  "182": {
+   "id": 182,
+   "name": "亚马孙女战士",
+   "name_ja": "アマゾネス",
+   "rom_address": "0x07B44A",
+   "table": "0x098164"
+  },
+  "183": {
+   "id": 183,
+   "name": "金蛙",
+   "name_ja": "キンイロガエル",
+   "rom_address": "0x07B43C",
+   "table": "0x098164"
+  },
+  "184": {
+   "id": 184,
+   "name": "巨嘴鸟",
+   "name_ja": "オオハシ",
+   "rom_address": "0x07B432",
+   "table": "0x098164"
+  },
+  "186": {
+   "id": 186,
+   "name": "大地懒",
+   "name_ja": "オオナマケモノ",
+   "rom_address": "0x07B41C",
+   "table": "0x098164"
+  },
+  "187": {
+   "id": 187,
+   "name": "食蚁兽",
+   "name_ja": "アリクイ",
+   "rom_address": "0x07B412",
+   "table": "0x098164"
+  },
+  "188": {
+   "id": 188,
+   "name": "莱昂企鹅",
+   "name_ja": "レオン・ペンギン",
+   "rom_address": "0x07B402",
+   "table": "0x098164"
+  },
+  "189": {
+   "id": 189,
+   "name": "吸血蝙蝠",
+   "name_ja": "チスイコウモリ",
+   "rom_address": "0x07B3F6",
+   "table": "0x098164"
+  },
+  "190": {
+   "id": 190,
+   "name": "的的喀喀湖",
+   "name_ja": "チチカカ",
+   "rom_address": "0x07B3EA",
+   "table": "0x098164"
+  },
+  "191": {
+   "id": 191,
+   "name": "太阳神庙遗址",
+   "name_ja": "ワカ・デル・ソル",
+   "rom_address": "0x07B3D8",
+   "table": "0x098164"
+  },
+  "192": {
+   "id": 192,
+   "name": "陶像",
+   "name_ja": "テラコッタ",
+   "rom_address": "0x07B3CC",
+   "table": "0x098164"
+  },
+  "193": {
+   "id": 193,
+   "name": "石球",
+   "name_ja": "ストーン・ボール",
+   "rom_address": "0x07B3BE",
+   "table": "0x098164"
+  },
+  "200": {
+   "id": 200,
+   "name": "野牛",
+   "name_ja": "バイソン",
+   "rom_address": "0x07B370",
+   "table": "0x0981F0"
+  },
+  "201": {
+   "id": 201,
+   "name": "草原犬鼠",
+   "name_ja": "プレーリー・ドッグ",
+   "rom_address": "0x07B35E",
+   "table": "0x0981F0"
+  },
+  "202": {
+   "id": 202,
+   "name": "婆罗浮屠",
+   "name_ja": "ボロブドール",
+   "rom_address": "0x07B350",
+   "table": "0x0981F0"
+  },
+  "203": {
+   "id": 203,
+   "name": "网纹蟒",
+   "name_ja": "アミメ・ニシキヘビ",
+   "rom_address": "0x07B340",
+   "table": "0x0981F0"
+  },
+  "204": {
+   "id": 204,
+   "name": "科莫多巨蜥",
+   "name_ja": "コモドオオトカゲ",
+   "rom_address": "0x07B330",
+   "table": "0x0981F0"
+  },
+  "205": {
+   "id": 205,
+   "name": "澳大利亚原住民",
+   "name_ja": "アボリジニ",
+   "rom_address": "0x07B324",
+   "table": "0x0981F0"
+  },
+  "206": {
+   "id": 206,
+   "name": "伞蜥",
+   "name_ja": "エリマキトカゲ",
+   "rom_address": "0x07B316",
+   "table": "0x0981F0"
+  },
+  "207": {
+   "id": 207,
+   "name": "艾尔斯岩",
+   "name_ja": "エアーズロック",
+   "rom_address": "0x07B308",
+   "table": "0x0981F0"
+  },
+  "208": {
+   "id": 208,
+   "name": "塔斯马尼亚袋獾",
+   "name_ja": "タスマニアン・デビル",
+   "rom_address": "0x07B2F6",
+   "table": "0x0981F0"
+  },
+  "209": {
+   "id": 209,
+   "name": "考拉",
+   "name_ja": "コアラ",
+   "rom_address": "0x07B2EE",
+   "table": "0x0981F0"
+  },
+  "210": {
+   "id": 210,
+   "name": "几维鸟",
+   "name_ja": "キーウイ",
+   "rom_address": "0x07B2E4",
+   "table": "0x0981F0"
+  },
+  "211": {
+   "id": 211,
+   "name": "极乐鸟",
+   "name_ja": "ゴクラクチョウ",
+   "rom_address": "0x07B2D6",
+   "table": "0x0981F0"
+  },
+  "213": {
+   "id": 213,
+   "name": "猪笼草",
+   "name_ja": "ウツボカズラ",
+   "rom_address": "0x07B2BE",
+   "table": "0x0981F0"
+  },
+  "214": {
+   "id": 214,
+   "name": "树栖蛇",
+   "name_ja": "キノボリ",
+   "rom_address": "0x07B2B2",
+   "table": "0x0981F0"
+  },
+  "215": {
+   "id": 215,
+   "name": "伊隆戈特族",
+   "name_ja": "イロンゴット",
+   "rom_address": "0x07B2A4",
+   "table": "0x0981F0"
+  },
+  "216": {
+   "id": 216,
+   "name": "恐鸟",
+   "name_ja": "モア",
+   "rom_address": "0x07B29C",
+   "table": "0x0981F0"
+  },
+  "217": {
+   "id": 217,
+   "name": "大海雀",
+   "name_ja": "オオウミガラス",
+   "rom_address": "0x07B28E",
+   "table": "0x0981F0"
+  },
+  "218": {
+   "id": 218,
+   "name": "极光",
+   "name_ja": "オーロラ",
+   "rom_address": "0x07B284",
+   "table": "0x0981F0"
+  },
+  "219": {
+   "id": 219,
+   "name": "海牛",
+   "name_ja": "カイギュウ",
+   "rom_address": "0x07B278",
+   "table": "0x0981F0"
+  },
+  "220": {
+   "id": 220,
+   "name": "因纽特人",
+   "name_ja": "イヌイト",
+   "rom_address": "0x07B26E",
+   "table": "0x0981F0"
+  },
+  "221": {
+   "id": 221,
+   "name": "猛犸象",
+   "name_ja": "マンモス",
+   "rom_address": "0x07B264",
+   "table": "0x0981F0"
+  },
+  "222": {
+   "id": 222,
+   "name": "剑齿虎",
+   "name_ja": "サーベルタイガー",
+   "rom_address": "0x07B254",
+   "table": "0x0981F0"
+  },
+  "223": {
+   "id": 223,
+   "name": "拉德罗内斯人",
+   "name_ja": "ラドローネス",
+   "rom_address": "0x07B248",
+   "table": "0x0981F0"
+  },
+  "224": {
+   "id": 224,
+   "name": "南洋宝螺",
+   "name_ja": "ナンヨウ・タカラガイ",
+   "rom_address": "0x07B238",
+   "table": "0x0981F0"
+  }
+ }
+}

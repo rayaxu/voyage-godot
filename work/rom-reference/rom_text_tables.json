@@ -1,0 +1,1447 @@
+[
+ {
+  "table": 623908,
+  "count": 287,
+  "span": 1152,
+  "first_target": 511292,
+  "avg_chars": 4.2,
+  "samples": [
+   {
+    "ptr_at": 623908,
+    "target": 511292,
+    "text": "ｼﾞｮｱﾝ"
+   },
+   {
+    "ptr_at": 623912,
+    "target": 511282,
+    "text": "ｶﾀﾘ"
+   },
+   {
+    "ptr_at": 623916,
+    "target": 511272,
+    "text": "ｵｯﾄ"
+   },
+   {
+    "ptr_at": 623920,
+    "target": 511262,
+    "text": "ｴﾙﾈｽﾄ"
+   },
+   {
+    "ptr_at": 623924,
+    "target": 511252,
+    "text": "ﾋﾟｴﾄﾛ"
+   },
+   {
+    "ptr_at": 623928,
+    "target": 511244,
+    "text": "ｱﾙ"
+   },
+   {
+    "ptr_at": 623932,
+    "target": 511236,
+    "text": "ｼﾓﾝ"
+   },
+   {
+    "ptr_at": 623936,
+    "target": 511228,
+    "text": "ﾙｲ"
+   }
+  ]
+ },
+ {
+  "table": 892854,
+  "count": 192,
+  "span": 768,
+  "first_target": 861324,
+  "avg_chars": 4.9,
+  "samples": [
+   {
+    "ptr_at": 892854,
+    "target": 861324,
+    "text": "ｱﾌｫﾝｿ"
+   },
+   {
+    "ptr_at": 892858,
+    "target": 861312,
+    "text": "ﾗﾝｻﾛｰﾃ"
+   },
+   {
+    "ptr_at": 892862,
+    "target": 861302,
+    "text": "ｶﾙﾛｽ"
+   },
+   {
+    "ptr_at": 892866,
+    "target": 861290,
+    "text": "ｱﾙﾒｲﾀﾞ"
+   },
+   {
+    "ptr_at": 892870,
+    "target": 861282,
+    "text": "ｼﾞﾙ"
+   },
+   {
+    "ptr_at": 892874,
+    "target": 861270,
+    "text": "ｴｽｺﾗｰﾙ"
+   },
+   {
+    "ptr_at": 892878,
+    "target": 861258,
+    "text": "ﾍﾟﾛ･ﾃﾞ"
+   },
+   {
+    "ptr_at": 892882,
+    "target": 861250,
+    "text": "ｺｽﾀ"
+   }
+  ]
+ },
+ {
+  "table": 625728,
+  "count": 97,
+  "span": 388,
+  "first_target": 516040,
+  "avg_chars": 5.0,
+  "samples": [
+   {
+    "ptr_at": 625728,
+    "target": 516040,
+    "text": "ﾘｽﾎﾞﾝ"
+   },
+   {
+    "ptr_at": 625732,
+    "target": 516030,
+    "text": "ｾﾋﾞﾘｱ"
+   },
+   {
+    "ptr_at": 625736,
+    "target": 516016,
+    "text": "ｲｽﾀﾝﾌﾞ"
+   },
+   {
+    "ptr_at": 625740,
+    "target": 516004,
+    "text": "ﾊﾞﾙｾﾛﾅ"
+   },
+   {
+    "ptr_at": 625744,
+    "target": 515994,
+    "text": "ｱﾙｼﾞｪ"
+   },
+   {
+    "ptr_at": 625748,
+    "target": 515984,
+    "text": "ﾁｭﾆｽ"
+   },
+   {
+    "ptr_at": 625752,
+    "target": 515972,
+    "text": "ﾊﾞﾚﾝｼｱ"
+   },
+   {
+    "ptr_at": 625756,
+    "target": 515962,
+    "text": "ﾏﾙｾｲﾕ"
+   }
+  ]
+ },
+ {
+  "table": 879924,
+  "count": 97,
+  "span": 964,
+  "first_target": 856816,
+  "avg_chars": 5.0,
+  "samples": [
+   {
+    "ptr_at": 879924,
+    "target": 856816,
+    "text": "ﾘｽﾎﾞﾝ"
+   },
+   {
+    "ptr_at": 879934,
+    "target": 856806,
+    "text": "ｾﾋﾞﾘｱ"
+   },
+   {
+    "ptr_at": 879944,
+    "target": 856792,
+    "text": "ｲｽﾀﾝﾌﾞ"
+   },
+   {
+    "ptr_at": 879954,
+    "target": 856780,
+    "text": "ﾊﾞﾙｾﾛﾅ"
+   },
+   {
+    "ptr_at": 879964,
+    "target": 856770,
+    "text": "ｱﾙｼﾞｪ"
+   },
+   {
+    "ptr_at": 879974,
+    "target": 856760,
+    "text": "ﾁｭﾆｽ"
+   },
+   {
+    "ptr_at": 879984,
+    "target": 856748,
+    "text": "ﾊﾞﾚﾝｼｱ"
+   },
+   {
+    "ptr_at": 879994,
+    "target": 856738,
+    "text": "ﾏﾙｾｲﾕ"
+   }
+  ]
+ },
+ {
+  "table": 866976,
+  "count": 47,
+  "span": 464,
+  "first_target": 854714,
+  "avg_chars": 3.8,
+  "samples": [
+   {
+    "ptr_at": 866976,
+    "target": 854714,
+    "text": "ﾓ"
+   },
+   {
+    "ptr_at": 866986,
+    "target": 854700,
+    "text": "ﾗﾅ"
+   },
+   {
+    "ptr_at": 866996,
+    "target": 854686,
+    "text": "ﾓﾃﾞﾅ"
+   },
+   {
+    "ptr_at": 867006,
+    "target": 854672,
+    "text": "ﾓﾙﾃﾞｽ"
+   },
+   {
+    "ptr_at": 867016,
+    "target": 854658,
+    "text": "ｳﾞｪﾗﾂｧ"
+   },
+   {
+    "ptr_at": 867026,
+    "target": 854642,
+    "text": "ﾍﾗﾙﾄﾞ･ﾖ"
+   },
+   {
+    "ptr_at": 867036,
+    "target": 854632,
+    "text": "ﾘﾍﾞｲﾛ"
+   },
+   {
+    "ptr_at": 867046,
+    "target": 854620,
+    "text": "ｵﾘｳﾞｪｽ"
+   }
+  ]
+ },
+ {
+  "table": 626128,
+  "count": 30,
+  "span": 120,
+  "first_target": 514966,
+  "avg_chars": 4.1,
+  "samples": [
+   {
+    "ptr_at": 626128,
+    "target": 514966,
+    "text": "ﾍｸﾗ"
+   },
+   {
+    "ptr_at": 626132,
+    "target": 514956,
+    "text": "ﾅﾙﾋﾞｸ"
+   },
+   {
+    "ptr_at": 626136,
+    "target": 514944,
+    "text": "ｹ"
+   },
+   {
+    "ptr_at": 626140,
+    "target": 514930,
+    "text": "ﾍﾞｵｸﾞﾗ"
+   },
+   {
+    "ptr_at": 626144,
+    "target": 514920,
+    "text": "ﾀﾏﾀﾌﾞ"
+   },
+   {
+    "ptr_at": 626148,
+    "target": 514908,
+    "text": "ﾃﾞｨｸｿﾝ"
+   },
+   {
+    "ptr_at": 626152,
+    "target": 514896,
+    "text": "ﾘｭｲｼｭﾝ"
+   },
+   {
+    "ptr_at": 626156,
+    "target": 514884,
+    "text": "ﾚﾊﾞｷｭ"
+   }
+  ]
+ },
+ {
+  "table": 880924,
+  "count": 30,
+  "span": 294,
+  "first_target": 855742,
+  "avg_chars": 4.1,
+  "samples": [
+   {
+    "ptr_at": 880924,
+    "target": 855742,
+    "text": "ﾍｸﾗ"
+   },
+   {
+    "ptr_at": 880934,
+    "target": 855732,
+    "text": "ﾅﾙﾋﾞｸ"
+   },
+   {
+    "ptr_at": 880944,
+    "target": 855720,
+    "text": "ｹ"
+   },
+   {
+    "ptr_at": 880954,
+    "target": 855706,
+    "text": "ﾍﾞｵｸﾞﾗ"
+   },
+   {
+    "ptr_at": 880964,
+    "target": 855696,
+    "text": "ﾀﾏﾀﾌﾞ"
+   },
+   {
+    "ptr_at": 880974,
+    "target": 855684,
+    "text": "ﾃﾞｨｸｿﾝ"
+   },
+   {
+    "ptr_at": 880984,
+    "target": 855672,
+    "text": "ﾘｭｲｼｭﾝ"
+   },
+   {
+    "ptr_at": 880994,
+    "target": 855660,
+    "text": "ﾚﾊﾞｷｭ"
+   }
+  ]
+ },
+ {
+  "table": 622948,
+  "count": 29,
+  "span": 124,
+  "first_target": 505104,
+  "avg_chars": 6.1,
+  "samples": [
+   {
+    "ptr_at": 622948,
+    "target": 505104,
+    "text": "ﾊﾘﾈｽﾞﾐ"
+   },
+   {
+    "ptr_at": 622952,
+    "target": 505094,
+    "text": "ﾊﾟﾝﾀﾞ"
+   },
+   {
+    "ptr_at": 622956,
+    "target": 505082,
+    "text": "ﾘｮｺｳﾊﾞﾄ"
+   },
+   {
+    "ptr_at": 622960,
+    "target": 505070,
+    "text": "ｱﾝﾃﾞｨｲﾝ"
+   },
+   {
+    "ptr_at": 622968,
+    "target": 505044,
+    "text": "ｸﾞｧﾀﾋﾞｰﾀ"
+   },
+   {
+    "ptr_at": 622972,
+    "target": 505034,
+    "text": "ｻﾎﾞﾃﾝ"
+   },
+   {
+    "ptr_at": 622976,
+    "target": 505024,
+    "text": "ｲｸﾞｱﾅ"
+   },
+   {
+    "ptr_at": 622980,
+    "target": 505012,
+    "text": "ﾊｴﾄﾘ"
+   }
+  ]
+ },
+ {
+  "table": 622808,
+  "count": 28,
+  "span": 120,
+  "first_target": 505522,
+  "avg_chars": 6.3,
+  "samples": [
+   {
+    "ptr_at": 622808,
+    "target": 505522,
+    "text": "ｽﾄｰﾝ･ﾍﾝｼﾞ"
+   },
+   {
+    "ptr_at": 622812,
+    "target": 505510,
+    "text": "ﾛｾﾞｯﾀ"
+   },
+   {
+    "ptr_at": 622816,
+    "target": 505498,
+    "text": "ﾋﾟﾗﾐｯﾄﾞ"
+   },
+   {
+    "ptr_at": 622820,
+    "target": 505486,
+    "text": "ｸﾛｺﾀﾞｲﾙ"
+   },
+   {
+    "ptr_at": 622824,
+    "target": 505468,
+    "text": "ﾇﾋﾞｱ･ﾋﾟﾗﾐｯﾄﾞ"
+   },
+   {
+    "ptr_at": 622828,
+    "target": 505454,
+    "text": "ﾃｨｼｻｯﾄ"
+   },
+   {
+    "ptr_at": 622832,
+    "target": 505442,
+    "text": "ﾇｳﾞｧ"
+   },
+   {
+    "ptr_at": 622836,
+    "target": 505430,
+    "text": "ｺﾝｶﾞﾏﾄｰ"
+   }
+  ]
+ },
+ {
+  "table": 623088,
+  "count": 26,
+  "span": 112,
+  "first_target": 504688,
+  "avg_chars": 7.3,
+  "samples": [
+   {
+    "ptr_at": 623088,
+    "target": 504688,
+    "text": "ﾊﾞｲｿﾝ"
+   },
+   {
+    "ptr_at": 623092,
+    "target": 504670,
+    "text": "ﾌﾟﾚｰﾘｰ･ﾄﾞｯｸﾞ"
+   },
+   {
+    "ptr_at": 623096,
+    "target": 504656,
+    "text": "ﾎﾞﾛﾌﾞﾄﾞｰﾙ"
+   },
+   {
+    "ptr_at": 623100,
+    "target": 504640,
+    "text": "ｱﾐﾒ･ﾆｼｷﾍﾋﾞ"
+   },
+   {
+    "ptr_at": 623104,
+    "target": 504624,
+    "text": "ｺﾓﾄﾞｵｵﾄｶｹﾞ"
+   },
+   {
+    "ptr_at": 623108,
+    "target": 504612,
+    "text": "ｱﾎﾞﾘｼﾞﾆ"
+   },
+   {
+    "ptr_at": 623112,
+    "target": 504598,
+    "text": "ｴﾘﾏｷﾄｶｹﾞ"
+   },
+   {
+    "ptr_at": 623116,
+    "target": 504584,
+    "text": "ｴｱｰｽﾞﾛｯｸ"
+   }
+  ]
+ },
+ {
+  "table": 625228,
+  "count": 21,
+  "span": 88,
+  "first_target": 513372,
+  "avg_chars": 5.7,
+  "samples": [
+   {
+    "ptr_at": 625228,
+    "target": 513372,
+    "text": "ﾊﾞﾙｼｬ"
+   },
+   {
+    "ptr_at": 625232,
+    "target": 513358,
+    "text": "ﾊﾝｻﾞ･ｺｸﾞ"
+   },
+   {
+    "ptr_at": 625236,
+    "target": 513350,
+    "text": "ﾀﾞｳ"
+   },
+   {
+    "ptr_at": 625240,
+    "target": 513342,
+    "text": "ﾊﾞｽ"
+   },
+   {
+    "ptr_at": 625244,
+    "target": 513332,
+    "text": "ﾀﾚｯﾃ"
+   },
+   {
+    "ptr_at": 625248,
+    "target": 513316,
+    "text": "ｶﾗﾍﾞﾙ･ﾗﾃｨｰﾅ"
+   },
+   {
+    "ptr_at": 625252,
+    "target": 513298,
+    "text": "ｶﾗﾍﾞﾙ･ﾚﾄﾞﾝﾀﾞ"
+   },
+   {
+    "ptr_at": 625256,
+    "target": 513284,
+    "text": "ﾍﾞﾙｶﾞﾝﾃｨﾝ"
+   }
+  ]
+ },
+ {
+  "table": 625328,
+  "count": 18,
+  "span": 80,
+  "first_target": 514648,
+  "avg_chars": 6.9,
+  "samples": [
+   {
+    "ptr_at": 625328,
+    "target": 514648,
+    "text": "ﾀﾞｶﾞ"
+   },
+   {
+    "ptr_at": 625332,
+    "target": 514634,
+    "text": "ｼｮ"
+   },
+   {
+    "ptr_at": 625336,
+    "target": 514620,
+    "text": "ﾛﾝｸﾞｿ"
+   },
+   {
+    "ptr_at": 625340,
+    "target": 514610,
+    "text": "ﾚｲﾋﾟｱ"
+   },
+   {
+    "ptr_at": 625344,
+    "target": 514602,
+    "text": "ｴﾍﾟ"
+   },
+   {
+    "ptr_at": 625348,
+    "target": 514592,
+    "text": "ｴｽﾄｯｸ"
+   },
+   {
+    "ptr_at": 625352,
+    "target": 514576,
+    "text": "ｼｮｰﾄ･ｻｰﾍﾞﾙ"
+   },
+   {
+    "ptr_at": 625356,
+    "target": 514566,
+    "text": "ｼﾐﾀ"
+   }
+  ]
+ },
+ {
+  "table": 879620,
+  "count": 18,
+  "span": 208,
+  "first_target": 855284,
+  "avg_chars": 5.0,
+  "samples": [
+   {
+    "ptr_at": 879620,
+    "target": 855284,
+    "text": "ﾊﾞﾙｼｬ"
+   },
+   {
+    "ptr_at": 879632,
+    "target": 855270,
+    "text": "ﾊﾝｻﾞ･ｺｸﾞ"
+   },
+   {
+    "ptr_at": 879644,
+    "target": 855262,
+    "text": "ﾀﾞｳ"
+   },
+   {
+    "ptr_at": 879656,
+    "target": 855254,
+    "text": "ﾊﾞｽ"
+   },
+   {
+    "ptr_at": 879668,
+    "target": 855244,
+    "text": "ﾀﾚｯﾃ"
+   },
+   {
+    "ptr_at": 879680,
+    "target": 855228,
+    "text": "ｶﾗﾍﾞﾙ･ﾗﾃｨｰﾅ"
+   },
+   {
+    "ptr_at": 879692,
+    "target": 855210,
+    "text": "ｶﾗﾍﾞﾙ･ﾚﾄﾞﾝﾀﾞ"
+   },
+   {
+    "ptr_at": 879704,
+    "target": 855196,
+    "text": "ﾍﾞﾙｶﾞﾝﾃｨﾝ"
+   }
+  ]
+ },
+ {
+  "table": 623504,
+  "count": 16,
+  "span": 84,
+  "first_target": 508586,
+  "avg_chars": 5.1,
+  "samples": [
+   {
+    "ptr_at": 623504,
+    "target": 508586,
+    "text": "ﾚﾝｽﾞ"
+   },
+   {
+    "ptr_at": 623512,
+    "target": 508508,
+    "text": "ｶﾀｲ"
+   },
+   {
+    "ptr_at": 623524,
+    "target": 508430,
+    "text": "ﾎﾟﾙﾄｶﾞﾙ"
+   },
+   {
+    "ptr_at": 623528,
+    "target": 508364,
+    "text": "ｲｽﾊﾟﾆｱ"
+   },
+   {
+    "ptr_at": 623532,
+    "target": 508300,
+    "text": "ｵｽﾏﾝ"
+   },
+   {
+    "ptr_at": 623536,
+    "target": 508232,
+    "text": "ｲﾝｸﾞﾗﾝﾄﾞ"
+   },
+   {
+    "ptr_at": 623540,
+    "target": 508162,
+    "text": "ｼﾞｪﾉｳﾞｧ"
+   },
+   {
+    "ptr_at": 623544,
+    "target": 508092,
+    "text": "ﾈ"
+   }
+  ]
+ },
+ {
+  "table": 889852,
+  "count": 15,
+  "span": 68,
+  "first_target": 858116,
+  "avg_chars": 6.0,
+  "samples": [
+   {
+    "ptr_at": 889852,
+    "target": 858116,
+    "text": "ｶﾉﾝ"
+   },
+   {
+    "ptr_at": 889856,
+    "target": 858102,
+    "text": "ﾃﾞﾐｶﾉﾝ"
+   },
+   {
+    "ptr_at": 889860,
+    "target": 858086,
+    "text": "ｶﾉﾝ･ﾍﾟﾄﾞﾛ"
+   },
+   {
+    "ptr_at": 889864,
+    "target": 858072,
+    "text": "ｶﾙﾊﾞﾘﾝ"
+   },
+   {
+    "ptr_at": 889868,
+    "target": 858056,
+    "text": "ﾃﾞﾐｶﾙﾊﾞﾘﾝ"
+   },
+   {
+    "ptr_at": 889872,
+    "target": 858044,
+    "text": "ｾｰｶｰ"
+   },
+   {
+    "ptr_at": 889876,
+    "target": 858030,
+    "text": "ｷｬﾛﾈｰﾄﾞ"
+   },
+   {
+    "ptr_at": 889884,
+    "target": 858208,
+    "text": "ｶﾉﾝ"
+   }
+  ]
+ },
+ {
+  "table": 622224,
+  "count": 13,
+  "span": 52,
+  "first_target": 458462,
+  "avg_chars": 6.1,
+  "samples": [
+   {
+    "ptr_at": 622224,
+    "target": 458462,
+    "text": "ｷﾞﾙﾄﾞ"
+   },
+   {
+    "ptr_at": 622228,
+    "target": 458412,
+    "text": "ﾎﾞﾙﾄﾞｰ"
+   },
+   {
+    "ptr_at": 622232,
+    "target": 458370,
+    "text": "ﾋﾟｻ"
+   },
+   {
+    "ptr_at": 622236,
+    "target": 458318,
+    "text": "ﾘｽﾎﾞﾝ"
+   },
+   {
+    "ptr_at": 622240,
+    "target": 458262,
+    "text": "ｱﾚｷｻﾝﾄﾞﾘｱ"
+   },
+   {
+    "ptr_at": 622244,
+    "target": 458206,
+    "text": "ｺﾍﾟﾝﾊｰｹﾞﾝ"
+   },
+   {
+    "ptr_at": 622248,
+    "target": 458154,
+    "text": "ﾊﾝﾌﾞﾙｸﾞ"
+   },
+   {
+    "ptr_at": 622252,
+    "target": 458092,
+    "text": "ﾅﾎﾟﾘ"
+   }
+  ]
+ },
+ {
+  "table": 890276,
+  "count": 10,
+  "span": 44,
+  "first_target": 858848,
+  "avg_chars": 3.1,
+  "samples": [
+   {
+    "ptr_at": 890276,
+    "target": 858848,
+    "text": "ﾗﾑ"
+   },
+   {
+    "ptr_at": 890280,
+    "target": 858840,
+    "text": "ﾜｲﾝ"
+   },
+   {
+    "ptr_at": 890284,
+    "target": 858830,
+    "text": "ｳｨｽｷ"
+   },
+   {
+    "ptr_at": 890288,
+    "target": 858818,
+    "text": "ﾌﾞﾗﾝﾃﾞ"
+   },
+   {
+    "ptr_at": 890292,
+    "target": 858810,
+    "text": "ｼﾞﾝ"
+   },
+   {
+    "ptr_at": 890296,
+    "target": 858800,
+    "text": "ﾋﾞ"
+   },
+   {
+    "ptr_at": 890300,
+    "target": 858790,
+    "text": "ｳｫｯｶ"
+   },
+   {
+    "ptr_at": 890304,
+    "target": 858780,
+    "text": "ﾃｷ"
+   }
+  ]
+ },
+ {
+  "table": 622432,
+  "count": 8,
+  "span": 56,
+  "first_target": 503688,
+  "avg_chars": 4.4,
+  "samples": [
+   {
+    "ptr_at": 622432,
+    "target": 503688,
+    "text": "ﾅｲﾙ"
+   },
+   {
+    "ptr_at": 622440,
+    "target": 503534,
+    "text": "ﾅｲﾙ"
+   },
+   {
+    "ptr_at": 622444,
+    "target": 503424,
+    "text": "ﾗﾃﾝ"
+   },
+   {
+    "ptr_at": 622448,
+    "target": 503366,
+    "text": "ｼﾘｳｽ"
+   },
+   {
+    "ptr_at": 622460,
+    "target": 503194,
+    "text": "ﾃﾚ"
+   },
+   {
+    "ptr_at": 622472,
+    "target": 502902,
+    "text": "ﾊﾞﾙﾄﾛﾒｳ･ﾃﾞｨｱｽ"
+   },
+   {
+    "ptr_at": 622476,
+    "target": 502838,
+    "text": "ｱﾌﾘｶ"
+   },
+   {
+    "ptr_at": 622484,
+    "target": 502650,
+    "text": "ｱﾋﾙ"
+   }
+  ]
+ },
+ {
+  "table": 885844,
+  "count": 8,
+  "span": 74,
+  "first_target": 857952,
+  "avg_chars": 4.6,
+  "samples": [
+   {
+    "ptr_at": 885844,
+    "target": 857952,
+    "text": "ﾀﾞｶﾞ"
+   },
+   {
+    "ptr_at": 885854,
+    "target": 857938,
+    "text": "ｼｮ"
+   },
+   {
+    "ptr_at": 885864,
+    "target": 857924,
+    "text": "ﾛﾝｸﾞｿ"
+   },
+   {
+    "ptr_at": 885874,
+    "target": 857914,
+    "text": "ﾚｲﾋﾟｱ"
+   },
+   {
+    "ptr_at": 885884,
+    "target": 857906,
+    "text": "ｴﾍﾟ"
+   },
+   {
+    "ptr_at": 885894,
+    "target": 857896,
+    "text": "ｴｽﾄｯｸ"
+   },
+   {
+    "ptr_at": 885904,
+    "target": 857880,
+    "text": "ｼｮｰﾄ･ｻｰﾍﾞﾙ"
+   },
+   {
+    "ptr_at": 885914,
+    "target": 857870,
+    "text": "ｼﾐﾀ"
+   }
+  ]
+ },
+ {
+  "table": 885964,
+  "count": 8,
+  "span": 74,
+  "first_target": 857812,
+  "avg_chars": 9.0,
+  "samples": [
+   {
+    "ptr_at": 885964,
+    "target": 857812,
+    "text": "ﾌﾗﾑﾍﾞﾙｸ"
+   },
+   {
+    "ptr_at": 885974,
+    "target": 857794,
+    "text": "ﾊﾞｽﾀｰﾄﾞ･ｿｰﾄﾞ"
+   },
+   {
+    "ptr_at": 885984,
+    "target": 857784,
+    "text": "ｸﾚｲﾓｱ"
+   },
+   {
+    "ptr_at": 885994,
+    "target": 857774,
+    "text": "ｻ"
+   },
+   {
+    "ptr_at": 886004,
+    "target": 857756,
+    "text": "ﾊｰﾄﾞ･ﾚｻﾞｰｱｰﾏｰ"
+   },
+   {
+    "ptr_at": 886014,
+    "target": 857738,
+    "text": "ﾁｪｲﾝ･ﾒｲﾙｱｰﾏｰ"
+   },
+   {
+    "ptr_at": 886024,
+    "target": 857724,
+    "text": "ﾊｰﾌ･ﾌﾟﾚｲﾄ"
+   },
+   {
+    "ptr_at": 886034,
+    "target": 857706,
+    "text": "ﾌﾟﾚｲﾄ･ﾒｲﾙｱｰﾏｰ"
+   }
+  ]
+ },
+ {
+  "table": 890346,
+  "count": 8,
+  "span": 40,
+  "first_target": 859196,
+  "avg_chars": 4.1,
+  "samples": [
+   {
+    "ptr_at": 890346,
+    "target": 859196,
+    "text": "ﾁｮｳｼﾞ"
+   },
+   {
+    "ptr_at": 890350,
+    "target": 859186,
+    "text": "ｼﾅﾓﾝ"
+   },
+   {
+    "ptr_at": 890358,
+    "target": 859170,
+    "text": "ﾅﾂﾒｸﾞ"
+   },
+   {
+    "ptr_at": 890362,
+    "target": 859160,
+    "text": "ﾋﾟﾒﾝﾄ"
+   },
+   {
+    "ptr_at": 890366,
+    "target": 859148,
+    "text": "ｼﾞﾝｼﾞｬ"
+   },
+   {
+    "ptr_at": 890370,
+    "target": 859138,
+    "text": "ﾀﾊﾞｺ"
+   },
+   {
+    "ptr_at": 890378,
+    "target": 859124,
+    "text": "ｺ"
+   },
+   {
+    "ptr_at": 890382,
+    "target": 859116,
+    "text": "ｶｶｵ"
+   }
+  ]
+ },
+ {
+  "table": 625592,
+  "count": 7,
+  "span": 52,
+  "first_target": 513896,
+  "avg_chars": 5.4,
+  "samples": [
+   {
+    "ptr_at": 625592,
+    "target": 513896,
+    "text": "ｻﾌｧｲｱ"
+   },
+   {
+    "ptr_at": 625604,
+    "target": 513854,
+    "text": "ﾙﾋﾞ"
+   },
+   {
+    "ptr_at": 625612,
+    "target": 513836,
+    "text": "ﾍﾞﾝﾀﾞﾃﾞｶﾝ"
+   },
+   {
+    "ptr_at": 625616,
+    "target": 513826,
+    "text": "ﾁｬｸｾｽ"
+   },
+   {
+    "ptr_at": 625624,
+    "target": 513800,
+    "text": "ﾙｰﾝ･ﾌﾞﾚｰﾄﾞ"
+   },
+   {
+    "ptr_at": 625636,
+    "target": 513766,
+    "text": "ｼｳﾞｧ"
+   },
+   {
+    "ptr_at": 625640,
+    "target": 513748,
+    "text": "ｴﾛ"
+   }
+  ]
+ },
+ {
+  "table": 618660,
+  "count": 6,
+  "span": 24,
+  "first_target": 486070,
+  "avg_chars": 5.7,
+  "samples": [
+   {
+    "ptr_at": 618660,
+    "target": 486070,
+    "text": "ﾎﾟﾙﾄｶﾞﾙ"
+   },
+   {
+    "ptr_at": 618664,
+    "target": 486048,
+    "text": "ｲｽﾊﾟﾆｱ"
+   },
+   {
+    "ptr_at": 618668,
+    "target": 486020,
+    "text": "ｵｽﾏﾝ"
+   },
+   {
+    "ptr_at": 618672,
+    "target": 485990,
+    "text": "ｲﾝｸﾞﾗﾝﾄﾞ"
+   },
+   {
+    "ptr_at": 618676,
+    "target": 485976,
+    "text": "ｲﾀﾘｱ"
+   },
+   {
+    "ptr_at": 618680,
+    "target": 485960,
+    "text": "ｵﾗﾝﾀﾞ"
+   }
+  ]
+ },
+ {
+  "table": 890004,
+  "count": 6,
+  "span": 24,
+  "first_target": 858322,
+  "avg_chars": 5.2,
+  "samples": [
+   {
+    "ptr_at": 890004,
+    "target": 858322,
+    "text": "ﾎﾟﾙﾄｶﾞﾙ"
+   },
+   {
+    "ptr_at": 890008,
+    "target": 858310,
+    "text": "ｲｽﾊﾟﾆｱ"
+   },
+   {
+    "ptr_at": 890012,
+    "target": 858300,
+    "text": "ｵｽﾏﾝ"
+   },
+   {
+    "ptr_at": 890016,
+    "target": 858290,
+    "text": "ｲｷﾞﾘｽ"
+   },
+   {
+    "ptr_at": 890020,
+    "target": 858280,
+    "text": "ｲﾀﾘｱ"
+   },
+   {
+    "ptr_at": 890024,
+    "target": 858270,
+    "text": "ｵﾗﾝﾀﾞ"
+   }
+  ]
+ },
+ {
+  "table": 620816,
+  "count": 4,
+  "span": 24,
+  "first_target": 470442,
+  "avg_chars": 4.5,
+  "samples": [
+   {
+    "ptr_at": 620816,
+    "target": 470442,
+    "text": "ﾌｫｰﾏｯﾄ"
+   },
+   {
+    "ptr_at": 620824,
+    "target": 470392,
+    "text": "ﾃﾞｰﾀ"
+   },
+   {
+    "ptr_at": 620828,
+    "target": 470370,
+    "text": "ﾛｰﾄﾞ"
+   },
+   {
+    "ptr_at": 620836,
+    "target": 470320,
+    "text": "ｾｰﾌﾞ"
+   }
+  ]
+ },
+ {
+  "table": 621240,
+  "count": 4,
+  "span": 20,
+  "first_target": 467720,
+  "avg_chars": 6.0,
+  "samples": [
+   {
+    "ptr_at": 621240,
+    "target": 467720,
+    "text": "ｾｰﾌﾞﾃﾞｰﾀ"
+   },
+   {
+    "ptr_at": 621248,
+    "target": 467682,
+    "text": "ｾｰﾌﾞﾃﾞｰﾀ"
+   },
+   {
+    "ptr_at": 621252,
+    "target": 467664,
+    "text": "ﾃﾞｰﾀ"
+   },
+   {
+    "ptr_at": 621256,
+    "target": 467632,
+    "text": "ﾃﾞｰﾀ"
+   }
+  ]
+ },
+ {
+  "table": 621780,
+  "count": 4,
+  "span": 28,
+  "first_target": 463902,
+  "avg_chars": 4.5,
+  "samples": [
+   {
+    "ptr_at": 621780,
+    "target": 463902,
+    "text": "ﾙﾁｱ"
+   },
+   {
+    "ptr_at": 621788,
+    "target": 463854,
+    "text": "ｴｾﾞｷｴﾙ"
+   },
+   {
+    "ptr_at": 621792,
+    "target": 463830,
+    "text": "ﾏﾙﾃｨﾈｽ"
+   },
+   {
+    "ptr_at": 621804,
+    "target": 463760,
+    "text": "ｶﾀﾘ"
+   }
+  ]
+ },
+ {
+  "table": 622296,
+  "count": 4,
+  "span": 20,
+  "first_target": 457488,
+  "avg_chars": 5.2,
+  "samples": [
+   {
+    "ptr_at": 622296,
+    "target": 457488,
+    "text": "ｱﾑｽﾃﾙﾀﾞﾑ"
+   },
+   {
+    "ptr_at": 622300,
+    "target": 457424,
+    "text": "ｶｯﾌｧ"
+   },
+   {
+    "ptr_at": 622304,
+    "target": 457366,
+    "text": "ｶｲﾛ"
+   },
+   {
+    "ptr_at": 622312,
+    "target": 457238,
+    "text": "ﾗｸﾞｰｻﾞ"
+   }
+  ]
+ },
+ {
+  "table": 890120,
+  "count": 4,
+  "span": 16,
+  "first_target": 858506,
+  "avg_chars": 2.0,
+  "samples": [
+   {
+    "ptr_at": 890120,
+    "target": 858506,
+    "text": "ﾁ"
+   },
+   {
+    "ptr_at": 890124,
+    "target": 858498,
+    "text": "ｽｷﾞ"
+   },
+   {
+    "ptr_at": 890128,
+    "target": 858490,
+    "text": "ﾌﾞﾅ"
+   },
+   {
+    "ptr_at": 890132,
+    "target": 858482,
+    "text": "ｵ"
+   }
+  ]
+ },
+ {
+  "table": 893954,
+  "count": 4,
+  "span": 24,
+  "first_target": 861390,
+  "avg_chars": 5.2,
+  "samples": [
+   {
+    "ptr_at": 893954,
+    "target": 861390,
+    "text": "ﾌﾟﾚｯﾄ"
+   },
+   {
+    "ptr_at": 893958,
+    "target": 861380,
+    "text": "ﾍﾟﾛ"
+   },
+   {
+    "ptr_at": 893970,
+    "target": 861360,
+    "text": "ﾛﾍﾞﾙﾄｩｽ"
+   },
+   {
+    "ptr_at": 893974,
+    "target": 861348,
+    "text": "ｴｾﾞｷｴﾙ"
+   }
+  ]
+ },
+ {
+  "table": 617004,
+  "count": 3,
+  "span": 12,
+  "first_target": 456332,
+  "avg_chars": 2.7,
+  "samples": [
+   {
+    "ptr_at": 617004,
+    "target": 456332,
+    "text": "ｲｱｳﾄ"
+   },
+   {
+    "ptr_at": 617008,
+    "target": 456322,
+    "text": "ｾ"
+   },
+   {
+    "ptr_at": 617012,
+    "target": 456310,
+    "text": "ﾏｳｽ"
+   }
+  ]
+ },
+ {
+  "table": 620232,
+  "count": 3,
+  "span": 16,
+  "first_target": 474276,
+  "avg_chars": 3.0,
+  "samples": [
+   {
+    "ptr_at": 620232,
+    "target": 474276,
+    "text": "ｱﾗｰ"
+   },
+   {
+    "ptr_at": 620236,
+    "target": 474260,
+    "text": "ｱﾗｰ"
+   },
+   {
+    "ptr_at": 620244,
+    "target": 474208,
+    "text": "ｱﾗｰ"
+   }
+  ]
+ },
+ {
+  "table": 622112,
+  "count": 3,
+  "span": 12,
+  "first_target": 460222,
+  "avg_chars": 5.0,
+  "samples": [
+   {
+    "ptr_at": 622112,
+    "target": 460222,
+    "text": "ｷﾞﾙﾄﾞ"
+   },
+   {
+    "ptr_at": 622116,
+    "target": 460168,
+    "text": "ｷﾞﾙﾄﾞ"
+   },
+   {
+    "ptr_at": 622120,
+    "target": 460112,
+    "text": "ｷﾞﾙﾄﾞ"
+   }
+  ]
+ },
+ {
+  "table": 659012,
+  "count": 3,
+  "span": 22,
+  "first_target": 458751,
+  "avg_chars": 5.0,
+  "samples": [
+   {
+    "ptr_at": 659012,
+    "target": 458751,
+    "text": "ｺﾏﾝﾄﾞ"
+   },
+   {
+    "ptr_at": 659022,
+    "target": 458751,
+    "text": "ｺﾏﾝﾄﾞ"
+   },
+   {
+    "ptr_at": 659030,
+    "target": 458751,
+    "text": "ｺﾏﾝﾄﾞ"
+   }
+  ]
+ },
+ {
+  "table": 879848,
+  "count": 3,
+  "span": 28,
+  "first_target": 855062,
+  "avg_chars": 10.0,
+  "samples": [
+   {
+    "ptr_at": 879848,
+    "target": 855062,
+    "text": "ﾌﾗﾝﾀﾞｰｽ･ｶﾞﾚｰ"
+   },
+   {
+    "ptr_at": 879860,
+    "target": 855044,
+    "text": "ﾍﾞﾈﾂｨｱﾝ･ｶﾞﾚｱｽ"
+   },
+   {
+    "ptr_at": 879872,
+    "target": 855034,
+    "text": "ﾗ･ﾚｱﾙ"
+   }
+  ]
+ }
+]
