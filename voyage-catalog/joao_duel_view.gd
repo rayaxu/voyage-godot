@@ -114,11 +114,19 @@ func show_duel(model: Variant,captain_id := "joao") -> void:
 func _draw() -> void:
 	var stage_height := floorf(size.y * 0.65)
 	if _on_deck:
-		draw_texture_rect(preload("res://art/duel/sea.png"), Rect2(0, 0, size.x, stage_height), true)
+		draw_texture_rect(_stage_backdrop("sea"), Rect2(0, 0, size.x, stage_height), true)
 	else:
 		draw_texture_rect(WOOD, Rect2(0, 0, size.x, stage_height), true)
 	draw_texture_rect(WOOD if _on_deck else BRICK, Rect2(0, stage_height, size.x, size.y - stage_height), true)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.10, 0.055, 0.022, 0.28))
+
+
+## Painted stage when one exists (art/duel/stage_<where>.png), else the old plate.
+static func _stage_backdrop(where: String) -> Texture2D:
+	var path := "res://art/duel/stage_%s.png" % where
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return preload("res://art/duel/sea.png")
 
 
 func _fighter(parent: Control, title: String, art: Texture2D, score: int, tint: Color) -> void:

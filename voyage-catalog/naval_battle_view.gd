@@ -2,6 +2,11 @@ extends Control
 
 signal selected(action_id: String)
 const WATER = preload("res://art/naval/water.png")
+## Painted sea tiles, one per state. Falls back to the flat water plate when a
+## file is missing, so shipping one tile at a time is safe.
+const SEA_STATES := ["calm", "wave", "reef", "storm"]
+var _sea_state := "calm"
+static var _sea_cache := {}
 const FLAGSHIP = preload("res://art/naval/flagship.png")
 const BROADSIDE = preload("res://art/naval/broadside.png")
 const BOW = preload("res://art/naval/bow.png")
@@ -138,7 +143,7 @@ func _layout_view() -> Vector2i:
 
 
 func _draw_chart() -> void:
-	_map.draw_texture_rect(WATER,Rect2(Vector2.ZERO,_map.size),true)
+	_map.draw_texture_rect(_sea_texture(),Rect2(Vector2.ZERO,_map.size),true)
 	_map.draw_rect(Rect2(Vector2.ZERO,_map.size),Color(0.025,0.09,0.14,0.22))
 	var center := _layout_view()
 	_view_center = center
@@ -178,6 +183,22 @@ func _ship_art(ship: Dictionary, fallback: Texture2D) -> Texture2D:
 
 func _draws_as_ship(ship: Dictionary) -> bool:
 	return not _state.fleet_mode or ship.hull > 0
+
+
+## Switch the board's sea tile (calm / wave / reef / storm).
+func set_sea_state(state: String) -> void:
+	if state in SEA_STATES and state != _sea_state:
+		_sea_state = state
+		_map.queue_redraw()
+
+
+func _sea_texture() -> Texture2D:
+	if _sea_cache.has(_sea_state):
+		return _sea_cache[_sea_state]
+	var path := "res://art/naval/sea_%s.png" % _sea_state
+	var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else WATER
+	_sea_cache[_sea_state] = texture
+	return texture
 
 
 func _project_cell(cell: Vector2i, origin: Vector2, scale_factor: float) -> Vector2:

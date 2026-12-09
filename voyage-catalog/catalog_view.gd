@@ -19,6 +19,15 @@ var _port_window: AcceptDialog
 var _shipyard_button: Button
 var _shipyard_window: AcceptDialog
 var _market := PortMarket.new()
+var _category := ""
+
+## Category -> cover plate in art/catalog/. Painted covers replace nothing;
+## where a category has no plate the detail pane simply skips the image.
+const COVERS := {
+	"ships": "ships", "goods": "trade", "ports": "charts",
+	"discoveries": "charts", "villages": "charts",
+	"crew": "guild", "equipment": "trade",
+}
 
 
 func _ready() -> void:
@@ -87,6 +96,7 @@ func _ready() -> void:
 
 func _show_category(index: int) -> void:
 	var category: String = CatalogData.CATEGORIES.keys()[index]
+	_category = category
 	_records = _catalog.records(category)
 	_items.clear()
 	for record in _records:
@@ -113,6 +123,12 @@ func _show_item(index: int) -> void:
 	if plate != null:
 		_detail.add_text("\n")
 		_detail.add_image(plate, 256, 192)
+		_detail.add_text("\n")
+	var cover_key := str(COVERS.get(_category, ""))
+	var cover_path := "res://art/catalog/%s.png" % cover_key
+	if not cover_key.is_empty() and ResourceLoader.exists(cover_path):
+		_detail.add_text("\n")
+		_detail.add_image(load(cover_path), 320, 200)
 		_detail.add_text("\n")
 	_detail.add_text("\n%s\n\n%s" % [record.origin, record.description])
 	if record.has("name_ja"):
