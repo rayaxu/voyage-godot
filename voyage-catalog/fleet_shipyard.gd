@@ -53,6 +53,9 @@ static func restore_fittings(raw: Variant) -> Variant:
 		for field: Variant in record:
 			var value: Variant = record[field]
 			match field:
+				"hull_max":
+					if id != "flagship" or not _whole(value, 1, 10000): return null
+					restored[field] = int(value)
 				"gun_kind":
 					if not value is String or not CANNONS.has(value): return null
 					restored[field] = value

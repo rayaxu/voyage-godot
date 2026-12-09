@@ -73,9 +73,11 @@ func restore(data: Variant) -> bool:
 	if not data is Dictionary:return false
 	var encoded: Variant=data.get("rates")
 	var rng: Variant=data.get("rng")
-	if not encoded is String or encoded.length()!=2000 or not encoded.is_valid_hex_number(false):return false
+	if not encoded is String or encoded.length() != _indices.size() * 2: return false
+	if encoded.begins_with("+") or encoded.begins_with("-") or not encoded.is_valid_hex_number(false): return false
 	if not (rng is int or rng is float) or not is_finite(rng) or rng!=floor(rng) or rng<0 or rng>0xffffffff:return false
 	var rates: PackedByteArray=encoded.hex_decode()
+	if rates.size() != _indices.size(): return false
 	for value in rates:
 		if value>100:return false
 	_indices=rates

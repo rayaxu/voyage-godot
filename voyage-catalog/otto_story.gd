@@ -124,7 +124,7 @@ func actions(cash:int) -> Array[Dictionary]:
 func advance(action_id: String,g) -> String:
 	if scene.is_empty():return ""
 	if scene=="launch" and page==5:
-		g.balance=mini(g.BANK_CASH_CAP,g.balance+10000)
+			g.credit_cash(10000)
 	if page == 0 and scene in ["full_price","bargain"] and not offer_paid:
 		g.balance -= 10000 if scene == "full_price" else 5000
 		offer_paid=true

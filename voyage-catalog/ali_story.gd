@@ -141,7 +141,7 @@ func advance(action: String,g) -> String:
 	if scene.is_empty():return ""
 	if scene=="bank":
 		while bank_receipts < BANK_RECEIPT_PAGES.size() and page >= BANK_RECEIPT_PAGES[bank_receipts]:
-			g.balance+=1000
+			g.credit_cash(1000)
 			bank_receipts+=1
 	page+=1
 	if page<TEXT.data[scene].size():return ""
@@ -156,14 +156,14 @@ func advance(action: String,g) -> String:
 		"before_yard_tavern","before_yard_bank","before_yard_inn":pass
 		"repairs":stage=SUBSCRIPTIONS
 		"lodging":
-			if action=="ali_yes":g.balance+=500
+			if action=="ali_yes":g.credit_cash(500)
 			elif "猫" not in g.inventory:g.inventory.append("猫")
 			lodging_gift=true
 			_open("lodging_accept" if action=="ali_yes" else "lodging_decline",port,slot)
 		"lodging_accept","lodging_decline":pass
 		"bank","tavern","office":
 			if done=="bank":bank_receipts=0
-			else:g.balance+=1000
+			else:g.credit_cash(1000)
 			funding |= int(CREDITORS[slot])
 		"ship":stage=FIRST_SAIL
 		"first_sail":stage=REPAY
@@ -193,7 +193,7 @@ func advance(action: String,g) -> String:
 			royal_errand=false
 		"first_sultan":
 			if "奥斯曼免税证" not in g.inventory:g.inventory.append("奥斯曼免税证")
-			g.balance=mini(g.BANK_CASH_CAP,g.balance+500000)
+			g.credit_cash(500000)
 			stage=RUMORS
 		"war_rumor":
 			rumor_flags |= 2
@@ -215,10 +215,10 @@ func advance(action: String,g) -> String:
 			stage=BANK_ASSIGNMENT
 			port_notice=false
 		"duchess":
-			g.balance=mini(g.BANK_CASH_CAP,g.balance+100000)
+			g.credit_cash(100000)
 			stage=LISBON_PIER
 		"pietro","pietro_no_loan":
-			g.balance=mini(g.BANK_CASH_CAP,g.balance+(2100000 if pietro_invested else 400000))
+			g.credit_cash(2100000 if pietro_invested else 400000)
 			g.economy.grant_trade_fame(1000 if pietro_invested else 500)
 			stage=REPAY_VENICE
 		"assignment","assignment_no_loan":
@@ -232,7 +232,7 @@ func advance(action: String,g) -> String:
 			g.economy.grant_trade_fame(1000)
 			stage=SECOND_AUDIENCE
 		"second_sultan":
-			g.balance=mini(g.BANK_CASH_CAP,g.balance+1000000)
+			g.credit_cash(1000000)
 			g.economy.grant_trade_fame(1000)
 			stage=FAMILY
 			port_notice=false

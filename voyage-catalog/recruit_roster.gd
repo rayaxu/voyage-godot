@@ -155,6 +155,18 @@ func release_fleet_commander(id: String) -> void:
 		_catalog[person.id]=person
 
 
+func release_appointed_commander(id: String) -> void:
+	if not commanding.erase(id): return
+	if population.officers.has(id):
+		population.vacancies[id] = int(population.officers[id].md_record)
+		population.officers.erase(id)
+		population.current_ports.erase(id)
+		_catalog.erase(id)
+		_loyalty.erase(id)
+	else:
+		population.current_ports[id] = population._roll(42)
+
+
 func save_state() -> Dictionary:
 	return {"officers": _officers.duplicate(), "loyalty": _loyalty.duplicate(), "population": population.save_state()}
 

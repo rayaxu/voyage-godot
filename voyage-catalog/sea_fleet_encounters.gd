@@ -23,6 +23,12 @@ var _roster: RecruitRoster
 var _joao_voyage: JoaoVoyage
 var _companion_voyage: JoaoVoyage
 var _local_current := -1
+var _rebuild_seed := randi()
+
+
+func _rebuild_roll(limit: int) -> int:
+	_rebuild_seed = (_rebuild_seed * 0x41c64e6d + 0x3039) & 0xffffffff
+	return ((_rebuild_seed >> 16) & 0x7fff) % limit
 
 
 func first_joao_departure(seed_value: int) -> void:
@@ -170,6 +176,8 @@ func begin(id: String, position: Vector2, sea_day: int, player: Dictionary,
 		config.enemy.merge(FleetCatalog.encounter_specs(config.enemy.type), true)
 		config.enemy.ammo = config.enemy.guns
 	config.mode = "fleet"
+	# Re-entering a contact from the same sea save must replay the battle's draws.
+	config.duel_seed = ("%d/%d/%s" % [_rebuild_seed, sea_day, id]).hash()
 	config.player = player
 	config.player_escorts = player_escorts
 	config.equipped_weapon = equipped_weapon
@@ -191,7 +199,7 @@ func finish(id: String, settlement: Dictionary, sea_day: int) -> bool:
 			_replacement_flagships.erase(id)
 			_enemy_hulls.erase(id)
 			_enemy_crews.erase(id)
-			_roster.commanding.erase(_reformed.get(id, {}).get("commander", ""))
+			_roster.release_appointed_commander(_reformed.get(id, {}).get("commander", ""))
 			_resolved[id] = true
 			_available_day.erase(id)
 			var defeated: Array = settlement.get("defeated_fleet",[])
@@ -241,7 +249,7 @@ func advance_month(sea_day: int, revenues: Array[int]) -> void:
 		if not _resolved.has(id):
 			# An active fleet's construction loop visits only the flagship position.
 			if id != _active_id and remaining > 0 and _enemy_hulls.has(id) and _enemy_hulls[id][0] == 0:
-				var model: String = FleetCatalog.rebuild_models(pool.x, pool.y, revenues[0], 1)[0]
+				var model: String = FleetCatalog.rebuild_models(pool.x, pool.y, revenues[0], 1, _rebuild_roll)[0]
 				var specs := FleetCatalog.encounter_specs(model)
 				_replacement_flagships[id] = model
 				_enemy_hulls[id][0] = specs.hull
@@ -253,7 +261,7 @@ func advance_month(sea_day: int, revenues: Array[int]) -> void:
 		var models: Array = _unassigned_ships.get(id, [])
 		var produced := mini(10 - models.size(), remaining)
 		if produced > 0:
-			models.append_array(FleetCatalog.rebuild_models(pool.x, pool.y, revenues[0], produced))
+			models.append_array(FleetCatalog.rebuild_models(pool.x, pool.y, revenues[0], produced, _rebuild_roll))
 			_unassigned_ships[id] = models
 			if pool.y != 1:
 				budgets[pool] = remaining - produced
@@ -265,12 +273,12 @@ func advance_month(sea_day: int, revenues: Array[int]) -> void:
 		_reformed[id]=officer.merged({"day":sea_day,"generation":generation,"ships":models.size(),"models":models})
 		_unassigned_ships.erase(id)
 		# The MD rebuild routine at $2FB90 assigns funds using the owner's revenue.
-		_reformed[id].treasury = revenues[pool.x] / 10 + randi_range(1, 3)
+		_reformed[id].treasury = revenues[pool.x] / 10 + 1 + _rebuild_roll(3)
 		_resolved.erase(id)
 
 
 func save_state() -> Dictionary:
-	return {"active_id": _active_id, "resolved": _resolved.keys(), "available_day": _available_day.duplicate(),
+	return {"active_id": _active_id, "rebuild_seed": _rebuild_seed, "resolved": _resolved.keys(), "available_day": _available_day.duplicate(),
 		"reformed":_reformed.duplicate(true),"sunk":_sunk.keys(), "enemy_hulls": _enemy_hulls.duplicate(true),
 		"enemy_crews": _enemy_crews.duplicate(true), "unassigned_ships": _unassigned_ships.duplicate(true),
 		"replacement_flagships": _replacement_flagships.duplicate(),
@@ -319,7 +327,8 @@ func restore_state(state: Dictionary) -> bool:
 			rebuilt[id].models = renewal.models.duplicate()
 		if renewal.has("commander"):
 			var person: Variant = renewal.commander
-			if not person is String or not _roster._catalog.has(person): return false
+			if not person is String or person.is_empty(): return false
+			if not _roster._catalog.has(person) and not (resolved.has(id) and _roster.population.vacancies.has(person)): return false
 			if not _valid_day(renewal.get("navigation"),0) or renewal.navigation>100 or not _valid_day(renewal.get("strength"),0) or renewal.strength>100: return false
 			if not resolved.has(id):
 				if appointed.has(person) or _roster.is_hired(person): return false
@@ -363,6 +372,9 @@ func restore_state(state: Dictionary) -> bool:
 		companion = JoaoVoyage.new(0,int(first_slot)+1)
 		if not voyage.resume(state.joao_voyage[0]) or not companion.resume(state.joao_voyage[1]): return false
 	if not JoaoVoyage._integer(state.get("fleet_current",-1),-1,63): return false
+	var rebuild_seed: Variant = state.get("rebuild_seed", _roster.population.seed)
+	if not JoaoVoyage._integer(rebuild_seed, 0, 0xffffffff): return false
+	_rebuild_seed = int(rebuild_seed)
 	_local_current = int(state.get("fleet_current",-1))
 	_joao_voyage = voyage
 	_companion_voyage = companion

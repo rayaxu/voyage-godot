@@ -57,11 +57,11 @@ func sign(port: int) -> bool:
 func report(port: int) -> Dictionary:
 	if client != port or not MASTERS.has(port) or pending == 0: return {}
 	var units := pending
-	if surveyed >= 3300 and surveyed < WORLD_CELLS:
+	if surveyed >= 3300:
 		units += WORLD_CELLS - surveyed + 4000
-		for y in HEIGHT:
-			for x in WIDTH: _mark(x, y)
-		surveyed = WORLD_CELLS
+		if surveyed < WORLD_CELLS:
+			for y in HEIGHT:
+				for x in WIDTH: _mark(x, y)
 	pending = 0
 	var reward_fame := mini(50000 - fame, units * 5)
 	fame += reward_fame
@@ -69,14 +69,16 @@ func report(port: int) -> Dictionary:
 	return {"cells": units, "gold": units * 80, "fame": reward_fame}
 
 func save_state() -> Dictionary:
-	return {"cells": _bits.hex_encode(), "client": client, "trained": trained, "pending": pending, "fame": fame}
+	return {"cells": _bits.hex_encode(), "surveyed": surveyed, "client": client, "trained": trained, "pending": pending, "fame": fame}
 
 func restore(state: Variant) -> bool:
 	if not state is Dictionary: return false
 	if state.is_empty(): return true
 	var bits: Variant = state.get("cells")
-	if not bits is String or bits.length() != 12 * HEIGHT * 2 or not bits.is_valid_hex_number(false): return false
+	if not bits is String or bits.length() != 12 * HEIGHT * 2: return false
+	if bits.begins_with("+") or bits.begins_with("-") or not bits.is_valid_hex_number(false): return false
 	var payload: PackedByteArray = bits.hex_decode()
+	if payload.size() != 12 * HEIGHT: return false
 	var total := 0
 	for y in HEIGHT:
 		if payload[y * 12 + 11] & 63: return false
@@ -87,10 +89,14 @@ func restore(state: Variant) -> bool:
 	for key in ["client", "pending", "fame"]:
 		var raw: Variant = state.get(key)
 		if not (raw is int or raw is float) or not is_finite(raw) or raw != floor(raw): return false
-	if not state.get("trained") is bool or state.pending < 0 or state.pending > total - INITIAL_CELLS or state.fame < 0 or state.fame > 50000: return false
+	# Earlier saves only recorded the visible chart.
+	var measured: Variant = state.get("surveyed", total)
+	if not (measured is int or measured is float) or not is_finite(measured) or measured != floor(measured): return false
+	if measured != total and (total != WORLD_CELLS or measured < 3300 or measured > total or state.pending != 0): return false
+	if not state.get("trained") is bool or state.pending < 0 or state.pending > measured - INITIAL_CELLS or state.fame < 0 or state.fame > 50000: return false
 	if state.client != -1 and (not MASTERS.has(int(state.client)) or not state.trained): return false
 	_bits = payload
-	surveyed = total
+	surveyed = int(measured)
 	client = int(state.client)
 	trained = state.trained
 	pending = int(state.pending)

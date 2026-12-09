@@ -18,6 +18,7 @@ const MOVE_LABELS := {
 const FIRE_RANGE := 3
 const BOARD_RANGE := 1
 const MAX_TRACKED := 10000
+const SHIP_STORES := ["water_tenths", "food_tenths", "materials_tenths"]
 const FLEET_LIMIT := 10
 const MAX_PIRACY_FAME := 50000
 const Duel = preload("res://joao_yard_duel.gd")
@@ -31,7 +32,7 @@ var _choose_heading := false
 var _heading := "move_north"
 var _challenge := false
 var _duel: Duel
-var _duel_seed := -1
+var _duel_seed: int
 var _duel_score := 100
 var _weapon := ""
 var _resolution := ""
@@ -56,6 +57,7 @@ var _settlement_power := 0
 
 
 func _init(profile: Dictionary = {}) -> void:
+	_duel_seed = int(profile.duel_seed) if profile.has("duel_seed") else randi()
 	_fleet_mode = profile.get("mode") == "fleet"
 	var flagship: Dictionary = profile.get("player", {})
 	_player = _ship_profile(flagship, Vector2i(7, 9), 100, 3, 0, 0, 3)
@@ -97,7 +99,7 @@ func _ship_profile(data: Dictionary, fallback: Vector2i, hull: int, crew: int, g
 		position = Vector2i(int(raw[0]), int(raw[1]))
 	var starting_hull := clampi(int(data.get("hull", hull)), 1, MAX_TRACKED)
 	var hands := clampi(int(data.get("crew", crew)), 1, MAX_TRACKED)
-	return {
+	var ship := {
 		"cell": position if _on_board(position) else fallback,
 		"hull": starting_hull, "hull_max": clampi(int(data.get("hull_max", starting_hull)), starting_hull, MAX_TRACKED),
 		"crew": hands, "crew_max": clampi(int(data.get("crew_max", hands)), hands, MAX_TRACKED),
@@ -108,9 +110,17 @@ func _ship_profile(data: Dictionary, fallback: Vector2i, hull: int, crew: int, g
 		"cargo": _ship_cargo(data.get("cargo", {})),
 		"gun_kind": str(data.get("gun_kind", "")),
 	}
+	for field in SHIP_STORES:
+		if data.has(field) and _valid_store(field, data[field]):
+			ship[field] = int(data[field])
+	return ship
 
 
-func _ship_cargo(raw: Variant) -> Dictionary:
+static func _valid_store(field: String, value: Variant) -> bool:
+	return _valid_integer(value, 0, 65535) and (field != "materials_tenths" or int(value) % 10 == 0)
+
+
+static func _ship_cargo(raw: Variant) -> Dictionary:
 	var cargo := {}
 	if raw is Dictionary:
 		for key: Variant in raw:
@@ -278,7 +288,7 @@ func act(action_id: String) -> bool:
 	match action_id:
 		"accept_challenge", "challenge_flagship":
 			_challenge = false
-			_duel_seed = randi()
+			_duel_seed = (_duel_seed * 0x41c64e6d + 0x3039) & 0xffffffff
 			var attributes := _duel_attributes.duplicate()
 			attributes.equipped_weapon = _weapon
 			_duel = Duel.new(_duel_seed, attributes, _duel_variant, _duel_score, _duel_enemy, _duel_rules)
@@ -476,10 +486,9 @@ func _board(attacker: Dictionary, defender: Dictionary) -> void:
 		attacker.crew = maxi(0, attacker.crew - maxi(1, defender.crew / 4))
 
 
-func claim_settlement() -> Dictionary:
+func claim_settlement(accept := Callable()) -> Dictionary:
 	if _result.is_empty() or _settlement_claimed:
 		return {}
-	_settlement_claimed = true
 	var defeated := _fleet(false).duplicate(true) if _result == "win" else []
 	var captures: Array[Dictionary] = []
 	for ship: Dictionary in defeated:
@@ -487,7 +496,7 @@ func claim_settlement() -> Dictionary:
 			captures.append(_serialize_ship(ship))
 	@warning_ignore("integer_division")
 	var settlement_experience := _settlement_power / 5 if _result == "win" else 0
-	return {
+	var settlement := {
 		"result": _result, "resolution": _resolution,
 		"enemy_hulls": _fleet(false).map(func(ship): return int(ship.hull)),
 		"enemy_crews": _fleet(false).map(func(ship): return int(ship.crew)),
@@ -496,6 +505,14 @@ func claim_settlement() -> Dictionary:
 		"piracy_fame": _piracy_fame if _result == "win" else 0,
 		"combat_experience": _combat_experience + settlement_experience,
 	}
+	if _result == "win" and _fleet_mode:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = _duel_seed
+		settlement.diplomacy_rolls = Vector3i(rng.randi_range(0, 4), rng.randi_range(0, 4), rng.randi_range(0, 4))
+	if not accept.is_null() and not accept.call(settlement):
+		return {}
+	_settlement_claimed = true
+	return settlement
 
 
 func resume_enemy_ships(hulls: Array, crews: Array) -> void:
@@ -545,7 +562,7 @@ func save_state() -> Dictionary:
 	return state
 
 
-func _serialize_ship(ship: Dictionary) -> Dictionary:
+static func _serialize_ship(ship: Dictionary) -> Dictionary:
 	var data := ship.duplicate(true)
 	data.cell = [ship.cell.x, ship.cell.y]
 	return data
@@ -662,7 +679,8 @@ func restore_state(data: Dictionary) -> bool:
 	_challenge = challenged
 	_duel_score = int(score)
 	_duel = restored_duel
-	_duel_seed = int(duel_seed)
+	# Older battles first chose a seed when the player accepted a challenge.
+	_duel_seed = int(duel_seed) if duel_seed >= 0 else JSON.stringify(data).hash()
 	_weapon = weapon
 	_resolution = reason
 	_fleet_mode = fleet_mode
@@ -712,7 +730,7 @@ func _restore_escorts(raw: Variant, output: Array[Dictionary]) -> bool:
 	return true
 
 
-func _restore_ship(data: Variant) -> Dictionary:
+static func _restore_ship(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
 	var cell: Variant = data.get("cell")
@@ -745,15 +763,23 @@ func _restore_ship(data: Variant) -> Dictionary:
 	ship.cargo = _ship_cargo(cargo)
 	if ship.cargo.size() != cargo.size():
 		return {}
+	for field in SHIP_STORES:
+		if data.has(field):
+			if not _valid_store(field, data[field]): return {}
+			ship[field] = int(data[field])
 	return ship
 
 
-func is_captured_ship(data: Variant) -> bool:
+static func restore_captured_ship(data: Variant) -> Dictionary:
 	var ship := _restore_ship(data)
-	return not ship.is_empty() and ship.hull > 0 and not ship.id.is_empty()
+	if ship.is_empty() or ship.hull <= 0 or ship.id.is_empty():
+		return {}
+	var owned: Dictionary = data.duplicate(true)
+	owned.merge(_serialize_ship(ship), true)
+	return owned
 
 
-func _valid_integer(value: Variant, minimum: int, maximum: int) -> bool:
+static func _valid_integer(value: Variant, minimum: int, maximum: int) -> bool:
 	return (value is int or value is float) and is_finite(value) and value == floor(value) and value >= minimum and value <= maximum
 
 

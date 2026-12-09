@@ -269,11 +269,14 @@ func contract(port_id: String) -> Dictionary:
 	return _contracts.get(port_id, {}).duplicate()
 
 
-func order(port_id: String, ship_id: String, day: int, days := -1, material := "teak") -> void:
+func order(port_id: String, ship_id: String, day: int, days := -1, material := "teak") -> bool:
+	if _contracts.has(port_id) or (days < 0 and not MODELS.has(ship_id)):
+		return false
 	var duration := int(MODELS[ship_id].days) if days < 0 else days
 	_contracts[port_id] = {"id": ship_id, "ready_day": day + duration}
 	if material != "teak":
 		_contracts[port_id].material = material
+	return true
 
 
 func save_campaign_contracts() -> Dictionary:
@@ -303,10 +306,12 @@ func restore_campaign_contracts(data: Variant) -> bool:
 	return true
 
 
-func collect(port_id: String) -> void:
+func collect(port_id: String) -> bool:
+	if not _contracts.has(port_id): return false
 	var ship_id: String = _contracts[port_id].id
 	_fleet[ship_id] = _fleet.get(ship_id, 0) + 1
 	_contracts.erase(port_id)
+	return true
 
 
 func owns(ship_id: String) -> bool:

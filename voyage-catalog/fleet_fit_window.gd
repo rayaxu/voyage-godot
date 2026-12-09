@@ -174,8 +174,12 @@ func _refresh() -> void:
 	_estimate.text = "应付 %d 金币" % quote.price
 	if quote.has("layout"):
 		_estimate.text += " · 货舱 %d" % quote.layout.hold
-		if int(quote.layout.crew) < int(quote.ship.crew) or int(quote.layout.gunports) < int(quote.ship.guns):
-			_estimate.text += "\n超出新上限的水手与火炮会被移除。"
+		var lost_crew := maxi(0, int(quote.ship.crew) - int(quote.layout.crew))
+		var lost_guns := maxi(0, int(quote.ship.guns) - int(quote.layout.gunports))
+		if lost_crew > 0:
+			_estimate.text += "\n将遣散 %d 名水手。" % lost_crew
+		if lost_guns > 0:
+			_estimate.text += "\n将移除 %d 门火炮。" % lost_guns
 
 
 func _confirm() -> void:

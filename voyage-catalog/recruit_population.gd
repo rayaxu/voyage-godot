@@ -58,11 +58,16 @@ static func released_profile(id: String, port: int) -> Dictionary:
 
 
 func advance_month(catalog: Dictionary, hired: Array[String]) -> void:
-	for id: String in catalog:
+	# Save files may reorder dictionary keys. Keep each draw tied to the same officer.
+	var ids := catalog.keys()
+	ids.sort()
+	for id: String in ids:
 		var person: Dictionary = catalog[id]
 		if not hired.has(id) and (int(person.get("flags", 0)) & 64) == 0 and _roll(3) == 0:
 			current_ports[id] = clampi(port_for(person) + _roll(5) - 2, 0, 96)
-	for id: String in vacancies.keys():
+	var pending := vacancies.keys()
+	pending.sort()
+	for id: String in pending:
 		if _roll(3) == 0:
 			var person := _generate(profile_for(int(vacancies[id])), catalog)
 			if not person.is_empty():

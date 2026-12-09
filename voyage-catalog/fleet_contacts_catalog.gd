@@ -21,6 +21,10 @@ static func is_pirate(id: String) -> bool:
 static func restore_prize_type(ship: Dictionary) -> void:
 	if not str(ship.get("type", "")).is_empty(): return
 	var parts := str(ship.get("id", "")).split("-")
+	# A second capture of the same vessel receives a numeric suffix in the player's fleet.
+	if parts.size() in [4, 5] and parts[-1].is_valid_int() and parts[-1].to_int() >= 2:
+		if parts.size() == 5 or parts[2].is_valid_int():
+			parts.remove_at(parts.size() - 1)
 	if parts.size() not in [3, 4] or parts[0] != "md" or not parts[1].is_valid_int(): return
 	var models: Array = _ships.fleets.get(str(parts[1].to_int()), [])
 	if models.is_empty(): return
@@ -31,7 +35,7 @@ static func restore_prize_type(ship: Dictionary) -> void:
 		if parts[2] == "0" and parts[3].begins_with("r") and parts[3].substr(1).is_valid_int():
 			index = 0
 		elif parts[2].begins_with("r") and parts[2].substr(1).is_valid_int() and parts[3].is_valid_int() and parts[3].to_int() >= 1:
-			index = 1 + (parts[3].to_int() - 1) % (models.size() - 1)
+			index = 0 if models.size() == 1 else 1 + (parts[3].to_int() - 1) % (models.size() - 1)
 	if index >= 0 and index < models.size(): ship.type = models[index]
 
 
@@ -52,11 +56,11 @@ static func victory_gold(treasury: int) -> int:
 
 
 @warning_ignore("integer_division")
-static func rebuild_models(nation: int, group: int, revenue: int, count: int) -> Array[String]:
+static func rebuild_models(nation: int, group: int, revenue: int, count: int, roll := Callable()) -> Array[String]:
 	var choices: Array = _ships.rebuild[group][nation][clampi(revenue / 500, 0, 2)]
 	var models: Array[String] = []
 	for index in count:
-		models.append(choices.pick_random())
+		models.append(choices.pick_random() if roll.is_null() else choices[roll.call(choices.size())])
 	return models
 
 

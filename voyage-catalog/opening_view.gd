@@ -337,7 +337,7 @@ func _play_page() -> void:
 			_button(panes[1], "读取出港前存档", _recover_departure, true)
 		_button(panes[1], "读取即时存档", _load_slot.bind("manual")).disabled = slots.candidates("manual").is_empty()
 		return
-	if game.ali.is_complete() or game.finale.is_complete() or game.ernst.is_complete() or game.pietro.is_complete() or game.campaign.is_complete() or game.otto.is_complete():
+	if game.has_reached_ending():
 		var panes := _split()
 		_epilogue=preload("res://epilogue_view.gd").new()
 		_epilogue.name="Epilogue"
@@ -1486,8 +1486,10 @@ func _act(id: String, prize_name := "", inn_hour: int = 8, donation: int = 0) ->
 			sea.depart_from(before.trim_suffix("_room"))
 		elif before == "regional_pier" and game.is_at_sea():
 			sea.depart_from("pier_%d" % before_pier)
-		_autosave()
-		if not game.last_receipt.is_empty(): _message(game.last_receipt)
+		if game.last_receipt.is_empty():
+			_autosave()
+		else:
+			_save_receipt(game.last_receipt)
 
 
 func _arrive(port: String) -> void:
@@ -1570,7 +1572,7 @@ func _load_slot(slot: String) -> void:
 		if not next.restore(candidate.game):
 			continue
 		var ship_state := {}
-		if next.is_at_sea() and not next.voyage_lost:
+		if next.is_at_sea() and not next.voyage_lost and not next.has_reached_ending():
 			var chart := Sea.new()
 			ship_state = chart.decode_ship_state(candidate.sea)
 			chart.free()
@@ -1589,6 +1591,8 @@ func _load_slot(slot: String) -> void:
 			_last_departure = snapshot
 		game = next
 		var resume_time: Variant=candidate.game.get("epilogue_seconds",0.0)
+		# Rendering normally carries the live credits clock forward. A loaded slot owns its own clock.
+		_epilogue = null
 		_ending_seek=clampf(float(resume_time),0,107.9) if (resume_time is float or resume_time is int) and is_finite(resume_time) else 0.0
 		_navigate("play")
 		if is_instance_valid(_epilogue) and music.playing:music.seek(_ending_seek)

@@ -219,7 +219,7 @@ func actions() -> Array[Dictionary]:
 	if scene.is_empty(): return []
 	return [{"id":"campaign_next","label":"继续"}]
 
-func advance(action_id: String,g) -> String:
+func advance(action_id: String, g, ship_name_input := "") -> String:
 	if duel != null:
 		if not action_id.begins_with("campaign_card_"):return ""
 		duel.choose(action_id.get_slice("_",2).to_int())
@@ -230,18 +230,19 @@ func advance(action_id: String,g) -> String:
 			scene="rudolf_won" if won else "rudolf_rescue"
 		return ""
 	if not captured.is_empty():
-		if action_id.begins_with("campaign_capture_") and g.fleet_prizes.size() < 9:
-			var index := action_id.get_slice("_",2).to_int()
-			if index >= 0 and index < captured.size():
-				var prize: Dictionary=captured[index].duplicate(true)
-				prize.staff=0
-				g.fleet_prizes.append(prize)
-		captured.clear()
+		if action_id == "campaign_decline":
+			captured.clear()
+		elif action_id.begins_with("campaign_capture_"):
+			var selection := action_id.trim_prefix("campaign_capture_")
+			var index := selection.to_int()
+			if selection == str(index) and index >= 0 and index < captured.size():
+				if g.receive_prize(captured[index], ship_name_input):
+					captured.clear()
 		return ""
 	if scene.is_empty(): return ""
 	page += 1
 	if scene == "manor_reward" and page == 6 and not manor_reward_received:
-		g.balance = mini(g.BANK_CASH_CAP, g.balance + 1000)
+		g.credit_cash(1000)
 		manor_reward_received = true
 	if page < TEXT.data[_text_key()].size(): return ""
 	var effect := _text_key()
@@ -326,7 +327,7 @@ func finish_battle(g) -> bool:
 		captured=result.captured_ships.duplicate(true)
 	var passed: bool = stage in [CHASE_ONE,CHASE_TWO,OTTOMANS] or result.result == "win"
 	if passed:
-		g.balance = mini(g.BANK_CASH_CAP,g.balance + result.gold)
+		g.credit_cash(int(result.gold))
 		if stage==OTTOMANS:
 			stage=AKSUM
 			target=Vector2(-1,-1)
@@ -416,12 +417,14 @@ func restore(data: Variant) -> bool:
 		if not duel.restore_state(saved_duel) or not duel.snapshot().result.is_empty():return false
 	var prizes: Variant=data.get("captured",[])
 	if not prizes is Array or prizes.size()>10:return false
+	var restored_prizes: Array[Dictionary] = []
 	if not prizes.is_empty():
 		if data.scene not in ["perot_fight","martinez"] or (data.scene=="martinez" and prizes.size()>7):return false
-		var validator=preload("res://naval_battle.gd").new()
 		for prize in prizes:
-			if not validator.is_captured_ship(prize):return false
-		captured=prizes.duplicate(true)
+			var restored: Dictionary = preload("res://naval_battle.gd").restore_captured_ship(prize)
+			if restored.is_empty():return false
+			restored_prizes.append(restored)
+	captured=restored_prizes
 	stage=int(data.stage)
 	scene=data.scene
 	page=int(data.page)

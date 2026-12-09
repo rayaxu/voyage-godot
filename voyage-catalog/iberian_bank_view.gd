@@ -10,6 +10,7 @@ var quantity := SpinBox.new()
 var submit := Button.new()
 var _account := Label.new()
 var _terms := Label.new()
+var _preview := Label.new()
 
 
 func _ready() -> void:
@@ -33,6 +34,8 @@ func _ready() -> void:
 	add_child(submit)
 	_terms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_terms)
+	_preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_preview)
 	operation.item_selected.connect(func(_index: int): _refresh())
 	quantity.value_changed.connect(func(_value: float): _refresh_submit())
 	submit.pressed.connect(_transact)
@@ -67,12 +70,19 @@ func _refresh() -> void:
 func _refresh_submit() -> void:
 	var action := _selected_operation()
 	submit.text = "%s %d 金币" % [OPERATIONS[action], int(quantity.value)]
-	submit.disabled = quantity.value > game.bank_limit(action)
+	var quote: Dictionary = game.bank_quote(action, int(quantity.value))
+	submit.disabled = quote.is_empty()
+	_preview.visible = not submit.disabled
+	if _preview.visible:
+		var account := int(quote.account)
+		var account_label := "欠款" if account < 0 else "存款"
+		_preview.text = "办理后　现款 %d　%s %d" % [quote.cash, account_label, absi(account)]
 
 
 func _transact() -> void:
 	var action := _selected_operation()
 	var amount := int(quantity.value)
-	if game.bank_transaction(action, amount):
-		_refresh()
+	var settled: bool = game.bank_transaction(action, amount)
+	_refresh()
+	if settled:
 		completed.emit("已%s %d 金币" % [OPERATIONS[action], amount])

@@ -40,17 +40,26 @@ func has_finding(id: int) -> bool:
 func set_initial_layout(profile: String, active := PackedByteArray()) -> bool:
 	if not profile.is_empty() and not STARTS.data.has(profile): return false
 	_layout = profile
-	_inactive.clear()
-	if active.size() == VILLAGES.data.size():
-		for row in active.size():
-			if active[row] == 0: _inactive[FIRST_VILLAGE_ID + row] = true
-	elif not profile.is_empty():
-		for id in STARTS.data[profile].unavailable_villages: _inactive[int(id)] = true
+	_inactive = _inactive_villages(profile, active)
 	return true
 
 
+static func _inactive_villages(profile: String, active: PackedByteArray) -> Dictionary:
+	var inactive := {}
+	if active.size() == VILLAGES.data.size():
+		for row in active.size():
+			if active[row] == 0: inactive[FIRST_VILLAGE_ID + row] = true
+	elif not profile.is_empty():
+		for id in STARTS.data[profile].unavailable_villages: inactive[int(id)] = true
+	return inactive
+
+
 func site_locked(site: Dictionary) -> bool:
-	if int(site.id) >= FIRST_VILLAGE_ID and not _layout.is_empty(): return _inactive.has(int(site.id))
+	return _site_locked(site, _layout, _inactive)
+
+
+func _site_locked(site: Dictionary, profile: String, inactive: Dictionary) -> bool:
+	if int(site.id) >= FIRST_VILLAGE_ID and not profile.is_empty(): return inactive.has(int(site.id))
 	if int(site.id) == 97 and changan_locked: return true
 	return site.locked and not (japan_unlocked and int(site.id) in [98, 99])
 
@@ -188,10 +197,11 @@ func restore_state(saved: Variant, active := PackedByteArray()) -> bool:
 	if saved is not Dictionary:
 		return false
 	var layout: Variant = saved.get("layout","")
-	if not layout is String or not set_initial_layout(layout,active): return false
+	if not layout is String or (not layout.is_empty() and not STARTS.data.has(layout)): return false
+	var inactive := _inactive_villages(layout, active)
 	var eligible := {}
 	for site: Dictionary in _sites:
-		if not site.known and not site_locked(site):
+		if not site.known and not _site_locked(site, layout, inactive):
 			eligible[int(site.id)] = true
 	var sightings: Variant = _read_ids(saved.get("sightings"), eligible)
 	if sightings == null:
@@ -216,6 +226,8 @@ func restore_state(saved: Variant, active := PackedByteArray()) -> bool:
 		return false
 	if saved_village == EMPTY_VILLAGE and saved_hospitality != 0:
 		return false
+	_layout = layout
+	_inactive = inactive
 	_discovered = sightings
 	_findings = findings
 	_reported = reports

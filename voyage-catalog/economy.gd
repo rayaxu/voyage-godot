@@ -47,7 +47,7 @@ func _init() -> void:
 
 func _valid_port_config(port: Dictionary) -> bool:
 	return (
-		_int_in(port.get("id"), 0, 65535) and _int_in(port.get("owner"), 0, NEUTRAL)
+		_int_in(port.get("id"), 0, PORT_REGIONS.size() - 1) and _int_in(port.get("owner"), 0, NEUTRAL)
 		and _int_in(port.get("commerce"), 1, MAX_DEVELOPMENT)
 		and _int_in(port.get("industry"), 1, MAX_DEVELOPMENT)
 		and port.get("protected") is bool and not _shares_from_data(port.get("shares")).is_empty()
@@ -55,7 +55,7 @@ func _valid_port_config(port: Dictionary) -> bool:
 
 
 func configure_port(port_id: int, owner_id: int, commerce: int, industry: int, protected: bool = false, shares: Array = []) -> void:
-	if port_id < 0 or owner_id < 0 or owner_id > NEUTRAL or _ports.has(port_id):
+	if port_id < 0 or port_id >= PORT_REGIONS.size() or owner_id < 0 or owner_id > NEUTRAL or _ports.has(port_id):
 		return
 	var starting_shares := _shares_from_data(shares)
 	if starting_shares.is_empty():
@@ -215,17 +215,21 @@ func restore(data: Dictionary) -> bool:
 	if not ports is Dictionary or not _int_in(fame, 0, MAX_FAME):
 		return false
 	var restored_ports := _baseline.duplicate(true)
+	var seen_ids := {}
 	for key: Variant in ports:
 		if not str(key).is_valid_int() or int(key) < 0 or not ports[key] is Dictionary:
 			return false
 		var id := int(key)
-		if not _baseline.has(id):
+		if not _baseline.has(id) or seen_ids.has(id):
 			return false
+		seen_ids[id] = true
 		var port: Dictionary = ports[key]
 		if not _int_in(port.get("owner"), 0, NEUTRAL) or not port.get("protected") is bool or port.protected != _baseline[id].protected:
 			return false
 		for sector: String in ["commerce", "industry"]:
 			if not _int_in(port.get(sector), 1, MAX_DEVELOPMENT) or not _int_in(port.get(sector + "_pending"), 0, MAX_COMMITMENT):
+				return false
+			if port.protected and int(port[sector + "_pending"]) != 0:
 				return false
 		var shares := _shares_from_data(port.get("shares"))
 		if shares.is_empty():

@@ -142,7 +142,12 @@ static func draw_borrower(date: Vector3i, navigation: int, xp: int, eligible: Di
 static func terms_for(pending: Dictionary, date := Vector3i.ZERO) -> Dictionary:
 	var terms: Dictionary = TEMPLATES[pending.kind]
 	if not pending.has("order"):
-		if pending.has("board") and pending.kind in ["letter", "hunt"]:
+		if pending.kind == "letter":
+			return terms.merged({
+				"origin": int(pending.get("board", terms.origin)),
+				"destination": int(pending.get("destination", terms.destination)),
+			}, true)
+		if pending.has("board") and pending.kind == "hunt":
 			return terms.merged({"origin": int(pending.board)}, true)
 		return terms
 	var order: Array = pending.order
@@ -199,7 +204,7 @@ func record_pirate_victory(day: int) -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"job": job.duplicate(), "settled": settled.duplicate(),
+	return {"job": job.duplicate(true), "settled": settled.duplicate(),
 		"dublin_freight_settled": dublin_freight_settled,
 		"adventure_bonus": adventure_bonus, "piracy_loss": piracy_loss}
 
@@ -286,9 +291,16 @@ func restore(data: Variant) -> bool:
 			return false
 		if pending.has("issued") and (phase == REFERRAL or not _whole(pending.issued, int(pending.day), int(pending.deadline))):
 			return false
-		if not _whole(pending.get("units"), 0, terms_for(pending).get("quantity", 0)):
+		var terms := terms_for(pending)
+		if pending.has("advance_paid") and (kind != "procure" or phase != ACTIVE or not _whole(pending.advance_paid, 0, int(terms.get("advance", 0)))):
 			return false
-	job = pending.duplicate()
+		if not _whole(pending.get("units"), 0, terms.get("quantity", 0)):
+			return false
+		if phase == REFERRAL and pending.units != 0:
+			return false
+		if kind == "transport" and phase == CLAIM and pending.units != terms.quantity:
+			return false
+	job = pending.duplicate(true)
 	settled = history.duplicate()
 	dublin_freight_settled = dublin
 	adventure_bonus = int(bonus)

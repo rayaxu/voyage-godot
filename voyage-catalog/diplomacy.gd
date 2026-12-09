@@ -19,6 +19,7 @@ const POLICIES := [
 var pirate_flag := false
 var allegiance := -1
 var requested_asylum := -1
+var _guard_seed := randi()
 var _royal_gold: Array = [0,0,0,0,0,0]
 var _royal_ship_stock: Array = [0,0,0,0,0,0]
 var _royal_ship_models: Array = [0,0,0,0,0,0]
@@ -100,6 +101,15 @@ func claim_royal_ship(nation: int) -> void:
 
 
 @warning_ignore("integer_division")
+func roll_guard_response(nation: int, captain: String, combat: int) -> String:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _guard_seed
+	var suspicion := rng.randi_range(0, 99)
+	var escape := rng.randi_range(0, 149)
+	_guard_seed = rng.randi()
+	return guard_response(nation, captain, combat, suspicion, escape)
+
+
 func guard_response(nation: int, captain: String, combat: int, suspicion_roll: int, escape_roll: int) -> String:
 	if nation < 0 or nation >= PIRATE_FLAG: return ""
 	var personal_attitude := standing(nation)
@@ -155,7 +165,7 @@ func record_victory(flag: int, opponent: int, licensed: bool, rolls: Vector3i) -
 
 func save_state() -> Dictionary:
 	return {"pirate_flag":pirate_flag, "allegiance":allegiance, "requested_asylum":requested_asylum,
-		"standing":_standing.duplicate(), "relations":_relations.duplicate(true),
+		"guard_seed":_guard_seed, "standing":_standing.duplicate(), "relations":_relations.duplicate(true),
 		"royal_gold":_royal_gold.duplicate(), "royal_ship_stock":_royal_ship_stock.duplicate(),
 		"royal_ship_models":_royal_ship_models.duplicate()}
 
@@ -165,6 +175,8 @@ func restore(data: Dictionary) -> bool:
 	var wanted_allegiance: Variant = data.get("allegiance",-1)
 	var wanted_asylum: Variant = data.get("requested_asylum",-1)
 	var wanted_standing: Variant = data.get("standing")
+	var guard_seed: Variant = data.get("guard_seed", 0)
+	if not _integer_range(guard_seed, 0, 0xffffffff): return false
 	var wanted_relations: Variant = data.get("relations")
 	var wanted_gold: Variant = data.get("royal_gold",[0,0,0,0,0,0])
 	var wanted_stock: Variant = data.get("royal_ship_stock",[0,0,0,0,0,0])
@@ -183,6 +195,7 @@ func restore(data: Dictionary) -> bool:
 		for second in first:
 			if wanted_relations[first][second] != wanted_relations[second][first]: return false
 	pirate_flag = wanted_flag
+	_guard_seed = int(guard_seed)
 	allegiance = int(wanted_allegiance)
 	requested_asylum = int(wanted_asylum)
 	_standing = _integer_values(wanted_standing)
