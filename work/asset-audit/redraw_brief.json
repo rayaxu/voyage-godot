@@ -2,10 +2,11 @@
  "generated_for": "voyage-godot 占位与缺失美术",
  "note": "本清单不含任何由我生成的图；交付时按 path 落地即可被代码直接读取。",
  "counts": {
-  "P0": 25,
+  "P0": 0,
   "P1": 15,
   "P2": 15
  },
+ "done": 25,
  "items": [
   {
    "id": "battle_ship_00",
@@ -22,7 +23,8 @@
    "reference": "art/ships/barcha.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_01",
@@ -39,7 +41,8 @@
    "reference": "art/ships/hansa_cog.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_02",
@@ -56,7 +59,8 @@
    "reference": "art/ships/md_ship_02.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_03",
@@ -73,7 +77,8 @@
    "reference": "art/ships/md_ship_03.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_04",
@@ -90,7 +95,8 @@
    "reference": "art/ships/md_ship_04.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_05",
@@ -107,7 +113,8 @@
    "reference": "art/ships/caravela_latina.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_06",
@@ -124,7 +131,8 @@
    "reference": "art/ships/md_ship_06.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_07",
@@ -141,7 +149,8 @@
    "reference": "art/ships/brigantine.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_08",
@@ -158,7 +167,8 @@
    "reference": "art/ships/nao.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_09",
@@ -175,7 +185,8 @@
    "reference": "art/ships/carrack.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_10",
@@ -192,7 +203,8 @@
    "reference": "art/ships/md_ship_10.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_11",
@@ -209,7 +221,8 @@
    "reference": "art/ships/md_ship_11.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_12",
@@ -226,7 +239,8 @@
    "reference": "art/ships/md_ship_12.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_13",
@@ -243,7 +257,8 @@
    "reference": "art/ships/md_ship_13.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_14",
@@ -260,7 +275,8 @@
    "reference": "art/ships/md_ship_14.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_15",
@@ -277,7 +293,8 @@
    "reference": "art/ships/md_ship_15.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_16",
@@ -294,7 +311,8 @@
    "reference": "art/ships/md_ship_16.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_17",
@@ -311,7 +329,8 @@
    "reference": "art/ships/md_ship_17.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_18",
@@ -328,7 +347,8 @@
    "reference": "art/ships/light_galley.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_19",
@@ -345,7 +365,8 @@
    "reference": "art/ships/flanders_galley.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_20",
@@ -362,7 +383,8 @@
    "reference": "art/ships/md_ship_20.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_21",
@@ -379,7 +401,8 @@
    "reference": "art/ships/md_ship_21.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_22",
@@ -396,7 +419,8 @@
    "reference": "art/ships/md_ship_22.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_23",
@@ -413,7 +437,8 @@
    "reference": "art/ships/md_ship_23.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "battle_ship_24",
@@ -430,7 +455,8 @@
    "reference": "art/ships/md_ship_24.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
    "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
    "used_by": "naval_battle_view.gd",
-   "priority": "P0"
+   "priority": "P0",
+   "status": "done"
   },
   {
    "id": "port_plan_ground",
@@ -447,7 +473,8 @@
    "reference": "port_plan.gd 第 70-100 行的海岸/道路绘制逻辑",
    "notes": "只画海面、海岸线、道路；建筑另出图标",
    "used_by": "port_plan.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "port_plan_building_pier",
@@ -464,7 +491,8 @@
    "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "port_plan_building_market",
@@ -481,7 +509,8 @@
    "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "port_plan_building_landmark",
@@ -498,7 +527,8 @@
    "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "port_plan_building_inn",
@@ -515,7 +545,8 @@
    "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "port_plan_building_warehouse",
@@ -532,7 +563,8 @@
    "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "port_plan_building_workshop",
@@ -549,7 +581,8 @@
    "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "sea_tile_calm",
@@ -566,7 +599,8 @@
    "reference": "art/naval/water.png（当前只有 1 张平铺图）",
    "notes": "必须四边可无缝拼接",
    "used_by": "naval_battle_view.gd / lisbon_sea.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "sea_tile_wave",
@@ -583,7 +617,8 @@
    "reference": "art/naval/water.png（当前只有 1 张平铺图）",
    "notes": "必须四边可无缝拼接",
    "used_by": "naval_battle_view.gd / lisbon_sea.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "sea_tile_reef",
@@ -600,7 +635,8 @@
    "reference": "art/naval/water.png（当前只有 1 张平铺图）",
    "notes": "必须四边可无缝拼接",
    "used_by": "naval_battle_view.gd / lisbon_sea.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "sea_tile_storm",
@@ -617,7 +653,8 @@
    "reference": "art/naval/water.png（当前只有 1 张平铺图）",
    "notes": "必须四边可无缝拼接",
    "used_by": "naval_battle_view.gd / lisbon_sea.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "battle_fx_muzzle",
@@ -634,7 +671,8 @@
    "reference": "kind：muzzle（炮口闪光）/ splash（落水水柱）/ sinking（沉船）/ sail_hit（帆受损）",
    "notes": "共 4 张",
    "used_by": "naval_battle_view.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "battle_fx_splash",
@@ -651,7 +689,8 @@
    "reference": "kind：muzzle（炮口闪光）/ splash（落水水柱）/ sinking（沉船）/ sail_hit（帆受损）",
    "notes": "共 4 张",
    "used_by": "naval_battle_view.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "battle_fx_sinking",
@@ -668,7 +707,8 @@
    "reference": "kind：muzzle（炮口闪光）/ splash（落水水柱）/ sinking（沉船）/ sail_hit（帆受损）",
    "notes": "共 4 张",
    "used_by": "naval_battle_view.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "battle_fx_sail_hit",
@@ -685,7 +725,8 @@
    "reference": "kind：muzzle（炮口闪光）/ splash（落水水柱）/ sinking（沉船）/ sail_hit（帆受损）",
    "notes": "共 4 张",
    "used_by": "naval_battle_view.gd",
-   "priority": "P1"
+   "priority": "P1",
+   "status": "todo"
   },
   {
    "id": "duel_stage_sea",
@@ -698,11 +739,12 @@
    ],
    "transparent": false,
    "perspective": "正面平视",
-   "style": "与 art/ships 的水彩风一致；保留人物站位留白",
+   "style": "风格与整体 UI 协调即可；人物站位处留白，别画满",
    "reference": "where：sea（海面甲板）/ port（港内）/ cliff（山巅崖壁）",
    "notes": "当前 joao_duel_view 用纯色 + 一张 sea.png",
    "used_by": "joao_duel_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "duel_stage_port",
@@ -715,11 +757,12 @@
    ],
    "transparent": false,
    "perspective": "正面平视",
-   "style": "与 art/ships 的水彩风一致；保留人物站位留白",
+   "style": "风格与整体 UI 协调即可；人物站位处留白，别画满",
    "reference": "where：sea（海面甲板）/ port（港内）/ cliff（山巅崖壁）",
    "notes": "当前 joao_duel_view 用纯色 + 一张 sea.png",
    "used_by": "joao_duel_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "duel_stage_cliff",
@@ -732,11 +775,12 @@
    ],
    "transparent": false,
    "perspective": "正面平视",
-   "style": "与 art/ships 的水彩风一致；保留人物站位留白",
+   "style": "风格与整体 UI 协调即可；人物站位处留白，别画满",
    "reference": "where：sea（海面甲板）/ port（港内）/ cliff（山巅崖壁）",
    "notes": "当前 joao_duel_view 用纯色 + 一张 sea.png",
    "used_by": "joao_duel_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_joao",
@@ -749,11 +793,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_catalina",
@@ -766,11 +811,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_otto",
@@ -783,11 +829,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_ernst",
@@ -800,11 +847,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_pietro",
@@ -817,11 +865,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_ali",
@@ -834,11 +883,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_ships",
@@ -851,11 +901,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_trade",
@@ -868,11 +919,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_battle",
@@ -885,11 +937,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_charts",
@@ -902,11 +955,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_guild",
@@ -919,11 +973,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   },
   {
    "id": "catalog_plate_ending",
@@ -936,11 +991,12 @@
    ],
    "transparent": false,
    "perspective": "构图不限",
-   "style": "水彩；用于 catalog_view 的卡片头图",
+   "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
-   "priority": "P2"
+   "priority": "P2",
+   "status": "todo"
   }
  ]
 }

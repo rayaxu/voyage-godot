@@ -109,7 +109,7 @@ def others() -> list[dict]:
             "size": [960, 540],
             "transparent": False,
             "perspective": "正面平视",
-            "style": "与 art/ships 的水彩风一致；保留人物站位留白",
+            "style": "风格与整体 UI 协调即可；人物站位处留白，别画满",
             "reference": "where：sea（海面甲板）/ port（港内）/ cliff（山巅崖壁）",
             "notes": "当前 joao_duel_view 用纯色 + 一张 sea.png",
             "used_by": "joao_duel_view.gd",
@@ -123,7 +123,7 @@ def others() -> list[dict]:
             "size": [640, 400],
             "transparent": False,
             "perspective": "构图不限",
-            "style": "水彩；用于 catalog_view 的卡片头图",
+            "style": "风格自定；用于 catalog_view 的卡片头图，构图要能裁成横幅",
             "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
             "notes": "共 12 张",
             "used_by": "catalog_view.gd",
@@ -169,10 +169,15 @@ def expand() -> list[dict]:
 
 def main() -> int:
     items = ships() + expand()
+    # anything already delivered is marked done so nobody redraws it
+    for item in items:
+        full = os.path.join(PROJ, item["path"])
+        item["status"] = "done" if os.path.exists(full) else "todo"
     brief = {
         "generated_for": "voyage-godot 占位与缺失美术",
         "note": "本清单不含任何由我生成的图；交付时按 path 落地即可被代码直接读取。",
-        "counts": {p: sum(1 for i in items if i["priority"] == p) for p in ["P0", "P1", "P2"]},
+        "counts": {p: sum(1 for i in items if i["priority"] == p and i["status"] == "todo") for p in ["P0", "P1", "P2"]},
+        "done": sum(1 for i in items if i["status"] == "done"),
         "items": items,
     }
     json.dump(brief, io.open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -187,10 +192,13 @@ def main() -> int:
              "| 优先级 | 项数 |", "|---|---:|"]
     for p in ["P0", "P1", "P2"]:
         lines.append("| %s | %d |" % (p, brief["counts"][p]))
+    lines.append("| 已交付 | %d |" % brief["done"])
     lines.append("")
 
     for category in ["battle_ship", "port_plan", "sea", "fx", "duel", "ui"]:
-        rows = [i for i in items if i["category"] == category]
+        rows = [i for i in items if i["category"] == category and i["status"] == "todo"]
+        if not rows:
+            continue
         if not rows:
             continue
         lines.append("## %s" % category)
