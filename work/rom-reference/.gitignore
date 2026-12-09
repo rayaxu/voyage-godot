@@ -1,3 +1,4 @@
 ram_dump/
-genesis_plus_gx_libretro.dll
-*.dll.zip
+vram_*.png
+font_probe.png
+vdp_sites.txt
