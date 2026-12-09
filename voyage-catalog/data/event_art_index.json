@@ -1,0 +1,1420 @@
+{
+ "characters": [
+  {
+   "name": "乔瓦尼",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "catalina:rumor"
+   ]
+  },
+  {
+   "name": "亨利八世",
+   "folder": "story",
+   "plate": "henry",
+   "plate_ok": true,
+   "scenes": [
+    "otto:audience",
+    "otto:commission",
+    "otto:ending",
+    "otto:reprimand"
+   ]
+  },
+  {
+   "name": "佩罗",
+   "folder": "story",
+   "plate": "perot",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:ceuta_tavern",
+    "catalina:perot_after",
+    "catalina:perot_fight",
+    "catalina:perot_intercept",
+    "catalina:perot_tavern"
+   ]
+  },
+  {
+   "name": "侍从",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "otto:audience",
+    "otto:commission"
+   ]
+  },
+  {
+   "name": "俘虏",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "catalina:captive"
+   ]
+  },
+  {
+   "name": "债主",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "pietro:debt"
+   ]
+  },
+  {
+   "name": "公会职员",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "otto:guild"
+   ]
+  },
+  {
+   "name": "公爵夫人",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:duchess",
+    "pietro:commission",
+    "pietro:ending",
+    "pietro:sponsor"
+   ]
+  },
+  {
+   "name": "出港所职员",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "catalina:perot_office",
+    "otto:royal_order"
+   ]
+  },
+  {
+   "name": "占卜师",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "pietro:fortune"
+   ]
+  },
+  {
+   "name": "卡特琳娜",
+   "folder": "captains",
+   "plate": "catalina",
+   "plate_ok": true,
+   "scenes": [
+    "ali:decoy",
+    "catalina:aksum",
+    "catalina:aksum_directions",
+    "catalina:alexandria",
+    "catalina:ali_directions",
+    "catalina:allies",
+    "catalina:briefing",
+    "catalina:captive",
+    "catalina:ceuta",
+    "catalina:ceuta_tavern",
+    "catalina:chase_one",
+    "catalina:chase_two",
+    "catalina:council",
+    "catalina:defection",
+    "catalina:exit_after_joao",
+    "catalina:first_intercept",
+    "catalina:first_lead",
+    "catalina:foreign_inn",
+    "catalina:joao_rumor",
+    "catalina:joao_tavern",
+    "catalina:lisbon_inn",
+    "catalina:lisbon_manor",
+    "catalina:lisbon_tavern",
+    "catalina:lucia_delay",
+    "catalina:lucia_due",
+    "catalina:lucia_hour",
+    "catalina:lucia_late",
+    "catalina:lucia_wait",
+    "catalina:lucia_wait_street",
+    "catalina:manor_greeting",
+    "catalina:martinez",
+    "catalina:martinez_intercept",
+    "catalina:massawa",
+    "catalina:massawa_city",
+    "catalina:massawa_directions",
+    "catalina:massawa_office",
+    "catalina:orders",
+    "catalina:ottoman_intercept",
+    "catalina:perot_after",
+    "catalina:perot_exchange",
+    "catalina:perot_fight",
+    "catalina:perot_found",
+    "catalina:perot_intercept",
+    "catalina:perot_intro",
+    "catalina:perot_office",
+    "catalina:perot_return",
+    "catalina:perot_search",
+    "catalina:perot_tavern",
+    "catalina:perot_tip",
+    "catalina:pier_meeting",
+    "catalina:refusal",
+    "catalina:rudolf",
+    "catalina:rudolf_rescue",
+    "catalina:rudolf_won",
+    "catalina:rumor",
+    "catalina:second_intercept",
+    "catalina:second_lead",
+    "catalina:seizure",
+    "catalina:shipyard",
+    "catalina:south_search",
+    "catalina:warrant",
+    "catalina:yard",
+    "catalina:yard_scream",
+    "otto:interrupted",
+    "otto:market",
+    "otto:meeting",
+    "otto:promise_penalty",
+    "otto:promise_warning",
+    "otto:spare"
+   ]
+  },
+  {
+   "name": "卡米洛",
+   "folder": "story",
+   "plate": "camillo",
+   "plate_ok": true,
+   "scenes": [
+    "pietro:ali",
+    "pietro:camilo",
+    "pietro:ending",
+    "pietro:ernst",
+    "pietro:first_departure",
+    "pietro:first_japan",
+    "pietro:full_bag",
+    "pietro:medal",
+    "pietro:rescue",
+    "pietro:sponsor",
+    "pietro:staff_departure"
+   ]
+  },
+  {
+   "name": "另一名水手",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "otto:market"
+   ]
+  },
+  {
+   "name": "吉吉",
+   "folder": "story",
+   "plate": "ghisi",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:aksum",
+    "catalina:alexandria",
+    "catalina:ali_directions",
+    "catalina:captive",
+    "catalina:ceuta_tavern",
+    "catalina:chase_two",
+    "catalina:first_lead",
+    "catalina:joao_rumor",
+    "catalina:joao_tavern",
+    "catalina:lisbon_tavern",
+    "catalina:manor_greeting",
+    "catalina:manor_reward",
+    "catalina:martinez",
+    "catalina:massawa_city",
+    "catalina:massawa_office",
+    "catalina:perot_after",
+    "catalina:perot_exchange",
+    "catalina:perot_fight",
+    "catalina:perot_intro",
+    "catalina:perot_office",
+    "catalina:perot_return",
+    "catalina:perot_search",
+    "catalina:perot_tavern",
+    "catalina:perot_tip",
+    "catalina:pier_meeting",
+    "catalina:rudolf",
+    "catalina:rudolf_rescue",
+    "catalina:second_lead",
+    "catalina:shipyard",
+    "catalina:south_no_lead",
+    "catalina:south_search",
+    "catalina:third_lead",
+    "otto:market"
+   ]
+  },
+  {
+   "name": "吉尔伯特",
+   "folder": "story",
+   "plate": "gilbert",
+   "plate_ok": true,
+   "scenes": [
+    "otto:audience",
+    "otto:commission",
+    "otto:ending",
+    "otto:reprimand"
+   ]
+  },
+  {
+   "name": "埃泽基尔",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "catalina:allies",
+    "catalina:encouragement",
+    "catalina:martinez_intercept",
+    "catalina:orders",
+    "catalina:refusal",
+    "catalina:saber",
+    "otto:accepted_challenge",
+    "otto:challenge",
+    "otto:declined_challenge",
+    "otto:last_encounter",
+    "otto:last_victory",
+    "otto:retry_challenge"
+   ]
+  },
+  {
+   "name": "夏洛克",
+   "folder": "story",
+   "plate": "shylock",
+   "plate_ok": true,
+   "scenes": [
+    "ali:accept_assignment",
+    "ali:assignment",
+    "ali:assignment_no_loan",
+    "ali:decline_assignment",
+    "ali:gift",
+    "ali:offer_immediate_payment",
+    "ali:offer_payment",
+    "ali:paid_bank",
+    "ali:quote",
+    "ali:quote_firm",
+    "ali:short_funds"
+   ]
+  },
+  {
+   "name": "奥托",
+   "folder": "captains",
+   "plate": "otto",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:alexandria",
+    "otto:accepted_challenge",
+    "otto:armada_one",
+    "otto:armada_two",
+    "otto:audience",
+    "otto:bacchus",
+    "otto:bargain",
+    "otto:caribbean_tip",
+    "otto:challenge",
+    "otto:commission",
+    "otto:declined_challenge",
+    "otto:declined_intro",
+    "otto:ending",
+    "otto:find_commander",
+    "otto:full_price",
+    "otto:guild",
+    "otto:interrupted",
+    "otto:last_encounter",
+    "otto:last_victory",
+    "otto:launch",
+    "otto:market",
+    "otto:matthew",
+    "otto:matthew_draw",
+    "otto:matthew_joins",
+    "otto:matthew_loss",
+    "otto:matthew_win",
+    "otto:meeting",
+    "otto:meeting_early",
+    "otto:meeting_inn",
+    "otto:missed",
+    "otto:offer",
+    "otto:offer_intro",
+    "otto:pier",
+    "otto:poor",
+    "otto:pursuer",
+    "otto:refused_price",
+    "otto:reprimand",
+    "otto:retry_challenge",
+    "otto:scout",
+    "otto:seville",
+    "otto:simpleton",
+    "otto:spare",
+    "otto:victory"
+   ]
+  },
+  {
+   "name": "守杖人",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "pietro:guardian"
+   ]
+  },
+  {
+   "name": "居民",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "catalina:aksum_directions",
+    "catalina:ali_directions",
+    "catalina:massawa",
+    "catalina:massawa_directions"
+   ]
+  },
+  {
+   "name": "店员",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "otto:challenge"
+   ]
+  },
+  {
+   "name": "当地人",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "otto:caribbean_tip"
+   ]
+  },
+  {
+   "name": "恩斯特",
+   "folder": "captains",
+   "plate": "ernst",
+   "plate_ok": true,
+   "scenes": [
+    "pietro:ernst"
+   ]
+  },
+  {
+   "name": "恩里科",
+   "folder": "story",
+   "plate": "enrico",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:aksum",
+    "catalina:massawa_office"
+   ]
+  },
+  {
+   "name": "拉迪娅",
+   "folder": "story",
+   "plate": "radia",
+   "plate_ok": true,
+   "scenes": [
+    "ali:ending",
+    "ali:house",
+    "ali:joao",
+    "ali:letter",
+    "ali:no_letter",
+    "ali:paid_tavern",
+    "ali:repay_tavern",
+    "ali:safa_home",
+    "ali:safa_reminder",
+    "ali:tavern",
+    "ali:wait_tavern"
+   ]
+  },
+  {
+   "name": "拉迪诺",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:assignment",
+    "ali:assignment_no_loan",
+    "ali:bank",
+    "ali:paid_bank",
+    "ali:repay_bank",
+    "ali:transfer",
+    "ali:wait_bank"
+   ]
+  },
+  {
+   "name": "旅馆老板",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "catalina:ceuta",
+    "pietro:debt_inn"
+   ]
+  },
+  {
+   "name": "旅馆老板娘",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:before_yard_inn",
+    "ali:lodging",
+    "ali:lodging_accept",
+    "ali:lodging_decline"
+   ]
+  },
+  {
+   "name": "水手",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:rumor",
+    "catalina:rumor",
+    "otto:market"
+   ]
+  },
+  {
+   "name": "法布里斯",
+   "folder": "story",
+   "plate": "fabrice",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:lisbon_manor",
+    "pietro:ending",
+    "pietro:rescue"
+   ]
+  },
+  {
+   "name": "法雷尔家管家",
+   "folder": "story",
+   "plate": "ferrero_steward",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:manor_greeting",
+    "catalina:manor_reward"
+   ]
+  },
+  {
+   "name": "洛克",
+   "folder": "story",
+   "plate": "rocco",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:massawa_office",
+    "catalina:rudolf"
+   ]
+  },
+  {
+   "name": "海盗头子",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "catalina:shipyard"
+   ]
+  },
+  {
+   "name": "港口居民",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:fame_notice"
+   ]
+  },
+  {
+   "name": "皮耶特罗",
+   "folder": "captains",
+   "plate": "pietro",
+   "plate_ok": true,
+   "scenes": [
+    "ali:invested_no",
+    "ali:invested_yes",
+    "ali:investment",
+    "ali:pietro",
+    "ali:pietro_no_loan",
+    "catalina:aksum",
+    "catalina:lisbon_manor",
+    "otto:bargain",
+    "otto:declined_intro",
+    "otto:full_price",
+    "otto:offer",
+    "otto:offer_intro",
+    "otto:poor",
+    "otto:refused_price",
+    "pietro:ali",
+    "pietro:camilo",
+    "pietro:commission",
+    "pietro:debt",
+    "pietro:debt_bank",
+    "pietro:debt_church",
+    "pietro:delivery",
+    "pietro:discount",
+    "pietro:ending",
+    "pietro:ernst",
+    "pietro:first_departure",
+    "pietro:first_japan",
+    "pietro:fortune",
+    "pietro:full_price",
+    "pietro:full_price_origin",
+    "pietro:guardian",
+    "pietro:medal",
+    "pietro:renew_sponsor",
+    "pietro:rescue",
+    "pietro:rumor",
+    "pietro:sale",
+    "pietro:sponsor",
+    "pietro:staff_departure"
+   ]
+  },
+  {
+   "name": "码头商人",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:investment",
+    "ali:office",
+    "ali:repay_pier",
+    "ali:wait_pier"
+   ]
+  },
+  {
+   "name": "码头工人",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "otto:ghost"
+   ]
+  },
+  {
+   "name": "神父",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "pietro:debt_church"
+   ]
+  },
+  {
+   "name": "管家马尔科",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:duchess",
+    "pietro:renew_sponsor",
+    "pietro:sponsor",
+    "pietro:sponsor_explain",
+    "pietro:sponsor_question"
+   ]
+  },
+  {
+   "name": "约翰",
+   "folder": "captains",
+   "plate": "joao",
+   "plate_ok": true,
+   "scenes": [
+    "ali:decoy_pier",
+    "ali:joao",
+    "catalina:aksum",
+    "catalina:allies",
+    "catalina:council",
+    "catalina:martinez",
+    "catalina:martinez_intercept",
+    "catalina:massawa_office",
+    "catalina:ottoman_intercept",
+    "catalina:pier_meeting",
+    "catalina:rudolf",
+    "catalina:shipyard",
+    "pietro:commission",
+    "pietro:delivery"
+   ]
+  },
+  {
+   "name": "约翰的母亲",
+   "folder": "story",
+   "plate": "mother",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:lisbon_manor"
+   ]
+  },
+  {
+   "name": "老人",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "pietro:rescue"
+   ]
+  },
+  {
+   "name": "老板",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "catalina:rumor",
+    "otto:challenge",
+    "otto:missed",
+    "otto:offer_intro"
+   ]
+  },
+  {
+   "name": "职员",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:fifty",
+    "ali:notice",
+    "ali:thirty",
+    "otto:challenge_news"
+   ]
+  },
+  {
+   "name": "苏莱曼大帝",
+   "folder": "story",
+   "plate": "suleiman",
+   "plate_ok": true,
+   "scenes": [
+    "ali:first_sultan",
+    "ali:rank",
+    "ali:royal_request",
+    "ali:second_sultan"
+   ]
+  },
+  {
+   "name": "莱昂",
+   "folder": "story",
+   "plate": "leon",
+   "plate_ok": true,
+   "scenes": [
+    "pietro:ending"
+   ]
+  },
+  {
+   "name": "萨利姆",
+   "folder": "story",
+   "plate": "salim",
+   "plate_ok": true,
+   "scenes": [
+    "ali:basra",
+    "ali:decoy",
+    "ali:ending",
+    "ali:first_sail",
+    "ali:japan_search",
+    "ali:nagasaki_pier",
+    "ali:repairs",
+    "ali:return_reminder",
+    "ali:safa",
+    "ali:safa_home",
+    "ali:safa_revisit",
+    "ali:sakai",
+    "ali:sakai_no_loan",
+    "ali:sakai_pier",
+    "ali:ship",
+    "ali:tavern",
+    "ali:venice_departure",
+    "ali:war_rumor",
+    "ali:wealth"
+   ]
+  },
+  {
+   "name": "萨努德",
+   "folder": "story",
+   "plate": "sanudo",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:aksum",
+    "catalina:alexandria",
+    "catalina:ali_directions",
+    "catalina:avoid_lisbon_manor",
+    "catalina:avoid_lisbon_tavern",
+    "catalina:briefing",
+    "catalina:captive",
+    "catalina:ceuta_tavern",
+    "catalina:chase_one",
+    "catalina:chase_two",
+    "catalina:council",
+    "catalina:defection",
+    "catalina:first_intercept",
+    "catalina:first_lead",
+    "catalina:first_passage",
+    "catalina:joao_rumor",
+    "catalina:lisbon_inn",
+    "catalina:lisbon_tavern",
+    "catalina:lucia_delay",
+    "catalina:lucia_due",
+    "catalina:lucia_hour",
+    "catalina:lucia_left",
+    "catalina:lucia_preparing",
+    "catalina:lucia_wait",
+    "catalina:lucia_wait_street",
+    "catalina:manor_greeting",
+    "catalina:manor_reward",
+    "catalina:martinez",
+    "catalina:massawa_city",
+    "catalina:massawa_office",
+    "catalina:massawa_search",
+    "catalina:missed_yard",
+    "catalina:orders",
+    "catalina:ottoman_intercept",
+    "catalina:perot_after",
+    "catalina:perot_exchange",
+    "catalina:perot_fight",
+    "catalina:perot_intro",
+    "catalina:perot_office",
+    "catalina:perot_return",
+    "catalina:perot_search",
+    "catalina:pier_meeting",
+    "catalina:rudolf",
+    "catalina:rudolf_rescue",
+    "catalina:rudolf_won",
+    "catalina:rumor",
+    "catalina:second_intercept",
+    "catalina:second_lead",
+    "catalina:second_passage",
+    "catalina:seizure",
+    "catalina:shipyard",
+    "catalina:south_no_lead",
+    "catalina:third_lead",
+    "catalina:warrant",
+    "catalina:wrong_pier",
+    "catalina:yard_reminder",
+    "catalina:yard_scream",
+    "otto:market"
+   ]
+  },
+  {
+   "name": "萨法",
+   "folder": "story",
+   "plate": "safa",
+   "plate_ok": true,
+   "scenes": [
+    "ali:basra",
+    "ali:ending",
+    "ali:house",
+    "ali:safa",
+    "ali:safa_revisit"
+   ]
+  },
+  {
+   "name": "落水军官",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "catalina:chase_two"
+   ]
+  },
+  {
+   "name": "追捕队",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "catalina:pier_meeting",
+    "catalina:shipyard"
+   ]
+  },
+  {
+   "name": "造船厂职员",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "otto:find_commander"
+   ]
+  },
+  {
+   "name": "造船师",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:paid_yard",
+    "ali:repairs",
+    "ali:repay_yard",
+    "ali:ship",
+    "ali:wait_yard",
+    "catalina:yard",
+    "catalina:yard_cleanup",
+    "otto:simpleton"
+   ]
+  },
+  {
+   "name": "酒客",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:family",
+    "pietro:rumor"
+   ]
+  },
+  {
+   "name": "酒客们",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "otto:seville"
+   ]
+  },
+  {
+   "name": "酒馆老板",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:before_yard_tavern",
+    "ali:nagasaki_tip",
+    "ali:pietro",
+    "ali:pietro_no_loan",
+    "ali:safa",
+    "ali:tavern",
+    "catalina:joao_tavern",
+    "catalina:perot_return",
+    "catalina:perot_tip",
+    "pietro:discount",
+    "pietro:discount_origin",
+    "pietro:full_price_origin",
+    "pietro:price",
+    "pietro:sale"
+   ]
+  },
+  {
+   "name": "醉汉",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "catalina:defection"
+   ]
+  },
+  {
+   "name": "银行职员",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "ali:before_yard_bank",
+    "ali:collection_reminder",
+    "ali:collection_short",
+    "ali:offer_payment",
+    "ali:quote",
+    "ali:return_funds",
+    "pietro:debt_bank"
+   ]
+  },
+  {
+   "name": "阿里",
+   "folder": "captains",
+   "plate": "ali",
+   "plate_ok": true,
+   "scenes": [
+    "ali:accept_assignment",
+    "ali:assignment",
+    "ali:assignment_no_loan",
+    "ali:bank",
+    "ali:basra",
+    "ali:before_yard_tavern",
+    "ali:decline_assignment",
+    "ali:decoy",
+    "ali:decoy_pier",
+    "ali:duchess",
+    "ali:ending",
+    "ali:fame_notice",
+    "ali:family",
+    "ali:gift",
+    "ali:house",
+    "ali:invested_no",
+    "ali:invested_yes",
+    "ali:investment",
+    "ali:joao",
+    "ali:letter",
+    "ali:lodging",
+    "ali:lodging_accept",
+    "ali:lodging_decline",
+    "ali:nagasaki_tip",
+    "ali:offer_payment",
+    "ali:office",
+    "ali:paid_bank",
+    "ali:paid_tavern",
+    "ali:paid_yard",
+    "ali:pietro",
+    "ali:pietro_no_loan",
+    "ali:quote",
+    "ali:repairs",
+    "ali:safa",
+    "ali:safa_home",
+    "ali:safa_revisit",
+    "ali:sakai",
+    "ali:sakai_no_loan",
+    "ali:second_sultan",
+    "ali:ship",
+    "ali:tavern",
+    "ali:venice_departure",
+    "ali:wait_bank",
+    "ali:wait_pier",
+    "ali:wait_tavern",
+    "ali:wait_yard",
+    "catalina:foreign_inn",
+    "pietro:ali"
+   ]
+  },
+  {
+   "name": "陌生人",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "otto:challenge"
+   ]
+  },
+  {
+   "name": "露琪亚",
+   "folder": "story",
+   "plate": "lucia",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:ceuta",
+    "catalina:lisbon_inn",
+    "catalina:lisbon_tavern",
+    "catalina:lucia_late",
+    "catalina:lucia_preparing",
+    "catalina:rudolf"
+   ]
+  },
+  {
+   "name": "露琪亚的母亲",
+   "folder": "story",
+   "plate": "lucia_mother",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:lisbon_tavern",
+    "catalina:lucia_left"
+   ]
+  },
+  {
+   "name": "马丁内斯",
+   "folder": "story",
+   "plate": "martinez",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:martinez",
+    "catalina:martinez_intercept"
+   ]
+  },
+  {
+   "name": "马修",
+   "folder": "story",
+   "plate": "matthew",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:alexandria",
+    "otto:accepted_challenge",
+    "otto:amazon_reminder",
+    "otto:armada_one",
+    "otto:armada_two",
+    "otto:bacchus",
+    "otto:bargain",
+    "otto:caribbean_tip",
+    "otto:challenge",
+    "otto:declined_challenge",
+    "otto:declined_intro",
+    "otto:deployment",
+    "otto:domingo_reminder",
+    "otto:full_price",
+    "otto:ghost_story",
+    "otto:guild",
+    "otto:intelligence",
+    "otto:last_victory",
+    "otto:launch",
+    "otto:market",
+    "otto:matthew",
+    "otto:matthew_draw",
+    "otto:matthew_joins",
+    "otto:matthew_loss",
+    "otto:matthew_win",
+    "otto:meeting",
+    "otto:meeting_early",
+    "otto:meeting_inn",
+    "otto:missed",
+    "otto:nantes_reminder",
+    "otto:offer_intro",
+    "otto:offshore_reminder",
+    "otto:pier",
+    "otto:poor",
+    "otto:promise_penalty",
+    "otto:pursuer",
+    "otto:refused_price",
+    "otto:scout",
+    "otto:seville",
+    "otto:spare"
+   ]
+  },
+  {
+   "name": "马尔科",
+   "folder": null,
+   "plate": null,
+   "plate_ok": false,
+   "scenes": [
+    "pietro:commission"
+   ]
+  },
+  {
+   "name": "鲁道夫",
+   "folder": "story",
+   "plate": "rudolf",
+   "plate_ok": true,
+   "scenes": [
+    "catalina:rudolf",
+    "catalina:rudolf_rescue"
+   ]
+  }
+ ],
+ "unmapped_speakers": [
+  "乔瓦尼",
+  "侍从",
+  "俘虏",
+  "债主",
+  "公会职员",
+  "公爵夫人",
+  "出港所职员",
+  "占卜师",
+  "另一名水手",
+  "埃泽基尔",
+  "守杖人",
+  "居民",
+  "店员",
+  "当地人",
+  "拉迪诺",
+  "旅馆老板",
+  "旅馆老板娘",
+  "水手",
+  "海盗头子",
+  "港口居民",
+  "码头商人",
+  "码头工人",
+  "神父",
+  "管家马尔科",
+  "老人",
+  "老板",
+  "职员",
+  "落水军官",
+  "追捕队",
+  "造船厂职员",
+  "造船师",
+  "酒客",
+  "酒客们",
+  "酒馆老板",
+  "醉汉",
+  "银行职员",
+  "陌生人",
+  "马尔科"
+ ],
+ "missing_plates": [],
+ "plates_without_speaker": [
+  "catalina_formation",
+  "ending_fin",
+  "ending_koei",
+  "epilogue_ali",
+  "epilogue_catalina",
+  "epilogue_ernst",
+  "epilogue_joao",
+  "epilogue_otto",
+  "epilogue_pietro",
+  "king",
+  "lisbon_family",
+  "lisbon_reward",
+  "lisbon_trial",
+  "madeira_encounter",
+  "massawa_battle",
+  "massawa_maneuver_1",
+  "massawa_maneuver_2",
+  "massawa_maneuver_3",
+  "massawa_maneuver_4",
+  "massawa_second_battle",
+  "massawa_second_maneuver_1",
+  "massawa_second_maneuver_2",
+  "massawa_second_maneuver_3",
+  "massawa_second_maneuver_4",
+  "massawa_sortie",
+  "yard_encounter"
+ ],
+ "counts": {
+  "speakers": 66,
+  "story_plates": 60,
+  "captain_plates": 13,
+  "mapped": 28
+ },
+ "storylines": {
+  "ali": {
+   "scenes": 75,
+   "pages": 433,
+   "keys": [
+    "accept_assignment",
+    "assignment",
+    "assignment_no_loan",
+    "bank",
+    "basra",
+    "before_yard_bank",
+    "before_yard_inn",
+    "before_yard_tavern",
+    "collection_reminder",
+    "collection_short",
+    "decline_assignment",
+    "decoy",
+    "decoy_pier",
+    "duchess",
+    "ending",
+    "fame_notice",
+    "family",
+    "fifty",
+    "first_sail",
+    "first_sultan",
+    "gift",
+    "house",
+    "invested_no",
+    "invested_yes",
+    "investment",
+    "japan_search",
+    "joao",
+    "letter",
+    "lodging",
+    "lodging_accept",
+    "lodging_decline",
+    "nagasaki_pier",
+    "nagasaki_tip",
+    "no_letter",
+    "notice",
+    "offer_immediate_payment",
+    "offer_payment",
+    "office",
+    "paid_bank",
+    "paid_tavern",
+    "paid_yard",
+    "pietro",
+    "pietro_no_loan",
+    "quote",
+    "quote_firm",
+    "rank",
+    "repairs",
+    "repay_bank",
+    "repay_pier",
+    "repay_tavern",
+    "repay_yard",
+    "return_funds",
+    "return_reminder",
+    "royal_request",
+    "rumor",
+    "safa",
+    "safa_home",
+    "safa_reminder",
+    "safa_revisit",
+    "sakai",
+    "sakai_no_loan",
+    "sakai_pier",
+    "second_sultan",
+    "ship",
+    "short_funds",
+    "tavern",
+    "thirty",
+    "transfer",
+    "venice_departure",
+    "wait_bank",
+    "wait_pier",
+    "wait_tavern",
+    "wait_yard",
+    "war_rumor",
+    "wealth"
+   ]
+  },
+  "catalina": {
+   "scenes": 78,
+   "pages": 752,
+   "keys": [
+    "aksum",
+    "aksum_directions",
+    "alexandria",
+    "ali_directions",
+    "allies",
+    "avoid_lisbon_manor",
+    "avoid_lisbon_tavern",
+    "briefing",
+    "captive",
+    "ceuta",
+    "ceuta_tavern",
+    "chase_one",
+    "chase_two",
+    "council",
+    "defection",
+    "encouragement",
+    "exit_after_joao",
+    "first_intercept",
+    "first_lead",
+    "first_passage",
+    "foreign_inn",
+    "joao_rumor",
+    "joao_tavern",
+    "lisbon_inn",
+    "lisbon_manor",
+    "lisbon_tavern",
+    "lucia_delay",
+    "lucia_due",
+    "lucia_hour",
+    "lucia_late",
+    "lucia_left",
+    "lucia_preparing",
+    "lucia_wait",
+    "lucia_wait_street",
+    "manor_greeting",
+    "manor_reward",
+    "martinez",
+    "martinez_intercept",
+    "massawa",
+    "massawa_city",
+    "massawa_directions",
+    "massawa_office",
+    "massawa_search",
+    "missed_yard",
+    "orders",
+    "ottoman_intercept",
+    "perot_after",
+    "perot_exchange",
+    "perot_fight",
+    "perot_found",
+    "perot_intercept",
+    "perot_intro",
+    "perot_office",
+    "perot_return",
+    "perot_search",
+    "perot_tavern",
+    "perot_tip",
+    "pier_meeting",
+    "refusal",
+    "rudolf",
+    "rudolf_rescue",
+    "rudolf_won",
+    "rumor",
+    "saber",
+    "second_intercept",
+    "second_lead",
+    "second_passage",
+    "seizure",
+    "shipyard",
+    "south_no_lead",
+    "south_search",
+    "third_lead",
+    "warrant",
+    "wrong_pier",
+    "yard",
+    "yard_cleanup",
+    "yard_reminder",
+    "yard_scream"
+   ]
+  },
+  "otto": {
+   "scenes": 54,
+   "pages": 410,
+   "keys": [
+    "accepted_challenge",
+    "amazon_reminder",
+    "armada_one",
+    "armada_two",
+    "audience",
+    "bacchus",
+    "bargain",
+    "caribbean_tip",
+    "challenge",
+    "challenge_news",
+    "commission",
+    "declined_challenge",
+    "declined_intro",
+    "deployment",
+    "domingo_reminder",
+    "ending",
+    "find_commander",
+    "full_price",
+    "ghost",
+    "ghost_story",
+    "guild",
+    "intelligence",
+    "interrupted",
+    "last_encounter",
+    "last_victory",
+    "launch",
+    "market",
+    "matthew",
+    "matthew_draw",
+    "matthew_joins",
+    "matthew_loss",
+    "matthew_win",
+    "meeting",
+    "meeting_early",
+    "meeting_inn",
+    "missed",
+    "nantes_reminder",
+    "offer",
+    "offer_intro",
+    "offshore_reminder",
+    "pier",
+    "poor",
+    "promise_penalty",
+    "promise_warning",
+    "pursuer",
+    "refused_price",
+    "reprimand",
+    "retry_challenge",
+    "royal_order",
+    "scout",
+    "seville",
+    "simpleton",
+    "spare",
+    "victory"
+   ]
+  },
+  "pietro": {
+   "scenes": 30,
+   "pages": 223,
+   "keys": [
+    "ali",
+    "camilo",
+    "commission",
+    "debt",
+    "debt_bank",
+    "debt_church",
+    "debt_inn",
+    "delivery",
+    "diary",
+    "discount",
+    "discount_origin",
+    "ending",
+    "ernst",
+    "first_departure",
+    "first_japan",
+    "fortune",
+    "full_bag",
+    "full_price",
+    "full_price_origin",
+    "guardian",
+    "medal",
+    "price",
+    "renew_sponsor",
+    "rescue",
+    "rumor",
+    "sale",
+    "sponsor",
+    "sponsor_explain",
+    "sponsor_question",
+    "staff_departure"
+   ]
+  }
+ }
+}

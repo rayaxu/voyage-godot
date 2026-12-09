@@ -1,0 +1,2497 @@
+{
+ "ali": {
+  "table": "data/ali_dialogue.json",
+  "scenes": 75,
+  "pages": 433,
+  "detail": {
+   "repairs": {
+    "pages": 29,
+    "speakers": [
+     "萨利姆",
+     "阿里",
+     "造船师"
+    ],
+    "placeholders": [],
+    "first": "萨利姆　阿里，总算找到你了！",
+    "last": "阿里　说定了。走，先筹本钱！港里各家各户，我都得去问问。"
+   },
+   "bank": {
+    "pages": 15,
+    "speakers": [
+     "拉迪诺",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "拉迪诺　欢迎，阿里先生。今天来存钱？",
+    "last": "拉迪诺　十倍？那我就等您的好消息了。"
+   },
+   "tavern": {
+    "pages": 11,
+    "speakers": [
+     "阿里",
+     "酒馆老板",
+     "萨利姆",
+     "拉迪娅"
+    ],
+    "placeholders": [],
+    "first": "阿里　有桩赚钱的生意，要不要听听？",
+    "last": "拉迪娅　你要是敢不还，我可饶不了你。"
+   },
+   "office": {
+    "pages": 10,
+    "speakers": [
+     "码头商人",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "码头商人　你来得正好。我这儿有桩赚钱的买卖！",
+    "last": "阿里　那一万枚金币，你就等着收吧。"
+   },
+   "lodging": {
+    "pages": 4,
+    "speakers": [
+     "阿里",
+     "旅馆老板娘"
+    ],
+    "placeholders": [],
+    "first": "阿里　大婶，我这儿有桩赚钱的买卖，您想不想听？",
+    "last": "旅馆老板娘　你总算有自己的船啦！这是好事。把这点钱拿去用吧。我不要你还，钱不多，就当是给你送行。"
+   },
+   "ship": {
+    "pages": 4,
+    "speakers": [
+     "造船师",
+     "阿里",
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "造船师　来啦？船刚修好。好好干，早点把那一万枚金币给我送来啊！",
+    "last": "阿里　好名字！就叫萨瓦尼号。萨利姆，咱们出发！"
+   },
+   "first_sail": {
+    "pages": 1,
+    "speakers": [
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "萨利姆　终于出海了！阿里，我们在哪儿靠岸做第一笔生意？",
+    "last": "萨利姆　终于出海了！阿里，我们在哪儿靠岸做第一笔生意？"
+   },
+   "repay_tavern": {
+    "pages": 2,
+    "speakers": [
+     "拉迪娅"
+    ],
+    "placeholders": [],
+    "first": "拉迪娅　阿里，欢迎回来。生意可赚了些钱？",
+    "last": "拉迪娅　哎呀，赚了这么多！这回肯把那一万枚金币给我了吧？"
+   },
+   "repay_yard": {
+    "pages": 2,
+    "speakers": [
+     "造船师"
+    ],
+    "placeholders": [],
+    "first": "造船师　哟，阿里！最近赚到钱了吗？",
+    "last": "造船师　看来生意挺兴隆。说好的一万枚金币修船钱，也该付了吧？"
+   },
+   "repay_bank": {
+    "pages": 2,
+    "speakers": [
+     "拉迪诺"
+    ],
+    "placeholders": [],
+    "first": "拉迪诺　阿里先生，您生意做得怎么样？",
+    "last": "拉迪诺　果然没看错您，竟赚了这么多。那一万枚金币，可以结清了吗？"
+   },
+   "repay_pier": {
+    "pages": 2,
+    "speakers": [
+     "码头商人"
+    ],
+    "placeholders": [],
+    "first": "码头商人　哟，阿里，生意如何？",
+    "last": "码头商人　嚯，赚了不少嘛！那一万枚金币，是不是也该给我了？"
+   },
+   "investment": {
+    "pages": 14,
+    "speakers": [
+     "阿里",
+     "码头商人",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "阿里　给，这是答应还你的一万枚金币。",
+    "last": "皮耶特罗　那你肯不肯借呢？"
+   },
+   "notice": {
+    "pages": 1,
+    "speakers": [
+     "职员"
+    ],
+    "placeholders": [],
+    "first": "职员　苏莱曼大帝正在找你。回伊斯坦布尔，到宫里去一趟吧。",
+    "last": "职员　苏莱曼大帝正在找你。回伊斯坦布尔，到宫里去一趟吧。"
+   },
+   "royal_request": {
+    "pages": 1,
+    "speakers": [
+     "苏莱曼大帝"
+    ],
+    "placeholders": [],
+    "first": "苏莱曼大帝　听说你熟悉各地的物产。运十份锡矿石来，我会给你应得的封赏。",
+    "last": "苏莱曼大帝　听说你熟悉各地的物产。运十份锡矿石来，我会给你应得的封赏。"
+   },
+   "rank": {
+    "pages": 1,
+    "speakers": [
+     "苏莱曼大帝"
+    ],
+    "placeholders": [],
+    "first": "苏莱曼大帝　你已经带来了锡矿石。今后你可以凭自己的爵位进宫觐见。",
+    "last": "苏莱曼大帝　你已经带来了锡矿石。今后你可以凭自己的爵位进宫觐见。"
+   },
+   "first_sultan": {
+    "pages": 1,
+    "speakers": [
+     "苏莱曼大帝"
+    ],
+    "placeholders": [],
+    "first": "苏莱曼大帝　朕要扩大帝国的贸易。拿这五十块金锭做本钱，去争取更多的同盟港。",
+    "last": "苏莱曼大帝　朕要扩大帝国的贸易。拿这五十块金锭做本钱，去争取更多的同盟港。"
+   },
+   "rumor": {
+    "pages": 1,
+    "speakers": [
+     "水手"
+    ],
+    "placeholders": [],
+    "first": "水手　伊斯坦布尔来了个葡萄牙青年。听说是拉迪娅在照料他。",
+    "last": "水手　伊斯坦布尔来了个葡萄牙青年。听说是拉迪娅在照料他。"
+   },
+   "joao": {
+    "pages": 25,
+    "speakers": [
+     "拉迪娅",
+     "约翰",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "拉迪娅　稍等一下，我刚才正在招待一位客人。我给你们介绍。这位是约翰。约翰先生，这就是我跟您提过的阿里。",
+    "last": "阿里　放心吧。"
+   },
+   "decoy": {
+    "pages": 9,
+    "speakers": [
+     "卡特琳娜",
+     "阿里",
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　站住，约翰！这次我绝不饶你，你就葬身海底吧！……咦？",
+    "last": "阿里　跟做买卖比，这算得了什么。现在就等约翰打听萨法的消息吧。不过找人没那么快，咱们先好好做些日子的生意。"
+   },
+   "letter": {
+    "pages": 3,
+    "speakers": [
+     "拉迪娅",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "拉迪娅　阿里，你来得正好！有个好消息，约翰先生来信了。",
+    "last": "阿里　这样就够了。我这就去见见她。"
+   },
+   "safa": {
+    "pages": 37,
+    "speakers": [
+     "阿里",
+     "酒馆老板",
+     "萨法",
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "阿里　请问，萨法小姐在吗？",
+    "last": "阿里　……算了，人家多半看不上你。"
+   },
+   "thirty": {
+    "pages": 1,
+    "speakers": [
+     "职员"
+    ],
+    "placeholders": [],
+    "first": "职员　奥斯曼帝国已有三十座同盟港。伊斯坦布尔的银行里有人等你。",
+    "last": "职员　奥斯曼帝国已有三十座同盟港。伊斯坦布尔的银行里有人等你。"
+   },
+   "transfer": {
+    "pages": 1,
+    "speakers": [
+     "拉迪诺"
+    ],
+    "placeholders": [],
+    "first": "拉迪诺　我要调往威尼斯总行了。我们头一回见面时，谁会料到有今天呢？",
+    "last": "拉迪诺　我要调往威尼斯总行了。我们头一回见面时，谁会料到有今天呢？"
+   },
+   "assignment": {
+    "pages": 6,
+    "speakers": [
+     "拉迪诺",
+     "夏洛克",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "拉迪诺　阿里先生，谢谢您送我过来。这趟航行一定会成为我的美好回忆。既然来了，何不见见夏洛克行长？请稍候。",
+    "last": "夏洛克　看来你看人也很有眼光。怎么样，愿意帮我这个忙吗？"
+   },
+   "venice_departure": {
+    "pages": 3,
+    "speakers": [
+     "萨利姆",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "萨利姆　阿里，你知道上哪儿找皮耶特罗吗？",
+    "last": "萨利姆　说得对。咱们去里斯本，找法雷尔公爵夫人吧。"
+   },
+   "duchess": {
+    "pages": 21,
+    "speakers": [
+     "管家马尔科",
+     "阿里",
+     "公爵夫人"
+    ],
+    "placeholders": [],
+    "first": "管家马尔科　请问，您到本府有何贵干？",
+    "last": "阿里　北纬三十五度、东经一百三十五度，我记下了。多谢您。"
+   },
+   "sakai": {
+    "pages": 4,
+    "speakers": [
+     "萨利姆",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "萨利姆　黄金之国啊。可北纬三十五度、东经一百三十五度，路可真够远的。",
+    "last": "阿里　再说，咱们借给他的钱，也该收回来了。"
+   },
+   "sakai_no_loan": {
+    "pages": 3,
+    "speakers": [
+     "萨利姆",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "萨利姆　黄金之国啊。可北纬三十五度、东经一百三十五度，路可真够远的。",
+    "last": "萨利姆　也是，毕竟是夏洛克行长托付的差事。"
+   },
+   "pietro": {
+    "pages": 16,
+    "speakers": [
+     "阿里",
+     "酒馆老板",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "阿里　劳驾，你认不认识一位叫皮耶特罗的探险家？",
+    "last": "阿里　那祝你早日找到。"
+   },
+   "return_funds": {
+    "pages": 2,
+    "speakers": [
+     "银行职员"
+    ],
+    "placeholders": [],
+    "first": "银行职员　阿里先生，欢迎。皮耶特罗欠的钱，您收回来了吗？",
+    "last": "银行职员　契约上约定的是双倍偿还。那么，这四十块金锭我收下了。"
+   },
+   "nagasaki_tip": {
+    "pages": 4,
+    "speakers": [
+     "阿里",
+     "酒馆老板"
+    ],
+    "placeholders": [],
+    "first": "阿里　劳驾，你认不认识一个叫皮耶特罗的探险家？",
+    "last": "酒馆老板　从这儿往东再走一段，就是堺港。"
+   },
+   "japan_search": {
+    "pages": 1,
+    "speakers": [
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "萨利姆　阿里，看来这儿就是日本了。咱们找找皮耶特罗吧。",
+    "last": "萨利姆　阿里，看来这儿就是日本了。咱们找找皮耶特罗吧。"
+   },
+   "nagasaki_pier": {
+    "pages": 1,
+    "speakers": [
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "萨利姆　皮耶特罗会在堺吗？走，咱们去看看。",
+    "last": "萨利姆　皮耶特罗会在堺吗？走，咱们去看看。"
+   },
+   "sakai_pier": {
+    "pages": 1,
+    "speakers": [
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "萨利姆　这儿应该就是堺港了。咱们找找皮耶特罗吧。",
+    "last": "萨利姆　这儿应该就是堺港了。咱们找找皮耶特罗吧。"
+   },
+   "collection_reminder": {
+    "pages": 1,
+    "speakers": [
+     "银行职员"
+    ],
+    "placeholders": [],
+    "first": "银行职员　阿里先生，欢迎。皮耶特罗先生的欠款，就拜托您了。",
+    "last": "银行职员　阿里先生，欢迎。皮耶特罗先生的欠款，就拜托您了。"
+   },
+   "collection_short": {
+    "pages": 3,
+    "speakers": [
+     "银行职员"
+    ],
+    "placeholders": [],
+    "first": "银行职员　阿里先生，欢迎。皮耶特罗先生的欠款，您收回来了吗？",
+    "last": "银行职员　这笔借款约定加倍偿还，足足四十块金锭。还请您抓紧。"
+   },
+   "return_reminder": {
+    "pages": 1,
+    "speakers": [
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "萨利姆　咱们赶紧把皮耶特罗还的钱送到威尼斯的银行总店吧。",
+    "last": "萨利姆　咱们赶紧把皮耶特罗还的钱送到威尼斯的银行总店吧。"
+   },
+   "fifty": {
+    "pages": 1,
+    "speakers": [
+     "职员"
+    ],
+    "placeholders": [],
+    "first": "职员　奥斯曼同盟港已经达到五十座。回伊斯坦布尔时，记得到宫中觐见。",
+    "last": "职员　奥斯曼同盟港已经达到五十座。回伊斯坦布尔时，记得到宫中觐见。"
+   },
+   "second_sultan": {
+    "pages": 6,
+    "speakers": [
+     "苏莱曼大帝",
+     "阿里"
+    ],
+    "placeholders": [
+     "allies"
+    ],
+    "first": "苏莱曼大帝　阿里·维赞，你来了。你的功绩，我都听说了。",
+    "last": "阿里　遵命。"
+   },
+   "fame_notice": {
+    "pages": 9,
+    "speakers": [
+     "港口居民",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "港口居民　你就是奥斯曼帝国的阿里·维赞吧？",
+    "last": "港口居民　是啊。连别的港口、别的国家也都痛恨帝国这番做法。你要是不信，就去同盟港的酒馆听听，看大伙儿心里究竟怎么想。"
+   },
+   "family": {
+    "pages": 6,
+    "speakers": [
+     "酒客",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "酒客　这不是阿里·维赞先生吗？",
+    "last": "阿里　……"
+   },
+   "basra": {
+    "pages": 22,
+    "speakers": [
+     "阿里",
+     "萨法",
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "阿里　萨法，我又来看你了。",
+    "last": "阿里　好，鲁斯泰姆，从今天起你就是我们家的人了。走，咱们一起去伊斯坦布尔！"
+   },
+   "house": {
+    "pages": 10,
+    "speakers": [
+     "拉迪娅",
+     "萨法",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "拉迪娅　阿里，你来啦！见到你真高兴。咦，你身边这位……你是萨法吧？你们俩长得这么像，我一眼就认出来了。",
+    "last": "拉迪娅　交给我吧。"
+   },
+   "quote": {
+    "pages": 8,
+    "speakers": [
+     "阿里",
+     "银行职员",
+     "夏洛克"
+    ],
+    "placeholders": [
+     "bars"
+    ],
+    "first": "阿里　我想见夏洛克行长。",
+    "last": "阿里　{bars} 块金锭？能不能便宜些？"
+   },
+   "offer_payment": {
+    "pages": 3,
+    "speakers": [
+     "阿里",
+     "银行职员",
+     "夏洛克"
+    ],
+    "placeholders": [],
+    "first": "阿里　我想见夏洛克行长。",
+    "last": "夏洛克　看来你把钱赚够了。那么，你愿意付账吗？"
+   },
+   "quote_firm": {
+    "pages": 1,
+    "speakers": [
+     "夏洛克"
+    ],
+    "placeholders": [
+     "bars"
+    ],
+    "first": "夏洛克　不成。等你赚够 {bars} 块金锭，再来找我吧。",
+    "last": "夏洛克　不成。等你赚够 {bars} 块金锭，再来找我吧。"
+   },
+   "offer_immediate_payment": {
+    "pages": 1,
+    "speakers": [
+     "夏洛克"
+    ],
+    "placeholders": [],
+    "first": "夏洛克　哦，看来你带够钱了。那么，你愿意付账吗？",
+    "last": "夏洛克　哦，看来你带够钱了。那么，你愿意付账吗？"
+   },
+   "gift": {
+    "pages": 8,
+    "speakers": [
+     "夏洛克",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "夏洛克　好，这所房子就送给你了。一分钱也不用付。",
+    "last": "阿里　谢谢您。"
+   },
+   "short_funds": {
+    "pages": 1,
+    "speakers": [
+     "夏洛克"
+    ],
+    "placeholders": [
+     "bars"
+    ],
+    "first": "夏洛克　看来你还没赚到 {bars} 块金锭。我原以为，你做生意的本事要比这大些。",
+    "last": "夏洛克　看来你还没赚到 {bars} 块金锭。我原以为，你做生意的本事要比这大些。"
+   },
+   "ending": {
+    "pages": 14,
+    "speakers": [
+     "阿里",
+     "拉迪娅",
+     "萨法",
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "阿里　萨法！拉迪娅！房子的事总算办成了！",
+    "last": "阿里实现了开办孤儿院的梦想。为了让更多无依无靠的孩子得到照顾，他决心再一次驶向大海。"
+   },
+   "war_rumor": {
+    "pages": 1,
+    "speakers": [
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "萨利姆　听说大帝在备战。红海靠非洲的海岸上有些不寻常的动静。",
+    "last": "萨利姆　听说大帝在备战。红海靠非洲的海岸上有些不寻常的动静。"
+   },
+   "wealth": {
+    "pages": 1,
+    "speakers": [
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "萨利姆　阿里，船上的现款已经值一百块金锭了。下回出海，我们得小心别叫海盗盯上。",
+    "last": "萨利姆　阿里，船上的现款已经值一百块金锭了。下回出海，我们得小心别叫海盗盯上。"
+   },
+   "decoy_pier": {
+    "pages": 3,
+    "speakers": [
+     "约翰",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "约翰　来，我把自己的船帆挂到你的船上。",
+    "last": "阿里　你也别忘了替我找萨法！"
+   },
+   "no_letter": {
+    "pages": 1,
+    "speakers": [
+     "拉迪娅"
+    ],
+    "placeholders": [],
+    "first": "拉迪娅　阿里，你又来看我了，我真高兴。可约翰先生那边还没有消息。",
+    "last": "拉迪娅　阿里，你又来看我了，我真高兴。可约翰先生那边还没有消息。"
+   },
+   "safa_home": {
+    "pages": 9,
+    "speakers": [
+     "拉迪娅",
+     "阿里",
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "拉迪娅　阿里，见到萨法了吗？太好了！你们兄妹重逢，一定很感动吧？",
+    "last": "阿里　以后会有机会的。"
+   },
+   "before_yard_tavern": {
+    "pages": 5,
+    "speakers": [
+     "酒馆老板",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "酒馆老板　又是你，阿里！身上一个子儿也没有，还往我这儿跑。你是来看拉迪娅的吧？",
+    "last": "阿里　嗯，刚才有人告诉我了，我这就去找他。"
+   },
+   "before_yard_bank": {
+    "pages": 2,
+    "speakers": [
+     "银行职员"
+    ],
+    "placeholders": [],
+    "first": "银行职员　阿里先生，欢迎。今天又来存钱？您的存款正好是一千枚金币。咦，您不是来存钱的？",
+    "last": "银行职员　对了，萨利姆先生来找过您。他说在造船厂等您。"
+   },
+   "before_yard_inn": {
+    "pages": 2,
+    "speakers": [
+     "旅馆老板娘"
+    ],
+    "placeholders": [],
+    "first": "旅馆老板娘　阿里，你天天在外头奔波，可真不容易。我可是从小看着你吃苦过来的。",
+    "last": "旅馆老板娘　累了就到我这儿来歇歇，什么时候都行。我不收你的钱。"
+   },
+   "lodging_accept": {
+    "pages": 2,
+    "speakers": [
+     "阿里",
+     "旅馆老板娘"
+    ],
+    "placeholders": [],
+    "first": "阿里　那我就不跟您客气了。",
+    "last": "旅馆老板娘　这才像个做买卖的。拿去当本钱，好好赚一笔。"
+   },
+   "lodging_decline": {
+    "pages": 3,
+    "speakers": [
+     "阿里",
+     "旅馆老板娘"
+    ],
+    "placeholders": [],
+    "first": "阿里　大婶，这钱我不能收。",
+    "last": "阿里　大婶，谢谢您！"
+   },
+   "wait_tavern": {
+    "pages": 2,
+    "speakers": [
+     "阿里",
+     "拉迪娅"
+    ],
+    "placeholders": [],
+    "first": "阿里　再宽限我一阵。我还会赚更多给你看。",
+    "last": "拉迪娅　真的？那我就再等你一阵。"
+   },
+   "wait_bank": {
+    "pages": 2,
+    "speakers": [
+     "阿里",
+     "拉迪诺"
+    ],
+    "placeholders": [],
+    "first": "阿里　请再宽限几天。",
+    "last": "拉迪诺　没问题。生意上还请加把劲。"
+   },
+   "wait_pier": {
+    "pages": 2,
+    "speakers": [
+     "阿里",
+     "码头商人"
+    ],
+    "placeholders": [],
+    "first": "阿里　再等我一阵吧。",
+    "last": "码头商人　成啊！你也加把劲，早些赚回来。"
+   },
+   "wait_yard": {
+    "pages": 2,
+    "speakers": [
+     "阿里",
+     "造船师"
+    ],
+    "placeholders": [],
+    "first": "阿里　再等我一阵吧。",
+    "last": "造船师　好，你没忘就成。"
+   },
+   "paid_tavern": {
+    "pages": 13,
+    "speakers": [
+     "阿里",
+     "拉迪娅"
+    ],
+    "placeholders": [],
+    "first": "阿里　给，让你久等了。",
+    "last": "阿里　拜托了。"
+   },
+   "paid_bank": {
+    "pages": 13,
+    "speakers": [
+     "阿里",
+     "拉迪诺",
+     "夏洛克"
+    ],
+    "placeholders": [],
+    "first": "阿里　给，钱都在这儿。",
+    "last": "夏洛克　如今的你大概还不明白。好了，好好干吧。"
+   },
+   "paid_yard": {
+    "pages": 6,
+    "speakers": [
+     "阿里",
+     "造船师"
+    ],
+    "placeholders": [],
+    "first": "阿里　给，修船的钱，一万枚金币。",
+    "last": "造船师　不过，往别国的同盟港投钱可得当心。结了怨，人家兴许会追着你不放。"
+   },
+   "invested_yes": {
+    "pages": 5,
+    "speakers": [
+     "阿里",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "阿里　既然这样，借给你也行。拿去吧。",
+    "last": "阿里　记住了。别忘了回来还钱啊。"
+   },
+   "invested_no": {
+    "pages": 2,
+    "speakers": [
+     "阿里",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "阿里　不行，我还信不过你。你找别人吧。",
+    "last": "皮耶特罗　好啊，你这人可不会有什么好下场。再见！"
+   },
+   "safa_reminder": {
+    "pages": 2,
+    "speakers": [
+     "拉迪娅"
+    ],
+    "placeholders": [],
+    "first": "拉迪娅　阿里，见到萨法了吗？",
+    "last": "拉迪娅　什么，还没去？你磨蹭什么呢，快去巴士拉呀！"
+   },
+   "safa_revisit": {
+    "pages": 5,
+    "speakers": [
+     "阿里",
+     "萨法",
+     "萨利姆"
+    ],
+    "placeholders": [],
+    "first": "阿里　萨法，我又来看你了。",
+    "last": "萨法　谢谢你，萨利姆先生。"
+   },
+   "assignment_no_loan": {
+    "pages": 6,
+    "speakers": [
+     "拉迪诺",
+     "夏洛克",
+     "阿里"
+    ],
+    "placeholders": [],
+    "first": "拉迪诺　阿里先生，谢谢您送我过来。这趟航行一定会成为我的美好回忆。既然来了，何不见见夏洛克行长？请稍候。",
+    "last": "夏洛克　看来你还得多练练看人的眼光。怎么样，愿意帮我这个忙吗？"
+   },
+   "pietro_no_loan": {
+    "pages": 6,
+    "speakers": [
+     "阿里",
+     "酒馆老板",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "阿里　劳驾，你认不认识一位叫皮耶特罗的探险家？",
+    "last": "阿里　好，我收妥了。"
+   },
+   "accept_assignment": {
+    "pages": 2,
+    "speakers": [
+     "阿里",
+     "夏洛克"
+    ],
+    "placeholders": [],
+    "first": "阿里　好，这件事交给我吧。",
+    "last": "夏洛克　那就拜托你了。"
+   },
+   "decline_assignment": {
+    "pages": 2,
+    "speakers": [
+     "阿里",
+     "夏洛克"
+    ],
+    "placeholders": [],
+    "first": "阿里　抱歉，这件事我不能答应。",
+    "last": "夏洛克　是吗？那我另找人帮忙吧。"
+   }
+  }
+ },
+ "catalina": {
+  "table": "data/catalina_dialogue.json",
+  "scenes": 78,
+  "pages": 752,
+  "detail": {
+   "yard": {
+    "pages": 5,
+    "speakers": [
+     "造船师",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "造船师　哟，艾兰茨中尉。你哥哥失踪以后，有消息了吗？",
+    "last": "卡特琳娜　这样啊，谢谢。我这就去司令室。"
+   },
+   "orders": {
+    "pages": 21,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜",
+     "埃泽基尔"
+    ],
+    "placeholders": [],
+    "first": "萨努德　卡特琳娜，总算找到你了。埃泽基尔司令要见你。",
+    "last": "萨努德　对了，要不要去酒馆坐坐？我想请你喝杯葡萄酒……"
+   },
+   "rumor": {
+    "pages": 26,
+    "speakers": [
+     "萨努德",
+     "老板",
+     "卡特琳娜",
+     "水手",
+     "乔瓦尼"
+    ],
+    "placeholders": [],
+    "first": "萨努德　哟，老板。你这儿生意还是这么好啊。",
+    "last": "卡特琳娜　我要请求出兵讨伐法雷尔家。"
+   },
+   "refusal": {
+    "pages": 11,
+    "speakers": [
+     "卡特琳娜",
+     "埃泽基尔"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　司令，我有一事相求。",
+    "last": "埃泽基尔　别再胡思乱想了，回你的岗位去。"
+   },
+   "saber": {
+    "pages": 2,
+    "speakers": [
+     "埃泽基尔"
+    ],
+    "placeholders": [],
+    "first": "埃泽基尔　卡特琳娜，别灰心。",
+    "last": "埃泽基尔　还有，这把军刀是米凯尔准将的遗物。你收下吧。"
+   },
+   "encouragement": {
+    "pages": 1,
+    "speakers": [
+     "埃泽基尔"
+    ],
+    "placeholders": [],
+    "first": "埃泽基尔　卡特琳娜，别灰心。",
+    "last": "埃泽基尔　卡特琳娜，别灰心。"
+   },
+   "defection": {
+    "pages": 15,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜",
+     "醉汉"
+    ],
+    "placeholders": [],
+    "first": "萨努德　卡特琳娜，你接下来打算怎么办？",
+    "last": "卡特琳娜　那就快去港口。"
+   },
+   "seizure": {
+    "pages": 23,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [
+     "ship"
+    ],
+    "first": "萨努德　你究竟想干什么？",
+    "last": "卡特琳娜　我记下了。有机会就卖掉。"
+   },
+   "briefing": {
+    "pages": 24,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　船是开出来了。提督，往后您打算怎么办？",
+    "last": "卡特琳娜　呵呵，抱歉啦！总之，先去找一支商船队吧。"
+   },
+   "warrant": {
+    "pages": 10,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，我在港里听到了些不好的风声。",
+    "last": "卡特琳娜　也是。你这人，向来就是这么死心眼。"
+   },
+   "first_intercept": {
+    "pages": 3,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　看来埃泽基尔司令亲自来了。",
+    "last": "萨努德　这么说，眼下这一仗还只是前哨战。"
+   },
+   "chase_one": {
+    "pages": 6,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，又有一艘船靠过来了。那、那是……",
+    "last": "萨努德　右满舵！提督，眼下只能撤了。"
+   },
+   "second_intercept": {
+    "pages": 2,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　我们又要跟西班牙无敌舰队交手了。",
+    "last": "卡特琳娜　我还不能死。至少在替米凯尔哥哥和埃尔南报仇之前不能！"
+   },
+   "chase_two": {
+    "pages": 27,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜",
+     "落水军官",
+     "吉吉"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，我们被敌舰队团团围住，脱不了身了。",
+    "last": "卡特琳娜　你要是敢背叛我们，我绝不会手下留情。"
+   },
+   "joao_rumor": {
+    "pages": 10,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜",
+     "吉吉"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，我刚才听到了一个奇怪的传闻。",
+    "last": "吉吉　明白，提督。"
+   },
+   "joao_tavern": {
+    "pages": 5,
+    "speakers": [
+     "吉吉",
+     "酒馆老板",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "吉吉　喂，老板！有个叫约翰的水手，来过你这儿没有？",
+    "last": "卡特琳娜　吉吉，住手。我们走。老板，打扰了。"
+   },
+   "first_lead": {
+    "pages": 3,
+    "speakers": [
+     "吉吉",
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "吉吉　提督，约翰这小子还真难找啊。",
+    "last": "卡特琳娜　至少有一件事可以肯定，他总得靠港。总有一天，我会找到他。"
+   },
+   "first_passage": {
+    "pages": 1,
+    "speakers": [
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "萨努德　前面的港口也问问吧。",
+    "last": "萨努德　前面的港口也问问吧。"
+   },
+   "second_lead": {
+    "pages": 8,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜",
+     "吉吉"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，我听到了一个有意思的消息。",
+    "last": "吉吉　哼，连海盗都不如！"
+   },
+   "second_passage": {
+    "pages": 1,
+    "speakers": [
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "萨努德　进港后分头打听吧。",
+    "last": "萨努德　进港后分头打听吧。"
+   },
+   "third_lead": {
+    "pages": 3,
+    "speakers": [
+     "萨努德",
+     "吉吉"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，您看，那个人慌慌张张地往前跑呢。",
+    "last": "萨努德　咦？他跑进造船厂了。"
+   },
+   "shipyard": {
+    "pages": 22,
+    "speakers": [
+     "吉吉",
+     "萨努德",
+     "卡特琳娜",
+     "海盗头子",
+     "约翰",
+     "追捕队"
+    ],
+    "placeholders": [],
+    "first": "吉吉　嘿，居然有人在这儿决斗。",
+    "last": "卡特琳娜　可恶，仇人明明就在眼前……法雷尔家的小子，你听好了！总有一天，我要亲手把你送进地狱！"
+   },
+   "yard_scream": {
+    "pages": 3,
+    "speakers": [
+     "卡特琳娜",
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　你们听见了吗？刚才好像有人在尖叫。",
+    "last": "卡特琳娜　走，去看看。"
+   },
+   "wrong_pier": {
+    "pages": 1,
+    "speakers": [
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，这是码头啊。我们要去的是造船厂吧？",
+    "last": "萨努德　提督，这是码头啊。我们要去的是造船厂吧？"
+   },
+   "yard_reminder": {
+    "pages": 1,
+    "speakers": [
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，我们刚才是要去造船厂吧？",
+    "last": "萨努德　提督，我们刚才是要去造船厂吧？"
+   },
+   "yard_cleanup": {
+    "pages": 1,
+    "speakers": [
+     "造船师"
+    ],
+    "placeholders": [],
+    "first": "造船师　抱歉，今天做不了生意。有人在这儿大打出手，光收拾就够我忙的了。",
+    "last": "造船师　抱歉，今天做不了生意。有人在这儿大打出手，光收拾就够我忙的了。"
+   },
+   "missed_yard": {
+    "pages": 1,
+    "speakers": [
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，到头来我们还是没去造船厂啊。",
+    "last": "萨努德　提督，到头来我们还是没去造船厂啊。"
+   },
+   "pier_meeting": {
+    "pages": 13,
+    "speakers": [
+     "萨努德",
+     "吉吉",
+     "约翰",
+     "卡特琳娜",
+     "追捕队"
+    ],
+    "placeholders": [],
+    "first": "萨努德　咦？提督，您看停在那边的舰队！",
+    "last": "卡特琳娜　可恶，仇人明明就在眼前……法雷尔家的小子，你听好了！总有一天，我要亲手把你送进地狱！"
+   },
+   "exit_after_joao": {
+    "pages": 1,
+    "speakers": [
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　回船上，接着追。",
+    "last": "卡特琳娜　回船上，接着追。"
+   },
+   "perot_intro": {
+    "pages": 8,
+    "speakers": [
+     "吉吉",
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "吉吉　提督，我找到个人。他知道约翰那小子在哪儿。",
+    "last": "卡特琳娜　知道了。我们去一趟。"
+   },
+   "perot_tavern": {
+    "pages": 16,
+    "speakers": [
+     "吉吉",
+     "佩罗",
+     "卡特琳娜"
+    ],
+    "placeholders": [
+     "tip"
+    ],
+    "first": "吉吉　喂，佩罗，我把提督带来了。",
+    "last": "卡特琳娜　萨努德，吉吉，我们走。你叫佩罗是吧？这消息我先谢过了。"
+   },
+   "perot_tip": {
+    "pages": 7,
+    "speakers": [
+     "吉吉",
+     "酒馆老板",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "吉吉　喂，老板！有个叫约翰的水手，来过你这儿没有？",
+    "last": "卡特琳娜　我们走。老板，打扰了。"
+   },
+   "manor_reward": {
+    "pages": 8,
+    "speakers": [
+     "法雷尔家管家",
+     "萨努德",
+     "吉吉"
+    ],
+    "placeholders": [
+     "tip"
+    ],
+    "first": "法雷尔家管家　请问，几位莫非认识约翰少爷？",
+    "last": "吉吉　唉……你可真叫我说什么好。"
+   },
+   "manor_greeting": {
+    "pages": 5,
+    "speakers": [
+     "法雷尔家管家",
+     "萨努德",
+     "卡特琳娜",
+     "吉吉"
+    ],
+    "placeholders": [],
+    "first": "法雷尔家管家　哎呀，是约翰少爷的朋友！",
+    "last": "吉吉　有什么关系？玩到这儿还能看到这段的，肯定是个老手了。"
+   },
+   "perot_after": {
+    "pages": 42,
+    "speakers": [
+     "佩罗",
+     "吉吉",
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "佩罗　哟，卡特琳娜，可算找到你了。",
+    "last": "萨努德　听起来倒不坏。怎么说，有人撑腰总是好事吧。"
+   },
+   "lisbon_tavern": {
+    "pages": 32,
+    "speakers": [
+     "萨努德",
+     "吉吉",
+     "露琪亚的母亲",
+     "卡特琳娜",
+     "露琪亚"
+    ],
+    "placeholders": [],
+    "first": "萨努德　就是要把这家酒馆的姑娘带出去吧？",
+    "last": "露琪亚　嗯，我知道了。"
+   },
+   "lisbon_inn": {
+    "pages": 6,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜",
+     "露琪亚"
+    ],
+    "placeholders": [],
+    "first": "萨努德　差不多到约好的时间了。",
+    "last": "露琪亚　真叫人期待！"
+   },
+   "ceuta": {
+    "pages": 6,
+    "speakers": [
+     "卡特琳娜",
+     "旅馆老板",
+     "露琪亚"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　请问，有位葡萄牙贵族住在这儿吗？",
+    "last": "卡特琳娜　祝你和那位贵族相处愉快。我约了人，就先告辞了。"
+   },
+   "alexandria": {
+    "pages": 32,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜",
+     "奥托",
+     "吉吉",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，咱们从哪儿查起？",
+    "last": "卡特琳娜　知道了。谢谢你特地来告诉我。"
+   },
+   "perot_intercept": {
+    "pages": 4,
+    "speakers": [
+     "佩罗",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "佩罗　嘿嘿嘿，该做个了断了。",
+    "last": "佩罗　算了，反正我本来就没打算让你们活着。"
+   },
+   "perot_fight": {
+    "pages": 7,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜",
+     "佩罗",
+     "吉吉"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，敌舰全都搜过了，哪里都找不着露琪亚小姐。",
+    "last": "萨努德　说起来，这家伙对神倒是虔诚得古怪。"
+   },
+   "avoid_lisbon_manor": {
+    "pages": 1,
+    "speakers": [
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，还是别进这座宅邸为好。",
+    "last": "萨努德　提督，还是别进这座宅邸为好。"
+   },
+   "avoid_lisbon_tavern": {
+    "pages": 1,
+    "speakers": [
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，这家店咱们惹不起，还是别进去了。",
+    "last": "萨努德　提督，这家店咱们惹不起，还是别进去了。"
+   },
+   "captive": {
+    "pages": 30,
+    "speakers": [
+     "吉吉",
+     "萨努德",
+     "卡特琳娜",
+     "俘虏"
+    ],
+    "placeholders": [],
+    "first": "吉吉　嘁，这就完了？一点也不经打。",
+    "last": "卡特琳娜　我还没信那个俘虏的话。不过，那个叫马萨瓦的港口，我倒要去看看。"
+   },
+   "massawa": {
+    "pages": 5,
+    "speakers": [
+     "卡特琳娜",
+     "居民"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　请问，你认识一个叫约翰的葡萄牙人吗？",
+    "last": "卡特琳娜　哼，真叫人难以置信。"
+   },
+   "massawa_search": {
+    "pages": 1,
+    "speakers": [
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，咱们还是赶紧去找约翰吧。",
+    "last": "萨努德　提督，咱们还是赶紧去找约翰吧。"
+   },
+   "massawa_directions": {
+    "pages": 4,
+    "speakers": [
+     "卡特琳娜",
+     "居民"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　请问，你认识一个叫约翰的葡萄牙人吗？",
+    "last": "居民　我记得他刚才好像往码头去了。"
+   },
+   "massawa_office": {
+    "pages": 26,
+    "speakers": [
+     "萨努德",
+     "吉吉",
+     "卡特琳娜",
+     "洛克",
+     "恩里科",
+     "约翰"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，您看！约翰在那儿。",
+    "last": "洛克　我们一定会回来。到时候，后悔的可是你！"
+   },
+   "massawa_city": {
+    "pages": 9,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜",
+     "吉吉"
+    ],
+    "placeholders": [],
+    "first": "萨努德　不过，提督说到底还是信了他的话吧？",
+    "last": "吉吉　听说敌人多得数不清。走吧，咱们也去放一场大烟火！"
+   },
+   "ottoman_intercept": {
+    "pages": 6,
+    "speakers": [
+     "萨努德",
+     "约翰",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，除了穆斯林舰队那几艘船，我还看见了别的船影。",
+    "last": "卡特琳娜　这支舰队交给我。你去对付敌人的指挥舰！"
+   },
+   "aksum_directions": {
+    "pages": 2,
+    "speakers": [
+     "卡特琳娜",
+     "居民"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　你知道一个叫约翰的人在哪儿吗？就是你们当成救星的那位。",
+    "last": "居民　哦，约翰大人现在王宫里。"
+   },
+   "aksum": {
+    "pages": 29,
+    "speakers": [
+     "卡特琳娜",
+     "吉吉",
+     "萨努德",
+     "约翰",
+     "恩里科",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　萨努德，吉吉，这件事我要独自做个了断。你们在船上等我。",
+    "last": "卡特琳娜　快走吧！我一个女海盗，用不着葡萄牙人来可怜。"
+   },
+   "ali_directions": {
+    "pages": 8,
+    "speakers": [
+     "居民",
+     "卡特琳娜",
+     "萨努德",
+     "吉吉"
+    ],
+    "placeholders": [],
+    "first": "居民　请问，您是卡特琳娜小姐吗？",
+    "last": "卡特琳娜　知道了，先去看看吧。"
+   },
+   "foreign_inn": {
+    "pages": 10,
+    "speakers": [
+     "阿里",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "阿里　请问，你是不是叫卡特琳娜·艾兰茨？",
+    "last": "卡特琳娜　里斯本……那个港口留给我的回忆可不怎么好。"
+   },
+   "lisbon_manor": {
+    "pages": 42,
+    "speakers": [
+     "约翰的母亲",
+     "卡特琳娜",
+     "皮耶特罗",
+     "法布里斯"
+    ],
+    "placeholders": [],
+    "first": "约翰的母亲　请问您是哪位？",
+    "last": "皮耶特罗　祝你好运！"
+   },
+   "south_no_lead": {
+    "pages": 2,
+    "speakers": [
+     "吉吉",
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "吉吉　话说回来，南美也太大了吧？这叫人从哪儿找起啊。",
+    "last": "萨努德　确实一点头绪都没有。我们再到别处转转吧。"
+   },
+   "south_search": {
+    "pages": 2,
+    "speakers": [
+     "吉吉",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "吉吉　嗯？有人在逃，后面还有人追。是打起来了吗？",
+    "last": "卡特琳娜　他们往酒馆去了。你们两个，跟我来！"
+   },
+   "rudolf": {
+    "pages": 15,
+    "speakers": [
+     "萨努德",
+     "吉吉",
+     "卡特琳娜",
+     "洛克",
+     "约翰",
+     "露琪亚",
+     "鲁道夫"
+    ],
+    "placeholders": [],
+    "first": "萨努德　喂，那姑娘不是露琪亚吗？",
+    "last": "约翰　卡特琳娜，这份恩情我记下了。"
+   },
+   "rudolf_won": {
+    "pages": 3,
+    "speakers": [
+     "卡特琳娜",
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　哼，口气倒比本事大。",
+    "last": "萨努德　他们往码头那边去了。"
+   },
+   "rudolf_rescue": {
+    "pages": 5,
+    "speakers": [
+     "吉吉",
+     "鲁道夫",
+     "卡特琳娜",
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "吉吉　提督，当心！",
+    "last": "萨努德　他们往码头那边去了。"
+   },
+   "council": {
+    "pages": 19,
+    "speakers": [
+     "萨努德",
+     "约翰",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，约翰他们在那儿。",
+    "last": "卡特琳娜　是啊，我也厌倦了跟祖国的海军交战。我决定投降。"
+   },
+   "allies": {
+    "pages": 23,
+    "speakers": [
+     "埃泽基尔",
+     "约翰",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "埃泽基尔　前面的舰队，立即停船！否则我们就要开火了！",
+    "last": "约翰　谢谢您！那么由我们带路，请跟上。"
+   },
+   "martinez_intercept": {
+    "pages": 5,
+    "speakers": [
+     "约翰",
+     "马丁内斯",
+     "埃泽基尔",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "约翰　马丁内斯，你的阴谋已经败露了！",
+    "last": "约翰　好。应该由你来打倒他。我去引开其余的舰队，你趁机对付马丁内斯！"
+   },
+   "martinez": {
+    "pages": 15,
+    "speakers": [
+     "马丁内斯",
+     "卡特琳娜",
+     "约翰",
+     "吉吉",
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "马丁内斯　啊！我的舰队……我的梦想，我的雄心……竟毁在一个女海盗手里……呃！",
+    "last": "卡特琳娜·艾兰茨击败了马丁内斯侯爵，为哥哥米凯尔与恋人埃尔南报了仇，终于了却夙愿。"
+   },
+   "perot_search": {
+    "pages": 4,
+    "speakers": [
+     "吉吉",
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "吉吉　可恶！下回再让我碰见那家伙，我饶不了他。",
+    "last": "卡特琳娜　好，我们就在这个港再等一等。"
+   },
+   "perot_return": {
+    "pages": 12,
+    "speakers": [
+     "吉吉",
+     "酒馆老板",
+     "卡特琳娜",
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "吉吉　喂，老板！约翰真没来过？",
+    "last": "卡特琳娜　事情都过去了。他一定还没走远，我们分头找。"
+   },
+   "perot_exchange": {
+    "pages": 15,
+    "speakers": [
+     "卡特琳娜",
+     "萨努德",
+     "吉吉"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　这儿好像也没有……咦，什么声音？",
+    "last": "萨努德　我听见他们说，要在码头会合。"
+   },
+   "perot_office": {
+    "pages": 6,
+    "speakers": [
+     "卡特琳娜",
+     "出港所职员",
+     "吉吉",
+     "萨努德"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　请问，刚才有船出港吗？",
+    "last": "吉吉　气死我了！再碰见他们，我非宰了他们不可！"
+   },
+   "lucia_wait_street": {
+    "pages": 2,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，事情办得怎么样？",
+    "last": "卡特琳娜　那姑娘高兴得很。她说过两个钟头就来旅馆。"
+   },
+   "lucia_due": {
+    "pages": 2,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，该到约好的时间了。",
+    "last": "卡特琳娜　嗯，我们去旅馆看看吧。"
+   },
+   "lucia_delay": {
+    "pages": 2,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，让人家一直等着也怪可怜的。",
+    "last": "卡特琳娜　是啊，我们去旅馆看看吧。"
+   },
+   "lucia_preparing": {
+    "pages": 2,
+    "speakers": [
+     "萨努德",
+     "露琪亚"
+    ],
+    "placeholders": [],
+    "first": "萨努德　露琪亚小姐，还没准备好吗？",
+    "last": "露琪亚　再等我一会儿。"
+   },
+   "lucia_left": {
+    "pages": 2,
+    "speakers": [
+     "萨努德",
+     "露琪亚的母亲"
+    ],
+    "placeholders": [],
+    "first": "萨努德　请问，露琪亚小姐呢？",
+    "last": "露琪亚的母亲　怎么又是你们？露琪亚已经去旅馆啦。"
+   },
+   "lucia_late": {
+    "pages": 5,
+    "speakers": [
+     "露琪亚",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "露琪亚　太慢啦！哼！",
+    "last": "露琪亚　真叫人期待！"
+   },
+   "lucia_hour": {
+    "pages": 2,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　大概还要等一个钟头吧。",
+    "last": "卡特琳娜　是啊。"
+   },
+   "lucia_wait": {
+    "pages": 2,
+    "speakers": [
+     "萨努德",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，事情办得怎么样？",
+    "last": "卡特琳娜　那姑娘高兴得很。她说过两个钟头就来这儿。"
+   },
+   "ceuta_tavern": {
+    "pages": 9,
+    "speakers": [
+     "萨努德",
+     "吉吉",
+     "卡特琳娜",
+     "佩罗"
+    ],
+    "placeholders": [],
+    "first": "萨努德　提督，那姑娘看起来真开心。做了件好事，心里就是舒坦。",
+    "last": "佩罗　加把劲啊。这次可别又栽了跟头！"
+   },
+   "perot_found": {
+    "pages": 1,
+    "speakers": [
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　看来不在这儿。",
+    "last": "卡特琳娜　看来不在这儿。"
+   }
+  }
+ },
+ "otto": {
+  "table": "data/otto_dialogue.json",
+  "scenes": 54,
+  "pages": 410,
+  "detail": {
+   "commission": {
+    "pages": 26,
+    "speakers": [
+     "侍从",
+     "吉尔伯特",
+     "奥托",
+     "亨利八世"
+    ],
+    "placeholders": [],
+    "first": "侍从　国王召见，请到谒见厅来。",
+    "last": "吉尔伯特　陛下这么赏识你的本领，你总能干出些了不起的事吧？快去造船厂和港务所！好好干，可别丢人啊，哈哈哈！"
+   },
+   "simpleton": {
+    "pages": 6,
+    "speakers": [
+     "奥托",
+     "造船师"
+    ],
+    "placeholders": [],
+    "first": "奥托　我是来领船的。",
+    "last": "奥托　吉尔伯特……这家伙！"
+   },
+   "pier": {
+    "pages": 3,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　你就是那位大人？胆子不小啊，竟想雇我马修·罗伊。",
+    "last": "马修　哟，说起话来还真有派头。好啊，我给你办场欢迎会，咱们酒馆见！"
+   },
+   "matthew": {
+    "pages": 5,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　来得这么慢，我还以为你逃了呢。",
+    "last": "奥托　那我就让你心服口服。"
+   },
+   "matthew_win": {
+    "pages": 5,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　嘁，嘴上挺厉害嘛。不过你没夹着尾巴逃走，倒也算条汉子。",
+    "last": "马修　我认你这个提督。可等碰上西班牙那帮家伙，您还得再加把劲啊。"
+   },
+   "matthew_loss": {
+    "pages": 5,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　你、你身手不错嘛！",
+    "last": "马修　那当然！我可从没见过这么带劲的提督。来，一起喝一杯！"
+   },
+   "matthew_draw": {
+    "pages": 3,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　你还真有两下子。",
+    "last": "马修　我叫马修。好，你这个提督，我认了。"
+   },
+   "matthew_joins": {
+    "pages": 2,
+    "speakers": [
+     "奥托",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "奥托　那从今天起，你就是我的副官。怎么样？",
+    "last": "马修　那还用说！"
+   },
+   "scout": {
+    "pages": 5,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，海是出了。您打算往哪儿走？",
+    "last": "马修　去塞维利亚的航路就交给我吧，提督。"
+   },
+   "seville": {
+    "pages": 24,
+    "speakers": [
+     "马修",
+     "奥托",
+     "酒客们"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，在这儿！这儿！",
+    "last": "奥托　喂！你们这是要上哪儿去？"
+   },
+   "bacchus": {
+    "pages": 9,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　嗝……奥托提督，您怎么一转眼就没影了？叫人好找！",
+    "last": "奥托　趁现在，出港！"
+   },
+   "launch": {
+    "pages": 13,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　唉哟，我的头……",
+    "last": "马修　提督果然是行家，这下我就放心了。"
+   },
+   "pursuer": {
+    "pages": 7,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，有件事让我有点在意……",
+    "last": "马修　以防万一，咱们最好趁现在把船好好武装起来。"
+   },
+   "victory": {
+    "pages": 1,
+    "speakers": [
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "奥托　旗舰投降了。让其余的船走吧。",
+    "last": "奥托　旗舰投降了。让其余的船走吧。"
+   },
+   "ghost_story": {
+    "pages": 1,
+    "speakers": [
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，快找个位子坐吧。",
+    "last": "马修　提督，快找个位子坐吧。"
+   },
+   "ghost": {
+    "pages": 2,
+    "speakers": [
+     "码头工人"
+    ],
+    "placeholders": [],
+    "first": "码头工人　这位爷，您听说了吗？都说交易所附近闹鬼呢。",
+    "last": "码头工人　我看您身手不错，能替我们去瞧一眼吗？"
+   },
+   "market": {
+    "pages": 35,
+    "speakers": [
+     "马修",
+     "奥托",
+     "水手",
+     "另一名水手",
+     "卡特琳娜",
+     "萨努德",
+     "吉吉"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，怎么了？快进店吧。",
+    "last": "卡特琳娜　嗯……好吧。两小时后，请到酒馆来。"
+   },
+   "meeting_early": {
+    "pages": 2,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　那位姑娘还没来呢。",
+    "last": "奥托　找个地方消磨一会儿吧。"
+   },
+   "meeting_inn": {
+    "pages": 2,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，咱们要是在这儿住下，可就要让那位姑娘白等了。",
+    "last": "奥托　嗯，我知道。"
+   },
+   "meeting": {
+    "pages": 25,
+    "speakers": [
+     "马修",
+     "奥托",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "马修　她好像还没到。",
+    "last": "奥托　要是你，人家准会先回绝的。"
+   },
+   "missed": {
+    "pages": 5,
+    "speakers": [
+     "奥托",
+     "马修",
+     "老板"
+    ],
+    "placeholders": [],
+    "first": "奥托　我们迟了好一阵子。",
+    "last": "奥托　没办法，看来我们没这个缘分。"
+   },
+   "offer": {
+    "pages": 4,
+    "speakers": [
+     "奥托",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "奥托　好，我听听。你说吧。",
+    "last": "皮耶特罗　剩下的嘛，等钱到手再说。"
+   },
+   "full_price": {
+    "pages": 4,
+    "speakers": [
+     "奥托",
+     "皮耶特罗",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "奥托　好，我付。",
+    "last": "马修　走了。真是个怪人。"
+   },
+   "bargain": {
+    "pages": 3,
+    "speakers": [
+     "奥托",
+     "皮耶特罗",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "奥托　这点消息要一万金币也太贵了，减一半。",
+    "last": "马修　走了。真是个怪人。"
+   },
+   "poor": {
+    "pages": 3,
+    "speakers": [
+     "奥托",
+     "皮耶特罗",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "奥托　抱歉，我身上没带那么多钱。",
+    "last": "马修　走了。真是个怪人。"
+   },
+   "declined_intro": {
+    "pages": 3,
+    "speakers": [
+     "奥托",
+     "皮耶特罗",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "奥托　我信不过你。抱歉，另找买主吧。",
+    "last": "马修　走了。真是个怪人。"
+   },
+   "refused_price": {
+    "pages": 3,
+    "speakers": [
+     "奥托",
+     "皮耶特罗",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "奥托　这种没凭没据的消息，我可不掏钱。",
+    "last": "马修　走了。真是个怪人。"
+   },
+   "intelligence": {
+    "pages": 1,
+    "speakers": [
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "马修　不必再等情报贩子了。海上已到处在谈论西班牙舰队的动向。",
+    "last": "马修　不必再等情报贩子了。海上已到处在谈论西班牙舰队的动向。"
+   },
+   "royal_order": {
+    "pages": 1,
+    "speakers": [
+     "出港所职员"
+    ],
+    "placeholders": [],
+    "first": "出港所职员　您就是那位大名鼎鼎的奥托提督吧？听说亨利八世召您觐见，请赶快去伦敦王宫。",
+    "last": "出港所职员　您就是那位大名鼎鼎的奥托提督吧？听说亨利八世召您觐见，请赶快去伦敦王宫。"
+   },
+   "audience": {
+    "pages": 22,
+    "speakers": [
+     "侍从",
+     "吉尔伯特",
+     "奥托",
+     "亨利八世"
+    ],
+    "placeholders": [],
+    "first": "侍从　国王召见，请进谒见厅。",
+    "last": "奥托　遵命。臣这就出征。"
+   },
+   "guild": {
+    "pages": 22,
+    "speakers": [
+     "奥托",
+     "公会职员",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "奥托　有西班牙舰队的消息吗？",
+    "last": "奥托　自然先打离我们最近的南特。"
+   },
+   "armada_one": {
+    "pages": 3,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，咱们刚才打仗的时候，其余的舰队都跑得没影了。",
+    "last": "马修　他们要去的是南美大陆吧？咱们赶紧追！"
+   },
+   "armada_two": {
+    "pages": 4,
+    "speakers": [
+     "马修",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，咱们刚才交手的时候，别的舰队又不见了。",
+    "last": "奥托　亚马孙河一带一定有什么。去找找看。"
+   },
+   "nantes_reminder": {
+    "pages": 1,
+    "speakers": [
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，咱们快去打南特港的那支舰队吧。",
+    "last": "马修　提督，咱们快去打南特港的那支舰队吧。"
+   },
+   "caribbean_tip": {
+    "pages": 4,
+    "speakers": [
+     "奥托",
+     "当地人",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "奥托　你在附近海上见过西班牙舰队吗？",
+    "last": "马修　亚马孙河？他们去的地方可真怪。"
+   },
+   "offshore_reminder": {
+    "pages": 1,
+    "speakers": [
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，敌舰就在这港口外头。咱们快去收拾他们吧。",
+    "last": "马修　提督，敌舰就在这港口外头。咱们快去收拾他们吧。"
+   },
+   "domingo_reminder": {
+    "pages": 1,
+    "speakers": [
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，咱们快去打圣多明各港那支舰队吧。",
+    "last": "马修　提督，咱们快去打圣多明各港那支舰队吧。"
+   },
+   "amazon_reminder": {
+    "pages": 1,
+    "speakers": [
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "马修　提督，咱们去亚马孙河一带找找吧。",
+    "last": "马修　提督，咱们去亚马孙河一带找找吧。"
+   },
+   "spare": {
+    "pages": 21,
+    "speakers": [
+     "奥托",
+     "马修",
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "奥托　奇怪，这些船怎么一条条都快散架了？",
+    "last": "马修　没有，我什么也没说。"
+   },
+   "promise_warning": {
+    "pages": 1,
+    "speakers": [
+     "卡特琳娜"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　奥托，算我求你了，可别违背约定。",
+    "last": "卡特琳娜　奥托，算我求你了，可别违背约定。"
+   },
+   "promise_penalty": {
+    "pages": 3,
+    "speakers": [
+     "卡特琳娜",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　我受够了！你就这么喜欢欺负弱小？那你随意吧。",
+    "last": "马修　提督，就凭这点本事，咱们可回不了伦敦。看样子连结局也见不着了，还是重新开始吧。"
+   },
+   "challenge_news": {
+    "pages": 1,
+    "speakers": [
+     "职员"
+    ],
+    "placeholders": [],
+    "first": "职员　海上有人在找你。到港里的酒馆打听，也许能见到他。",
+    "last": "职员　海上有人在找你。到港里的酒馆打听，也许能见到他。"
+   },
+   "challenge": {
+    "pages": 37,
+    "speakers": [
+     "马修",
+     "奥托",
+     "店员",
+     "陌生人",
+     "老板",
+     "埃泽基尔"
+    ],
+    "placeholders": [],
+    "first": "马修　呼，一进酒馆我这心里就踏实了。",
+    "last": "埃泽基尔　你可愿意赴约？"
+   },
+   "accepted_challenge": {
+    "pages": 4,
+    "speakers": [
+     "奥托",
+     "埃泽基尔",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "奥托　好，这场较量我接下了。",
+    "last": "奥托　胜负还得看临场的运气。能有机会跟埃泽基尔司令交手，就值得高兴了。"
+   },
+   "declined_challenge": {
+    "pages": 4,
+    "speakers": [
+     "奥托",
+     "埃泽基尔",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "奥托　很遗憾，凭我现在的力量，还不足以打败您。",
+    "last": "马修　提督，我这脸都没处搁了。咱们还是赶快离开这酒馆吧。"
+   },
+   "reprimand": {
+    "pages": 8,
+    "speakers": [
+     "吉尔伯特",
+     "奥托",
+     "亨利八世"
+    ],
+    "placeholders": [],
+    "first": "吉尔伯特　啧，夹着尾巴逃回来，还有脸进宫？",
+    "last": "亨利八世　到西班牙首都塞维利亚去吧。"
+   },
+   "find_commander": {
+    "pages": 3,
+    "speakers": [
+     "造船厂职员",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "造船厂职员　请问有什么事？",
+    "last": "造船厂职员　埃泽基尔司令一般都在司令室。王宫往右走过去，还有一段路。"
+   },
+   "retry_challenge": {
+    "pages": 5,
+    "speakers": [
+     "埃泽基尔",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "埃泽基尔　哟，英格兰的胆小鬼找我何事？",
+    "last": "埃泽基尔　我会从那里驶向塞维利亚。途中你随时可以向我的舰队挑战。"
+   },
+   "deployment": {
+    "pages": 1,
+    "speakers": [
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "马修　埃泽基尔的舰队会从波尔多外海向塞维利亚航行。提督，定个航向吧。",
+    "last": "马修　埃泽基尔的舰队会从波尔多外海向塞维利亚航行。提督，定个航向吧。"
+   },
+   "last_encounter": {
+    "pages": 3,
+    "speakers": [
+     "奥托",
+     "埃泽基尔"
+    ],
+    "placeholders": [],
+    "first": "奥托　埃泽基尔司令，你我之中，恐怕有一人要葬身这片海了。",
+    "last": "埃泽基尔　这一仗，关系到你我两国的命运。"
+   },
+   "last_victory": {
+    "pages": 16,
+    "speakers": [
+     "埃泽基尔",
+     "奥托",
+     "马修"
+    ],
+    "placeholders": [],
+    "first": "埃泽基尔　呵，我输得心服口服。你很强。",
+    "last": "埃泽基尔　那么，告辞了。"
+   },
+   "ending": {
+    "pages": 18,
+    "speakers": [
+     "亨利八世",
+     "奥托",
+     "吉尔伯特"
+    ],
+    "placeholders": [],
+    "first": "亨利八世　奥托·斯宾诺拉，你击溃了无敌舰队。朕要嘉奖你的功绩。",
+    "last": "然而，这番壮举也即将揭开一场新战争的序幕。"
+   },
+   "offer_intro": {
+    "pages": 16,
+    "speakers": [
+     "老板",
+     "奥托",
+     "马修",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "老板　远道而来的客人，尝尝我这儿的威士忌吧，包你满意。",
+    "last": "皮耶特罗　简单，给钱就行。一万枚金币。你肯出吗？"
+   },
+   "interrupted": {
+    "pages": 2,
+    "speakers": [
+     "卡特琳娜",
+     "奥托"
+    ],
+    "placeholders": [],
+    "first": "卡特琳娜　你已经答应过我了，怎么还能追上去攻击他们？",
+    "last": "奥托　收起火炮，让伤船离开。"
+   }
+  }
+ },
+ "pietro": {
+  "table": "data/pietro_dialogue.json",
+  "scenes": 30,
+  "pages": 223,
+  "detail": {
+   "debt": {
+    "pages": 6,
+    "speakers": [
+     "债主",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "债主　皮耶特罗，那笔钱，你也该还了吧？",
+    "last": "皮耶特罗　真的？这下还债有着落了！"
+   },
+   "camilo": {
+    "pages": 19,
+    "speakers": [
+     "卡米洛",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "卡米洛　皮耶特罗？",
+    "last": "卡米洛　从这里往西南走，绕过伊比利亚半岛就到了。"
+   },
+   "sponsor": {
+    "pages": 18,
+    "speakers": [
+     "管家马尔科",
+     "公爵夫人",
+     "皮耶特罗",
+     "卡米洛"
+    ],
+    "placeholders": [],
+    "first": "管家马尔科　卡米洛先生，欢迎。夫人正等着二位，请进。",
+    "last": "皮耶特罗　交给我吧！卡米洛，咱们这就去出港所。"
+   },
+   "first_departure": {
+    "pages": 10,
+    "speakers": [
+     "卡米洛",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "卡米洛　刚才你跟夫人说话也太直了，我在一旁直冒冷汗。",
+    "last": "皮耶特罗　好！就去亚历山大港。"
+   },
+   "sale": {
+    "pages": 7,
+    "speakers": [
+     "酒馆老板",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "酒馆老板　你就是探险家皮耶特罗吧？干你这一行，总该听说过黄金徽章吧？",
+    "last": "酒馆老板　我手里有张图，上头记着徽章藏在哪儿。一个水手付不起酒钱，拿它抵了账。"
+   },
+   "price": {
+    "pages": 1,
+    "speakers": [
+     "酒馆老板"
+    ],
+    "placeholders": [],
+    "first": "酒馆老板　两千枚金币，把图卖给你，怎么样？",
+    "last": "酒馆老板　两千枚金币，把图卖给你，怎么样？"
+   },
+   "discount": {
+    "pages": 3,
+    "speakers": [
+     "皮耶特罗",
+     "酒馆老板"
+    ],
+    "placeholders": [],
+    "first": "皮耶特罗　这话听着可不大靠得住。",
+    "last": "皮耶特罗　行吧。喏，钱给你。"
+   },
+   "full_price": {
+    "pages": 1,
+    "speakers": [
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "皮耶特罗　好，就当上你一回当。拿去，两千枚金币。",
+    "last": "皮耶特罗　好，就当上你一回当。拿去，两千枚金币。"
+   },
+   "full_bag": {
+    "pages": 1,
+    "speakers": [
+     "卡米洛"
+    ],
+    "placeholders": [],
+    "first": "卡米洛　行囊已经满了。腾个地方再来吧。",
+    "last": "卡米洛　行囊已经满了。腾个地方再来吧。"
+   },
+   "medal": {
+    "pages": 4,
+    "speakers": [
+     "卡米洛",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "卡米洛　皮耶特罗，给我看看那枚黄金徽章行吗？",
+    "last": "皮耶特罗　一定要把它找出来！追寻传说中的黄金之国，这才叫探险！"
+   },
+   "commission": {
+    "pages": 12,
+    "speakers": [
+     "马尔科",
+     "公爵夫人",
+     "约翰",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "马尔科　皮耶特罗先生，夫人正在会客。我去问一声，请稍候……让您久等了，请进。",
+    "last": "约翰　多谢，我欠您一个人情。找到了，就请送到马萨瓦港来吧。"
+   },
+   "staff_departure": {
+    "pages": 4,
+    "speakers": [
+     "卡米洛",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "卡米洛　皮耶特罗，就算是公爵家开口，你也答应得太快了吧？咱们连条线索都没有。",
+    "last": "皮耶特罗　咱们先去阿拉伯一带，到了自然就有眉目了。"
+   },
+   "rumor": {
+    "pages": 5,
+    "speakers": [
+     "皮耶特罗",
+     "酒客"
+    ],
+    "placeholders": [
+     "fortune"
+    ],
+    "first": "皮耶特罗　你听说过圣者之杖吗？",
+    "last": "皮耶特罗　谢了！"
+   },
+   "fortune": {
+    "pages": 7,
+    "speakers": [
+     "皮耶特罗",
+     "占卜师"
+    ],
+    "placeholders": [
+     "guardian"
+    ],
+    "first": "皮耶特罗　你听说过圣者之杖吗？",
+    "last": "占卜师　到{guardian}港的酒馆去。告诉那里的人，是我叫你来的，他就会把圣杖的事告诉你。"
+   },
+   "guardian": {
+    "pages": 10,
+    "speakers": [
+     "皮耶特罗",
+     "守杖人"
+    ],
+    "placeholders": [
+     "fortune"
+    ],
+    "first": "皮耶特罗　{fortune}港的占卜师说，来这里就能打听到圣者之杖。",
+    "last": "守杖人　这就是标着藏杖地点的图。拜托了，一定要找到它。"
+   },
+   "delivery": {
+    "pages": 5,
+    "speakers": [
+     "皮耶特罗",
+     "约翰"
+    ],
+    "placeholders": [],
+    "first": "皮耶特罗　约翰！我总算把圣者之杖找回来了。",
+    "last": "皮耶特罗　那就拜托了！"
+   },
+   "ali": {
+    "pages": 8,
+    "speakers": [
+     "阿里",
+     "皮耶特罗",
+     "卡米洛"
+    ],
+    "placeholders": [],
+    "first": "阿里　你就是探险家皮耶特罗？",
+    "last": "皮耶特罗　听着挺有意思，走！"
+   },
+   "first_japan": {
+    "pages": 2,
+    "speakers": [
+     "卡米洛",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "卡米洛　皮耶特罗，这里看来就是日本。不过，它好像不是咱们要找的黄金之城。",
+    "last": "皮耶特罗　再看看这附近的岛吧。"
+   },
+   "ernst": {
+    "pages": 10,
+    "speakers": [
+     "卡米洛",
+     "皮耶特罗",
+     "恩斯特"
+    ],
+    "placeholders": [],
+    "first": "卡米洛　皮耶特罗，这个港口看来也属于日本，可我看它也不像埃尔多拉多。",
+    "last": "皮耶特罗　那咱们去南美看看。多谢！"
+   },
+   "rescue": {
+    "pages": 45,
+    "speakers": [
+     "卡米洛",
+     "皮耶特罗",
+     "老人",
+     "法布里斯"
+    ],
+    "placeholders": [
+     "rescue"
+    ],
+    "first": "卡米洛　皮耶特罗，南美大陆总算到了。可这么大的地方，上哪儿去找埃尔多拉多？",
+    "last": "皮耶特罗　来，咱们快回里斯本吧。公爵见到你，不知会有多高兴！"
+   },
+   "ending": {
+    "pages": 15,
+    "speakers": [
+     "皮耶特罗",
+     "公爵夫人",
+     "莱昂",
+     "卡米洛",
+     "法布里斯"
+    ],
+    "placeholders": [],
+    "first": "皮耶特罗　公爵夫人，您好！",
+    "last": "皮耶特罗　看来我带的这份礼物，你们还喜欢。"
+   },
+   "diary": {
+    "pages": 2,
+    "speakers": [],
+    "placeholders": [],
+    "first": "皮耶特罗·康迪把法雷尔公爵家的法布里斯老人平安送回了家，他的名声也随之传遍世界。",
+    "last": "然而，他的冒险才刚刚开始。"
+   },
+   "discount_origin": {
+    "pages": 3,
+    "speakers": [
+     "酒馆老板"
+    ],
+    "placeholders": [],
+    "first": "酒馆老板　嘿嘿，多谢。我也回你个人情，说说这张图的来历。据说，那枚徽章是个海盗藏的。",
+    "last": "酒馆老板　有个海盗从当地人手里抢走了徽章，把它藏了起来。不过嘛，这些都是那个连酒账都付不起的醉鬼说的，你自己掂量吧。"
+   },
+   "full_price_origin": {
+    "pages": 6,
+    "speakers": [
+     "皮耶特罗",
+     "酒馆老板"
+    ],
+    "placeholders": [],
+    "first": "皮耶特罗　这么说，埃尔多拉多也在图上画的地方附近？",
+    "last": "皮耶特罗　哼，果然上了你的当。你等着瞧，我非把它找出来不可！"
+   },
+   "debt_bank": {
+    "pages": 4,
+    "speakers": [
+     "银行职员",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "银行职员　皮耶特罗先生，欢迎光临。您今天是来还债的吧？",
+    "last": "皮耶特罗　得，跟他说不清。快溜！"
+   },
+   "debt_church": {
+    "pages": 2,
+    "speakers": [
+     "神父",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "神父　这不是皮耶特罗先生吗？您是来给教堂捐款，还是来还钱？",
+    "last": "皮耶特罗　呃，都、都不是……我想起来还有点事。回见！"
+   },
+   "debt_inn": {
+    "pages": 2,
+    "speakers": [
+     "旅馆老板"
+    ],
+    "placeholders": [],
+    "first": "旅馆老板　哟，皮耶特罗，又在躲债主吧？",
+    "last": "旅馆老板　放心，我会替你打掩护。安心歇着吧。"
+   },
+   "renew_sponsor": {
+    "pages": 6,
+    "speakers": [
+     "管家马尔科",
+     "皮耶特罗"
+    ],
+    "placeholders": [],
+    "first": "管家马尔科　皮耶特罗先生，听说您绕过夫人，跟别人签了探险契约。真有这回事吗？",
+    "last": "皮耶特罗　啧，还真跟我计较上了。"
+   },
+   "sponsor_question": {
+    "pages": 1,
+    "speakers": [
+     "管家马尔科"
+    ],
+    "placeholders": [],
+    "first": "管家马尔科　谈契约之前，您可想听我说说，本府所求的珍奇之物究竟是些什么？",
+    "last": "管家马尔科　谈契约之前，您可想听我说说，本府所求的珍奇之物究竟是些什么？"
+   },
+   "sponsor_explain": {
+    "pages": 4,
+    "speakers": [
+     "管家马尔科"
+    ],
+    "placeholders": [],
+    "first": "管家马尔科　那我就说明一下。我们寻找的珍奇之物，一定就在各地村落里。",
+    "last": "管家马尔科　这些费尽心力才找到的珍物，正是本府想要的。"
+   }
+  }
+ }
+}

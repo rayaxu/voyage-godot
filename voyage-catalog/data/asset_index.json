@@ -1,0 +1,3007 @@
+{
+ "towns": {
+  "count": 100,
+  "rows": [
+   {
+    "town": "lisbon",
+    "plate": "art/towns/lisbon.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/lisbon_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/lisbon_streets.json",
+    "streets_ok": true,
+    "doors": "data/lisbon_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "seville",
+    "plate": "art/towns/seville.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/seville_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/seville_streets.json",
+    "streets_ok": true,
+    "doors": "data/seville_doors.json",
+    "doors_ok": false
+   },
+   {
+    "town": "istanbul",
+    "plate": "art/towns/istanbul.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/istanbul_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/istanbul_streets.json",
+    "streets_ok": true,
+    "doors": "data/istanbul_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_03",
+    "plate": "art/towns/port_03.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_03_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_03_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_03_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_04",
+    "plate": "art/towns/port_04.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_04_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_04_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_04_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_05",
+    "plate": "art/towns/port_05.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_05_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_05_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_05_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_06",
+    "plate": "art/towns/port_06.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_06_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_06_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_06_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_07",
+    "plate": "art/towns/port_07.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_07_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_07_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_07_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_08",
+    "plate": "art/towns/port_08.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_08_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_08_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_08_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_09",
+    "plate": "art/towns/port_09.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_09_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_09_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_09_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_10",
+    "plate": "art/towns/port_10.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_10_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_10_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_10_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_11",
+    "plate": "art/towns/port_11.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_11_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_11_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_11_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_12",
+    "plate": "art/towns/port_12.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_12_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_12_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_12_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_13",
+    "plate": "art/towns/port_13.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_13_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_13_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_13_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_14",
+    "plate": "art/towns/port_14.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_14_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_14_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_14_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_15",
+    "plate": "art/towns/port_15.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_15_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_15_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_15_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_16",
+    "plate": "art/towns/port_16.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_16_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_16_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_16_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_17",
+    "plate": "art/towns/port_17.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_17_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_17_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_17_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_18",
+    "plate": "art/towns/port_18.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_18_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_18_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_18_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_19",
+    "plate": "art/towns/port_19.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_19_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_19_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_19_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_20",
+    "plate": "art/towns/port_20.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_20_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_20_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_20_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_21",
+    "plate": "art/towns/port_21.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_21_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_21_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_21_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_22",
+    "plate": "art/towns/port_22.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_22_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_22_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_22_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_23",
+    "plate": "art/towns/port_23.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_23_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_23_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_23_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_24",
+    "plate": "art/towns/port_24.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_24_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_24_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_24_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_25",
+    "plate": "art/towns/port_25.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_25_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_25_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_25_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_26",
+    "plate": "art/towns/port_26.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_26_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_26_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_26_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "bordeaux",
+    "plate": "art/towns/bordeaux.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/bordeaux_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/bordeaux_streets.json",
+    "streets_ok": true,
+    "doors": "data/bordeaux_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_28",
+    "plate": "art/towns/port_28.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_28_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_28_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_28_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_29",
+    "plate": "art/towns/port_29.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_29_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_29_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_29_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_30",
+    "plate": "art/towns/port_30.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_30_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_30_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_30_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_31",
+    "plate": "art/towns/port_31.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_31_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_31_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_31_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_32",
+    "plate": "art/towns/port_32.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_32_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_32_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_32_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_33",
+    "plate": "art/towns/port_33.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_33_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_33_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_33_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_34",
+    "plate": "art/towns/port_34.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_34_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_34_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_34_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_35",
+    "plate": "art/towns/port_35.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_35_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_35_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_35_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_36",
+    "plate": "art/towns/port_36.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_36_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_36_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_36_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_37",
+    "plate": "art/towns/port_37.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_37_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_37_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_37_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_38",
+    "plate": "art/towns/port_38.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_38_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_38_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_38_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_39",
+    "plate": "art/towns/port_39.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_39_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_39_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_39_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_40",
+    "plate": "art/towns/port_40.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_40_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_40_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_40_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_41",
+    "plate": "art/towns/port_41.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_41_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_41_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_41_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_42",
+    "plate": "art/towns/port_42.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_42_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_42_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_42_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_43",
+    "plate": "art/towns/port_43.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_43_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_43_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_43_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_44",
+    "plate": "art/towns/port_44.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_44_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_44_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_44_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_45",
+    "plate": "art/towns/port_45.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_45_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_45_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_45_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "panama",
+    "plate": "art/towns/panama.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/panama_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/panama_streets.json",
+    "streets_ok": true,
+    "doors": "data/panama_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_47",
+    "plate": "art/towns/port_47.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_47_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_47_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_47_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_48",
+    "plate": "art/towns/port_48.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_48_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_48_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_48_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_49",
+    "plate": "art/towns/port_49.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_49_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_49_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_49_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_50",
+    "plate": "art/towns/port_50.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_50_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_50_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_50_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_51",
+    "plate": "art/towns/port_51.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_51_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_51_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_51_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "pernambuco",
+    "plate": "art/towns/pernambuco.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/pernambuco_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/pernambuco_streets.json",
+    "streets_ok": true,
+    "doors": "data/pernambuco_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "rio",
+    "plate": "art/towns/rio.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/rio_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/rio_streets.json",
+    "streets_ok": true,
+    "doors": "data/rio_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_54",
+    "plate": "art/towns/port_54.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_54_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_54_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_54_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_55",
+    "plate": "art/towns/port_55.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_55_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_55_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_55_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "cayenne",
+    "plate": "art/towns/cayenne.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/cayenne_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/cayenne_streets.json",
+    "streets_ok": true,
+    "doors": "data/cayenne_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "madeira",
+    "plate": "art/towns/madeira.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/madeira_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/madeira_streets.json",
+    "streets_ok": true,
+    "doors": "data/madeira_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_58",
+    "plate": "art/towns/port_58.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_58_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_58_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_58_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_59",
+    "plate": "art/towns/port_59.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_59_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_59_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_59_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_60",
+    "plate": "art/towns/port_60.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_60_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_60_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_60_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_61",
+    "plate": "art/towns/port_61.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_61_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_61_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_61_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_62",
+    "plate": "art/towns/port_62.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_62_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_62_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_62_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_63",
+    "plate": "art/towns/port_63.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_63_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_63_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_63_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_64",
+    "plate": "art/towns/port_64.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_64_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_64_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_64_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_65",
+    "plate": "art/towns/port_65.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_65_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_65_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_65_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_66",
+    "plate": "art/towns/port_66.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_66_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_66_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_66_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_67",
+    "plate": "art/towns/port_67.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_67_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_67_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_67_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_68",
+    "plate": "art/towns/port_68.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_68_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_68_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_68_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_69",
+    "plate": "art/towns/port_69.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_69_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_69_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_69_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_70",
+    "plate": "art/towns/port_70.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_70_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_70_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_70_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_71",
+    "plate": "art/towns/port_71.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_71_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_71_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_71_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_72",
+    "plate": "art/towns/port_72.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_72_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_72_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_72_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_73",
+    "plate": "art/towns/port_73.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_73_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_73_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_73_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "massawa",
+    "plate": "art/towns/massawa.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/massawa_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/massawa_streets.json",
+    "streets_ok": true,
+    "doors": "data/massawa_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_75",
+    "plate": "art/towns/port_75.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_75_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_75_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_75_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "basra",
+    "plate": "art/towns/basra.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/basra_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/basra_streets.json",
+    "streets_ok": true,
+    "doors": "data/basra_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_77",
+    "plate": "art/towns/port_77.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_77_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_77_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_77_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_78",
+    "plate": "art/towns/port_78.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_78_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_78_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_78_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_79",
+    "plate": "art/towns/port_79.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_79_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_79_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_79_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_80",
+    "plate": "art/towns/port_80.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_80_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_80_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_80_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_81",
+    "plate": "art/towns/port_81.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_81_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_81_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_81_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_82",
+    "plate": "art/towns/port_82.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_82_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_82_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_82_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_83",
+    "plate": "art/towns/port_83.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_83_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_83_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_83_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_84",
+    "plate": "art/towns/port_84.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_84_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_84_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_84_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_85",
+    "plate": "art/towns/port_85.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_85_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_85_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_85_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_86",
+    "plate": "art/towns/port_86.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_86_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_86_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_86_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_87",
+    "plate": "art/towns/port_87.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_87_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_87_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_87_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_88",
+    "plate": "art/towns/port_88.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_88_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_88_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_88_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_89",
+    "plate": "art/towns/port_89.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_89_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_89_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_89_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_90",
+    "plate": "art/towns/port_90.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_90_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_90_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_90_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_91",
+    "plate": "art/towns/port_91.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_91_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_91_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_91_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_92",
+    "plate": "art/towns/port_92.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_92_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_92_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_92_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_93",
+    "plate": "art/towns/port_93.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_93_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_93_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_93_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_94",
+    "plate": "art/towns/port_94.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_94_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_94_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_94_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_95",
+    "plate": "art/towns/port_95.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_95_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_95_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_95_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_96",
+    "plate": "art/towns/port_96.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_96_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_96_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_96_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "port_97",
+    "plate": "art/towns/port_97.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/port_97_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/port_97_streets.json",
+    "streets_ok": true,
+    "doors": "data/port_97_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "sakai",
+    "plate": "art/towns/sakai.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/sakai_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/sakai_streets.json",
+    "streets_ok": true,
+    "doors": "data/sakai_doors.json",
+    "doors_ok": true
+   },
+   {
+    "town": "nagasaki",
+    "plate": "art/towns/nagasaki.png",
+    "plate_ok": true,
+    "plate_size": [
+     256,
+     256
+    ],
+    "tiles": "data/nagasaki_tiles.json",
+    "tiles_ok": true,
+    "streets": "data/nagasaki_streets.json",
+    "streets_ok": true,
+    "doors": "data/nagasaki_doors.json",
+    "doors_ok": true
+   }
+  ]
+ },
+ "interiors": {
+  "folders": 100,
+  "distinct_plates": 13,
+  "detail": {
+   "basra": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "bordeaux": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "cayenne": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png"
+   ],
+   "istanbul": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_05.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "lisbon": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_05.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "madeira": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "massawa": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png",
+    "room_12.png"
+   ],
+   "nagasaki": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png"
+   ],
+   "panama": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png"
+   ],
+   "pernambuco": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_03": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_04": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_11.png"
+   ],
+   "port_05": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png"
+   ],
+   "port_06": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_07": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_08": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_05.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_09": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_10": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_11": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_12": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_11.png"
+   ],
+   "port_13": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_14": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_15": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png"
+   ],
+   "port_16": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_17": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png"
+   ],
+   "port_18": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_19": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_20": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_21": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png"
+   ],
+   "port_22": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_23": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_24": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_11.png"
+   ],
+   "port_25": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_26": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png"
+   ],
+   "port_28": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_29": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_05.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_30": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_31": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_32": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_33": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_05.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_34": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_35": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_36": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png"
+   ],
+   "port_37": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_38": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_39": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_40": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_41": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_42": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png"
+   ],
+   "port_43": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_44": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_11.png"
+   ],
+   "port_45": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_47": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_48": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_49": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png"
+   ],
+   "port_50": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_51": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_54": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_55": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_58": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_59": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_60": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_61": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_62": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_63": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_64": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_11.png"
+   ],
+   "port_65": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_66": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_67": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_68": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png"
+   ],
+   "port_69": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_70": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_71": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_72": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png"
+   ],
+   "port_73": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_75": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_77": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_78": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png"
+   ],
+   "port_79": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_80": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_81": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png"
+   ],
+   "port_82": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_83": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_84": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_85": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png"
+   ],
+   "port_86": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_87": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_88": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_89": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png"
+   ],
+   "port_90": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png"
+   ],
+   "port_91": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_92": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_93": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_11.png"
+   ],
+   "port_94": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_95": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "port_96": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png"
+   ],
+   "port_97": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_11.png"
+   ],
+   "rio": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ],
+   "sakai": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png"
+   ],
+   "seville": [
+    "room_00.png",
+    "room_01.png",
+    "room_02.png",
+    "room_03.png",
+    "room_04.png",
+    "room_05.png",
+    "room_06.png",
+    "room_07.png",
+    "room_08.png",
+    "room_09.png",
+    "room_10.png",
+    "room_11.png"
+   ]
+  }
+ },
+ "portraits": {
+  "story_plates": 60,
+  "named_bindings": 35,
+  "missing_bindings": [],
+  "officer_faces": 60,
+  "story_list": [
+   "alberto",
+   "ali",
+   "antonio",
+   "camillo",
+   "catalina",
+   "catalina_formation",
+   "domingo",
+   "ending_fin",
+   "ending_koei",
+   "enrico",
+   "epilogue_ali",
+   "epilogue_catalina",
+   "epilogue_ernst",
+   "epilogue_joao",
+   "epilogue_otto",
+   "epilogue_pietro",
+   "ernst",
+   "fabrice",
+   "ferrero_steward",
+   "ghisi",
+   "gilbert",
+   "henry",
+   "joao",
+   "king",
+   "leon",
+   "lisbon_family",
+   "lisbon_reward",
+   "lisbon_trial",
+   "lucia",
+   "lucia_mother",
+   "madeira_encounter",
+   "martinez",
+   "massawa_battle",
+   "massawa_maneuver_1",
+   "massawa_maneuver_2",
+   "massawa_maneuver_3",
+   "massawa_maneuver_4",
+   "massawa_second_battle",
+   "massawa_second_maneuver_1",
+   "massawa_second_maneuver_2",
+   "massawa_second_maneuver_3",
+   "massawa_second_maneuver_4",
+   "massawa_sortie",
+   "matthew",
+   "mercator",
+   "mother",
+   "otto",
+   "paula",
+   "perot",
+   "pietro",
+   "radia",
+   "rocco",
+   "rudolf",
+   "safa",
+   "salim",
+   "sanudo",
+   "shylock",
+   "staten",
+   "suleiman",
+   "yard_encounter"
+  ]
+ },
+ "dialogue": {
+  "ali": {
+   "table": "data/ali_dialogue.json",
+   "scenes": 75,
+   "entries": 433,
+   "avg_pages": 5.77,
+   "empty_scenes": [],
+   "kana_scenes": [],
+   "no_han_scenes": [],
+   "placeholders": [
+    "{allies}",
+    "{bars}"
+   ],
+   "keys": [
+    "accept_assignment",
+    "assignment",
+    "assignment_no_loan",
+    "bank",
+    "basra",
+    "before_yard_bank",
+    "before_yard_inn",
+    "before_yard_tavern",
+    "collection_reminder",
+    "collection_short",
+    "decline_assignment",
+    "decoy",
+    "decoy_pier",
+    "duchess",
+    "ending",
+    "fame_notice",
+    "family",
+    "fifty",
+    "first_sail",
+    "first_sultan",
+    "gift",
+    "house",
+    "invested_no",
+    "invested_yes",
+    "investment",
+    "japan_search",
+    "joao",
+    "letter",
+    "lodging",
+    "lodging_accept",
+    "lodging_decline",
+    "nagasaki_pier",
+    "nagasaki_tip",
+    "no_letter",
+    "notice",
+    "offer_immediate_payment",
+    "offer_payment",
+    "office",
+    "paid_bank",
+    "paid_tavern",
+    "paid_yard",
+    "pietro",
+    "pietro_no_loan",
+    "quote",
+    "quote_firm",
+    "rank",
+    "repairs",
+    "repay_bank",
+    "repay_pier",
+    "repay_tavern",
+    "repay_yard",
+    "return_funds",
+    "return_reminder",
+    "royal_request",
+    "rumor",
+    "safa",
+    "safa_home",
+    "safa_reminder",
+    "safa_revisit",
+    "sakai",
+    "sakai_no_loan",
+    "sakai_pier",
+    "second_sultan",
+    "ship",
+    "short_funds",
+    "tavern",
+    "thirty",
+    "transfer",
+    "venice_departure",
+    "wait_bank",
+    "wait_pier",
+    "wait_tavern",
+    "wait_yard",
+    "war_rumor",
+    "wealth"
+   ]
+  },
+  "catalina": {
+   "table": "data/catalina_dialogue.json",
+   "scenes": 78,
+   "entries": 752,
+   "avg_pages": 9.64,
+   "empty_scenes": [],
+   "kana_scenes": [],
+   "no_han_scenes": [],
+   "placeholders": [
+    "{ship}",
+    "{tip}"
+   ],
+   "keys": [
+    "aksum",
+    "aksum_directions",
+    "alexandria",
+    "ali_directions",
+    "allies",
+    "avoid_lisbon_manor",
+    "avoid_lisbon_tavern",
+    "briefing",
+    "captive",
+    "ceuta",
+    "ceuta_tavern",
+    "chase_one",
+    "chase_two",
+    "council",
+    "defection",
+    "encouragement",
+    "exit_after_joao",
+    "first_intercept",
+    "first_lead",
+    "first_passage",
+    "foreign_inn",
+    "joao_rumor",
+    "joao_tavern",
+    "lisbon_inn",
+    "lisbon_manor",
+    "lisbon_tavern",
+    "lucia_delay",
+    "lucia_due",
+    "lucia_hour",
+    "lucia_late",
+    "lucia_left",
+    "lucia_preparing",
+    "lucia_wait",
+    "lucia_wait_street",
+    "manor_greeting",
+    "manor_reward",
+    "martinez",
+    "martinez_intercept",
+    "massawa",
+    "massawa_city",
+    "massawa_directions",
+    "massawa_office",
+    "massawa_search",
+    "missed_yard",
+    "orders",
+    "ottoman_intercept",
+    "perot_after",
+    "perot_exchange",
+    "perot_fight",
+    "perot_found",
+    "perot_intercept",
+    "perot_intro",
+    "perot_office",
+    "perot_return",
+    "perot_search",
+    "perot_tavern",
+    "perot_tip",
+    "pier_meeting",
+    "refusal",
+    "rudolf",
+    "rudolf_rescue",
+    "rudolf_won",
+    "rumor",
+    "saber",
+    "second_intercept",
+    "second_lead",
+    "second_passage",
+    "seizure",
+    "shipyard",
+    "south_no_lead",
+    "south_search",
+    "third_lead",
+    "warrant",
+    "wrong_pier",
+    "yard",
+    "yard_cleanup",
+    "yard_reminder",
+    "yard_scream"
+   ]
+  },
+  "otto": {
+   "table": "data/otto_dialogue.json",
+   "scenes": 54,
+   "entries": 410,
+   "avg_pages": 7.59,
+   "empty_scenes": [],
+   "kana_scenes": [],
+   "no_han_scenes": [],
+   "placeholders": [],
+   "keys": [
+    "accepted_challenge",
+    "amazon_reminder",
+    "armada_one",
+    "armada_two",
+    "audience",
+    "bacchus",
+    "bargain",
+    "caribbean_tip",
+    "challenge",
+    "challenge_news",
+    "commission",
+    "declined_challenge",
+    "declined_intro",
+    "deployment",
+    "domingo_reminder",
+    "ending",
+    "find_commander",
+    "full_price",
+    "ghost",
+    "ghost_story",
+    "guild",
+    "intelligence",
+    "interrupted",
+    "last_encounter",
+    "last_victory",
+    "launch",
+    "market",
+    "matthew",
+    "matthew_draw",
+    "matthew_joins",
+    "matthew_loss",
+    "matthew_win",
+    "meeting",
+    "meeting_early",
+    "meeting_inn",
+    "missed",
+    "nantes_reminder",
+    "offer",
+    "offer_intro",
+    "offshore_reminder",
+    "pier",
+    "poor",
+    "promise_penalty",
+    "promise_warning",
+    "pursuer",
+    "refused_price",
+    "reprimand",
+    "retry_challenge",
+    "royal_order",
+    "scout",
+    "seville",
+    "simpleton",
+    "spare",
+    "victory"
+   ]
+  },
+  "pietro": {
+   "table": "data/pietro_dialogue.json",
+   "scenes": 30,
+   "entries": 223,
+   "avg_pages": 7.43,
+   "empty_scenes": [],
+   "kana_scenes": [],
+   "no_han_scenes": [],
+   "placeholders": [
+    "{fortune}",
+    "{guardian}",
+    "{rescue}"
+   ],
+   "keys": [
+    "ali",
+    "camilo",
+    "commission",
+    "debt",
+    "debt_bank",
+    "debt_church",
+    "debt_inn",
+    "delivery",
+    "diary",
+    "discount",
+    "discount_origin",
+    "ending",
+    "ernst",
+    "first_departure",
+    "first_japan",
+    "fortune",
+    "full_bag",
+    "full_price",
+    "full_price_origin",
+    "guardian",
+    "medal",
+    "price",
+    "renew_sponsor",
+    "rescue",
+    "rumor",
+    "sale",
+    "sponsor",
+    "sponsor_explain",
+    "sponsor_question",
+    "staff_departure"
+   ]
+  },
+  "ernst_inline": {
+   "scenes": 21,
+   "keys": [
+    "academy",
+    "atlas_publication",
+    "atlas_reputation",
+    "chang_an",
+    "contract",
+    "departure_reminder",
+    "epilogue",
+    "first_pier",
+    "paula",
+    "paula_memory",
+    "renew",
+    "report",
+    "report_with_paula",
+    "workshop_hint",
+    "yellow_river",
+    "yellow_sea_miss",
+    "yellow_sea_rumor",
+    "zipang_arrival",
+    "zipang_dream",
+    "zipang_northeast",
+    "zipang_unknown"
+   ]
+  }
+ },
+ "requested_but_missing": {
+  "ali": [
+   "ali_next",
+   "ali_no",
+   "ali_yes"
+  ],
+  "catalina": [
+   "campaign_decline",
+   "campaign_next",
+   "campaign_settle"
+  ],
+  "otto": [
+   "otto_bargain",
+   "otto_next",
+   "otto_no",
+   "otto_pay",
+   "otto_settle",
+   "otto_yes"
+  ],
+  "pietro": [
+   "pay_2000",
+   "pietro_next",
+   "sponsor_listen",
+   "sponsor_skip"
+  ]
+ },
+ "music": {
+  "referenced": 6,
+  "files": 15,
+  "missing": [],
+  "unused": [
+   "battle",
+   "ending",
+   "sea_ali",
+   "sea_catalina",
+   "sea_ernst",
+   "sea_joao",
+   "sea_otto",
+   "sea_pietro",
+   "title"
+  ]
+ },
+ "totals": {
+  "png": 1140,
+  "towns": 100,
+  "story_plates": 60,
+  "dialogue_scenes": 237,
+  "dialogue_entries": 1818,
+  "problems": [
+   "缺少 data/seville_doors.json"
+  ]
+ }
+}
