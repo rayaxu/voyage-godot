@@ -1,0 +1,51 @@
+[
+ {
+  "file": "story0.json",
+  "id": 0,
+  "title": "公共剧本 (SNR0)",
+  "lines": 192,
+  "speakers": 0
+ },
+ {
+  "file": "story1.json",
+  "id": 1,
+  "title": "约翰·法雷尔 (SNR1)",
+  "lines": 1314,
+  "speakers": 12
+ },
+ {
+  "file": "story2.json",
+  "id": 2,
+  "title": "卡特琳娜·艾兰茨 (SNR2)",
+  "lines": 915,
+  "speakers": 15
+ },
+ {
+  "file": "story3.json",
+  "id": 3,
+  "title": "奥托·斯宾诺拉 (SNR3)",
+  "lines": 649,
+  "speakers": 8
+ },
+ {
+  "file": "story4.json",
+  "id": 4,
+  "title": "恩斯特·洛佩斯 (SNR4)",
+  "lines": 233,
+  "speakers": 4
+ },
+ {
+  "file": "story5.json",
+  "id": 5,
+  "title": "皮耶德·康迪 (SNR5)",
+  "lines": 354,
+  "speakers": 6
+ },
+ {
+  "file": "story6.json",
+  "id": 6,
+  "title": "阿兰·维斯特 (SNR6)",
+  "lines": 989,
+  "speakers": 7
+ }
+]
