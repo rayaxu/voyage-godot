@@ -1,0 +1,48 @@
+extends RefCounted
+## Ship plates for the 25 hull types.
+##
+## Files live in art/ships/<model id>.png and come from the DOS remake's HD
+## redraws (see art/ships/SOURCE.md). Anything that needs a hull picture —
+## battle view, shipyard list, fleet panel — should ask here instead of
+## hard-coding a path.
+
+const DIR := "res://art/ships/"
+const MODELS := [
+	"barcha", "hansa_cog", "md_ship_02", "md_ship_03", "md_ship_04",
+	"caravela_latina", "md_ship_06", "brigantine", "nao", "carrack",
+	"md_ship_10", "md_ship_11", "md_ship_12", "md_ship_13", "md_ship_14",
+	"md_ship_15", "md_ship_16", "md_ship_17", "light_galley", "flanders_galley",
+	"md_ship_20", "md_ship_21", "md_ship_22", "md_ship_23", "md_ship_24",
+]
+
+static var _cache := {}
+
+
+static func plate(model: String) -> Texture2D:
+	if model.is_empty():
+		return null
+	if _cache.has(model):
+		return _cache[model]
+	var path := DIR + model + ".png"
+	var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	_cache[model] = texture
+	return texture
+
+
+static func plate_at(index: int) -> Texture2D:
+	if index < 0 or index >= MODELS.size():
+		return null
+	return plate(MODELS[index])
+
+
+static func model_index(model: String) -> int:
+	return MODELS.find(model)
+
+
+## Every model that actually has a picture on disk, for audits.
+static func missing() -> Array:
+	var gaps := []
+	for model: String in MODELS:
+		if not ResourceLoader.exists(DIR + model + ".png"):
+			gaps.append(model)
+	return gaps
