@@ -34,6 +34,7 @@ const Cartography = preload("res://cartography.gd")
 const Nagasaki = preload("res://joao_nagasaki.gd")
 const Massawa = preload("res://joao_massawa.gd")
 const Harbors = preload("res://md_harbors.gd")
+const Daily = preload("res://joao_daily.gd")
 static var TOWN_IDS := Harbors.town_ids()
 const Pursuit = preload("res://joao_pursuit.gd")
 const Crown = preload("res://joao_crown_story.gd")
@@ -612,6 +613,7 @@ const MOTHER_LINES := [
 var _church_gift := "pending"
 var _second_church_visit := false
 var _departed := false
+var daily_visits: Dictionary = {}
 var _departure_confirmation := false
 var _water_tenths := 0
 var _food_tenths := 0
@@ -3864,6 +3866,68 @@ func apply_campaign_ship_damage(settlement: Dictionary) -> void:
 				owned.ammo = escort.ammo
 				_set_escort_crew(owned, int(escort.crew))
 			break
+
+
+## Where the revisit greetings apply, or "" when this location has none.
+func daily_place() -> String:
+	if captain_id != "joao":
+		return ""
+	match location:
+		"manor": return "manor"
+		"home": return "manor_leon"
+		"pier": return "pier" if _ship else ""
+		"inn": return "tavern"
+		"church":
+			if _enrico or nagasaki.stage == Nagasaki.COMPLETE: return "church"
+	return ""
+
+
+func note_daily_visit(place: String) -> void:
+	if place.is_empty():
+		return
+	daily_visits[place] = int(daily_visits.get(place, 0)) + 1
+
+
+## Cycle position for `place`. Session visits rotate first, the calendar keeps
+## it stable after a reload instead of replaying the same line forever.
+func daily_index(place: String) -> int:
+	var count := Daily.count(place)
+	if count <= 0:
+		return 0
+	var visits := maxi(0, int(daily_visits.get(place, 0)) - 1)
+	return posmod(visits + _bank_elapsed_days * 2 + seville_tick / 8, count)
+
+
+func _story_quiet() -> bool:
+	if not ali.scene.is_empty() or not otto.scene.is_empty() or not campaign.scene.is_empty():
+		return false
+	if not pietro.scene.is_empty() or not ernst.scene.is_empty():
+		return false
+	if not finale.scene.is_empty() or not nagasaki.scene.is_empty() or not massawa.scene.is_empty():
+		return false
+	if not pursuit.scene.is_empty() or not crown.scene.is_empty():
+		return false
+	if tavern_page >= 0 or farewell_page >= 0 or mother_page >= 0:
+		return false
+	return true
+
+
+## Revisit greeting for this location, "" when a scene owns the panel.
+func daily_greeting() -> String:
+	if not _departed or location == "sea" or not _story_quiet():
+		return ""
+	var place := daily_place()
+	if place.is_empty():
+		return ""
+	var row: Dictionary = Daily.line(place, daily_index(place))
+	return str(row.get("text", ""))
+
+
+func daily_speaker() -> String:
+	var place := daily_place()
+	if place.is_empty() or not _story_quiet():
+		return ""
+	return str(Daily.line(place, daily_index(place)).get("speaker", ""))
 
 
 func _story_piracy_fame() -> int:

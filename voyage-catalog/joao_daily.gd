@@ -16,6 +16,14 @@ static func places() -> Array:
 	return TABLE.data.get("entries", {}).keys()
 
 
+## How many greetings `place` cycles through, 0 when unknown.
+static func count(place: String) -> int:
+	var entries: Dictionary = TABLE.data.get("entries", {})
+	if not entries.has(place):
+		return 0
+	return (entries[place].get("lines", []) as Array).size()
+
+
 ## Greeting for `place` on the n-th return. Empty when the place has no table.
 static func line(place: String, visits: int) -> Dictionary:
 	var entries: Dictionary = TABLE.data.get("entries", {})

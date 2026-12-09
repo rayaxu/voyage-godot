@@ -46,6 +46,7 @@ var _village_panel: PanelContainer
 var _sailing_status: Label
 var _epilogue: Control
 var _ending_seek := 0.0
+var _daily_seen := ""
 var _sea_save_tick := 0.0
 var _last_sea_checkpoint: Dictionary = {}
 var _last_sea_clock := -1
@@ -786,6 +787,15 @@ func _show_dialogue_text(side: VBoxContainer) -> void:
 	_label(side, game.title_text(), 23, GOLD)
 	if not game.finale.prize_summary().is_empty():
 		_label(side, game.finale.prize_summary(), 17, GOLD)
+	var place := game.daily_place()
+	if place != _daily_seen:
+		_daily_seen = place
+		game.note_daily_visit(place)
+	var greeting := game.daily_greeting()
+	if not greeting.is_empty():
+		var aside := _label(side, greeting, 16)
+		aside.modulate = Color(1, 1, 1, 0.72)
+		aside.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var line := game.narrative_text().split("　", true, 1)
 	var speaker := HBoxContainer.new()
 	side.add_child(speaker)
