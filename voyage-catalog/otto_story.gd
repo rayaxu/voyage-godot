@@ -1,6 +1,10 @@
 extends RefCounted
 
 const LINES = preload("res://data/otto_dialogue.json")
+## 开篇场景与 story_zh 消息编号的对应表（已逐条核对的部分）；没有的场景仍用 LINES。
+const OPENING_MAP = preload("res://data/otto_opening_map.json")
+const StoryPlayer = preload("res://story_player.gd")
+var player_names := ["奥托", "斯宾诺拉"]
 const Battle = preload("res://naval_battle.gd")
 const Duel = preload("res://joao_yard_duel.gd")
 const MATTHEW_STATS := {"strength":70,"fencing":10,"family":2,"weapon":20,"armor":20}
@@ -100,7 +104,49 @@ func sea_day(_continuous: int,_fame: int,g) -> void:
 	if stage == LAST_BATTLE and g._bank_elapsed_days >= due and target.x < 0:target = Vector2(170,312)
 
 func text() -> String:
+	if not scene.is_empty() and _has_opening_map():
+		var mapped := _opening_text()
+		if not mapped.is_empty():
+			return mapped
 	return LINES.data[scene][page] if not scene.is_empty() else ""
+
+
+## 这个场景是否已接进 story_zh 的消息编号。
+func _has_opening_map() -> bool:
+	return (OPENING_MAP.data.get("scenes", {}) as Dictionary).has(scene)
+
+
+## 把当前页对应的消息区间拼成一行「说话人　台词」。
+func _opening_text() -> String:
+	var pages: Array = (OPENING_MAP.data["scenes"] as Dictionary).get(scene, [])
+	if page < 0 or page >= pages.size():
+		return ""
+	var span: Array = pages[page]
+	var first := StoryPlayer.record("otto", "%04d" % int(span[0]),
+		str(player_names[0]), str(player_names[1]))
+	if first.is_empty():
+		return ""
+	var speaker := str(first["speaker"])
+	var bodies: Array[String] = []
+	for id in range(int(span[0]), int(span[1]) + 1):
+		var entry := StoryPlayer.record("otto", "%04d" % id,
+			str(player_names[0]), str(player_names[1]))
+		if entry.is_empty() or bool(entry["name_only"]):
+			continue
+		bodies.append(str(entry["text"]))
+	if bodies.is_empty():
+		return speaker
+	return "%s　%s" % [speaker, " / ".join(bodies)]
+
+
+## 当前页对应的消息编号（没有接进映射表就返回空串）。
+func script_message_id() -> String:
+	if not _has_opening_map():
+		return ""
+	var pages: Array = (OPENING_MAP.data["scenes"] as Dictionary).get(scene, [])
+	if page < 0 or page >= pages.size():
+		return ""
+	return "%04d" % int((pages[page] as Array)[0])
 
 func actions(cash:int) -> Array[Dictionary]:
 	if duel!=null:

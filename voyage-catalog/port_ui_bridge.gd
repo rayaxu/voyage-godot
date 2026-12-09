@@ -1,0 +1,280 @@
+extends RefCounted
+class_name PortUIBridge
+
+## Translates between the port UI (own vocabulary: palace/home/yard/church/pier/
+## inn/shop/market/guild/bank) and this project's model, so the UI stays a dumb
+## view and the game keeps its single action vocabulary.
+
+const LISBON_SLOTS := {"inn": 1, "pier": 3, "home": 7, "bank": 8, "market": 0,
+	"guild": 6, "yard": 2, "church": 10, "shop": 9, "palace": 5}
+const SUPPLY_SCALE := 10
+const Outfitter := preload("res://outfitter.gd")
+const Street := preload("res://lisbon_street.gd")
+const Court := preload("res://court.gd")
+const PORT_NAMES := {
+	"lisbon": "里斯本", "seville": "塞维利亚", "bordeaux": "波尔多", "madeira": "马德拉",
+	"massawa": "马萨瓦", "basra": "巴士拉", "istanbul": "伊斯坦布尔", "nagasaki": "长崎",
+	"sakai": "堺", "rio": "里约", "cayenne": "卡宴", "panama": "巴拿马",
+	"pernambuco": "伯南布哥", "ceuta": "休达", "alexandria": "亚历山大",
+}
+
+
+## The game action that opens a facility from the Lisbon street page. In the home
+## town the model takes the facility name itself ("market", "inn", …); the
+## `door_N` form only exists for foreign towns.
+static func facility_action(facility_id: String) -> String:
+	return facility_id if LISBON_SLOTS.has(facility_id) else ""
+
+
+## Which MD town dataset drives the map for this location.
+static func port_id(game) -> String:
+	var foreign := str(game.foreign_port())
+	return foreign if not foreign.is_empty() else "lisbon"
+
+
+## Town clock and lighting come from the voyage clock (seville_tick is in
+## half-hours: 48 per day), so the port UI never invents its own time of day.
+static func hour_of(game) -> int:
+	@warning_ignore("integer_division")
+	return clampi(int(game.seville_tick) / 2, 0, 23)
+
+
+static func hour_text(game) -> String:
+	var tick := int(game.seville_tick)
+	@warning_ignore("integer_division")
+	var hour := clampi(tick / 2, 0, 23)
+	return "%02d:%02d" % [hour, 30 if tick % 2 == 1 else 0]
+
+
+static func time_phase(game) -> int:
+	var hour := hour_of(game)
+	if hour >= 22 or hour <= 5:
+		return 2  # 02:00 秘宝夜
+	if hour >= 18:
+		return 1
+	return 0
+
+
+static func has_md_town(id: String) -> bool:
+	return (ResourceLoader.exists("res://art/towns/%s.png" % id)
+		and FileAccess.file_exists("res://data/%s_tiles.json" % id)
+		and FileAccess.file_exists("res://data/%s_streets.json" % id))
+
+
+## Item shop stock, straight from the model: `Outfitter.stock()` already returns a
+## fourth, night-only slot between 02:00 and 02:30 (tick 4–5), which is exactly the
+## 02:00 treasure window the port UI advertises.
+static func shop_items(game) -> Array:
+	var port := int(game.current_port_id())
+	var tick := int(game.seville_tick)
+	var night := Outfitter.is_night(tick)
+	var day_stock := Outfitter.stock(port, 16)
+	var out: Array = []
+	for id: int in Outfitter.stock(port, tick):
+		var record: Dictionary = Outfitter.item(id)
+		if record.is_empty():
+			continue
+		out.append({
+			"id": "outfit_%d" % id,
+			"action": "outfit_buy_%d" % id,
+			"name": str(record.name),
+			"price": int(record.price),
+			"desc": str(record.summary) + str(Outfitter.description(record)),
+			"owned": str(record.name) in game.inventory,
+			"secret": night and not (id in day_stock),
+		})
+	return out
+
+
+## Door cell per facility for the current town. Lisbon keeps the cells the street
+## walker uses; a foreign port reads the slot table the game already extracted
+## from the ROM (facility_steps), so both views agree on the same doors.
+static func town_doors(game) -> Dictionary:
+	var out := {}
+	if str(game.foreign_port()).is_empty():
+		for id: String in Street.ENTRANCES:
+			out[id] = Street.ENTRANCES[id]
+		return out
+	var steps: Dictionary = game.facility_steps()
+	for id: String in LISBON_SLOTS:
+		var slot: int = int(LISBON_SLOTS[id])
+		if steps.has(slot):
+			out[id] = steps[slot]
+	return out
+
+
+## MD 原版行走图：art/actors/<captain>_{up,down,left,right}.png（16×16，四向）。
+static func walk_poses(game) -> Dictionary:
+	var out := {}
+	var captain := str(game.captain_id)
+	for direction in ["up", "down", "left", "right"]:
+		var path := "res://art/actors/%s_%s.png" % [captain, direction]
+		if ResourceLoader.exists(path):
+			out[direction] = load(path)
+	return out
+
+
+## 主角立绘（64×80，来自 art/captains/<captain>.png），给港口 UI 左上角用。
+static func captain_portrait(game) -> Texture2D:
+	var captain := str(game.captain_id)
+	for path in ["res://art/captains/%s.png" % captain, "res://art/captains/joao.png"]:
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
+
+
+## 城内百姓的行走图。优先用从原版抓帧里切出来的 `npc_town_*`（24×32，四向），
+## 没有时退回早期用主角换色做的占位图。
+static func npc_poses() -> Dictionary:
+	var out := {}
+	var town := {}
+	for direction in ["up", "down", "left", "right"]:
+		var path := "res://art/actors/npc_town_%s.png" % direction
+		if ResourceLoader.exists(path):
+			town[direction] = load(path)
+	for id in ["npc_sailor", "npc_merchant", "npc_guard"]:
+		var poses := {}
+		if not town.is_empty():
+			poses = town.duplicate()
+		else:
+			for direction in ["up", "down", "left", "right"]:
+				var path := "res://art/actors/%s_%s.png" % [id, direction]
+				if ResourceLoader.exists(path):
+					poses[direction] = load(path)
+		if not poses.is_empty():
+			out[id] = poses
+	return out
+
+
+## Port display name. `game.port_display_name()` only works for foreign towns
+## (it indexes the discovery port table), so the bridge keeps its own table.
+static func port_name(game) -> String:
+	var pid := port_id(game)
+	return str(PORT_NAMES.get(pid, pid))
+
+
+## 各设施此刻是否营业。读模型的 `facility_open()`（营业时间 + 剧情解锁）；
+## 宅邸除外——回自家宅邸不受营业时间限制，标成「闭市」会误导。
+static func facility_open_map(game) -> Dictionary:
+	var out := {}
+	for id: String in LISBON_SLOTS:
+		if id == "home":
+			out[id] = true
+			continue
+		out[id] = bool(game.facility_open(int(LISBON_SLOTS[id])))
+	return out
+
+
+## 状态栏里「当前在忙什么」的一行。只读模型里确实存在的旗标，不猜剧情；
+## 没有可说的就返回空串，状态栏那格自动隐藏。
+static func focus_text(game) -> String:
+	if game.at_workshop() and int(game.chart.client) == int(game.current_port_id()):
+		return "测绘委托 · 待交 %d 张" % int(game.chart.pending)
+	if bool(game.collector_contract):
+		return "公会委托"
+	var found := int(game.discoveries.total())
+	if found > 0:
+		return "发现 %d 处" % found
+	return ""
+
+
+## 国别纹章：按港口所属国换（Court.COUNTRY_NAMES 的顺序），中立/无主港留空。
+## 只有葡萄牙那枚是港口 UI 原带的，其余五枚是按同一规格画的（make_crests.py）。
+const CRESTS := ["crest_portugal", "crest_spain", "crest_ottoman",
+	"crest_england", "crest_italy", "crest_netherlands"]
+
+
+static func port_crest(pstate: Dictionary) -> String:
+	var owner := int(pstate.get("owner", -1))
+	if owner < 0 or owner >= CRESTS.size():
+		return ""
+	return CRESTS[owner]
+
+
+## 玩家与该港所属国的关系：本国 / 同盟 / 中立 / 敌对 / 交战中（关系值越低越紧张）。
+## 中立港（无主）没有关系可言，返回空串。
+static func port_relation(game, pstate: Dictionary) -> String:
+	var owner := int(pstate.get("owner", -1))
+	if owner < 0 or owner >= CRESTS.size():
+		return ""
+	if owner == int(game.fleet_flag()):
+		return "本国"
+	if owner == 6:  # 海盗旗
+		return "敌对"
+	var score := int(game.diplomacy.relation(int(game.fleet_flag()), owner))
+	if score >= 80:
+		return "同盟"
+	if score >= 55:
+		return "友好"
+	if score >= 40:
+		return "中立"
+	return "敌对"
+
+
+## Short line under the port name: home capital or "<nation> port".
+static func port_status(game, pstate: Dictionary) -> String:
+	if str(game.foreign_port()).is_empty():
+		return "本国首都"
+	var owner_id := int(pstate.get("owner", -1))
+	if owner_id >= 0 and owner_id < Court.COUNTRY_NAMES.size():
+		return "%s港口" % str(Court.COUNTRY_NAMES[owner_id])
+	return "外港"
+
+
+## Where the captain appears: the manor door in Lisbon, the pier elsewhere.
+static func _spawn_cell(game) -> Vector2i:
+	var doors := town_doors(game)
+	if str(game.foreign_port()).is_empty() and doors.has("home"):
+		return doors["home"]
+	if doors.has("pier"):
+		return doors["pier"]
+	return Vector2i(25, 13)
+
+
+## Everything the HUD prints, read from the live model. Numbers stay in the units
+## the UI already uses: supplies in barrels, hull as current/max.
+static func live_state(game, spawn_override := Vector2i(-1, -1)) -> Dictionary:
+	var date: Vector3i = game.calendar_date(int(game._bank_elapsed_days))
+	var pid := port_id(game)
+	var pstate: Dictionary = game.economy.port_state(int(game.current_port_id()))
+	var spawn := spawn_override if spawn_override.x >= 0 and spawn_override.y >= 0 else _spawn_cell(game)
+	return {
+		"captain_name": str(game.captain_name),
+		"title": "提督",
+		"year": date.x,
+		"month": date.y,
+		"day": date.z,
+		"voyage_day": maxi(0, int(game._sea_days) - int(game._departure_day)),
+		"focus": focus_text(game),
+		"facility_open": facility_open_map(game),
+		"time_phase": time_phase(game),
+		"hour_text": hour_text(game),
+		"gold": int(game.balance),
+		"bank_deposit": int(game.bank_account),
+		"food": int(round(float(game.fleet_supply("food")) / SUPPLY_SCALE)),
+		"water": int(round(float(game.fleet_supply("water")) / SUPPLY_SCALE)),
+		"crew": int(game._fleet_crew_count()),
+		"crew_max": int(game.sailor_capacity(0)),
+		"hull": int(game._flagship_hull()),
+		"hull_max": int(game._flagship_hull_max()),
+		"ships": int(game.fleet_prizes.size()) + 1,
+		"flagship_name": str(game._flagship_class().get("name", "")),
+		"cargo_used": int(game.hold_used()),
+		"cargo_max": int(game.hold_capacity()),
+		"doors": town_doors(game),
+		"spawn_cell": spawn,
+		"walk_poses": walk_poses(game),
+		"captain_portrait": captain_portrait(game),
+		"npc_poses": npc_poses(),
+		"items": shop_items(game),
+		"port": {
+			"id": pid,
+			"name": port_name(game),
+			"status": port_status(game, pstate),
+			"relation": port_relation(game, pstate),
+			"crest": port_crest(pstate),
+			"commerce": int(pstate.get("commerce", 0)),
+			"industry": int(pstate.get("industry", 0)),
+			"market_index": int(game.market_rates.average_percent(int(game.current_port_id()))),
+		},
+	}

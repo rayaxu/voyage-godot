@@ -74,6 +74,10 @@ const PAPER := Color("#fff4d2")
 const INK := Color("#182631")
 
 var dialogue_paused := false
+# 0 = anchored, 1 = half sail, 2 = full sail. The touch HUD drives this; the
+# keyboard helm keeps its old speed because the default is full sail.
+var sail_level := 2
+const SAIL_SCALES := [0.0, 0.5, 1.0]
 var _terrain := Terrain.new()
 var _ship := SPAWN
 var _heading := Vector2.UP
@@ -396,12 +400,49 @@ func _step_helm(helm: Vector2, delta: float) -> void:
 
 
 func _sailing_speed(vector: Vector2) -> float:
+	var scale: float = SAIL_SCALES[clampi(sail_level, 0, 2)]
 	if voyage_model == null:
-		return SPEED
+		return SPEED * scale
 	var course := Opening.SailingWeather.heading(vector)
 	var unit := vector.normalized().abs()
 	var cardinal := floorf(1.5 * voyage_model.sailing_knots(course)) / 8.0
-	return cardinal / maxf(unit.x, unit.y)
+	return cardinal / maxf(unit.x, unit.y) * scale
+
+
+## Read-only view of the voyage state for the touch HUD.
+func ship_position() -> Vector2:
+	return _ship
+
+
+func ship_heading() -> Vector2:
+	return _heading
+
+
+func chart_bounds() -> Rect2:
+	return CHART
+
+
+func terrain_size() -> Vector2i:
+	return Terrain.WORLD
+
+
+func terrain_is_water(cell: Vector2i) -> bool:
+	return _terrain.is_water(cell)
+
+
+## Chart positions of the home ports and every charted pier, for the mini-map.
+func port_points() -> Array[Vector2]:
+	var points: Array[Vector2] = [PORT, SEVILLE, BORDEAUX]
+	for id: int in Opening.REGIONAL_PIERS:
+		points.append(Opening.REGIONAL_PIERS[id][0])
+	return points
+
+
+func current_knots() -> int:
+	if voyage_model == null or sail_level == 0:
+		return 0
+	var course := Opening.SailingWeather.heading(_heading)
+	return roundi(voyage_model.sailing_knots(course) * SAIL_SCALES[clampi(sail_level, 0, 2)])
 
 
 func _advance(direction: Vector2, distance: float) -> void:

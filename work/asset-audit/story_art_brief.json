@@ -1,0 +1,295 @@
+{
+ "counts": {
+  "art_calls_literal": 10,
+  "story_plates": 60,
+  "captain_plates": 13,
+  "epilogue_keys_required": 8,
+  "intro_targets": 12,
+  "ending_targets": 12,
+  "named_speakers_without_art": 5,
+  "generic_speakers_without_art": 30
+ },
+ "problems": [],
+ "intro": [
+  {
+   "kind": "片头标语页",
+   "captain": "约翰",
+   "path": "art/captains/joao_tagline.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p001_f01485.png",
+   "note": "原版在选人后先出一句标语（例：風吹けば 海の果てまで），再出人物介绍板"
+  },
+  {
+   "kind": "片头人物介绍板",
+   "captain": "约翰",
+   "path": "art/captains/joao_intro.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p002_f01527.png",
+   "note": "姓名/年龄/身份三行＋立绘；原版为半身像＋羊皮纸底"
+  },
+  {
+   "kind": "片头标语页",
+   "captain": "卡特琳娜",
+   "path": "art/captains/catalina_tagline.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p001_f01485.png",
+   "note": "原版在选人后先出一句标语（例：風吹けば 海の果てまで），再出人物介绍板"
+  },
+  {
+   "kind": "片头人物介绍板",
+   "captain": "卡特琳娜",
+   "path": "art/captains/catalina_intro.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p002_f01527.png",
+   "note": "姓名/年龄/身份三行＋立绘；原版为半身像＋羊皮纸底"
+  },
+  {
+   "kind": "片头标语页",
+   "captain": "奥托",
+   "path": "art/captains/otto_tagline.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p001_f01485.png",
+   "note": "原版在选人后先出一句标语（例：風吹けば 海の果てまで），再出人物介绍板"
+  },
+  {
+   "kind": "片头人物介绍板",
+   "captain": "奥托",
+   "path": "art/captains/otto_intro.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p002_f01527.png",
+   "note": "姓名/年龄/身份三行＋立绘；原版为半身像＋羊皮纸底"
+  },
+  {
+   "kind": "片头标语页",
+   "captain": "恩斯特",
+   "path": "art/captains/ernst_tagline.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p001_f01485.png",
+   "note": "原版在选人后先出一句标语（例：風吹けば 海の果てまで），再出人物介绍板"
+  },
+  {
+   "kind": "片头人物介绍板",
+   "captain": "恩斯特",
+   "path": "art/captains/ernst_intro.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p002_f01527.png",
+   "note": "姓名/年龄/身份三行＋立绘；原版为半身像＋羊皮纸底"
+  },
+  {
+   "kind": "片头标语页",
+   "captain": "皮耶特罗",
+   "path": "art/captains/pietro_tagline.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p001_f01485.png",
+   "note": "原版在选人后先出一句标语（例：風吹けば 海の果てまで），再出人物介绍板"
+  },
+  {
+   "kind": "片头人物介绍板",
+   "captain": "皮耶特罗",
+   "path": "art/captains/pietro_intro.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p002_f01527.png",
+   "note": "姓名/年龄/身份三行＋立绘；原版为半身像＋羊皮纸底"
+  },
+  {
+   "kind": "片头标语页",
+   "captain": "阿里",
+   "path": "art/captains/ali_tagline.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p001_f01485.png",
+   "note": "原版在选人后先出一句标语（例：風吹けば 海の果てまで），再出人物介绍板"
+  },
+  {
+   "kind": "片头人物介绍板",
+   "captain": "阿里",
+   "path": "art/captains/ali_intro.png",
+   "size": "512x288",
+   "status": "missing",
+   "reference": "work/rom-reference/story_pages/p002_f01527.png",
+   "note": "姓名/年龄/身份三行＋立绘；原版为半身像＋羊皮纸底"
+  }
+ ],
+ "endings": [
+  {
+   "kind": "结局分镜 1·归国途中",
+   "captain": "约翰",
+   "path": "art/story/ending_joao_1.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  },
+  {
+   "kind": "结局分镜 2·报告与授勋",
+   "captain": "约翰",
+   "path": "art/story/ending_joao_2.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  },
+  {
+   "kind": "结局分镜 1·归国途中",
+   "captain": "卡特琳娜",
+   "path": "art/story/ending_catalina_1.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  },
+  {
+   "kind": "结局分镜 2·报告与授勋",
+   "captain": "卡特琳娜",
+   "path": "art/story/ending_catalina_2.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  },
+  {
+   "kind": "结局分镜 1·归国途中",
+   "captain": "奥托",
+   "path": "art/story/ending_otto_1.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  },
+  {
+   "kind": "结局分镜 2·报告与授勋",
+   "captain": "奥托",
+   "path": "art/story/ending_otto_2.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  },
+  {
+   "kind": "结局分镜 1·归国途中",
+   "captain": "恩斯特",
+   "path": "art/story/ending_ernst_1.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  },
+  {
+   "kind": "结局分镜 2·报告与授勋",
+   "captain": "恩斯特",
+   "path": "art/story/ending_ernst_2.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  },
+  {
+   "kind": "结局分镜 1·归国途中",
+   "captain": "皮耶特罗",
+   "path": "art/story/ending_pietro_1.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  },
+  {
+   "kind": "结局分镜 2·报告与授勋",
+   "captain": "皮耶特罗",
+   "path": "art/story/ending_pietro_2.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  },
+  {
+   "kind": "结局分镜 1·归国途中",
+   "captain": "阿里",
+   "path": "art/story/ending_ali_1.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  },
+  {
+   "kind": "结局分镜 2·报告与授勋",
+   "captain": "阿里",
+   "path": "art/story/ending_ali_2.png",
+   "size": "512x288",
+   "status": "missing",
+   "note": "epilogue_view.gd 现在只能播 epilogue_<id> + 两张共用结局图，六人共用一个收尾"
+  }
+ ],
+ "portraits_named": [
+  {
+   "kind": "事件立绘",
+   "name": "乔瓦尼",
+   "path": "art/story/乔瓦尼.png",
+   "size": "128x128",
+   "status": "missing",
+   "note": "具名角色，建议单独出图；泛称角色可用通用立绘复用"
+  },
+  {
+   "kind": "事件立绘",
+   "name": "埃泽基尔",
+   "path": "art/story/埃泽基尔.png",
+   "size": "128x128",
+   "status": "missing",
+   "note": "具名角色，建议单独出图；泛称角色可用通用立绘复用"
+  },
+  {
+   "kind": "事件立绘",
+   "name": "守杖人",
+   "path": "art/story/守杖人.png",
+   "size": "128x128",
+   "status": "missing",
+   "note": "具名角色，建议单独出图；泛称角色可用通用立绘复用"
+  },
+  {
+   "kind": "事件立绘",
+   "name": "拉迪诺",
+   "path": "art/story/拉迪诺.png",
+   "size": "128x128",
+   "status": "missing",
+   "note": "具名角色，建议单独出图；泛称角色可用通用立绘复用"
+  },
+  {
+   "kind": "事件立绘",
+   "name": "造船师",
+   "path": "art/story/造船师.png",
+   "size": "128x128",
+   "status": "missing",
+   "note": "具名角色，建议单独出图；泛称角色可用通用立绘复用"
+  }
+ ],
+ "portraits_generic": [
+  "侍从",
+  "俘虏",
+  "债主",
+  "公会职员",
+  "出港所职员",
+  "占卜师",
+  "另一名水手",
+  "居民",
+  "店员",
+  "当地人",
+  "旅馆老板",
+  "旅馆老板娘",
+  "水手",
+  "海盗头子",
+  "港口居民",
+  "码头商人",
+  "码头工人",
+  "神父",
+  "老人",
+  "老板",
+  "职员",
+  "落水军官",
+  "追捕队",
+  "造船厂职员",
+  "酒客",
+  "酒客们",
+  "酒馆老板",
+  "醉汉",
+  "银行职员",
+  "陌生人"
+ ]
+}

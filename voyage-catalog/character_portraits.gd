@@ -15,6 +15,8 @@ const STORY_IDENTITIES := {
 	"吉吉": "ghisi", "安德烈亚·吉吉": "ghisi",
 	"佩罗": "perot", "普雷特·佩罗": "perot",
 	"法雷尔家管家": "ferrero_steward",
+	"马尔科": "ferrero_steward", "管家马尔科": "ferrero_steward",
+	"公爵夫人": "mother", "母亲": "mother",
 	"露琪亚的母亲": "lucia_mother",
 	"约翰的母亲": "mother", "法布里斯": "fabrice",
 }

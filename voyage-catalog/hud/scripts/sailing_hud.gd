@@ -5,6 +5,8 @@ class_name SailingHUD
 signal sail_level_changed(level: int)
 ## Emitted when any nautical command button is pressed ("lookout", "measure", "chart", "crew", "dock")
 signal command_pressed(cmd_id: String)
+## Emitted when the player taps the mini-map, so a host can swap its scale.
+signal minimap_tapped
 
 @export_group("Display & Safe Area")
 ## Enable in desktop editor to simulate Samsung Galaxy S23 Ultra landscape camera punch-hole margin
@@ -13,6 +15,7 @@ signal command_pressed(cmd_id: String)
 @export var simulated_punch_hole_margin_px: int = 24
 
 @onready var safe_margin: MarginContainer = $SafeAreaMargin
+@onready var portrait_tex: TextureRect = $SafeAreaMargin/RootControl/TopLeftStatus/StatusRow/PortraitFrame/PortraitTex
 @onready var date_label: Label = %DateLabel
 @onready var days_label: Label = %DaysLabel
 @onready var food_label: Label = %FoodLabel
@@ -43,6 +46,9 @@ var _sail_level: int = 2
 var _wind_target_rad: float = deg_to_rad(225.0)
 var _log_timer: SceneTreeTimer = null
 var _ship_minimap_norm: Vector2 = Vector2(0.55, 0.52)
+## Optional painter for the mini-map. When set, it replaces the built-in demo
+## chart so a host project can draw its own coastline; see hud_bridge.gd.
+var minimap_provider: Callable
 
 func _ready() -> void:
 	_apply_safe_area()
@@ -59,6 +65,8 @@ func _ready() -> void:
 	btn_dock.pressed.connect(func(): _emit_cmd("dock"))
 
 	minimap_canvas.draw.connect(_on_minimap_draw)
+	minimap_canvas.mouse_filter = Control.MOUSE_FILTER_STOP
+	minimap_canvas.gui_input.connect(_on_minimap_input)
 	wind_needle.pivot_offset = wind_needle.custom_minimum_size * 0.5
 	wind_needle.rotation = _wind_target_rad
 	log_banner.visible = false
@@ -106,6 +114,15 @@ func set_sail_level(level: int, emit_sig: bool = true) -> void:
 	if emit_sig:
 		sail_level_changed.emit(_sail_level)
 
+## Replaces the demo face in the status bar with the captain the player picked.
+func set_captain_portrait(texture: Texture2D) -> void:
+	if portrait_tex == null or texture == null:
+		return
+	portrait_tex.texture = texture
+	portrait_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	portrait_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+
+
 func update_voyage_status(date_str: String, days: int, food: int, water: int, crew: int, hull: int) -> void:
 	date_label.text = date_str
 	days_label.text = "第%d日" % days
@@ -142,7 +159,21 @@ func _angle_to_cn_dir(rad: float) -> String:
 	return dirs[int(round(deg / 45.0)) % 8]
 
 ## Draws an authentic 16th-century parchment Portolan mini-map inside the top-right box
+func _on_minimap_input(event: InputEvent) -> void:
+	var tapped := false
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		tapped = true
+	elif event is InputEventScreenTouch and event.pressed:
+		tapped = true
+	if tapped:
+		minimap_tapped.emit()
+		minimap_canvas.accept_event()
+
+
 func _on_minimap_draw() -> void:
+	if minimap_provider.is_valid():
+		minimap_provider.call(minimap_canvas)
+		return
 	var sz := minimap_canvas.size
 	# Aged sea-chart parchment water tint
 	minimap_canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color("#3b648c"))

@@ -3,3 +3,32 @@ __pycache__/
 genesis_plus_gx_libretro.dll
 genesis_plus_gx_libretro.dll.zip
 uw2-*.md
+
+# 本地 ROM / 核心源码（不入库）
+work/rom-local/
+work/rom-reference/md_text/uw2-*.md
+work/扩展-意志之路/rom/
+work/rom-reference/gpgx-src/
+work/rom-reference/gpgx-src-full/
+work/rom-reference/state.c
+work/rom-reference/gpgx.zip
+work/rom-reference/tree.json
+work/rom-reference/*.dll
+work/rom-reference/*.dll.zip
+
+# 模拟器跑出来的中间产物（截图、状态包、探针图）
+work/uw2-translation-qa/jp/
+work/uw2-translation-qa/zh/
+work/uw2-translation-qa/yzzl/
+work/uw2-translation-qa/f5/
+work/rom-reference/ram_dump/
+work/rom-reference/vram_probe/
+work/rom-reference/layout_probe/
+work/rom-reference/timeline/
+work/rom-reference/boot_probe/
+work/rom-reference/dialogue_pages/
+work/rom-reference/name_probe*/
+work/rom-reference/prompt_probe/
+work/rom-reference/auto_pages/
+work/rom-reference/story_pages/
+work/rom-reference/crop_*.png

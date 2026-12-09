@@ -73,9 +73,9 @@
   },
   {
    "name": "公爵夫人",
-   "folder": null,
-   "plate": null,
-   "plate_ok": false,
+   "folder": "story",
+   "plate": "mother",
+   "plate_ok": true,
    "scenes": [
     "ali:duchess",
     "pietro:commission",
@@ -601,9 +601,9 @@
   },
   {
    "name": "管家马尔科",
-   "folder": null,
-   "plate": null,
-   "plate_ok": false,
+   "folder": "story",
+   "plate": "ferrero_steward",
+   "plate_ok": true,
    "scenes": [
     "ali:duchess",
     "pietro:renew_sponsor",
@@ -1061,9 +1061,9 @@
   },
   {
    "name": "马尔科",
-   "folder": null,
-   "plate": null,
-   "plate_ok": false,
+   "folder": "story",
+   "plate": "ferrero_steward",
+   "plate_ok": true,
    "scenes": [
     "pietro:commission"
    ]
@@ -1085,7 +1085,6 @@
   "俘虏",
   "债主",
   "公会职员",
-  "公爵夫人",
   "出港所职员",
   "占卜师",
   "另一名水手",
@@ -1103,7 +1102,6 @@
   "码头商人",
   "码头工人",
   "神父",
-  "管家马尔科",
   "老人",
   "老板",
   "职员",
@@ -1116,8 +1114,7 @@
   "酒馆老板",
   "醉汉",
   "银行职员",
-  "陌生人",
-  "马尔科"
+  "陌生人"
  ],
  "missing_plates": [],
  "plates_without_speaker": [
@@ -1152,7 +1149,7 @@
   "speakers": 66,
   "story_plates": 60,
   "captain_plates": 13,
-  "mapped": 28
+  "mapped": 31
  },
  "storylines": {
   "ali": {

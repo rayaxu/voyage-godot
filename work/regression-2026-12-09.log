@@ -1,0 +1,289 @@
+﻿# regression run 2026-12-10T00:43:03.7903464+08:00
+## smoke --quit-after 120
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+exit=0
+## work/voyage-finale-prize/prize_qa.gd exit=0
+PASS  back to pick for the second ship
+PASS  host received second prize
+PASS  limit reached
+PASS  prize_full after second ship
+PASS  stage advances to RETURN_LISBON
+PASS  remaining eight ships stay unclaimed
+PASS  skip run reaches pick
+PASS  skip clears pool and returns to Lisbon
+PASS  out-of-range pick rejected
+PASS  pick without a host rejected
+----
+FAILURES: 0
+## work/asset-audit/six_line_save_qa.gd exit=0
+PASS  pietro re-saves as itself
+PASS  pietro re-saves the same balance
+PASS  ali starts as itself
+PASS  ali produces a save blob
+PASS  ali blob restores
+PASS  ali keeps its captain after restore
+PASS  ali keeps its location
+PASS  ali keeps its balance
+PASS  ali re-saves as itself
+PASS  ali re-saves the same balance
+----
+FAILURES: 0
+## work/asset-audit/discovery_qa.gd exit=0
+PASS  id 222 is inside 130..227
+PASS  id 223 is inside 130..227
+PASS  id 224 is inside 130..227
+PASS  id 225 is inside 130..227
+PASS  id 226 is inside 130..227
+PASS  id 227 is inside 130..227
+PASS  every id has an icon file (missing 0)
+PASS  78 entries carry a Japanese name (got 78)
+PASS  no holes in 130..227 (holes: [])
+PASS  icon index names match the village table (mismatch 0)
+----
+FAILURES: 0
+## work/asset-audit/battle_fx_qa.gd exit=0
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PASS  no effects before the first shot
+PASS  a shot produces effects
+PASS  event carries a cell
+PASS  event carries a cell
+PASS  shot raises a muzzle flash
+PASS  impact raises a splash or a sinking
+PASS  queue drains once
+----
+FAILURES: 0
+## work/asset-audit/battle_ship_qa.gd exit=0
+PASS  md_ship_22 keeps an alpha channel
+PASS  md_ship_23 loads
+PASS  md_ship_23 is 32x32 (32x32)
+PASS  md_ship_23 keeps an alpha channel
+PASS  md_ship_24 loads
+PASS  md_ship_24 is 32x32 (32x32)
+PASS  md_ship_24 keeps an alpha channel
+PASS  empty model returns null
+PASS  unknown model returns null
+PASS  big plate and board sprite differ
+----
+FAILURES: 0
+## work/asset-audit/hud_wiring_qa.gd exit=0
+PASS  mini-map starts in the near view
+PASS  tapping the mini-map switches to the world view
+PASS  tapping again returns to the near view
+PASS  near view is cached while the ship stands still
+PASS  measure writes a position line
+PASS  lookout writes a report
+PASS  crew writes a report
+PASS  chart command relayed to the view
+PASS  dock command relayed to the view
+PASS  log banner shows a message
+----
+FAILURES: 0
+## work/asset-audit/portrait_qa.gd exit=0
+PASS  captain portrait resolves: 卡特琳娜
+PASS  captain portrait resolves: 皮耶特罗
+PASS  captain portrait resolves: 恩斯特
+PASS  captain portrait resolves: 阿里
+PASS  captain portrait resolves: 奥托
+PASS  missing plate is reported as null: 公会职员
+PASS  missing plate is reported as null: 酒馆老板
+PASS  missing plate is reported as null: 路人甲
+PASS  empty id returns null
+PASS  invalid slug returns null
+----
+FAILURES: 0
+## work/asset-audit/port_ui_qa.gd exit=0
+PASS  manor drawer opens on its new MD door
+PASS  a door sits above the inn doorstep
+PASS  pressing up at the doorstep enters
+PASS  walking up opens the inn (inn)
+PASS  walking down at the doorstep does not enter
+PASS  quick navigation opens
+PASS  gold label follows live state (7,777G)
+PASS  crew label follows live state
+PASS  port name follows live state (塞维利亚)
+PASS  sail confirmation opens
+----
+FAILURES: 0
+## work/asset-audit/port_ui_bridge_qa.gd exit=0
+PASS  port UI shows yard
+PASS  port UI shows pier
+PASS  port UI shows palace
+PASS  port UI shows guild
+PASS  port UI shows home
+PASS  port UI shows bank
+PASS  port UI shows shop
+PASS  port UI shows church
+PASS  port UI gold label reads the live balance (4,321G)
+PASS  bound state replaced the demo gold
+----
+FAILURES: 0
+## work/asset-audit/port_ui_mount_qa.gd exit=0
+PASS  the departure office stays open at night
+PASS  the manor never counts as closed
+PASS  closed facilities carry a marker (6)
+PASS  the prompt marks the closed shop (交易所 · 闭市)
+PASS  nothing is marked closed at 14:00
+PASS  the town minimap stays off by default (it earned its removal)
+PASS  no minimap dots are spawned while the map is off
+PASS  shop shows the model's stock (3 items)
+PASS  buying 四分仪 costs its listed price (5734 -> 1734)
+PASS  四分仪 lands in the inventory
+----
+FAILURES: 0
+## work/asset-audit/port_ui_touch_qa.gd exit=0
+PASS  the brass d-pad is still available as an option
+PASS  pressing the street starts a drag
+PASS  pulling upwards turns the drag into steering
+PASS  the drag points north (-1.00)
+PASS  dragging north walks the captain (432.0 -> 413.4)
+PASS  releasing stops the captain
+PASS  holding up on the d-pad walks forward (413.4 -> 394.8)
+PASS  tapping the church builds a path (32 steps)
+PASS  the path remembers the destination
+PASS  the captain really walks along the path (775.5 px)
+----
+FAILURES: 0
+## work/asset-audit/port_dock_qa.gd exit=0
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PASS  facility page gets the five-button dock
+PASS  dock keeps five buttons on the market page (5)
+PASS  the back key returns to the town (square)
+PASS  the town page does not double-mount the dock
+PASS  the fleet key walks through to the pier (pier)
+----
+FAILURES: 0
+## work/asset-audit/port_transition_qa.gd exit=0
+
+PASS  the view owns a transition layer
+PASS  the transition layer covers the screen ((960.0, 540.0))
+PASS  the transition layer lets clicks through
+PASS  nothing is drawn over the first page (0.000000)
+PASS  the market page opened (market)
+PASS  entering a facility fades in (0.850000)
+PASS  the fade clears quickly (0.000000)
+PASS  re-rendering the same page does not flash again
+PASS  leaving the facility fades too (0.850000)
+----
+FAILURES: 0
+## work/asset-audit/story_zh_qa.gd exit=0
+PASS  ali stage 0860 starts where the previous ended
+PASS  ali stage keeps order empty
+PASS  ali stages cover the whole script (963 of 963)
+PASS  the table holds 62 stages (62)
+PASS  the 〔粗分〕 marker is kept on the coarse stages (45)
+PASS  message 0005 lands in the audience stage
+PASS  message 0042 lands in the Matthew quarrel
+PASS  message 0065 lands in the guild reply
+PASS  the last João message lands in the homecoming stage
+PASS  an out-of-range message belongs to no stage
+----
+FAILURES: 0
+## work/asset-audit/story_playthrough_qa.gd exit=0
+PASS  line 0037 wraps on screen
+PASS  line 0038 wraps on screen
+PASS  line 0039 wraps on screen
+PASS  40 dialogue lines really rendered through the UI (40)
+PASS  the record carries its stage title (奥托／亨利八世授命)
+PASS  narrative uses the speaker / text layout
+PASS  the story preview page opens
+PASS  stepping walks 25 distinct messages (25)
+PASS  the preview can switch scenarios (ernst)
+PASS  the preview closes again
+----
+FAILURES: 0
+## work/asset-audit/otto_opening_qa.gd exit=0
+PASS  matthew_draw[2] reports message 0060
+PASS  matthew_joins[0] reports message 0061
+PASS  matthew_joins[1] reports message 0062
+PASS  the eight scenes hold 55 pages (55)
+PASS  every page speaks with the message's speaker (0 off)
+PASS  every page really reads from story_zh (0 still legacy)
+PASS  unmapped scenes keep their original text
+PASS  unmapped scenes report no message id
+PASS  the pilot covers 55 distinct messages
+PASS  commission page 5 equals story_zh 0005 (亨利八世　哦，来得好！ / 今日召卿前来)
+----
+FAILURES: 0
+## work/asset-audit/ship_art_qa.gd exit=0
+PASS  md_ship_22 loads
+PASS  md_ship_22 is at least 256px wide (512)
+PASS  md_ship_23 loads
+PASS  md_ship_23 is at least 256px wide (512)
+PASS  md_ship_24 loads
+PASS  md_ship_24 is at least 256px wide (512)
+PASS  index access works
+PASS  out-of-range index returns null
+PASS  unknown model returns null
+PASS  model index matches the ROM order
+----
+FAILURES: 0
+## work/dos-reference/daily_qa.gd exit=0
+PASS  church has a greeting
+PASS  church text non-empty
+PASS  church cycles through 3 lines
+PASS  church wraps to the first line
+PASS  church tolerates negative visits
+PASS  unknown place returns nothing
+PASS  manor portrait exists (ferrero_steward)
+PASS  manor_leon portrait exists (leon)
+----
+PASS sample  manor#0 管家　约翰少爷，您回来了。夫人在楼上，要不要我去通报一声？
+PASS sample  manor#2 管家　洛克先生方才来问过您在不在。看样子是有话要说。
+FAILURES: 0
+## work/dos-reference/daily_wiring_qa.gd exit=0
+PASS  catalina does not reuse João's line
+PASS  otto has his own manor greeting
+PASS  joao has a manor greeting
+PASS  catalina has a manor greeting
+PASS  otto has a manor greeting
+PASS  ernst has a manor greeting
+PASS  pietro has a manor greeting
+PASS  ali has a manor greeting
+PASS  all six captains use distinct lines
+PASS  greeting rotates over 5 distinct lines
+----
+FAILURES: 0
+## work/sfx/sfx_qa.gd exit=0
+PASS  battle_loop file exists
+PASS  battle_loop is a wav stream
+PASS  battle_loop keeps its source voice address
+PASS  service joins the lookup group on enter
+PASS  exactly one service is registered
+PASS  headless play_sfx is a silent no-op
+PASS  mute flag sticks
+PASS  global mute also silences effects
+PASS  duel resolved 6 exchanges without error
+PASS  service leaves the group on exit
+----
+FAILURES: 0
+## work/sfx/sea_hazard_sfx_qa.gd exit=0
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PASS  clean before the voyage
+PASS  rats trigger after day 30 without a cat
+PASS  rats stay on, so the cue fires only once
+PASS  scurvy triggers after day 60 with bad luck
+PASS  scurvy loss formula: (100-50)/5+1
+----
+FAILURES: 0
+## work/godot-4.5.2/trade_atomicity_qa.gd exit=0
+PASS Sell exceeds combined cargo stock refusal preserves balance, both manifests, supplies and market rates
+PASS Short stock quote covers the manifests on both ships
+PASS Open isolated trade save for writing
+PASS Cold read after refusing the stock-short sale
+PASS Stock-short sale after cold read quote shows 45/46 feasible without changing the save
+PASS Stock-short sale after cold read refusal preserves balance, both manifests, supplies and market rates
+PASS Exact cross-vessel sale credits once, empties both holds and changes market rates
+PASS Open isolated trade save for writing
+PASS Cold read after one successful sale
+PASS Repeat a successful sale with no cargo left quote shows 0/45 feasible without changing the save
+PASS Repeat a successful sale with no cargo left refusal preserves balance, both manifests, supplies and market rates
+Cross-vessel trade: 0 failures
+## work/godot-4.5.2/fleet_tracking_qa.gd exit=0
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+Both English fleets dispatched a tracking order, followed a moving target, returned home when it disappeared, and survived JSON cold loads.
+done 2026-12-10T00:43:27.8152855+08:00

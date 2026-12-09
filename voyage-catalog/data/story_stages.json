@@ -1,0 +1,503 @@
+{
+ "version": 2,
+ "note": "行号 = dialogue 数组里从 0 开始的十进制消息编号，区间含两端。coarse=true 的段名是粗分主题，切点未逐条核成事件边界；order 一律为 null —— 本表只描述文本存放顺序，不是触发顺序。仅对应 MD 日版；意志之路需另行对照。",
+ "scenarios": [
+  {
+   "id": "guild",
+   "scenario": 128,
+   "array_index": 0,
+   "messages": "0000-0234",
+   "title": "共通事件"
+  },
+  {
+   "id": "joao",
+   "scenario": 0,
+   "array_index": 1,
+   "messages": "0000-1178",
+   "title": "约翰·法雷尔"
+  },
+  {
+   "id": "catalina",
+   "scenario": 1,
+   "array_index": 2,
+   "messages": "0000-0947",
+   "title": "卡特琳娜·艾兰茨"
+  },
+  {
+   "id": "otto",
+   "scenario": 2,
+   "array_index": 3,
+   "messages": "0000-0538",
+   "title": "奥托·斯宾诺拉"
+  },
+  {
+   "id": "ernst",
+   "scenario": 3,
+   "array_index": 4,
+   "messages": "0000-0249",
+   "title": "恩斯特·洛佩斯"
+  },
+  {
+   "id": "pietro",
+   "scenario": 4,
+   "array_index": 5,
+   "messages": "0000-0336",
+   "title": "皮耶特罗·康迪"
+  },
+  {
+   "id": "ali",
+   "scenario": 5,
+   "array_index": 6,
+   "messages": "0000-0962",
+   "title": "阿里·维赞"
+  }
+ ],
+ "stages": {
+  "joao": [
+   {
+    "from": 0,
+    "to": 224,
+    "title": "〔粗分〕约翰／公爵家的出航条件、筹资与航海指引",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 225,
+    "to": 419,
+    "title": "〔粗分〕约翰／出航后的港口应答、追捕与冲突",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 420,
+    "to": 549,
+    "title": "〔粗分〕约翰／罗科的安危与卡特琳娜的追击",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 550,
+    "to": 684,
+    "title": "〔粗分〕约翰／露琪亚失踪、港口寻人与商人线索",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 685,
+    "to": 799,
+    "title": "〔粗分〕约翰／寻访传说王国、宝物及露琪亚的消息",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 800,
+    "to": 879,
+    "title": "〔粗分〕约翰／马萨瓦防卫与战后托付",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 880,
+    "to": 969,
+    "title": "〔粗分〕约翰／家族指控、同行者的请求与告别",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 970,
+    "to": 1044,
+    "title": "〔粗分〕约翰／神父来信、日本港口与南美河流线索",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 1045,
+    "to": 1119,
+    "title": "〔粗分〕约翰／重遇露琪亚、追查幕后人物与要塞",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 1120,
+    "to": 1178,
+    "title": "〔粗分〕约翰／最终交涉、战后消息与返回里斯本",
+    "coarse": true,
+    "order": null
+   }
+  ],
+  "catalina": [
+   {
+    "from": 0,
+    "to": 109,
+    "title": "〔粗分〕卡特琳娜／司令部传召、舰队噩耗与港内打听",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 110,
+    "to": 239,
+    "title": "〔粗分〕卡特琳娜／出走、同伴会合与海战准备",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 240,
+    "to": 324,
+    "title": "〔粗分〕卡特琳娜／费雷罗宅邸与追查约翰",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 325,
+    "to": 479,
+    "title": "〔粗分〕卡特琳娜／追击中的遭遇、船员争执与休达线索",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 480,
+    "to": 579,
+    "title": "〔粗分〕卡特琳娜／露琪亚与亚历山大港去向",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 580,
+    "to": 699,
+    "title": "〔粗分〕卡特琳娜／追索消息、港内阻拦与海上追击",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 700,
+    "to": 819,
+    "title": "〔粗分〕卡特琳娜／寻找约翰、家族往事与证人",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 820,
+    "to": 947,
+    "title": "〔粗分〕卡特琳娜／追查真凶、进攻要塞与复仇结局",
+    "coarse": true,
+    "order": null
+   }
+  ],
+  "otto": [
+   {
+    "from": 0,
+    "to": 4,
+    "title": "奥托／侍从传召、觐见前遇到吉尔伯特",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 5,
+    "to": 22,
+    "title": "奥托／亨利八世授命",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 23,
+    "to": 34,
+    "title": "奥托／吉尔伯特交代船只与经费",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 35,
+    "to": 35,
+    "title": "奥托／国王外出时的王宫应答",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 36,
+    "to": 41,
+    "title": "奥托／酒馆喝威士忌与结账",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 42,
+    "to": 46,
+    "title": "奥托／马修挑衅、接受较量",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 47,
+    "to": 51,
+    "title": "奥托／与马修决斗获胜",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 52,
+    "to": 57,
+    "title": "奥托／与马修决斗落败",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 58,
+    "to": 60,
+    "title": "奥托／与马修决斗打平",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 61,
+    "to": 62,
+    "title": "奥托／任命马修为副官",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 63,
+    "to": 64,
+    "title": "奥托／转告王宫传召、奥托猜是吉尔伯特",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 65,
+    "to": 65,
+    "title": "奥托／行会说明有船才能介绍工作",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 66,
+    "to": 66,
+    "title": "奥托／买船请去造船所",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 67,
+    "to": 71,
+    "title": "奥托／初遇马修、相约酒馆",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 72,
+    "to": 72,
+    "title": "奥托／王宫急件占用、请稍后再来",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 73,
+    "to": 81,
+    "title": "奥托／造船所领船与船名",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 82,
+    "to": 86,
+    "title": "奥托／出海商定侦察塞维利亚",
+    "coarse": false,
+    "order": null
+   },
+   {
+    "from": 87,
+    "to": 169,
+    "title": "〔粗分〕奥托／塞维利亚侦察、醉汉与夺船",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 170,
+    "to": 209,
+    "title": "〔粗分〕奥托／迎击追兵与酒馆线索",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 210,
+    "to": 289,
+    "title": "〔粗分〕奥托／港内相遇、伤者与赴约",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 290,
+    "to": 339,
+    "title": "〔粗分〕奥托／皮耶特罗的情报与议价",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 340,
+    "to": 419,
+    "title": "〔粗分〕奥托／王命讨伐西班牙舰队与航途应答",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 420,
+    "to": 479,
+    "title": "〔粗分〕奥托／与敌将交涉、武人荣誉与追击",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 480,
+    "to": 538,
+    "title": "〔粗分〕奥托／最终对阵、战后交谈与告别",
+    "coarse": true,
+    "order": null
+   }
+  ],
+  "ernst": [
+   {
+    "from": 0,
+    "to": 44,
+    "title": "〔粗分〕恩斯特／墨卡托委托、出航准备与船名",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 45,
+    "to": 94,
+    "title": "〔粗分〕恩斯特／海岸测绘与航行进展",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 95,
+    "to": 139,
+    "title": "〔粗分〕恩斯特／地图名声、报酬及港口交谈",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 140,
+    "to": 194,
+    "title": "〔粗分〕恩斯特／同行探索与日本方位线索",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 195,
+    "to": 249,
+    "title": "〔粗分〕恩斯特／山川、河口与葆拉家人的线索",
+    "coarse": true,
+    "order": null
+   }
+  ],
+  "pietro": [
+   {
+    "from": 0,
+    "to": 59,
+    "title": "〔粗分〕皮耶特罗／债主催讨、卡米洛与探索指引",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 60,
+    "to": 114,
+    "title": "〔粗分〕皮耶特罗／寻找资助人、约翰家与委托",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 115,
+    "to": 179,
+    "title": "〔粗分〕皮耶特罗／酒馆消息、徽章交易与交付",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 180,
+    "to": 224,
+    "title": "〔粗分〕皮耶特罗／圣者之杖与守护者传说",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 225,
+    "to": 269,
+    "title": "〔粗分〕皮耶特罗／寻人传话、资助合约与日本线索",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 270,
+    "to": 336,
+    "title": "〔粗分〕皮耶特罗／救人、徽章来历与送法布里斯回里斯本",
+    "coarse": true,
+    "order": null
+   }
+  ],
+  "ali": [
+   {
+    "from": 0,
+    "to": 74,
+    "title": "〔粗分〕阿里／伊斯坦布尔开篇、父亲的船与失散的妹妹",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 75,
+    "to": 159,
+    "title": "〔粗分〕阿里／雅典地毯商路、起步资金与船名",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 160,
+    "to": 279,
+    "title": "〔粗分〕阿里／经商积累、身份变化与商人交涉",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 280,
+    "to": 389,
+    "title": "〔粗分〕阿里／苏丹召见、红海战事消息与约翰",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 390,
+    "to": 489,
+    "title": "〔粗分〕阿里／拉迪娅、脱险后的日常与免税证",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 490,
+    "to": 619,
+    "title": "〔粗分〕阿里／寻找萨法、兄妹相认的疑虑与故人消息",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 620,
+    "to": 749,
+    "title": "〔粗分〕阿里／身份与旧交、打听皮耶特罗及王宫传话",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 750,
+    "to": 859,
+    "title": "〔粗分〕阿里／宫廷往来、家人与孩子的消息",
+    "coarse": true,
+    "order": null
+   },
+   {
+    "from": 860,
+    "to": 962,
+    "title": "〔粗分〕阿里／介绍妹妹、购宅条件与再度出海",
+    "coarse": true,
+    "order": null
+   }
+  ]
+ }
+}

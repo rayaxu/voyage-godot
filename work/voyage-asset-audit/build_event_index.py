@@ -17,7 +17,8 @@ import re
 import sys
 from collections import defaultdict
 
-CAT = r"D:\ai\voyage-godot\voyage-catalog"
+CAT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__)))), "voyage-catalog")
 
 
 def jload(rel):

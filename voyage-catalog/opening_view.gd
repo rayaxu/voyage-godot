@@ -6,6 +6,11 @@ const SHOP_ICONS := preload("res://art/shop_items.png")
 const FINDING_ICONS := preload("res://art/village_findings.png")
 const Opening = preload("res://joao_opening.gd")
 const Sea = preload("res://lisbon_sea.gd")
+const HudBridge = preload("res://hud_bridge.gd")
+const PortUIScene = preload("res://port_ui/scenes/port_ui.tscn")
+const PortUIBridge = preload("res://port_ui_bridge.gd")
+const PortDockScene = preload("res://port_dock.gd")
+const StoryPlayer = preload("res://story_player.gd")
 const Street = preload("res://lisbon_street.gd")
 const Slots = preload("res://opening_slots.gd")
 const CatalogScene = preload("res://catalog.tscn")
@@ -28,6 +33,13 @@ const PLATES := {
 
 var game: Opening
 var sea: Sea
+var hud: SailingHUD
+var hud_bridge: HudBridge
+var port_ui: Control
+var _facility_dock: Control
+## 换页时盖一层墨色快速淡出，遮住硬切；不吃输入。
+var _fade: ColorRect
+var _fade_location := ""
 var street: Street
 var street_cell := Street.MANOR
 var slots := Slots.new()
@@ -76,7 +88,27 @@ func _ready() -> void:
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", 8)
 	margin.add_child(_column)
+	_make_fade()
 	_render()
+
+
+func _make_fade() -> void:
+	_fade = ColorRect.new()
+	_fade.color = INK
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.modulate.a = 0.0
+	add_child(_fade)
+	# 先入树再套锚点，否则按 0 尺寸算偏移，会变成一条看不见的零宽矩形。
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## 换页（进出设施、回城内）时闪一层墨色，0.18 秒淡出，替代硬切。
+func _flash_transition() -> void:
+	if _fade == null:
+		return
+	_fade.modulate.a = 0.85
+	var tween := create_tween()
+	tween.tween_property(_fade, "modulate:a", 0.0, 0.18)
 
 
 func _clear(container: Node) -> void:
@@ -117,6 +149,11 @@ func _button(parent: Control, value: String, callback: Callable, primary := fals
 
 
 func _render() -> void:
+	# 地点变了才闪一下，同页内刷新（买卖、翻页）不打断视线。
+	var location := game.location if game != null else ""
+	if not _fade_location.is_empty() and location != _fade_location:
+		_flash_transition()
+	_fade_location = location
 	if is_instance_valid(_epilogue):_ending_seek=_epilogue.seconds
 	_epilogue=null
 	music.set_context(page,game)
@@ -189,10 +226,26 @@ func _split() -> Array:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(scroll)
+	# 右栏做成一张'卡片'：铺满高度、带金线边框，避免大片空黑。
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(card)
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = INK.lightened(0.06)
+	panel.border_color = GOLD.darkened(0.35)
+	panel.set_border_width_all(1)
+	panel.set_corner_radius_all(3)
+	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+		panel.set_content_margin(side, 12)
+	# 右下五钮浮在内容之上：底部多留一条，正文不会被按钮压住。
+	panel.set_content_margin(SIDE_BOTTOM, 84)
+	card.add_theme_stylebox_override("panel", panel)
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_theme_constant_override("separation", 9)
-	scroll.add_child(side)
+	card.add_child(side)
 	return [frame, side]
 
 
@@ -200,7 +253,8 @@ func _art(frame: Control, key: String, caption := "", folder := "lisbon") -> voi
 	var picture := TextureRect.new()
 	picture.texture = load("res://art/%s/%s.png" % [folder, key])
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# 铺满整个画面框（等比裁切），不再留出上下/左右的纯黑边。
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	picture.offset_bottom = -30 if not caption.is_empty() else 0
@@ -210,6 +264,58 @@ func _art(frame: Control, key: String, caption := "", folder := "lisbon") -> voi
 		var label := _label(frame, caption, 15, GOLD)
 		label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## 交易所的只读行情牌：柜台没开时用来填满右栏，也是"这港什么贵"的参考。
+func _market_board(side: VBoxContainer) -> void:
+	var port := int(game.current_port_id())
+	var state: Dictionary = game.economy.port_state(port)
+	var commerce := int(state.get("commerce", 0))
+	var exempt := game.has_tax_permit(int(state.get("owner", 0)))
+	var names: Array = game.MARKET_DATA.data.names
+	var board := VBoxContainer.new()
+	board.add_theme_constant_override("separation", 2)
+	side.add_child(board)
+	var header := HBoxContainer.new()
+	board.add_child(header)
+	_header_cell(header, "行情", 150, GOLD)
+	_header_cell(header, "买入", 70, GOLD)
+	_header_cell(header, "卖出", 70, GOLD)
+	var rows := 0
+	var skipped := 0
+	for id in names.size():
+		var buy := int(game.market_rates.price(port, id, true, commerce, exempt))
+		var sell := int(game.market_rates.price(port, id, false, commerce, exempt))
+		if buy <= 0 and sell <= 0:
+			continue
+		if rows >= 9:
+			skipped += 1
+			continue
+		var row := HBoxContainer.new()
+		board.add_child(row)
+		_header_cell(row, str(names[id]), 150, Color("#e8dcc0"))
+		_header_cell(row, str(buy) if buy > 0 else "—", 70, Color("#e8dcc0"))
+		_header_cell(row, str(sell) if sell > 0 else "—", 70, Color("#e8dcc0"))
+		rows += 1
+	if skipped > 0:
+		var more := _label(board, "…另有 %d 种未列出" % skipped, 14, GOLD)
+		more.modulate.a = 0.8
+	if rows == 0:
+		var empty := _label(board, "本港暂不对外报价。", 16, GOLD)
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# 右下五钮浮在内容之上，底部留出空间，免得行情牌被按钮压住。
+	var spacer := Control.new()
+	spacer.custom_minimum_size.y = 76
+	side.add_child(spacer)
+
+
+func _header_cell(parent: HBoxContainer, text: String, width: int, colour: Color) -> void:
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size.x = width
+	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_color_override("font_color", colour)
+	parent.add_child(label)
 
 
 func _add_mask(parent: Control) -> void:
@@ -328,7 +434,83 @@ func _start_game(id := "joao") -> void:
 	_autosave()
 
 
+## 对白总检：把 data/story_zh.json 的 4,451 条按消息编号逐条上屏，
+## 用来肉眼过一遍译文在真实对话框里的表现（立绘、名牌、换行）。
+var story_preview_active := false
+var story_preview_captain := "otto"
+var story_preview_index := 0
+
+
+func open_story_preview(captain := "otto") -> void:
+	story_preview_active = true
+	story_preview_captain = captain
+	story_preview_index = 0
+	page = "play"
+	_render()
+
+
+func _story_preview_page() -> void:
+	var records: Array = StoryPlayer.playthrough(story_preview_captain)
+	if records.is_empty():
+		story_preview_active = false
+		_render()
+		return
+	story_preview_index = clampi(story_preview_index, 0, records.size() - 1)
+	var entry: Dictionary = records[story_preview_index]
+	var panes := _split()
+	# 左栏放说话人的大立绘（没有立绘就写明），右栏是文案与翻页按钮。
+	if entry["portrait"] != null:
+		var big := TextureRect.new()
+		big.texture = entry["portrait"]
+		big.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		big.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		big.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		panes[0].add_child(big)
+	else:
+		var none := _label(panes[0], "（这一句没有立绘）", 15, GOLD)
+		none.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	var stage_title := str((entry["stage"] as Dictionary).get("title", "（无段名）"))
+	_label(panes[1], "对白总检 · %s" % story_preview_captain, 22, GOLD)
+	_label(panes[1], "msg %s（%d / %d）" % [entry["id"], story_preview_index + 1, records.size()], 16, GOLD)
+	_label(panes[1], str(entry["speaker"]), 20, GOLD)
+	var stage_label := _label(panes[1], stage_title, 15, GOLD)
+	stage_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var words := _label(panes[1], str(entry["text"]) if not bool(entry["name_only"]) else "（仅名牌）", 20)
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	panes[1].add_child(row)
+	var prev := _button(row, "上一句", _story_preview_step.bind(-1))
+	prev.disabled = story_preview_index == 0
+	_button(row, "下一句", _story_preview_step.bind(1))
+	_button(row, "跳过 10", _story_preview_step.bind(10))
+	_button(row, "换剧本", _story_preview_cycle)
+	_button(row, "退出", _story_preview_exit)
+
+
+func _story_preview_step(delta: int) -> void:
+	var records: Array = StoryPlayer.playthrough(story_preview_captain)
+	story_preview_index = clampi(story_preview_index + delta, 0, maxi(0, records.size() - 1))
+	_render()
+
+
+func _story_preview_cycle() -> void:
+	var names: Array = StoryPlayer.CAPTAINS
+	var at := names.find(story_preview_captain)
+	story_preview_captain = str(names[(at + 1) % names.size()])
+	story_preview_index = 0
+	_render()
+
+
+func _story_preview_exit() -> void:
+	story_preview_active = false
+	_render()
+
+
 func _play_page() -> void:
+	if story_preview_active:
+		_story_preview_page()
+		return
 	if game.voyage_lost:
 		var panes := _split()
 		_art(panes[0], "pier", "出港所")
@@ -465,6 +647,7 @@ func _play_page() -> void:
 			shore_button.offset_bottom = -10
 			shore_button.pressed.connect(_open_shore)
 		_refresh_sailing_status()
+		_mount_touch_hud()
 		_add_mask(sea)
 		_sync_sea_event()
 		if not game.ali.scene.is_empty():
@@ -555,7 +738,11 @@ func _play_page() -> void:
 		return
 	var panes := _split()
 	var actions: Array = game.actions()
-	if game.location in ["street", "square"] or game.location in Opening.FOREIGN_TOWNS:
+	if game.location == "square" and _mount_port_ui(panes[0]):
+		pass  # 里斯本城内：MD 原版城图 + 新港 UI 接管，不再用侧视走图
+	elif game.location in Opening.FOREIGN_TOWNS and _mount_port_ui(panes[0]):
+		pass  # 外港：有 MD 城图数据的同样接管
+	elif game.location in ["street", "square"] or game.location in Opening.FOREIGN_TOWNS:
 		street = Street.new()
 		street.captain_id = game.captain_id
 		street.conversations = game.street_conversations()
@@ -624,6 +811,9 @@ func _play_page() -> void:
 		market.game = game
 		side.add_child(market)
 		market.completed.connect(_save_receipt)
+	elif game.location == "market":
+		# 柜台没开（没船/不在交易状态）时也别留一片空白：挂一块只读行情牌。
+		_market_board(side)
 	if not game.investment_sector().is_empty():
 		_investment_counter(side)
 	if game._at_fleet_shipyard():
@@ -1083,6 +1273,116 @@ func _open_voyage_chart() -> void:
 	if game.is_at_sea():
 		_pause_for_sea_window(chart_window)
 	chart_window.open_chart(game.chart)
+
+
+## Mounts the port UI over the Lisbon street page. Falls back to the side-view
+## street walker (return false) when this port has no MD town dataset, so old
+## ports and foreign towns keep working untouched.
+## 设施页也保留右下五钮：进城用同一排键，进了交易所/道具店不会忽然没按钮。
+const FACILITY_PAGES := ["market", "shop", "guild", "bank", "inn", "yard", "church",
+	"palace", "pier"]
+
+
+func _sync_facility_dock() -> void:
+	var wanted := game != null and game.location in FACILITY_PAGES \
+		and PortUIBridge.has_md_town(PortUIBridge.port_id(game))
+	if not wanted:
+		if is_instance_valid(_facility_dock):
+			_facility_dock.queue_free()
+		_facility_dock = null
+		return
+	if is_instance_valid(_facility_dock):
+		return
+	_facility_dock = PortDockScene.new()
+	add_child(_facility_dock)
+	_facility_dock.set_context_label("返回")
+	_facility_dock.command.connect(_port_dock_command)
+
+
+func _port_dock_command(id: String) -> void:
+	match id:
+		"context":
+			_act("back")
+		"quicknav":
+			_act("back")
+		"fleet", "sail":
+			_act("back")
+			if "pier" in _action_ids():
+				_act("pier")
+		"logbook":
+			_act("back")
+			if "inn" in _action_ids():
+				_act("inn")
+
+
+func _action_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for entry: Dictionary in game.actions():
+		ids.append(str(entry.get("id", "")))
+	return ids
+
+
+func _mount_port_ui(parent: Control) -> bool:
+	var pid := PortUIBridge.port_id(game)
+	if not PortUIBridge.has_md_town(pid):
+		return false
+	if is_instance_valid(port_ui):
+		port_ui.queue_free()
+		port_ui = null
+	var ui := PortUIScene.instantiate() as Control
+	if ui == null:
+		return false
+	parent.add_child(ui)
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.bind_live_state(PortUIBridge.live_state(game, street_cell))
+	ui.facility_opened.connect(func(fid: String) -> void:
+		var action := PortUIBridge.facility_action(fid)
+		if not action.is_empty():
+			_act(action)
+	)
+	ui.purchase_handler = func(item: Dictionary) -> void:
+		if game.location != "shop":
+			_act("shop")
+		var action := str(item.get("action", ""))
+		if not action.is_empty():
+			_act(action)
+	ui.depart_requested.connect(func(_state: Dictionary) -> void:
+		_act("pier")  # 出港所，交给原有出港检查
+	)
+	port_ui = ui
+	return true
+
+
+## Mounts the portolan touch HUD over the sea chart and wires it to the voyage.
+## Desktop keeps the existing helm and buttons; the HUD only appears where there
+## is a touchscreen, so both layouts never fight for the same corner.
+func _mount_touch_hud() -> void:
+	if not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
+		return
+	if is_instance_valid(hud_bridge):
+		hud_bridge.queue_free()
+		hud_bridge = null
+	if is_instance_valid(hud):
+		hud.queue_free()
+		hud = null
+	var packed := load("res://hud/scenes/SailingHUD.tscn") as PackedScene
+	if packed == null:
+		return
+	hud = packed.instantiate() as SailingHUD
+	if hud == null:
+		return
+	_body.add_child(hud)
+	hud_bridge = HudBridge.new()
+	add_child(hud_bridge)
+	if not hud_bridge.bind(hud, sea, game):
+		hud.queue_free()
+		hud = null
+		return
+	hud_bridge.chart_requested.connect(_open_voyage_chart)
+	hud_bridge.dock_requested.connect(func() -> void:
+		if is_instance_valid(sea):
+			sea.request_dock()
+	)
 
 func _on_sailing(distance: float) -> void:
 	var state := sea.ship_state()
@@ -1688,6 +1988,7 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_sync_facility_dock()
 	if not is_instance_valid(sea):
 		return
 	_sea_save_tick += delta

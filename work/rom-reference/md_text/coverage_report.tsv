@@ -1,0 +1,9 @@
+scenario	captain	ja_lines	ja_chars	cn_lines(rough)	ratio
+128	guild (shared)	235	5526	1	0.00
+0	joao	1179	29978	906	0.77
+1	otto	948	22723	418	0.44
+2	catalina	539	12684	765	1.42
+3	ernst	250	7251	140	0.56
+4	pietro	337	9088	230	0.68
+5	ali	963	25352	441	0.46
+total	-	4451	-	2901	0.65

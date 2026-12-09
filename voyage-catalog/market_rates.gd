@@ -11,6 +11,18 @@ func _init() -> void:
 func percent(port: int,good: int) -> int:
 	return 50+_indices[10*port+int(RULES.data.groups[good])]
 
+
+## 港口整体物価：十组商品的行情百分数取平均（50–150），用来给港口牌一个真数，
+## 而不是写死的 100%。
+@warning_ignore("integer_division")
+func average_percent(port: int) -> int:
+	if port < 0 or port >= RULES.data.ports.size():
+		return 100
+	var total := 0
+	for group in 10:
+		total += 50 + _indices[10 * port + group]
+	return roundi(float(total) / 10.0)
+
 @warning_ignore("integer_division")
 func provision_price(port: int, kind: String) -> int:
 	var base: int
