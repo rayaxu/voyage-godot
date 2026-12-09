@@ -1190,8 +1190,11 @@ func _visit_village(site_id: int) -> void:
 
 @warning_ignore("integer_division")
 func _finding_picture(site: int) -> Texture2D:
-	# one file per discovery id (art/discoveries/<id>.png); the atlas stays as
-	# the fallback so an older checkout still renders
+	# prefer the redrawn 128x128 plate, then the per-id original icon, then the
+	# packed atlas, so an older checkout still renders
+	var painted := "res://art/discovery_art/%d.png" % site
+	if ResourceLoader.exists(painted):
+		return load(painted) as Texture2D
 	var path := "res://art/discoveries/%d.png" % site
 	if ResourceLoader.exists(path):
 		return load(path) as Texture2D
