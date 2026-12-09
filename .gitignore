@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+genesis_plus_gx_libretro.dll
+genesis_plus_gx_libretro.dll.zip
+uw2-*.md
