@@ -1189,7 +1189,12 @@ func _visit_village(site_id: int) -> void:
 
 
 @warning_ignore("integer_division")
-func _finding_picture(site: int) -> AtlasTexture:
+func _finding_picture(site: int) -> Texture2D:
+	# one file per discovery id (art/discoveries/<id>.png); the atlas stays as
+	# the fallback so an older checkout still renders
+	var path := "res://art/discoveries/%d.png" % site
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
 	var row := site - game.discoveries.FIRST_VILLAGE_ID
 	var picture := AtlasTexture.new()
 	picture.atlas = FINDING_ICONS

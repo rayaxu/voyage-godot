@@ -1,0 +1,594 @@
+{
+ "count": 98,
+ "note": "由 320x320 图集按 id-130 切分并 4 倍最近邻放大",
+ "items": [
+  {
+   "id": 130,
+   "name": "巨石阵",
+   "name_ja": "ストーン・ヘンジ",
+   "file": "art/discoveries/130.png"
+  },
+  {
+   "id": 131,
+   "name": "罗塞塔石碑",
+   "name_ja": "ロゼッタ",
+   "file": "art/discoveries/131.png"
+  },
+  {
+   "id": 132,
+   "name": "金字塔",
+   "name_ja": "ピラミッド",
+   "file": "art/discoveries/132.png"
+  },
+  {
+   "id": 133,
+   "name": "鳄鱼",
+   "name_ja": "クロコダイル",
+   "file": "art/discoveries/133.png"
+  },
+  {
+   "id": 134,
+   "name": "努比亚金字塔",
+   "name_ja": "ヌビア・ピラミッド",
+   "file": "art/discoveries/134.png"
+  },
+  {
+   "id": 135,
+   "name": "蒂斯伊萨特瀑布",
+   "name_ja": "ティシサット",
+   "file": "art/discoveries/135.png"
+  },
+  {
+   "id": 136,
+   "name": "努瓦族",
+   "name_ja": "ヌヴァ",
+   "file": "art/discoveries/136.png"
+  },
+  {
+   "id": 137,
+   "name": "孔加马托",
+   "name_ja": "コンガマトー",
+   "file": "art/discoveries/137.png"
+  },
+  {
+   "id": 138,
+   "name": "维多利亚湖",
+   "name_ja": "ビクトリア",
+   "file": "art/discoveries/138.png"
+  },
+  {
+   "id": 139,
+   "name": "迪奥戈石碑",
+   "name_ja": "ディオゴ",
+   "file": "art/discoveries/139.png"
+  },
+  {
+   "id": 140,
+   "name": "多贡族",
+   "name_ja": "ドゴン",
+   "file": "art/discoveries/140.png"
+  },
+  {
+   "id": 141,
+   "name": "马查伊族",
+   "name_ja": "マチャイ",
+   "file": "art/discoveries/141.png"
+  },
+  {
+   "id": 142,
+   "name": "犰狳",
+   "name_ja": "アルマジロ",
+   "file": "art/discoveries/142.png"
+  },
+  {
+   "id": 143,
+   "name": "莫克莱姆贝姆贝",
+   "name_ja": "モケーレムベンベ",
+   "file": "art/discoveries/143.png"
+  },
+  {
+   "id": 144,
+   "name": "内格鲁里亚",
+   "name_ja": "ネグルリヤ",
+   "file": "art/discoveries/144.png"
+  },
+  {
+   "id": 145,
+   "name": "桑族",
+   "name_ja": "サン",
+   "file": "art/discoveries/145.png"
+  },
+  {
+   "id": 146,
+   "name": "迪亚士石碑",
+   "name_ja": "ディアス",
+   "file": "art/discoveries/146.png"
+  },
+  {
+   "id": 147,
+   "name": "科伊族",
+   "name_ja": "コイ",
+   "file": "art/discoveries/147.png"
+  },
+  {
+   "id": 148,
+   "name": "人面獣",
+   "name_ja": "",
+   "file": "art/discoveries/148.png"
+  },
+  {
+   "id": 149,
+   "name": "渡渡鸟",
+   "name_ja": "ドードー",
+   "file": "art/discoveries/149.png"
+  },
+  {
+   "id": 150,
+   "name": "变色龙",
+   "name_ja": "カメレオン",
+   "file": "art/discoveries/150.png"
+  },
+  {
+   "id": 151,
+   "name": "纸莎草",
+   "name_ja": "パピルス",
+   "file": "art/discoveries/151.png"
+  },
+  {
+   "id": 152,
+   "name": "会燃烧的水",
+   "name_ja": "エル",
+   "file": "art/discoveries/152.png"
+  },
+  {
+   "id": 153,
+   "name": "摩亨佐-达罗",
+   "name_ja": "モヘンジョダロ",
+   "file": "art/discoveries/153.png"
+  },
+  {
+   "id": 154,
+   "name": "眼镜王蛇",
+   "name_ja": "キング・コブラ",
+   "file": "art/discoveries/154.png"
+  },
+  {
+   "id": 155,
+   "name": "尼格利陀人",
+   "name_ja": "ネグリート",
+   "file": "art/discoveries/155.png"
+  },
+  {
+   "id": 156,
+   "name": "阿瑜陀耶佛首",
+   "name_ja": "アユタヤ",
+   "file": "art/discoveries/156.png"
+  },
+  {
+   "id": 157,
+   "name": "犀鸟",
+   "name_ja": "サイチョウ",
+   "file": "art/discoveries/157.png"
+  },
+  {
+   "id": 158,
+   "name": "吴哥窟",
+   "name_ja": "",
+   "file": "art/discoveries/158.png"
+  },
+  {
+   "id": 159,
+   "name": "迦陵频伽",
+   "name_ja": "",
+   "file": "art/discoveries/159.png"
+  },
+  {
+   "id": 160,
+   "name": "冬虫夏草",
+   "name_ja": "",
+   "file": "art/discoveries/160.png"
+  },
+  {
+   "id": 161,
+   "name": "登吕遗址",
+   "name_ja": "",
+   "file": "art/discoveries/161.png"
+  },
+  {
+   "id": 162,
+   "name": "生剥鬼",
+   "name_ja": "",
+   "file": "art/discoveries/162.png"
+  },
+  {
+   "id": 163,
+   "name": "乾陵",
+   "name_ja": "",
+   "file": "art/discoveries/163.png"
+  },
+  {
+   "id": 164,
+   "name": "万里长城",
+   "name_ja": "",
+   "file": "art/discoveries/164.png"
+  },
+  {
+   "id": 165,
+   "name": "刺猬",
+   "name_ja": "ハリネズミ",
+   "file": "art/discoveries/165.png"
+  },
+  {
+   "id": 166,
+   "name": "熊猫",
+   "name_ja": "パンダ",
+   "file": "art/discoveries/166.png"
+  },
+  {
+   "id": 167,
+   "name": "旅鸽",
+   "name_ja": "リョコウバト",
+   "file": "art/discoveries/167.png"
+  },
+  {
+   "id": 168,
+   "name": "安迪因人",
+   "name_ja": "アンディイン",
+   "file": "art/discoveries/168.png"
+  },
+  {
+   "id": 169,
+   "name": "翡翠面具",
+   "name_ja": "",
+   "file": "art/discoveries/169.png"
+  },
+  {
+   "id": 170,
+   "name": "瓜塔维塔湖",
+   "name_ja": "グァタビータ",
+   "file": "art/discoveries/170.png"
+  },
+  {
+   "id": 171,
+   "name": "仙人掌",
+   "name_ja": "サボテン",
+   "file": "art/discoveries/171.png"
+  },
+  {
+   "id": 172,
+   "name": "鬣蜥",
+   "name_ja": "イグアナ",
+   "file": "art/discoveries/172.png"
+  },
+  {
+   "id": 173,
+   "name": "捕蝇草",
+   "name_ja": "ハエトリ",
+   "file": "art/discoveries/173.png"
+  },
+  {
+   "id": 174,
+   "name": "尼亚加拉瀑布",
+   "name_ja": "ナイアガラ",
+   "file": "art/discoveries/174.png"
+  },
+  {
+   "id": 175,
+   "name": "大王莲",
+   "name_ja": "オオオニバス",
+   "file": "art/discoveries/175.png"
+  },
+  {
+   "id": 176,
+   "name": "森蚺",
+   "name_ja": "アナコンダ",
+   "file": "art/discoveries/176.png"
+  },
+  {
+   "id": 177,
+   "name": "波罗罗卡涌潮",
+   "name_ja": "ボロロッカ",
+   "file": "art/discoveries/177.png"
+  },
+  {
+   "id": 178,
+   "name": "玛塔龟",
+   "name_ja": "マタマタ",
+   "file": "art/discoveries/178.png"
+  },
+  {
+   "id": 179,
+   "name": "轻木筏",
+   "name_ja": "バルサ",
+   "file": "art/discoveries/179.png"
+  },
+  {
+   "id": 180,
+   "name": "佩奥特仙人掌",
+   "name_ja": "ペヨーテ",
+   "file": "art/discoveries/180.png"
+  },
+  {
+   "id": 181,
+   "name": "塔兰图拉蛛",
+   "name_ja": "タランチュラ",
+   "file": "art/discoveries/181.png"
+  },
+  {
+   "id": 182,
+   "name": "亚马孙女战士",
+   "name_ja": "アマゾネス",
+   "file": "art/discoveries/182.png"
+  },
+  {
+   "id": 183,
+   "name": "金蛙",
+   "name_ja": "キンイロガエル",
+   "file": "art/discoveries/183.png"
+  },
+  {
+   "id": 184,
+   "name": "巨嘴鸟",
+   "name_ja": "オオハシ",
+   "file": "art/discoveries/184.png"
+  },
+  {
+   "id": 185,
+   "name": "怪兽陶偶",
+   "name_ja": "",
+   "file": "art/discoveries/185.png"
+  },
+  {
+   "id": 186,
+   "name": "大地懒",
+   "name_ja": "オオナマケモノ",
+   "file": "art/discoveries/186.png"
+  },
+  {
+   "id": 187,
+   "name": "食蚁兽",
+   "name_ja": "アリクイ",
+   "file": "art/discoveries/187.png"
+  },
+  {
+   "id": 188,
+   "name": "莱昂企鹅",
+   "name_ja": "レオン・ペンギン",
+   "file": "art/discoveries/188.png"
+  },
+  {
+   "id": 189,
+   "name": "吸血蝙蝠",
+   "name_ja": "チスイコウモリ",
+   "file": "art/discoveries/189.png"
+  },
+  {
+   "id": 190,
+   "name": "的的喀喀湖",
+   "name_ja": "チチカカ",
+   "file": "art/discoveries/190.png"
+  },
+  {
+   "id": 191,
+   "name": "太阳神庙遗址",
+   "name_ja": "ワカ・デル・ソル",
+   "file": "art/discoveries/191.png"
+  },
+  {
+   "id": 192,
+   "name": "陶像",
+   "name_ja": "テラコッタ",
+   "file": "art/discoveries/192.png"
+  },
+  {
+   "id": 193,
+   "name": "石球",
+   "name_ja": "ストーン・ボール",
+   "file": "art/discoveries/193.png"
+  },
+  {
+   "id": 194,
+   "name": "马尔纳里科壁画",
+   "name_ja": "",
+   "file": "art/discoveries/194.png"
+  },
+  {
+   "id": 195,
+   "name": "波波尔·乌",
+   "name_ja": "",
+   "file": "art/discoveries/195.png"
+  },
+  {
+   "id": 196,
+   "name": "水晶头骨",
+   "name_ja": "",
+   "file": "art/discoveries/196.png"
+  },
+  {
+   "id": 197,
+   "name": "石雕人面",
+   "name_ja": "",
+   "file": "art/discoveries/197.png"
+  },
+  {
+   "id": 198,
+   "name": "太阳石",
+   "name_ja": "",
+   "file": "art/discoveries/198.png"
+  },
+  {
+   "id": 199,
+   "name": "毒蜥",
+   "name_ja": "",
+   "file": "art/discoveries/199.png"
+  },
+  {
+   "id": 200,
+   "name": "野牛",
+   "name_ja": "バイソン",
+   "file": "art/discoveries/200.png"
+  },
+  {
+   "id": 201,
+   "name": "草原犬鼠",
+   "name_ja": "プレーリー・ドッグ",
+   "file": "art/discoveries/201.png"
+  },
+  {
+   "id": 202,
+   "name": "婆罗浮屠",
+   "name_ja": "ボロブドール",
+   "file": "art/discoveries/202.png"
+  },
+  {
+   "id": 203,
+   "name": "网纹蟒",
+   "name_ja": "アミメ・ニシキヘビ",
+   "file": "art/discoveries/203.png"
+  },
+  {
+   "id": 204,
+   "name": "科莫多巨蜥",
+   "name_ja": "コモドオオトカゲ",
+   "file": "art/discoveries/204.png"
+  },
+  {
+   "id": 205,
+   "name": "澳大利亚原住民",
+   "name_ja": "アボリジニ",
+   "file": "art/discoveries/205.png"
+  },
+  {
+   "id": 206,
+   "name": "伞蜥",
+   "name_ja": "エリマキトカゲ",
+   "file": "art/discoveries/206.png"
+  },
+  {
+   "id": 207,
+   "name": "艾尔斯岩",
+   "name_ja": "エアーズロック",
+   "file": "art/discoveries/207.png"
+  },
+  {
+   "id": 208,
+   "name": "塔斯马尼亚袋獾",
+   "name_ja": "タスマニアン・デビル",
+   "file": "art/discoveries/208.png"
+  },
+  {
+   "id": 209,
+   "name": "考拉",
+   "name_ja": "コアラ",
+   "file": "art/discoveries/209.png"
+  },
+  {
+   "id": 210,
+   "name": "几维鸟",
+   "name_ja": "キーウイ",
+   "file": "art/discoveries/210.png"
+  },
+  {
+   "id": 211,
+   "name": "极乐鸟",
+   "name_ja": "ゴクラクチョウ",
+   "file": "art/discoveries/211.png"
+  },
+  {
+   "id": 212,
+   "name": "火山岩雕像",
+   "name_ja": "",
+   "file": "art/discoveries/212.png"
+  },
+  {
+   "id": 213,
+   "name": "猪笼草",
+   "name_ja": "ウツボカズラ",
+   "file": "art/discoveries/213.png"
+  },
+  {
+   "id": 214,
+   "name": "树栖蛇",
+   "name_ja": "キノボリ",
+   "file": "art/discoveries/214.png"
+  },
+  {
+   "id": 215,
+   "name": "伊隆戈特族",
+   "name_ja": "イロンゴット",
+   "file": "art/discoveries/215.png"
+  },
+  {
+   "id": 216,
+   "name": "恐鸟",
+   "name_ja": "モア",
+   "file": "art/discoveries/216.png"
+  },
+  {
+   "id": 217,
+   "name": "大海雀",
+   "name_ja": "オオウミガラス",
+   "file": "art/discoveries/217.png"
+  },
+  {
+   "id": 218,
+   "name": "极光",
+   "name_ja": "オーロラ",
+   "file": "art/discoveries/218.png"
+  },
+  {
+   "id": 219,
+   "name": "海牛",
+   "name_ja": "カイギュウ",
+   "file": "art/discoveries/219.png"
+  },
+  {
+   "id": 220,
+   "name": "因纽特人",
+   "name_ja": "イヌイト",
+   "file": "art/discoveries/220.png"
+  },
+  {
+   "id": 221,
+   "name": "猛犸象",
+   "name_ja": "マンモス",
+   "file": "art/discoveries/221.png"
+  },
+  {
+   "id": 222,
+   "name": "剑齿虎",
+   "name_ja": "サーベルタイガー",
+   "file": "art/discoveries/222.png"
+  },
+  {
+   "id": 223,
+   "name": "拉德罗内斯人",
+   "name_ja": "ラドローネス",
+   "file": "art/discoveries/223.png"
+  },
+  {
+   "id": 224,
+   "name": "南洋宝螺",
+   "name_ja": "ナンヨウ・タカラガイ",
+   "file": "art/discoveries/224.png"
+  },
+  {
+   "id": 225,
+   "name": "鼻行类",
+   "name_ja": "",
+   "file": "art/discoveries/225.png"
+  },
+  {
+   "id": 226,
+   "name": "加拉帕戈斯象龟",
+   "name_ja": "",
+   "file": "art/discoveries/226.png"
+  },
+  {
+   "id": 227,
+   "name": "摩艾石像",
+   "name_ja": "",
+   "file": "art/discoveries/227.png"
+  }
+ ]
+}
