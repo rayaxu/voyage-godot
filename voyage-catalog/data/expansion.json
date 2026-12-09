@@ -1,1417 +1,4668 @@
 {
-  "schema_version": 1,
-  "sources": {
-    "f5_system": "https://yzzl.kxb4u.com/viewthread.php?tid=115730",
-    "f5_update": "https://kxb4u.com/yzzl/viewthread.php?extra=page%3D4&ordertype=1&tid=115655",
-    "f5_release": "https://yzzl.kxb4u.com/viewthread.php?action=printable&tid=115714",
-    "md_manual": "https://www.nintendo.co.jp/wii/vc/vc_dkj2/vc_dkj2_04.html",
-    "pinto_japan": "https://museusoaresdosreis.gov.pt/a-peregrinacao-e-a-presenca-portuguesa-no-japao/",
-    "mod_e": "https://www.kxb4u.com/yzzl/viewthread.php?extra=&ordertype=1&tid=115393",
-    "mod_e6": "https://www.kxb4u.com/yzzl/viewthread.php?extra=&ordertype=2&tid=115426",
-    "mod_f3": "https://yzzl.kxb4u.com/viewthread.php?extra=page%3D2&page=1&tid=115608",
-    "nanjing_history": "https://dfz.nanjing.gov.cn/gzdt/202503/t20250310_5091783.html",
-    "nanjing_temple": "https://dfz.nanjing.gov.cn/ztzl/gcjy/202607/t20260717_5878691.html",
-    "suzhou_silk": "https://www.suzhou.gov.cn/szsrmzf/wtly/202603/d07752db6813412ab02099bd2ff945ba.shtml",
-    "quanzhou": "https://whc.unesco.org/en/list/1561/",
-    "dehua": "https://whc.unesco.org/document/189212#page=4",
-    "houzhu": "https://www.portmuseum.cn/doc/xs/xsdt/21266.shtml",
-    "fujian_ships": "https://ich.unesco.org/en/USL/watertight-bulkhead-technology-of-chinese-junks-00321",
-    "ship_types": "https://portmuseum.cn/doc/xs/xsdt/21282.shtml",
-    "navigation_tools": "https://portmuseum.cn/doc/jy/gbjt/read/38677.shtml",
-    "liuyedao": "https://resources.metmuseum.org/resources/metpublications/pdf/Notable_Sabers_of_the_Qing_Dynasty_at_MMA_The_Metropolitan_Museum_Journal_v_36_2001.pdf#page=5",
-    "yu_dayou": "https://www.mnwhstq.com/szzy/qzrwk/201608/t20160815_84679.htm",
-    "song_suqing": "https://cjournal.hep.com.cn/2095-2562/CN/1189602937514025958",
-    "amazon_bore": "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv95893.pdf#page=97",
-    "fuzhou_riverport": "https://www.fuzhou.gov.cn/zgfzzt/zjrc/mdfc/lswh/202111/t20211123_4251068.htm",
-    "fuzhou_ryukyu_trade": "https://www.fuzhou.gov.cn/zgfzzt/zjrc/mdfc/lswh/202111/t20211123_4251061.htm",
-    "fuzhou_shipbuilding": "https://ah.lib.nccu.edu.tw/bitstream/140.119/126082/1/66.pdf#page=29",
-    "hakata_harbor": "https://www.city.fukuoka.lg.jp/kowan/somu/hakata-port/port-history.html",
-    "hakata_excavation": "https://sitereports.nabunken.go.jp/files/attach/27/27663/19975_1_%E5%8D%9A%E5%A4%9A.pdf#page=56",
-    "hakata_textile": "https://hakataori.or.jp/about/history",
-    "jepo_harbor": "https://db.history.go.kr/joseon/item/level.do?levelId=jlawb_210r_0030_0050_0010&position=-1",
-    "jepo_cotton": "https://db.history.go.kr/download.do?fileName=oh_010_0020.pdf&levelId=oh_010_0020#page=105",
-    "cebu_harbor": "https://www.cebu.gov.ph/history/",
-    "cebu_dwellings": "https://nlpdl.nlp.gov.ph/CC01/monographs/1994/NLP00VM052mcd/v1/v13.pdf#page=2",
-    "cebu_palm_wine": "https://philippinediaryproject.com/diarists/antonio-pigafetta/1521-05-01/",
-    "maluku_cloves": "https://kapata-arkeologi.kemdikbud.go.id/index.php/kapata/article/download/176/165#page=4",
-    "banda_harbor": "https://whc.unesco.org/en/tentativelists/6065",
-    "qi_jiguang": "https://www.dpm.org.cn/court/figure/104028.html",
-    "wang_zhi_trade": "https://api.lib.kyushu-u.ac.jp/opac_download_md/5068150/lit0266.pdf#page=111",
-    "li_guangjin_local_history": "https://data.fjdsfzw.org.cn/upload/Annals/2011/%E9%B2%A4%E5%9F%8E%E5%8C%BA%E5%BF%97/epub/ops/2132.htm",
-    "li_yuxi_trade": "https://www.mnwhstq.com/szzy/qzwszlqwk/201608/t20160816_101697.htm",
-    "deng_zilong_ming_history": "https://zh.wikisource.org/zh-hans/%E6%98%8E%E5%8F%B2/%E5%8D%B7247",
-    "kuki_yoshitaka_toba": "https://www.city.toba.mie.jp/soshiki/k_shakaikyoiku/gyomu/rekishi_bunkazai/bunkazai/kikuzuorku/7018.html",
-    "date_masamune_sendai": "https://www.city.sendai.jp/museum/shuzohin/shuzohin/shuzohin-26.html",
-    "edward_teach_maritime_history": "https://www.dncr.nc.gov/blog/2026/04/15/queen-annes-revenge-c-86",
-    "eight_oar_ship": "https://www.portmuseum.cn/doc/sx/gbzx/read/37949.shtml",
-    "haicang_ship": "https://www.shidianguji.com/book/HY0402/chapter/1k4ej0gop8zre"
-  },
-  "entries": {
-    "crew": [
-      {
-        "id": "yu_dayou", "name": "俞大猷", "origin": "F5+ 人物 · 史实简历",
-        "f5_record": 140,
-        "description": "泉州人，明代抗倭将领，曾率水师在东南沿海作战。F5+ 人物表有此人。",
-        "links": {"ports": ["quanzhou"], "villages": ["haoge"]}, "sources": ["yu_dayou"]
-      },
-      {
-        "id": "song_suqing", "name": "宋素卿", "origin": "历史题材新增",
-        "description": "明代海商，曾往来于中日之间，参与日本遣明使团。",
-        "sources": ["song_suqing"]
-      },
-      {
-        "id": "wang_zhi", "name": "汪直", "origin": "F5+ 人物 · 史实简历",
-        "f5_record": 142,
-        "description": "史料亦写作王直。明代海商，活跃于嘉靖年间东亚海上私贸易，势力在 1550 年代崛起。",
-        "sources": ["song_suqing", "wang_zhi_trade"]
-      },
-      {
-        "id": "qi_jiguang", "name": "戚继光", "origin": "F5+ 人物 · 史实简历",
-        "f5_record": 139,
-        "description": "1528 年出生，嘉靖年间在浙闽沿海剿倭。",
-        "sources": ["qi_jiguang"]
-      },
-      {
-        "id": "li_yuxi", "name": "李寓西", "origin": "F5+ 人物 · 史实简历",
-        "f5_record": 129,
-        "description": "晚明泉州安平海商。李光缙在《景璧集》中记下他远航通商、熟悉海外风土的经历。",
-        "links": {"ports": ["quanzhou"]}, "sources": ["li_guangjin_local_history", "li_yuxi_trade"]
-      },
-      {
-        "id": "deng_zilong", "name": "邓子龙", "origin": "F5+ 人物 · 史实简历",
-        "f5_record": 141,
-        "description": "江西丰城人，嘉靖年间从军，后任广东把总。1598 年率明军水师参加露梁海战，于战中阵亡。",
-        "sources": ["deng_zilong_ming_history"]
-      },
-      {
-        "id": "kuki_yoshitaka", "name": "九鬼嘉隆", "origin": "F5+ 人物 · 史实简历",
-        "f5_record": 143,
-        "description": "1542 年生于日本志摩，曾在织田信长与丰臣秀吉麾下统领水军，后在鸟羽筑城。",
-        "sources": ["kuki_yoshitaka_toba"]
-      },
-      {
-        "id": "li_guangjin", "name": "李光缙", "origin": "F5+ 同名人物 · 史实简历",
-        "f5_record": 127,
-        "description": "1549 年生于泉州，著有《景璧集》，记载泉州安平海商的海外贸易。图鉴收录的是史实中的泉州学者。",
-        "links": {"ports": ["quanzhou"]}, "sources": ["li_guangjin_local_history", "li_yuxi_trade"]
-      },
-      {
-        "id": "date_masamune", "name": "伊达政宗", "origin": "F5+ 人物 · 史实简历",
-        "f5_record": 162,
-        "description": "1567 年生于米泽。1613 年派支仓常长从月浦出海，经新西班牙前往欧洲。",
-        "sources": ["date_masamune_sendai"]
-      },
-      {
-        "id": "edward_teach", "name": "爱德华·蒂奇", "origin": "F5+ 人物 · 史实简历",
-        "f5_record": 161,
-        "description": "绰号黑胡子，史料亦拼作 Edward Thatch。1718 年率海盗船队在北美东岸活动。",
-        "sources": ["edward_teach_maritime_history"]
-      },
-      {
-        "id": "f5_crew_120", "name": "赫克托·巴博萨", "origin": "F5+ 人物名录",
-        "f5_record": 120,
-        "description": "《意志之路》F5+ 修正2人物表第 120 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_121", "name": "阿尔曼多·萨拉查", "origin": "F5+ 人物名录",
-        "f5_record": 121,
-        "description": "《意志之路》F5+ 修正2人物表第 121 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_122", "name": "戴维·琼斯", "origin": "F5+ 人物名录",
-        "f5_record": 122,
-        "description": "《意志之路》F5+ 修正2人物表第 122 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_123", "name": "啸风", "origin": "F5+ 人物名录",
-        "f5_record": 123,
-        "description": "《意志之路》F5+ 修正2人物表第 123 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_124", "name": "李美华", "origin": "F5+ 人物名录",
-        "f5_record": 124,
-        "description": "《意志之路》F5+ 修正2人物表第 124 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_125", "name": "米兰达·贝尔蒂", "origin": "F5+ 人物名录",
-        "f5_record": 125,
-        "description": "《意志之路》F5+ 修正2人物表第 125 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_126", "name": "萨尔巴多尔·雷斯", "origin": "F5+ 人物名录",
-        "f5_record": 126,
-        "description": "《意志之路》F5+ 修正2人物表第 126 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_128", "name": "杨辛", "origin": "F5+ 人物名录",
-        "f5_record": 128,
-        "description": "《意志之路》F5+ 修正2人物表第 128 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_130", "name": "杰克·斯帕罗", "origin": "F5+ 人物名录",
-        "f5_record": 130,
-        "description": "《意志之路》F5+ 修正2人物表第 130 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_131", "name": "托尼·罗西", "origin": "F5+ 人物名录",
-        "f5_record": 131,
-        "description": "《意志之路》F5+ 修正2人物表第 131 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_132", "name": "阿芝莎·努连纳哈尔", "origin": "F5+ 人物名录",
-        "f5_record": 132,
-        "description": "《意志之路》F5+ 修正2人物表第 132 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_133", "name": "霍莱斯·迪斯塔尔蒂", "origin": "F5+ 人物名录",
-        "f5_record": 133,
-        "description": "《意志之路》F5+ 修正2人物表第 133 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_134", "name": "里奥诺·阿班吉拉", "origin": "F5+ 人物名录",
-        "f5_record": 134,
-        "description": "《意志之路》F5+ 修正2人物表第 134 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_135", "name": "威尔·特纳", "origin": "F5+ 人物名录",
-        "f5_record": 135,
-        "description": "《意志之路》F5+ 修正2人物表第 135 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_136", "name": "伊丽莎白·斯旺", "origin": "F5+ 人物名录",
-        "f5_record": 136,
-        "description": "《意志之路》F5+ 修正2人物表第 136 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_137", "name": "安吉莉卡·蒂奇", "origin": "F5+ 人物名录",
-        "f5_record": 137,
-        "description": "《意志之路》F5+ 修正2人物表第 137 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_138", "name": "清风", "origin": "F5+ 人物名录",
-        "f5_record": 138,
-        "description": "《意志之路》F5+ 修正2人物表第 138 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_144", "name": "施太弘", "origin": "F5+ 人物名录",
-        "f5_record": 144,
-        "description": "《意志之路》F5+ 修正2人物表第 144 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_145", "name": "黄誉枫", "origin": "F5+ 人物名录",
-        "f5_record": 145,
-        "description": "《意志之路》F5+ 修正2人物表第 145 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_146", "name": "路飞", "origin": "F5+ 人物名录",
-        "f5_record": 146,
-        "description": "《意志之路》F5+ 修正2人物表第 146 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_147", "name": "久贺岛弥助", "origin": "F5+ 人物名录",
-        "f5_record": 147,
-        "description": "《意志之路》F5+ 修正2人物表第 147 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_148", "name": "张安顺", "origin": "F5+ 人物名录",
-        "f5_record": 148,
-        "description": "《意志之路》F5+ 修正2人物表第 148 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_149", "name": "马臣", "origin": "F5+ 人物名录",
-        "f5_record": 149,
-        "description": "《意志之路》F5+ 修正2人物表第 149 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_150", "name": "陆禄", "origin": "F5+ 人物名录",
-        "f5_record": 150,
-        "description": "《意志之路》F5+ 修正2人物表第 150 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_151", "name": "乔洪", "origin": "F5+ 人物名录",
-        "f5_record": 151,
-        "description": "《意志之路》F5+ 修正2人物表第 151 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_152", "name": "松本安正", "origin": "F5+ 人物名录",
-        "f5_record": 152,
-        "description": "《意志之路》F5+ 修正2人物表第 152 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_153", "name": "泽田浩二", "origin": "F5+ 人物名录",
-        "f5_record": 153,
-        "description": "《意志之路》F5+ 修正2人物表第 153 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_154", "name": "长谷川隆一", "origin": "F5+ 人物名录",
-        "f5_record": 154,
-        "description": "《意志之路》F5+ 修正2人物表第 154 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_155", "name": "马哈麦德·维尔马", "origin": "F5+ 人物名录",
-        "f5_record": 155,
-        "description": "《意志之路》F5+ 修正2人物表第 155 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_156", "name": "席恩·艾弗森", "origin": "F5+ 人物名录",
-        "f5_record": 156,
-        "description": "《意志之路》F5+ 修正2人物表第 156 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_157", "name": "修泽古曼·莫尔", "origin": "F5+ 人物名录",
-        "f5_record": 157,
-        "description": "《意志之路》F5+ 修正2人物表第 157 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_158", "name": "迪杰·多米尼加", "origin": "F5+ 人物名录",
-        "f5_record": 158,
-        "description": "《意志之路》F5+ 修正2人物表第 158 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_159", "name": "萨基尔夫·安德烈斯", "origin": "F5+ 人物名录",
-        "f5_record": 159,
-        "description": "《意志之路》F5+ 修正2人物表第 159 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_160", "name": "巴洛克·洛佩斯", "origin": "F5+ 人物名录",
-        "f5_record": 160,
-        "description": "《意志之路》F5+ 修正2人物表第 160 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_163", "name": "土御门亲", "origin": "F5+ 人物名录",
-        "f5_record": 163,
-        "description": "《意志之路》F5+ 修正2人物表第 163 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "f5_crew_164", "name": "郑君隆", "origin": "F5+ 人物名录",
-        "f5_record": 164,
-        "description": "《意志之路》F5+ 修正2人物表第 164 号记录。",
-        "sources": ["f5_release"]
-      },
-      {
-        "id": "md_crew_000", "name": "约翰·法雷尔", "origin": "MD 日版人物名录",
-        "md_record": 0, "name_ja": "ジョアン・フェレロ",
-        "description": "日版人物表第 0 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_001", "name": "卡特琳娜·艾兰茨", "origin": "MD 日版人物名录",
-        "md_record": 1, "name_ja": "カタリーナ・エランツォ",
-        "description": "日版人物表第 1 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_002", "name": "奥托·斯宾诺拉", "origin": "MD 日版人物名录",
-        "md_record": 2, "name_ja": "オットー・スピノーラ",
-        "description": "日版人物表第 2 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_003", "name": "恩斯特·洛佩斯", "origin": "MD 日版人物名录",
-        "md_record": 3, "name_ja": "エルネスト・ロペス",
-        "description": "日版人物表第 3 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_004", "name": "皮耶德·康迪", "origin": "MD 日版人物名录",
-        "md_record": 4, "name_ja": "ピエトロ・コンティー",
-        "description": "日版人物表第 4 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_005", "name": "阿尔·维斯特", "origin": "MD 日版人物名录",
-        "md_record": 5, "name_ja": "アル・ヴェザス",
-        "description": "日版人物表第 5 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_006", "name": "西蒙·塞凯拉", "origin": "MD 日版人物名录",
-        "md_record": 6, "name_ja": "シモン・セケイラ",
-        "description": "日版人物表第 6 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_007", "name": "鲁伊·科斯塔", "origin": "MD 日版人物名录",
-        "md_record": 7, "name_ja": "ルイ・コスタ",
-        "description": "日版人物表第 7 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_008", "name": "洛伦索·平托", "origin": "MD 日版人物名录",
-        "md_record": 8, "name_ja": "ローレンソ・ピント",
-        "description": "日版人物表第 8 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_009", "name": "洛波·费雷拉", "origin": "MD 日版人物名录",
-        "md_record": 9, "name_ja": "ロポ・フェレイラ",
-        "description": "日版人物表第 9 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_010", "name": "拉斐尔·塞朗", "origin": "MD 日版人物名录",
-        "md_record": 10, "name_ja": "ラファエル・セルラン",
-        "description": "日版人物表第 10 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_011", "name": "迪耶戈·索萨", "origin": "MD 日版人物名录",
-        "md_record": 11, "name_ja": "ディエゴ・ソウサ",
-        "description": "日版人物表第 11 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_012", "name": "阿方索·安德拉德", "origin": "MD 日版人物名录",
-        "md_record": 12, "name_ja": "アフォンソ・アンドラーデ",
-        "description": "日版人物表第 12 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_013", "name": "加西亚·阿尔瓦雷斯", "origin": "MD 日版人物名录",
-        "md_record": 13, "name_ja": "ガルシア・アルヴァレス",
-        "description": "日版人物表第 13 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_014", "name": "贡萨洛·西尔韦拉", "origin": "MD 日版人物名录",
-        "md_record": 14, "name_ja": "ゴンサロ・シルヴェイラ",
-        "description": "日版人物表第 14 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_015", "name": "埃斯特万·奥尔特加", "origin": "MD 日版人物名录",
-        "md_record": 15, "name_ja": "エステバン・オルテガ",
-        "description": "日版人物表第 15 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_016", "name": "斯特凡·佩龙", "origin": "MD 日版人物名录",
-        "md_record": 16, "name_ja": "ステファン・ペロン",
-        "description": "日版人物表第 16 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_017", "name": "佩拉隆索·阿吉雷", "origin": "MD 日版人物名录",
-        "md_record": 17, "name_ja": "ペラロンソ・アギーレ",
-        "description": "日版人物表第 17 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_018", "name": "巴尔博亚·奥利德", "origin": "MD 日版人物名录",
-        "md_record": 18, "name_ja": "バルボア・オリード",
-        "description": "日版人物表第 18 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_019", "name": "雅各布·波图恩多", "origin": "MD 日版人物名录",
-        "md_record": 19, "name_ja": "ジャコブ・ポルトゥンド",
-        "description": "日版人物表第 19 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_020", "name": "乌戈·蒙卡达", "origin": "MD 日版人物名录",
-        "md_record": 20, "name_ja": "ウーゴ・モンカーダ",
-        "description": "日版人物表第 20 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_021", "name": "佩德罗·纳瓦罗", "origin": "MD 日版人物名录",
-        "md_record": 21, "name_ja": "ペドロ・ナバルロ",
-        "description": "日版人物表第 21 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_022", "name": "贝尔纳尔·洛约拉", "origin": "MD 日版人物名录",
-        "md_record": 22, "name_ja": "ベルナル・ロヨラ",
-        "description": "日版人物表第 22 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_023", "name": "埃尔南·贝里奥", "origin": "MD 日版人物名录",
-        "md_record": 23, "name_ja": "エルナン・ベリオ",
-        "description": "日版人物表第 23 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_024", "name": "乌尊·卡伊夫", "origin": "MD 日版人物名录",
-        "md_record": 24, "name_ja": "ウズン・カイフ",
-        "description": "日版人物表第 24 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_025", "name": "伊斯卡尔·亚萨尔", "origin": "MD 日版人物名录",
-        "md_record": 25, "name_ja": "イスカル・ヤサール",
-        "description": "日版人物表第 25 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_026", "name": "卡拉·鲁姆卢", "origin": "MD 日版人物名录",
-        "md_record": 26, "name_ja": "カラ・ルームルー",
-        "description": "日版人物表第 26 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_027", "name": "达拉·辛", "origin": "MD 日版人物名录",
-        "md_record": 27, "name_ja": "ダーラー・スィン",
-        "description": "日版人物表第 27 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_028", "name": "锡南·帕夏", "origin": "MD 日版人物名录",
-        "md_record": 28, "name_ja": "スィナン・パシャ",
-        "description": "日版人物表第 28 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_029", "name": "加齐·凯末尔", "origin": "MD 日版人物名录",
-        "md_record": 29, "name_ja": "ガーズィ・ケマル",
-        "description": "日版人物表第 29 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_030", "name": "艾哈迈德·穆希丁", "origin": "MD 日版人物名录",
-        "md_record": 30, "name_ja": "アフメット・ムヒッディン",
-        "description": "日版人物表第 30 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_031", "name": "萨利姆·戈夫德", "origin": "MD 日版人物名录",
-        "md_record": 31, "name_ja": "サリーム・ゴヴデ",
-        "description": "日版人物表第 31 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_032", "name": "达尼亚尔·米尔扎", "origin": "MD 日版人物名录",
-        "md_record": 32, "name_ja": "ダニヤル・ミールザ",
-        "description": "日版人物表第 32 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_033", "name": "约瑟夫·伊斯特曼", "origin": "MD 日版人物名录",
-        "md_record": 33, "name_ja": "ジョセフ・イーストマン",
-        "description": "日版人物表第 33 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_034", "name": "托马斯·格雷欣", "origin": "MD 日版人物名录",
-        "md_record": 34, "name_ja": "トマス・グレシャム",
-        "description": "日版人物表第 34 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_035", "name": "阿尔弗雷德·洛", "origin": "MD 日版人物名录",
-        "md_record": 35, "name_ja": "アルフレッド・ロー",
-        "description": "日版人物表第 35 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_036", "name": "埃德蒙·哈维", "origin": "MD 日版人物名录",
-        "md_record": 36, "name_ja": "エドムンド・ハーベイ",
-        "description": "日版人物表第 36 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_037", "name": "罗伯特·怀尔德", "origin": "MD 日版人物名录",
-        "md_record": 37, "name_ja": "ロバート・ワイルド",
-        "description": "日版人物表第 37 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_038", "name": "维克托·拉塞尔", "origin": "MD 日版人物名录",
-        "md_record": 38, "name_ja": "ヴィクター・ラッセル",
-        "description": "日版人物表第 38 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_039", "name": "威廉·克莱夫", "origin": "MD 日版人物名录",
-        "md_record": 39, "name_ja": "ウィリアム・クライブ",
-        "description": "日版人物表第 39 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_040", "name": "沃尔特·劳伦斯", "origin": "MD 日版人物名录",
-        "md_record": 40, "name_ja": "ウォルター・ローレンス",
-        "description": "日版人物表第 40 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_041", "name": "查尔斯·格拉夫顿", "origin": "MD 日版人物名录",
-        "md_record": 41, "name_ja": "チャールズ・グラフトン",
-        "description": "日版人物表第 41 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_042", "name": "圭多·本索", "origin": "MD 日版人物名录",
-        "md_record": 42, "name_ja": "グイド・ベンソ",
-        "description": "日版人物表第 42 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_043", "name": "朱塞佩·卢多维克斯", "origin": "MD 日版人物名录",
-        "md_record": 43, "name_ja": "ジョセッペ・ルドウィクス",
-        "description": "日版人物表第 43 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_044", "name": "卡米洛·萨沃纳罗拉", "origin": "MD 日版人物名录",
-        "md_record": 44, "name_ja": "カミーロ・サボナローラ",
-        "description": "日版人物表第 44 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_045", "name": "乔瓦尼·韦塞里斯", "origin": "MD 日版人物名录",
-        "md_record": 45, "name_ja": "ジョバンニ・ヴェッセリス",
-        "description": "日版人物表第 45 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_046", "name": "安德烈亚·格里马尼", "origin": "MD 日版人物名录",
-        "md_record": 46, "name_ja": "アンドレア・グリマーニ",
-        "description": "日版人物表第 46 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_047", "name": "加布里埃尔·卡尔多奇", "origin": "MD 日版人物名录",
-        "md_record": 47, "name_ja": "ガブリエル・カルドッチ",
-        "description": "日版人物表第 47 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_048", "name": "阿科斯塔·巴尔巴里戈", "origin": "MD 日版人物名录",
-        "md_record": 48, "name_ja": "アコスタ・バルバリゴ",
-        "description": "日版人物表第 48 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_049", "name": "安德烈亚·多里亚", "origin": "MD 日版人物名录",
-        "md_record": 49, "name_ja": "アンドレア・ドーリア",
-        "description": "日版人物表第 49 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_050", "name": "胡安·巴斯克斯", "origin": "MD 日版人物名录",
-        "md_record": 50, "name_ja": "ホアン・ヴァスケス",
-        "description": "日版人物表第 50 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_051", "name": "雨果·奥尔雅克", "origin": "MD 日版人物名录",
-        "md_record": 51, "name_ja": "ヒューゴ・オルジャック",
-        "description": "日版人物表第 51 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_052", "name": "克里斯蒂安·格罗蒂乌斯", "origin": "MD 日版人物名录",
-        "md_record": 52, "name_ja": "クリスチャン・グローチス",
-        "description": "日版人物表第 52 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_053", "name": "尤利斯·惠更斯", "origin": "MD 日版人物名录",
-        "md_record": 53, "name_ja": "ユリス・ヒュイゲン",
-        "description": "日版人物表第 53 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_054", "name": "莫里斯·莱顿", "origin": "MD 日版人物名录",
-        "md_record": 54, "name_ja": "モーリス・ライデン",
-        "description": "日版人物表第 54 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_055", "name": "彼得·温霍克", "origin": "MD 日版人物名录",
-        "md_record": 55, "name_ja": "ピエトル・ウェンフーク",
-        "description": "日版人物表第 55 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_056", "name": "威廉·海因", "origin": "MD 日版人物名录",
-        "md_record": 56, "name_ja": "ヴィレム・ヘイン",
-        "description": "日版人物表第 56 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_057", "name": "朱利安·维米尔", "origin": "MD 日版人物名录",
-        "md_record": 57, "name_ja": "ジュリアン・フェルメール",
-        "description": "日版人物表第 57 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_058", "name": "科内利斯·亨德里克", "origin": "MD 日版人物名录",
-        "md_record": 58, "name_ja": "コルネリス・ヘンドリック",
-        "description": "日版人物表第 58 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_059", "name": "雅克·布鲁姆", "origin": "MD 日版人物名录",
-        "md_record": 59, "name_ja": "ジャックス・ブルーム",
-        "description": "日版人物表第 59 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_060", "name": "安东尼奥·卡恩", "origin": "MD 日版人物名录",
-        "md_record": 60, "name_ja": "アントニオ・カーン",
-        "description": "日版人物表第 60 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_061", "name": "皮埃尔·勒格朗", "origin": "MD 日版人物名录",
-        "md_record": 61, "name_ja": "ピエール・ルグラン",
-        "description": "日版人物表第 61 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_062", "name": "路易斯·斯科特", "origin": "MD 日版人物名录",
-        "md_record": 62, "name_ja": "ルイス・スコット",
-        "description": "日版人物表第 62 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_063", "name": "约翰·戴维斯", "origin": "MD 日版人物名录",
-        "md_record": 63, "name_ja": "ジョン・デービス",
-        "description": "日版人物表第 63 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_064", "name": "海雷丁·雷斯", "origin": "MD 日版人物名录",
-        "md_record": 64, "name_ja": "ハイレディン・レイス",
-        "description": "日版人物表第 64 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_065", "name": "艾登·雷斯", "origin": "MD 日版人物名录",
-        "md_record": 65, "name_ja": "アイディン・レイス",
-        "description": "日版人物表第 65 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_066", "name": "穆罕默德·沙鲁克", "origin": "MD 日版人物名录",
-        "md_record": 66, "name_ja": "マホメッド・シャルーク",
-        "description": "日版人物表第 66 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_067", "name": "乌鲁杰·阿里", "origin": "MD 日版人物名录",
-        "md_record": 67, "name_ja": "ウルグ・アリ",
-        "description": "日版人物表第 67 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_068", "name": "杰克·拉卡姆", "origin": "MD 日版人物名录",
-        "md_record": 68, "name_ja": "ジャック・ラッカム",
-        "description": "日版人物表第 68 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_069", "name": "洛克·阿莱姆克尔", "origin": "MD 日版人物名录",
-        "md_record": 69, "name_ja": "ロッコ・アレムケル",
-        "description": "日版人物表第 69 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_070", "name": "恩里科·马廖尼", "origin": "MD 日版人物名录",
-        "md_record": 70, "name_ja": "エンリコ・マリョーニ",
-        "description": "日版人物表第 70 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_071", "name": "多明戈·马尼亚纳", "origin": "MD 日版人物名录",
-        "md_record": 71, "name_ja": "ドミンゴ・マニャーナ",
-        "description": "日版人物表第 71 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_072", "name": "弗朗科·萨努多", "origin": "MD 日版人物名录",
-        "md_record": 72, "name_ja": "フランコ・サヌード",
-        "description": "日版人物表第 72 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_073", "name": "安德烈亚·吉吉", "origin": "MD 日版人物名录",
-        "md_record": 73, "name_ja": "アンドレア・ギージ",
-        "description": "日版人物表第 73 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_074", "name": "埃德蒙德·吉尔伯特", "origin": "MD 日版人物名录",
-        "md_record": 74, "name_ja": "エドモンド・ギルバート",
-        "description": "日版人物表第 74 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_075", "name": "马修·罗伊", "origin": "MD 日版人物名录",
-        "md_record": 75, "name_ja": "マシュー・ロイ",
-        "description": "日版人物表第 75 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_076", "name": "卡米洛·斯特凡诺", "origin": "MD 日版人物名录",
-        "md_record": 76, "name_ja": "カミーロ・ステファーノ",
-        "description": "日版人物表第 76 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_077", "name": "劳埃德·斯塔滕", "origin": "MD 日版人物名录",
-        "md_record": 77, "name_ja": "ロイド・スタッテン",
-        "description": "日版人物表第 77 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_078", "name": "贾汉·萨利姆", "origin": "MD 日版人物名录",
-        "md_record": 78, "name_ja": "ジャハーン・サリム",
-        "description": "日版人物表第 78 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_079", "name": "皮里·雷斯", "origin": "MD 日版人物名录",
-        "md_record": 79, "name_ja": "ピリー・レイス",
-        "description": "日版人物表第 79 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_080", "name": "艾哈迈德·格拉尼耶", "origin": "MD 日版人物名录",
-        "md_record": 80, "name_ja": "アフメット・グラニエ",
-        "description": "日版人物表第 80 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_081", "name": "阿尔·法西", "origin": "MD 日版人物名录",
-        "md_record": 81, "name_ja": "アル・ファシ",
-        "description": "日版人物表第 81 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_082", "name": "扎加诺斯·贝伊", "origin": "MD 日版人物名录",
-        "md_record": 82, "name_ja": "ザガノス・ベイ",
-        "description": "日版人物表第 82 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_083", "name": "费尔南·平托", "origin": "MD 日版人物名录",
-        "md_record": 83, "name_ja": "フェルナン・ピント",
-        "description": "日版人物表第 83 号记录。",
-        "sources": ["md_manual", "pinto_japan"]
-      },
-      {
-        "id": "md_crew_084", "name": "若昂·卡斯特罗", "origin": "MD 日版人物名录",
-        "md_record": 84, "name_ja": "ジョアン・カストロ",
-        "description": "日版人物表第 84 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_085", "name": "米格尔·雷亚尔", "origin": "MD 日版人物名录",
-        "md_record": 85, "name_ja": "ミグェル・レアル",
-        "description": "日版人物表第 85 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_086", "name": "迪奥戈·法贡德斯", "origin": "MD 日版人物名录",
-        "md_record": 86, "name_ja": "ディオゴ・ファグンデス",
-        "description": "日版人物表第 86 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_087", "name": "杜阿尔特·佩雷拉", "origin": "MD 日版人物名录",
-        "md_record": 87, "name_ja": "ダルテ・ペレイラ",
-        "description": "日版人物表第 87 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_088", "name": "曼努埃尔·佩雷斯特雷洛", "origin": "MD 日版人物名录",
-        "md_record": 88, "name_ja": "マヌエル・ペレストレロ",
-        "description": "日版人物表第 88 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_089", "name": "弗朗西斯科·阿尔瓦雷斯", "origin": "MD 日版人物名录",
-        "md_record": 89, "name_ja": "フランシスコ・アルヴァレス",
-        "description": "日版人物表第 89 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_090", "name": "鲁伊·法莱罗", "origin": "MD 日版人物名录",
-        "md_record": 90, "name_ja": "ルイ・ファレイロ",
-        "description": "日版人物表第 90 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_091", "name": "胡安·德拉科萨", "origin": "MD 日版人物名录",
-        "md_record": 91, "name_ja": "ファン・コーサ",
-        "description": "日版人物表第 91 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_092", "name": "马丁·巴尔博亚", "origin": "MD 日版人物名录",
-        "md_record": 92, "name_ja": "マルティン・バルボア",
-        "description": "日版人物表第 92 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_093", "name": "贝尔纳多·戈麦斯", "origin": "MD 日版人物名录",
-        "md_record": 93, "name_ja": "ベルナルド・ゴメス",
-        "description": "日版人物表第 93 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_094", "name": "迭戈·贝拉斯克斯", "origin": "MD 日版人物名录",
-        "md_record": 94, "name_ja": "ディエゴ・ベラスケス",
-        "description": "日版人物表第 94 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_095", "name": "潘菲洛·奥利德", "origin": "MD 日版人物名录",
-        "md_record": 95, "name_ja": "パンフィロ・オリード",
-        "description": "日版人物表第 95 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_096", "name": "阿隆索·门多萨", "origin": "MD 日版人物名录",
-        "md_record": 96, "name_ja": "アロンソ・メンドーサ",
-        "description": "日版人物表第 96 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_097", "name": "安东尼·詹森", "origin": "MD 日版人物名录",
-        "md_record": 97, "name_ja": "アンソニー・ジェンソン",
-        "description": "日版人物表第 97 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_098", "name": "劳伦斯·爱德华兹", "origin": "MD 日版人物名录",
-        "md_record": 98, "name_ja": "ローレンス・エドワーズ",
-        "description": "日版人物表第 98 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_099", "name": "拉尔夫·菲奇", "origin": "MD 日版人物名录",
-        "md_record": 99, "name_ja": "ラウル・フィッチ",
-        "description": "日版人物表第 99 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_100", "name": "安东尼·舍利", "origin": "MD 日版人物名录",
-        "md_record": 100, "name_ja": "アントニー・シャーリー",
-        "description": "日版人物表第 100 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_101", "name": "阿洛伊西·乔瓦尼", "origin": "MD 日版人物名录",
-        "md_record": 101, "name_ja": "アロイジ・ジョヴァンニ",
-        "description": "日版人物表第 101 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_102", "name": "让·拉穆西奥", "origin": "MD 日版人物名录",
-        "md_record": 102, "name_ja": "ジャン・ラムジオ",
-        "description": "日版人物表第 102 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_103", "name": "尼科洛·斯特凡诺", "origin": "MD 日版人物名录",
-        "md_record": 103, "name_ja": "ニコロ・ステファノ",
-        "description": "日版人物表第 103 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_104", "name": "亚历桑德罗·巴乔", "origin": "MD 日版人物名录",
-        "md_record": 104, "name_ja": "アレッサンド・バッジョ",
-        "description": "日版人物表第 104 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_105", "name": "阿尔贝罗·斯基拉奇", "origin": "MD 日版人物名录",
-        "md_record": 105, "name_ja": "アルベロ・スキラッチ",
-        "description": "日版人物表第 105 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_106", "name": "科内利斯·斯豪滕", "origin": "MD 日版人物名录",
-        "md_record": 106, "name_ja": "コーネリウス・ショーテン",
-        "description": "日版人物表第 106 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_107", "name": "安布罗斯·埃因格尔", "origin": "MD 日版人物名录",
-        "md_record": 107, "name_ja": "アンブローズ・エーインガー",
-        "description": "日版人物表第 107 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_108", "name": "格奥尔格·施派尔", "origin": "MD 日版人物名录",
-        "md_record": 108, "name_ja": "ゲオルク・シュパイヤー",
-        "description": "日版人物表第 108 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_109", "name": "汉斯·施塔登", "origin": "MD 日版人物名录",
-        "md_record": 109, "name_ja": "ハンス・シュターデン",
-        "description": "日版人物表第 109 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_110", "name": "雅各布·瓦尔韦克", "origin": "MD 日版人物名录",
-        "md_record": 110, "name_ja": "ヤコブ・ワルウェイク",
-        "description": "日版人物表第 110 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_111", "name": "让·阿尔方斯", "origin": "MD 日版人物名录",
-        "md_record": 111, "name_ja": "ジャン・アルフォンス",
-        "description": "日版人物表第 111 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_112", "name": "安东尼奥·平泰阿多", "origin": "MD 日版人物名录",
-        "md_record": 112, "name_ja": "アントニオ・ピンテアドウ",
-        "description": "日版人物表第 112 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_113", "name": "切萨雷·费代里奇", "origin": "MD 日版人物名录",
-        "md_record": 113, "name_ja": "チェザレー・フェデリチ",
-        "description": "日版人物表第 113 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_114", "name": "弗朗西亚·罗罗诺阿", "origin": "MD 日版人物名录",
-        "md_record": 114, "name_ja": "フランチャ・ロロノア",
-        "description": "日版人物表第 114 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_115", "name": "亨利·曼斯费尔德", "origin": "MD 日版人物名录",
-        "md_record": 115, "name_ja": "ヘンリー・マンスフェル",
-        "description": "日版人物表第 115 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_116", "name": "加文·费舍尔", "origin": "MD 日版人物名录",
-        "md_record": 116, "name_ja": "ギャビン・フィッシャー",
-        "description": "日版人物表第 116 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_117", "name": "爱德华·丹皮尔", "origin": "MD 日版人物名录",
-        "md_record": 117, "name_ja": "エドワード・ダンピア",
-        "description": "日版人物表第 117 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_118", "name": "罗伯特·洛", "origin": "MD 日版人物名录",
-        "md_record": 118, "name_ja": "ロバート・ロー",
-        "description": "日版人物表第 118 号记录。",
-        "sources": ["md_manual"]
-      },
-      {
-        "id": "md_crew_119", "name": "理查德·赫胥黎", "origin": "MD 日版人物名录",
-        "md_record": 119, "name_ja": "リチャード・ハクスリー",
-        "description": "日版人物表第 119 号记录。",
-        "sources": ["md_manual"]
-      }
-    ],
-    "ports": [
-      {
-        "id": "yingtian", "name": "应天", "origin": "意志版公开资料可核对",
-        "trade_region": "east_asia",
-        "description": "今南京，位于长江南岸。城南秦淮河一带可探访聚宝山。",
-        "links": {"villages": ["jubao_outskirts"], "ships": ["shachuan"], "equipment": ["lead_line"]},
-        "sources": ["mod_e", "f5_system", "nanjing_history", "nanjing_temple"]
-      },
-      {
-        "id": "suzhou", "name": "苏州", "origin": "意志版公开资料可核对",
-        "trade_region": "east_asia",
-        "description": "江南水路上的织造城市。这里收录丝织品作为港口特产。",
-        "links": {"goods": ["suzhou_silk"], "ships": ["shachuan"]},
-        "sources": ["mod_e6", "suzhou_silk"]
-      },
-      {
-        "id": "quanzhou", "name": "泉州", "origin": "原版港口",
-        "trade_region": "east_asia",
-        "description": "福建沿海港城，泉州湾内分布多个古港。出城可访后渚与濠格村。",
-        "links": {"villages": ["houzhu_settlement", "haoge"], "goods": ["dehua_porcelain"], "ships": ["fuchuan", "guangchuan", "haicang"], "equipment": ["star_boards", "willow_saber"]},
-        "sources": ["quanzhou", "houzhu", "dehua", "yu_dayou"]
-      },
-      {
-        "id": "fuzhou", "name": "福州", "origin": "历史港口扩展",
-        "trade_region": "east_asia",
-        "description": "明代福建市舶司所在地。港区沿河口展开，柔远驿接待往来的琉球使团。",
-        "links": {"ships": ["haicang"]},
-        "sources": ["fuzhou_riverport", "fuzhou_ryukyu_trade", "fuzhou_shipbuilding"],
-        "market": [{"good": "min_fir", "price": 38, "stock": 24}, {"good": "ryukyu_sappan", "price": 162, "stock": 3}],
-        "imports": [{"good": "hakata_brocade", "price": 112, "floor_price": 102, "full_price_units": 4, "quota": 8},
-          {"good": "silver", "price": 200, "floor_price": 178, "full_price_units": 8, "quota": 72}
-        ],
-        "layout": {"style": "fujian", "water": "闽江支港", "land": [[0, 0], [14, 0], [13, 2], [14, 4], [13, 6], [11, 8], [10, 11], [0, 11]],
-          "paths": [[[5, 3], [5, 7], [5, 8]], [[5, 7], [11, 7], [12, 6]], [[9, 4], [9, 5]], [[9, 7], [9, 8]]],
-          "buildings": [
-            {"kind": "pier", "name": "河口码头", "rect": [11, 6, 4, 1], "description": "沿内港泊船，过栈桥就能到河口交易所。"},
-            {"kind": "market", "name": "河口交易所", "rect": [7, 5, 3, 2], "description": "杉材从上游随筏而来，琉球商舶也在河口交货。"},
-            {"kind": "landmark", "name": "市舶司", "rect": [3, 1, 4, 2], "description": "朝贡船在此登记，货物检验后转入库房。"},
-            {"kind": "inn", "name": "柔远驿", "rect": [8, 2, 3, 2], "description": "接待琉球来使的馆驿，院门通往港街。"},
-            {"kind": "warehouse", "name": "杉材栈", "rect": [3, 8, 4, 2], "description": "河边堆放从闽北运来的杉材。"},
-            {"kind": "workshop", "name": "修船棚", "rect": [8, 8, 2, 2], "description": "木匠在靠水的棚下整修船板。"}
-          ]}
-      },
-      {
-        "id": "hakata", "name": "博多", "origin": "历史港口扩展",
-        "trade_region": "east_asia",
-        "description": "北九州商港。港街借鉴中世博多道路与商区遗迹，以湾边货栈和内街织坊为主。",
-        "sources": ["hakata_harbor", "hakata_excavation", "hakata_textile"],
-        "market": [{"good": "hakata_brocade", "price": 94, "stock": 14}],
-        "imports": [
-          {"good": "min_fir", "price": 48, "floor_price": 42, "full_price_units": 6, "quota": 10},
-          {"good": "ryukyu_sappan", "price": 195, "floor_price": 180, "full_price_units": 2, "quota": 3},
-          {"good": "joseon_cotton", "price": 57, "floor_price": 51, "full_price_units": 6, "quota": 10},
-          {"good": "silver", "price": 196, "floor_price": 178, "full_price_units": 8, "quota": 60}
-        ],
-        "layout": {"style": "hakata", "water": "博多湾", "land": [[0, 4], [4, 3], [7, 2], [12, 3], [18, 4], [18, 11], [0, 11]],
-          "paths": [[[8, 3], [8, 5]], [[3, 7], [16, 7]], [[5, 7], [5, 8]], [[13, 7], [13, 8]]],
-          "buildings": [
-            {"kind": "pier", "name": "博多津码头", "rect": [7, 1, 2, 3], "description": "货船卸货后可沿一条纵街直抵市集。"},
-            {"kind": "market", "name": "博多市集", "rect": [6, 5, 4, 2], "description": "织户的成品和海船运来的货物在这里集散。"},
-            {"kind": "inn", "name": "港街旅宿", "rect": [12, 5, 3, 2], "description": "留宿于此的商人多往返九州各港。"},
-            {"kind": "workshop", "name": "纹织坊", "rect": [3, 8, 4, 2], "description": "织户在内街挑丝、引纬，再将织物成匹交货。"},
-            {"kind": "warehouse", "name": "商户货栈", "rect": [11, 8, 4, 2], "description": "邻近横街的货仓留出工作区供商人验货。"}
-          ]}
-      },
-      {
-        "id": "jepo", "name": "荠浦", "origin": "历史港口扩展",
-        "trade_region": "east_asia",
-        "description": "也称乃而浦，位于今昌原一带。1512 年恢复对日贸易，港区以小海湾和倭馆为中心。",
-        "sources": ["jepo_harbor", "jepo_cotton"],
-        "market": [{"good": "joseon_cotton", "price": 46, "stock": 20}],
-        "imports": [{"good": "hakata_brocade", "price": 109, "floor_price": 101, "full_price_units": 4, "quota": 9},
-          {"good": "silver", "price": 194, "floor_price": 176, "full_price_units": 8, "quota": 48}
-        ],
-        "layout": {"style": "joseon", "water": "熊川湾", "land": [[5, 0], [18, 0], [18, 11], [5, 11], [5, 9], [4, 7], [6, 5], [6, 3]],
-          "paths": [[[6, 5], [8, 5]], [[9, 3], [10, 3]], [[9, 3], [9, 5]], [[9, 7], [9, 8], [10, 8]]],
-          "buildings": [
-            {"kind": "pier", "name": "荠浦栈桥", "rect": [3, 5, 4, 1], "description": "栈桥向湾中伸出，靠港后沿短路即可入市。"},
-            {"kind": "market", "name": "棉布市", "rect": [8, 5, 3, 2], "description": "对日贸易中的朝鲜棉布在这里按匹交割。"},
-            {"kind": "landmark", "name": "倭馆", "rect": [10, 2, 5, 2], "description": "往来的日本商人与使节在这一处院落接洽。"},
-            {"kind": "warehouse", "name": "验货房", "rect": [7, 1, 2, 2], "description": "官吏查验船货后，商人可从侧路进入布市。"},
-            {"kind": "inn", "name": "湾口客舍", "rect": [10, 7, 3, 2], "description": "为等候装货的客商留有住处。"}
-          ]}
-      },
-      {
-        "id": "cebu", "name": "宿务", "origin": "历史港口扩展",
-        "trade_region": "southeast_asia",
-        "description": "维萨亚地区的商港。高脚屋围住交易空地，码头位于避风的海湾内。",
-        "sources": ["cebu_harbor", "cebu_dwellings", "cebu_palm_wine"],
-        "market": [{"good": "cebu_palm_wine", "price": 42, "stock": 18}],
-        "imports": [{"good": "tidore_cloves", "price": 140, "floor_price": 126, "full_price_units": 5, "quota": 9},
-          {"good": "silver", "price": 190, "floor_price": 174, "full_price_units": 10, "quota": 72}
-        ],
-        "layout": {"style": "visayas", "water": "宿务湾", "land": [[0, 0], [18, 0], [18, 9], [15, 8], [12, 7], [8, 7], [4, 8], [0, 10]],
-          "paths": [[[9, 5], [9, 7]], [[5, 3], [6, 4]], [[10, 4], [13, 4]], [[10, 5], [12, 6]]],
-          "buildings": [
-            {"kind": "pier", "name": "海湾栈桥", "rect": [8, 6, 2, 3], "description": "船货在栈桥交接，再抬进居中的市集。"},
-            {"kind": "market", "name": "露天市集", "rect": [6, 3, 4, 2], "description": "酒贩用陶罐装棕榈酒，与其他商贩共用这一片空地。"},
-            {"kind": "landmark", "name": "首领会所", "rect": [2, 2, 3, 2], "description": "较大的高脚屋供首领接待来客。"},
-            {"kind": "inn", "name": "客商棚", "rect": [13, 2, 3, 2], "description": "行商在这里等候买主或下一趟沿岸船。"},
-            {"kind": "warehouse", "name": "陶罐货栈", "rect": [12, 5, 3, 2], "description": "陶罐和船运货物存放在市场旁。"}
-          ]}
-      },
-      {
-        "id": "tidore", "name": "蒂多雷", "origin": "历史港口扩展",
-        "trade_region": "southeast_asia",
-        "description": "马鲁古群岛的丁香港。1521 年到访的西班牙船队曾在这里交换丁香。",
-        "sources": ["maluku_cloves"],
-        "market": [{"good": "tidore_cloves", "price": 115, "stock": 16}],
-        "imports": [
-          {"good": "cebu_palm_wine", "price": 51, "floor_price": 48, "full_price_units": 6, "quota": 10},
-          {"good": "banda_nutmeg", "price": 130, "floor_price": 117, "full_price_units": 4, "quota": 8},
-          {"good": "banda_mace", "price": 246, "floor_price": 228, "full_price_units": 1, "quota": 2},
-          {"good": "silver", "price": 188, "floor_price": 172, "full_price_units": 8, "quota": 48}
-        ],
-        "layout": {"style": "maluku", "water": "蒂多雷海峡", "land": [[0, 0], [14, 0], [13, 2], [15, 3], [14, 6], [12, 8], [10, 11], [0, 11]],
-          "paths": [[[5, 4], [9, 5], [12, 5]], [[10, 3], [10, 4]], [[10, 6], [9, 7]]],
-          "buildings": [
-            {"kind": "pier", "name": "岛东码头", "rect": [12, 5, 4, 1], "description": "坡地小路下到水边，再由栈桥装卸。"},
-            {"kind": "market", "name": "丁香市", "rect": [9, 4, 3, 2], "description": "晒干的丁香花蕾从坡地运到临海市场。"},
-            {"kind": "landmark", "name": "港务会所", "rect": [8, 1, 4, 2], "description": "苏丹的港务人员在此接待外来商船。"},
-            {"kind": "workshop", "name": "坡地晒棚", "rect": [4, 2, 3, 2], "description": "商人将采下的丁香花蕾摊开晾晒。"},
-            {"kind": "warehouse", "name": "香料仓", "rect": [5, 7, 4, 2], "description": "干货在靠山的库房等候装船。"}
-          ]}
-      },
-      {
-        "id": "banda", "name": "班达", "origin": "原版港口恢复",
-        "trade_region": "southeast_asia",
-        "description": "班达群岛的岛间商港。货船在狭湾泊靠，岸上有肉豆蔻分拣作坊和晒场。",
-        "sources": ["banda_harbor", "maluku_cloves"],
-        "market": [{"good": "banda_nutmeg", "price": 106, "stock": 17}, {"good": "banda_mace", "price": 205, "stock": 2}],
-        "imports": [{"good": "tidore_cloves", "price": 135, "floor_price": 123, "full_price_units": 4, "quota": 8},
-          {"good": "silver", "price": 188, "floor_price": 172, "full_price_units": 8, "quota": 48}
-        ],
-        "layout": {"style": "banda", "water": "班达内湾", "land": [[0, 0], [18, 0], [18, 3], [16, 4], [13, 4], [11, 6], [12, 8], [15, 9], [18, 9], [18, 11], [0, 11]],
-          "paths": [[[4, 6], [6, 6]], [[9, 6], [11, 6]], [[6, 4], [7, 5]], [[7, 7], [7, 8]]],
-          "buildings": [
-            {"kind": "pier", "name": "内湾码头", "rect": [10, 6, 4, 1], "description": "船从海湾东口转进内湾，靠着栈桥装香料。"},
-            {"kind": "market", "name": "豆蔻市", "rect": [6, 5, 3, 2], "description": "肉豆蔻和取下的肉豆蔻衣分开计价出售。"},
-            {"kind": "workshop", "name": "分拣坊", "rect": [4, 2, 4, 2], "description": "果实剖开后，种子和外面的网状假种皮分别干燥。"},
-            {"kind": "workshop", "name": "果园晒场", "rect": [1, 5, 3, 2], "description": "果园旁的晒架用来干燥分拣后的豆蔻。"},
-            {"kind": "warehouse", "name": "岛商货屋", "rect": [5, 8, 4, 2], "description": "成袋的货品按类别分开存放，便于从内湾运出。"}
-          ]}
-      },
-      {
-        "id": "nagasaki", "name": "长崎", "origin": "原版通商港",
-        "trade_region": "east_asia",
-        "description": "可在交易所装载白银，再向福州、博多、荠浦、宿务、蒂多雷或班达出售。回航时可带来福州的苏木和宿务的棕榈酒。",
-        "sources": ["md_manual"],
-        "market": [{"good": "silver", "price": 42, "stock": 144}],
-        "imports": [
-          {"good": "ryukyu_sappan", "price": 200, "floor_price": 185, "full_price_units": 3, "quota": 15},
-          {"good": "cebu_palm_wine", "price": 70, "floor_price": 64, "full_price_units": 12, "quota": 48}
-        ],
-        "layout": {"style": "hakata", "water": "长崎湾", "land": [[0, 4], [4, 3], [7, 2], [12, 3], [18, 4], [18, 11], [0, 11]],
-          "paths": [[[8, 3], [8, 6]], [[4, 7], [14, 7]]],
-          "buildings": [
-            {"kind": "pier", "name": "长崎码头", "rect": [7, 1, 2, 3], "description": "银货从栈桥装船出港。"},
-            {"kind": "market", "name": "长崎交易所", "rect": [6, 5, 4, 2], "description": "商人供应白银，也收购苏木和棕榈酒。"},
-            {"kind": "warehouse", "name": "港口货栈", "rect": [11, 7, 4, 2], "description": "泊船卸下的货物可在这里清点。"}
-          ]}
-      }
-    ],
-    "villages": [
-      {
-        "id": "jubao_outskirts", "name": "聚宝门外聚落", "origin": "原创地点",
-        "description": "以应天城南的聚宝山和秦淮河为地理参考。由此可以探访大报恩寺。",
-        "links": {"discoveries": ["baoen_pagoda"]}, "sources": ["nanjing_temple"]
-      },
-      {
-        "id": "houzhu_settlement", "name": "后渚", "origin": "历史题材新增",
-        "description": "泉州港的支港之一，可在这里观察福建海船的造法。",
-        "links": {"discoveries": ["watertight_bulkheads"]}, "sources": ["houzhu", "fujian_ships"]
-      },
-      {
-        "id": "haoge", "name": "濠格村", "origin": "历史题材新增",
-        "description": "泉州河市一带的村落，俞大猷的故里。",
-        "sources": ["yu_dayou"]
-      },
-      {
-        "id": "amazon_riverbank", "name": "亚马逊河口聚落", "origin": "原创地点",
-        "description": "以亚马逊河口为地理参考。可在岸上观察涌潮。",
-        "links": {"discoveries": ["pororoca"]}, "sources": ["mod_f3", "amazon_bore"]
-      }
-    ],
-    "discoveries": [
-      {
-        "id": "baoen_pagoda", "name": "大报恩寺琉璃塔", "origin": "意志版公开资料可核对",
-        "description": "明代建于应天城南的大报恩寺内。塔身饰以琉璃构件，在秦淮河南岸远处即可望见。",
-        "sources": ["f5_update", "nanjing_history", "nanjing_temple"]
-      },
-      {
-        "id": "watertight_bulkheads", "name": "福船水密隔舱", "origin": "历史题材新增",
-        "description": "用隔板将船体分成多个舱室。一舱破损进水时，完好的隔舱能限制海水继续灌入。",
-        "sources": ["houzhu", "fujian_ships"]
-      },
-      {
-        "id": "pororoca", "name": "亚马逊河涌潮", "origin": "意志版公开资料可核对",
-        "description": "大潮时，海水形成的浪头从宽阔河口向上游推进。当地称这一现象为 Pororoca。",
-        "sources": ["mod_f3", "amazon_bore"]
-      }
-    ],
-    "equipment": [
-      {
-        "id": "star_boards", "name": "牵星板", "origin": "历史题材新增",
-        "description": "通过比较星体与地平线的高度辅助定位的航海用具。",
-        "sources": ["navigation_tools"]
-      },
-      {
-        "id": "lead_line", "name": "测深锤", "origin": "历史题材新增",
-        "description": "用带标记的绳索系住重锤，下放到水底以测量水深。",
-        "sources": ["navigation_tools"]
-      },
-      {
-        "id": "willow_saber", "name": "柳叶刀", "origin": "历史题材新增",
-        "description": "明代已出现的刀型，刀身微弯，可作随身佩刀。",
-        "sources": ["liuyedao"]
-      }
-    ],
-    "goods": [
-      {"id": "silver", "name": "白银", "origin": "原版交易品", "description": "长崎出售的贵金属。各港按本周已收数量分别报价。", "sources": ["md_manual"]},
-      {
-        "id": "suzhou_silk", "name": "苏州丝织品", "origin": "历史题材新增",
-        "description": "在苏州集散的丝织货物。可按织纹、质地与用途区分。",
-        "sources": ["suzhou_silk"]
-      },
-      {
-        "id": "dehua_porcelain", "name": "德化瓷", "origin": "历史题材新增",
-        "description": "福建德化窑场烧制的瓷器，可由泉州装船外销。",
-        "sources": ["dehua"]
-      },
-      {
-        "id": "min_fir", "name": "闽杉船材", "origin": "地方特产",
-        "description": "闽北杉材沿水路集散到福州，可作船板和修船用料。",
-        "sources": ["fuzhou_shipbuilding"]
-      },
-      {
-        "id": "ryukyu_sappan", "name": "琉球转口苏木", "origin": "特殊特产", "limited": true,
-        "description": "用于染红的苏木经琉球商路转入福州，按船送来的批次出售。",
-        "sources": ["fuzhou_ryukyu_trade"]
-      },
-      {
-        "id": "hakata_brocade", "name": "博多纹织", "origin": "地方特产",
-        "description": "以博多传统织法为参考的成匹纹织，由本地织坊供货。",
-        "sources": ["hakata_textile"]
-      },
-      {
-        "id": "joseon_cotton", "name": "朝鲜棉布", "origin": "地方特产",
-        "description": "朝鲜向日本输出的棉织布，在荠浦按匹交割。",
-        "sources": ["jepo_cotton", "jepo_harbor"]
-      },
-      {
-        "id": "cebu_palm_wine", "name": "宿务棕榈酒", "origin": "地方特产",
-        "description": "维萨亚地区以棕榈原料发酵的酒，早期航行记录中已有记载。",
-        "sources": ["cebu_palm_wine"]
-      },
-      {
-        "id": "tidore_cloves", "name": "蒂多雷丁香", "origin": "地方特产",
-        "description": "马鲁古群岛出产的干丁香花蕾，可直接装船外运。",
-        "sources": ["maluku_cloves"]
-      },
-      {
-        "id": "banda_nutmeg", "name": "班达肉豆蔻", "origin": "地方特产",
-        "description": "班达岛上晾干的肉豆蔻种仁，常经爪哇和马六甲转卖。",
-        "sources": ["banda_harbor", "maluku_cloves"]
-      },
-      {
-        "id": "banda_mace", "name": "班达肉豆蔻衣", "origin": "特殊特产", "limited": true,
-        "description": "剥下并晒干的网状假种皮，按小批出售。",
-        "sources": ["banda_harbor"]
-      }
-    ],
-    "ships": [
-      {"id": "md_ship_00", "name": "巴尔沙帆船", "name_ja": "バルシャ", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 00。价格取自日版 ROM 的船体参数表。", "md_base_price": 1200, "sources": ["md_manual"]},
-      {"id": "md_ship_01", "name": "汉萨柯克船", "name_ja": "ハンザ・コグ", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 01。价格取自日版 ROM 的船体参数表。", "md_base_price": 1300, "sources": ["md_manual"]},
-      {"id": "md_ship_02", "name": "阿拉伯单桅帆船", "name_ja": "ダウ", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 02。价格取自日版 ROM 的船体参数表。", "md_base_price": 1800, "sources": ["md_manual"]},
-      {"id": "md_ship_03", "name": "巴斯帆船", "name_ja": "バス", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 03。价格取自日版 ROM 的船体参数表。", "md_base_price": 20000, "sources": ["md_manual"]},
-      {"id": "md_ship_04", "name": "塔莱特帆船", "name_ja": "タレッテ", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 04。价格取自日版 ROM 的船体参数表。", "md_base_price": 1400, "sources": ["md_manual"]},
-      {"id": "md_ship_05", "name": "三角帆卡拉维尔船", "name_ja": "カラベル・ラティーナ", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 05。价格取自日版 ROM 的船体参数表。", "md_base_price": 2400, "sources": ["md_manual"]},
-      {"id": "md_ship_06", "name": "横帆卡拉维尔船", "name_ja": "カラベル・レドンダ", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 06。价格取自日版 ROM 的船体参数表。", "md_base_price": 2400, "sources": ["md_manual"]},
-      {"id": "md_ship_07", "name": "贝尔甘廷帆船", "name_ja": "ベルガンティン", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 07。价格取自日版 ROM 的船体参数表。", "md_base_price": 10000, "sources": ["md_manual"]},
-      {"id": "md_ship_08", "name": "纳奥帆船", "name_ja": "ナオ", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 08。价格取自日版 ROM 的船体参数表。", "md_base_price": 30000, "sources": ["md_manual"]},
-      {"id": "md_ship_09", "name": "卡拉克帆船", "name_ja": "キャラック", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 09。价格取自日版 ROM 的船体参数表。", "md_base_price": 40000, "sources": ["md_manual"]},
-      {"id": "md_ship_10", "name": "盖伦帆船", "name_ja": "ガレオン", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 10。价格取自日版 ROM 的船体参数表。", "md_base_price": 60000, "sources": ["md_manual"]},
-      {"id": "md_ship_11", "name": "谢贝克帆船", "name_ja": "ジーベック", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 11。价格取自日版 ROM 的船体参数表。", "md_base_price": 44000, "sources": ["md_manual"]},
-      {"id": "md_ship_12", "name": "皮纳斯帆船", "name_ja": "ピンネース", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 12。价格取自日版 ROM 的船体参数表。", "md_base_price": 6000, "sources": ["md_manual"]},
-      {"id": "md_ship_13", "name": "斯卢普单桅帆船", "name_ja": "スループ", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 13。价格取自日版 ROM 的船体参数表。", "md_base_price": 16000, "sources": ["md_manual"]},
-      {"id": "md_ship_14", "name": "护卫舰", "name_ja": "フリゲート", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 14。价格取自日版 ROM 的船体参数表。", "md_base_price": 224000, "sources": ["md_manual"]},
-      {"id": "md_ship_15", "name": "巴克帆船", "name_ja": "バーグ", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 15。价格取自日版 ROM 的船体参数表。", "md_base_price": 300000, "sources": ["md_manual"]},
-      {"id": "md_ship_16", "name": "大型全帆装船", "name_ja": "シップ", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 16。价格取自日版 ROM 的船体参数表。", "md_base_price": 320000, "sources": ["md_manual"]},
-      {"id": "md_ship_17", "name": "中式帆船", "name_ja": "ジャンク", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 17。价格取自日版 ROM 的船体参数表。", "md_base_price": 16000, "sources": ["md_manual"]},
-      {"id": "md_ship_18", "name": "轻型桨帆船", "name_ja": "軽ガレー", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 18。价格取自日版 ROM 的船体参数表。", "md_base_price": 1400, "sources": ["md_manual"]},
-      {"id": "md_ship_19", "name": "佛兰德斯桨帆船", "name_ja": "フランダース・ガレー", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 19。价格取自日版 ROM 的船体参数表。", "md_base_price": 34000, "sources": ["md_manual"]},
-      {"id": "md_ship_20", "name": "威尼斯大型桨帆船", "name_ja": "ベネツィアン・ガレアス", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 20。价格取自日版 ROM 的船体参数表。", "md_base_price": 64000, "sources": ["md_manual"]},
-      {"id": "md_ship_21", "name": "皇家桨帆船", "name_ja": "ラ・レアル", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 21。价格取自日版 ROM 的船体参数表。", "md_base_price": 40000, "sources": ["md_manual"]},
-      {"id": "md_ship_22", "name": "铁甲船", "name_ja": "鉄甲船", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 22。价格取自日版 ROM 的船体参数表。", "md_base_price": 140000, "sources": ["md_manual"]},
-      {"id": "md_ship_23", "name": "安宅船", "name_ja": "安宅船", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 23。价格取自日版 ROM 的船体参数表。", "md_base_price": 14000, "sources": ["md_manual"]},
-      {"id": "md_ship_24", "name": "关船", "name_ja": "関船", "origin": "MD 日版原版船型", "description": "MD 日版船型编号 24。价格取自日版 ROM 的船体参数表。", "md_base_price": 2000, "sources": ["md_manual"]},
-      {
-        "id": "shachuan", "name": "沙船", "origin": "F5+ 船型 · 史实释名",
-        "description": "适于浅水的平底船型，可用于长江口附近及北行沿海贸易。意志版称东海沙船。",
-        "sources": ["f5_system", "ship_types"]
-      },
-      {
-        "id": "fuchuan", "name": "大福船", "origin": "F5+ 船型 · 史实释名",
-        "description": "福建福船系的大型海船。尖底、吃水较深，适合离岸航行。",
-        "sources": ["f5_system", "houzhu"]
-      },
-      {
-        "id": "guangchuan", "name": "广船", "origin": "F5+ 船型 · 史实释名",
-        "description": "源于广东的海船类型，可用于南部沿海航路。意志版称南海广船。",
-        "sources": ["f5_system", "ship_types"]
-      },
-      {
-        "id": "eight_oar_ship", "name": "八橹船", "origin": "F5+ 船型 · 史实释名",
-        "description": "明代见载的橹船。中国港口博物馆所述例子是明州造的八橹船，曾载运人员及青瓷北上会合船队。",
-        "sources": ["f5_system", "eight_oar_ship"]
-      },
-      {
-        "id": "haicang", "name": "海沧船", "origin": "F5+ 船型 · 史实释名",
-        "description": "福建沿海船型，个头比大型福船小，吃水较浅，微风下也可航行。",
-        "sources": ["f5_system", "haicang_ship", "fuzhou_shipbuilding"]
-      },
-      {
-        "id": "hainan_ship", "name": "海南船", "origin": "近海船型",
-        "description": "供海峡与群岛间贸易使用的轻型船。可在宿务等地先行订造。",
-        "sources": ["f5_system"]
-      },
-      {
-        "id": "shuiju_ship", "name": "水艍船", "origin": "东南沿海船型",
-        "description": "可在福州和泉州订造的中型船，适合沿海运货。",
-        "sources": ["f5_system", "fujian_ships"]
-      },
-      {
-        "id": "nan_yang_cutter", "name": "南洋快船", "origin": "原创船型",
-        "description": "群岛间运货的浅吃水船，设有宽阔的货舱开口，便于在泊地装卸。",
-        "sources": ["f5_system", "banda_harbor"]
-      },
-      {
-        "id": "turtle_ship", "name": "龟船", "origin": "朝鲜船型",
-        "description": "朝鲜带有上层遮蔽的水军船型，本作安排在荠浦建造。",
-        "sources": ["f5_system"]
-      },
-      {
-        "id": "ocean_warship", "name": "远洋大舰", "origin": "原创船型",
-        "description": "由博多船厂承接的重型远洋船订单，造价和工期均高于小型沿岸船。",
-        "sources": ["f5_system"]
-      },
-      {
-        "id": "daming_treasure", "name": "大明宝船", "origin": "大型海船",
-        "description": "应天的高级造船订单，通过港口工业投资开放。",
-        "sources": ["f5_system", "nanjing_history"]
-      },
-      {
-        "id": "zhenghe_treasure", "name": "郑和宝船", "origin": "历史题材船型",
-        "description": "应天的特别订单。完成闽杉船材与丁香的交货要求后，可委托船厂建造。",
-        "sources": ["f5_system", "nanjing_history"]
-      },
-      {
-        "id": "night_tide", "name": "夜潮号", "origin": "原创特别船型",
-        "description": "蒂多雷船厂的特别订单。往来宿务的商船完成棕榈酒交货后，可委托建造。",
-        "sources": ["maluku_cloves", "cebu_palm_wine"]
-      },
-      {
-        "id": "fog_lantern", "name": "雾灯号", "origin": "原创特别船型",
-        "description": "班达岛的特别订单，船艏设有遮光灯架。完成肉豆蔻交货后开放。",
-        "sources": ["banda_harbor"]
-      }
+ "schema_version": 1,
+ "sources": {
+  "f5_system": "https://yzzl.kxb4u.com/viewthread.php?tid=115730",
+  "f5_update": "https://kxb4u.com/yzzl/viewthread.php?extra=page%3D4&ordertype=1&tid=115655",
+  "f5_release": "https://yzzl.kxb4u.com/viewthread.php?action=printable&tid=115714",
+  "md_manual": "https://www.nintendo.co.jp/wii/vc/vc_dkj2/vc_dkj2_04.html",
+  "pinto_japan": "https://museusoaresdosreis.gov.pt/a-peregrinacao-e-a-presenca-portuguesa-no-japao/",
+  "mod_e": "https://www.kxb4u.com/yzzl/viewthread.php?extra=&ordertype=1&tid=115393",
+  "mod_e6": "https://www.kxb4u.com/yzzl/viewthread.php?extra=&ordertype=2&tid=115426",
+  "mod_f3": "https://yzzl.kxb4u.com/viewthread.php?extra=page%3D2&page=1&tid=115608",
+  "nanjing_history": "https://dfz.nanjing.gov.cn/gzdt/202503/t20250310_5091783.html",
+  "nanjing_temple": "https://dfz.nanjing.gov.cn/ztzl/gcjy/202607/t20260717_5878691.html",
+  "suzhou_silk": "https://www.suzhou.gov.cn/szsrmzf/wtly/202603/d07752db6813412ab02099bd2ff945ba.shtml",
+  "quanzhou": "https://whc.unesco.org/en/list/1561/",
+  "dehua": "https://whc.unesco.org/document/189212#page=4",
+  "houzhu": "https://www.portmuseum.cn/doc/xs/xsdt/21266.shtml",
+  "fujian_ships": "https://ich.unesco.org/en/USL/watertight-bulkhead-technology-of-chinese-junks-00321",
+  "ship_types": "https://portmuseum.cn/doc/xs/xsdt/21282.shtml",
+  "navigation_tools": "https://portmuseum.cn/doc/jy/gbjt/read/38677.shtml",
+  "liuyedao": "https://resources.metmuseum.org/resources/metpublications/pdf/Notable_Sabers_of_the_Qing_Dynasty_at_MMA_The_Metropolitan_Museum_Journal_v_36_2001.pdf#page=5",
+  "yu_dayou": "https://www.mnwhstq.com/szzy/qzrwk/201608/t20160815_84679.htm",
+  "song_suqing": "https://cjournal.hep.com.cn/2095-2562/CN/1189602937514025958",
+  "amazon_bore": "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv95893.pdf#page=97",
+  "fuzhou_riverport": "https://www.fuzhou.gov.cn/zgfzzt/zjrc/mdfc/lswh/202111/t20211123_4251068.htm",
+  "fuzhou_ryukyu_trade": "https://www.fuzhou.gov.cn/zgfzzt/zjrc/mdfc/lswh/202111/t20211123_4251061.htm",
+  "fuzhou_shipbuilding": "https://ah.lib.nccu.edu.tw/bitstream/140.119/126082/1/66.pdf#page=29",
+  "hakata_harbor": "https://www.city.fukuoka.lg.jp/kowan/somu/hakata-port/port-history.html",
+  "hakata_excavation": "https://sitereports.nabunken.go.jp/files/attach/27/27663/19975_1_%E5%8D%9A%E5%A4%9A.pdf#page=56",
+  "hakata_textile": "https://hakataori.or.jp/about/history",
+  "jepo_harbor": "https://db.history.go.kr/joseon/item/level.do?levelId=jlawb_210r_0030_0050_0010&position=-1",
+  "jepo_cotton": "https://db.history.go.kr/download.do?fileName=oh_010_0020.pdf&levelId=oh_010_0020#page=105",
+  "cebu_harbor": "https://www.cebu.gov.ph/history/",
+  "cebu_dwellings": "https://nlpdl.nlp.gov.ph/CC01/monographs/1994/NLP00VM052mcd/v1/v13.pdf#page=2",
+  "cebu_palm_wine": "https://philippinediaryproject.com/diarists/antonio-pigafetta/1521-05-01/",
+  "maluku_cloves": "https://kapata-arkeologi.kemdikbud.go.id/index.php/kapata/article/download/176/165#page=4",
+  "banda_harbor": "https://whc.unesco.org/en/tentativelists/6065",
+  "qi_jiguang": "https://www.dpm.org.cn/court/figure/104028.html",
+  "wang_zhi_trade": "https://api.lib.kyushu-u.ac.jp/opac_download_md/5068150/lit0266.pdf#page=111",
+  "li_guangjin_local_history": "https://data.fjdsfzw.org.cn/upload/Annals/2011/%E9%B2%A4%E5%9F%8E%E5%8C%BA%E5%BF%97/epub/ops/2132.htm",
+  "li_yuxi_trade": "https://www.mnwhstq.com/szzy/qzwszlqwk/201608/t20160816_101697.htm",
+  "deng_zilong_ming_history": "https://zh.wikisource.org/zh-hans/%E6%98%8E%E5%8F%B2/%E5%8D%B7247",
+  "kuki_yoshitaka_toba": "https://www.city.toba.mie.jp/soshiki/k_shakaikyoiku/gyomu/rekishi_bunkazai/bunkazai/kikuzuorku/7018.html",
+  "date_masamune_sendai": "https://www.city.sendai.jp/museum/shuzohin/shuzohin/shuzohin-26.html",
+  "edward_teach_maritime_history": "https://www.dncr.nc.gov/blog/2026/04/15/queen-annes-revenge-c-86",
+  "eight_oar_ship": "https://www.portmuseum.cn/doc/sx/gbzx/read/37949.shtml",
+  "haicang_ship": "https://www.shidianguji.com/book/HY0402/chapter/1k4ej0gop8zre"
+ },
+ "entries": {
+  "crew": [
+   {
+    "id": "yu_dayou",
+    "name": "俞大猷",
+    "origin": "F5+ 人物 · 史实简历",
+    "f5_record": 140,
+    "description": "泉州人，明代抗倭将领，曾率水师在东南沿海作战。F5+ 人物表有此人。",
+    "links": {
+     "ports": [
+      "quanzhou"
+     ],
+     "villages": [
+      "haoge"
+     ]
+    },
+    "sources": [
+     "yu_dayou"
     ]
-  }
+   },
+   {
+    "id": "song_suqing",
+    "name": "宋素卿",
+    "origin": "历史题材新增",
+    "description": "明代海商，曾往来于中日之间，参与日本遣明使团。",
+    "sources": [
+     "song_suqing"
+    ]
+   },
+   {
+    "id": "wang_zhi",
+    "name": "汪直",
+    "origin": "F5+ 人物 · 史实简历",
+    "f5_record": 142,
+    "description": "史料亦写作王直。明代海商，活跃于嘉靖年间东亚海上私贸易，势力在 1550 年代崛起。",
+    "sources": [
+     "song_suqing",
+     "wang_zhi_trade"
+    ]
+   },
+   {
+    "id": "qi_jiguang",
+    "name": "戚继光",
+    "origin": "F5+ 人物 · 史实简历",
+    "f5_record": 139,
+    "description": "1528 年出生，嘉靖年间在浙闽沿海剿倭。",
+    "sources": [
+     "qi_jiguang"
+    ]
+   },
+   {
+    "id": "li_yuxi",
+    "name": "李寓西",
+    "origin": "F5+ 人物 · 史实简历",
+    "f5_record": 129,
+    "description": "晚明泉州安平海商。李光缙在《景璧集》中记下他远航通商、熟悉海外风土的经历。",
+    "links": {
+     "ports": [
+      "quanzhou"
+     ]
+    },
+    "sources": [
+     "li_guangjin_local_history",
+     "li_yuxi_trade"
+    ]
+   },
+   {
+    "id": "deng_zilong",
+    "name": "邓子龙",
+    "origin": "F5+ 人物 · 史实简历",
+    "f5_record": 141,
+    "description": "江西丰城人，嘉靖年间从军，后任广东把总。1598 年率明军水师参加露梁海战，于战中阵亡。",
+    "sources": [
+     "deng_zilong_ming_history"
+    ]
+   },
+   {
+    "id": "kuki_yoshitaka",
+    "name": "九鬼嘉隆",
+    "origin": "F5+ 人物 · 史实简历",
+    "f5_record": 143,
+    "description": "1542 年生于日本志摩，曾在织田信长与丰臣秀吉麾下统领水军，后在鸟羽筑城。",
+    "sources": [
+     "kuki_yoshitaka_toba"
+    ]
+   },
+   {
+    "id": "li_guangjin",
+    "name": "李光缙",
+    "origin": "F5+ 同名人物 · 史实简历",
+    "f5_record": 127,
+    "description": "1549 年生于泉州，著有《景璧集》，记载泉州安平海商的海外贸易。图鉴收录的是史实中的泉州学者。",
+    "links": {
+     "ports": [
+      "quanzhou"
+     ]
+    },
+    "sources": [
+     "li_guangjin_local_history",
+     "li_yuxi_trade"
+    ]
+   },
+   {
+    "id": "date_masamune",
+    "name": "伊达政宗",
+    "origin": "F5+ 人物 · 史实简历",
+    "f5_record": 162,
+    "description": "1567 年生于米泽。1613 年派支仓常长从月浦出海，经新西班牙前往欧洲。",
+    "sources": [
+     "date_masamune_sendai"
+    ]
+   },
+   {
+    "id": "edward_teach",
+    "name": "爱德华·蒂奇",
+    "origin": "F5+ 人物 · 史实简历",
+    "f5_record": 161,
+    "description": "绰号黑胡子，史料亦拼作 Edward Thatch。1718 年率海盗船队在北美东岸活动。",
+    "sources": [
+     "edward_teach_maritime_history"
+    ]
+   },
+   {
+    "id": "f5_crew_120",
+    "name": "赫克托·巴博萨",
+    "origin": "F5+ 人物名录",
+    "f5_record": 120,
+    "description": "《意志之路》F5+ 修正2人物表第 120 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_121",
+    "name": "阿尔曼多·萨拉查",
+    "origin": "F5+ 人物名录",
+    "f5_record": 121,
+    "description": "《意志之路》F5+ 修正2人物表第 121 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_122",
+    "name": "戴维·琼斯",
+    "origin": "F5+ 人物名录",
+    "f5_record": 122,
+    "description": "《意志之路》F5+ 修正2人物表第 122 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_123",
+    "name": "啸风",
+    "origin": "F5+ 人物名录",
+    "f5_record": 123,
+    "description": "《意志之路》F5+ 修正2人物表第 123 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_124",
+    "name": "李美华",
+    "origin": "F5+ 人物名录",
+    "f5_record": 124,
+    "description": "《意志之路》F5+ 修正2人物表第 124 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_125",
+    "name": "米兰达·贝尔蒂",
+    "origin": "F5+ 人物名录",
+    "f5_record": 125,
+    "description": "《意志之路》F5+ 修正2人物表第 125 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_126",
+    "name": "萨尔巴多尔·雷斯",
+    "origin": "F5+ 人物名录",
+    "f5_record": 126,
+    "description": "《意志之路》F5+ 修正2人物表第 126 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_128",
+    "name": "杨辛",
+    "origin": "F5+ 人物名录",
+    "f5_record": 128,
+    "description": "《意志之路》F5+ 修正2人物表第 128 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_130",
+    "name": "杰克·斯帕罗",
+    "origin": "F5+ 人物名录",
+    "f5_record": 130,
+    "description": "《意志之路》F5+ 修正2人物表第 130 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_131",
+    "name": "托尼·罗西",
+    "origin": "F5+ 人物名录",
+    "f5_record": 131,
+    "description": "《意志之路》F5+ 修正2人物表第 131 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_132",
+    "name": "阿芝莎·努连纳哈尔",
+    "origin": "F5+ 人物名录",
+    "f5_record": 132,
+    "description": "《意志之路》F5+ 修正2人物表第 132 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_133",
+    "name": "霍莱斯·迪斯塔尔蒂",
+    "origin": "F5+ 人物名录",
+    "f5_record": 133,
+    "description": "《意志之路》F5+ 修正2人物表第 133 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_134",
+    "name": "里奥诺·阿班吉拉",
+    "origin": "F5+ 人物名录",
+    "f5_record": 134,
+    "description": "《意志之路》F5+ 修正2人物表第 134 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_135",
+    "name": "威尔·特纳",
+    "origin": "F5+ 人物名录",
+    "f5_record": 135,
+    "description": "《意志之路》F5+ 修正2人物表第 135 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_136",
+    "name": "伊丽莎白·斯旺",
+    "origin": "F5+ 人物名录",
+    "f5_record": 136,
+    "description": "《意志之路》F5+ 修正2人物表第 136 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_137",
+    "name": "安吉莉卡·蒂奇",
+    "origin": "F5+ 人物名录",
+    "f5_record": 137,
+    "description": "《意志之路》F5+ 修正2人物表第 137 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_138",
+    "name": "清风",
+    "origin": "F5+ 人物名录",
+    "f5_record": 138,
+    "description": "《意志之路》F5+ 修正2人物表第 138 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_144",
+    "name": "施太弘",
+    "origin": "F5+ 人物名录",
+    "f5_record": 144,
+    "description": "《意志之路》F5+ 修正2人物表第 144 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_145",
+    "name": "黄誉枫",
+    "origin": "F5+ 人物名录",
+    "f5_record": 145,
+    "description": "《意志之路》F5+ 修正2人物表第 145 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_146",
+    "name": "路飞",
+    "origin": "F5+ 人物名录",
+    "f5_record": 146,
+    "description": "《意志之路》F5+ 修正2人物表第 146 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_147",
+    "name": "久贺岛弥助",
+    "origin": "F5+ 人物名录",
+    "f5_record": 147,
+    "description": "《意志之路》F5+ 修正2人物表第 147 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_148",
+    "name": "张安顺",
+    "origin": "F5+ 人物名录",
+    "f5_record": 148,
+    "description": "《意志之路》F5+ 修正2人物表第 148 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_149",
+    "name": "马臣",
+    "origin": "F5+ 人物名录",
+    "f5_record": 149,
+    "description": "《意志之路》F5+ 修正2人物表第 149 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_150",
+    "name": "陆禄",
+    "origin": "F5+ 人物名录",
+    "f5_record": 150,
+    "description": "《意志之路》F5+ 修正2人物表第 150 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_151",
+    "name": "乔洪",
+    "origin": "F5+ 人物名录",
+    "f5_record": 151,
+    "description": "《意志之路》F5+ 修正2人物表第 151 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_152",
+    "name": "松本安正",
+    "origin": "F5+ 人物名录",
+    "f5_record": 152,
+    "description": "《意志之路》F5+ 修正2人物表第 152 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_153",
+    "name": "泽田浩二",
+    "origin": "F5+ 人物名录",
+    "f5_record": 153,
+    "description": "《意志之路》F5+ 修正2人物表第 153 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_154",
+    "name": "长谷川隆一",
+    "origin": "F5+ 人物名录",
+    "f5_record": 154,
+    "description": "《意志之路》F5+ 修正2人物表第 154 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_155",
+    "name": "马哈麦德·维尔马",
+    "origin": "F5+ 人物名录",
+    "f5_record": 155,
+    "description": "《意志之路》F5+ 修正2人物表第 155 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_156",
+    "name": "席恩·艾弗森",
+    "origin": "F5+ 人物名录",
+    "f5_record": 156,
+    "description": "《意志之路》F5+ 修正2人物表第 156 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_157",
+    "name": "修泽古曼·莫尔",
+    "origin": "F5+ 人物名录",
+    "f5_record": 157,
+    "description": "《意志之路》F5+ 修正2人物表第 157 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_158",
+    "name": "迪杰·多米尼加",
+    "origin": "F5+ 人物名录",
+    "f5_record": 158,
+    "description": "《意志之路》F5+ 修正2人物表第 158 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_159",
+    "name": "萨基尔夫·安德烈斯",
+    "origin": "F5+ 人物名录",
+    "f5_record": 159,
+    "description": "《意志之路》F5+ 修正2人物表第 159 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_160",
+    "name": "巴洛克·洛佩斯",
+    "origin": "F5+ 人物名录",
+    "f5_record": 160,
+    "description": "《意志之路》F5+ 修正2人物表第 160 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_163",
+    "name": "土御门亲",
+    "origin": "F5+ 人物名录",
+    "f5_record": 163,
+    "description": "《意志之路》F5+ 修正2人物表第 163 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "f5_crew_164",
+    "name": "郑君隆",
+    "origin": "F5+ 人物名录",
+    "f5_record": 164,
+    "description": "《意志之路》F5+ 修正2人物表第 164 号记录。",
+    "sources": [
+     "f5_release"
+    ]
+   },
+   {
+    "id": "md_crew_000",
+    "name": "约翰·法雷尔",
+    "origin": "MD 日版人物名录",
+    "md_record": 0,
+    "name_ja": "ジョアン・フェレロ",
+    "description": "日版人物表第 0 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_001",
+    "name": "卡特琳娜·艾兰茨",
+    "origin": "MD 日版人物名录",
+    "md_record": 1,
+    "name_ja": "カタリーナ・エランツォ",
+    "description": "日版人物表第 1 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_002",
+    "name": "奥托·斯宾诺拉",
+    "origin": "MD 日版人物名录",
+    "md_record": 2,
+    "name_ja": "オットー・スピノーラ",
+    "description": "日版人物表第 2 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_003",
+    "name": "恩斯特·洛佩斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 3,
+    "name_ja": "エルネスト・ロペス",
+    "description": "日版人物表第 3 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_004",
+    "name": "皮耶德·康迪",
+    "origin": "MD 日版人物名录",
+    "md_record": 4,
+    "name_ja": "ピエトロ・コンティー",
+    "description": "日版人物表第 4 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_005",
+    "name": "阿尔·维斯特",
+    "origin": "MD 日版人物名录",
+    "md_record": 5,
+    "name_ja": "アル・ヴェザス",
+    "description": "日版人物表第 5 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_006",
+    "name": "西蒙·塞凯拉",
+    "origin": "MD 日版人物名录",
+    "md_record": 6,
+    "name_ja": "シモン・セケイラ",
+    "description": "日版人物表第 6 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_007",
+    "name": "鲁伊·科斯塔",
+    "origin": "MD 日版人物名录",
+    "md_record": 7,
+    "name_ja": "ルイ・コスタ",
+    "description": "日版人物表第 7 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_008",
+    "name": "洛伦索·平托",
+    "origin": "MD 日版人物名录",
+    "md_record": 8,
+    "name_ja": "ローレンソ・ピント",
+    "description": "日版人物表第 8 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_009",
+    "name": "洛波·费雷拉",
+    "origin": "MD 日版人物名录",
+    "md_record": 9,
+    "name_ja": "ロポ・フェレイラ",
+    "description": "日版人物表第 9 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_010",
+    "name": "拉斐尔·塞朗",
+    "origin": "MD 日版人物名录",
+    "md_record": 10,
+    "name_ja": "ラファエル・セルラン",
+    "description": "日版人物表第 10 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_011",
+    "name": "迪耶戈·索萨",
+    "origin": "MD 日版人物名录",
+    "md_record": 11,
+    "name_ja": "ディエゴ・ソウサ",
+    "description": "日版人物表第 11 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_012",
+    "name": "阿方索·安德拉德",
+    "origin": "MD 日版人物名录",
+    "md_record": 12,
+    "name_ja": "アフォンソ・アンドラーデ",
+    "description": "日版人物表第 12 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_013",
+    "name": "加西亚·阿尔瓦雷斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 13,
+    "name_ja": "ガルシア・アルヴァレス",
+    "description": "日版人物表第 13 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_014",
+    "name": "贡萨洛·西尔韦拉",
+    "origin": "MD 日版人物名录",
+    "md_record": 14,
+    "name_ja": "ゴンサロ・シルヴェイラ",
+    "description": "日版人物表第 14 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_015",
+    "name": "埃斯特万·奥尔特加",
+    "origin": "MD 日版人物名录",
+    "md_record": 15,
+    "name_ja": "エステバン・オルテガ",
+    "description": "日版人物表第 15 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_016",
+    "name": "斯特凡·佩龙",
+    "origin": "MD 日版人物名录",
+    "md_record": 16,
+    "name_ja": "ステファン・ペロン",
+    "description": "日版人物表第 16 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_017",
+    "name": "佩拉隆索·阿吉雷",
+    "origin": "MD 日版人物名录",
+    "md_record": 17,
+    "name_ja": "ペラロンソ・アギーレ",
+    "description": "日版人物表第 17 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_018",
+    "name": "巴尔博亚·奥利德",
+    "origin": "MD 日版人物名录",
+    "md_record": 18,
+    "name_ja": "バルボア・オリード",
+    "description": "日版人物表第 18 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_019",
+    "name": "雅各布·波图恩多",
+    "origin": "MD 日版人物名录",
+    "md_record": 19,
+    "name_ja": "ジャコブ・ポルトゥンド",
+    "description": "日版人物表第 19 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_020",
+    "name": "乌戈·蒙卡达",
+    "origin": "MD 日版人物名录",
+    "md_record": 20,
+    "name_ja": "ウーゴ・モンカーダ",
+    "description": "日版人物表第 20 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_021",
+    "name": "佩德罗·纳瓦罗",
+    "origin": "MD 日版人物名录",
+    "md_record": 21,
+    "name_ja": "ペドロ・ナバルロ",
+    "description": "日版人物表第 21 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_022",
+    "name": "贝尔纳尔·洛约拉",
+    "origin": "MD 日版人物名录",
+    "md_record": 22,
+    "name_ja": "ベルナル・ロヨラ",
+    "description": "日版人物表第 22 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_023",
+    "name": "埃尔南·贝里奥",
+    "origin": "MD 日版人物名录",
+    "md_record": 23,
+    "name_ja": "エルナン・ベリオ",
+    "description": "日版人物表第 23 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_024",
+    "name": "乌尊·卡伊夫",
+    "origin": "MD 日版人物名录",
+    "md_record": 24,
+    "name_ja": "ウズン・カイフ",
+    "description": "日版人物表第 24 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_025",
+    "name": "伊斯卡尔·亚萨尔",
+    "origin": "MD 日版人物名录",
+    "md_record": 25,
+    "name_ja": "イスカル・ヤサール",
+    "description": "日版人物表第 25 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_026",
+    "name": "卡拉·鲁姆卢",
+    "origin": "MD 日版人物名录",
+    "md_record": 26,
+    "name_ja": "カラ・ルームルー",
+    "description": "日版人物表第 26 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_027",
+    "name": "达拉·辛",
+    "origin": "MD 日版人物名录",
+    "md_record": 27,
+    "name_ja": "ダーラー・スィン",
+    "description": "日版人物表第 27 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_028",
+    "name": "锡南·帕夏",
+    "origin": "MD 日版人物名录",
+    "md_record": 28,
+    "name_ja": "スィナン・パシャ",
+    "description": "日版人物表第 28 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_029",
+    "name": "加齐·凯末尔",
+    "origin": "MD 日版人物名录",
+    "md_record": 29,
+    "name_ja": "ガーズィ・ケマル",
+    "description": "日版人物表第 29 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_030",
+    "name": "艾哈迈德·穆希丁",
+    "origin": "MD 日版人物名录",
+    "md_record": 30,
+    "name_ja": "アフメット・ムヒッディン",
+    "description": "日版人物表第 30 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_031",
+    "name": "萨利姆·戈夫德",
+    "origin": "MD 日版人物名录",
+    "md_record": 31,
+    "name_ja": "サリーム・ゴヴデ",
+    "description": "日版人物表第 31 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_032",
+    "name": "达尼亚尔·米尔扎",
+    "origin": "MD 日版人物名录",
+    "md_record": 32,
+    "name_ja": "ダニヤル・ミールザ",
+    "description": "日版人物表第 32 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_033",
+    "name": "约瑟夫·伊斯特曼",
+    "origin": "MD 日版人物名录",
+    "md_record": 33,
+    "name_ja": "ジョセフ・イーストマン",
+    "description": "日版人物表第 33 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_034",
+    "name": "托马斯·格雷欣",
+    "origin": "MD 日版人物名录",
+    "md_record": 34,
+    "name_ja": "トマス・グレシャム",
+    "description": "日版人物表第 34 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_035",
+    "name": "阿尔弗雷德·洛",
+    "origin": "MD 日版人物名录",
+    "md_record": 35,
+    "name_ja": "アルフレッド・ロー",
+    "description": "日版人物表第 35 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_036",
+    "name": "埃德蒙·哈维",
+    "origin": "MD 日版人物名录",
+    "md_record": 36,
+    "name_ja": "エドムンド・ハーベイ",
+    "description": "日版人物表第 36 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_037",
+    "name": "罗伯特·怀尔德",
+    "origin": "MD 日版人物名录",
+    "md_record": 37,
+    "name_ja": "ロバート・ワイルド",
+    "description": "日版人物表第 37 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_038",
+    "name": "维克托·拉塞尔",
+    "origin": "MD 日版人物名录",
+    "md_record": 38,
+    "name_ja": "ヴィクター・ラッセル",
+    "description": "日版人物表第 38 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_039",
+    "name": "威廉·克莱夫",
+    "origin": "MD 日版人物名录",
+    "md_record": 39,
+    "name_ja": "ウィリアム・クライブ",
+    "description": "日版人物表第 39 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_040",
+    "name": "沃尔特·劳伦斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 40,
+    "name_ja": "ウォルター・ローレンス",
+    "description": "日版人物表第 40 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_041",
+    "name": "查尔斯·格拉夫顿",
+    "origin": "MD 日版人物名录",
+    "md_record": 41,
+    "name_ja": "チャールズ・グラフトン",
+    "description": "日版人物表第 41 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_042",
+    "name": "圭多·本索",
+    "origin": "MD 日版人物名录",
+    "md_record": 42,
+    "name_ja": "グイド・ベンソ",
+    "description": "日版人物表第 42 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_043",
+    "name": "朱塞佩·卢多维克斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 43,
+    "name_ja": "ジョセッペ・ルドウィクス",
+    "description": "日版人物表第 43 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_044",
+    "name": "卡米洛·萨沃纳罗拉",
+    "origin": "MD 日版人物名录",
+    "md_record": 44,
+    "name_ja": "カミーロ・サボナローラ",
+    "description": "日版人物表第 44 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_045",
+    "name": "乔瓦尼·韦塞里斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 45,
+    "name_ja": "ジョバンニ・ヴェッセリス",
+    "description": "日版人物表第 45 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_046",
+    "name": "安德烈亚·格里马尼",
+    "origin": "MD 日版人物名录",
+    "md_record": 46,
+    "name_ja": "アンドレア・グリマーニ",
+    "description": "日版人物表第 46 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_047",
+    "name": "加布里埃尔·卡尔多奇",
+    "origin": "MD 日版人物名录",
+    "md_record": 47,
+    "name_ja": "ガブリエル・カルドッチ",
+    "description": "日版人物表第 47 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_048",
+    "name": "阿科斯塔·巴尔巴里戈",
+    "origin": "MD 日版人物名录",
+    "md_record": 48,
+    "name_ja": "アコスタ・バルバリゴ",
+    "description": "日版人物表第 48 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_049",
+    "name": "安德烈亚·多里亚",
+    "origin": "MD 日版人物名录",
+    "md_record": 49,
+    "name_ja": "アンドレア・ドーリア",
+    "description": "日版人物表第 49 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_050",
+    "name": "胡安·巴斯克斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 50,
+    "name_ja": "ホアン・ヴァスケス",
+    "description": "日版人物表第 50 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_051",
+    "name": "雨果·奥尔雅克",
+    "origin": "MD 日版人物名录",
+    "md_record": 51,
+    "name_ja": "ヒューゴ・オルジャック",
+    "description": "日版人物表第 51 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_052",
+    "name": "克里斯蒂安·格罗蒂乌斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 52,
+    "name_ja": "クリスチャン・グローチス",
+    "description": "日版人物表第 52 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_053",
+    "name": "尤利斯·惠更斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 53,
+    "name_ja": "ユリス・ヒュイゲン",
+    "description": "日版人物表第 53 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_054",
+    "name": "莫里斯·莱顿",
+    "origin": "MD 日版人物名录",
+    "md_record": 54,
+    "name_ja": "モーリス・ライデン",
+    "description": "日版人物表第 54 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_055",
+    "name": "彼得·温霍克",
+    "origin": "MD 日版人物名录",
+    "md_record": 55,
+    "name_ja": "ピエトル・ウェンフーク",
+    "description": "日版人物表第 55 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_056",
+    "name": "威廉·海因",
+    "origin": "MD 日版人物名录",
+    "md_record": 56,
+    "name_ja": "ヴィレム・ヘイン",
+    "description": "日版人物表第 56 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_057",
+    "name": "朱利安·维米尔",
+    "origin": "MD 日版人物名录",
+    "md_record": 57,
+    "name_ja": "ジュリアン・フェルメール",
+    "description": "日版人物表第 57 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_058",
+    "name": "科内利斯·亨德里克",
+    "origin": "MD 日版人物名录",
+    "md_record": 58,
+    "name_ja": "コルネリス・ヘンドリック",
+    "description": "日版人物表第 58 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_059",
+    "name": "雅克·布鲁姆",
+    "origin": "MD 日版人物名录",
+    "md_record": 59,
+    "name_ja": "ジャックス・ブルーム",
+    "description": "日版人物表第 59 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_060",
+    "name": "安东尼奥·卡恩",
+    "origin": "MD 日版人物名录",
+    "md_record": 60,
+    "name_ja": "アントニオ・カーン",
+    "description": "日版人物表第 60 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_061",
+    "name": "皮埃尔·勒格朗",
+    "origin": "MD 日版人物名录",
+    "md_record": 61,
+    "name_ja": "ピエール・ルグラン",
+    "description": "日版人物表第 61 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_062",
+    "name": "路易斯·斯科特",
+    "origin": "MD 日版人物名录",
+    "md_record": 62,
+    "name_ja": "ルイス・スコット",
+    "description": "日版人物表第 62 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_063",
+    "name": "约翰·戴维斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 63,
+    "name_ja": "ジョン・デービス",
+    "description": "日版人物表第 63 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_064",
+    "name": "海雷丁·雷斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 64,
+    "name_ja": "ハイレディン・レイス",
+    "description": "日版人物表第 64 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_065",
+    "name": "艾登·雷斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 65,
+    "name_ja": "アイディン・レイス",
+    "description": "日版人物表第 65 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_066",
+    "name": "穆罕默德·沙鲁克",
+    "origin": "MD 日版人物名录",
+    "md_record": 66,
+    "name_ja": "マホメッド・シャルーク",
+    "description": "日版人物表第 66 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_067",
+    "name": "乌鲁杰·阿里",
+    "origin": "MD 日版人物名录",
+    "md_record": 67,
+    "name_ja": "ウルグ・アリ",
+    "description": "日版人物表第 67 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_068",
+    "name": "杰克·拉卡姆",
+    "origin": "MD 日版人物名录",
+    "md_record": 68,
+    "name_ja": "ジャック・ラッカム",
+    "description": "日版人物表第 68 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_069",
+    "name": "洛克·阿莱姆克尔",
+    "origin": "MD 日版人物名录",
+    "md_record": 69,
+    "name_ja": "ロッコ・アレムケル",
+    "description": "日版人物表第 69 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_070",
+    "name": "恩里科·马廖尼",
+    "origin": "MD 日版人物名录",
+    "md_record": 70,
+    "name_ja": "エンリコ・マリョーニ",
+    "description": "日版人物表第 70 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_071",
+    "name": "多明戈·马尼亚纳",
+    "origin": "MD 日版人物名录",
+    "md_record": 71,
+    "name_ja": "ドミンゴ・マニャーナ",
+    "description": "日版人物表第 71 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_072",
+    "name": "弗朗科·萨努多",
+    "origin": "MD 日版人物名录",
+    "md_record": 72,
+    "name_ja": "フランコ・サヌード",
+    "description": "日版人物表第 72 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_073",
+    "name": "安德烈亚·吉吉",
+    "origin": "MD 日版人物名录",
+    "md_record": 73,
+    "name_ja": "アンドレア・ギージ",
+    "description": "日版人物表第 73 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_074",
+    "name": "埃德蒙德·吉尔伯特",
+    "origin": "MD 日版人物名录",
+    "md_record": 74,
+    "name_ja": "エドモンド・ギルバート",
+    "description": "日版人物表第 74 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_075",
+    "name": "马修·罗伊",
+    "origin": "MD 日版人物名录",
+    "md_record": 75,
+    "name_ja": "マシュー・ロイ",
+    "description": "日版人物表第 75 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_076",
+    "name": "卡米洛·斯特凡诺",
+    "origin": "MD 日版人物名录",
+    "md_record": 76,
+    "name_ja": "カミーロ・ステファーノ",
+    "description": "日版人物表第 76 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_077",
+    "name": "劳埃德·斯塔滕",
+    "origin": "MD 日版人物名录",
+    "md_record": 77,
+    "name_ja": "ロイド・スタッテン",
+    "description": "日版人物表第 77 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_078",
+    "name": "贾汉·萨利姆",
+    "origin": "MD 日版人物名录",
+    "md_record": 78,
+    "name_ja": "ジャハーン・サリム",
+    "description": "日版人物表第 78 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_079",
+    "name": "皮里·雷斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 79,
+    "name_ja": "ピリー・レイス",
+    "description": "日版人物表第 79 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_080",
+    "name": "艾哈迈德·格拉尼耶",
+    "origin": "MD 日版人物名录",
+    "md_record": 80,
+    "name_ja": "アフメット・グラニエ",
+    "description": "日版人物表第 80 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_081",
+    "name": "阿尔·法西",
+    "origin": "MD 日版人物名录",
+    "md_record": 81,
+    "name_ja": "アル・ファシ",
+    "description": "日版人物表第 81 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_082",
+    "name": "扎加诺斯·贝伊",
+    "origin": "MD 日版人物名录",
+    "md_record": 82,
+    "name_ja": "ザガノス・ベイ",
+    "description": "日版人物表第 82 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_083",
+    "name": "费尔南·平托",
+    "origin": "MD 日版人物名录",
+    "md_record": 83,
+    "name_ja": "フェルナン・ピント",
+    "description": "日版人物表第 83 号记录。",
+    "sources": [
+     "md_manual",
+     "pinto_japan"
+    ]
+   },
+   {
+    "id": "md_crew_084",
+    "name": "若昂·卡斯特罗",
+    "origin": "MD 日版人物名录",
+    "md_record": 84,
+    "name_ja": "ジョアン・カストロ",
+    "description": "日版人物表第 84 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_085",
+    "name": "米格尔·雷亚尔",
+    "origin": "MD 日版人物名录",
+    "md_record": 85,
+    "name_ja": "ミグェル・レアル",
+    "description": "日版人物表第 85 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_086",
+    "name": "迪奥戈·法贡德斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 86,
+    "name_ja": "ディオゴ・ファグンデス",
+    "description": "日版人物表第 86 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_087",
+    "name": "杜阿尔特·佩雷拉",
+    "origin": "MD 日版人物名录",
+    "md_record": 87,
+    "name_ja": "ダルテ・ペレイラ",
+    "description": "日版人物表第 87 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_088",
+    "name": "曼努埃尔·佩雷斯特雷洛",
+    "origin": "MD 日版人物名录",
+    "md_record": 88,
+    "name_ja": "マヌエル・ペレストレロ",
+    "description": "日版人物表第 88 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_089",
+    "name": "弗朗西斯科·阿尔瓦雷斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 89,
+    "name_ja": "フランシスコ・アルヴァレス",
+    "description": "日版人物表第 89 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_090",
+    "name": "鲁伊·法莱罗",
+    "origin": "MD 日版人物名录",
+    "md_record": 90,
+    "name_ja": "ルイ・ファレイロ",
+    "description": "日版人物表第 90 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_091",
+    "name": "胡安·德拉科萨",
+    "origin": "MD 日版人物名录",
+    "md_record": 91,
+    "name_ja": "ファン・コーサ",
+    "description": "日版人物表第 91 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_092",
+    "name": "马丁·巴尔博亚",
+    "origin": "MD 日版人物名录",
+    "md_record": 92,
+    "name_ja": "マルティン・バルボア",
+    "description": "日版人物表第 92 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_093",
+    "name": "贝尔纳多·戈麦斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 93,
+    "name_ja": "ベルナルド・ゴメス",
+    "description": "日版人物表第 93 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_094",
+    "name": "迭戈·贝拉斯克斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 94,
+    "name_ja": "ディエゴ・ベラスケス",
+    "description": "日版人物表第 94 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_095",
+    "name": "潘菲洛·奥利德",
+    "origin": "MD 日版人物名录",
+    "md_record": 95,
+    "name_ja": "パンフィロ・オリード",
+    "description": "日版人物表第 95 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_096",
+    "name": "阿隆索·门多萨",
+    "origin": "MD 日版人物名录",
+    "md_record": 96,
+    "name_ja": "アロンソ・メンドーサ",
+    "description": "日版人物表第 96 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_097",
+    "name": "安东尼·詹森",
+    "origin": "MD 日版人物名录",
+    "md_record": 97,
+    "name_ja": "アンソニー・ジェンソン",
+    "description": "日版人物表第 97 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_098",
+    "name": "劳伦斯·爱德华兹",
+    "origin": "MD 日版人物名录",
+    "md_record": 98,
+    "name_ja": "ローレンス・エドワーズ",
+    "description": "日版人物表第 98 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_099",
+    "name": "拉尔夫·菲奇",
+    "origin": "MD 日版人物名录",
+    "md_record": 99,
+    "name_ja": "ラウル・フィッチ",
+    "description": "日版人物表第 99 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_100",
+    "name": "安东尼·舍利",
+    "origin": "MD 日版人物名录",
+    "md_record": 100,
+    "name_ja": "アントニー・シャーリー",
+    "description": "日版人物表第 100 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_101",
+    "name": "阿洛伊西·乔瓦尼",
+    "origin": "MD 日版人物名录",
+    "md_record": 101,
+    "name_ja": "アロイジ・ジョヴァンニ",
+    "description": "日版人物表第 101 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_102",
+    "name": "让·拉穆西奥",
+    "origin": "MD 日版人物名录",
+    "md_record": 102,
+    "name_ja": "ジャン・ラムジオ",
+    "description": "日版人物表第 102 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_103",
+    "name": "尼科洛·斯特凡诺",
+    "origin": "MD 日版人物名录",
+    "md_record": 103,
+    "name_ja": "ニコロ・ステファノ",
+    "description": "日版人物表第 103 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_104",
+    "name": "亚历桑德罗·巴乔",
+    "origin": "MD 日版人物名录",
+    "md_record": 104,
+    "name_ja": "アレッサンド・バッジョ",
+    "description": "日版人物表第 104 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_105",
+    "name": "阿尔贝罗·斯基拉奇",
+    "origin": "MD 日版人物名录",
+    "md_record": 105,
+    "name_ja": "アルベロ・スキラッチ",
+    "description": "日版人物表第 105 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_106",
+    "name": "科内利斯·斯豪滕",
+    "origin": "MD 日版人物名录",
+    "md_record": 106,
+    "name_ja": "コーネリウス・ショーテン",
+    "description": "日版人物表第 106 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_107",
+    "name": "安布罗斯·埃因格尔",
+    "origin": "MD 日版人物名录",
+    "md_record": 107,
+    "name_ja": "アンブローズ・エーインガー",
+    "description": "日版人物表第 107 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_108",
+    "name": "格奥尔格·施派尔",
+    "origin": "MD 日版人物名录",
+    "md_record": 108,
+    "name_ja": "ゲオルク・シュパイヤー",
+    "description": "日版人物表第 108 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_109",
+    "name": "汉斯·施塔登",
+    "origin": "MD 日版人物名录",
+    "md_record": 109,
+    "name_ja": "ハンス・シュターデン",
+    "description": "日版人物表第 109 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_110",
+    "name": "雅各布·瓦尔韦克",
+    "origin": "MD 日版人物名录",
+    "md_record": 110,
+    "name_ja": "ヤコブ・ワルウェイク",
+    "description": "日版人物表第 110 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_111",
+    "name": "让·阿尔方斯",
+    "origin": "MD 日版人物名录",
+    "md_record": 111,
+    "name_ja": "ジャン・アルフォンス",
+    "description": "日版人物表第 111 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_112",
+    "name": "安东尼奥·平泰阿多",
+    "origin": "MD 日版人物名录",
+    "md_record": 112,
+    "name_ja": "アントニオ・ピンテアドウ",
+    "description": "日版人物表第 112 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_113",
+    "name": "切萨雷·费代里奇",
+    "origin": "MD 日版人物名录",
+    "md_record": 113,
+    "name_ja": "チェザレー・フェデリチ",
+    "description": "日版人物表第 113 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_114",
+    "name": "弗朗西亚·罗罗诺阿",
+    "origin": "MD 日版人物名录",
+    "md_record": 114,
+    "name_ja": "フランチャ・ロロノア",
+    "description": "日版人物表第 114 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_115",
+    "name": "亨利·曼斯费尔德",
+    "origin": "MD 日版人物名录",
+    "md_record": 115,
+    "name_ja": "ヘンリー・マンスフェル",
+    "description": "日版人物表第 115 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_116",
+    "name": "加文·费舍尔",
+    "origin": "MD 日版人物名录",
+    "md_record": 116,
+    "name_ja": "ギャビン・フィッシャー",
+    "description": "日版人物表第 116 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_117",
+    "name": "爱德华·丹皮尔",
+    "origin": "MD 日版人物名录",
+    "md_record": 117,
+    "name_ja": "エドワード・ダンピア",
+    "description": "日版人物表第 117 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_118",
+    "name": "罗伯特·洛",
+    "origin": "MD 日版人物名录",
+    "md_record": 118,
+    "name_ja": "ロバート・ロー",
+    "description": "日版人物表第 118 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_crew_119",
+    "name": "理查德·赫胥黎",
+    "origin": "MD 日版人物名录",
+    "md_record": 119,
+    "name_ja": "リチャード・ハクスリー",
+    "description": "日版人物表第 119 号记录。",
+    "sources": [
+     "md_manual"
+    ]
+   }
+  ],
+  "ports": [
+   {
+    "id": "yingtian",
+    "name": "应天",
+    "origin": "意志版公开资料可核对",
+    "trade_region": "east_asia",
+    "description": "今南京，位于长江南岸。城南秦淮河一带可探访聚宝山。",
+    "links": {
+     "villages": [
+      "jubao_outskirts"
+     ],
+     "ships": [
+      "shachuan"
+     ],
+     "equipment": [
+      "lead_line"
+     ]
+    },
+    "sources": [
+     "mod_e",
+     "f5_system",
+     "nanjing_history",
+     "nanjing_temple"
+    ]
+   },
+   {
+    "id": "suzhou",
+    "name": "苏州",
+    "origin": "意志版公开资料可核对",
+    "trade_region": "east_asia",
+    "description": "江南水路上的织造城市。这里收录丝织品作为港口特产。",
+    "links": {
+     "goods": [
+      "suzhou_silk"
+     ],
+     "ships": [
+      "shachuan"
+     ]
+    },
+    "sources": [
+     "mod_e6",
+     "suzhou_silk"
+    ]
+   },
+   {
+    "id": "quanzhou",
+    "name": "泉州",
+    "origin": "原版港口",
+    "trade_region": "east_asia",
+    "description": "福建沿海港城，泉州湾内分布多个古港。出城可访后渚与濠格村。",
+    "links": {
+     "villages": [
+      "houzhu_settlement",
+      "haoge"
+     ],
+     "goods": [
+      "dehua_porcelain"
+     ],
+     "ships": [
+      "fuchuan",
+      "guangchuan",
+      "haicang"
+     ],
+     "equipment": [
+      "star_boards",
+      "willow_saber"
+     ]
+    },
+    "sources": [
+     "quanzhou",
+     "houzhu",
+     "dehua",
+     "yu_dayou"
+    ]
+   },
+   {
+    "id": "fuzhou",
+    "name": "福州",
+    "origin": "历史港口扩展",
+    "trade_region": "east_asia",
+    "description": "明代福建市舶司所在地。港区沿河口展开，柔远驿接待往来的琉球使团。",
+    "links": {
+     "ships": [
+      "haicang"
+     ]
+    },
+    "sources": [
+     "fuzhou_riverport",
+     "fuzhou_ryukyu_trade",
+     "fuzhou_shipbuilding"
+    ],
+    "market": [
+     {
+      "good": "min_fir",
+      "price": 38,
+      "stock": 24
+     },
+     {
+      "good": "ryukyu_sappan",
+      "price": 162,
+      "stock": 3
+     }
+    ],
+    "imports": [
+     {
+      "good": "hakata_brocade",
+      "price": 112,
+      "floor_price": 102,
+      "full_price_units": 4,
+      "quota": 8
+     },
+     {
+      "good": "silver",
+      "price": 200,
+      "floor_price": 178,
+      "full_price_units": 8,
+      "quota": 72
+     }
+    ],
+    "layout": {
+     "style": "fujian",
+     "water": "闽江支港",
+     "land": [
+      [
+       0,
+       0
+      ],
+      [
+       14,
+       0
+      ],
+      [
+       13,
+       2
+      ],
+      [
+       14,
+       4
+      ],
+      [
+       13,
+       6
+      ],
+      [
+       11,
+       8
+      ],
+      [
+       10,
+       11
+      ],
+      [
+       0,
+       11
+      ]
+     ],
+     "paths": [
+      [
+       [
+        5,
+        3
+       ],
+       [
+        5,
+        7
+       ],
+       [
+        5,
+        8
+       ]
+      ],
+      [
+       [
+        5,
+        7
+       ],
+       [
+        11,
+        7
+       ],
+       [
+        12,
+        6
+       ]
+      ],
+      [
+       [
+        9,
+        4
+       ],
+       [
+        9,
+        5
+       ]
+      ],
+      [
+       [
+        9,
+        7
+       ],
+       [
+        9,
+        8
+       ]
+      ]
+     ],
+     "buildings": [
+      {
+       "kind": "pier",
+       "name": "河口码头",
+       "rect": [
+        11,
+        6,
+        4,
+        1
+       ],
+       "description": "沿内港泊船，过栈桥就能到河口交易所。"
+      },
+      {
+       "kind": "market",
+       "name": "河口交易所",
+       "rect": [
+        7,
+        5,
+        3,
+        2
+       ],
+       "description": "杉材从上游随筏而来，琉球商舶也在河口交货。"
+      },
+      {
+       "kind": "landmark",
+       "name": "市舶司",
+       "rect": [
+        3,
+        1,
+        4,
+        2
+       ],
+       "description": "朝贡船在此登记，货物检验后转入库房。"
+      },
+      {
+       "kind": "inn",
+       "name": "柔远驿",
+       "rect": [
+        8,
+        2,
+        3,
+        2
+       ],
+       "description": "接待琉球来使的馆驿，院门通往港街。"
+      },
+      {
+       "kind": "warehouse",
+       "name": "杉材栈",
+       "rect": [
+        3,
+        8,
+        4,
+        2
+       ],
+       "description": "河边堆放从闽北运来的杉材。"
+      },
+      {
+       "kind": "workshop",
+       "name": "修船棚",
+       "rect": [
+        8,
+        8,
+        2,
+        2
+       ],
+       "description": "木匠在靠水的棚下整修船板。"
+      }
+     ]
+    }
+   },
+   {
+    "id": "hakata",
+    "name": "博多",
+    "origin": "历史港口扩展",
+    "trade_region": "east_asia",
+    "description": "北九州商港。港街借鉴中世博多道路与商区遗迹，以湾边货栈和内街织坊为主。",
+    "sources": [
+     "hakata_harbor",
+     "hakata_excavation",
+     "hakata_textile"
+    ],
+    "market": [
+     {
+      "good": "hakata_brocade",
+      "price": 94,
+      "stock": 14
+     }
+    ],
+    "imports": [
+     {
+      "good": "min_fir",
+      "price": 48,
+      "floor_price": 42,
+      "full_price_units": 6,
+      "quota": 10
+     },
+     {
+      "good": "ryukyu_sappan",
+      "price": 195,
+      "floor_price": 180,
+      "full_price_units": 2,
+      "quota": 3
+     },
+     {
+      "good": "joseon_cotton",
+      "price": 57,
+      "floor_price": 51,
+      "full_price_units": 6,
+      "quota": 10
+     },
+     {
+      "good": "silver",
+      "price": 196,
+      "floor_price": 178,
+      "full_price_units": 8,
+      "quota": 60
+     }
+    ],
+    "layout": {
+     "style": "hakata",
+     "water": "博多湾",
+     "land": [
+      [
+       0,
+       4
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       12,
+       3
+      ],
+      [
+       18,
+       4
+      ],
+      [
+       18,
+       11
+      ],
+      [
+       0,
+       11
+      ]
+     ],
+     "paths": [
+      [
+       [
+        8,
+        3
+       ],
+       [
+        8,
+        5
+       ]
+      ],
+      [
+       [
+        3,
+        7
+       ],
+       [
+        16,
+        7
+       ]
+      ],
+      [
+       [
+        5,
+        7
+       ],
+       [
+        5,
+        8
+       ]
+      ],
+      [
+       [
+        13,
+        7
+       ],
+       [
+        13,
+        8
+       ]
+      ]
+     ],
+     "buildings": [
+      {
+       "kind": "pier",
+       "name": "博多津码头",
+       "rect": [
+        7,
+        1,
+        2,
+        3
+       ],
+       "description": "货船卸货后可沿一条纵街直抵市集。"
+      },
+      {
+       "kind": "market",
+       "name": "博多市集",
+       "rect": [
+        6,
+        5,
+        4,
+        2
+       ],
+       "description": "织户的成品和海船运来的货物在这里集散。"
+      },
+      {
+       "kind": "inn",
+       "name": "港街旅宿",
+       "rect": [
+        12,
+        5,
+        3,
+        2
+       ],
+       "description": "留宿于此的商人多往返九州各港。"
+      },
+      {
+       "kind": "workshop",
+       "name": "纹织坊",
+       "rect": [
+        3,
+        8,
+        4,
+        2
+       ],
+       "description": "织户在内街挑丝、引纬，再将织物成匹交货。"
+      },
+      {
+       "kind": "warehouse",
+       "name": "商户货栈",
+       "rect": [
+        11,
+        8,
+        4,
+        2
+       ],
+       "description": "邻近横街的货仓留出工作区供商人验货。"
+      }
+     ]
+    }
+   },
+   {
+    "id": "jepo",
+    "name": "荠浦",
+    "origin": "历史港口扩展",
+    "trade_region": "east_asia",
+    "description": "也称乃而浦，位于今昌原一带。1512 年恢复对日贸易，港区以小海湾和倭馆为中心。",
+    "sources": [
+     "jepo_harbor",
+     "jepo_cotton"
+    ],
+    "market": [
+     {
+      "good": "joseon_cotton",
+      "price": 46,
+      "stock": 20
+     }
+    ],
+    "imports": [
+     {
+      "good": "hakata_brocade",
+      "price": 109,
+      "floor_price": 101,
+      "full_price_units": 4,
+      "quota": 9
+     },
+     {
+      "good": "silver",
+      "price": 194,
+      "floor_price": 176,
+      "full_price_units": 8,
+      "quota": 48
+     }
+    ],
+    "layout": {
+     "style": "joseon",
+     "water": "熊川湾",
+     "land": [
+      [
+       5,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       18,
+       11
+      ],
+      [
+       5,
+       11
+      ],
+      [
+       5,
+       9
+      ],
+      [
+       4,
+       7
+      ],
+      [
+       6,
+       5
+      ],
+      [
+       6,
+       3
+      ]
+     ],
+     "paths": [
+      [
+       [
+        6,
+        5
+       ],
+       [
+        8,
+        5
+       ]
+      ],
+      [
+       [
+        9,
+        3
+       ],
+       [
+        10,
+        3
+       ]
+      ],
+      [
+       [
+        9,
+        3
+       ],
+       [
+        9,
+        5
+       ]
+      ],
+      [
+       [
+        9,
+        7
+       ],
+       [
+        9,
+        8
+       ],
+       [
+        10,
+        8
+       ]
+      ]
+     ],
+     "buildings": [
+      {
+       "kind": "pier",
+       "name": "荠浦栈桥",
+       "rect": [
+        3,
+        5,
+        4,
+        1
+       ],
+       "description": "栈桥向湾中伸出，靠港后沿短路即可入市。"
+      },
+      {
+       "kind": "market",
+       "name": "棉布市",
+       "rect": [
+        8,
+        5,
+        3,
+        2
+       ],
+       "description": "对日贸易中的朝鲜棉布在这里按匹交割。"
+      },
+      {
+       "kind": "landmark",
+       "name": "倭馆",
+       "rect": [
+        10,
+        2,
+        5,
+        2
+       ],
+       "description": "往来的日本商人与使节在这一处院落接洽。"
+      },
+      {
+       "kind": "warehouse",
+       "name": "验货房",
+       "rect": [
+        7,
+        1,
+        2,
+        2
+       ],
+       "description": "官吏查验船货后，商人可从侧路进入布市。"
+      },
+      {
+       "kind": "inn",
+       "name": "湾口客舍",
+       "rect": [
+        10,
+        7,
+        3,
+        2
+       ],
+       "description": "为等候装货的客商留有住处。"
+      }
+     ]
+    }
+   },
+   {
+    "id": "cebu",
+    "name": "宿务",
+    "origin": "历史港口扩展",
+    "trade_region": "southeast_asia",
+    "description": "维萨亚地区的商港。高脚屋围住交易空地，码头位于避风的海湾内。",
+    "sources": [
+     "cebu_harbor",
+     "cebu_dwellings",
+     "cebu_palm_wine"
+    ],
+    "market": [
+     {
+      "good": "cebu_palm_wine",
+      "price": 42,
+      "stock": 18
+     }
+    ],
+    "imports": [
+     {
+      "good": "tidore_cloves",
+      "price": 140,
+      "floor_price": 126,
+      "full_price_units": 5,
+      "quota": 9
+     },
+     {
+      "good": "silver",
+      "price": 190,
+      "floor_price": 174,
+      "full_price_units": 10,
+      "quota": 72
+     }
+    ],
+    "layout": {
+     "style": "visayas",
+     "water": "宿务湾",
+     "land": [
+      [
+       0,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       18,
+       9
+      ],
+      [
+       15,
+       8
+      ],
+      [
+       12,
+       7
+      ],
+      [
+       8,
+       7
+      ],
+      [
+       4,
+       8
+      ],
+      [
+       0,
+       10
+      ]
+     ],
+     "paths": [
+      [
+       [
+        9,
+        5
+       ],
+       [
+        9,
+        7
+       ]
+      ],
+      [
+       [
+        5,
+        3
+       ],
+       [
+        6,
+        4
+       ]
+      ],
+      [
+       [
+        10,
+        4
+       ],
+       [
+        13,
+        4
+       ]
+      ],
+      [
+       [
+        10,
+        5
+       ],
+       [
+        12,
+        6
+       ]
+      ]
+     ],
+     "buildings": [
+      {
+       "kind": "pier",
+       "name": "海湾栈桥",
+       "rect": [
+        8,
+        6,
+        2,
+        3
+       ],
+       "description": "船货在栈桥交接，再抬进居中的市集。"
+      },
+      {
+       "kind": "market",
+       "name": "露天市集",
+       "rect": [
+        6,
+        3,
+        4,
+        2
+       ],
+       "description": "酒贩用陶罐装棕榈酒，与其他商贩共用这一片空地。"
+      },
+      {
+       "kind": "landmark",
+       "name": "首领会所",
+       "rect": [
+        2,
+        2,
+        3,
+        2
+       ],
+       "description": "较大的高脚屋供首领接待来客。"
+      },
+      {
+       "kind": "inn",
+       "name": "客商棚",
+       "rect": [
+        13,
+        2,
+        3,
+        2
+       ],
+       "description": "行商在这里等候买主或下一趟沿岸船。"
+      },
+      {
+       "kind": "warehouse",
+       "name": "陶罐货栈",
+       "rect": [
+        12,
+        5,
+        3,
+        2
+       ],
+       "description": "陶罐和船运货物存放在市场旁。"
+      }
+     ]
+    }
+   },
+   {
+    "id": "tidore",
+    "name": "蒂多雷",
+    "origin": "历史港口扩展",
+    "trade_region": "southeast_asia",
+    "description": "马鲁古群岛的丁香港。1521 年到访的西班牙船队曾在这里交换丁香。",
+    "sources": [
+     "maluku_cloves"
+    ],
+    "market": [
+     {
+      "good": "tidore_cloves",
+      "price": 115,
+      "stock": 16
+     }
+    ],
+    "imports": [
+     {
+      "good": "cebu_palm_wine",
+      "price": 51,
+      "floor_price": 48,
+      "full_price_units": 6,
+      "quota": 10
+     },
+     {
+      "good": "banda_nutmeg",
+      "price": 130,
+      "floor_price": 117,
+      "full_price_units": 4,
+      "quota": 8
+     },
+     {
+      "good": "banda_mace",
+      "price": 246,
+      "floor_price": 228,
+      "full_price_units": 1,
+      "quota": 2
+     },
+     {
+      "good": "silver",
+      "price": 188,
+      "floor_price": 172,
+      "full_price_units": 8,
+      "quota": 48
+     }
+    ],
+    "layout": {
+     "style": "maluku",
+     "water": "蒂多雷海峡",
+     "land": [
+      [
+       0,
+       0
+      ],
+      [
+       14,
+       0
+      ],
+      [
+       13,
+       2
+      ],
+      [
+       15,
+       3
+      ],
+      [
+       14,
+       6
+      ],
+      [
+       12,
+       8
+      ],
+      [
+       10,
+       11
+      ],
+      [
+       0,
+       11
+      ]
+     ],
+     "paths": [
+      [
+       [
+        5,
+        4
+       ],
+       [
+        9,
+        5
+       ],
+       [
+        12,
+        5
+       ]
+      ],
+      [
+       [
+        10,
+        3
+       ],
+       [
+        10,
+        4
+       ]
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       [
+        9,
+        7
+       ]
+      ]
+     ],
+     "buildings": [
+      {
+       "kind": "pier",
+       "name": "岛东码头",
+       "rect": [
+        12,
+        5,
+        4,
+        1
+       ],
+       "description": "坡地小路下到水边，再由栈桥装卸。"
+      },
+      {
+       "kind": "market",
+       "name": "丁香市",
+       "rect": [
+        9,
+        4,
+        3,
+        2
+       ],
+       "description": "晒干的丁香花蕾从坡地运到临海市场。"
+      },
+      {
+       "kind": "landmark",
+       "name": "港务会所",
+       "rect": [
+        8,
+        1,
+        4,
+        2
+       ],
+       "description": "苏丹的港务人员在此接待外来商船。"
+      },
+      {
+       "kind": "workshop",
+       "name": "坡地晒棚",
+       "rect": [
+        4,
+        2,
+        3,
+        2
+       ],
+       "description": "商人将采下的丁香花蕾摊开晾晒。"
+      },
+      {
+       "kind": "warehouse",
+       "name": "香料仓",
+       "rect": [
+        5,
+        7,
+        4,
+        2
+       ],
+       "description": "干货在靠山的库房等候装船。"
+      }
+     ]
+    }
+   },
+   {
+    "id": "banda",
+    "name": "班达",
+    "origin": "原版港口恢复",
+    "trade_region": "southeast_asia",
+    "description": "班达群岛的岛间商港。货船在狭湾泊靠，岸上有肉豆蔻分拣作坊和晒场。",
+    "sources": [
+     "banda_harbor",
+     "maluku_cloves"
+    ],
+    "market": [
+     {
+      "good": "banda_nutmeg",
+      "price": 106,
+      "stock": 17
+     },
+     {
+      "good": "banda_mace",
+      "price": 205,
+      "stock": 2
+     }
+    ],
+    "imports": [
+     {
+      "good": "tidore_cloves",
+      "price": 135,
+      "floor_price": 123,
+      "full_price_units": 4,
+      "quota": 8
+     },
+     {
+      "good": "silver",
+      "price": 188,
+      "floor_price": 172,
+      "full_price_units": 8,
+      "quota": 48
+     }
+    ],
+    "layout": {
+     "style": "banda",
+     "water": "班达内湾",
+     "land": [
+      [
+       0,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       18,
+       3
+      ],
+      [
+       16,
+       4
+      ],
+      [
+       13,
+       4
+      ],
+      [
+       11,
+       6
+      ],
+      [
+       12,
+       8
+      ],
+      [
+       15,
+       9
+      ],
+      [
+       18,
+       9
+      ],
+      [
+       18,
+       11
+      ],
+      [
+       0,
+       11
+      ]
+     ],
+     "paths": [
+      [
+       [
+        4,
+        6
+       ],
+       [
+        6,
+        6
+       ]
+      ],
+      [
+       [
+        9,
+        6
+       ],
+       [
+        11,
+        6
+       ]
+      ],
+      [
+       [
+        6,
+        4
+       ],
+       [
+        7,
+        5
+       ]
+      ],
+      [
+       [
+        7,
+        7
+       ],
+       [
+        7,
+        8
+       ]
+      ]
+     ],
+     "buildings": [
+      {
+       "kind": "pier",
+       "name": "内湾码头",
+       "rect": [
+        10,
+        6,
+        4,
+        1
+       ],
+       "description": "船从海湾东口转进内湾，靠着栈桥装香料。"
+      },
+      {
+       "kind": "market",
+       "name": "豆蔻市",
+       "rect": [
+        6,
+        5,
+        3,
+        2
+       ],
+       "description": "肉豆蔻和取下的肉豆蔻衣分开计价出售。"
+      },
+      {
+       "kind": "workshop",
+       "name": "分拣坊",
+       "rect": [
+        4,
+        2,
+        4,
+        2
+       ],
+       "description": "果实剖开后，种子和外面的网状假种皮分别干燥。"
+      },
+      {
+       "kind": "workshop",
+       "name": "果园晒场",
+       "rect": [
+        1,
+        5,
+        3,
+        2
+       ],
+       "description": "果园旁的晒架用来干燥分拣后的豆蔻。"
+      },
+      {
+       "kind": "warehouse",
+       "name": "岛商货屋",
+       "rect": [
+        5,
+        8,
+        4,
+        2
+       ],
+       "description": "成袋的货品按类别分开存放，便于从内湾运出。"
+      }
+     ]
+    }
+   },
+   {
+    "id": "nagasaki",
+    "name": "长崎",
+    "origin": "原版通商港",
+    "trade_region": "east_asia",
+    "description": "可在交易所装载白银，再向福州、博多、荠浦、宿务、蒂多雷或班达出售。回航时可带来福州的苏木和宿务的棕榈酒。",
+    "sources": [
+     "md_manual"
+    ],
+    "market": [
+     {
+      "good": "silver",
+      "price": 42,
+      "stock": 144
+     }
+    ],
+    "imports": [
+     {
+      "good": "ryukyu_sappan",
+      "price": 200,
+      "floor_price": 185,
+      "full_price_units": 3,
+      "quota": 15
+     },
+     {
+      "good": "cebu_palm_wine",
+      "price": 70,
+      "floor_price": 64,
+      "full_price_units": 12,
+      "quota": 48
+     }
+    ],
+    "layout": {
+     "style": "hakata",
+     "water": "长崎湾",
+     "land": [
+      [
+       0,
+       4
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       12,
+       3
+      ],
+      [
+       18,
+       4
+      ],
+      [
+       18,
+       11
+      ],
+      [
+       0,
+       11
+      ]
+     ],
+     "paths": [
+      [
+       [
+        8,
+        3
+       ],
+       [
+        8,
+        6
+       ]
+      ],
+      [
+       [
+        4,
+        7
+       ],
+       [
+        14,
+        7
+       ]
+      ]
+     ],
+     "buildings": [
+      {
+       "kind": "pier",
+       "name": "长崎码头",
+       "rect": [
+        7,
+        1,
+        2,
+        3
+       ],
+       "description": "银货从栈桥装船出港。"
+      },
+      {
+       "kind": "market",
+       "name": "长崎交易所",
+       "rect": [
+        6,
+        5,
+        4,
+        2
+       ],
+       "description": "商人供应白银，也收购苏木和棕榈酒。"
+      },
+      {
+       "kind": "warehouse",
+       "name": "港口货栈",
+       "rect": [
+        11,
+        7,
+        4,
+        2
+       ],
+       "description": "泊船卸下的货物可在这里清点。"
+      }
+     ]
+    }
+   }
+  ],
+  "villages": [
+   {
+    "id": "jubao_outskirts",
+    "name": "聚宝门外聚落",
+    "origin": "原创地点",
+    "description": "以应天城南的聚宝山和秦淮河为地理参考。由此可以探访大报恩寺。",
+    "links": {
+     "discoveries": [
+      "baoen_pagoda"
+     ]
+    },
+    "sources": [
+     "nanjing_temple"
+    ]
+   },
+   {
+    "id": "houzhu_settlement",
+    "name": "后渚",
+    "origin": "历史题材新增",
+    "description": "泉州港的支港之一，可在这里观察福建海船的造法。",
+    "links": {
+     "discoveries": [
+      "watertight_bulkheads"
+     ]
+    },
+    "sources": [
+     "houzhu",
+     "fujian_ships"
+    ]
+   },
+   {
+    "id": "haoge",
+    "name": "濠格村",
+    "origin": "历史题材新增",
+    "description": "泉州河市一带的村落，俞大猷的故里。",
+    "sources": [
+     "yu_dayou"
+    ]
+   },
+   {
+    "id": "amazon_riverbank",
+    "name": "亚马逊河口聚落",
+    "origin": "原创地点",
+    "description": "以亚马逊河口为地理参考。可在岸上观察涌潮。",
+    "links": {
+     "discoveries": [
+      "pororoca"
+     ]
+    },
+    "sources": [
+     "mod_f3",
+     "amazon_bore"
+    ]
+   }
+  ],
+  "discoveries": [
+   {
+    "id": "baoen_pagoda",
+    "name": "大报恩寺琉璃塔",
+    "origin": "意志版公开资料可核对",
+    "description": "明代建于应天城南的大报恩寺内。塔身饰以琉璃构件，在秦淮河南岸远处即可望见。",
+    "sources": [
+     "f5_update",
+     "nanjing_history",
+     "nanjing_temple"
+    ]
+   },
+   {
+    "id": "watertight_bulkheads",
+    "name": "福船水密隔舱",
+    "origin": "历史题材新增",
+    "description": "用隔板将船体分成多个舱室。一舱破损进水时，完好的隔舱能限制海水继续灌入。",
+    "sources": [
+     "houzhu",
+     "fujian_ships"
+    ]
+   },
+   {
+    "id": "pororoca",
+    "name": "亚马逊河涌潮",
+    "origin": "意志版公开资料可核对",
+    "description": "大潮时，海水形成的浪头从宽阔河口向上游推进。当地称这一现象为 Pororoca。",
+    "sources": [
+     "mod_f3",
+     "amazon_bore"
+    ]
+   },
+   {
+    "id": "md_disc_130",
+    "name": "巨石阵",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 130。日文原名「ストーン・ヘンジ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_131",
+    "name": "罗塞塔石碑",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 131。日文原名「ロゼッタ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_132",
+    "name": "金字塔",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 132。日文原名「ピラミッド」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_133",
+    "name": "鳄鱼",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 133。日文原名「クロコダイル」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_134",
+    "name": "努比亚金字塔",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 134。日文原名「ヌビア・ピラミッド」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_135",
+    "name": "蒂斯伊萨特瀑布",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 135。日文原名「ティシサット」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_136",
+    "name": "努瓦族",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 136。日文原名「ヌヴァ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_137",
+    "name": "孔加马托",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 137。日文原名「コンガマトー」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_138",
+    "name": "维多利亚湖",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 138。日文原名「ビクトリア」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_139",
+    "name": "迪奥戈石碑",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 139。日文原名「ディオゴ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_140",
+    "name": "多贡族",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 140。日文原名「ドゴン」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_141",
+    "name": "马查伊族",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 141。日文原名「マチャイ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_142",
+    "name": "犰狳",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 142。日文原名「アルマジロ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_143",
+    "name": "莫克莱姆贝姆贝",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 143。日文原名「モケーレムベンベ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_144",
+    "name": "内格鲁里亚",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 144。日文原名「ネグルリヤ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_145",
+    "name": "桑族",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 145。日文原名「サン」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_146",
+    "name": "迪亚士石碑",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 146。日文原名「ディアス」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_147",
+    "name": "科伊族",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 147。日文原名「コイ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_148",
+    "name": "人面獣",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 148。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_149",
+    "name": "渡渡鸟",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 149。日文原名「ドードー」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_150",
+    "name": "变色龙",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 150。日文原名「カメレオン」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_151",
+    "name": "纸莎草",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 151。日文原名「パピルス」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_152",
+    "name": "会燃烧的水",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 152。日文原名「エル」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_153",
+    "name": "摩亨佐-达罗",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 153。日文原名「モヘンジョダロ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_154",
+    "name": "眼镜王蛇",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 154。日文原名「キング・コブラ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_155",
+    "name": "尼格利陀人",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 155。日文原名「ネグリート」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_156",
+    "name": "阿瑜陀耶佛首",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 156。日文原名「アユタヤ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_157",
+    "name": "犀鸟",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 157。日文原名「サイチョウ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_158",
+    "name": "吴哥窟",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 158。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_159",
+    "name": "迦陵频伽",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 159。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_160",
+    "name": "冬虫夏草",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 160。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_161",
+    "name": "登吕遗址",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 161。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_162",
+    "name": "生剥鬼",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 162。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_163",
+    "name": "乾陵",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 163。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_164",
+    "name": "万里长城",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 164。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_165",
+    "name": "刺猬",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 165。日文原名「ハリネズミ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_166",
+    "name": "熊猫",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 166。日文原名「パンダ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_167",
+    "name": "旅鸽",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 167。日文原名「リョコウバト」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_168",
+    "name": "安迪因人",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 168。日文原名「アンディイン」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_169",
+    "name": "翡翠面具",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 169。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_170",
+    "name": "瓜塔维塔湖",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 170。日文原名「グァタビータ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_171",
+    "name": "仙人掌",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 171。日文原名「サボテン」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_172",
+    "name": "鬣蜥",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 172。日文原名「イグアナ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_173",
+    "name": "捕蝇草",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 173。日文原名「ハエトリ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_174",
+    "name": "尼亚加拉瀑布",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 174。日文原名「ナイアガラ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_175",
+    "name": "大王莲",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 175。日文原名「オオオニバス」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_176",
+    "name": "森蚺",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 176。日文原名「アナコンダ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_177",
+    "name": "波罗罗卡涌潮",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 177。日文原名「ボロロッカ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_178",
+    "name": "玛塔龟",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 178。日文原名「マタマタ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_179",
+    "name": "轻木筏",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 179。日文原名「バルサ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_180",
+    "name": "佩奥特仙人掌",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 180。日文原名「ペヨーテ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_181",
+    "name": "塔兰图拉蛛",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 181。日文原名「タランチュラ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_182",
+    "name": "亚马孙女战士",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 182。日文原名「アマゾネス」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_183",
+    "name": "金蛙",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 183。日文原名「キンイロガエル」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_184",
+    "name": "巨嘴鸟",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 184。日文原名「オオハシ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_185",
+    "name": "怪兽陶偶",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 185。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_186",
+    "name": "大地懒",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 186。日文原名「オオナマケモノ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_187",
+    "name": "食蚁兽",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 187。日文原名「アリクイ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_188",
+    "name": "莱昂企鹅",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 188。日文原名「レオン・ペンギン」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_189",
+    "name": "吸血蝙蝠",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 189。日文原名「チスイコウモリ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_190",
+    "name": "的的喀喀湖",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 190。日文原名「チチカカ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_191",
+    "name": "太阳神庙遗址",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 191。日文原名「ワカ・デル・ソル」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_192",
+    "name": "陶像",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 192。日文原名「テラコッタ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_193",
+    "name": "石球",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 193。日文原名「ストーン・ボール」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_194",
+    "name": "马尔纳里科壁画",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 194。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_195",
+    "name": "波波尔·乌",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 195。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_196",
+    "name": "水晶头骨",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 196。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_197",
+    "name": "石雕人面",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 197。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_198",
+    "name": "太阳石",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 198。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_199",
+    "name": "毒蜥",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 199。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_200",
+    "name": "野牛",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 200。日文原名「バイソン」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_201",
+    "name": "草原犬鼠",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 201。日文原名「プレーリー・ドッグ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_202",
+    "name": "婆罗浮屠",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 202。日文原名「ボロブドール」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_203",
+    "name": "网纹蟒",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 203。日文原名「アミメ・ニシキヘビ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_204",
+    "name": "科莫多巨蜥",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 204。日文原名「コモドオオトカゲ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_205",
+    "name": "澳大利亚原住民",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 205。日文原名「アボリジニ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_206",
+    "name": "伞蜥",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 206。日文原名「エリマキトカゲ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_207",
+    "name": "艾尔斯岩",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 207。日文原名「エアーズロック」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_208",
+    "name": "塔斯马尼亚袋獾",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 208。日文原名「タスマニアン・デビル」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_209",
+    "name": "考拉",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 209。日文原名「コアラ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_210",
+    "name": "几维鸟",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 210。日文原名「キーウイ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_211",
+    "name": "极乐鸟",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 211。日文原名「ゴクラクチョウ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_212",
+    "name": "火山岩雕像",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 212。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_213",
+    "name": "猪笼草",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 213。日文原名「ウツボカズラ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_214",
+    "name": "树栖蛇",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 214。日文原名「キノボリ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_215",
+    "name": "伊隆戈特族",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 215。日文原名「イロンゴット」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_216",
+    "name": "恐鸟",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 216。日文原名「モア」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_217",
+    "name": "大海雀",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 217。日文原名「オオウミガラス」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_218",
+    "name": "极光",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 218。日文原名「オーロラ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_219",
+    "name": "海牛",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 219。日文原名「カイギュウ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_220",
+    "name": "因纽特人",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 220。日文原名「イヌイト」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_221",
+    "name": "猛犸象",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 221。日文原名「マンモス」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_222",
+    "name": "剑齿虎",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 222。日文原名「サーベルタイガー」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_223",
+    "name": "拉德罗内斯人",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 223。日文原名「ラドローネス」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_224",
+    "name": "南洋宝螺",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 224。日文原名「ナンヨウ・タカラガイ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_225",
+    "name": "鼻行类",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 225。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_226",
+    "name": "加拉帕戈斯象龟",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 226。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_disc_227",
+    "name": "摩艾石像",
+    "origin": "MD 日版（CRC32 E040F0DA）发现物表",
+    "description": "MD 日版发现物表编号 227。日文原名未定位。在村落探索获得，向收藏家报告可得冒险声望。",
+    "sources": [
+     "md_manual"
+    ]
+   }
+  ],
+  "equipment": [
+   {
+    "id": "star_boards",
+    "name": "牵星板",
+    "origin": "历史题材新增",
+    "description": "通过比较星体与地平线的高度辅助定位的航海用具。",
+    "sources": [
+     "navigation_tools"
+    ]
+   },
+   {
+    "id": "lead_line",
+    "name": "测深锤",
+    "origin": "历史题材新增",
+    "description": "用带标记的绳索系住重锤，下放到水底以测量水深。",
+    "sources": [
+     "navigation_tools"
+    ]
+   },
+   {
+    "id": "willow_saber",
+    "name": "柳叶刀",
+    "origin": "历史题材新增",
+    "description": "明代已出现的刀型，刀身微弯，可作随身佩刀。",
+    "sources": [
+     "liuyedao"
+    ]
+   }
+  ],
+  "goods": [
+   {
+    "id": "silver",
+    "name": "白银",
+    "origin": "原版交易品",
+    "description": "长崎出售的贵金属。各港按本周已收数量分别报价。",
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "suzhou_silk",
+    "name": "苏州丝织品",
+    "origin": "历史题材新增",
+    "description": "在苏州集散的丝织货物。可按织纹、质地与用途区分。",
+    "sources": [
+     "suzhou_silk"
+    ]
+   },
+   {
+    "id": "dehua_porcelain",
+    "name": "德化瓷",
+    "origin": "历史题材新增",
+    "description": "福建德化窑场烧制的瓷器，可由泉州装船外销。",
+    "sources": [
+     "dehua"
+    ]
+   },
+   {
+    "id": "min_fir",
+    "name": "闽杉船材",
+    "origin": "地方特产",
+    "description": "闽北杉材沿水路集散到福州，可作船板和修船用料。",
+    "sources": [
+     "fuzhou_shipbuilding"
+    ]
+   },
+   {
+    "id": "ryukyu_sappan",
+    "name": "琉球转口苏木",
+    "origin": "特殊特产",
+    "limited": true,
+    "description": "用于染红的苏木经琉球商路转入福州，按船送来的批次出售。",
+    "sources": [
+     "fuzhou_ryukyu_trade"
+    ]
+   },
+   {
+    "id": "hakata_brocade",
+    "name": "博多纹织",
+    "origin": "地方特产",
+    "description": "以博多传统织法为参考的成匹纹织，由本地织坊供货。",
+    "sources": [
+     "hakata_textile"
+    ]
+   },
+   {
+    "id": "joseon_cotton",
+    "name": "朝鲜棉布",
+    "origin": "地方特产",
+    "description": "朝鲜向日本输出的棉织布，在荠浦按匹交割。",
+    "sources": [
+     "jepo_cotton",
+     "jepo_harbor"
+    ]
+   },
+   {
+    "id": "cebu_palm_wine",
+    "name": "宿务棕榈酒",
+    "origin": "地方特产",
+    "description": "维萨亚地区以棕榈原料发酵的酒，早期航行记录中已有记载。",
+    "sources": [
+     "cebu_palm_wine"
+    ]
+   },
+   {
+    "id": "tidore_cloves",
+    "name": "蒂多雷丁香",
+    "origin": "地方特产",
+    "description": "马鲁古群岛出产的干丁香花蕾，可直接装船外运。",
+    "sources": [
+     "maluku_cloves"
+    ]
+   },
+   {
+    "id": "banda_nutmeg",
+    "name": "班达肉豆蔻",
+    "origin": "地方特产",
+    "description": "班达岛上晾干的肉豆蔻种仁，常经爪哇和马六甲转卖。",
+    "sources": [
+     "banda_harbor",
+     "maluku_cloves"
+    ]
+   },
+   {
+    "id": "banda_mace",
+    "name": "班达肉豆蔻衣",
+    "origin": "特殊特产",
+    "limited": true,
+    "description": "剥下并晒干的网状假种皮，按小批出售。",
+    "sources": [
+     "banda_harbor"
+    ]
+   }
+  ],
+  "ships": [
+   {
+    "id": "md_ship_00",
+    "name": "巴尔沙帆船",
+    "name_ja": "バルシャ",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 00。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 1200,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_01",
+    "name": "汉萨柯克船",
+    "name_ja": "ハンザ・コグ",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 01。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 1300,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_02",
+    "name": "阿拉伯单桅帆船",
+    "name_ja": "ダウ",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 02。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 1800,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_03",
+    "name": "巴斯帆船",
+    "name_ja": "バス",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 03。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 20000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_04",
+    "name": "塔莱特帆船",
+    "name_ja": "タレッテ",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 04。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 1400,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_05",
+    "name": "三角帆卡拉维尔船",
+    "name_ja": "カラベル・ラティーナ",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 05。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 2400,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_06",
+    "name": "横帆卡拉维尔船",
+    "name_ja": "カラベル・レドンダ",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 06。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 2400,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_07",
+    "name": "贝尔甘廷帆船",
+    "name_ja": "ベルガンティン",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 07。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 10000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_08",
+    "name": "纳奥帆船",
+    "name_ja": "ナオ",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 08。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 30000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_09",
+    "name": "卡拉克帆船",
+    "name_ja": "キャラック",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 09。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 40000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_10",
+    "name": "盖伦帆船",
+    "name_ja": "ガレオン",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 10。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 60000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_11",
+    "name": "谢贝克帆船",
+    "name_ja": "ジーベック",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 11。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 44000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_12",
+    "name": "皮纳斯帆船",
+    "name_ja": "ピンネース",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 12。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 6000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_13",
+    "name": "斯卢普单桅帆船",
+    "name_ja": "スループ",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 13。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 16000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_14",
+    "name": "护卫舰",
+    "name_ja": "フリゲート",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 14。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 224000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_15",
+    "name": "巴克帆船",
+    "name_ja": "バーグ",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 15。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 300000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_16",
+    "name": "大型全帆装船",
+    "name_ja": "シップ",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 16。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 320000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_17",
+    "name": "中式帆船",
+    "name_ja": "ジャンク",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 17。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 16000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_18",
+    "name": "轻型桨帆船",
+    "name_ja": "軽ガレー",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 18。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 1400,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_19",
+    "name": "佛兰德斯桨帆船",
+    "name_ja": "フランダース・ガレー",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 19。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 34000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_20",
+    "name": "威尼斯大型桨帆船",
+    "name_ja": "ベネツィアン・ガレアス",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 20。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 64000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_21",
+    "name": "皇家桨帆船",
+    "name_ja": "ラ・レアル",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 21。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 40000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_22",
+    "name": "铁甲船",
+    "name_ja": "鉄甲船",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 22。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 140000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_23",
+    "name": "安宅船",
+    "name_ja": "安宅船",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 23。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 14000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "md_ship_24",
+    "name": "关船",
+    "name_ja": "関船",
+    "origin": "MD 日版原版船型",
+    "description": "MD 日版船型编号 24。价格取自日版 ROM 的船体参数表。",
+    "md_base_price": 2000,
+    "sources": [
+     "md_manual"
+    ]
+   },
+   {
+    "id": "shachuan",
+    "name": "沙船",
+    "origin": "F5+ 船型 · 史实释名",
+    "description": "适于浅水的平底船型，可用于长江口附近及北行沿海贸易。意志版称东海沙船。",
+    "sources": [
+     "f5_system",
+     "ship_types"
+    ]
+   },
+   {
+    "id": "fuchuan",
+    "name": "大福船",
+    "origin": "F5+ 船型 · 史实释名",
+    "description": "福建福船系的大型海船。尖底、吃水较深，适合离岸航行。",
+    "sources": [
+     "f5_system",
+     "houzhu"
+    ]
+   },
+   {
+    "id": "guangchuan",
+    "name": "广船",
+    "origin": "F5+ 船型 · 史实释名",
+    "description": "源于广东的海船类型，可用于南部沿海航路。意志版称南海广船。",
+    "sources": [
+     "f5_system",
+     "ship_types"
+    ]
+   },
+   {
+    "id": "eight_oar_ship",
+    "name": "八橹船",
+    "origin": "F5+ 船型 · 史实释名",
+    "description": "明代见载的橹船。中国港口博物馆所述例子是明州造的八橹船，曾载运人员及青瓷北上会合船队。",
+    "sources": [
+     "f5_system",
+     "eight_oar_ship"
+    ]
+   },
+   {
+    "id": "haicang",
+    "name": "海沧船",
+    "origin": "F5+ 船型 · 史实释名",
+    "description": "福建沿海船型，个头比大型福船小，吃水较浅，微风下也可航行。",
+    "sources": [
+     "f5_system",
+     "haicang_ship",
+     "fuzhou_shipbuilding"
+    ]
+   },
+   {
+    "id": "hainan_ship",
+    "name": "海南船",
+    "origin": "近海船型",
+    "description": "供海峡与群岛间贸易使用的轻型船。可在宿务等地先行订造。",
+    "sources": [
+     "f5_system"
+    ]
+   },
+   {
+    "id": "shuiju_ship",
+    "name": "水艍船",
+    "origin": "东南沿海船型",
+    "description": "可在福州和泉州订造的中型船，适合沿海运货。",
+    "sources": [
+     "f5_system",
+     "fujian_ships"
+    ]
+   },
+   {
+    "id": "nan_yang_cutter",
+    "name": "南洋快船",
+    "origin": "原创船型",
+    "description": "群岛间运货的浅吃水船，设有宽阔的货舱开口，便于在泊地装卸。",
+    "sources": [
+     "f5_system",
+     "banda_harbor"
+    ]
+   },
+   {
+    "id": "turtle_ship",
+    "name": "龟船",
+    "origin": "朝鲜船型",
+    "description": "朝鲜带有上层遮蔽的水军船型，本作安排在荠浦建造。",
+    "sources": [
+     "f5_system"
+    ]
+   },
+   {
+    "id": "ocean_warship",
+    "name": "远洋大舰",
+    "origin": "原创船型",
+    "description": "由博多船厂承接的重型远洋船订单，造价和工期均高于小型沿岸船。",
+    "sources": [
+     "f5_system"
+    ]
+   },
+   {
+    "id": "daming_treasure",
+    "name": "大明宝船",
+    "origin": "大型海船",
+    "description": "应天的高级造船订单，通过港口工业投资开放。",
+    "sources": [
+     "f5_system",
+     "nanjing_history"
+    ]
+   },
+   {
+    "id": "zhenghe_treasure",
+    "name": "郑和宝船",
+    "origin": "历史题材船型",
+    "description": "应天的特别订单。完成闽杉船材与丁香的交货要求后，可委托船厂建造。",
+    "sources": [
+     "f5_system",
+     "nanjing_history"
+    ]
+   },
+   {
+    "id": "night_tide",
+    "name": "夜潮号",
+    "origin": "原创特别船型",
+    "description": "蒂多雷船厂的特别订单。往来宿务的商船完成棕榈酒交货后，可委托建造。",
+    "sources": [
+     "maluku_cloves",
+     "cebu_palm_wine"
+    ]
+   },
+   {
+    "id": "fog_lantern",
+    "name": "雾灯号",
+    "origin": "原创特别船型",
+    "description": "班达岛的特别订单，船艏设有遮光灯架。完成肉豆蔻交货后开放。",
+    "sources": [
+     "banda_harbor"
+    ]
+   }
+  ]
+ }
 }
