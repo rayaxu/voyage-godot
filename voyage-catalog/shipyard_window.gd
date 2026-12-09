@@ -2,6 +2,7 @@ extends AcceptDialog
 
 const PortMarket = preload("res://port_market.gd")
 const Shipyard = preload("res://shipyard.gd")
+const ShipArt = preload("res://ship_art.gd")
 
 var _market: PortMarket
 var _catalog: RefCounted
@@ -14,6 +15,7 @@ var _invest: Button
 var _contract_text: Label
 var _collect: Button
 var _list: ItemList
+var _plate: TextureRect
 var _details: RichTextLabel
 var _order: Button
 
@@ -59,6 +61,12 @@ func _ready() -> void:
 	body.add_child(_list)
 	var panel := VBoxContainer.new()
 	body.add_child(panel)
+	_plate = TextureRect.new()
+	_plate.custom_minimum_size = Vector2(256, 192)
+	_plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_plate.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	panel.add_child(_plate)
 	_details = RichTextLabel.new()
 	_details.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -111,6 +119,7 @@ func _show_model(index: int) -> void:
 	var ship_id: String = _models[index]
 	var model: Dictionary = Shipyard.MODELS[ship_id]
 	var record: Dictionary = _catalog.record("ships", ship_id)
+	_plate.texture = ShipArt.plate(ship_id)
 	var lines := PackedStringArray([
 		record.name, record.description, "",
 		"工业 %d　造价 %d 金币　工期 %d 日　货舱 %d" % [

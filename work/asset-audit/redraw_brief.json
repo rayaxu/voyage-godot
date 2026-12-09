@@ -1,0 +1,1014 @@
+{
+ "generated_for": "voyage-godot 占位与缺失美术",
+ "note": "本清单不含任何由我生成的图；交付时按 path 落地即可被代码直接读取。",
+ "counts": {
+  "P0": 25,
+  "P1": 19,
+  "P2": 15
+ },
+ "items": [
+  {
+   "id": "battle_ship_00",
+   "category": "battle_ship",
+   "title": "巴尔沙帆船（海战棋盘用）",
+   "path": "art/ships_battle/barcha.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/barcha.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_01",
+   "category": "battle_ship",
+   "title": "汉萨柯克船（海战棋盘用）",
+   "path": "art/ships_battle/hansa_cog.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/hansa_cog.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_02",
+   "category": "battle_ship",
+   "title": "阿拉伯单桅帆船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_02.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_02.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_03",
+   "category": "battle_ship",
+   "title": "巴斯帆船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_03.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_03.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_04",
+   "category": "battle_ship",
+   "title": "塔莱特帆船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_04.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_04.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_05",
+   "category": "battle_ship",
+   "title": "三角帆卡拉维尔船（海战棋盘用）",
+   "path": "art/ships_battle/caravela_latina.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/caravela_latina.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_06",
+   "category": "battle_ship",
+   "title": "横帆卡拉维尔船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_06.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_06.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_07",
+   "category": "battle_ship",
+   "title": "贝尔甘廷帆船（海战棋盘用）",
+   "path": "art/ships_battle/brigantine.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/brigantine.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_08",
+   "category": "battle_ship",
+   "title": "纳奥帆船（海战棋盘用）",
+   "path": "art/ships_battle/nao.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/nao.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_09",
+   "category": "battle_ship",
+   "title": "卡拉克帆船（海战棋盘用）",
+   "path": "art/ships_battle/carrack.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/carrack.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_10",
+   "category": "battle_ship",
+   "title": "盖伦帆船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_10.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_10.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_11",
+   "category": "battle_ship",
+   "title": "谢贝克帆船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_11.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_11.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_12",
+   "category": "battle_ship",
+   "title": "皮纳斯帆船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_12.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_12.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_13",
+   "category": "battle_ship",
+   "title": "斯卢普单桅帆船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_13.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_13.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_14",
+   "category": "battle_ship",
+   "title": "护卫舰（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_14.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_14.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_15",
+   "category": "battle_ship",
+   "title": "巴克帆船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_15.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_15.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_16",
+   "category": "battle_ship",
+   "title": "大型全帆装船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_16.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_16.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_17",
+   "category": "battle_ship",
+   "title": "中式帆船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_17.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_17.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_18",
+   "category": "battle_ship",
+   "title": "轻型桨帆船（海战棋盘用）",
+   "path": "art/ships_battle/light_galley.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/light_galley.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_19",
+   "category": "battle_ship",
+   "title": "佛兰德斯桨帆船（海战棋盘用）",
+   "path": "art/ships_battle/flanders_galley.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/flanders_galley.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_20",
+   "category": "battle_ship",
+   "title": "威尼斯大型桨帆船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_20.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_20.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_21",
+   "category": "battle_ship",
+   "title": "皇家桨帆船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_21.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_21.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_22",
+   "category": "battle_ship",
+   "title": "铁甲船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_22.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_22.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_23",
+   "category": "battle_ship",
+   "title": "安宅船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_23.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_23.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "battle_ship_24",
+   "category": "battle_ship",
+   "title": "关船（海战棋盘用）",
+   "path": "art/ships_battle/md_ship_24.png",
+   "size": [
+    32,
+    32
+   ],
+   "transparent": true,
+   "perspective": "俯视 top-down，船头朝上",
+   "style": "像素或半写实皆可，边缘要硬；缩到 16~24px 仍能分辨船型轮廓",
+   "reference": "art/ships/md_ship_24.png（512x384 侧视水彩版，只作船型特征参考，不要照搬视角）",
+   "notes": "四向朝向可后处理旋转；如一次只画一张，先给船头朝上",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P0"
+  },
+  {
+   "id": "port_plan_ground",
+   "category": "port_plan",
+   "title": "港口俯瞰底图（无建筑）",
+   "path": "art/port_plan/ground.png",
+   "size": [
+    576,
+    352
+   ],
+   "transparent": true,
+   "perspective": "斜俯视，与 port_plan.gd 的 18×11 网格对齐",
+   "style": "像素或手绘均可，颜色偏暗以便建筑图标压在上面",
+   "reference": "port_plan.gd 第 70-100 行的海岸/道路绘制逻辑",
+   "notes": "只画海面、海岸线、道路；建筑另出图标",
+   "used_by": "port_plan.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "port_plan_building_palace",
+   "category": "port_plan",
+   "title": "港口建筑图标：王宫",
+   "path": "art/port_plan/building_palace.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": true,
+   "perspective": "斜俯视 45°，与底图透视一致",
+   "style": "同上；每类一张，靠颜色/屋顶区分",
+   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
+   "notes": "共 10 张，按 kind 命名",
+   "used_by": "port_plan.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "port_plan_building_church",
+   "category": "port_plan",
+   "title": "港口建筑图标：教堂",
+   "path": "art/port_plan/building_church.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": true,
+   "perspective": "斜俯视 45°，与底图透视一致",
+   "style": "同上；每类一张，靠颜色/屋顶区分",
+   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
+   "notes": "共 10 张，按 kind 命名",
+   "used_by": "port_plan.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "port_plan_building_yard",
+   "category": "port_plan",
+   "title": "港口建筑图标：造船厂",
+   "path": "art/port_plan/building_yard.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": true,
+   "perspective": "斜俯视 45°，与底图透视一致",
+   "style": "同上；每类一张，靠颜色/屋顶区分",
+   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
+   "notes": "共 10 张，按 kind 命名",
+   "used_by": "port_plan.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "port_plan_building_market",
+   "category": "port_plan",
+   "title": "港口建筑图标：交易所",
+   "path": "art/port_plan/building_market.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": true,
+   "perspective": "斜俯视 45°，与底图透视一致",
+   "style": "同上；每类一张，靠颜色/屋顶区分",
+   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
+   "notes": "共 10 张，按 kind 命名",
+   "used_by": "port_plan.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "port_plan_building_bank",
+   "category": "port_plan",
+   "title": "港口建筑图标：银行",
+   "path": "art/port_plan/building_bank.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": true,
+   "perspective": "斜俯视 45°，与底图透视一致",
+   "style": "同上；每类一张，靠颜色/屋顶区分",
+   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
+   "notes": "共 10 张，按 kind 命名",
+   "used_by": "port_plan.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "port_plan_building_tavern",
+   "category": "port_plan",
+   "title": "港口建筑图标：酒馆",
+   "path": "art/port_plan/building_tavern.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": true,
+   "perspective": "斜俯视 45°，与底图透视一致",
+   "style": "同上；每类一张，靠颜色/屋顶区分",
+   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
+   "notes": "共 10 张，按 kind 命名",
+   "used_by": "port_plan.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "port_plan_building_inn",
+   "category": "port_plan",
+   "title": "港口建筑图标：旅馆",
+   "path": "art/port_plan/building_inn.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": true,
+   "perspective": "斜俯视 45°，与底图透视一致",
+   "style": "同上；每类一张，靠颜色/屋顶区分",
+   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
+   "notes": "共 10 张，按 kind 命名",
+   "used_by": "port_plan.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "port_plan_building_shop",
+   "category": "port_plan",
+   "title": "港口建筑图标：道具店",
+   "path": "art/port_plan/building_shop.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": true,
+   "perspective": "斜俯视 45°，与底图透视一致",
+   "style": "同上；每类一张，靠颜色/屋顶区分",
+   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
+   "notes": "共 10 张，按 kind 命名",
+   "used_by": "port_plan.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "port_plan_building_mansion",
+   "category": "port_plan",
+   "title": "港口建筑图标：宅邸",
+   "path": "art/port_plan/building_mansion.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": true,
+   "perspective": "斜俯视 45°，与底图透视一致",
+   "style": "同上；每类一张，靠颜色/屋顶区分",
+   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
+   "notes": "共 10 张，按 kind 命名",
+   "used_by": "port_plan.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "port_plan_building_supply",
+   "category": "port_plan",
+   "title": "港口建筑图标：补给点",
+   "path": "art/port_plan/building_supply.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": true,
+   "perspective": "斜俯视 45°，与底图透视一致",
+   "style": "同上；每类一张，靠颜色/屋顶区分",
+   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
+   "notes": "共 10 张，按 kind 命名",
+   "used_by": "port_plan.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "sea_tile_calm",
+   "category": "sea",
+   "title": "海面 tile：平静海面",
+   "path": "art/naval/sea_calm.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": false,
+   "perspective": "俯视无缝平铺",
+   "style": "低对比，避免抢船体；四态：calm / wave / reef / storm",
+   "reference": "art/naval/water.png（当前只有 1 张平铺图）",
+   "notes": "必须四边可无缝拼接",
+   "used_by": "naval_battle_view.gd / lisbon_sea.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "sea_tile_wave",
+   "category": "sea",
+   "title": "海面 tile：有浪海面",
+   "path": "art/naval/sea_wave.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": false,
+   "perspective": "俯视无缝平铺",
+   "style": "低对比，避免抢船体；四态：calm / wave / reef / storm",
+   "reference": "art/naval/water.png（当前只有 1 张平铺图）",
+   "notes": "必须四边可无缝拼接",
+   "used_by": "naval_battle_view.gd / lisbon_sea.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "sea_tile_reef",
+   "category": "sea",
+   "title": "海面 tile：礁石区",
+   "path": "art/naval/sea_reef.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": false,
+   "perspective": "俯视无缝平铺",
+   "style": "低对比，避免抢船体；四态：calm / wave / reef / storm",
+   "reference": "art/naval/water.png（当前只有 1 张平铺图）",
+   "notes": "必须四边可无缝拼接",
+   "used_by": "naval_battle_view.gd / lisbon_sea.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "sea_tile_storm",
+   "category": "sea",
+   "title": "海面 tile：暴风雨海面",
+   "path": "art/naval/sea_storm.png",
+   "size": [
+    64,
+    64
+   ],
+   "transparent": false,
+   "perspective": "俯视无缝平铺",
+   "style": "低对比，避免抢船体；四态：calm / wave / reef / storm",
+   "reference": "art/naval/water.png（当前只有 1 张平铺图）",
+   "notes": "必须四边可无缝拼接",
+   "used_by": "naval_battle_view.gd / lisbon_sea.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "battle_fx_muzzle",
+   "category": "fx",
+   "title": "海战特效：炮口闪光",
+   "path": "art/naval/fx_muzzle.png",
+   "size": [
+    48,
+    48
+   ],
+   "transparent": true,
+   "perspective": "俯视",
+   "style": "短促、明亮，单帧即可（代码做缩放淡出）",
+   "reference": "kind：muzzle（炮口闪光）/ splash（落水水柱）/ sinking（沉船）/ sail_hit（帆受损）",
+   "notes": "共 4 张",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "battle_fx_splash",
+   "category": "fx",
+   "title": "海战特效：落水水柱",
+   "path": "art/naval/fx_splash.png",
+   "size": [
+    48,
+    48
+   ],
+   "transparent": true,
+   "perspective": "俯视",
+   "style": "短促、明亮，单帧即可（代码做缩放淡出）",
+   "reference": "kind：muzzle（炮口闪光）/ splash（落水水柱）/ sinking（沉船）/ sail_hit（帆受损）",
+   "notes": "共 4 张",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "battle_fx_sinking",
+   "category": "fx",
+   "title": "海战特效：沉船",
+   "path": "art/naval/fx_sinking.png",
+   "size": [
+    48,
+    48
+   ],
+   "transparent": true,
+   "perspective": "俯视",
+   "style": "短促、明亮，单帧即可（代码做缩放淡出）",
+   "reference": "kind：muzzle（炮口闪光）/ splash（落水水柱）/ sinking（沉船）/ sail_hit（帆受损）",
+   "notes": "共 4 张",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "battle_fx_sail_hit",
+   "category": "fx",
+   "title": "海战特效：帆受损",
+   "path": "art/naval/fx_sail_hit.png",
+   "size": [
+    48,
+    48
+   ],
+   "transparent": true,
+   "perspective": "俯视",
+   "style": "短促、明亮，单帧即可（代码做缩放淡出）",
+   "reference": "kind：muzzle（炮口闪光）/ splash（落水水柱）/ sinking（沉船）/ sail_hit（帆受损）",
+   "notes": "共 4 张",
+   "used_by": "naval_battle_view.gd",
+   "priority": "P1"
+  },
+  {
+   "id": "duel_stage_sea",
+   "category": "duel",
+   "title": "单挑舞台背景：海面甲板",
+   "path": "art/duel/stage_sea.png",
+   "size": [
+    960,
+    540
+   ],
+   "transparent": false,
+   "perspective": "正面平视",
+   "style": "与 art/ships 的水彩风一致；保留人物站位留白",
+   "reference": "where：sea（海面甲板）/ port（港内）/ cliff（山巅崖壁）",
+   "notes": "当前 joao_duel_view 用纯色 + 一张 sea.png",
+   "used_by": "joao_duel_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "duel_stage_port",
+   "category": "duel",
+   "title": "单挑舞台背景：港内",
+   "path": "art/duel/stage_port.png",
+   "size": [
+    960,
+    540
+   ],
+   "transparent": false,
+   "perspective": "正面平视",
+   "style": "与 art/ships 的水彩风一致；保留人物站位留白",
+   "reference": "where：sea（海面甲板）/ port（港内）/ cliff（山巅崖壁）",
+   "notes": "当前 joao_duel_view 用纯色 + 一张 sea.png",
+   "used_by": "joao_duel_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "duel_stage_cliff",
+   "category": "duel",
+   "title": "单挑舞台背景：山巅崖壁",
+   "path": "art/duel/stage_cliff.png",
+   "size": [
+    960,
+    540
+   ],
+   "transparent": false,
+   "perspective": "正面平视",
+   "style": "与 art/ships 的水彩风一致；保留人物站位留白",
+   "reference": "where：sea（海面甲板）/ port（港内）/ cliff（山巅崖壁）",
+   "notes": "当前 joao_duel_view 用纯色 + 一张 sea.png",
+   "used_by": "joao_duel_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_joao",
+   "category": "ui",
+   "title": "资料库封面图：约翰",
+   "path": "art/catalog/joao.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_catalina",
+   "category": "ui",
+   "title": "资料库封面图：卡特琳娜",
+   "path": "art/catalog/catalina.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_otto",
+   "category": "ui",
+   "title": "资料库封面图：奥托",
+   "path": "art/catalog/otto.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_ernst",
+   "category": "ui",
+   "title": "资料库封面图：恩斯特",
+   "path": "art/catalog/ernst.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_pietro",
+   "category": "ui",
+   "title": "资料库封面图：皮耶特罗",
+   "path": "art/catalog/pietro.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_ali",
+   "category": "ui",
+   "title": "资料库封面图：阿里",
+   "path": "art/catalog/ali.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_ships",
+   "category": "ui",
+   "title": "资料库封面图：船舶",
+   "path": "art/catalog/ships.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_trade",
+   "category": "ui",
+   "title": "资料库封面图：贸易",
+   "path": "art/catalog/trade.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_battle",
+   "category": "ui",
+   "title": "资料库封面图：海战",
+   "path": "art/catalog/battle.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_charts",
+   "category": "ui",
+   "title": "资料库封面图：海图",
+   "path": "art/catalog/charts.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_guild",
+   "category": "ui",
+   "title": "资料库封面图：公会",
+   "path": "art/catalog/guild.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  },
+  {
+   "id": "catalog_plate_ending",
+   "category": "ui",
+   "title": "资料库封面图：结局",
+   "path": "art/catalog/ending.png",
+   "size": [
+    640,
+    400
+   ],
+   "transparent": false,
+   "perspective": "构图不限",
+   "style": "水彩；用于 catalog_view 的卡片头图",
+   "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
+   "notes": "共 12 张",
+   "used_by": "catalog_view.gd",
+   "priority": "P2"
+  }
+ ]
+}
