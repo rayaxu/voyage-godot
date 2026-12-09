@@ -35,6 +35,7 @@ const Nagasaki = preload("res://joao_nagasaki.gd")
 const Massawa = preload("res://joao_massawa.gd")
 const Harbors = preload("res://md_harbors.gd")
 const Daily = preload("res://joao_daily.gd")
+const VoyageMusic = preload("res://voyage_music.gd")
 static var TOWN_IDS := Harbors.town_ids()
 const Pursuit = preload("res://joao_pursuit.gd")
 const Crown = preload("res://joao_crown_story.gd")
@@ -2648,6 +2649,7 @@ func _advance_voyage_days(days: int, roll_hazards := false) -> void:
 		_continuous_sea_days += days
 		if _continuous_sea_days == STOWAWAY_TRIGGER_DAYS:
 			_stowaway_step = 0
+			VoyageMusic.sfx("sea_event")
 
 
 func _consume_sea_days(days: int, roll_hazards := false) -> int:

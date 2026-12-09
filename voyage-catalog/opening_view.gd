@@ -1400,6 +1400,7 @@ func _refresh_sailing_status() -> void:
 func _begin_defense_encounter() -> void:
 	if not is_instance_valid(sea) or not sea.can_engage() or not game.is_at_sea(): return
 	if game.sea_event_active or game.discoveries.village_id >= 0: return
+	music.play_sfx("sea_alert")
 	if game.captain_id == "catalina" and sea.mission_fleet_id == 1000:
 		var pos := sea.ship_state()
 		if game.campaign.engage(game,Vector2(pos.x,pos.y)):

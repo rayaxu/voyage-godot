@@ -2,9 +2,9 @@
  "source": "coldshineb/koukai2 story1 vs voyage-catalog joao_*.gd",
  "groups": 118,
  "summary": {
-  "missing": 1,
-  "partial": 10,
-  "covered": 93,
+  "missing": 0,
+  "partial": 0,
+  "covered": 104,
   "generic": 14
  },
  "rows": [
@@ -21,13 +21,12 @@
     "管家",
     "莱昂",
     "夫人",
+    "祭司王",
     "里斯本",
     "海盗"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.89,
+   "unmatched": [],
+   "ratio": 1.0,
    "verdict": "covered",
    "first": "〔管家麥克〕 / $n，很對不起，公爵有令，不許您進家門．{00}"
   },
@@ -66,13 +65,12 @@
    "entities": 3,
    "matched": [
     "恩里科",
-    "洛克"
+    "洛克",
+    "祭司王"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.67,
-   "verdict": "partial",
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
    "first": "$n先生，回公爵府了嗎？{00}"
   },
   {
@@ -142,13 +140,12 @@
    "lines": 10,
    "entities": 2,
    "matched": [
-    "洛克"
+    "洛克",
+    "祭司王"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.5,
-   "verdict": "partial",
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
    "first": "經常受到$s公爵的關照．{00}"
   },
   {
@@ -288,13 +285,12 @@
    "lines": 53,
    "entities": 2,
    "matched": [
-    "马丁内斯"
+    "马丁内斯",
+    "祭司王"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.5,
-   "verdict": "partial",
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
    "first": "$n，祝願你一路平安．{00}"
   },
   {
@@ -344,13 +340,12 @@
    "lines": 13,
    "entities": 2,
    "matched": [
-    "管家"
+    "管家",
+    "祭司王"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.5,
-   "verdict": "partial",
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
    "first": "$n，可不要勉強行事，願上帝保佑你．{00}"
   },
   {
@@ -781,14 +776,13 @@
    "matched": [
     "露琪亚",
     "洛克",
+    "祭司王",
     "马萨瓦",
     "里斯本",
     "海盗"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.83,
+   "unmatched": [],
+   "ratio": 1.0,
    "verdict": "covered",
    "first": "那不是$n嗎？{00}"
   },
@@ -827,13 +821,12 @@
    "lines": 5,
    "entities": 2,
    "matched": [
+    "祭司王",
     "马萨瓦"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.5,
-   "verdict": "partial",
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
    "first": "船長，終於到達馬沙華了．{00}"
   },
   {
@@ -842,12 +835,12 @@
    "handler": "h_131",
    "lines": 13,
    "entities": 1,
-   "matched": [],
-   "unmatched": [
-    "普莱斯特"
+   "matched": [
+    "祭司王"
    ],
-   "ratio": 0.0,
-   "verdict": "missing",
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
    "first": "有人嗎？有人在嗎？{00}"
   },
   {
@@ -887,13 +880,12 @@
    "matched": [
     "恩里科",
     "洛克",
-    "管家"
+    "管家",
+    "祭司王"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.75,
-   "verdict": "partial",
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
    "first": "船長，奇怪呀，好像沒有人．{00}"
   },
   {
@@ -1525,13 +1517,12 @@
    "lines": 14,
    "entities": 2,
    "matched": [
-    "恩里科"
+    "恩里科",
+    "祭司王"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.5,
-   "verdict": "partial",
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
    "first": "噢，有封給您的信寄到了．{00}"
   },
   {
@@ -1585,13 +1576,12 @@
    "matched": [
     "恩里科",
     "管家",
+    "祭司王",
     "恩斯特"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.75,
-   "verdict": "partial",
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
    "first": "恩里克，你現在定居在這個城市呀！{00}"
   },
   {
@@ -1616,13 +1606,12 @@
    "entities": 3,
    "matched": [
     "恩里科",
-    "管家"
+    "管家",
+    "祭司王"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.67,
-   "verdict": "partial",
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
    "first": "〔管家麥克〕 / 是$n呀，歡迎您歸來．{00}"
   },
   {
@@ -1681,12 +1670,11 @@
     "卡特琳娜",
     "露琪亚",
     "洛克",
+    "祭司王",
     "海盗"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.83,
+   "unmatched": [],
+   "ratio": 1.0,
    "verdict": "covered",
    "first": "到這裡就不會有問題了．{00}"
   },
@@ -1710,14 +1698,13 @@
    "entities": 4,
    "matched": [
     "马丁内斯",
+    "祭司王",
     "亚马孙",
     "海盗"
    ],
-   "unmatched": [
-    "普莱斯特"
-   ],
-   "ratio": 0.75,
-   "verdict": "partial",
+   "unmatched": [],
+   "ratio": 1.0,
+   "verdict": "covered",
    "first": "〔艾澤格〕 / 那裡的艦隊停下來，不然攻擊啦．{00}"
   },
   {
