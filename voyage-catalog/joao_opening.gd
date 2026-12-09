@@ -2664,7 +2664,12 @@ func _consume_sea_days(days: int, roll_hazards := false) -> int:
 		_consume_stores("food")
 		if roll_hazards:
 			var profile := sailing_captain_profile()
+			var had_rats := sea_health.rats
+			var had_scurvy := sea_health.scurvy
 			sea_health.advance_day(_sea_days - _departure_day + 1, profile.y, voyage_experience.navigation, Outfitter.CAT in inventory, sailing_weather._roll)
+			# only on the day the trouble starts, not every day it lasts
+			if (sea_health.rats and not had_rats) or (sea_health.scurvy and not had_scurvy):
+				VoyageMusic.sfx("sea_event")
 		_apply_sea_health()
 	return days
 
