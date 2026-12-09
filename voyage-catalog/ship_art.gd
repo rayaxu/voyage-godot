@@ -7,6 +7,7 @@ extends RefCounted
 ## hard-coding a path.
 
 const DIR := "res://art/ships/"
+const BATTLE_DIR := "res://art/ships_battle/"
 const MODELS := [
 	"barcha", "hansa_cog", "md_ship_02", "md_ship_03", "md_ship_04",
 	"caravela_latina", "md_ship_06", "brigantine", "nao", "carrack",
@@ -33,6 +34,28 @@ static func plate_at(index: int) -> Texture2D:
 	if index < 0 or index >= MODELS.size():
 		return null
 	return plate(MODELS[index])
+
+
+## 32x32 top-down sprite used on the battle board (ship head up).
+static func battle_plate(model: String) -> Texture2D:
+	if model.is_empty():
+		return null
+	var key := "b:" + model
+	if _cache.has(key):
+		return _cache[key]
+	var path := BATTLE_DIR + model + ".png"
+	var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	_cache[key] = texture
+	return texture
+
+
+## Every battle sprite that is missing on disk.
+static func missing_battle() -> Array:
+	var gaps := []
+	for model: String in MODELS:
+		if not ResourceLoader.exists(BATTLE_DIR + model + ".png"):
+			gaps.append(model)
+	return gaps
 
 
 static func model_index(model: String) -> int:

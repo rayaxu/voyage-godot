@@ -7,6 +7,7 @@ const BROADSIDE = preload("res://art/naval/broadside.png")
 const BOW = preload("res://art/naval/bow.png")
 
 const Battle = preload("res://naval_battle.gd")
+const ShipArt = preload("res://ship_art.gd")
 const DuelView = preload("res://joao_duel_view.gd")
 const SEA := Color("#163146")
 const GRID := Color("#47747f")
@@ -126,11 +127,17 @@ func _draw_chart() -> void:
 	for index in _state.player_fleet.size():
 		var ship: Dictionary = _state.player_fleet[index]
 		if _draws_as_ship(ship):
-			_draw_ship(ship.cell, origin, scale_factor, FLAGSHIP, index==_state.active_ship)
+			_draw_ship(ship.cell, origin, scale_factor, _ship_art(ship, FLAGSHIP), index==_state.active_ship)
 	for index in _state.enemy_fleet.size():
 		var ship: Dictionary=_state.enemy_fleet[index]
 		if _draws_as_ship(ship):
-			_draw_ship(ship.cell,origin,scale_factor,BOW if index==0 else BROADSIDE,false)
+			_draw_ship(ship.cell,origin,scale_factor,_ship_art(ship, BOW if index==0 else BROADSIDE),false)
+
+
+## Hull plate for this ship, falling back to the old placeholder art.
+func _ship_art(ship: Dictionary, fallback: Texture2D) -> Texture2D:
+	var plate := ShipArt.battle_plate(str(ship.get("type", "")))
+	return plate if plate != null else fallback
 
 
 func _draws_as_ship(ship: Dictionary) -> bool:
