@@ -128,3 +128,26 @@ python work/rom-reference/render_tiles.py --rom <rom> --table 0x14CCDA --index 0
 可能的解释：对白在运行时解压到内存后才显示，或以汉字索引为主（假名稀少，与图形数据无法用统计区分）。
 
 **要继续只能走模拟器运行时 dump**：工程 `work/uw2-translation-qa/` 的脚本用的正是 Genesis Plus GX 的 `retro_get_memory_data`。本机无 libretro 核心与 `.state` 存档，该路径需要先准备运行环境。
+
+## 模拟器路线进展（2026-12-09 第四轮）
+
+静态提取走不通后，改用运行时。已下载 Genesis Plus GX libretro 核心并在本机跑通：
+
+```sh
+python work/rom-reference/probe_text.py     # 载入 ROM、按时序按键、逐段截图 + dump
+```
+
+**已经打通**：
+
+| 能力 | 状态 |
+|---|---|
+| 载入 ROM 并运行 | ✅ 2,097,152 字节正常载入，`retro_run` 稳定 |
+| 逐帧截图 | ✅ 见 `ram_dump/shot_*.png`（SEGA logo → 标题 → PUSH START） |
+| system RAM dump | ✅ `retro_get_memory_data(2)` 返回完整 65,536 字节 |
+| VRAM dump | ❌ 核心对该类型返回空，需要从 VDP 寄存器另取 |
+
+**还没打通**：按键注入。`retro_set_input_state` 的掩码已按 `md_a` / `start` 设置并跑 10 帧，画面停在「PUSH START」没有推进，怀疑是按下/释放的边沿时序需要和 `retro_run` 的轮询对齐。
+
+**RAM 里没有假名**：四个阶段（标题、PUSH START、进入后）的 64 KB 全部扫过，>=5 字符的假名段为 0。说明文本即使解压也不落在 68K 主 RAM，可能只在 VDP 的 VRAM 里合成，或按需逐字解码。
+
+下一步：先把 VRAM 取法解决（libretro 不给就用 `retro_serialize` 的整体状态包，里面含 VDP 内存），再解决按键时序。
