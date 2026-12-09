@@ -1,0 +1,98 @@
+[gd_resource type="Theme" load_steps=11 format=3]
+
+[ext_resource type="Texture2D" path="res://hud/assets/ui/panel_parchment_9slice.png" id="1_parchment"]
+[ext_resource type="Texture2D" path="res://hud/assets/ui/panel_button_9slice.png" id="2_btn"]
+[ext_resource type="Texture2D" path="res://hud/assets/ui/panel_button_pressed_9slice.png" id="3_btn_press"]
+[ext_resource type="Texture2D" path="res://hud/assets/ui/panel_accent_9slice.png" id="4_accent"]
+
+[sub_resource type="SystemFont" id="SystemFont_serif"]
+font_names = PackedStringArray("SimSun", "NSimSun", "Songti SC", "Noto Serif CJK SC", "FangSong", "Georgia", "serif")
+antialiasing = 0
+hinting = 2
+subpixel_positioning = 0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_parchment"]
+texture = ExtResource("1_parchment")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_normal"]
+texture = ExtResource("2_btn")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_hover"]
+texture = ExtResource("1_parchment")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_pressed"]
+texture = ExtResource("3_btn_press")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+content_margin_left = 6.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_accent"]
+texture = ExtResource("4_accent")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+
+[resource]
+default_font = SubResource("SystemFont_serif")
+default_font_size = 11
+Button/colors/font_color = Color(0.14902, 0.101961, 0.0705882, 1)
+Button/colors/font_focus_color = Color(0.14902, 0.101961, 0.0705882, 1)
+Button/colors/font_hover_color = Color(0.360784, 0.12549, 0.0980392, 1)
+Button/colors/font_pressed_color = Color(0.14902, 0.101961, 0.0705882, 1)
+Button/styles/focus = SubResource("StyleBoxTexture_btn_hover")
+Button/styles/hover = SubResource("StyleBoxTexture_btn_hover")
+Button/styles/normal = SubResource("StyleBoxTexture_btn_normal")
+Button/styles/pressed = SubResource("StyleBoxTexture_btn_pressed")
+DockButton/base_type = &"Button"
+DockButton/colors/font_color = Color(0.972549, 0.952941, 0.886275, 1)
+DockButton/colors/font_hover_color = Color(1, 0.917647, 0.658824, 1)
+DockButton/colors/font_pressed_color = Color(0.937255, 0.886275, 0.745098, 1)
+DockButton/styles/hover = SubResource("StyleBoxTexture_accent")
+DockButton/styles/normal = SubResource("StyleBoxTexture_accent")
+DockButton/styles/pressed = SubResource("StyleBoxTexture_accent")
+Label/colors/font_color = Color(0.14902, 0.101961, 0.0705882, 1)
+PanelContainer/styles/panel = SubResource("StyleBoxTexture_parchment")

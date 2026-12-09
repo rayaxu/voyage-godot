@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://hud/scripts/sailing_touch_controller.gd" id="1_ctrl"]
+[ext_resource type="Texture2D" path="res://hud/assets/ui/ship_carrack.png" id="2_ship"]
+[ext_resource type="PackedScene" path="res://hud/scenes/SailingHUD.tscn" id="3_hud"]
+
+[node name="SailingDemo" type="Node2D"]
+script = ExtResource("1_ctrl")
+hud_path = NodePath("SailingHUD")
+
+[node name="ShipSprite" type="Sprite2D" parent="."]
+position = Vector2(420, 180)
+texture = ExtResource("2_ship")
+
+[node name="SailingHUD" parent="." instance=ExtResource("3_hud")]
+simulate_s23u_safe_area_in_editor = true
