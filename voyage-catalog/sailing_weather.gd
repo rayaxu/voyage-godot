@@ -1,6 +1,7 @@
 extends RefCounted
 
 const NATIVE := preload("res://data/native_weather.json")
+const VoyageMusic := preload("res://voyage_music.gd")
 const DIRECTIONS := ["北", "东北", "东", "东南", "南", "西南", "西", "西北"]
 const CAPTAINS = preload("res://data/native_shore.json")
 const LEGACY_CLASSES := {"coastal_caravel": 5, "caravel": 5, "cutter": 7,
@@ -78,6 +79,7 @@ func advance(position: Vector2, month: int, absolute_tick: int, luck: int, figur
 		return ""
 	if storm_region and 3 + _roll(7) >= strength and oil_days == 0:
 		storm = true
+		VoyageMusic.sfx("storm")
 		return "warning"
 	if calm_region and _roll(6) >= strength:
 		calm = CALM_FORECAST

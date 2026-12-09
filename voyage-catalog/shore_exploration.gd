@@ -1,6 +1,7 @@
 extends PanelContainer
 
 const Terrain = preload("res://lisbon_terrain.gd")
+const VoyageMusic := preload("res://voyage_music.gd")
 const Charts = preload("res://treasure_charts.gd")
 const DIRECTIONS := {"北":Vector2i.UP,"东北":Vector2i(1,-1),"东":Vector2i.RIGHT,"东南":Vector2i(1,1),
 	"南":Vector2i.DOWN,"西南":Vector2i(-1,1),"西":Vector2i.LEFT,"西北":Vector2i(-1,-1)}
@@ -17,6 +18,7 @@ var _waiting := false
 var _wait_clock: Label
 
 func open(model, position: Vector2) -> void:
+	VoyageMusic.sfx("land")
 	game = model
 	ship = Vector2i(position.floor())
 	contents = VBoxContainer.new()
