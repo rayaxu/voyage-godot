@@ -470,6 +470,17 @@ func _fire_range(ship: Dictionary) -> int:
 	return int(Battery.CANNONS.get(ship.get("gun_kind", ""), {}).get("range", FIRE_RANGE))
 
 
+## Effect requests raised by the rules layer. The view drains this each frame,
+## so the battle model stays free of rendering concerns.
+var fx_events: Array[Dictionary] = []
+
+
+func take_fx_events() -> Array[Dictionary]:
+	var out := fx_events.duplicate()
+	fx_events.clear()
+	return out
+
+
 func _fire(attacker: Dictionary, defender: Dictionary) -> void:
 	attacker.ammo -= 1
 	VoyageMusic.sfx("cannon")
@@ -477,6 +488,10 @@ func _fire(attacker: Dictionary, defender: Dictionary) -> void:
 	var power := int(Battery.CANNONS.get(attacker.get("gun_kind", ""), {}).get("power", 14))
 	var damage := maxi(1, mini(attacker.guns, attacker.crew) * power / 56)
 	defender.hull = maxi(0, defender.hull - damage)
+	if attacker.has("cell"):
+		fx_events.append({"kind": "muzzle", "cell": attacker.cell})
+	if defender.has("cell"):
+		fx_events.append({"kind": "sinking" if defender.hull <= 0 else "splash", "cell": defender.cell})
 	# The battery damages hulls. Crew casualties are resolved during boarding.
 
 

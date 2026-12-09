@@ -1,5 +1,5 @@
 extends SceneTree
-## Render a fleet battle so the new 32x32 hull sprites can be eyeballed.
+## Render a fleet battle, fire one broadside, and capture the effect frame.
 ##
 ##   godot --path voyage-catalog --audio-driver Dummy \
 ##         --script ../work/asset-audit/battle_shot.gd
@@ -9,6 +9,7 @@ const View = preload("res://naval_battle_view.gd")
 
 var _frames := 0
 var _out := ""
+var _battle
 
 
 func _initialize() -> void:
@@ -29,21 +30,25 @@ func _initialize() -> void:
 		],
 		"objective": "flagship",
 	}
-	var battle = Battle.new(profile)
+	_battle = Battle.new(profile)
 	var view = View.new()
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(view)
-	view.show_battle(battle, false, "joao")
+	view.show_battle(_battle, false, "joao")
+	view.set_sea_state("wave")
 
 
 func _process(_delta: float) -> bool:
 	_frames += 1
-	if _frames == 30:
+	if _frames == 6:
+		_battle._fire(_battle._player, _battle._enemy)
+	if _frames == 11:
 		var image := root.get_texture().get_image()
 		if image != null and not image.is_empty():
-			var path := _out + "/battle_ships.png"
+			var path := _out + "/battle_fx.png"
 			image.save_png(path)
 			print("SHOT ", path, " ", image.get_width(), "x", image.get_height())
+	if _frames >= 30:
 		quit(0)
 		return true
 	return false

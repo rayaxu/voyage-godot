@@ -23,9 +23,50 @@ const CREAM := Color("#f4e7ce")
 var _state: Dictionary = {}
 var _map: Control
 var _accepting_actions := false
+var _battle: Battle
+var _fx: Array[Dictionary] = []
+
+const FX_TTL := 0.5
+const FX_FILES := {"muzzle": "fx_muzzle", "splash": "fx_splash",
+	"sinking": "fx_sinking", "sail_hit": "fx_sail_hit"}
+static var _fx_cache := {}
+
+
+func _process(delta: float) -> void:
+	if _battle == null:
+		return
+	var incoming := _battle.take_fx_events()
+	for event: Dictionary in incoming:
+		_fx.append({"kind": str(event.get("kind", "")), "cell": event.get("cell", Vector2i.ZERO), "age": 0.0})
+	if _fx.is_empty():
+		return
+	for item: Dictionary in _fx:
+		item["age"] = float(item["age"]) + delta
+	var alive: Array[Dictionary] = []
+	for item: Dictionary in _fx:
+		if float(item["age"]) < FX_TTL:
+			alive.append(item)
+	_fx = alive
+	if is_instance_valid(_map):
+		_map.queue_redraw()
+
+
+static func _fx_texture(kind: String) -> Texture2D:
+	if _fx_cache.has(kind):
+		return _fx_cache[kind]
+	var key := str(FX_FILES.get(kind, ""))
+	var texture: Texture2D = null
+	if not key.is_empty():
+		var path := "res://art/naval/%s.png" % key
+		if ResourceLoader.exists(path):
+			texture = load(path) as Texture2D
+	_fx_cache[kind] = texture
+	return texture
 
 
 func show_battle(model: Battle, offer_settlement := false,captain_id := "joao") -> void:
+	_battle = model
+	_fx.clear()
 	_state = model.snapshot()
 	for child in get_children():
 		remove_child(child)
@@ -173,6 +214,15 @@ func _draw_chart() -> void:
 		var ship: Dictionary=_state.enemy_fleet[index]
 		if _draws_as_ship(ship):
 			_draw_ship(ship.cell,origin,scale_factor,_ship_art(ship, BOW if index==0 else BROADSIDE),false)
+	for item: Dictionary in _fx:
+		var texture := _fx_texture(str(item.get("kind", "")))
+		if texture == null:
+			continue
+		var at := _project_cell(item["cell"], origin, scale_factor)
+		var progress := clampf(float(item["age"]) / FX_TTL, 0.0, 1.0)
+		var span := scale_factor * (0.9 + progress * 0.5)
+		_map.draw_texture_rect(texture, Rect2(at - Vector2.ONE * span * 0.5, Vector2.ONE * span),
+			false, Color(1, 1, 1, 1.0 - progress))
 
 
 ## Hull plate for this ship, falling back to the old placeholder art.
