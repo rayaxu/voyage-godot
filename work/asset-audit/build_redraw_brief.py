@@ -167,8 +167,33 @@ def expand() -> list[dict]:
     return out
 
 
+
+def discoveries() -> list[dict]:
+    """78 discoveries with a pinned id; drawn at 128x128 for the panel."""
+    path = os.path.join(PROJ, "data", "discovery_icons.json")
+    if not os.path.exists(path):
+        return []
+    rows = json.load(io.open(path, encoding="utf-8"))["items"]
+    out = []
+    for row in rows:
+        out.append({
+            "id": "discovery_%d" % row["id"],
+            "category": "discovery",
+            "title": "%s（%s）" % (row["name"], row.get("name_ja", "") or "日文名待补"),
+            "path": "art/discovery_art/%d.png" % row["id"],
+            "size": [128, 128],
+            "transparent": False,
+            "perspective": "正面或斜视皆可，主体居中",
+            "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+            "reference": "art/discoveries/%d.png（原版 32x32 放大版，只作构图参考）" % row["id"],
+            "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+            "used_by": "opening_view._finding_picture",
+            "priority": "P2",
+        })
+    return out
+
 def main() -> int:
-    items = ships() + expand()
+    items = ships() + expand() + discoveries()
     # anything already delivered is marked done so nobody redraws it
     for item in items:
         full = os.path.join(PROJ, item["path"])
@@ -195,7 +220,7 @@ def main() -> int:
     lines.append("| 已交付 | %d |" % brief["done"])
     lines.append("")
 
-    for category in ["battle_ship", "port_plan", "sea", "fx", "duel", "ui"]:
+    for category in ["battle_ship", "port_plan", "sea", "fx", "duel", "discovery", "ui"]:
         rows = [i for i in items if i["category"] == category and i["status"] == "todo"]
         if not rows:
             continue

@@ -1252,7 +1252,11 @@ func _show_village(message := "") -> void:
 		image.custom_minimum_size = Vector2(64,64)
 		image.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		row.add_child(image)
-		_label(row,game.discoveries.VILLAGES.data[site-game.discoveries.FIRST_VILLAGE_ID].finding,22)
+		var record: Dictionary = game.discoveries.VILLAGES.data[site-game.discoveries.FIRST_VILLAGE_ID]
+		_label(row, record.finding, 22)
+		var name_ja := str(record.get("name_ja", ""))
+		if not name_ja.is_empty():
+			_label(row, name_ja, 16)
 	if not message.is_empty(): _label(choices, message, 18)
 	_button(choices, "探索", _explore_village)
 	_button(choices, "款待村民 · 2 桶粮食", _entertain_village).disabled = not game.cargo_ships().any(func(index):return game.ship_supply(index,"food")>=20)

@@ -3,10 +3,10 @@
  "note": "本清单不含任何由我生成的图；交付时按 path 落地即可被代码直接读取。",
  "counts": {
   "P0": 0,
-  "P1": 15,
-  "P2": 15
+  "P1": 0,
+  "P2": 98
  },
- "done": 25,
+ "done": 55,
  "items": [
   {
    "id": "battle_ship_00",
@@ -474,7 +474,7 @@
    "notes": "只画海面、海岸线、道路；建筑另出图标",
    "used_by": "port_plan.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "port_plan_building_pier",
@@ -492,7 +492,7 @@
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "port_plan_building_market",
@@ -510,7 +510,7 @@
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "port_plan_building_landmark",
@@ -528,7 +528,7 @@
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "port_plan_building_inn",
@@ -546,7 +546,7 @@
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "port_plan_building_warehouse",
@@ -564,7 +564,7 @@
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "port_plan_building_workshop",
@@ -582,7 +582,7 @@
    "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "sea_tile_calm",
@@ -600,7 +600,7 @@
    "notes": "必须四边可无缝拼接",
    "used_by": "naval_battle_view.gd / lisbon_sea.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "sea_tile_wave",
@@ -618,7 +618,7 @@
    "notes": "必须四边可无缝拼接",
    "used_by": "naval_battle_view.gd / lisbon_sea.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "sea_tile_reef",
@@ -636,7 +636,7 @@
    "notes": "必须四边可无缝拼接",
    "used_by": "naval_battle_view.gd / lisbon_sea.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "sea_tile_storm",
@@ -654,7 +654,7 @@
    "notes": "必须四边可无缝拼接",
    "used_by": "naval_battle_view.gd / lisbon_sea.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "battle_fx_muzzle",
@@ -672,7 +672,7 @@
    "notes": "共 4 张",
    "used_by": "naval_battle_view.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "battle_fx_splash",
@@ -690,7 +690,7 @@
    "notes": "共 4 张",
    "used_by": "naval_battle_view.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "battle_fx_sinking",
@@ -708,7 +708,7 @@
    "notes": "共 4 张",
    "used_by": "naval_battle_view.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "battle_fx_sail_hit",
@@ -726,7 +726,7 @@
    "notes": "共 4 张",
    "used_by": "naval_battle_view.gd",
    "priority": "P1",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "duel_stage_sea",
@@ -744,7 +744,7 @@
    "notes": "当前 joao_duel_view 用纯色 + 一张 sea.png",
    "used_by": "joao_duel_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "duel_stage_port",
@@ -762,7 +762,7 @@
    "notes": "当前 joao_duel_view 用纯色 + 一张 sea.png",
    "used_by": "joao_duel_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "duel_stage_cliff",
@@ -780,7 +780,7 @@
    "notes": "当前 joao_duel_view 用纯色 + 一张 sea.png",
    "used_by": "joao_duel_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_joao",
@@ -798,7 +798,7 @@
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_catalina",
@@ -816,7 +816,7 @@
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_otto",
@@ -834,7 +834,7 @@
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_ernst",
@@ -852,7 +852,7 @@
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_pietro",
@@ -870,7 +870,7 @@
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_ali",
@@ -888,7 +888,7 @@
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_ships",
@@ -906,7 +906,7 @@
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_trade",
@@ -924,7 +924,7 @@
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_battle",
@@ -942,7 +942,7 @@
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_charts",
@@ -960,7 +960,7 @@
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_guild",
@@ -978,7 +978,7 @@
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
    "priority": "P2",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": "catalog_plate_ending",
@@ -995,6 +995,1770 @@
    "reference": "key：joao / catalina / otto / ernst / pietro / ali / ships / trade / battle / charts / guild / ending",
    "notes": "共 12 张",
    "used_by": "catalog_view.gd",
+   "priority": "P2",
+   "status": "done"
+  },
+  {
+   "id": "discovery_130",
+   "category": "discovery",
+   "title": "巨石阵（ストーン・ヘンジ）",
+   "path": "art/discovery_art/130.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/130.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_131",
+   "category": "discovery",
+   "title": "罗塞塔石碑（ロゼッタ）",
+   "path": "art/discovery_art/131.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/131.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_132",
+   "category": "discovery",
+   "title": "金字塔（ピラミッド）",
+   "path": "art/discovery_art/132.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/132.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_133",
+   "category": "discovery",
+   "title": "鳄鱼（クロコダイル）",
+   "path": "art/discovery_art/133.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/133.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_134",
+   "category": "discovery",
+   "title": "努比亚金字塔（ヌビア・ピラミッド）",
+   "path": "art/discovery_art/134.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/134.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_135",
+   "category": "discovery",
+   "title": "蒂斯伊萨特瀑布（ティシサット）",
+   "path": "art/discovery_art/135.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/135.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_136",
+   "category": "discovery",
+   "title": "努瓦族（ヌヴァ）",
+   "path": "art/discovery_art/136.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/136.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_137",
+   "category": "discovery",
+   "title": "孔加马托（コンガマトー）",
+   "path": "art/discovery_art/137.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/137.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_138",
+   "category": "discovery",
+   "title": "维多利亚湖（ビクトリア）",
+   "path": "art/discovery_art/138.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/138.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_139",
+   "category": "discovery",
+   "title": "迪奥戈石碑（ディオゴ）",
+   "path": "art/discovery_art/139.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/139.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_140",
+   "category": "discovery",
+   "title": "多贡族（ドゴン）",
+   "path": "art/discovery_art/140.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/140.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_141",
+   "category": "discovery",
+   "title": "马查伊族（マチャイ）",
+   "path": "art/discovery_art/141.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/141.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_142",
+   "category": "discovery",
+   "title": "犰狳（アルマジロ）",
+   "path": "art/discovery_art/142.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/142.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_143",
+   "category": "discovery",
+   "title": "莫克莱姆贝姆贝（モケーレムベンベ）",
+   "path": "art/discovery_art/143.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/143.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_144",
+   "category": "discovery",
+   "title": "内格鲁里亚（ネグルリヤ）",
+   "path": "art/discovery_art/144.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/144.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_145",
+   "category": "discovery",
+   "title": "桑族（サン）",
+   "path": "art/discovery_art/145.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/145.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_146",
+   "category": "discovery",
+   "title": "迪亚士石碑（ディアス）",
+   "path": "art/discovery_art/146.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/146.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_147",
+   "category": "discovery",
+   "title": "科伊族（コイ）",
+   "path": "art/discovery_art/147.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/147.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_148",
+   "category": "discovery",
+   "title": "人面獣（日文名待补）",
+   "path": "art/discovery_art/148.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/148.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_149",
+   "category": "discovery",
+   "title": "渡渡鸟（ドードー）",
+   "path": "art/discovery_art/149.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/149.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_150",
+   "category": "discovery",
+   "title": "变色龙（カメレオン）",
+   "path": "art/discovery_art/150.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/150.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_151",
+   "category": "discovery",
+   "title": "纸莎草（パピルス）",
+   "path": "art/discovery_art/151.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/151.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_152",
+   "category": "discovery",
+   "title": "会燃烧的水（エル）",
+   "path": "art/discovery_art/152.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/152.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_153",
+   "category": "discovery",
+   "title": "摩亨佐-达罗（モヘンジョダロ）",
+   "path": "art/discovery_art/153.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/153.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_154",
+   "category": "discovery",
+   "title": "眼镜王蛇（キング・コブラ）",
+   "path": "art/discovery_art/154.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/154.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_155",
+   "category": "discovery",
+   "title": "尼格利陀人（ネグリート）",
+   "path": "art/discovery_art/155.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/155.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_156",
+   "category": "discovery",
+   "title": "阿瑜陀耶佛首（アユタヤ）",
+   "path": "art/discovery_art/156.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/156.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_157",
+   "category": "discovery",
+   "title": "犀鸟（サイチョウ）",
+   "path": "art/discovery_art/157.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/157.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_158",
+   "category": "discovery",
+   "title": "吴哥窟（日文名待补）",
+   "path": "art/discovery_art/158.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/158.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_159",
+   "category": "discovery",
+   "title": "迦陵频伽（日文名待补）",
+   "path": "art/discovery_art/159.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/159.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_160",
+   "category": "discovery",
+   "title": "冬虫夏草（日文名待补）",
+   "path": "art/discovery_art/160.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/160.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_161",
+   "category": "discovery",
+   "title": "登吕遗址（日文名待补）",
+   "path": "art/discovery_art/161.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/161.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_162",
+   "category": "discovery",
+   "title": "生剥鬼（日文名待补）",
+   "path": "art/discovery_art/162.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/162.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_163",
+   "category": "discovery",
+   "title": "乾陵（日文名待补）",
+   "path": "art/discovery_art/163.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/163.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_164",
+   "category": "discovery",
+   "title": "万里长城（日文名待补）",
+   "path": "art/discovery_art/164.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/164.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_165",
+   "category": "discovery",
+   "title": "刺猬（ハリネズミ）",
+   "path": "art/discovery_art/165.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/165.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_166",
+   "category": "discovery",
+   "title": "熊猫（パンダ）",
+   "path": "art/discovery_art/166.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/166.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_167",
+   "category": "discovery",
+   "title": "旅鸽（リョコウバト）",
+   "path": "art/discovery_art/167.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/167.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_168",
+   "category": "discovery",
+   "title": "安迪因人（アンディイン）",
+   "path": "art/discovery_art/168.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/168.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_169",
+   "category": "discovery",
+   "title": "翡翠面具（日文名待补）",
+   "path": "art/discovery_art/169.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/169.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_170",
+   "category": "discovery",
+   "title": "瓜塔维塔湖（グァタビータ）",
+   "path": "art/discovery_art/170.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/170.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_171",
+   "category": "discovery",
+   "title": "仙人掌（サボテン）",
+   "path": "art/discovery_art/171.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/171.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_172",
+   "category": "discovery",
+   "title": "鬣蜥（イグアナ）",
+   "path": "art/discovery_art/172.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/172.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_173",
+   "category": "discovery",
+   "title": "捕蝇草（ハエトリ）",
+   "path": "art/discovery_art/173.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/173.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_174",
+   "category": "discovery",
+   "title": "尼亚加拉瀑布（ナイアガラ）",
+   "path": "art/discovery_art/174.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/174.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_175",
+   "category": "discovery",
+   "title": "大王莲（オオオニバス）",
+   "path": "art/discovery_art/175.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/175.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_176",
+   "category": "discovery",
+   "title": "森蚺（アナコンダ）",
+   "path": "art/discovery_art/176.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/176.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_177",
+   "category": "discovery",
+   "title": "波罗罗卡涌潮（ボロロッカ）",
+   "path": "art/discovery_art/177.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/177.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_178",
+   "category": "discovery",
+   "title": "玛塔龟（マタマタ）",
+   "path": "art/discovery_art/178.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/178.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_179",
+   "category": "discovery",
+   "title": "轻木筏（バルサ）",
+   "path": "art/discovery_art/179.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/179.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_180",
+   "category": "discovery",
+   "title": "佩奥特仙人掌（ペヨーテ）",
+   "path": "art/discovery_art/180.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/180.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_181",
+   "category": "discovery",
+   "title": "塔兰图拉蛛（タランチュラ）",
+   "path": "art/discovery_art/181.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/181.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_182",
+   "category": "discovery",
+   "title": "亚马孙女战士（アマゾネス）",
+   "path": "art/discovery_art/182.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/182.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_183",
+   "category": "discovery",
+   "title": "金蛙（キンイロガエル）",
+   "path": "art/discovery_art/183.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/183.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_184",
+   "category": "discovery",
+   "title": "巨嘴鸟（オオハシ）",
+   "path": "art/discovery_art/184.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/184.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_185",
+   "category": "discovery",
+   "title": "怪兽陶偶（日文名待补）",
+   "path": "art/discovery_art/185.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/185.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_186",
+   "category": "discovery",
+   "title": "大地懒（オオナマケモノ）",
+   "path": "art/discovery_art/186.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/186.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_187",
+   "category": "discovery",
+   "title": "食蚁兽（アリクイ）",
+   "path": "art/discovery_art/187.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/187.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_188",
+   "category": "discovery",
+   "title": "莱昂企鹅（レオン・ペンギン）",
+   "path": "art/discovery_art/188.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/188.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_189",
+   "category": "discovery",
+   "title": "吸血蝙蝠（チスイコウモリ）",
+   "path": "art/discovery_art/189.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/189.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_190",
+   "category": "discovery",
+   "title": "的的喀喀湖（チチカカ）",
+   "path": "art/discovery_art/190.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/190.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_191",
+   "category": "discovery",
+   "title": "太阳神庙遗址（ワカ・デル・ソル）",
+   "path": "art/discovery_art/191.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/191.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_192",
+   "category": "discovery",
+   "title": "陶像（テラコッタ）",
+   "path": "art/discovery_art/192.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/192.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_193",
+   "category": "discovery",
+   "title": "石球（ストーン・ボール）",
+   "path": "art/discovery_art/193.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/193.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_194",
+   "category": "discovery",
+   "title": "马尔纳里科壁画（日文名待补）",
+   "path": "art/discovery_art/194.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/194.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_195",
+   "category": "discovery",
+   "title": "波波尔·乌（日文名待补）",
+   "path": "art/discovery_art/195.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/195.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_196",
+   "category": "discovery",
+   "title": "水晶头骨（日文名待补）",
+   "path": "art/discovery_art/196.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/196.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_197",
+   "category": "discovery",
+   "title": "石雕人面（日文名待补）",
+   "path": "art/discovery_art/197.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/197.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_198",
+   "category": "discovery",
+   "title": "太阳石（日文名待补）",
+   "path": "art/discovery_art/198.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/198.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_199",
+   "category": "discovery",
+   "title": "毒蜥（日文名待补）",
+   "path": "art/discovery_art/199.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/199.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_200",
+   "category": "discovery",
+   "title": "野牛（バイソン）",
+   "path": "art/discovery_art/200.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/200.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_201",
+   "category": "discovery",
+   "title": "草原犬鼠（プレーリー・ドッグ）",
+   "path": "art/discovery_art/201.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/201.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_202",
+   "category": "discovery",
+   "title": "婆罗浮屠（ボロブドール）",
+   "path": "art/discovery_art/202.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/202.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_203",
+   "category": "discovery",
+   "title": "网纹蟒（アミメ・ニシキヘビ）",
+   "path": "art/discovery_art/203.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/203.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_204",
+   "category": "discovery",
+   "title": "科莫多巨蜥（コモドオオトカゲ）",
+   "path": "art/discovery_art/204.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/204.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_205",
+   "category": "discovery",
+   "title": "澳大利亚原住民（アボリジニ）",
+   "path": "art/discovery_art/205.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/205.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_206",
+   "category": "discovery",
+   "title": "伞蜥（エリマキトカゲ）",
+   "path": "art/discovery_art/206.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/206.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_207",
+   "category": "discovery",
+   "title": "艾尔斯岩（エアーズロック）",
+   "path": "art/discovery_art/207.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/207.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_208",
+   "category": "discovery",
+   "title": "塔斯马尼亚袋獾（タスマニアン・デビル）",
+   "path": "art/discovery_art/208.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/208.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_209",
+   "category": "discovery",
+   "title": "考拉（コアラ）",
+   "path": "art/discovery_art/209.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/209.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_210",
+   "category": "discovery",
+   "title": "几维鸟（キーウイ）",
+   "path": "art/discovery_art/210.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/210.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_211",
+   "category": "discovery",
+   "title": "极乐鸟（ゴクラクチョウ）",
+   "path": "art/discovery_art/211.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/211.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_212",
+   "category": "discovery",
+   "title": "火山岩雕像（日文名待补）",
+   "path": "art/discovery_art/212.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/212.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_213",
+   "category": "discovery",
+   "title": "猪笼草（ウツボカズラ）",
+   "path": "art/discovery_art/213.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/213.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_214",
+   "category": "discovery",
+   "title": "树栖蛇（キノボリ）",
+   "path": "art/discovery_art/214.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/214.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_215",
+   "category": "discovery",
+   "title": "伊隆戈特族（イロンゴット）",
+   "path": "art/discovery_art/215.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/215.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_216",
+   "category": "discovery",
+   "title": "恐鸟（モア）",
+   "path": "art/discovery_art/216.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/216.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_217",
+   "category": "discovery",
+   "title": "大海雀（オオウミガラス）",
+   "path": "art/discovery_art/217.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/217.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_218",
+   "category": "discovery",
+   "title": "极光（オーロラ）",
+   "path": "art/discovery_art/218.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/218.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_219",
+   "category": "discovery",
+   "title": "海牛（カイギュウ）",
+   "path": "art/discovery_art/219.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/219.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_220",
+   "category": "discovery",
+   "title": "因纽特人（イヌイト）",
+   "path": "art/discovery_art/220.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/220.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_221",
+   "category": "discovery",
+   "title": "猛犸象（マンモス）",
+   "path": "art/discovery_art/221.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/221.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_222",
+   "category": "discovery",
+   "title": "剑齿虎（サーベルタイガー）",
+   "path": "art/discovery_art/222.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/222.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_223",
+   "category": "discovery",
+   "title": "拉德罗内斯人（ラドローネス）",
+   "path": "art/discovery_art/223.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/223.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_224",
+   "category": "discovery",
+   "title": "南洋宝螺（ナンヨウ・タカラガイ）",
+   "path": "art/discovery_art/224.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/224.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_225",
+   "category": "discovery",
+   "title": "鼻行类（日文名待补）",
+   "path": "art/discovery_art/225.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/225.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_226",
+   "category": "discovery",
+   "title": "加拉帕戈斯象龟（日文名待补）",
+   "path": "art/discovery_art/226.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/226.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
+   "priority": "P2",
+   "status": "todo"
+  },
+  {
+   "id": "discovery_227",
+   "category": "discovery",
+   "title": "摩艾石像（日文名待补）",
+   "path": "art/discovery_art/227.png",
+   "size": [
+    128,
+    128
+   ],
+   "transparent": false,
+   "perspective": "正面或斜视皆可，主体居中",
+   "style": "与其余界面一致；比现在的 32x32 原版图多出细节",
+   "reference": "art/discoveries/227.png（原版 32x32 放大版，只作构图参考）",
+   "notes": "发现物图鉴与村庄面板共用；现为原版图标 4 倍放大，细节不足",
+   "used_by": "opening_view._finding_picture",
    "priority": "P2",
    "status": "todo"
   }
