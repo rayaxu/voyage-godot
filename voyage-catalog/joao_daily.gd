@@ -13,23 +13,40 @@ const TABLE = preload("res://data/joao_daily.json")
 
 
 static func places() -> Array:
-	return TABLE.data.get("entries", {}).keys()
+	var keys := []
+	for key: String in TABLE.data.get("entries", {}).keys():
+		if "/" not in key:
+			keys.append(key)
+	return keys
 
 
 ## How many greetings `place` cycles through, 0 when unknown.
-static func count(place: String) -> int:
+static func count(captain: String, place: String) -> int:
 	var entries: Dictionary = TABLE.data.get("entries", {})
+	var scoped := captain + "/" + place
+	if not captain.is_empty() and entries.has(scoped):
+		return (entries[scoped].get("lines", []) as Array).size()
 	if not entries.has(place):
 		return 0
 	return (entries[place].get("lines", []) as Array).size()
 
 
 ## Greeting for `place` on the n-th return. Empty when the place has no table.
-static func line(place: String, visits: int) -> Dictionary:
+## Captain-specific entries live under "<captain>/<place>" and win over the
+## shared ones, so a line written for João never shows up in Otto's port.
+static func line(captain: String, place: String, visits: int) -> Dictionary:
 	var entries: Dictionary = TABLE.data.get("entries", {})
-	if not entries.has(place):
+	var key := place
+	var scoped := captain + "/" + place
+	if not captain.is_empty() and entries.has(scoped):
+		key = scoped
+	elif captain != "joao":
+		# the shared table is written in João's household voice; other captains
+		# must bring their own lines instead of borrowing his butler
 		return {}
-	var entry: Dictionary = entries[place]
+	if not entries.has(key):
+		return {}
+	var entry: Dictionary = entries[key]
 	var lines: Array = entry.get("lines", [])
 	if lines.is_empty():
 		return {}

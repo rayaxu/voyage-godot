@@ -3870,11 +3870,9 @@ func apply_campaign_ship_damage(settlement: Dictionary) -> void:
 
 ## Where the revisit greetings apply, or "" when this location has none.
 func daily_place() -> String:
-	if captain_id != "joao":
-		return ""
 	match location:
 		"manor": return "manor"
-		"home": return "manor_leon"
+		"home": return "manor_leon" if captain_id == "joao" else ""
 		"pier": return "pier" if _ship else ""
 		"inn": return "tavern"
 		"church":
@@ -3891,7 +3889,7 @@ func note_daily_visit(place: String) -> void:
 ## Cycle position for `place`. Session visits rotate first, the calendar keeps
 ## it stable after a reload instead of replaying the same line forever.
 func daily_index(place: String) -> int:
-	var count := Daily.count(place)
+	var count := Daily.count(captain_id, place)
 	if count <= 0:
 		return 0
 	var visits := maxi(0, int(daily_visits.get(place, 0)) - 1)
@@ -3919,7 +3917,7 @@ func daily_greeting() -> String:
 	var place := daily_place()
 	if place.is_empty():
 		return ""
-	var row: Dictionary = Daily.line(place, daily_index(place))
+	var row: Dictionary = Daily.line(captain_id, place, daily_index(place))
 	return str(row.get("text", ""))
 
 
@@ -3927,7 +3925,7 @@ func daily_speaker() -> String:
 	var place := daily_place()
 	if place.is_empty() or not _story_quiet():
 		return ""
-	return str(Daily.line(place, daily_index(place)).get("speaker", ""))
+	return str(Daily.line(captain_id, place, daily_index(place)).get("speaker", ""))
 
 
 func _story_piracy_fame() -> int:

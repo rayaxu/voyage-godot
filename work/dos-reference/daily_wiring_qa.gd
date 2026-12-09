@@ -58,10 +58,16 @@ func _initialize() -> void:
 	_check(g.daily_greeting().is_empty(), "no greeting before departure")
 	g._departed = true
 
-	# other captains keep their own flow untouched
+	# other captains get their own lines, not João's
 	g.captain_id = "catalina"
-	_check(g.daily_place() == "", "other captains get no daily layer")
-	_check(g.daily_greeting().is_empty(), "other captains get no greeting")
+	_check(g.daily_place() == "manor", "catalina has a manor greeting too")
+	var catalina_line := g.daily_greeting()
+	_check(not catalina_line.is_empty(), "catalina greeting is not empty")
+	_check(catalina_line != first, "catalina does not reuse João's line")
+	g.captain_id = "otto"
+	_check(g.daily_place() == "manor", "otto has his own manor greeting")
+	g.captain_id = "ali"
+	_check(g.daily_greeting().is_empty(), "captains without a table stay silent")
 
 	# rotation: visits advance the line, and it wraps inside the table
 	var g2 = Opening.new()
