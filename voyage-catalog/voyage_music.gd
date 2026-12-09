@@ -9,17 +9,21 @@ extends AudioStreamPlayer
 ##   0x0c44 sea alert    0x0c5a storm/title
 
 const TOWNS = preload("res://data/md_town_music.json")
+const SFX_TABLE = preload("res://data/sfx.json")
 
-const SFX := {
-	"duel_evade": {"path": "res://music/sfx/duel_evade.wav", "voice": 0x0BC0},
-	"duel_hit": {"path": "res://music/sfx/duel_hit.wav", "voice": 0x0BD6},
-	"cannon": {"path": "res://music/sfx/cannon.wav", "voice": 0x0BEC},
-	"battle_loop": {"path": "res://music/sfx/battle_loop.wav", "voice": 0x0C02, "loop": true},
-	"land": {"path": "res://music/sfx/land.wav", "voice": 0x0C18},
-	"sea_event": {"path": "res://music/sfx/sea_event.wav", "voice": 0x0C2E},
-	"sea_alert": {"path": "res://music/sfx/sea_alert.wav", "voice": 0x0C44},
-	"storm": {"path": "res://music/sfx/storm.wav", "voice": 0x0C5A, "loop": true},
-}
+## Effect catalogue loaded from data/sfx.json. Swapping the wavs (and the
+## `source` field) is enough to move from the DOS OPL2 renders to MD YM2612
+## captures; no code change.
+static func _effects() -> Dictionary:
+	return SFX_TABLE.data.get("effects", {})
+
+
+static func _base() -> String:
+	return str(SFX_TABLE.data.get("base", "res://music/sfx/"))
+
+
+static func source() -> String:
+	return str(SFX_TABLE.data.get("source", ""))
 
 var current := ""
 var muted := false
@@ -86,17 +90,18 @@ func set_sfx_muted(value: bool) -> void:
 		_stop_sfx()
 
 func sfx_names() -> Array:
-	return SFX.keys()
+	return _effects().keys()
 
 
 ## One-shot effect. Silently ignored when muted, headless, or unknown.
 func play_sfx(id: String) -> void:
-	if sfx_muted or not SFX.has(id):
+	var effects := _effects()
+	if sfx_muted or not effects.has(id):
 		return
 	if DisplayServer.get_name() == "headless" or not is_inside_tree():
 		return
-	var entry: Dictionary = SFX[id]
-	var path := str(entry.get("path", ""))
+	var entry: Dictionary = effects[id]
+	var path := _base() + str(entry.get("file", ""))
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return
 	var stream_res := load(path) as AudioStream

@@ -1,0 +1,15 @@
+{
+	"source": "dos-opl2",
+	"note": "当前音效来自 DOS 繁体中文版的 OPL2 渲染（coldshineb/koukai2 web/bgm/sfx）。换成 MD 原版 YM2612 音效时，只需把文件替换到 music/sfx/ 并把 source 改为 md-ym2612，代码不用动。voice 字段保留原始音色地址，便于和 ROM 数据表对齐。",
+	"base": "res://music/sfx/",
+	"effects": {
+		"duel_hit": {"file": "duel_hit.wav", "voice": "0x0bd6", "use": "单挑命中"},
+		"duel_evade": {"file": "duel_evade.wav", "voice": "0x0bc0", "use": "单挑未命中"},
+		"cannon": {"file": "cannon.wav", "voice": "0x0bec", "use": "海战开炮"},
+		"land": {"file": "land.wav", "voice": "0x0c18", "use": "上陆探索"},
+		"sea_event": {"file": "sea_event.wav", "voice": "0x0c2e", "use": "海上事件"},
+		"sea_alert": {"file": "sea_alert.wav", "voice": "0x0c44", "use": "海上警戒"},
+		"storm": {"file": "storm.wav", "voice": "0x0c5a", "use": "暴风雨"},
+		"battle_loop": {"file": "battle_loop.wav", "voice": "0x0c02", "use": "海战循环", "loop": true}
+	}
+}

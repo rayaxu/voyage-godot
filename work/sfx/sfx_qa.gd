@@ -44,15 +44,17 @@ func _process(_delta: float) -> bool:
 
 
 func _check_table() -> void:
-	_check(Music.SFX.size() >= 8, "table lists %d effects" % Music.SFX.size())
-	for id: String in Music.SFX:
-		var entry: Dictionary = Music.SFX[id]
-		var path := str(entry.get("path", ""))
+	var effects: Dictionary = Music._effects()
+	_check(effects.size() >= 8, "table lists %d effects" % effects.size())
+	_check(Music.source() != "", "table records where the audio came from (%s)" % Music.source())
+	for id: String in effects:
+		var entry: Dictionary = effects[id]
+		var path: String = Music._base() + str(entry.get("file", ""))
 		_check(path.begins_with("res://music/sfx/"), "%s lives under music/sfx" % id)
 		_check(ResourceLoader.exists(path, "AudioStream"), "%s file exists" % id)
 		var stream = load(path)
 		_check(stream is AudioStreamWAV, "%s is a wav stream" % id)
-		_check(int(entry.get("voice", -1)) > 0, "%s keeps its source voice address" % id)
+		_check(str(entry.get("voice", "")).begins_with("0x"), "%s keeps its source voice address" % id)
 
 
 func _check_live() -> void:
