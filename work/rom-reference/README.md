@@ -41,3 +41,32 @@ python work/rom-reference/scan_rom_kana.py --rom "D:/ai/_rom/Daikoukai Jidai II 
 ## 下一步
 
 对白在压缩块里。要拿到逐页日文原文，需要先定位压缩格式（MD 常见的 LZSS 变体）并写出解压器；在解出来之前，逐页对照只能靠 DOS 版剧本（见 `work/dos-reference/`）。
+
+## 图形逆向：链路已跑通
+
+`decode()`（ROM 内 `$003C5E` 的 LZ 解压）配合指针表扫描，已经能稳定从 ROM 里取出成块的图形数据：
+
+```sh
+python work/rom-reference/find_tables.py  --rom <rom>   # 扫出 154 个地址表
+python work/rom-reference/probe_tables.py --rom <rom>   # 逐表解压，按 32 字节/tile 判定
+python work/rom-reference/render_tiles.py --rom <rom> --table 0x14CCDA --index 0 --out x.png
+```
+
+实测：
+
+| 表 | 项数 | 解压后 | 内容（肉眼确认） |
+|---|---:|---:|---|
+| `0x142FF4` | 109 | 1024 B/项 | 港口街景布局（已知，用于校验解码器） |
+| `0x14CCDA` | 51 | 9344 B | 数字、符号、小图标图块集 |
+| `0x1AC38A` | 45 | 7680 B | 拱门、建筑装饰图块集 |
+| `0x13AC2C` | 140 | 2048 / 8192 B | 待看 |
+| `0x18EC52` | 23 | 4032 / 6240 B | 待看 |
+| `0x1794BE` | 134 | 960 B | 待看 |
+| `0x19E626` | 172 | 1536 B | 待看 |
+
+样例图在 `probe/`。**结论：图形可以从 ROM 逆向取出并还原成图**，剩下的是把 sprite 的 tilemap 拼装规则找出来（船体这类由多块 tile 组成的 sprite 需要 sprite 表）。
+
+## 音效逆向：另一条链路
+
+音效不在这些 LZ 块里，要走 Z80 声音驱动：先定位 Z80 程序（ROM 内候选 `0x2692`、`0xEF5E2`、`0x12A758` 等含 `DI;LD SP` 的位置），再找 YM2612 的音效指令流，最后用 YM2612 渲染器出声。这条链路尚未开始验证。
+
