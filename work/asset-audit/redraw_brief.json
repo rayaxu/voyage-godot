@@ -3,7 +3,7 @@
  "note": "本清单不含任何由我生成的图；交付时按 path 落地即可被代码直接读取。",
  "counts": {
   "P0": 25,
-  "P1": 19,
+  "P1": 15,
   "P2": 15
  },
  "items": [
@@ -450,10 +450,10 @@
    "priority": "P1"
   },
   {
-   "id": "port_plan_building_palace",
+   "id": "port_plan_building_pier",
    "category": "port_plan",
-   "title": "港口建筑图标：王宫",
-   "path": "art/port_plan/building_palace.png",
+   "title": "港口建筑图标：码头",
+   "path": "art/port_plan/building_pier.png",
    "size": [
     64,
     64
@@ -461,42 +461,8 @@
    "transparent": true,
    "perspective": "斜俯视 45°，与底图透视一致",
    "style": "同上；每类一张，靠颜色/屋顶区分",
-   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
-   "notes": "共 10 张，按 kind 命名",
-   "used_by": "port_plan.gd",
-   "priority": "P1"
-  },
-  {
-   "id": "port_plan_building_church",
-   "category": "port_plan",
-   "title": "港口建筑图标：教堂",
-   "path": "art/port_plan/building_church.png",
-   "size": [
-    64,
-    64
-   ],
-   "transparent": true,
-   "perspective": "斜俯视 45°，与底图透视一致",
-   "style": "同上；每类一张，靠颜色/屋顶区分",
-   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
-   "notes": "共 10 张，按 kind 命名",
-   "used_by": "port_plan.gd",
-   "priority": "P1"
-  },
-  {
-   "id": "port_plan_building_yard",
-   "category": "port_plan",
-   "title": "港口建筑图标：造船厂",
-   "path": "art/port_plan/building_yard.png",
-   "size": [
-    64,
-    64
-   ],
-   "transparent": true,
-   "perspective": "斜俯视 45°，与底图透视一致",
-   "style": "同上；每类一张，靠颜色/屋顶区分",
-   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
-   "notes": "共 10 张，按 kind 命名",
+   "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
+   "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1"
   },
@@ -512,16 +478,16 @@
    "transparent": true,
    "perspective": "斜俯视 45°，与底图透视一致",
    "style": "同上；每类一张，靠颜色/屋顶区分",
-   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
-   "notes": "共 10 张，按 kind 命名",
+   "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
+   "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1"
   },
   {
-   "id": "port_plan_building_bank",
+   "id": "port_plan_building_landmark",
    "category": "port_plan",
-   "title": "港口建筑图标：银行",
-   "path": "art/port_plan/building_bank.png",
+   "title": "港口建筑图标：地标建筑",
+   "path": "art/port_plan/building_landmark.png",
    "size": [
     64,
     64
@@ -529,25 +495,8 @@
    "transparent": true,
    "perspective": "斜俯视 45°，与底图透视一致",
    "style": "同上；每类一张，靠颜色/屋顶区分",
-   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
-   "notes": "共 10 张，按 kind 命名",
-   "used_by": "port_plan.gd",
-   "priority": "P1"
-  },
-  {
-   "id": "port_plan_building_tavern",
-   "category": "port_plan",
-   "title": "港口建筑图标：酒馆",
-   "path": "art/port_plan/building_tavern.png",
-   "size": [
-    64,
-    64
-   ],
-   "transparent": true,
-   "perspective": "斜俯视 45°，与底图透视一致",
-   "style": "同上；每类一张，靠颜色/屋顶区分",
-   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
-   "notes": "共 10 张，按 kind 命名",
+   "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
+   "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1"
   },
@@ -563,16 +512,16 @@
    "transparent": true,
    "perspective": "斜俯视 45°，与底图透视一致",
    "style": "同上；每类一张，靠颜色/屋顶区分",
-   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
-   "notes": "共 10 张，按 kind 命名",
+   "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
+   "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1"
   },
   {
-   "id": "port_plan_building_shop",
+   "id": "port_plan_building_warehouse",
    "category": "port_plan",
-   "title": "港口建筑图标：道具店",
-   "path": "art/port_plan/building_shop.png",
+   "title": "港口建筑图标：仓库",
+   "path": "art/port_plan/building_warehouse.png",
    "size": [
     64,
     64
@@ -580,16 +529,16 @@
    "transparent": true,
    "perspective": "斜俯视 45°，与底图透视一致",
    "style": "同上；每类一张，靠颜色/屋顶区分",
-   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
-   "notes": "共 10 张，按 kind 命名",
+   "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
+   "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1"
   },
   {
-   "id": "port_plan_building_mansion",
+   "id": "port_plan_building_workshop",
    "category": "port_plan",
-   "title": "港口建筑图标：宅邸",
-   "path": "art/port_plan/building_mansion.png",
+   "title": "港口建筑图标：工坊",
+   "path": "art/port_plan/building_workshop.png",
    "size": [
     64,
     64
@@ -597,25 +546,8 @@
    "transparent": true,
    "perspective": "斜俯视 45°，与底图透视一致",
    "style": "同上；每类一张，靠颜色/屋顶区分",
-   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
-   "notes": "共 10 张，按 kind 命名",
-   "used_by": "port_plan.gd",
-   "priority": "P1"
-  },
-  {
-   "id": "port_plan_building_supply",
-   "category": "port_plan",
-   "title": "港口建筑图标：补给点",
-   "path": "art/port_plan/building_supply.png",
-   "size": [
-    64,
-    64
-   ],
-   "transparent": true,
-   "perspective": "斜俯视 45°，与底图透视一致",
-   "style": "同上；每类一张，靠颜色/屋顶区分",
-   "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
-   "notes": "共 10 张，按 kind 命名",
+   "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
+   "notes": "共 6 张，按 kind 命名",
    "used_by": "port_plan.gd",
    "priority": "P1"
   },

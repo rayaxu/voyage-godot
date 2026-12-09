@@ -3,6 +3,33 @@ extends Control
 signal building_selected(index: int)
 
 const PortPlanData = preload("res://port_plan_data.gd")
+
+## Optional redraw assets. When art/port_plan/ground.png exists it replaces the
+## procedural coast/road pass; per-kind icons do the same for buildings. Drop a
+## file in and it is used, no code change.
+const PLAN_ART_DIR := "res://art/port_plan/"
+static var _plan_art_cache := {}
+
+
+static func _plan_asset(name: String) -> Texture2D:
+	if _plan_art_cache.has(name):
+		return _plan_art_cache[name]
+	var path := PLAN_ART_DIR + name
+	var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	_plan_art_cache[name] = texture
+	return texture
+
+
+static func _port_ground() -> Texture2D:
+	return _plan_asset("ground.png")
+
+
+static func _building_icon(kind: String) -> Texture2D:
+	if kind.is_empty():
+		return null
+	return _plan_asset("building_" + kind + ".png")
+
+
 const PALETTES := {
 	"fujian": ["315962", "738363", "a19469", "393f41", "c68160", "decba3"],
 	"hakata": ["365967", "82917b", "a49374", "4a515b", "ccb897", "e6d5b6"],
@@ -76,23 +103,27 @@ func _draw() -> void:
 	var origin := _map_origin(scale)
 	var palette: Array = PALETTES[_layout.style]
 	var board := Rect2(origin, PortPlanData.GRID * scale)
-	draw_rect(board, Color(palette[0]))
-	for row in range(1, 11):
-		for column in range(1, 18, 3):
-			var wave := Vector2(column + 0.2 * (row % 3), row + 0.3)
-			draw_line(origin + wave * scale, origin + (wave + Vector2(0.66, 0)) * scale, Color("90aba36b"), 1.0)
-	var coast := _to_canvas(_land, origin, scale)
-	draw_colored_polygon(coast, Color(palette[1]))
-	coast.append(coast[0])
-	draw_polyline(coast, Color(palette[2]).lightened(0.17), maxf(1.0, scale * 0.10), true)
-	for row in range(11):
-		for column in range(18):
-			var point := Vector2(column + 0.23 + (row % 3) * 0.17, row + 0.43)
-			if Geometry2D.is_point_in_polygon(point, _land):
-				draw_line(origin + point * scale, origin + (point + Vector2(0.22, 0)) * scale, Color(palette[1]).darkened(0.08), 1.0)
-	for path in _layout.paths:
-		var road := _to_canvas(_points(path), origin, scale)
-		draw_polyline(road, Color(palette[2]), maxf(2.0, scale * 0.24), true)
+	var ground := _port_ground()
+	if ground != null:
+		draw_texture_rect(ground, board, false)
+	else:
+		draw_rect(board, Color(palette[0]))
+		for row in range(1, 11):
+			for column in range(1, 18, 3):
+				var wave := Vector2(column + 0.2 * (row % 3), row + 0.3)
+				draw_line(origin + wave * scale, origin + (wave + Vector2(0.66, 0)) * scale, Color("90aba36b"), 1.0)
+		var coast := _to_canvas(_land, origin, scale)
+		draw_colored_polygon(coast, Color(palette[1]))
+		coast.append(coast[0])
+		draw_polyline(coast, Color(palette[2]).lightened(0.17), maxf(1.0, scale * 0.10), true)
+		for row in range(11):
+			for column in range(18):
+				var point := Vector2(column + 0.23 + (row % 3) * 0.17, row + 0.43)
+				if Geometry2D.is_point_in_polygon(point, _land):
+					draw_line(origin + point * scale, origin + (point + Vector2(0.22, 0)) * scale, Color(palette[1]).darkened(0.08), 1.0)
+		for path in _layout.paths:
+			var road := _to_canvas(_points(path), origin, scale)
+			draw_polyline(road, Color(palette[2]), maxf(2.0, scale * 0.24), true)
 	for i in _layout.buildings.size():
 		var building: Dictionary = _layout.buildings[i]
 		var rect := PortPlanData.building_rect(building.rect)
@@ -101,6 +132,12 @@ func _draw() -> void:
 
 
 func _draw_building(cell: Rect2, building: Dictionary, palette: Array, selected: bool) -> void:
+	var icon := _building_icon(str(building.get("kind", "")))
+	if icon != null:
+		draw_texture_rect(icon, cell, false)
+		if selected:
+			draw_rect(cell.grow(1.0), Color("ffe69c"), false, 2.0)
+		return
 	var roof := Color(palette[3])
 	var wall := Color(palette[4])
 	if building.kind == "pier":

@@ -62,14 +62,14 @@ def others() -> list[dict]:
         {
             "id": "port_plan_building",
             "category": "port_plan",
-            "title": "港口建筑图标（9 类 + 补给点）",
+            "title": "港口建筑图标（6 类）",
             "path": "art/port_plan/building_{kind}.png",
             "size": [64, 64],
             "transparent": True,
             "perspective": "斜俯视 45°，与底图透视一致",
             "style": "同上；每类一张，靠颜色/屋顶区分",
-            "reference": "kind 取值：palace / church / yard / market / bank / tavern / inn / shop / mansion / supply",
-            "notes": "共 10 张，按 kind 命名",
+            "reference": "kind 取值与 port_plan_data.BUILDING_KINDS 一致：pier / market / landmark / inn / warehouse / workshop",
+            "notes": "共 6 张，按 kind 命名",
             "used_by": "port_plan.gd",
             "priority": "P1",
         },
@@ -136,7 +136,7 @@ def expand() -> list[dict]:
     """Break multi-image entries into one row per file."""
     out = []
     KINDS = {
-        "port_plan_building": ["palace", "church", "yard", "market", "bank", "tavern", "inn", "shop", "mansion", "supply"],
+        "port_plan_building": ["pier", "market", "landmark", "inn", "warehouse", "workshop"],
         "sea_tile": ["calm", "wave", "reef", "storm"],
         "battle_fx": ["muzzle", "splash", "sinking", "sail_hit"],
         "duel_stage": ["sea", "port", "cliff"],
@@ -144,9 +144,8 @@ def expand() -> list[dict]:
                           "ships", "trade", "battle", "charts", "guild", "ending"],
     }
     TITLES = {
-        "palace": "王宫", "church": "教堂", "yard": "造船厂", "market": "交易所",
-        "bank": "银行", "tavern": "酒馆", "inn": "旅馆", "shop": "道具店",
-        "mansion": "宅邸", "supply": "补给点",
+        "pier": "码头", "market": "交易所", "landmark": "地标建筑",
+        "inn": "旅馆", "warehouse": "仓库", "workshop": "工坊",
         "calm": "平静海面", "wave": "有浪海面", "reef": "礁石区", "storm": "暴风雨海面",
         "muzzle": "炮口闪光", "splash": "落水水柱", "sinking": "沉船", "sail_hit": "帆受损",
         "sea": "海面甲板", "port": "港内", "cliff": "山巅崖壁",
