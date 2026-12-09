@@ -130,6 +130,13 @@ func _show_item(index: int) -> void:
 		_detail.add_text("\n")
 		_detail.add_image(load(cover_path), 320, 200)
 		_detail.add_text("\n")
+	# original discoveries carry their own icon, keyed by MD id
+	if _category == "discoveries" and str(record.get("id", "")).begins_with("md_disc_"):
+		var icon_path := "res://art/discoveries/%s.png" % str(record.id).trim_prefix("md_disc_")
+		if ResourceLoader.exists(icon_path):
+			_detail.add_text("\n")
+			_detail.add_image(load(icon_path), 128, 128)
+			_detail.add_text("\n")
 	_detail.add_text("\n%s\n\n%s" % [record.origin, record.description])
 	if record.has("name_ja"):
 		_detail.add_text("\n日文名　" + record.name_ja)
