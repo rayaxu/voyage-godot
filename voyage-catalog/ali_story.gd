@@ -1,6 +1,8 @@
 extends RefCounted
 
 const TEXT = preload("res://data/ali_dialogue.json")
+const STORY_MAP = preload("res://data/ali_story_map.json")
+const StoryPlayer = preload("res://story_player.gd")
 const CREDITORS := {1:1,3:2,8:4,2:8}
 enum { REPAIRS, SUBSCRIPTIONS, FIRST_SAIL, REPAY, FIRST_AUDIENCE, RUMORS, JOAO,
 	DECOY, LETTER, SAFA, THIRTY_ALLIES, BANK_ASSIGNMENT, VENICE_PIER, DUCHESS,
@@ -28,6 +30,7 @@ var encounter_ticks := 0
 var letter_ready := false
 var safa_found := false
 var heard_sakai_clue := false
+var player_names := ["阿里", "维赞"]
 
 func is_complete() -> bool:return stage == COMPLETE
 
@@ -119,9 +122,34 @@ func sea_time(ticks: int,days: int) -> void:
 		if encounter_ticks>=4:_open("decoy")
 	elif stage==LETTER and days>0:letter_ready=true
 
-func text() -> String:
+func text(allied_ports := -1) -> String:
 	if scene.is_empty():return ""
-	return str(TEXT.data[scene][page]).replace("{bars}",str(quotation))
+	var numbers := {"数值21": quotation}
+	if allied_ports >= 0:
+		numbers["数值3"] = allied_ports
+		numbers["数值16"] = allied_ports
+	var aliases := {"法雷尔公爵夫人": "公爵夫人"}
+	match scene:
+		"notice": aliases["拉迪诺"] = "职员"
+		"rumor": aliases["交易所主人"] = "水手"
+		"war_rumor": aliases["交易所主人"] = "萨利姆"
+		"family": aliases["酒馆老板"] = "酒客"
+		"fame_notice": aliases["酒馆老板"] = "港口居民"
+	var mapped := StoryPlayer.span_narrative("ali", _message_span(), player_names[0], player_names[1],
+		{}, aliases, numbers)
+	if not mapped.is_empty():
+		return mapped
+	var fallback := StoryPlayer.legacy_narrative("ali", TEXT.data[scene][page],
+		player_names[0], player_names[1])
+	return fallback.replace("{bars}", str(quotation)).replace(" {allies} 座",
+		"" if allied_ports < 0 else " %d 座" % allied_ports)
+
+func _message_span() -> Array:
+	return StoryPlayer.page_span(STORY_MAP.data["scenes"], scene, page)
+
+func script_message_id() -> String:
+	var span := _message_span()
+	return "" if span.is_empty() else "%04d" % int(span[0])
 
 func actions() -> Array[Dictionary]:
 	if scene.is_empty():return []

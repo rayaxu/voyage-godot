@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Dialogue := preload("res://joao_dialogue.gd")
+
 enum {
 	AL_REQUEST, LISBON_TAVERN, BASRA_TAVERN, ISTANBUL_TAVERN, ISTANBUL_LODGE,
 	AL_TIP, MASSAWA_ARRIVAL, MASSAWA_TEMPLE, FIRST_AUDIENCE, PIETRO_PLAN, PIETRO_REQUEST,
@@ -461,8 +463,14 @@ func is_sea_scene() -> bool:
 	return is_battle() or scene in ["sea_sortie", "fleet_support", SCENES[LOST]]
 
 
-func text() -> String:
-	return "" if scene.is_empty() else LINES[scene][page]
+func text(player_names: Array = Dialogue.DEFAULT_NAMES) -> String:
+	if not LINES.has(scene):
+		return ""
+	return Dialogue.text("massawa", scene, page, LINES[scene][page], player_names)
+
+
+func script_message_id() -> String:
+	return Dialogue.message_id("massawa", scene, page)
 
 
 func actions() -> Array[Dictionary]:

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Dialogue := preload("res://joao_dialogue.gd")
+
 const Duel = preload("res://joao_yard_duel.gd")
 
 enum {
@@ -400,8 +402,14 @@ func battle_ended(outcome: String, left_tactical_map := false) -> bool:
 	return true
 
 
-func text() -> String:
-	return "" if scene.is_empty() else LINES[scene][page]
+func text(player_names: Array = Dialogue.DEFAULT_NAMES) -> String:
+	if not LINES.has(scene):
+		return ""
+	return Dialogue.text("finale", scene, page, LINES[scene][page], player_names)
+
+
+func script_message_id() -> String:
+	return Dialogue.message_id("finale", scene, page)
 
 
 func actions() -> Array[Dictionary]:

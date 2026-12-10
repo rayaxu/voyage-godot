@@ -1,0 +1,657 @@
+{
+  "source": "story_zh.json / captains.guild.lines",
+  "format": "spans 为包含两端的消息区间，四项 span 末两项是包含两端的分段下标。by_nation 每项为一个 span。",
+  "nation_order": [
+    "葡萄牙",
+    "西班牙",
+    "奥斯曼",
+    "英格兰",
+    "意大利",
+    "荷兰"
+  ],
+  "nation_roles": "assignment 和 progress 按目的国或敌国索引；foreign_reply 和 foreign_reminder 按派遣国索引。",
+  "notes": {
+    "nameplates": "0000–0101 的偶数号为名牌，与紧随的奇数号一起渲染。",
+    "guild_cancel": "放弃操作前显示 progress 对白，取消时沿用工程结算回执。",
+    "economy": "商品、装卸数量、本金、实际到账与爵级取自工程摘要或回执。0029 的名称33是领赏港。",
+    "court_legacy": "旧声望任务沿用工程摘要和回执。旧档已完成奇珍委托、无法确定新发现物时使用 0192 的授爵段。"
+  },
+  "guild": {
+    "transport": {
+      "offer": {
+        "spans": [
+          [0, 1]
+        ],
+        "names": {
+          "名称32": "origin_port",
+          "名称33": "destination_port"
+        }
+      },
+      "no_room": {
+        "spans": [
+          [14, 15]
+        ]
+      },
+      "counter_offer": {
+        "spans": [
+          [16, 17]
+        ],
+        "numbers": {
+          "数值21": "reward"
+        }
+      },
+      "loaded": {
+        "spans": [
+          [20, 21]
+        ]
+      },
+      "settled": {
+        "spans": [
+          [22, 23]
+        ]
+      },
+      "progress_origin": {
+        "spans": [
+          [24, 25]
+        ],
+        "numbers": {
+          "数值12": "days_left"
+        }
+      },
+      "expired_origin": {
+        "spans": [
+          [26, 27]
+        ]
+      },
+      "delivered": {
+        "spans": [
+          [28, 29]
+        ],
+        "names": {
+          "名称33": "origin_port"
+        }
+      },
+      "progress_destination": {
+        "spans": [
+          [30, 31]
+        ],
+        "numbers": {
+          "数值12": "days_left"
+        }
+      },
+      "short_delivery": {
+        "spans": [
+          [32, 33]
+        ],
+        "numbers": {
+          "数值12": "days_left",
+          "数值19": "cargo_shortfall"
+        }
+      },
+      "expired_destination": {
+        "spans": [
+          [34, 35]
+        ]
+      }
+    },
+    "procure": {
+      "offer": {
+        "spans": [
+          [2, 3]
+        ],
+        "names": {
+          "名称32": "origin_port"
+        }
+      },
+      "counter_offer": {
+        "spans": [
+          [36, 37]
+        ],
+        "numbers": {
+          "数值21": "reward"
+        }
+      },
+      "advanced": {
+        "spans": [
+          [40, 41]
+        ]
+      },
+      "settled": {
+        "spans": [
+          [42, 43]
+        ]
+      },
+      "progress_origin": {
+        "spans": [
+          [44, 45]
+        ],
+        "numbers": {
+          "数值12": "days_left"
+        }
+      },
+      "short_delivery": {
+        "spans": [
+          [46, 47]
+        ],
+        "numbers": {
+          "数值12": "days_left",
+          "数值19": "cargo_shortfall"
+        }
+      },
+      "expired_origin": {
+        "spans": [
+          [48, 49]
+        ]
+      }
+    },
+    "letter": {
+      "offer": {
+        "spans": [
+          [4, 7]
+        ],
+        "names": {
+          "名称32": "destination_port"
+        },
+        "numbers": {
+          "数值21": "reward",
+          "数值20": "term_months"
+        }
+      },
+      "settled": {
+        "spans": [
+          [50, 51]
+        ]
+      },
+      "settled_late": {
+        "spans": [
+          [52, 53]
+        ]
+      },
+      "progress_origin": {
+        "spans": [
+          [54, 57]
+        ],
+        "names": {
+          "名称32": "destination_port"
+        },
+        "numbers": {
+          "数值12": "days_left"
+        }
+      },
+      "expired_origin": {
+        "spans": [
+          [58, 59]
+        ]
+      },
+      "delivered": {
+        "spans": [
+          [60, 63]
+        ],
+        "names": {
+          "名称33": "origin_port"
+        }
+      },
+      "delivered_late": {
+        "spans": [
+          [64, 65]
+        ],
+        "names": {
+          "名称33": "origin_port"
+        }
+      }
+    },
+    "hunt": {
+      "offer": {
+        "spans": [
+          [8, 11]
+        ],
+        "numbers": {
+          "数值21": "reward",
+          "数值19": "pirates_required",
+          "数值20": "term_months"
+        }
+      },
+      "settled": {
+        "spans": [
+          [68, 69]
+        ]
+      },
+      "progress_origin": {
+        "spans": [
+          [70, 71]
+        ],
+        "numbers": {
+          "数值12": "days_left"
+        }
+      },
+      "expired_origin": {
+        "spans": [
+          [74, 75]
+        ]
+      }
+    },
+    "debt": {
+      "offer": {
+        "spans": [
+          [12, 13]
+        ],
+        "names": {
+          "名称32": "origin_port"
+        }
+      },
+      "counter_offer": {
+        "spans": [
+          [76, 81]
+        ],
+        "names": {
+          "名称33": "borrower_given",
+          "名称34": "borrower_family"
+        },
+        "numbers": {
+          "数值21": "reward",
+          "数值20": "term_months"
+        }
+      },
+      "settled": {
+        "spans": [
+          [84, 87]
+        ]
+      },
+      "settled_late": {
+        "spans": [
+          [84, 89]
+        ]
+      },
+      "principal_missing": {
+        "spans": [
+          [90, 93]
+        ]
+      },
+      "progress_origin": {
+        "spans": [
+          [94, 97]
+        ],
+        "names": {
+          "名称33": "borrower_given",
+          "名称34": "borrower_family"
+        },
+        "numbers": {
+          "数值12": "days_left"
+        }
+      },
+      "expired_origin": {
+        "spans": [
+          [98, 101]
+        ]
+      }
+    }
+  },
+  "court": {
+    "cargo": {
+      "briefing": {
+        "spans": [
+          [102, 104]
+        ]
+      },
+      "first_rank": {
+        "spans": [
+          [106, 106]
+        ]
+      },
+      "promotion": {
+        "spans": [
+          [107, 107]
+        ]
+      },
+      "complete": {
+        "spans": [
+          [108, 108]
+        ]
+      },
+      "progress": {
+        "spans": [
+          [110, 110]
+        ],
+        "numbers": {
+          "数值19": "cargo_shortfall"
+        }
+      }
+    },
+    "letter": {
+      "briefing": {
+        "spans": [
+          [112, 113]
+        ]
+      },
+      "assignment": {
+        "by_nation": [
+          [114, 114],
+          [115, 115],
+          [116, 116],
+          [117, 117],
+          [118, 118],
+          [119, 119]
+        ]
+      },
+      "first_rank": {
+        "spans": [
+          [121, 121]
+        ]
+      },
+      "promotion": {
+        "spans": [
+          [122, 122]
+        ]
+      },
+      "complete": {
+        "spans": [
+          [123, 123]
+        ]
+      },
+      "progress": {
+        "by_nation": [
+          [124, 124],
+          [125, 125],
+          [126, 126],
+          [127, 127],
+          [128, 128],
+          [129, 129]
+        ]
+      },
+      "foreign_reply": {
+        "by_nation": [
+          [131, 131],
+          [132, 132],
+          [133, 133],
+          [134, 134],
+          [135, 135],
+          [136, 136]
+        ]
+      },
+      "foreign_reminder": {
+        "by_nation": [
+          [137, 137],
+          [138, 138],
+          [139, 139],
+          [140, 140],
+          [141, 141],
+          [142, 142]
+        ]
+      }
+    },
+    "treaty": {
+      "briefing": {
+        "spans": [
+          [143, 144]
+        ]
+      },
+      "assignment": {
+        "by_nation": [
+          [145, 145],
+          [146, 146],
+          [147, 147],
+          [148, 148],
+          [149, 149],
+          [150, 150]
+        ]
+      },
+      "first_rank": {
+        "spans": [
+          [152, 152]
+        ]
+      },
+      "promotion": {
+        "spans": [
+          [153, 153]
+        ]
+      },
+      "complete": {
+        "spans": [
+          [154, 154]
+        ]
+      },
+      "progress": {
+        "by_nation": [
+          [155, 155],
+          [156, 156],
+          [157, 157],
+          [158, 158],
+          [159, 159],
+          [160, 160]
+        ]
+      },
+      "foreign_reply": {
+        "by_nation": [
+          [162, 162],
+          [163, 163],
+          [164, 164],
+          [165, 165],
+          [166, 166],
+          [167, 167]
+        ]
+      },
+      "foreign_reminder": {
+        "by_nation": [
+          [168, 168],
+          [169, 169],
+          [170, 170],
+          [171, 171],
+          [172, 172],
+          [173, 173]
+        ]
+      }
+    },
+    "alliance": {
+      "briefing": {
+        "spans": [
+          [174, 177]
+        ],
+        "numbers": {
+          "数值14": "allies_to_add"
+        }
+      },
+      "first_rank": {
+        "spans": [
+          [179, 179]
+        ]
+      },
+      "promotion": {
+        "spans": [
+          [180, 180]
+        ]
+      },
+      "complete": {
+        "spans": [
+          [181, 181]
+        ],
+        "numbers": {
+          "数值13": "allies_actual"
+        }
+      },
+      "complete_promotion": {
+        "spans": [
+          [182, 182]
+        ],
+        "numbers": {
+          "数值13": "allies_actual"
+        }
+      },
+      "progress": {
+        "spans": [
+          [183, 183]
+        ],
+        "numbers": {
+          "数值19": "allies_target"
+        }
+      }
+    },
+    "discovery": {
+      "briefing": {
+        "spans": [
+          [185, 188]
+        ]
+      },
+      "first_rank": {
+        "spans": [
+          [190, 190]
+        ]
+      },
+      "promotion": {
+        "spans": [
+          [191, 191]
+        ]
+      },
+      "complete": {
+        "spans": [
+          [192, 192]
+        ],
+        "names": {
+          "名称14": "finding_name"
+        }
+      },
+      "complete_legacy": {
+        "spans": [
+          [192, 192, 2, 4]
+        ]
+      },
+      "progress": {
+        "spans": [
+          [195, 195]
+        ]
+      }
+    },
+    "treasure": {
+      "briefing": {
+        "spans": [
+          [197, 200]
+        ],
+        "names": {
+          "名称14": "relic_name"
+        }
+      },
+      "first_rank": {
+        "spans": [
+          [202, 202]
+        ]
+      },
+      "promotion": {
+        "spans": [
+          [203, 203]
+        ]
+      },
+      "complete": {
+        "spans": [
+          [204, 204]
+        ],
+        "names": {
+          "名称13": "relic_name"
+        }
+      },
+      "progress": {
+        "spans": [
+          [205, 205]
+        ],
+        "names": {
+          "名称13": "relic_name"
+        }
+      }
+    },
+    "naval": {
+      "briefing": {
+        "spans": [
+          [207, 208]
+        ]
+      },
+      "assignment": {
+        "by_nation": [
+          [209, 210],
+          [211, 212],
+          [213, 214],
+          [215, 216],
+          [217, 218],
+          [219, 220]
+        ]
+      },
+      "first_rank": {
+        "spans": [
+          [224, 224]
+        ]
+      },
+      "promotion": {
+        "spans": [
+          [225, 225]
+        ]
+      },
+      "progress": {
+        "by_nation": [
+          [226, 226],
+          [227, 227],
+          [228, 228],
+          [229, 229],
+          [230, 230],
+          [231, 231]
+        ]
+      },
+      "complete": {
+        "spans": [
+          [234, 234]
+        ]
+      }
+    }
+  },
+  "unavailable": [
+    {
+      "ids": [
+        [18, 19],
+        [38, 39],
+        [82, 83]
+      ],
+      "reason": "交易所和银行在正式接单前只有接取或离开，无明确拒绝事件。"
+    },
+    {
+      "ids": [
+        [66, 67],
+        [72, 73]
+      ],
+      "reason": "公会剿盗只要求击败一名海盗，且仅在期限内的胜利会进入领赏。无多人进度或逾期领赏分支。"
+    },
+    {
+      "ids": [
+        [105, 105],
+        [109, 109],
+        [120, 120],
+        [130, 130],
+        [151, 151],
+        [161, 161],
+        [178, 178],
+        [184, 184],
+        [189, 189],
+        [196, 196],
+        [201, 201],
+        [206, 206],
+        [223, 223],
+        [233, 233]
+      ],
+      "reason": "王室委托没有明确拒领或中途抗命的操作。"
+    },
+    {
+      "ids": [
+        [111, 111]
+      ],
+      "reason": "无东家病休事件，设施按既有营业时间开关。"
+    },
+    {
+      "ids": [
+        [193, 194]
+      ],
+      "reason": "寻奇珍任务在取得一项新发现后即可复命授爵，无继续累计发现的中间交付。"
+    },
+    {
+      "ids": [
+        [221, 222],
+        [232, 232]
+      ],
+      "reason": "王室海战委托仅指派敌国舰队，无独立的王室剿盗委托。"
+    }
+  ]
+}

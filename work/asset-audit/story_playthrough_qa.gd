@@ -30,12 +30,15 @@ func _run() -> void:
 	var missing_stage := 0
 	var long_lines := 0
 	var no_speaker := 0
+	var raw_breaks := 0
 	var portrait_samples := {}
 	var longest := 0
 	for captain: String in Player.CAPTAINS:
 		for entry: Dictionary in Player.playthrough(captain):
 			total += 1
 			var text := str(entry["text"])
+			if text.contains(" / "):
+				raw_breaks += 1
 			if text.strip_edges().is_empty() and not bool(entry["name_only"]):
 				empty_text += 1
 			if str(entry["speaker"]).strip_edges().is_empty():
@@ -56,6 +59,7 @@ func _run() -> void:
 	check(empty_text == 0, "no line renders empty (%d)" % empty_text)
 	check(no_speaker == 0, "every line has a speaker (%d missing)" % no_speaker)
 	check(leftover_tokens == 0, "player name and surname are always filled (%d left)" % leftover_tokens)
+	check(raw_breaks == 0, "screen text has no raw dialogue separators (%d left)" % raw_breaks)
 	check(missing_stage == 0, "every protagonist line belongs to a stage (%d without)" % missing_stage)
 	print("       longest rendered line: %d chars" % longest)
 	print("       lines with >4 screen segments: %d" % long_lines)
@@ -84,6 +88,9 @@ func _run() -> void:
 		var label: Label = view._label(side, line, 23)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		check(label.get_line_count() >= 1, "line %s wraps on screen" % entry["id"])
+		if entry["id"] == "0005":
+			check(label.text.contains("哦，来得好！\n今日召卿前来") and label.get_line_count() >= 2,
+				"the opening audience displays the source break as a newline")
 		shown += 1
 	check(shown == 40, "40 dialogue lines really rendered through the UI (%d)" % shown)
 

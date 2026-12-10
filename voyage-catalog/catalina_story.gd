@@ -2,8 +2,11 @@ extends RefCounted
 
 const Harbors = preload("res://md_harbors.gd")
 const TEXT = preload("res://data/catalina_dialogue.json")
+const STORY_MAP = preload("res://data/catalina_story_map.json")
+const StoryPlayer = preload("res://story_player.gd")
 const PORTS = preload("res://data/adventure_ports.json")
 const FLAGSHIP_NAMING_PAGE := 16
+const DEFAULT_FLAGSHIP := "反叛号"
 
 # Advances on the last page. Port method, passage, and battle gates are checked
 # against the original Japanese save pairs in catalina-opening-qa/CAMPAIGN-QA.md.
@@ -29,7 +32,8 @@ var scene_slot := -1
 var mission_berth := -1
 var tip_port := -1
 var clue_port := -1
-var chosen_ship := "反叛号"
+var chosen_ship := DEFAULT_FLAGSHIP
+var player_names := ["卡特琳娜", "艾兰茨"]
 var seed := randi()
 var due_tick := -1
 var investigation_step := 0
@@ -196,12 +200,37 @@ func _text_key() -> String:
 
 func text() -> String:
 	if scene.is_empty(): return ""
-	var words: String = TEXT.data[_text_key()][page]
-	if scene=="seizure" and page==FLAGSHIP_NAMING_PAGE+2 and chosen_ship!="反叛号":
-		return "萨努德　%s……很配女海盗的旗舰。" % chosen_ship
-	if tip_port >= 0: words = words.replace("{tip}",PORTS.data[tip_port].name)
-	if clue_port >= 0: words = words.replace("{port}",PORTS.data[clue_port].name)
-	return words.replace("{ship}",chosen_ship)
+	var key := _text_key()
+	var span := StoryPlayer.page_span(STORY_MAP.data["scenes"], key, page)
+	var names := {}
+	if tip_port >= 0 and tip_port < PORTS.data.size():
+		names["名称17"] = str(PORTS.data[tip_port].name)
+	var aliases := {"法雷尔公爵夫人": "约翰的母亲", "马丁内斯侯爵": "马丁内斯"}
+	match key:
+		"chase_two":
+			if page == 11: aliases["吉吉"] = "落水军官"
+		"ali_directions":
+			aliases["酒馆老板"] = "居民"
+		"rudolf", "rudolf_rescue":
+			aliases["海盗头目"] = "鲁道夫"
+			aliases["海盗"] = "鲁道夫"
+	var mapped := StoryPlayer.span_narrative("catalina", span, player_names[0], player_names[1],
+		names, aliases, {}, STORY_MAP.data["inline_plates"])
+	if not mapped.is_empty():
+		if key == "seizure":
+			if page == FLAGSHIP_NAMING_PAGE + 1:
+				return mapped.replace("利贝利翁号", chosen_ship)
+			if page == FLAGSHIP_NAMING_PAGE + 2:
+				return mapped.replace("利贝利翁……\n是「反叛」的意思啊，", chosen_ship + "……")
+		return mapped
+	var fallback := StoryPlayer.legacy_narrative("catalina", TEXT.data[key][page],
+		player_names[0], player_names[1])
+	var tip_label := str(names["名称17"]) + "港" if names.has("名称17") else "附近港口"
+	return fallback.replace("{tip}港", tip_label).replace("{ship}", chosen_ship)
+
+func script_message_id() -> String:
+	var span := StoryPlayer.page_span(STORY_MAP.data["scenes"], _text_key(), page)
+	return "" if span.is_empty() else "%04d" % int(span[0])
 
 func actions() -> Array[Dictionary]:
 	if duel != null:

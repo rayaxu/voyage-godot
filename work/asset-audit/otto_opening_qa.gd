@@ -1,87 +1,46 @@
 extends SceneTree
 
-## 奥托剧本试点：已接入的场景每一页，文字都应来自 data/story_zh.json 的消息编号，
-## 而不是 otto_dialogue.json 的旧稿。
-
-const Otto := preload("res://otto_story.gd")
+const QA := preload("dialogue_map_qa.gd")
+const Game := preload("res://joao_opening.gd")
 const Player := preload("res://story_player.gd")
+const DATA := preload("res://data/otto_dialogue.json")
 const MAP := preload("res://data/otto_opening_map.json")
-
-var failures := 0
-
-
-func check(condition: bool, label: String) -> void:
-	if condition:
-		print("PASS  ", label)
-	else:
-		failures += 1
-		print("FAIL  ", label)
 
 
 func _initialize() -> void:
-	_run()
+	var qa := QA.new()
+	var game := Game.new()
+	game.start_otto()
+	var otto := game.otto
+	var names := {"名称3": "奥尔特加", "名称4": "埃斯特万"}
+	qa.verify("otto", otto, DATA.data, MAP.data, Vector4i(54, 410, 48, 386),
+		{"full_price": names, "bargain": names}, {
+			"0427": "陌生人", "0429": "陌生人", "0431": "陌生人", "0432": "陌生人",
+			"0436": "陌生人", "0437": "陌生人", "0442": "陌生人",
+		})
 
-
-func _run() -> void:
-	var otto := Otto.new()
-	var scenes: Dictionary = MAP.data["scenes"]
-	check(scenes.size() >= 8, "the pilot wires %d scenes" % scenes.size())
-
-	var pages_total := 0
-	var mismatched := 0
-	var legacy := 0
-	var visited: Dictionary = {}
-	for name: String in scenes:
-		var spans: Array = scenes[name]
-		var expected_pages: int = (preload("res://data/otto_dialogue.json").data[name] as Array).size()
-		check(spans.size() == expected_pages,
-			"%s maps every page (%d of %d)" % [name, spans.size(), expected_pages])
-		for index in spans.size():
-			pages_total += 1
-			otto.scene = name
-			otto.page = index
-			var shown := otto.text()
-			var span: Array = spans[index]
-			var id := "%04d" % int(span[0])
-			visited[id] = true
-			if otto.script_message_id() != id:
-				mismatched += 1
-				print("      %s[%d] reports %s, expected %s" % [name, index, otto.script_message_id(), id])
-			var record := Player.record("otto", id)
-			var speaker := str(record.get("speaker", ""))
-			if not shown.begins_with(speaker):
-				mismatched += 1
-				print("      %s[%d] speaker mismatch: %s vs %s" % [name, index, shown.substr(0, 12), speaker])
-			var flat := shown.replace(" / ", "")
-			var found := false
-			for probe in range(int(span[0]), int(span[1]) + 1):
-				var body := str(Player.record("otto", "%04d" % probe).get("text", "")).replace(" / ", "")
-				if body.length() > 0 and flat.contains(body.substr(0, mini(8, body.length()))):
-					found = true
-					break
-			if not found:
-				legacy += 1
-				print("      %s[%d] does not match any message in %s" % [name, index, str(span)])
-	check(pages_total >= 88, "the pilot covers %d pages" % pages_total)
-	check(mismatched == 0, "every page speaks with the message's speaker (%d off)" % mismatched)
-	check(legacy == 0, "every page really reads from story_zh (%d still legacy)" % legacy)
-
-	# 未接入的场景仍然走旧稿，不能空
-	otto.scene = "reprimand"
-	otto.page = 0
-	check(not otto.text().is_empty(), "unmapped scenes keep their original text")
-	check(otto.script_message_id() == "", "unmapped scenes report no message id")
-
-	# 抽查两条：开篇授命与夺船
 	otto.scene = "commission"
 	otto.page = 5
-	check(otto.text() == Player.narrative("otto", "0005"),
-		"commission page 5 equals story_zh 0005")
+	var line := game.narrative_text()
+	qa.check(line == Player.narrative("otto", "0005"), "commission page 5 equals story_zh 0005")
+	qa.check(line.contains("哦，来得好！\n今日召卿前来"), "the king's opening line wraps in campaign dialogue")
 	otto.scene = "bacchus"
 	otto.page = 8
-	check(otto.text() == Player.narrative("otto", "0154"),
-		"bacchus page 8 equals story_zh 0154")
+	qa.check(otto.text() == Player.narrative("otto", "0154"), "bacchus page 8 equals story_zh 0154")
 
-	print("----")
-	print("FAILURES: ", failures)
-	quit(1 if failures > 0 else 0)
+	for scene: String in ["full_price", "bargain"]:
+		otto.scene = scene
+		otto.page = 1
+		qa.check(otto.text().contains("埃斯特万·奥尔特加"), "%s identifies the gold fleet commander" % scene)
+		qa.check(Player.narrative("otto", otto.script_message_id()).contains("埃斯特万·奥尔特加"),
+			"the standalone record also identifies the gold fleet commander")
+	var countdown := Player.record("otto", "0505", "", "", {}, {"数值12": 7})
+	qa.check(str(countdown["text"]).ends_with("还剩7天呢。"), "a supplied countdown renders in the ROM record")
+	otto.scene = "deployment"
+	otto.page = 0
+	qa.check(otto.text() == DATA.data["deployment"][0], "the deployment page retains its sailing instruction")
+	otto.scene = "reprimand"
+	otto.page = 2
+	otto.player_names = ["罗兰", "卡莱尔"]
+	qa.check(otto.text().contains("败犬卡莱尔"), "the reprimand uses the custom surname")
+	qa.finish(self)

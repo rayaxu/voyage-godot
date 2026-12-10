@@ -3,6 +3,7 @@ extends RefCounted
 const CAPITALS := {0:0, 1:1, 2:2, 8:4, 29:3, 33:5}
 const COUNTRY_NAMES := ["葡萄牙","西班牙","奥斯曼","英格兰","意大利","荷兰"]
 const MAX_RANK := 9
+const Discovery := preload("res://adventure_fame.gd")
 
 var rank := 0
 var invitation := -1
@@ -96,6 +97,11 @@ func record_naval_victory(nation: int) -> void:
 		commission.victories=1
 
 
+func record_discovery(site_id: int) -> void:
+	if commission.get("kind") == "discovery" and not commission.has("finding_id"):
+		commission.finding_id = site_id
+
+
 func can_deliver(issuer: int) -> bool:
 	return commission.get("kind") in ["letter","treaty"] and int(commission.adversary)==issuer and not commission.delivered
 
@@ -145,6 +151,8 @@ func restore(data: Dictionary) -> bool:
 		if pending.kind=="treasure" and (not _integer_between(pending.get("treasure"),90,96) or not _integer_between(pending.get("guild"),0,99) or not _integer_between(pending.get("seller"),79,118) or not _integer_between(pending.get("phase"),0,5)):
 			return false
 		if pending.kind in ["letter","treaty"] and (int(title)==0 or not _integer_between(pending.get("adversary"),0,5) or pending.adversary==pending.nation or pending.target!=1 or not pending.get("delivered") is bool):
+			return false
+		if pending.has("finding_id") and (pending.kind != "discovery" or not _integer_between(pending.finding_id, Discovery.FIRST_VILLAGE_ID, Discovery.FIRST_VILLAGE_ID + Discovery.VILLAGES.data.size() - 1)):
 			return false
 	rank=int(title)
 	invitation=int(notice)

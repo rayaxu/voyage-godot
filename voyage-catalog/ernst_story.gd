@@ -24,7 +24,7 @@ const STARTING_SAILORS := 20
 const STARTING_SUPPLIES := 400
 
 const LINES = preload("res://data/ernst_dialogue.json")
-## 已核对的场景页 → story_zh 消息编号区间；没登记的场景仍读 LINES。
+## 已核对的场景页 → story_zh 消息编号区间。
 const STORY_MAP = preload("res://data/ernst_story_map.json")
 const StoryPlayer = preload("res://story_player.gd")
 var player_names := ["恩斯特", "洛佩斯"]
@@ -170,40 +170,17 @@ func is_complete() -> bool:
 func text() -> String:
 	if scene.is_empty():
 		return ""
-	var mapped := _mapped_text()
+	var span := StoryPlayer.page_span(STORY_MAP.data["scenes"], scene, page)
+	var mapped := StoryPlayer.span_narrative("ernst", span, player_names[0], player_names[1])
 	if not mapped.is_empty():
 		return mapped
-	return LINES.data[scene][page]
-
-
-## 场景 → story_zh 消息编号的对照表（只登记核对过的场景）。
-func _mapped_text() -> String:
-	var pages: Array = (STORY_MAP.data.get("scenes", {}) as Dictionary).get(scene, [])
-	if page < 0 or page >= pages.size():
-		return ""
-	var span: Array = pages[page]
-	var first := StoryPlayer.record("ernst", "%04d" % int(span[0]),
-		str(player_names[0]), str(player_names[1]))
-	if first.is_empty():
-		return ""
-	var bodies: Array[String] = []
-	for id in range(int(span[0]), int(span[1]) + 1):
-		var entry := StoryPlayer.record("ernst", "%04d" % id,
-			str(player_names[0]), str(player_names[1]))
-		if entry.is_empty() or bool(entry["name_only"]):
-			continue
-		bodies.append(str(entry["text"]))
-	if bodies.is_empty():
-		return str(first["speaker"])
-	return "%s　%s" % [str(first["speaker"]), " / ".join(bodies)]
+	return StoryPlayer.legacy_narrative("ernst", LINES.data[scene][page], player_names[0], player_names[1])
 
 
 ## 当前页对应的消息编号（没接入就返回空串）。
 func script_message_id() -> String:
-	var pages: Array = (STORY_MAP.data.get("scenes", {}) as Dictionary).get(scene, [])
-	if page < 0 or page >= pages.size():
-		return ""
-	return "%04d" % int((pages[page] as Array)[0])
+	var span := StoryPlayer.page_span(STORY_MAP.data["scenes"], scene, page)
+	return "" if span.is_empty() else "%04d" % int(span[0])
 
 
 func actions() -> Array[Dictionary]:

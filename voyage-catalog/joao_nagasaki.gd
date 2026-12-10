@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Dialogue := preload("res://joao_dialogue.gd")
+
 enum {WAITING, TO_NAGASAKI, COMPLETE}
 
 const FAME_REQUIRED := 30000
@@ -106,8 +108,14 @@ func is_japan_unlocked() -> bool:
 	return stage >= TO_NAGASAKI
 
 
-func text() -> String:
-	return "" if scene.is_empty() else LINES[scene][page]
+func text(player_names: Array = Dialogue.DEFAULT_NAMES) -> String:
+	if not LINES.has(scene):
+		return ""
+	return Dialogue.text("nagasaki", scene, page, LINES[scene][page], player_names)
+
+
+func script_message_id() -> String:
+	return Dialogue.message_id("nagasaki", scene, page)
 
 
 func actions() -> Array[Dictionary]:

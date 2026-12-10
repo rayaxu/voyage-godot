@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Dialogue := preload("res://joao_dialogue.gd")
+
 const Duel = preload("res://joao_yard_duel.gd")
 const FAME_REQUIRED := 8000
 const TAVERN := 1
@@ -158,10 +160,14 @@ func enter(port: String, slot: int, tick: int, fame: int, is_open: bool, sea_day
 	return not scene.is_empty()
 
 
-func text() -> String:
-	if scene.is_empty():
+func text(player_names: Array = Dialogue.DEFAULT_NAMES) -> String:
+	if not LINES.has(scene):
 		return ""
-	return LINES[scene][page]
+	return Dialogue.text("pursuit", scene, page, LINES[scene][page], player_names)
+
+
+func script_message_id() -> String:
+	return Dialogue.message_id("pursuit", scene, page)
 
 
 func actions() -> Array[Dictionary]:

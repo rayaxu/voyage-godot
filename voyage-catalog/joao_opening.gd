@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Verified in the MD E040F0DA shop records ($0D851C, $0D8544, $0D8472).
+const JoaoDialogue := preload("res://joao_dialogue.gd")
 const Finale = preload("res://joao_finale.gd")
 const NavalBattle = preload("res://naval_battle.gd")
 const FleetContacts = preload("res://sea_fleet_encounters.gd")
@@ -16,6 +17,7 @@ const FleetCatalog = preload("res://fleet_contacts_catalog.gd")
 const FleetYard = preload("res://fleet_shipyard.gd")
 const Outfitter = preload("res://outfitter.gd")
 const GuildJobs = preload("res://guild_jobs.gd")
+const GuildCourtDialogue := preload("res://guild_court_dialogue.gd")
 const RecruitRoster = preload("res://recruit_roster.gd")
 const VoyageExperience = preload("res://voyage_experience.gd")
 const SailingWeather = preload("res://sailing_weather.gd")
@@ -111,6 +113,7 @@ const INTRO := ["summons", "inn_intro", "street", "manor"]
 
 var location := "summons"
 var captain_id := "joao"
+var player_names := JoaoDialogue.DEFAULT_NAMES.duplicate()
 var country_id: int:
 	get:
 		if diplomacy.allegiance>=0: return diplomacy.allegiance
@@ -202,6 +205,8 @@ func sailing_captain_profile() -> Vector2i:
 @warning_ignore("integer_division")
 func explore_village() -> Dictionary:
 	var result := discoveries.explore(_sailors,captain_attribute(7),captain_attribute(3),captain_attribute(5),voyage_experience.combat)
+	if result.status == "found":
+		court.record_discovery(discoveries.village_id)
 	if result.has("casualty_rate"):
 		result.crew_lost = _village_crew_losses(int(result.casualty_rate))
 	return result
@@ -788,11 +793,52 @@ func location_kind() -> String:
 	if location.ends_with("_room"): return "foreign_room"
 	return location
 
+const OPENING_PAGES := {
+	"pier_crown": "恩里科　提督，得赶快带殿下去王宫。",
+	"summons": "洛克　少爷！约翰少爷！又跑到哪儿去了？\n约翰　要是让洛克逮住，又得听他念叨半天。去红鲸亭坐坐吧。",
+	"inn_intro": "露琪亚　约翰，你用鲁特琴伴奏，我来唱，好吗？\n老板娘　露琪亚，你跟公子说话也这么随便！约翰少爷，府上的洛克正到处找您呢。",
+	"street": "约翰　看来躲不过了。我这就回家看看，父亲究竟有什么事。",
+	"manor": "莱昂　约翰，书本上的东西你已经学得够多了。出海去，替我找到传说中的祭司王约翰王国。你的船在造船厂。\n莱昂　洛克，我把他交给你。海上该怎样掌船、怎样带人，你尽管教他。",
+	"square": "从港区可去造船厂领船，也可以到教堂拜访神父。",
+	"yard_delivered": "赫尔墨斯二号已交付。这艘三角帆卡拉维尔船在港内等你。",
+	"yard_offer": "洛克　老师傅，公爵的船可完工了？\n造船师　赫尔墨斯二号早就备好了！跟莱昂公爵当年出海的第一艘船一样，挂三角帆，手生也容易掌舵。",
+	"church_completed": "恩里科已在长崎踏上传教之旅。",
+	"church_recruit": "司祭　这位是方济各会派来的恩里科神父。教廷希望他去日本传教，想请你载他一程。\n约翰　日本？父亲说那是远东海上的美丽岛国。可我连伊比利亚都没离开过啊。\n恩里科　哪怕要走上几年也没关系。请带我去日本吧。",
+	"church_gift": "司祭　约翰少爷，恩里科神父就托付给您了。还有，这些金币请收下，贴补些出海的费用吧。",
+	"church_joined": "恩里科已加入船队，将随约翰一同出航。",
+	"market_no_ship": "交易所老板　您有了船，再来找我吧。",
+	"shop_rapier": "店员为约翰留了一柄刺剑，作为启航的赠礼。",
+	"inn_mother": "露琪亚答应替约翰给母亲捎个口信。",
+	"inn_present": "红鲸亭的老板娘和露琪亚都在。",
+	"home_done": "约翰已经向母亲道过别了。",
+	"home_invitation": "露琪亚捎来了回话。母亲请约翰在晚上十点到午夜之间来宅邸。",
+	"home_closed": "宅邸的门安静地关着。",
+	"pier_no_ship": "洛克提醒约翰，先到造船厂接收公爵为他订造的船。",
+	"pier_after_nagasaki": "船队已备妥，可以出港。",
+	"pier_no_enrico": "赫尔墨斯二号已就绪。出发前，先到教堂与恩里科神父会合。",
+	"pier_no_cash": "洛克　少爷，咱们身上一枚金币都没有。红鲸亭的老板娘跟公爵是老相识，也许能帮得上忙。\n出港所职员　打算现在启航吗？",
+	"pier_ready": "赫尔墨斯二号已备妥。洛克和恩里科都在船上。",
+	"bordeaux_inn": "旅馆老板　多明戈？他刚跟一个人匆匆往造船厂那边去了。",
+	"seville_manor": "洛克　提督，这座宅邸上了锁，我们进不去。",
+	"church_accept": "约翰　谢谢您。那我就不客气了。",
+	"church_donate": "约翰　司祭，我不能收您这么贵重的金币。请替我捐给那些生活困苦的人吧。\n司祭　您真是位虔诚的人。愿上帝保佑您。",
+	"church_decline": "约翰　不行，我不能再给您添麻烦了。\n司祭　您真是位谦逊的人。",
+}
+
+
+func _opening_line(scene: String) -> String:
+	return _opening_dialogue(scene, 0, OPENING_PAGES[scene])
+
+
+func _opening_dialogue(scene: String, page: int, fallback: String) -> String:
+	return JoaoDialogue.text("opening", scene, page, fallback, player_names) if captain_id == "joao" else fallback
+
+
 func narrative_text() -> String:
 	if not ali.scene.is_empty():
-		var line:String=ali.text()
-		if ali.scene=="second_sultan":line=line.replace("{allies}",str(economy.allied_port_count(2)))
-		return line
+		if ali.scene in ["first_sultan", "second_sultan"]:
+			return ali.text(economy.allied_port_count(2))
+		return ali.text()
 	if captain_id=="ali" and ali.stage==Ali.RAISE_FUNDS and location.ends_with("_room") and seville_slot==8 and current_port_id()==13:return "夏洛克给宅邸的报价是 %d 块金锭（%d 金币）。" % [ali.quotation,ali.quotation*10000]
 	if not otto.scene.is_empty(): return otto.text()
 	if not campaign.scene.is_empty():return campaign.text()
@@ -803,66 +849,68 @@ func narrative_text() -> String:
 		if not chart.trained: return "绘图师可以教授制图术。航海术、知识、直感三项能力均须达到 75。"
 		return "绘图师愿意接受你在海上测绘的成果。"
 	if captain_id != "joao" and location == "sea": return ship_name + "正在航行。"
-	if not finale.scene.is_empty(): return finale.text()
+	if not finale.scene.is_empty(): return finale.text(player_names)
 	if finale.is_complete(): return "约翰·法雷尔航海记　完"
-	if not nagasaki.scene.is_empty(): return nagasaki.text()
+	if not nagasaki.scene.is_empty(): return nagasaki.text(player_names)
 	if massawa.is_battle():
 		return "海战　旗舰已抵达战场边缘，可以撤退。" if massawa.at_battle_edge else "海战　旗舰距北侧边界还有 %d 格，本回合可向北机动 3 格。" % (massawa.edge_steps_remaining * 3)
-	if not massawa.scene.is_empty(): return massawa.text()
+	if not massawa.scene.is_empty(): return massawa.text(player_names)
 	if pursuit.stage == 16 and pursuit.scene.is_empty():
 		return "海战　十回合内未分胜负。选择机动，拉开与敌舰的距离。"
-	if not pursuit.scene.is_empty(): return pursuit.text()
-	if not crown.scene.is_empty(): return crown.text()
-	if location == "pier" and crown.stage == 2: return "恩里科　提督，得赶快带殿下去王宫。"
+	if not pursuit.scene.is_empty(): return pursuit.text(player_names)
+	if not crown.scene.is_empty(): return crown.text(player_names)
+	if location == "pier" and crown.stage == 2: return _opening_line("pier_crown")
 	if location == "palace": return _court_status()
-	if tavern_page >= 0: return MISSING_LINES[tavern_page]
-	if farewell_page >= 0: return FAREWELL_LINES[farewell_page]
-	if mother_page >= 0: return MOTHER_LINES[mother_page]
+	if tavern_page >= 0: return _opening_dialogue("missing", tavern_page, MISSING_LINES[tavern_page])
+	if farewell_page >= 0: return _opening_dialogue("farewell", farewell_page, FAREWELL_LINES[farewell_page])
+	if mother_page >= 0: return _opening_dialogue("mother", mother_page, MOTHER_LINES[mother_page])
+	var guild_line := _guild_room_dialogue()
+	if not guild_line.is_empty(): return guild_line
 	match location_kind():
-		"summons": return "洛克　少爷！约翰少爷！又跑到哪儿去了？\n约翰　要是让洛克逮住，又得听他念叨半天。去红鲸亭坐坐吧。"
-		"inn_intro": return "露琪亚　约翰，你用鲁特琴伴奏，我来唱，好吗？\n老板娘　露琪亚，你跟公子说话也这么随便！约翰少爷，府上的洛克正到处找您呢。"
-		"street": return "约翰　看来躲不过了。我这就回家看看，父亲究竟有什么事。"
-		"manor": return "莱昂　约翰，书本上的东西你已经学得够多了。出海去，替我找到传说中的祭司王约翰王国。你的船在造船厂。\n莱昂　洛克，我把他交给你。海上该怎样掌船、怎样带人，你尽管教他。"
-		"square": return "从港区可去造船厂领船，也可以到教堂拜访神父。"
+		"summons": return _opening_line("summons")
+		"inn_intro": return _opening_line("inn_intro")
+		"street": return _opening_line("street")
+		"manor": return _opening_line("manor")
+		"square": return _opening_line("square")
 		"yard":
-			return "赫尔墨斯二号已交付。这艘三角帆卡拉维尔船在港内等你。" if _ship else "洛克　老师傅，公爵的船可完工了？\n造船师　赫尔墨斯二号早就备好了！跟莱昂公爵当年出海的第一艘船一样，挂三角帆，手生也容易掌舵。"
+			return _opening_line("yard_delivered") if _ship else _opening_line("yard_offer")
 		"church":
-			if nagasaki.stage == Nagasaki.COMPLETE: return "恩里科已在长崎踏上传教之旅。"
+			if nagasaki.stage == Nagasaki.COMPLETE: return _opening_line("church_completed")
 			if not _enrico:
-				return "司祭　这位是方济各会派来的恩里科神父。教廷希望他去日本传教，想请你载他一程。\n约翰　日本？父亲说那是远东海上的美丽岛国。可我连伊比利亚都没离开过啊。\n恩里科　哪怕要走上几年也没关系。请带我去日本吧。"
+				return _opening_line("church_recruit")
 			if _second_church_visit and _church_gift == "pending" and _sea_days == 0:
-				return "司祭　约翰少爷，恩里科神父就托付给您了。还有，这些金币请收下，贴补些出海的费用吧。"
-			return "恩里科已加入船队，将随约翰一同出航。"
-		"market": return "" if _ship else "交易所老板　您有了船，再来找我吧。"
+				return _opening_line("church_gift")
+			return _opening_line("church_joined")
+		"market": return "" if _ship else _opening_line("market_no_ship")
 		"bank": return "" if at_bank() else "门关着。港内时间　" + Seville.clock_text(seville_tick)
 		"shop":
-			if _may_claim_rapier(): return "店员为约翰留了一柄刺剑，作为启航的赠礼。"
+			if _may_claim_rapier(): return _opening_line("shop_rapier")
 			if not Outfitter.is_open(seville_tick): return "门关着。港内时间　" + Seville.clock_text(seville_tick)
 			return "今夜柜台开放特别库存。" if Outfitter.is_night(seville_tick) else "道具店柜台正在营业。"
 		"inn":
 			if _visited_mother: return ""
-			return "露琪亚答应替约翰给母亲捎个口信。" if _tavern_gift else "红鲸亭的老板娘和露琪亚都在。"
+			return _opening_line("inn_mother") if _tavern_gift else _opening_line("inn_present")
 		"home":
 			if _visited_mother:
-				return "约翰已经向母亲道过别了。"
+				return _opening_line("home_done")
 			if _tavern_gift:
-				return "露琪亚捎来了回话。母亲请约翰在晚上十点到午夜之间来宅邸。"
-			return "宅邸的门安静地关着。"
+				return _opening_line("home_invitation")
+			return _opening_line("home_closed")
 		"pier":
-			if not _ship: return "洛克提醒约翰，先到造船厂接收公爵为他订造的船。"
-			if nagasaki.stage == Nagasaki.COMPLETE: return "船队已备妥，可以出港。"
-			if not _enrico: return "赫尔墨斯二号已就绪。出发前，先到教堂与恩里科神父会合。"
+			if not _ship: return _opening_line("pier_no_ship")
+			if nagasaki.stage == Nagasaki.COMPLETE: return _opening_line("pier_after_nagasaki")
+			if not _enrico: return _opening_line("pier_no_enrico")
 			if balance == 0 and not _departed:
-				return "洛克　少爷，咱们身上一枚金币都没有。红鲸亭的老板娘跟公爵是老相识，也许能帮得上忙。\n出港所职员　打算现在启航吗？"
-			return "赫尔墨斯二号已备妥。洛克和恩里科都在船上。"
+				return _opening_line("pier_no_cash")
+			return _opening_line("pier_ready")
 		"sea": return "赫尔墨斯二号正在航行。"
 		"foreign_street": return calendar_text() + "　" + Seville.clock_text(seville_tick)
 		"foreign_room":
 			if location in ["bordeaux_room","madeira_room"] and seville_slot == 4 and tavern_seen and crown.stage == 0:
-				return "旅馆老板　多明戈？他刚跟一个人匆匆往造船厂那边去了。"
+				return _opening_line("bordeaux_inn")
 			if _at_collector():
 				return "你已与这位收藏家签订独家报告契约。" if collector_contract and collector_port == current_port_id() else "收藏家想与你签订契约，由你向他报告旅途中发现的事物。"
-			if captain_id == "joao" and location == "seville_room" and seville_slot == 7: return "洛克　提督，这座宅邸上了锁，我们进不去。"
+			if captain_id == "joao" and location == "seville_room" and seville_slot == 7: return _opening_line("seville_manor")
 			if not facility_open(seville_slot): return "门关着。港内时间　" + Seville.clock_text(seville_tick)
 			if seville_slot == 5: return _court_status()
 			return ""
@@ -1096,6 +1144,8 @@ func _court_status() -> String:
 		status+="\n持有该国的私掠证。"
 	if court.can_deliver(issuer):
 		status+="\n可向该国君主呈交王室委托。"
+	elif court.commission.get("kind") in ["letter", "treaty"] and int(court.commission.adversary) == issuer and court.commission.delivered:
+		status += "\n" + _court_dialogue(court.commission.kind, "foreign_reminder", {}, int(court.commission.nation))
 	if issuer!=int(court.commission.get("nation",-1)):
 		return status
 	var goal: int=court.commission.target
@@ -1112,7 +1162,28 @@ func _court_status() -> String:
 				status+="\n王室委托　赴%s呈递国书。"%contact if court.commission.kind=="letter" else "\n王室委托　赴%s商议条约。"%contact
 		"adventure": status+="\n王室委托　将冒险声望提高到 %d。"%goal
 		"piracy": status+="\n王室委托　将海盗声望提高到 %d。"%goal
+	var allies := economy.allied_port_count(country_id)
+	var stock := merchant_stock(int(court.commission.good))
+	if not court.commission_ready(issuer, _court_fame(), allies, stock, discoveries.findings_count()):
+		var progress := _court_dialogue(court.commission.kind, "progress", {
+			"cargo_shortfall": goal - stock, "allies_target": goal, "relic_name": royal_relic_name(),
+		}, int(court.commission.get("adversary", -1)))
+		if not progress.is_empty(): status += "\n" + progress
 	return status
+
+
+func _court_dialogue(kind: String, event: String, values: Dictionary = {}, nation := -1) -> String:
+	return GuildCourtDialogue.render("court", kind, event, _dialogue_player(), values, nation)
+
+
+func _court_finding_name(commission: Dictionary) -> String:
+	var id := int(commission.get("finding_id", -1))
+	if id < 0 and int(commission.target) == 1:
+		var findings: Array = discoveries.export_state().findings
+		if not findings.is_empty(): id = int(findings[0])
+	if id < 0:
+		return ""
+	return discoveries.VILLAGES.data[id - discoveries.FIRST_VILLAGE_ID].finding
 
 
 func _announce_court_invitation(slot: int) -> void:
@@ -1238,12 +1309,25 @@ func _court_action(action_id: String, ship_name_input := "") -> bool:
 					break
 			if Court.leading_career(fame)=="trade" and assignment>=2:
 				objective.envoy="letter" if assignment==2 else "treaty"
-			return court.begin_commission(issuer,country_id,fame,allies,chosen,(_bank_elapsed_days+court.rank)%2==0 or chosen<0,objective)
+			if not court.begin_commission(issuer,country_id,fame,allies,chosen,(_bank_elapsed_days+court.rank)%2==0 or chosen<0,objective):
+				return false
+			var kind: String = court.commission.kind
+			var briefing := _court_dialogue(kind, "briefing", {
+				"allies_to_add": int(court.commission.target) - allies, "relic_name": royal_relic_name(),
+			})
+			var lines: Array[String] = [briefing]
+			var assignment_line := _court_dialogue(kind, "assignment", {}, int(court.commission.get("adversary", -1)))
+			if not assignment_line.is_empty(): lines.append(assignment_line)
+			var rank_line := _court_dialogue(kind, "first_rank" if court.rank == 0 else "promotion")
+			if not rank_line.is_empty(): lines.append(rank_line)
+			last_receipt = "\n".join(lines)
+			return true
 		"court_deliver":
 			var treaty: bool = court.commission.get("kind")=="treaty"
 			if not court.deliver(issuer): return false
 			diplomacy.deliver_envoy(country_id,issuer,treaty)
-			last_receipt="收到%s王室的答复，请回本国复命。"%Court.COUNTRY_NAMES[issuer]
+			last_receipt = _court_dialogue(court.commission.kind, "foreign_reply", {}, int(court.commission.nation))
+			last_receipt += "\n收到%s王室的答复，请回本国复命。"%Court.COUNTRY_NAMES[issuer]
 			return true
 		"court_privateer":
 			if not Court.eligible_for_privateer(issuer,fleet_flag(),fame) or has_privateer_permit(issuer) or inventory.size()>=Outfitter.PACK_LIMIT: return false
@@ -1251,14 +1335,25 @@ func _court_action(action_id: String, ship_name_input := "") -> bool:
 			last_receipt="收到%s王室颁发的私掠证。"%Court.COUNTRY_NAMES[issuer]
 			return true
 		"court_complete":
-			var good: int=court.commission.good
-			var units: int=court.commission.target
+			var commission := court.commission
+			var good: int=commission.good
+			var units: int=commission.target
 			var relic:=royal_relic_name()
 			if not relic.is_empty() and relic not in inventory:return false
 			if not court.complete_commission(issuer,fame,allies,merchant_stock(good),discoveries.findings_count()):return false
 			if captain_id=="ali": ali.noble_rank=1
 			if good>=0:take_goods(good,units)
-			last_receipt="王室确认委托完成，授予第 %d 级爵位。"%court.rank
+			var event := "complete"
+			var finding := _court_finding_name(commission) if commission.kind == "discovery" else ""
+			if commission.kind == "discovery" and finding.is_empty():
+				event = "complete_legacy"
+			elif commission.kind == "alliance" and court.rank > 1:
+				event = "complete_promotion"
+			var completion := _court_dialogue(commission.kind, event, {
+				"allies_actual": allies, "finding_name": finding, "relic_name": relic,
+			})
+			last_receipt = "王室确认委托完成，授予第 %d 级爵位。"%court.rank
+			if not completion.is_empty(): last_receipt = completion + "\n" + last_receipt
 			if not relic.is_empty():
 				inventory.erase(relic)
 				last_receipt += "献宝赏金实收 %d 金币。" % credit_cash(100000)
@@ -1860,15 +1955,15 @@ func act(action_id: String, inn_hour: int = 8, donation: int = 0, ship_name_inpu
 		"accept_gift":
 			_church_gift = "kept"
 			credit_cash(1000)
-			last_receipt = "约翰　谢谢您。那我就不客气了。"
+			last_receipt = _opening_line("church_accept")
 		"donate_gift":
 			_church_gift = "donated"
 			devotion_luck = 100
 			raid_luck_loss = 0
-			last_receipt = "约翰　司祭，我不能收您这么贵重的金币。请替我捐给那些生活困苦的人吧。\n司祭　您真是位虔诚的人。愿上帝保佑您。"
+			last_receipt = _opening_line("church_donate")
 		"decline_gift":
 			_church_gift = "declined"
-			last_receipt = "约翰　不行，我不能再给您添麻烦了。\n司祭　您真是位谦逊的人。"
+			last_receipt = _opening_line("church_decline")
 		"tavern_gift":
 			farewell_page = 0
 		"farewell_next":
@@ -2592,7 +2687,11 @@ func sea_event_portrait() -> String:
 
 
 func sea_event_text() -> String:
-	return STOWAWAY_LINES[_stowaway_step][2] if sea_event_active else ""
+	if not sea_event_active:
+		return ""
+	var line: Array = STOWAWAY_LINES[_stowaway_step]
+	var shown := _opening_dialogue("stowaway", _stowaway_step, "%s　%s" % [line[0], line[2]])
+	return shown.split("　", true, 1)[1]
 
 
 func _advance_stowaway() -> void:
@@ -3651,6 +3750,78 @@ func _guild_terms(pending: Dictionary) -> Dictionary:
 		"facility": int(person.facility), "drink": int(person.drink_cost) if person.facility == 1 else 0}, true)
 
 
+func _dialogue_player() -> Array:
+	var names: Array = {
+		"ali": ali.player_names, "catalina": campaign.player_names, "ernst": ernst.player_names,
+		"otto": otto.player_names, "pietro": pietro.player_names, "joao": player_names,
+	}[captain_id]
+	var defaults: Array = GuildCourtDialogue.Player.DEFAULT_NAMES[captain_id]
+	return [defaults[0] if str(names[0]).is_empty() else names[0], defaults[1] if str(names[1]).is_empty() else names[1]]
+
+
+func _guild_dialogue(kind: String, event: String, terms: Dictionary, days := 0, shortfall := 0) -> String:
+	var destination := int(terms.destination)
+	var borrower := str(terms.get("name", ""))
+	if kind == "debt" and borrower.is_empty():
+		borrower = str(recruit_roster.officer_whereabouts(int(terms.debtor)).get("name", ""))
+	var parts := borrower.split("·", true, 1)
+	return GuildCourtDialogue.render("guild", kind, event, _dialogue_player(), {
+		"origin_port": discoveries.PORTS.data[int(terms.origin)].name,
+		"destination_port": discoveries.PORTS.data[destination].name if destination >= 0 else "",
+		"borrower_given": parts[0],
+		"borrower_family": parts[1] if parts.size() > 1 else "",
+		"days_left": days, "cargo_shortfall": shortfall, "reward": int(terms.reward),
+		"term_months": GuildJobs.TERM_MONTHS, "pirates_required": GuildJobs.HUNT_TARGET,
+	})
+
+
+func _guild_listings(port: int) -> Dictionary:
+	return guild_jobs.available_at(port, calendar_date(_bank_elapsed_days), voyage_experience.navigation + voyage_experience.navigation_xp)
+
+
+func _guild_room_dialogue() -> String:
+	if not _ship:
+		return ""
+	var slot := _open_facility_slot()
+	if slot not in [0, 6, 8]:
+		return ""
+	var port := current_port_id()
+	var pending := guild_jobs.job
+	if pending.is_empty():
+		if slot != 6:
+			return ""
+		var offers: Array[String] = []
+		for entry: Dictionary in _guild_listings(port).values():
+			var terms := GuildJobs.terms_for(entry)
+			if entry.kind == "letter":
+				terms = terms.merged({"destination": entry.port}, true)
+			offers.append(_guild_dialogue(entry.kind, "offer", terms))
+		return "\n\n".join(offers)
+	var kind: String = pending.kind
+	var terms := _guild_terms(pending)
+	var at_origin := port == int(terms.origin) and slot == GuildJobs.origin_slot(kind)
+	if pending.phase == GuildJobs.REFERRAL and at_origin:
+		if kind == "debt" and int(terms.debtor) < 0:
+			return ""
+		var event := "no_room" if kind == "transport" and int(terms.quantity) <= 0 else "counter_offer"
+		return _guild_dialogue(kind, event, terms)
+	if pending.phase != GuildJobs.ACTIVE:
+		return ""
+	var at_freight_destination := kind == "transport" and slot == 0 and port == int(terms.destination)
+	if not at_origin and not at_freight_destination:
+		return ""
+	var counter := "origin" if at_origin else "destination"
+	if _bank_elapsed_days > int(pending.deadline):
+		return _guild_dialogue(kind, "expired_" + counter, terms)
+	return _guild_dialogue(kind, "progress_" + counter, terms, _guild_days_left(pending))
+
+
+func _guild_days_left(pending: Dictionary) -> int:
+	if pending.has("issued"):
+		return _guild_clock(int(pending.issued)) + GuildJobs.TERM_MONTHS * GuildJobs.MONTH_TICKS - _guild_clock(_bank_elapsed_days)
+	return int(pending.deadline) - _bank_elapsed_days
+
+
 func guild_job_status() -> String:
 	var pending := guild_jobs.job
 	if pending.is_empty():
@@ -3663,9 +3834,7 @@ func guild_job_status() -> String:
 		if pending.kind == "debt":
 			return "%s · 到%s归还 %d 金币本金，领取报酬" % [label, discoveries.PORTS.data[terms.origin].name, terms.principal]
 		return "%s · 回%s领赏" % [label, discoveries.PORTS.data[terms.origin].name]
-	var remaining := int(pending.deadline) - _bank_elapsed_days
-	if pending.has("issued"):
-		remaining = _guild_clock(int(pending.issued)) + 30 - _guild_clock(_bank_elapsed_days)
+	var remaining := _guild_days_left(pending)
 	var time := "已逾期" if remaining < 0 else "尚余 %d 天" % remaining
 	if pending.kind == "hunt":
 		return "%s · %s · 击败一名海盗提督" % [label, time]
@@ -3694,10 +3863,10 @@ func _offer_guild_jobs(options: Array[Dictionary]) -> void:
 	var pending := guild_jobs.job
 	if pending.is_empty():
 		if slot == 6:
-			var listings := guild_jobs.available_at(port, calendar_date(_bank_elapsed_days), voyage_experience.navigation + voyage_experience.navigation_xp)
+			var listings := _guild_listings(port)
 			for id: String in listings:
 				var entry: Dictionary = listings[id]
-				var detail: String = "1 名 · 10000 金币" if entry.kind == "hunt" else discoveries.PORTS.data[entry.port].name
+				var detail: String = "%d 名 · %d 金币" % [GuildJobs.HUNT_TARGET, GuildJobs.TEMPLATES.hunt.reward] if entry.kind == "hunt" else discoveries.PORTS.data[entry.port].name
 				if entry.kind == "transport":
 					var freight := GuildJobs.terms_for(entry)
 					detail += " → " + str(discoveries.PORTS.data[freight.destination].name)
@@ -3735,10 +3904,10 @@ func _offer_guild_jobs(options: Array[Dictionary]) -> void:
 func _guild_clock(day: int) -> int:
 	var date := calendar_date(day)
 	# The Japanese MD guild counts each month as 30 ticks, including for deadlines.
-	return (date.x - 1501) * 360 + (date.y - 1) * 30 + date.z - 1
+	return ((date.x - 1501) * 12 + date.y - 1) * GuildJobs.MONTH_TICKS + date.z - 1
 
 func _guild_deadline() -> int:
-	var due := _guild_clock(_bank_elapsed_days) + 30
+	var due := _guild_clock(_bank_elapsed_days) + GuildJobs.TERM_MONTHS * GuildJobs.MONTH_TICKS
 	var day := _bank_elapsed_days + 1
 	while _guild_clock(day) <= due:
 		day += 1
@@ -3758,7 +3927,7 @@ func _guild_job_action(action: String) -> bool:
 	if action == "start":
 		if kind == "transport":
 			if terms.quantity <= 0:
-				last_receipt = "货舱空间不足，暂时无法承运。"
+				last_receipt = _guild_dialogue(kind, "no_room", terms)
 				return true
 			if not _load_goods(int(terms.good), int(terms.quantity)):
 				last_receipt = "请腾出可装%s的货舱，共需 %d 个空位。" % [MARKET_DATA.data.names[terms.good], terms.quantity]
@@ -3769,7 +3938,10 @@ func _guild_job_action(action: String) -> bool:
 		if pending.has("borrower"): pending.borrower = terms.debtor
 		if pending.has("slot_seed"): pending.accepted_cargo = [terms.good, terms.quantity]
 		guild_jobs.start(_bank_elapsed_days, _guild_deadline(), calendar_date(_bank_elapsed_days))
+		var accepted := "loaded" if kind == "transport" else "advanced"
 		last_receipt = guild_job_status()
+		if kind != "debt":
+			last_receipt = _guild_dialogue(kind, accepted, terms) + "\n" + last_receipt
 		if terms.has("advance"):
 			last_receipt += "。预付款 %d 金币，实收 %d 金币。" % [terms.advance, advance_paid]
 		return true
@@ -3783,6 +3955,9 @@ func _guild_job_action(action: String) -> bool:
 		if kind != "hunt" and not (kind == "transport" and not cancelled and current_port_id() == int(terms.origin)):
 			economy.trade_fame = GuildJobs.reduced_fame(economy.trade_fame, retained)
 		last_receipt = "已放弃委托。" if cancelled else "委托已逾期，无法领取报酬。"
+		if not cancelled:
+			var event := "expired_destination" if kind == "transport" and current_port_id() != int(terms.origin) else "expired_origin"
+			last_receipt = _guild_dialogue(kind, event, terms) + "\n" + last_receipt
 		if cancelled and kind == "procure":
 			var refunded := mini(balance, int(pending.get("advance_paid", terms.advance)))
 			balance -= refunded
@@ -3813,18 +3988,21 @@ func _guild_job_action(action: String) -> bool:
 				last_receipt = "尚缺 %d 箱货物。" % (needed - supplies)
 				if supplies > 0:
 					last_receipt = "本次交付 %d 箱%s，尚缺 %d 箱。" % [supplies, MARKET_DATA.data.names[terms.good], needed - supplies]
+					last_receipt = _guild_dialogue(kind, "short_delivery", terms, _guild_days_left(pending),
+						needed - supplies) + "\n" + last_receipt
 				return true
 		if kind != "procure":
 			pending.phase = GuildJobs.CLAIM
 			pending.late = _bank_elapsed_days > int(pending.deadline)
-			last_receipt = guild_job_status()
+			var event := "delivered_late" if pending.late else "delivered"
+			last_receipt = _guild_dialogue(kind, event, terms) + "\n" + guild_job_status()
 			return true
 	var reward := int(terms.reward)
 	if kind == "debt":
 		if balance < int(terms.principal):
 			economy.trade_fame = GuildJobs.reduced_fame(economy.trade_fame, 5)
 			guild_jobs.finish()
-			last_receipt = "追回的款项不足，银行拒绝结算。"
+			last_receipt = _guild_dialogue(kind, "principal_missing", terms) + "\n追回的款项不足，银行拒绝结算。"
 			return true
 		balance -= int(terms.principal)
 	if pending.late or (kind == "debt" and _bank_elapsed_days > int(pending.deadline)):
@@ -3842,6 +4020,10 @@ func _guild_job_action(action: String) -> bool:
 		last_receipt = "委托报酬 %d 金币，实收 %d 金币。现款已达上限。" % [reward, credited]
 	else:
 		last_receipt = "收到公会委托报酬 %d 金币。" % reward
+	var event := "settled_late" if reward < int(terms.reward) else "settled"
+	var settlement := _guild_dialogue(kind, event, terms)
+	if not settlement.is_empty():
+		last_receipt = settlement + "\n" + last_receipt
 	return true
 
 
@@ -4314,6 +4496,7 @@ func restore(data: Dictionary) -> bool:
 		if profile != "" and profile != saved_captain: return false
 		saved_discoveries = saved_discoveries.merged({"layout": saved_captain}, true)
 	if not ledger.restore_state(saved_discoveries,next_layout.get("active",PackedByteArray())): return false
+	if next_court.commission.has("finding_id") and not ledger.has_finding(int(next_court.commission.finding_id)): return false
 	if ledger.village_id >= 0 and (data.location != "sea" or saved_loss or saved_stowaway >= 0): return false
 	var attr: Array = SHORE_RECORDS.data[saved_captain].attributes
 	if not _whole_number(data.get("raid_food",0),60) or (data.get("raid_food",0)>0 and ledger.village_id<0):return false

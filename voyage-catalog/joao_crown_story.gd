@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Dialogue := preload("res://joao_dialogue.gd")
+
 const Duel = preload("res://joao_yard_duel.gd")
 const TEXT = preload("res://data/joao_crown_story.json")
 const STAGES := ["before_yard", "rescued", "identified", "defeated", "acquitted", "rewarded", "complete"]
@@ -43,9 +45,14 @@ func enter(room: String, seen: bool, is_open: bool) -> void:
 		5:
 			if room == "pier": scene = "farewell"
 
-func text() -> String:
-	if not TEXT.data.has(scene): return ""
-	return TEXT.data[scene][page]
+func text(player_names: Array = Dialogue.DEFAULT_NAMES) -> String:
+	if not TEXT.data.has(scene):
+		return ""
+	return Dialogue.text("crown", scene, page, TEXT.data[scene][page], player_names)
+
+
+func script_message_id() -> String:
+	return Dialogue.message_id("crown", scene, page)
 
 func actions() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

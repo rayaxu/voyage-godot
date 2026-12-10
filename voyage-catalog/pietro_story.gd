@@ -6,6 +6,8 @@ enum { CREDITORS, CAMILO, SPONSOR, LISBON_OFFICE, MEDAL_OFFER, FIND_MEDAL,
 	FIND_STAFF, ZIPANG_MESSAGE, JAPAN, RESCUE, HOME, COMPLETE }
 const PORTS = preload("res://data/adventure_ports.json")
 const TEXT = preload("res://data/pietro_dialogue.json")
+const STORY_MAP = preload("res://data/pietro_story_map.json")
+const StoryPlayer = preload("res://story_player.gd")
 const MEDAL_MAP := "黄金徽章藏宝图"
 const STAFF_MAP := "圣者之杖藏宝图"
 const MEDAL := "黄金徽章"
@@ -31,6 +33,7 @@ var guardian_port := -1
 var rescue_port := -1
 var japan_flags := 0
 var seed := randi()
+var player_names := ["皮耶特罗", "康迪"]
 
 func is_complete() -> bool:
 	return stage == COMPLETE
@@ -97,10 +100,47 @@ func _open(cue: String, port: int, slot: int) -> void:
 
 func text() -> String:
 	if scene.is_empty(): return ""
-	var line: String = TEXT.data[scene][page]
-	for pair in [["{fortune}",fortune_port],["{guardian}",guardian_port],["{rescue}",rescue_port]]:
-		if int(pair[1]) >= 0: line = line.replace(pair[0], PORTS.data[int(pair[1])].name)
-	return line
+	var port := -1
+	var slot_name := "名称19"
+	var legacy_token := ""
+	match scene:
+		"rumor", "guardian":
+			port = fortune_port
+			legacy_token = "{fortune}港"
+		"fortune":
+			port = guardian_port
+			legacy_token = "{guardian}港"
+		"rescue":
+			port = rescue_port if rescue_port >= 0 else scene_port
+			slot_name = "名称1"
+			legacy_token = "{rescue}港"
+	var names := {}
+	if port >= 0 and port < PORTS.data.size():
+		names[slot_name] = str(PORTS.data[port].name)
+	# 救起的老人要到 0276 才表明身份。
+	var aliases := {"法布里斯": "老人"} if scene == "rescue" and page < 8 else {}
+	var mapped := StoryPlayer.span_narrative("pietro", _message_span(), player_names[0],
+		player_names[1], names, aliases)
+	if not mapped.is_empty():
+		return mapped
+	var fallback := StoryPlayer.legacy_narrative("pietro", TEXT.data[scene][page],
+		player_names[0], player_names[1])
+	if not legacy_token.is_empty():
+		var port_label := str(names[slot_name]) + "港" if names.has(slot_name) else "附近港口"
+		fallback = fallback.replace(legacy_token, port_label)
+	return fallback
+
+
+func _message_span() -> Array:
+	# 0206 属于守杖人的分支。买图分支共用页号，仍由卡米洛提醒。
+	if scene == "full_bag" and stage != GUARDIAN:
+		return []
+	return StoryPlayer.page_span(STORY_MAP.data["scenes"], scene, page)
+
+
+func script_message_id() -> String:
+	var span := _message_span()
+	return "" if span.is_empty() else "%04d" % int(span[0])
 
 func actions() -> Array[Dictionary]:
 	if scene == "sponsor_question":

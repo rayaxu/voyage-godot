@@ -2,15 +2,17 @@ $ErrorActionPreference = 'Continue'
 $env:APPDATA = 'F:\dsh\tools\godot-appdata'
 $godot = 'F:\dsh\tools\Godot_v4.5.2-stable_win64_console.exe'
 $root = 'F:\dsh\voyage-godot'
-$log = Join-Path $root 'work\regression-2026-12-09.log'
+$log = Join-Path $env:APPDATA ("regression-{0}.log" -f (Get-Date -Format 'yyyy-MM-dd-HHmmss'))
 "# regression run $(Get-Date -Format o)" | Set-Content -Path $log -Encoding utf8
+$failed = 0
 
 Push-Location $root
 try {
     $smoke = & $godot --headless --path voyage-catalog --quit-after 120 2>&1
     "## smoke --quit-after 120" | Add-Content -Path $log -Encoding utf8
-    ($smoke | Select-Object -Last 25) | Add-Content -Path $log -Encoding utf8
+    $smoke | Add-Content -Path $log -Encoding utf8
     "exit=$LASTEXITCODE" | Add-Content -Path $log -Encoding utf8
+    if ($LASTEXITCODE -ne 0) { $failed++ }
 
     $scripts = @(
         'work/voyage-finale-prize/prize_qa.gd',
@@ -30,6 +32,11 @@ try {
         'work/asset-audit/story_playthrough_qa.gd',
         'work/asset-audit/otto_opening_qa.gd',
         'work/asset-audit/ernst_dialogue_qa.gd',
+        'work/asset-audit/pietro_dialogue_qa.gd',
+        'work/asset-audit/catalina_dialogue_qa.gd',
+        'work/asset-audit/ali_dialogue_qa.gd',
+        'work/asset-audit/joao_dialogue_qa.gd',
+        'work/asset-audit/guild_court_dialogue_qa.gd',
         'work/asset-audit/ship_art_qa.gd',
         'work/dos-reference/daily_qa.gd',
         'work/dos-reference/daily_wiring_qa.gd',
@@ -42,10 +49,13 @@ try {
         $path = Join-Path $root $script
         $out = & $godot --headless --path voyage-catalog --script $path 2>&1
         "## $script exit=$LASTEXITCODE" | Add-Content -Path $log -Encoding utf8
-        ($out | Select-Object -Last 12) | Add-Content -Path $log -Encoding utf8
+        if ($LASTEXITCODE -ne 0) { $failed++ }
+        $out | Add-Content -Path $log -Encoding utf8
     }
 }
 finally {
     Pop-Location
 }
 "done $(Get-Date -Format o)" | Add-Content -Path $log -Encoding utf8
+Write-Output ("{0}/{1} passed. Log saved to {2}" -f ($scripts.Count + 1 - $failed), ($scripts.Count + 1), $log)
+if ($failed -gt 0) { exit 1 }
