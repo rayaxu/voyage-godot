@@ -50,10 +50,16 @@ const LOCATIONS := {
 	"market": "交易所", "guild": "公会", "bank": "银行", "shop": "道具店", "inn": "红鲸亭", "home": "法雷尔宅邸", "pier": "出港所", "sea": "航海", "regional_pier": "出港所", "seville": "塞维利亚", "seville_room": "塞维利亚", "bordeaux": "波尔多", "bordeaux_room": "波尔多", "madeira": "马德拉", "madeira_room": "马德拉", "massawa": "马萨瓦", "massawa_room": "马萨瓦", "basra": "巴士拉", "basra_room": "巴士拉", "istanbul": "伊斯坦布尔", "istanbul_room": "伊斯坦布尔", "nagasaki": "长崎", "nagasaki_room": "长崎"
 }
 const LISBON_SLOTS := {"inn":1, "pier":3, "home":7, "bank":8, "market":0, "guild":6, "yard":2, "church":10, "shop":9, "palace":5}
+const ROOM_ACTION_SLOTS := {"tavern": 1, "lodging": 4, "fortune": 11}
+const INTRO_ROOM_SLOTS := {"inn_intro": 1, "manor": 7}
 const VISIT_LABELS := {
 	"yard": "去造船厂", "church": "去教堂", "market": "去交易所", "guild": "去公会", "shop": "去道具店",
 	"inn": "去红鲸亭", "home": "回宅邸", "pier": "去出港所", "bank": "去银行"
 }
+const DAY_TICKS := 48
+const OPENING_TICK := 16
+const MOTHER_VISIT_TICK := 44
+const NO_DOOR_CELL := Vector2i(-1, -1)
 const BANK_SLOT := 8
 const BANK_CASH_CAP := 600000000
 const BANK_ACCOUNT_CAP := 1000000
@@ -333,7 +339,7 @@ func love_fortune() -> String:
 
 func _offer_host_conversation(options: Array[Dictionary]) -> void:
 	if location == "inn":
-		if not _visited_mother or not Seville.is_open(1, seville_tick): return
+		if not _visited_mother or not facility_open(1): return
 	elif not location.ends_with("_room") or seville_slot != 1 or not facility_open(1):
 		return
 	var host := local_host()
@@ -669,7 +675,17 @@ var regional_id := -1
 var identity_armed := false
 var tavern_page := -1
 var tavern_seen := false
-var last_receipt := ""
+var last_action_notice := ""
+var last_receipt := "":
+	set(value):
+		last_receipt = value
+		last_action_notice = value
+var door_denied_notice := ""
+var facility_return_cell := NO_DOOR_CELL
+var _denied_facility_slot := -1
+var _visit_sequence := 0
+var _active_visit: Dictionary = {}
+var _forced_entry_cost_ticks := -1
 const MISSING_LINES := [
 	"洛克　提督，有件事我一直放心不下。",
 	"约翰　怎么了，洛克？",
@@ -687,7 +703,7 @@ const MISSING_LINES := [
 	"洛克　说不定是去旅馆了吧。",
 	"约翰　我还是有点担心。我先回旅馆看看。",
 ]
-var seville_tick := 11
+var seville_tick := OPENING_TICK
 var seville_slot := -1
 
 
@@ -700,12 +716,15 @@ func foreign_port() -> String:
 
 func facility_steps() -> Dictionary:
 	var steps := {}
-	if PORT_DOORS.has(foreign_port()):
-		var doors: Dictionary = PORT_DOORS[foreign_port()].data
+	var town := foreign_port()
+	if town.is_empty() and location != "regional_pier":
+		town = "lisbon"
+	if PORT_DOORS.has(town):
+		var doors: Dictionary = PORT_DOORS[town].data
 		for key: String in doors:
 			var pair: Array = doors[key]
 			steps[int(key)] = Vector2i(int(pair[0]), int(pair[1]))
-	else:
+	elif town == "seville":
 		for slot in Seville.STEPS.size():
 			steps[slot] = Seville.STEPS[slot]
 	return steps
@@ -734,20 +753,173 @@ func _audience_pending() -> bool:
 	return location == "massawa_room" and seville_slot == 7 and massawa.stage in [Massawa.RETURN_AUDIENCE, Massawa.SIEGE_RUMOR, Massawa.DEFENSE_AUDIENCE, Massawa.CORONATION]
 
 func facility_open(slot: int) -> bool:
-	if captain_id=="otto" and slot==7 and current_port_id()==1 and otto.stage==Otto.APPOINTMENT and not otto.challenged:return true
-	if captain_id=="ali" and current_port_id()==0 and slot==7:return ali.stage==Ali.DUCHESS
-	if captain_id == "catalina" and slot == 7:
+	return facility_steps().has(slot) and _facility_open_at(slot, _facility_tick(slot))
+
+
+func _facility_open_at(slot: int, tick: int) -> bool:
+	if not Seville.is_open(slot, tick):
+		return false
+	if slot != 7:
+		return not Harbors.exterior_only(current_port_id(), slot)
+	return _residence_open(tick)
+
+
+func _residence_open(tick: int) -> bool:
+	if captain_id == "joao" and current_port_id() == 0:
+		if location in ["street", "manor"] or (tavern_seen and crown.stage in [2, 4]):
+			return true
+		if nagasaki.stage == Nagasaki.TO_NAGASAKI:
+			return true
+		return not _departed and _tavern_gift and not _visited_mother and tick >= MOTHER_VISIT_TICK
+	if captain_id=="otto" and current_port_id()==1 and otto.stage==Otto.APPOINTMENT and not otto.challenged:return true
+	if captain_id=="ali" and current_port_id()==0:return ali.stage==Ali.DUCHESS
+	if captain_id == "catalina":
 		if foreign_port() == "seville": return campaign.stage <= Catalina.SEIZURE
 		if foreign_port() == "lisbon": return campaign.stage in [Catalina.PEROT_TIP, Catalina.FIFTEEN_THOUSAND, Catalina.CAPTIVE, Catalina.LISBON_MANOR]
 		if foreign_port() == "massawa": return campaign.stage >= Catalina.AKSUM
-	if captain_id == "pietro" and foreign_port() == "lisbon" and slot == 7: return pietro.stage >= Pietro.SPONSOR
-	if captain_id == "ernst" and current_port_id() == Ernst.CHANG_AN and slot == 7: return ernst.stage >= Ernst.FIND_HOME
-	if slot == 7 and foreign_port() == "sakai": return finale.stage == Finale.SAKAI_VISIT
-	if foreign_port() == "massawa" and slot == 7:
+	if captain_id == "pietro" and foreign_port() == "lisbon": return pietro.stage >= Pietro.SPONSOR
+	if captain_id == "ernst" and current_port_id() == Ernst.CHANG_AN: return ernst.stage >= Ernst.FIND_HOME
+	if foreign_port() == "sakai": return finale.stage == Finale.SAKAI_VISIT
+	if foreign_port() == "massawa":
 		return massawa.stage in [Massawa.FIRST_AUDIENCE, Massawa.PIETRO_PLAN, Massawa.RETURN_AUDIENCE, Massawa.SIEGE_RUMOR, Massawa.DEFENSE_AUDIENCE, Massawa.PIETRO_DELIVERY, Massawa.CORONATION, Massawa.FAREWELL, Massawa.COMPLETE]
-	if slot == 7:
-		return foreign_port() == "bordeaux" or Harbors.mansion_open(current_port_id())
-	return not Harbors.exterior_only(current_port_id(), slot) and Seville.is_open(slot, seville_tick)
+	return foreign_port() == "bordeaux" or Harbors.mansion_open(current_port_id())
+
+
+static func _room_slot(room: String, slot: int) -> int:
+	if room.ends_with("_room"):
+		return slot
+	return int(LISBON_SLOTS.get(room, INTRO_ROOM_SLOTS.get(room, -1)))
+
+
+func _visit_is_current() -> bool:
+	return not _active_visit.is_empty() and int(_active_visit.port_id) == current_port_id() \
+		and int(_active_visit.slot) == _room_slot(location, seville_slot)
+
+
+func _facility_tick(slot := -1) -> int:
+	if _visit_is_current() and not _active_visit.clock_committed and (slot == -1 or slot == int(_active_visit.slot)):
+		return int(_active_visit.entry_tick)
+	return seville_tick
+
+
+func _begin_facility_visit(slot: int, street: String, cost: int) -> void:
+	_visit_sequence += 1
+	var place := daily_place()
+	if not place.is_empty() and cost > 0:
+		daily_visits[place] = int(daily_visits.get(place, 0)) + 1
+	_active_visit = {"visit_id": _visit_sequence, "port_id": current_port_id(), "slot": slot,
+		"entry_day": _bank_elapsed_days, "entry_tick": seville_tick, "entry_cost": cost,
+		"clock_committed": cost == 0, "return_cell": facility_steps().get(slot, NO_DOOR_CELL),
+		"return_location": street, "greeting": Daily.visit_greeting(captain_id, place, _visit_sequence,
+			int(daily_visits.get(place, 0)), _bank_elapsed_days, seville_tick)}
+
+
+func _finish_facility_visit(wake_tick := -1) -> void:
+	var cost := 0
+	if not _active_visit.is_empty():
+		facility_return_cell = _active_visit.return_cell
+		if not _active_visit.clock_committed:
+			cost = int(_active_visit.entry_cost)
+		_active_visit = {}
+	if wake_tick >= 0:
+		_advance_bank_calendar(1)
+		seville_tick = wake_tick
+	elif seville_tick + cost >= DAY_TICKS:
+		_advance_bank_calendar(1)
+		seville_tick = 0
+	else:
+		seville_tick += cost
+
+
+func _return_from_facility(wake_tick := -1) -> void:
+	var street := foreign_port() if location.ends_with("_room") else "square"
+	if _visit_is_current():
+		street = _active_visit.return_location
+	else:
+		facility_return_cell = facility_steps().get(_room_slot(location, seville_slot), NO_DOOR_CELL)
+		_active_visit = {}
+	_finish_facility_visit(wake_tick)
+	location = street
+	seville_slot = -1
+	diplomacy.requested_asylum = -1
+
+
+func _ticks_until_open(slot: int) -> int:
+	for ticks in range(1, DAY_TICKS + 1):
+		if _facility_open_at(slot, (seville_tick + ticks) % DAY_TICKS):
+			return ticks
+	return 0
+
+
+func _deny_door(message: String) -> void:
+	door_denied_notice = message
+	last_receipt = message
+
+
+func _try_enter_facility(slot: int) -> bool:
+	if not facility_steps().has(slot):
+		return false
+	if not _facility_open_at(slot, seville_tick):
+		if _ticks_until_open(slot) > 0:
+			_denied_facility_slot = slot
+			_deny_door("%s现在不营业。港内时间 %s。" % [facility_name(slot), Seville.clock_text(seville_tick)])
+		else:
+			_deny_door("%s的门锁着，暂时无法进入。" % facility_name(slot))
+		return true
+	if slot == 5 and _guard_blocks_palace():
+		return true
+	var street := location
+	if street in FOREIGN_TOWNS or slot == 4:
+		location = (street if street in FOREIGN_TOWNS else "lisbon") + "_room"
+		seville_slot = slot
+	elif street == "summons":
+		location = "inn_intro"
+	elif street == "street":
+		location = "manor"
+	else:
+		location = str(LISBON_SLOTS.find_key(slot))
+	var cost := clampi(_forced_entry_cost_ticks, 1, 3) if _forced_entry_cost_ticks >= 0 else 1 + randi() % 3
+	_begin_facility_visit(slot, street, cost)
+	_on_facility_entry(slot)
+	return true
+
+
+func _on_facility_entry(slot: int) -> void:
+	if slot == 10:
+		prayed_this_visit = false
+		if location == "church" and _enrico:
+			_second_church_visit = true
+	if slot == 3 and _stowaway_step == STOWAWAY_JOINED and discoveries.total() >= 2000:
+		identity_armed = true
+	var tick := _facility_tick(slot)
+	if slot == 1 and location in ["bordeaux_room", "madeira_room"] and identity_armed and not tavern_seen and tick >= 16 and tick <= 35:
+		tavern_page = 0
+	if slot in [2, 3, 5, 7]:
+		_check_crown_entry()
+	_check_pursuit_entry()
+	if slot == 3 and at_supply_pier():
+		_announce_court_invitation(3)
+
+
+func _wait_for_opening(slot: int) -> bool:
+	var ticks := _ticks_until_open(slot)
+	if ticks == 0:
+		return false
+	var arrival := seville_tick + ticks
+	if arrival >= DAY_TICKS:
+		_advance_bank_calendar(1)
+	seville_tick = arrival % DAY_TICKS
+	if _room_slot(location, seville_slot) != slot:
+		return _try_enter_facility(slot)
+	_on_facility_entry(slot)
+	return true
+
+
+func consume_notice() -> String:
+	var notice := last_action_notice
+	last_receipt = ""
+	return notice
+
 
 func _appointment_ticks() -> int:
 	if not location.ends_with("_room"):return 0
@@ -885,8 +1057,9 @@ func narrative_text() -> String:
 		"bank": return "" if at_bank() else "门关着。港内时间　" + Seville.clock_text(seville_tick)
 		"shop":
 			if _may_claim_rapier(): return _opening_line("shop_rapier")
-			if not Outfitter.is_open(seville_tick): return "门关着。港内时间　" + Seville.clock_text(seville_tick)
-			return "今夜柜台开放特别库存。" if Outfitter.is_night(seville_tick) else "道具店柜台正在营业。"
+			var tick := _facility_tick(9)
+			if not Outfitter.is_open(tick): return "门关着。港内时间　" + Seville.clock_text(tick)
+			return "今夜柜台开放特别库存。" if Outfitter.is_night(tick) else "道具店柜台正在营业。"
 		"inn":
 			if _visited_mother: return ""
 			return _opening_line("inn_mother") if _tavern_gift else _opening_line("inn_present")
@@ -956,10 +1129,10 @@ func actions() -> Array[Dictionary]:
 	if farewell_page >= 0:
 		_offer(result, "farewell_next", "继续")
 		return result
-	if not recruitment_port().is_empty() and balance>=10:_offer(result,"tavern_drink","请水手喝酒 · 10 金币")
 	if tavern_page >= 0:
 		_offer(result, "missing_next", "继续")
 		return result
+	if not recruitment_port().is_empty() and balance>=10:_offer(result,"tavern_drink","请水手喝酒 · 10 金币")
 	match location_kind():
 		"summons", "inn_intro": _offer(result, "next", "继续")
 		"street": _offer(result, "go_home", "回家见父亲")
@@ -968,6 +1141,7 @@ func actions() -> Array[Dictionary]:
 			if _ship or crown.stage in [2, 3] or nagasaki.stage == Nagasaki.TO_NAGASAKI: _offer(result, "palace", "去王宫")
 			for id in VISIT_LABELS:
 				_offer(result, id, VISIT_LABELS[id])
+			_offer(result, "lodging", "去旅馆")
 		"yard":
 			if not _ship: _offer(result, "take_ship", "接收赫尔墨斯二号")
 			elif not facility_open(2): _offer(result, "wait_open", "等到开门")
@@ -980,18 +1154,21 @@ func actions() -> Array[Dictionary]:
 				_offer(result, "donate_gift", "托司祭捐给穷人")
 				_offer(result, "decline_gift", "婉谢赠礼")
 		"shop":
-			if _may_claim_rapier():
+			if _at_outfitter() and _may_claim_rapier():
 				_offer(result, "get_rapier", "领取赠礼 · 刺剑")
-			if not Outfitter.is_open(seville_tick):
+			if not _at_outfitter():
 				_offer(result, "wait_open", "等到开门")
 		"inn":
-			if pursuit.stage > 0 and not Seville.is_open(1, seville_tick):
+			if not facility_open(1):
 				_offer(result, "wait_open", "等到开门")
-			if not _tavern_gift:
+			elif not _tavern_gift:
 				_offer(result, "tavern_gift", "向酒馆的朋友道别")
 		"home":
 			if _tavern_gift and not _visited_mother:
-				_offer(result, "night_visit", "拜别母亲" if seville_tick >= 44 else "等到夜间拜别母亲")
+				if _facility_tick(7) >= MOTHER_VISIT_TICK:
+					_offer(result, "night_visit", "拜别母亲")
+				elif not _departed:
+					_offer(result, "wait_open", "等到夜间拜别母亲")
 		"pier", "regional_pier":
 			if location == "regional_pier" and TOWN_IDS.find_key(regional_id) != null:
 				_offer(result, "enter_harbor_town", "进入港口街区")
@@ -999,13 +1176,13 @@ func actions() -> Array[Dictionary]:
 		"sea":
 			if sea_event_active: _offer(result, "sea_event_next", "继续")
 		"guild":
-			if not Seville.is_open(6, seville_tick):
+			if not facility_open(6):
 				_offer(result, "wait_open", "等到开门")
 		"bank":
 			if not at_bank():
 				_offer(result, "wait_open", "等到开门")
 		"palace":
-			if not Seville.is_open(5, seville_tick): _offer(result, "wait_open", "等到开门")
+			if not facility_open(5): _offer(result, "wait_open", "等到开门")
 			_offer(result, "back", "回到港区")
 		"foreign_street":
 			for id: String in street_conversations():
@@ -1063,6 +1240,8 @@ func actions() -> Array[Dictionary]:
 		if _enrico and prize_captain != "enrico": _offer(result, "captain_enrico", "任命恩里科为俘获船船长")
 		if prize_captain != "rocco": _offer(result, "captain_rocco", "任命洛克为俘获船船长")
 	_offer_fleet_yard(result)
+	if not market_sell_rows().is_empty():
+		_offer(result, "sell_all_cargo", "卖出全部船货")
 	if captain_id == "otto" and otto.stage == Otto.LAST_BATTLE and otto.challenged and _bank_elapsed_days < otto.due:
 		if location.ends_with("_room") and seville_slot == 4 and facility_open(4):
 			_offer(result, "otto_wait_date", "在旅馆等到约定日期")
@@ -1071,6 +1250,9 @@ func actions() -> Array[Dictionary]:
 			_offer(result, "otto_wait_meeting", "在酒馆等到约定时刻")
 	if location in VISIT_LABELS:
 		_offer(result, "back", "回到港区")
+	if _denied_facility_slot >= 0:
+		var label := "等到夜间拜别母亲" if _denied_facility_slot == 7 else "等到开门"
+		_offer(result, "wait_open", label)
 	return result
 
 
@@ -1116,7 +1298,7 @@ func _court_issuer() -> int:
 
 
 func _court_open() -> bool:
-	return Seville.is_open(5,seville_tick) if location=="palace" else facility_open(5)
+	return _room_slot(location, seville_slot) == 5 and facility_open(5)
 
 
 func _court_can_enter(issuer: int) -> bool:
@@ -1547,7 +1729,7 @@ func treasure_seller(id: String) -> bool:
 
 func buy_treasure_chart(id: String) -> bool:
 	if not treasure_seller(id) or court.commission.phase!=3 or balance<1000 or inventory.size()>=Outfitter.PACK_LIMIT:return false
-	if recruit_roster.offer(id,current_port_id(),officer_facility(),_bank_elapsed_days,seville_tick).is_empty():return false
+	if recruit_roster.offer(id,current_port_id(),officer_facility(),_bank_elapsed_days,_facility_tick()).is_empty():return false
 	var chart_name:=royal_chart_name()
 	if chart_name in inventory:return false
 	inventory.append(chart_name)
@@ -1631,7 +1813,20 @@ func _offer_departure(list: Array[Dictionary], label: String) -> void:
 
 
 func act(action_id: String, inn_hour: int = 8, donation: int = 0, ship_name_input := "") -> bool:
-	if not actions().any(func(entry: Dictionary): return entry.id == action_id):
+	if action_id == "inn_sleep":
+		action_id = "inn_stay"
+	elif action_id == "back" and location.ends_with("_room"):
+		action_id = "to_street"
+	elif action_id == "unequip_weapon":
+		action_id = "unequip"
+	elif action_id in ROOM_ACTION_SLOTS or action_id == "inn":
+		if location in FOREIGN_TOWNS:
+			action_id = "door_%d" % int(ROOM_ACTION_SLOTS.get(action_id, 1))
+		elif action_id == "tavern":
+			action_id = "inn"
+	var equipment := action_id.begins_with("equip_") or action_id in ["unequip", "unequip_armor"]
+	var options := equipment_options() if equipment else actions()
+	if not options.any(func(entry: Dictionary): return entry.id == action_id):
 		return false
 	if action_id == "court_aid_ship" or action_id.begins_with("fleet_yard_used_"):
 		if not _valid_optional_ship_name(ship_name_input):
@@ -1639,12 +1834,36 @@ func act(action_id: String, inn_hour: int = 8, donation: int = 0, ship_name_inpu
 		ship_name_input = ship_name_input.strip_edges()
 	if action_id == "inn_stay" and (inn_hour < 0 or inn_hour > 23):
 		return false
+	var was_in_visit := _visit_is_current()
+	var performed := _act_authorized(action_id, inn_hour, donation, ship_name_input, equipment)
+	if was_in_visit and not _visit_is_current() and not _active_visit.is_empty():
+		_finish_facility_visit()
+	return performed
+
+
+func _act_authorized(action_id: String, inn_hour: int, donation: int, ship_name_input: String, equipment: bool) -> bool:
 	_departure_confirmation = false
 	if not action_id.begins_with("fleet_yard_handover_"):
 		_flagship_successor = ""
 	if not action_id.begins_with("fleet_yard_confirm_loaded_"):
 		_loaded_sale_vessel = ""
 	last_receipt = ""
+	door_denied_notice = ""
+	var denied_slot := _denied_facility_slot
+	_denied_facility_slot = -1
+	facility_return_cell = NO_DOOR_CELL
+	if equipment:
+		return _apply_outfitter_action(action_id)
+	if action_id.begins_with("door_"):
+		return _try_enter_facility(action_id.trim_prefix("door_").to_int())
+	if location == "square" and (LISBON_SLOTS.has(action_id) or action_id == "lodging"):
+		return _try_enter_facility(int(LISBON_SLOTS.get(action_id, 4)))
+	if (location == "summons" and action_id == "next") or action_id == "go_home":
+		return _try_enter_facility(1 if location == "summons" else 7)
+	if action_id == "wait_open":
+		return _wait_for_opening(denied_slot if denied_slot >= 0 else _room_slot(location, seville_slot))
+	if action_id == "sell_all_cargo":
+		return _sell_all_cargo()
 	if action_id == "host_visit":
 		if balance < 10:
 			last_receipt = "请客需要 10 金币，你带的钱不够。"
@@ -1688,7 +1907,6 @@ func act(action_id: String, inn_hour: int = 8, donation: int = 0, ship_name_inpu
 		last_receipt = "让我们祈祷吧。"
 		return true
 	if action_id == "worship_donate": return _donate_at_worship(donation)
-	if action_id in ["church","door_10"]: prayed_this_visit = false
 	if action_id.begins_with("guild_job_"):
 		return _guild_job_action(action_id.trim_prefix("guild_job_"))
 	if action_id=="treasure_clue":
@@ -1938,11 +2156,10 @@ func act(action_id: String, inn_hour: int = 8, donation: int = 0, ship_name_inpu
 				location = foreign_port()
 				seville_slot = -1
 		return true
-	if action_id.begins_with("outfit_") or action_id.begins_with("equip_") or action_id in ["unequip", "unequip_armor"]:
+	if action_id.begins_with("outfit_"):
 		return _apply_outfitter_action(action_id)
 	match action_id:
-		"next": location = "inn_intro" if location == "summons" else "street"
-		"go_home": location = "manor"
+		"next": location = "street"
 		"accept":
 			_commissioned = true
 			location = "square"
@@ -1984,7 +2201,6 @@ func act(action_id: String, inn_hour: int = 8, donation: int = 0, ship_name_inpu
 				location = foreign_port()
 				seville_slot = -1
 		"night_visit":
-			seville_tick = maxi(seville_tick, 44)
 			mother_page = 0
 		"mother_next":
 			mother_page += 1
@@ -1994,16 +2210,10 @@ func act(action_id: String, inn_hour: int = 8, donation: int = 0, ship_name_inpu
 				if "银发饰" not in inventory: inventory.append("银发饰")
 				location = "square"
 		"get_rapier": inventory.append("刺剑")
-		"to_street":
-			diplomacy.requested_asylum=-1
-			location = foreign_port()
-			seville_slot = -1
+		"to_street", "back":
+			_return_from_facility()
 		"inn_stay":
-			_advance_bank_calendar(1)
-			seville_tick = inn_hour * 2
-			diplomacy.requested_asylum = -1
-			location = foreign_port()
-			seville_slot = -1
+			_return_from_facility(inn_hour * 2)
 		"inn_port_info":
 			last_receipt = inn_port_information()
 		"street_permit_tip":
@@ -2012,57 +2222,30 @@ func act(action_id: String, inn_hour: int = 8, donation: int = 0, ship_name_inpu
 			location = str(TOWN_IDS.find_key(regional_id))
 			regional_id = -1
 			seville_slot = -1
-		"wait_open":
-			var facility := int(LISBON_SLOTS.get(location, seville_slot))
-			var previous_tick := seville_tick
-			while not Seville.is_open(facility, seville_tick):
-				seville_tick = (seville_tick + 1) % 48
-			if seville_tick < previous_tick:
-				_advance_bank_calendar(1)
-		"back":
-			diplomacy.requested_asylum=-1
-			location = "square"
 		"sail": _departure_confirmation = true
 		"confirm_sail": _depart()
 		"cancel_sail": pass
 		"sea_event_next": _advance_stowaway()
 		_:
-			if action_id.begins_with("door_"):
-				seville_slot = action_id.trim_prefix("door_").to_int()
-				location = foreign_port() + "_room"
-			elif action_id.begins_with("report_"):
+			if action_id.begins_with("report_"):
 				var previous_fame := adventure_fame
 				var previous_cash := balance
 				var receipt := discoveries.report(action_id.trim_prefix("report_").to_int(),collector_port)
 				credit_cash(int(receipt.gold))
 				last_receipt = "%s：获得 %d 金币，冒险声望 +%d" % [receipt.finding, maxi(0, balance - previous_cash), adventure_fame - previous_fame]
 			else:
-				if action_id == "church" and _enrico:
-					_second_church_visit = true
-				location = action_id
-	if (location in ["pier", "regional_pier"] or (location.ends_with("_room") and seville_slot == 3)) and _stowaway_step == STOWAWAY_JOINED and discoveries.total() >= 2000:
-		identity_armed = true
-	if action_id == "door_1" and location in ["bordeaux_room","madeira_room"] and identity_armed and not tavern_seen and seville_tick >= 16 and seville_tick <= 35:
-		tavern_page = 0
-	if action_id in ["palace","door_5","wait_open"] and _guard_blocks_palace():
-		return true
-	if action_id in ["home","palace","pier","door_2","door_3","wait_open"]:
-		_check_crown_entry()
-	if action_id.begins_with("door_") or action_id == "wait_open" or action_id in VISIT_LABELS or action_id == "palace":
-		_check_pursuit_entry()
-		if action_id in ["door_3","pier","wait_open"] and at_supply_pier():
-			_announce_court_invitation(3)
+				return false
 	return true
 
 func _check_massawa_entry(audience := false) -> void:
 	if pursuit.stage != 14 or (_audience_pending() and not audience): return
 	var slot := seville_slot if location.ends_with("_room") else int(LISBON_SLOTS.get(location, 3 if location == "regional_pier" else -1))
 	if slot < 0: return
-	var is_open := facility_open(slot) if location.ends_with("_room") else slot == 7 or Seville.is_open(slot, seville_tick)
+	var is_open := location == "regional_pier" or facility_open(slot)
 	if not is_open: return
 	var date := calendar_date(_bank_elapsed_days)
 	if nagasaki.stage == Nagasaki.COMPLETE:
-		finale.enter(current_port_id(), slot, seville_tick, adventure_fame, true, _bank_elapsed_days)
+		finale.enter(current_port_id(), slot, _facility_tick(slot), adventure_fame, true, _bank_elapsed_days)
 		return
 	if massawa.stage == Massawa.COMPLETE:
 		nagasaki.enter(current_port_id(), slot, adventure_fame, true, prize_captain == "enrico")
@@ -2092,17 +2275,17 @@ func _check_pursuit_entry() -> void:
 	_check_massawa_entry()
 	if pursuit.stage == 0: return
 	if location.ends_with("_room"):
-		pursuit.enter(foreign_port(), seville_slot, seville_tick, adventure_fame, facility_open(seville_slot), _sea_days - _departure_day)
+		pursuit.enter(foreign_port(), seville_slot, _facility_tick(seville_slot), adventure_fame, facility_open(seville_slot), _sea_days - _departure_day)
 	elif location == "regional_pier":
 		pursuit.enter("pier_%d" % regional_id, 3, seville_tick, adventure_fame, true, _sea_days - _departure_day)
 	else:
 		if LISBON_SLOTS.has(location):
 			var slot: int = LISBON_SLOTS[location]
-			pursuit.enter("lisbon", slot, seville_tick, adventure_fame, slot == 7 or Seville.is_open(slot, seville_tick), _sea_days - _departure_day)
+			pursuit.enter("lisbon", slot, _facility_tick(slot), adventure_fame, facility_open(slot), _sea_days - _departure_day)
 
 func _check_crown_entry() -> void:
 	if captain_id != "joao": return
-	var open := facility_open(seville_slot) if location.ends_with("_room") else (location != "palace" or Seville.is_open(5,seville_tick))
+	var open := facility_open(_room_slot(location, seville_slot))
 	crown.enter(crown.room_key(location,seville_slot), tavern_seen, open)
 
 
@@ -2112,10 +2295,14 @@ func _depart() -> void:
 			location += "_room"
 			seville_slot = 3
 		return
+	var legacy_departure := not _visit_is_current() or bool(_active_visit.clock_committed)
+	if _visit_is_current():
+		_finish_facility_visit()
 	if not _departed:
-		# Match the first playable sea state, where the first ration has already been deducted.
+		# Preserve the first voyage clock in pier checkpoints that predate visits.
 		if captain_id == "joao":
-			seville_tick = FIRST_DEPARTURE_TICK
+			if legacy_departure:
+				seville_tick = FIRST_DEPARTURE_TICK
 			fleet_contacts.first_joao_departure(sailing_weather.seed)
 		elif captain_id == "otto":
 			fleet_contacts.first_otto_departure(sailing_weather.seed)
@@ -2139,6 +2326,8 @@ func _can_use_port_services() -> bool:
 
 
 func _port_interaction_available() -> bool:
+	if tavern_page >= 0 or farewell_page >= 0 or mother_page >= 0:
+		return false
 	for story in [ali, campaign, otto, pietro, ernst, finale]:
 		if not story.scene.is_empty() or story.is_complete(): return false
 	if fleet_battle != null or naval != null or otto.battle != null or campaign.battle != null: return false
@@ -2208,25 +2397,25 @@ func bank_transaction(operation: String, quantity: int) -> bool:
 		return false
 	balance = int(quote.cash)
 	_set_bank_account(int(quote.account), true)
+	var label: String = {"deposit": "已存入", "withdraw": "已取出", "borrow": "已借入", "repay": "已偿还"}[operation]
+	last_action_notice = "%s %d 金币。账户余额 %d 金币。" % [label, quantity, bank_account]
 	return true
 
 
 @warning_ignore("integer_division")
 func _guard_blocks_palace() -> bool:
-	var issuer := _court_issuer()
-	if issuer<0 or not _court_open() or diplomacy.standing(issuer)>80: return false
+	var issuer := Court.issuer_at(current_port_id())
+	if issuer<0 or diplomacy.standing(issuer)>80: return false
 	var response := diplomacy.roll_guard_response(issuer,captain_id,voyage_experience.combat)
 	if response.is_empty(): return false
-	location = "square" if location=="palace" else foreign_port()
-	seville_slot = -1
 	if response=="escape":
-		last_receipt="卫兵试图拘捕船长。你脱身回到街上。"
+		_deny_door("卫兵试图拘捕船长。你脱身回到街上。")
 	else:
 		balance /= 5
 		if bank_account>0:
 			var account := bank_account
 			_set_bank_account(account-account*4/5,false)
-		last_receipt="卫兵拘捕了船长。王室收走约五分之四的钱财，随后赦免并释放你。"
+		_deny_door("卫兵拘捕了船长。王室收走约五分之四的钱财，随后赦免并释放你。")
 	return true
 
 
@@ -2380,8 +2569,10 @@ func supply_limit(kind: String,index:=0) -> int:
 
 func resupply(kind: String,quantity: int,index:=0) -> bool:
 	if quantity<=0 or quantity>supply_limit(kind,index):return false
-	balance-=quantity*supply_price(kind)
+	var cost := quantity * supply_price(kind)
+	balance -= cost
 	_set_ship_supply(index,kind,ship_supply(index,kind)+quantity*SUPPLY_SCALE)
+	last_action_notice = "已补给 %d 桶%s，支付 %d 金币。" % [quantity, SUPPLY_NAMES[kind], cost]
 	return true
 
 @warning_ignore("integer_division")
@@ -2393,6 +2584,7 @@ func discard_supply(kind: String,quantity: int,index:=0) -> bool:
 	if quantity<=0 or quantity>discard_limit(kind,index):return false
 	_set_ship_supply(index,kind,ship_supply(index,kind)-quantity*SUPPLY_SCALE)
 	_departure_confirmation = _departure_confirmation and _ready_to_depart()
+	last_action_notice = "已卸下 %d 桶%s。" % [quantity, SUPPLY_NAMES[kind]]
 	return true
 
 
@@ -2513,6 +2705,66 @@ func market_goods() -> Array[Dictionary]:
 	return goods
 
 
+## Unit prices are the current counter prices. Limits and totals include fleet
+## space, cash and price changes between ships.
+func market_buy_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for good: Dictionary in market_goods():
+		if good.buy <= 0:
+			continue
+		var quote := trade_quote(int(good.id), true, MAX_BALANCE)
+		rows.append(good.merged({"price": good.buy, "limit": quote.units, "total_gold": quote.total}))
+	return rows
+
+
+func market_sell_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for good: Dictionary in market_goods():
+		var boxes := merchant_stock(int(good.id))
+		if good.sell <= 0 or boxes <= 0:
+			continue
+		var quote := trade_quote(int(good.id), false, boxes)
+		rows.append(good.merged({"price": good.sell, "boxes": boxes, "limit": quote.units,
+			"total_gold": int(quote.cash_after) - balance}))
+	return rows
+
+
+## Quotes in product order using the same per-vessel settlement as single sales.
+## total_gold is the amount credited to the purse after its cap.
+func sell_all_cargo_preview() -> Dictionary:
+	var items: Array[Dictionary] = []
+	var preview := {"total_boxes": 0, "total_gold": 0, "items": items}
+	if trading_port().is_empty():
+		return preview
+	var rates := _trade_rate_snapshot(current_port_id())
+	var cash := balance
+	for id in MARKET_DATA.data.names.size():
+		var boxes := merchant_stock(id)
+		if boxes <= 0:
+			continue
+		var quote := _plan_trade(id, false, boxes, ALL_SHIPS, cash, rates)
+		if quote.units == 0:
+			continue
+		items.append({"id": id, "name": MARKET_DATA.data.names[id], "boxes": quote.units,
+			"total_gold": int(quote.cash_after) - cash, "gross_gold": quote.total, "lots": quote.lots})
+		cash = int(quote.cash_after)
+		preview.total_boxes += int(quote.units)
+	preview.total_gold = cash - balance
+	return preview
+
+
+func _sell_all_cargo() -> bool:
+	var preview := sell_all_cargo_preview()
+	if preview.total_boxes == 0:
+		return false
+	for item: Dictionary in preview.items:
+		_commit_trade_lots(int(item.id), false, item.lots)
+	balance += int(preview.total_gold)
+	last_action_notice = "已卖出 %d 类船货，共 %d 箱，实收 %d 金币。" % [
+		preview.items.size(), preview.total_boxes, preview.total_gold]
+	return true
+
+
 func market_price(id: int, buying: bool) -> int:
 	var port := trading_port()
 	if port.is_empty() or id < 0 or id >= MARKET_DATA.data.names.size(): return 0
@@ -2538,16 +2790,33 @@ func market_terms_text() -> String:
 	return terms
 
 
-@warning_ignore("integer_division")
 func trade_quote(id: int,buying: bool,requested: int,selected:=ALL_SHIPS) -> Dictionary:
-	var plan:={"units":0,"total":0,"lots":[],"cash_after":balance}
-	if requested<=0 or trading_port().is_empty() or id<0 or id>=MARKET_DATA.data.names.size():return plan
-	var port:=current_port_id()
+	if requested <= 0 or trading_port().is_empty() or id < 0 or id >= MARKET_DATA.data.names.size():
+		return {"units": 0, "total": 0, "lots": [], "cash_after": balance}
+	return _plan_trade(id, buying, requested, selected, balance, _trade_rate_snapshot(current_port_id()))
+
+
+func _trade_rate_snapshot(port: int) -> Array[int]:
+	var rates: Array[int] = []
+	rates.resize(10)
+	var groups: Array = MarketRates.RULES.data.groups
+	for id in groups.size():
+		var group := int(groups[id])
+		if rates[group] == 0:
+			rates[group] = market_rates.percent(port, id)
+	return rates
+
+
+@warning_ignore("integer_division")
+func _plan_trade(id: int, buying: bool, requested: int, selected: int, cash: int, rates: Array[int]) -> Dictionary:
+	var plan := {"units": 0, "total": 0, "lots": [], "cash_after": cash}
+	var port := current_port_id()
 	var state:=economy.port_state(port)
 	var commerce:=int(state.commerce)
 	var exempt:=has_tax_permit(int(state.owner))
-	var rate:=market_rates.percent(port,id)
+	var group := int(MarketRates.RULES.data.groups[id])
 	for index in cargo_ships(selected,not buying):
+		var rate := rates[group]
 		var price:=market_rates.price_at(port,id,buying,commerce,exempt,rate)
 		if price<=0:break
 		var available:=room_for_goods(index,id) if buying else int(ship_manifest(index).get(str(id),0))
@@ -2563,9 +2832,12 @@ func trade_quote(id: int,buying: bool,requested: int,selected:=ALL_SHIPS) -> Dic
 			plan.cash_after -= units * price
 		else:
 			plan.cash_after += receivable_cash(int(plan.cash_after), units * price)
-		if plan.units==requested:break
 		var effect:=market_rates.trade_effect(port,id,buying,units,price,commerce,rate)
-		rate=clampi(effect.x+effect.y,50,150)
+		rates[group] = effect.x
+		for category in rates.size():
+			rates[category] = clampi(rates[category] + effect.y, 50, 150)
+		if plan.units == requested:
+			break
 	return plan
 
 func trade_limit(id: int,buying: bool,selected:=ALL_SHIPS) -> int:
@@ -2578,14 +2850,22 @@ func settle_trade(id: int,buying: bool,quantity: int,selected:=ALL_SHIPS) -> Dic
 	var quote:=trade_quote(id,buying,quantity,selected)
 	if quantity<=0 or quote.units!=quantity:return {}
 	var cash_before := balance
+	_commit_trade_lots(id, buying, quote.lots)
+	balance = int(quote.cash_after)
+	quote["paid"] = absi(balance - cash_before)
+	var operation := "买入" if buying else "卖出"
+	var payment := "支付" if buying else "实收"
+	last_action_notice = "已%s %d 箱%s，%s %d 金币。" % [
+		operation, quantity, MARKET_DATA.data.names[id], payment, quote.paid]
+	return quote
+
+
+func _commit_trade_lots(id: int, buying: bool, lots: Array) -> void:
 	var port:=current_port_id()
 	var commerce:=int(economy.port_state(port).commerce)
-	for lot: Dictionary in quote.lots:
+	for lot: Dictionary in lots:
 		_change_manifest(ship_manifest(lot.ship),id,lot.units if buying else -int(lot.units))
 		market_rates.record_trade(port,id,buying,lot.units,lot.price,commerce)
-	balance=int(quote.cash_after)
-	quote["paid"] = absi(balance - cash_before)
-	return quote
 
 
 func recruitment_port() -> String:
@@ -2629,7 +2909,7 @@ func officer_offers() -> Array[Dictionary]:
 	var facility := officer_facility()
 	if facility < 0:
 		return []
-	return recruit_roster.offers(current_port_id(), facility, _bank_elapsed_days, seville_tick)
+	return recruit_roster.offers(current_port_id(), facility, _bank_elapsed_days, _facility_tick(facility))
 
 
 func officer_facility() -> int:
@@ -2653,7 +2933,7 @@ func officer_response(entry: Dictionary) -> String:
 
 
 func hire_officer(id: String) -> bool:
-	var entry := recruit_roster.offer(id, current_port_id(), officer_facility(), _bank_elapsed_days, seville_tick)
+	var entry := recruit_roster.offer(id, current_port_id(), officer_facility(), _bank_elapsed_days, _facility_tick())
 	if treasure_seller(id) and int(court.commission.phase)<4:return false
 	if entry.is_empty() or not officer_response(entry).is_empty():
 		return false
@@ -2662,7 +2942,7 @@ func hire_officer(id: String) -> bool:
 
 
 func treat_officer(id: String) -> bool:
-	var entry := recruit_roster.offer(id, current_port_id(), officer_facility(), _bank_elapsed_days, seville_tick)
+	var entry := recruit_roster.offer(id, current_port_id(), officer_facility(), _bank_elapsed_days, _facility_tick())
 	if entry.is_empty() or int(entry.facility) != 1 or balance < int(entry.drink_cost):
 		return false
 	var pending := guild_jobs.job
@@ -2880,6 +3160,8 @@ func _enter_harbor(port_location: String) -> void:
 	seville_tick = (seville_tick + 1) % 48
 	if seville_tick == 0: _advance_bank_calendar(1)
 	_arrive_used_yard(current_port_id())
+	if port_location == "pier":
+		_begin_facility_visit(3, "square", 0)
 	var date := calendar_date(_bank_elapsed_days)
 	massawa.docked(current_port_id(), date.x, date.y, date.z, adventure_fame, _sea_days - _departure_day)
 	if port_location == "pier": _check_crown_entry()
@@ -3657,12 +3939,12 @@ func _may_claim_rapier() -> bool:
 
 
 func _at_outfitter() -> bool:
-	return (location == "shop" or (location.ends_with("_room") and seville_slot == 9)) and Outfitter.is_open(seville_tick)
+	return _open_facility_slot() == 9
 
 
 func _offer_outfitter(options: Array[Dictionary]) -> void:
 	if _at_outfitter():
-		for id: int in Outfitter.stock(current_port_id(), seville_tick):
+		for id: int in Outfitter.stock(current_port_id(), _facility_tick(9)):
 			var record := Outfitter.item(id)
 			_offer(options, "outfit_buy_%d" % id, "买入%s · %d 金币%s" % [record.name, record.price, Outfitter.description(record)])
 		for name: String in inventory:
@@ -3670,16 +3952,34 @@ func _offer_outfitter(options: Array[Dictionary]) -> void:
 			var price := Outfitter.resale(record)
 			if price > 0 and name != "王家宝冠" and not (name == "刺剑" and captain_id == "joao" and not _departed):
 				_offer(options, "outfit_sell_%d" % record.id, "出售%s · %d 金币" % [name, price])
-	for name: String in inventory:
-		var record := Outfitter.identify(name)
-		if Outfitter.is_weapon(record) and equipped_weapon != name:
-			_offer(options, "equip_" + name, "装备" + name)
-		elif Outfitter.is_armor(record) and equipped_armor != name:
-			_offer(options, "equip_" + name, "装备" + name)
+
+
+func equipment_options() -> Array[Dictionary]:
+	var options: Array[Dictionary] = []
+	for item: Dictionary in equipment_summary().items:
+		if not item.equipped:
+			_offer(options, "equip_" + item.name, "装备" + item.name)
 	if not equipped_weapon.is_empty():
 		_offer(options, "unequip", "卸下" + equipped_weapon)
 	if not equipped_armor.is_empty():
 		_offer(options, "unequip_armor", "卸下" + equipped_armor)
+	return options
+
+
+func equipment_summary() -> Dictionary:
+	var items: Array[Dictionary] = []
+	for name: String in inventory:
+		var item := Outfitter.identify(name)
+		if Outfitter.is_weapon(item):
+			item["slot"] = "weapon"
+			item["equipped"] = name == equipped_weapon
+		elif Outfitter.is_armor(item):
+			item["slot"] = "armor"
+			item["equipped"] = name == equipped_armor
+		else:
+			continue
+		items.append(item)
+	return {"weapon": equipped_weapon, "armor": equipped_armor, "items": items}
 
 
 func _apply_outfitter_action(id: String) -> bool:
@@ -3849,7 +4149,7 @@ func guild_job_status() -> String:
 
 
 func _open_facility_slot() -> int:
-	var slot := seville_slot if location.ends_with("_room") else int(LISBON_SLOTS.get(location, -1))
+	var slot := _room_slot(location, seville_slot)
 	return slot if slot >= 0 and facility_open(slot) else -1
 
 
@@ -3888,7 +4188,7 @@ func _offer_guild_jobs(options: Array[Dictionary]) -> void:
 	elif pending.phase == GuildJobs.ACTIVE and port == int(terms.destination) and slot == int(terms.get("facility", GuildJobs.delivery_slot(kind))):
 		var label := "投递书信" if kind == "letter" else "交付委托货物"
 		if kind == "debt":
-			if pending.has("borrower") and recruit_roster.offer("md_crew_%03d" % int(terms.debtor), port, slot, _bank_elapsed_days, seville_tick).is_empty(): return
+			if pending.has("borrower") and recruit_roster.offer("md_crew_%03d" % int(terms.debtor), port, slot, _bank_elapsed_days, _facility_tick(slot)).is_empty(): return
 			var borrower_name: String = terms.get("name", "让·拉穆西奥")
 			label = "向%s收款" % borrower_name if terms.drink == 0 else "请%s喝酒 · %d 金币" % [borrower_name, terms.drink]
 		_offer(options, "guild_job_deliver", label)
@@ -4063,14 +4363,15 @@ func daily_place() -> String:
 		"manor": return "manor"
 		"home": return "manor_leon" if captain_id == "joao" else ""
 		"pier": return "pier" if _ship else ""
-		"inn": return "tavern"
+		"inn", "inn_intro": return "tavern"
 		"church":
 			if _enrico or nagasaki.stage == Nagasaki.COMPLETE: return "church"
 	return ""
 
 
 func note_daily_visit(place: String) -> void:
-	if place.is_empty():
+	# Legacy callers may stage a room directly. Live visits count on entry.
+	if place.is_empty() or _visit_is_current():
 		return
 	daily_visits[place] = int(daily_visits.get(place, 0)) + 1
 
@@ -4099,8 +4400,25 @@ func _story_quiet() -> bool:
 	return true
 
 
+func visit_greeting() -> Dictionary:
+	if not _visit_is_current() or not _port_interaction_available() or location in INTRO:
+		return {}
+	if (location == "pier" and crown.stage == 2) or _host_conversation_port >= 0 or _choosing_fortune_partner:
+		return {}
+	if location == "church" and _second_church_visit and _church_gift == "pending" and _sea_days == 0:
+		return {}
+	var greeting: Dictionary = _active_visit.greeting
+	return greeting.duplicate()
+
+
 ## Revisit greeting for this location, "" when a scene owns the panel.
 func daily_greeting() -> String:
+	if _visit_is_current():
+		# The legacy view appends this string to any existing room dialogue.
+		var greeting := visit_greeting()
+		if greeting.is_empty() or not narrative_text().is_empty():
+			return ""
+		return "%s　%s" % [greeting.speaker, greeting.text]
 	if not _departed or location == "sea" or not _story_quiet():
 		return ""
 	var place := daily_place()
@@ -4111,6 +4429,8 @@ func daily_greeting() -> String:
 
 
 func daily_speaker() -> String:
+	if _visit_is_current():
+		return "" if daily_greeting().is_empty() else str(_active_visit.greeting.speaker)
 	var place := daily_place()
 	if place.is_empty() or not _story_quiet():
 		return ""
@@ -4178,6 +4498,58 @@ func _finish_fleet_battle() -> bool:
 	return true
 
 
+func _save_facility_visit() -> Dictionary:
+	if not _visit_is_current():
+		return {}
+	var saved := _active_visit.duplicate(true)
+	var cell: Vector2i = saved.return_cell
+	saved.return_cell = [cell.x, cell.y]
+	return saved
+
+
+func _read_facility_visit(value: Variant, sequence: int, room: String, slot: int, day: int) -> Variant:
+	if not value is Dictionary:
+		return null
+	if value.is_empty():
+		return {}
+	var room_slot := _room_slot(room, slot)
+	var port := int(TOWN_IDS.get(room.trim_suffix("_room"), 0))
+	if room_slot < 0 or value.get("slot") != room_slot or value.get("port_id") != port:
+		return null
+	var id: Variant = value.get("visit_id")
+	if not _whole_number(id, sequence) or id == 0:
+		return null
+	if not _whole_number(value.get("entry_day"), day) or not _whole_number(value.get("entry_tick"), DAY_TICKS - 1):
+		return null
+	if not _whole_number(value.get("entry_cost"), 3) or not value.get("clock_committed") is bool:
+		return null
+	if value.entry_cost == 0 and not value.clock_committed:
+		return null
+	var cell: Variant = value.get("return_cell")
+	if not cell is Array or cell.size() != 2 or not _whole_number(cell[0], 31) or not _whole_number(cell[1], 31):
+		return null
+	var street: Variant = value.get("return_location", room.trim_suffix("_room") if room.ends_with("_room") else "square")
+	if street != room.trim_suffix("_room") and (port != 0 or street not in ["square", "street", "summons"]):
+		return null
+	var greeting: Variant = value.get("greeting", {})
+	if not greeting is Dictionary:
+		return null
+	var restored_greeting: Dictionary = greeting.duplicate()
+	if not restored_greeting.is_empty():
+		if greeting.get("visit_id") != id or not greeting.get("speaker") is String \
+				or not greeting.get("plate") is String or not greeting.get("text") is String:
+			return null
+		if not _whole_number(greeting.get("index"), MAX_BALANCE) or not _whole_number(greeting.get("count"), MAX_BALANCE):
+			return null
+		restored_greeting.visit_id = int(id)
+		restored_greeting.index = int(greeting.index)
+		restored_greeting.count = int(greeting.count)
+	return {"visit_id": int(id), "port_id": port, "slot": room_slot,
+		"entry_day": int(value.entry_day), "entry_tick": int(value.entry_tick), "entry_cost": int(value.entry_cost),
+		"clock_committed": value.clock_committed, "return_cell": Vector2i(cell[0], cell[1]),
+		"return_location": street, "greeting": restored_greeting}
+
+
 func to_save() -> Dictionary:
 	return {"version": 2, "location": location, "balance": balance, "inventory": inventory.duplicate(), "cargo": cargo.duplicate(),
 		"court":court.save_state(),
@@ -4217,6 +4589,7 @@ func to_save() -> Dictionary:
 		"finale": finale.save_state(), "nagasaki": nagasaki.save_state(), "prize_captain": prize_captain, "massawa": massawa.save_state(), "prize_ship_name": prize_ship_name, "pursuit": pursuit.save_state(), "crown": crown.save_state(), "equipped_weapon": equipped_weapon, "equipped_armor": equipped_armor,
 		"regional_id": regional_id, "identity_armed": identity_armed, "tavern_seen": tavern_seen, "tavern_page": tavern_page,
 		"seville_tick": seville_tick, "seville_slot": seville_slot,
+		"visit_sequence": _visit_sequence, "active_visit": _save_facility_visit(), "daily_visits": daily_visits.duplicate(),
 		"bank_hundreds": _bank_hundreds, "bank_coins": _bank_coins, "bank_elapsed_days": _bank_elapsed_days}
 
 
@@ -4359,7 +4732,9 @@ func restore(data: Dictionary) -> bool:
 	if saved_mother >= 0 and (saved_captain != "joao" or data.location != "home" or not data.tavern_gift or visited_mother): return false
 	if data.departed and not (data.ship and (saved_captain != "joao" or data.enrico or enrico_left)):
 		return false
-	if (data.location == "sea" or (saved_captain == "joao" and str(data.location).trim_suffix("_room") in FOREIGN_TOWNS) or data.sea_days > 0) and not data.departed:
+	var saved_port := str(data.location).trim_suffix("_room")
+	if (data.location == "sea" or (saved_captain == "joao" and saved_port in FOREIGN_TOWNS
+			and data.location != "lisbon_room") or data.sea_days > 0) and not data.departed:
 		return false
 	var tick: Variant = data.get("seville_tick", 11)
 	var slot: Variant = data.get("seville_slot", -1)
@@ -4367,7 +4742,8 @@ func restore(data: Dictionary) -> bool:
 		return false
 	if not (slot is int or slot is float) or not is_finite(float(slot)) or slot != int(slot):
 		return false
-	var saved_port := str(data.location).trim_suffix("_room")
+	if data.location == "lisbon_room" and saved_captain == "joao" and not data.departed and slot != 4:
+		return false
 	if next_diplomacy.requested_asylum>=0:
 		var pending_capital := 0 if data.location=="palace" else int(TOWN_IDS.get(saved_port,-1))
 		if (data.location!="palace" and (not str(data.location).ends_with("_room") or int(slot)!=5)) or Court.issuer_at(pending_capital)!=next_diplomacy.requested_asylum:
@@ -4470,6 +4846,19 @@ func restore(data: Dictionary) -> bool:
 	var bank_hundreds: Variant = data.get("bank_hundreds", 0)
 	var bank_coins: Variant = data.get("bank_coins", 0)
 	if not _whole_number(bank_days, MAX_BALANCE) or bank_days < elapsed_at_sea:
+		return false
+	var sequence: Variant = data.get("visit_sequence", 0)
+	var saved_daily_visits: Variant = data.get("daily_visits", {})
+	if not _whole_number(sequence, MAX_BALANCE) or not saved_daily_visits is Dictionary:
+		return false
+	var next_daily_visits := {}
+	for place: Variant in saved_daily_visits:
+		if not place is String or not _whole_number(saved_daily_visits[place], MAX_BALANCE):
+			return false
+		next_daily_visits[place] = int(saved_daily_visits[place])
+	var saved_visit: Variant = _read_facility_visit(data.get("active_visit", {}), int(sequence),
+		str(data.location), int(slot), int(bank_days))
+	if saved_visit == null:
 		return false
 	if not (bank_hundreds is int or bank_hundreds is float) or not _whole_number(bank_hundreds + 10000, 20000):
 		return false
@@ -4758,6 +5147,17 @@ func restore(data: Dictionary) -> bool:
 	_church_gift = data.church_gift
 	_second_church_visit = data.second_church_visit
 	_departed = data.departed
+	_visit_sequence = int(sequence)
+	_active_visit = saved_visit
+	daily_visits = next_daily_visits
+	door_denied_notice = ""
+	last_receipt = ""
+	facility_return_cell = NO_DOOR_CELL
+	_denied_facility_slot = -1
+	var legacy_slot := _room_slot(location, seville_slot)
+	if not data.has("active_visit") and legacy_slot >= 0:
+		var legacy_street := foreign_port() if location.ends_with("_room") else "square"
+		_begin_facility_visit(legacy_slot, legacy_street, 0)
 	_departure_confirmation = confirm_sail and _ready_to_depart()
 	_sea_days = int(data.sea_days)
 	_sea_distance = float(saved_distance)

@@ -13,11 +13,15 @@ class_name InteriorView
 
 const Layout := preload("res://port_ui/scripts/responsive_layout.gd")
 const Portraits := preload("res://character_portraits.gd")
+const Equipment := preload("res://interior_ui/scripts/equipment_drawer.gd")
+const STORY_ROOM_TITLE := "伦敦王宫 · 谒见厅"
+const FACILITY_ROOM_TITLE := "里斯本 · 交易所"
 
 signal dock_command(id: String)
 signal top_command(id: String)
 signal story_advance_requested()
 signal tab_selected(tab_id: String)
+signal equipment_action_requested(action_id: String)
 
 enum Mode { FACILITY, STORY }
 enum ProfileMode { AUTO, PC_16_9, S23U_TOUCH }
@@ -33,6 +37,17 @@ var top_buttons: Dictionary = {}
 var _theme_ref: Theme
 var _safe_root: MarginContainer
 var _overlay_guide: _SafeOverlay
+var _top_ribbon: HBoxContainer
+var _equipment_layer: ColorRect
+var _equipment_drawer: Equipment
+var _equipment_data: Dictionary = {}
+
+var _room_texture: Texture2D
+var _room_art_title: String
+var _has_room_artwork := false
+var _live_stage: Control
+var _live_room_title: String
+var _fac_room_backdrop: TextureRect
 
 # Top Antique Ribbon
 var _crest: TextureRect
@@ -77,9 +92,17 @@ var _fac_ledger_panel: PanelContainer
 var _fac_ledger_icon: TextureRect
 var _fac_ledger_title: Label
 var _fac_ledger_sub: Label
+var _fac_notice_panel: PanelContainer
+var _fac_notice_label: Label
+var _fac_ledger_divider: TextureRect
+var _notice_text: String
+var _notice_kind := "info"
 var _fac_tab_row: HBoxContainer
+var _has_facility_tabs := false
 var _fac_ledger_body: VBoxContainer
 var _fac_ledger_footer: HBoxContainer
+var _fac_content_host: VBoxContainer
+var _ledger_content: Control
 
 var _blink_t: float = 0.0
 var _is_touch: bool = false
@@ -93,6 +116,9 @@ func _ready() -> void:
 	theme = _theme_ref
 	_build_tree()
 	set_mode(view_mode)
+	_refresh_notice()
+	_refresh_ledger_content()
+	_refresh_equipment()
 	_apply_responsive()
 	get_viewport().size_changed.connect(_apply_responsive)
 
@@ -107,6 +133,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	var kev := event as InputEventKey
+	if is_instance_valid(_equipment_layer) and _equipment_layer.visible:
+		if kev.keycode == KEY_ESCAPE:
+			_close_equipment()
+			get_viewport().set_input_as_handled()
+		return
 	match kev.keycode:
 		KEY_F9:
 			if integrated: return
@@ -138,6 +169,7 @@ func set_mode(mode: Mode) -> void:
 		_facility_stage.visible = (mode == Mode.FACILITY)
 	if _purse_strip:
 		_purse_strip.visible = (mode == Mode.FACILITY)
+	_refresh_room_art()
 
 
 func set_flag_crest(flag: String) -> void:
@@ -156,14 +188,64 @@ func set_header_status(room_title: String, meta_text: String, gold: int, cargo_t
 
 
 func set_room_artwork(tex: Texture2D, hanging_label: String) -> void:
-	if _story_room_tex:
-		_story_room_tex.texture = tex
-	if _fac_room_tex:
-		_fac_room_tex.texture = tex
-	if _story_plaque_lbl:
-		_story_plaque_lbl.text = hanging_label
-	if _fac_plaque_lbl:
-		_fac_plaque_lbl.text = hanging_label
+	_room_texture = tex
+	_room_art_title = hanging_label
+	_has_room_artwork = true
+	_refresh_room_art()
+
+
+## Mount the same Control across room modes. The still image is the fallback.
+func set_live_stage(stage: Control, room_title: String = "") -> void:
+	if not is_instance_valid(stage):
+		clear_live_stage()
+		return
+	if stage == self or stage.is_ancestor_of(self):
+		return
+	for art: TextureRect in [_story_room_tex, _fac_room_tex]:
+		if art != null and (stage == art or stage.is_ancestor_of(art)):
+			return
+	if stage != _live_stage:
+		clear_live_stage()
+		_live_stage = stage
+	_live_room_title = room_title
+	_refresh_room_art()
+
+
+## Detach the stage so its host can reuse or free it.
+func clear_live_stage() -> void:
+	var stage := _live_stage
+	_live_stage = null
+	_live_room_title = ""
+	if is_instance_valid(stage):
+		if stage.tree_exited.is_connected(_on_live_stage_exited):
+			stage.tree_exited.disconnect(_on_live_stage_exited)
+		var parent := stage.get_parent()
+		if parent != null and (parent == _story_room_tex or parent == _fac_room_tex):
+			parent.remove_child(stage)
+	_refresh_room_art()
+
+
+## A receipt under the facility ledger heading. The facility dialogue is independent.
+func set_notice(text: String, kind: String = "info") -> void:
+	_notice_text = text
+	_notice_kind = kind
+	_refresh_notice()
+
+
+## A full-height ledger panel with its own scrolling. Pass null to recover the legacy body.
+func set_ledger_content(content: Control) -> void:
+	if _fac_content_host and is_instance_valid(_ledger_content) and _ledger_content != content \
+			and _ledger_content.get_parent() == _fac_content_host:
+		_fac_content_host.remove_child(_ledger_content)
+	_ledger_content = content
+	_refresh_ledger_content()
+
+
+## A snapshot for the optional 装备 ribbon command. Actions are forwarded to the host.
+func set_equipment_data(data: Dictionary) -> void:
+	_equipment_data = data.duplicate(true)
+	if _top_ribbon:
+		_refresh_equipment()
 
 
 ## Mode A: Story dialogue with automatic " / " -> newline cleaning
@@ -242,7 +324,8 @@ func active_art() -> TextureRect:
 func set_facility_tabs(tabs: Array[Dictionary], active_id: String) -> void:
 	for c in _fac_tab_row.get_children():
 		c.queue_free()
-	_fac_tab_row.visible = not tabs.is_empty()
+	_has_facility_tabs = not tabs.is_empty()
+	_fac_tab_row.visible = _has_facility_tabs and not _fac_content_host.visible
 	for t in tabs:
 		var tid: String = str(t["id"])
 		var btn := Button.new()
@@ -268,6 +351,123 @@ func get_ledger_body() -> VBoxContainer:
 
 func get_ledger_footer() -> HBoxContainer:
 	return _fac_ledger_footer
+
+
+func _refresh_room_art() -> void:
+	if not _story_room_tex or not _fac_room_tex:
+		return
+	var art := active_art()
+	var has_live_stage := is_instance_valid(_live_stage)
+	if has_live_stage:
+		if _live_stage.get_parent() != art:
+			if _live_stage.tree_exited.is_connected(_on_live_stage_exited):
+				_live_stage.tree_exited.disconnect(_on_live_stage_exited)
+			if _live_stage.get_parent() != null:
+				_live_stage.reparent(art, false)
+			else:
+				art.add_child(_live_stage)
+		# Keep the artwork Control as the CRT host, with the stage drawn under its mask.
+		if _live_stage.get_index() != 0:
+			art.move_child(_live_stage, 0)
+		_live_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		if not _live_stage.tree_exited.is_connected(_on_live_stage_exited):
+			_live_stage.tree_exited.connect(_on_live_stage_exited, CONNECT_DEFERRED)
+	var live_in_story := has_live_stage and view_mode == Mode.STORY
+	var live_in_facility := has_live_stage and view_mode == Mode.FACILITY
+	_story_room_tex.texture = null if live_in_story else _room_texture
+	_fac_room_tex.texture = null if live_in_facility else _room_texture
+	_fac_room_backdrop.visible = live_in_facility
+	_story_plaque_lbl.text = _live_room_title if live_in_story and not _live_room_title.is_empty() \
+		else (_room_art_title if _has_room_artwork else STORY_ROOM_TITLE)
+	_fac_plaque_lbl.text = _live_room_title if live_in_facility and not _live_room_title.is_empty() \
+		else (_room_art_title if _has_room_artwork else FACILITY_ROOM_TITLE)
+
+
+func _on_live_stage_exited() -> void:
+	if is_inside_tree() and (not is_instance_valid(_live_stage) or _live_stage.get_parent() != active_art()):
+		clear_live_stage()
+
+
+func _refresh_notice() -> void:
+	if not _fac_notice_panel:
+		return
+	_fac_notice_panel.visible = not _notice_text.is_empty()
+	_fac_ledger_divider.visible = _notice_text.is_empty()
+	_fac_notice_label.text = _notice_text.replace("\r\n", "\n").replace("\n", "  ·  ")
+	_fac_notice_label.tooltip_text = _notice_text
+	var tint := InteriorUITheme.COL_SEPIA
+	match _notice_kind:
+		"success": tint = InteriorUITheme.COL_GREEN
+		"warning", "error": tint = InteriorUITheme.COL_CRIMSON
+	_fac_notice_label.add_theme_color_override("font_color", tint)
+
+
+func _refresh_ledger_content() -> void:
+	if not _fac_content_host:
+		return
+	var mounted := is_instance_valid(_ledger_content)
+	if mounted and _ledger_content.get_parent() != _fac_content_host:
+		_ledger_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		if _ledger_content.get_parent() != null:
+			_ledger_content.reparent(_fac_content_host, false)
+		else:
+			_fac_content_host.add_child(_ledger_content)
+	_fac_content_host.visible = mounted
+	_fac_ledger_scroll.visible = not mounted
+	_fac_tab_row.visible = not mounted and _has_facility_tabs
+	_fac_ledger_footer.visible = not mounted and not integrated
+
+
+func _refresh_equipment() -> void:
+	if _equipment_data.is_empty():
+		if is_instance_valid(_equipment_layer):
+			_close_equipment()
+			if top_buttons.has("equipment") and not top_actions.has("equipment"):
+				var trigger: Button = top_buttons["equipment"]
+				_top_ribbon.remove_child(trigger)
+				trigger.queue_free()
+				top_buttons.erase("equipment")
+		return
+	if not top_buttons.has("equipment"):
+		var trigger := _add_top_button("equipment", "装备")
+		var save_button := top_buttons.get("save") as Button
+		if save_button:
+			_top_ribbon.move_child(trigger, save_button.get_index())
+	top_buttons["equipment"].show()
+	if not is_instance_valid(_equipment_layer):
+		_equipment_layer = ColorRect.new()
+		_equipment_layer.name = "EquipmentOverlay"
+		_equipment_layer.color = Color(InteriorUITheme.COL_INK, 0.57)
+		_equipment_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_equipment_layer.hide()
+		add_child(_equipment_layer)
+		var center := CenterContainer.new()
+		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_equipment_layer.add_child(center)
+		_equipment_drawer = Equipment.new()
+		_equipment_drawer.closed.connect(_close_equipment)
+		_equipment_drawer.action_requested.connect(equipment_action_requested.emit)
+		center.add_child(_equipment_drawer)
+	_equipment_drawer.populate(_equipment_data)
+	if _equipment_layer.visible and get_viewport().gui_get_focus_owner() == null:
+		_equipment_drawer.focus_close()
+
+
+func _open_equipment() -> void:
+	_safe_root.process_mode = Node.PROCESS_MODE_DISABLED
+	_safe_root.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	_equipment_layer.show()
+	_equipment_drawer.focus_close()
+
+
+func _close_equipment() -> void:
+	if not _equipment_layer.visible:
+		return
+	_equipment_layer.hide()
+	_safe_root.process_mode = Node.PROCESS_MODE_INHERIT
+	_safe_root.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	top_buttons["equipment"].grab_focus()
 
 
 # ---------------------------------------------------------------------------
@@ -320,6 +520,7 @@ func _build_top_ribbon() -> PanelContainer:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 6)
 	bar.add_child(hb)
+	_top_ribbon = hb
 
 	_crest = _ic("crest_portugal", 22)
 	hb.add_child(_crest)
@@ -362,15 +563,27 @@ func _build_top_ribbon() -> PanelContainer:
 		"officers": "航海士", "save": "存档", "crt": "像素", "title": "菜单",
 	}
 	for uid: String in labels:
-		var btn := Button.new()
-		btn.text = labels[uid]
-		btn.custom_minimum_size.y = 34
-		btn.add_theme_font_size_override("font_size", 12)
-		btn.pressed.connect(func(): top_command.emit(uid))
-		hb.add_child(btn)
-		top_buttons[uid] = btn
+		_add_top_button(uid, labels[uid])
 
 	return bar
+
+
+func _add_top_button(id: String, caption: String) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size.y = 40 if _is_touch else 34
+	button.add_theme_font_size_override("font_size", 12)
+	if id == "equipment":
+		button.add_theme_color_override("font_focus_color", InteriorUITheme.COL_INK)
+	button.pressed.connect(func():
+		if id == "equipment" and not _equipment_data.is_empty():
+			_open_equipment()
+		else:
+			top_command.emit(id)
+	)
+	_top_ribbon.add_child(button)
+	top_buttons[id] = button
+	return button
 
 
 func _build_story_stage() -> VBoxContainer:
@@ -387,13 +600,7 @@ func _build_story_stage() -> VBoxContainer:
 	var pic_host := Control.new()
 	pic_host.clip_contents = true
 	frame.add_child(pic_host)
-	var backing := TextureRect.new()
-	backing.name = "StoryStageBackdrop"
-	backing.texture = InteriorUITheme.get_tex("stage_curtain")
-	backing.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	backing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pic_host.add_child(backing)
+	pic_host.add_child(_stage_backdrop("StoryStageBackdrop"))
 
 	_story_room_tex = TextureRect.new()
 	_story_room_tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -407,8 +614,9 @@ func _build_story_stage() -> VBoxContainer:
 	var plaque := PanelContainer.new()
 	plaque.theme_type_variation = "HangingPlaque"
 	plaque.position = Vector2(10, 8)
+	plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pic_host.add_child(plaque)
-	_story_plaque_lbl = _lbl("伦敦王宫 · 谒见厅", 12, InteriorUITheme.COL_GOLD_HI)
+	_story_plaque_lbl = _lbl(STORY_ROOM_TITLE, 12, InteriorUITheme.COL_GOLD_HI)
 	plaque.add_child(_story_plaque_lbl)
 
 	# Lower Full-Width Curled-Corner Rolled Parchment Dialogue Scroll!
@@ -525,6 +733,9 @@ func _build_facility_stage() -> HBoxContainer:
 	var rhost := Control.new()
 	rhost.clip_contents = true
 	rframe.add_child(rhost)
+	_fac_room_backdrop = _stage_backdrop("FacilityStageBackdrop")
+	_fac_room_backdrop.hide()
+	rhost.add_child(_fac_room_backdrop)
 
 	_fac_room_tex = TextureRect.new()
 	_fac_room_tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -537,8 +748,9 @@ func _build_facility_stage() -> HBoxContainer:
 	var rplaque := PanelContainer.new()
 	rplaque.theme_type_variation = "HangingPlaque"
 	rplaque.position = Vector2(8, 6)
+	rplaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rhost.add_child(rplaque)
-	_fac_plaque_lbl = _lbl("里斯本 · 交易所", 12, InteriorUITheme.COL_GOLD_HI)
+	_fac_plaque_lbl = _lbl(FACILITY_ROOM_TITLE, 12, InteriorUITheme.COL_GOLD_HI)
 	rplaque.add_child(_fac_plaque_lbl)
 
 	# 2. Compact Rolled Parchment Proprietor Scroll (underneath room, NEVER blocking ledger!)
@@ -655,6 +867,23 @@ func _build_facility_stage() -> HBoxContainer:
 	lseal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	lhdr.add_child(lseal)
 
+	_fac_notice_panel = PanelContainer.new()
+	_fac_notice_panel.name = "LedgerNotice"
+	var notice_style := StyleBoxFlat.new()
+	notice_style.bg_color = InteriorUITheme.COL_PAPER_LT.lerp(InteriorUITheme.COL_BRASS, 0.27)
+	notice_style.border_color = InteriorUITheme.COL_BRASS
+	notice_style.set_border_width_all(1)
+	for side in [SIDE_LEFT, SIDE_RIGHT]:
+		notice_style.set_content_margin(side, 8)
+	for side in [SIDE_TOP, SIDE_BOTTOM]:
+		notice_style.set_content_margin(side, 3)
+	_fac_notice_panel.add_theme_stylebox_override("panel", notice_style)
+	lvb.add_child(_fac_notice_panel)
+	_fac_notice_label = _lbl("", 12, InteriorUITheme.COL_SEPIA)
+	_fac_notice_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_fac_notice_panel.add_child(_fac_notice_label)
+	_fac_notice_panel.hide()
+
 	# Ornate Brass Rule Divider
 	var ldiv := TextureRect.new()
 	ldiv.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -662,6 +891,7 @@ func _build_facility_stage() -> HBoxContainer:
 	ldiv.custom_minimum_size = Vector2(0, 9)
 	ldiv.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	lvb.add_child(ldiv)
+	_fac_ledger_divider = ldiv
 
 	# Ledger Tabs Row
 	_fac_tab_row = HBoxContainer.new()
@@ -682,6 +912,11 @@ func _build_facility_stage() -> HBoxContainer:
 	_fac_ledger_body.add_theme_constant_override("separation", 4)
 	scroll.add_child(_fac_ledger_body)
 
+	_fac_content_host = VBoxContainer.new()
+	_fac_content_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_fac_content_host.hide()
+	lvb.add_child(_fac_content_host)
+
 	# Pinned Ledger Action Footer
 	_fac_ledger_footer = HBoxContainer.new()
 	_fac_ledger_footer.alignment = BoxContainer.ALIGNMENT_END
@@ -690,6 +925,16 @@ func _build_facility_stage() -> HBoxContainer:
 	_fac_ledger_footer.visible = not integrated
 
 	return hb
+
+
+func _stage_backdrop(node_name: String) -> TextureRect:
+	var backing := TextureRect.new()
+	backing.name = node_name
+	backing.texture = InteriorUITheme.get_tex("stage_curtain")
+	backing.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return backing
 
 
 # ---------------------------------------------------------------------------

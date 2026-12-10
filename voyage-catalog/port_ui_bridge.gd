@@ -1,16 +1,19 @@
 extends RefCounted
 class_name PortUIBridge
 
-## Translates between the port UI (own vocabulary: palace/home/yard/church/pier/
-## inn/shop/market/guild/bank) and this project's model, so the UI stays a dumb
-## view and the game keeps its single action vocabulary.
-
+## Legacy action names consumed by OpeningView and João's original Lisbon pages.
 const LISBON_SLOTS := {"inn": 1, "pier": 3, "home": 7, "bank": 8, "market": 0,
-	"guild": 6, "yard": 2, "church": 10, "shop": 9, "palace": 5}
+	"guild": 6, "yard": 2, "church": 10, "shop": 9, "palace": 5, "lodging": 4}
+const SLOT_FACILITIES := ["market", "tavern", "yard", "pier", "inn", "palace",
+	"guild", "home", "bank", "shop", "church", "fortune_teller"]
+const FACILITY_ALIASES := {"lodging": "inn", "fortune": "fortune_teller",
+	"shipyard": "yard", "outfitter": "shop", "manor": "home"}
+const LISBON_SQUARE_SPAWN := Vector2i(20, 13)
 const SUPPLY_SCALE := 10
 const Outfitter := preload("res://outfitter.gd")
-const Street := preload("res://lisbon_street.gd")
 const Court := preload("res://court.gd")
+const LisbonDoors := preload("res://data/lisbon_doors.json")
+const SpriteBank := preload("res://rpg_stage/actor_sprite_bank.gd")
 const PORT_NAMES := {
 	"lisbon": "里斯本", "seville": "塞维利亚", "bordeaux": "波尔多", "madeira": "马德拉",
 	"massawa": "马萨瓦", "basra": "巴士拉", "istanbul": "伊斯坦布尔", "nagasaki": "长崎",
@@ -19,11 +22,23 @@ const PORT_NAMES := {
 }
 
 
-## The game action that opens a facility from the Lisbon street page. In the home
-## town the model takes the facility name itself ("market", "inn", …); the
-## `door_N` form only exists for foreign towns.
-static func facility_action(facility_id: String) -> String:
-	return facility_id if LISBON_SLOTS.has(facility_id) else ""
+static func facade_id(facility_id: String) -> String:
+	var number := facility_id.trim_prefix("door_")
+	if number != facility_id and number.is_valid_int():
+		var slot := number.to_int()
+		return SLOT_FACILITIES[slot] if slot >= 0 and slot < SLOT_FACILITIES.size() else ""
+	return FACILITY_ALIASES.get(facility_id, facility_id)
+
+
+## The town facade IDs distinguish the tavern (slot 1) from the inn (slot 4).
+## João's legacy Lisbon action names use "inn" for slot 1 and "lodging" for slot 4.
+static func facility_action(facility_id: String, foreign := false) -> String:
+	var slot := SLOT_FACILITIES.find(facade_id(facility_id))
+	if slot < 0:
+		return ""
+	if foreign:
+		return "door_%d" % slot
+	return str(LISBON_SLOTS.find_key(slot)) if slot < 11 else ""
 
 
 ## Which MD town dataset drives the map for this location.
@@ -49,7 +64,7 @@ static func hour_text(game) -> String:
 static func time_phase(game) -> int:
 	var hour := hour_of(game)
 	if hour >= 22 or hour <= 5:
-		return 2  # 02:00 秘宝夜
+		return 2
 	if hour >= 18:
 		return 1
 	return 0
@@ -86,32 +101,49 @@ static func shop_items(game) -> Array:
 	return out
 
 
-## Door cell per facility for the current town. Lisbon keeps the cells the street
-## walker uses; a foreign port reads the slot table the game already extracted
-## from the ROM (facility_steps), so both views agree on the same doors.
+## The extracted tables store the square south of the door. Keep that square,
+## the actual door tile, and the action understood by the current host page.
 static func town_doors(game) -> Dictionary:
-	var out := {}
-	if str(game.foreign_port()).is_empty():
-		for id: String in Street.ENTRANCES:
-			out[id] = Street.ENTRANCES[id]
-		return out
-	var steps: Dictionary = game.facility_steps()
-	for id: String in LISBON_SLOTS:
-		var slot: int = int(LISBON_SLOTS[id])
-		if steps.has(slot):
-			out[id] = steps[slot]
+	var legacy_lisbon := str(game.foreign_port()).is_empty()
+	var steps: Dictionary = {}
+	if legacy_lisbon:
+		for slot: String in LisbonDoors.data:
+			var pair: Array = LisbonDoors.data[slot]
+			steps[int(slot)] = Vector2i(int(pair[0]), int(pair[1]))
+	else:
+		steps = game.facility_steps()
+	var out: Dictionary = {}
+	for slot in SLOT_FACILITIES.size():
+		if not steps.has(slot):
+			continue
+		var id: String = SLOT_FACILITIES[slot]
+		var action := facility_action(id, not legacy_lisbon)
+		if str(game.location) == "street" and id == "home":
+			action = "go_home"
+		var approach: Vector2i = steps[slot]
+		out[id] = {"rom_slot": slot, "door_cell": approach + Vector2i.UP,
+			"approach_cell": approach, "action_id": action,
+			"label": "红鲸亭" if port_id(game) == "lisbon" and slot == 1 else game.facility_name(slot)}
 	return out
 
 
 ## MD 原版行走图：art/actors/<captain>_{up,down,left,right}.png（16×16，四向）。
 static func walk_poses(game) -> Dictionary:
+	return _directional_poses(str(game.captain_id))
+
+
+static func _directional_poses(actor_id: String) -> Dictionary:
 	var out := {}
-	var captain := str(game.captain_id)
-	for direction in ["up", "down", "left", "right"]:
-		var path := "res://art/actors/%s_%s.png" % [captain, direction]
-		if ResourceLoader.exists(path):
-			out[direction] = load(path)
+	for direction: String in SpriteBank.DIRECTIONS:
+		var pose := SpriteBank.load_texture("res://art/actors/%s_%s.png" % [actor_id, direction])
+		if pose != null:
+			out[direction] = pose
 	return out
+
+
+## Standalone preview clients can still supply their own animation sheets.
+static func sheet_animation(sheet: Texture2D, metadata: Dictionary, actor_id := "frame") -> Dictionary:
+	return SpriteBank.slice_sheet(sheet, metadata, actor_id)
 
 
 ## 主角立绘（64×80，来自 art/captains/<captain>.png），给港口 UI 左上角用。
@@ -123,24 +155,12 @@ static func captain_portrait(game) -> Texture2D:
 	return null
 
 
-## 城内百姓的行走图。优先用从原版抓帧里切出来的 `npc_town_*`（24×32，四向），
-## 没有时退回早期用主角换色做的占位图。
+## Directional stand-ins for clients without the atlas animation.
 static func npc_poses() -> Dictionary:
 	var out := {}
-	var town := {}
-	for direction in ["up", "down", "left", "right"]:
-		var path := "res://art/actors/npc_town_%s.png" % direction
-		if ResourceLoader.exists(path):
-			town[direction] = load(path)
+	var town := _directional_poses("npc_town")
 	for id in ["npc_sailor", "npc_merchant", "npc_guard"]:
-		var poses := {}
-		if not town.is_empty():
-			poses = town.duplicate()
-		else:
-			for direction in ["up", "down", "left", "right"]:
-				var path := "res://art/actors/%s_%s.png" % [id, direction]
-				if ResourceLoader.exists(path):
-					poses[direction] = load(path)
+		var poses := town.duplicate() if not town.is_empty() else _directional_poses(id)
 		if not poses.is_empty():
 			out[id] = poses
 	return out
@@ -153,15 +173,14 @@ static func port_name(game) -> String:
 	return str(PORT_NAMES.get(pid, pid))
 
 
-## 各设施此刻是否营业。读模型的 `facility_open()`（营业时间 + 剧情解锁）；
-## 宅邸除外——回自家宅邸不受营业时间限制，标成「闭市」会误导。
-static func facility_open_map(game) -> Dictionary:
+## The prologue's go_home command is its own scripted admission.
+static func facility_open_map(game, doors: Dictionary = {}) -> Dictionary:
 	var out := {}
-	for id: String in LISBON_SLOTS:
-		if id == "home":
-			out[id] = true
-			continue
-		out[id] = bool(game.facility_open(int(LISBON_SLOTS[id])))
+	if doors.is_empty():
+		doors = town_doors(game)
+	for id: String in doors:
+		var door: Dictionary = doors[id]
+		out[id] = true if door["action_id"] == "go_home" else game.facility_open(int(door["rom_slot"]))
 	return out
 
 
@@ -221,13 +240,12 @@ static func port_status(game, pstate: Dictionary) -> String:
 	return "外港"
 
 
-## Where the captain appears: the manor door in Lisbon, the pier elsewhere.
-static func _spawn_cell(game) -> Vector2i:
-	var doors := town_doors(game)
+## Spawn the prologue at the manor and an unpositioned Lisbon free-roam visit on the street.
+static func _spawn_cell(game, doors: Dictionary) -> Vector2i:
 	if str(game.foreign_port()).is_empty() and doors.has("home"):
-		return doors["home"]
+		return doors["home"]["approach_cell"] if game.location == "street" else LISBON_SQUARE_SPAWN
 	if doors.has("pier"):
-		return doors["pier"]
+		return doors["pier"]["approach_cell"]
 	return Vector2i(25, 13)
 
 
@@ -237,7 +255,8 @@ static func live_state(game, spawn_override := Vector2i(-1, -1)) -> Dictionary:
 	var date: Vector3i = game.calendar_date(int(game._bank_elapsed_days))
 	var pid := port_id(game)
 	var pstate: Dictionary = game.economy.port_state(int(game.current_port_id()))
-	var spawn := spawn_override if spawn_override.x >= 0 and spawn_override.y >= 0 else _spawn_cell(game)
+	var doors := town_doors(game)
+	var spawn := spawn_override if spawn_override.x >= 0 and spawn_override.y >= 0 else _spawn_cell(game, doors)
 	return {
 		"captain_name": str(game.captain_name),
 		"title": "提督",
@@ -246,8 +265,9 @@ static func live_state(game, spawn_override := Vector2i(-1, -1)) -> Dictionary:
 		"day": date.z,
 		"voyage_day": maxi(0, int(game._sea_days) - int(game._departure_day)),
 		"focus": focus_text(game),
-		"facility_open": facility_open_map(game),
+		"facility_open": facility_open_map(game, doors),
 		"time_phase": time_phase(game),
+		"clock_tick": int(game.seville_tick),
 		"hour_text": hour_text(game),
 		"gold": int(game.balance),
 		"bank_deposit": int(game.bank_account),
@@ -261,11 +281,15 @@ static func live_state(game, spawn_override := Vector2i(-1, -1)) -> Dictionary:
 		"flagship_name": str(game._flagship_class().get("name", "")),
 		"cargo_used": int(game.hold_used()),
 		"cargo_max": int(game.hold_capacity()),
-		"doors": town_doors(game),
+		"doors": doors,
+		"location": str(game.location),
+		"street_conversations": game.street_conversations(),
 		"spawn_cell": spawn,
 		"walk_poses": walk_poses(game),
+		"walk_animation": SpriteBank.get_animation(str(game.captain_id)),
 		"captain_portrait": captain_portrait(game),
 		"npc_poses": npc_poses(),
+		"npc_animation": SpriteBank.get_animation("townsfolk"),
 		"items": shop_items(game),
 		"port": {
 			"id": pid,

@@ -30,6 +30,7 @@ var _seamap: ImageTexture
 var _nearmap: ImageTexture
 var _nearmap_center := Vector2(-1e9, -1e9)
 var _blink := 0.0
+var _wind_report_pending := false
 
 
 func bind(hud_node: SailingHUD, sea_node: Control, model) -> bool:
@@ -42,14 +43,13 @@ func bind(hud_node: SailingHUD, sea_node: Control, model) -> bool:
 		hud.sail_level_changed.connect(_on_sail_level)
 	if not hud.command_pressed.is_connected(_on_command):
 		hud.command_pressed.connect(_on_command)
-	if not is_inside_tree():
-		pass
 	if "minimap_provider" in hud:
 		hud.minimap_provider = _draw_minimap
 	if hud.has_signal("minimap_tapped") and not hud.minimap_tapped.is_connected(toggle_minimap_zoom):
 		hud.minimap_tapped.connect(toggle_minimap_zoom)
 	hud.set_captain_portrait(captain_portrait())
 	_apply_sail_level(int(sea.sail_level), false)
+	_wind_report_pending = true
 	push_status()
 	return true
 
@@ -104,7 +104,12 @@ func push_status() -> void:
 	hud.update_navigation(heading.angle(), float(knots), _latitude(ship, chart),
 		_longitude(ship, chart), (ship - chart.position) / chart.size)
 	var weather = game.sailing_weather
-	hud.set_wind(WIND_NORTH + float(weather.direction) * PI / 4.0, int(weather.strength))
+	var force := int(weather.strength)
+	hud.set_wind(WIND_NORTH + float(weather.direction) * PI / 4.0, force)
+	if _wind_report_pending and int(weather.period) >= 0:
+		_wind_report_pending = false
+		if not hud.log_banner.visible:
+			hud.show_wind_report(force)
 
 
 func _barrels(kind: String) -> int:

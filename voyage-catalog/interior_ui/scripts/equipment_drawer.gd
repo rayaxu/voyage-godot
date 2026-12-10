@@ -1,0 +1,163 @@
+class_name EquipmentDrawer
+extends PanelContainer
+
+signal action_requested(action_id: String)
+signal closed()
+
+const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
+const SLOTS := {"weapon": "佩剑 / 武器", "armor": "护甲 / 防具"}
+const REMOVE_ACTIONS := {"weapon": "unequip", "armor": "unequip_armor"}
+
+var _data: Dictionary = {}
+var _slot_labels: Dictionary[String, Label] = {}
+var _items: VBoxContainer
+var _close_button: Button
+
+
+func _ready() -> void:
+	if theme == null and not has_theme_stylebox("panel", "LedgerPanel"):
+		theme = InteriorSkin.build_theme()
+	theme_type_variation = "LedgerPanel"
+	custom_minimum_size = custom_minimum_size.max(Vector2(448, 380))
+	_build()
+	_refresh()
+
+
+## weapon / armor are the equipped names. Items carry name, slot and optional count.
+## An empty slot marks a carried item. Equipable items may supply a custom equip_action.
+func populate(data: Dictionary) -> void:
+	_data = data.duplicate(true)
+	if is_node_ready():
+		_refresh()
+
+
+func focus_close() -> void:
+	_close_button.grab_focus()
+
+
+func _build() -> void:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	add_child(column)
+
+	var header := HBoxContainer.new()
+	column.add_child(header)
+	var seal := TextureRect.new()
+	seal.texture = InteriorSkin.get_tex("wax_seal_crimson")
+	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	seal.custom_minimum_size.x = 24
+	header.add_child(seal)
+	var title := _label("船长装备", 20, InteriorSkin.COL_INK)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	_close_button = _action("关闭")
+	_close_button.name = "CloseEquipment"
+	_close_button.pressed.connect(func(): closed.emit())
+	header.add_child(_close_button)
+	column.add_child(HSeparator.new())
+
+	var slots := HBoxContainer.new()
+	slots.add_theme_constant_override("separation", 8)
+	column.add_child(slots)
+	for slot: String in SLOTS:
+		var card := PanelContainer.new()
+		card.theme_type_variation = "InsetPanel"
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slots.add_child(card)
+		var text := VBoxContainer.new()
+		text.add_theme_constant_override("separation", 2)
+		card.add_child(text)
+		text.add_child(_label(SLOTS[slot], 12, InteriorSkin.COL_SEPIA))
+		var value := _label("", 16, InteriorSkin.COL_CRIMSON)
+		value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_slot_labels[slot] = value
+		text.add_child(value)
+
+	column.add_child(_label("行囊", 14, InteriorSkin.COL_SEPIA))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
+	scroll.get_v_scroll_bar().custom_minimum_size.x = 8
+	column.add_child(scroll)
+	_items = VBoxContainer.new()
+	_items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_items.add_theme_constant_override("separation", 4)
+	scroll.add_child(_items)
+
+
+func _refresh() -> void:
+	for child in _items.get_children():
+		_items.remove_child(child)
+		child.queue_free()
+	for slot: String in SLOTS:
+		var equipped := str(_data.get(slot, ""))
+		_slot_labels[slot].text = "空置" if equipped.is_empty() else equipped
+		_slot_labels[slot].tooltip_text = equipped
+
+	var shown_equipment: Array[String] = []
+	for item: Dictionary in _data.get("items", []):
+		var item_name := str(item.get("name", ""))
+		var slot := str(item.get("slot", ""))
+		if item_name.is_empty():
+			continue
+		var equipped := SLOTS.has(slot) and str(_data.get(slot, "")) == item_name
+		_add_item(item, item_name, slot, equipped)
+		if equipped:
+			shown_equipment.append(slot)
+	for slot: String in SLOTS:
+		var equipped := str(_data.get(slot, ""))
+		if not equipped.is_empty() and not slot in shown_equipment:
+			_add_item({}, equipped, slot, true)
+	if _items.get_child_count() == 0:
+		_items.add_child(_label("行囊为空", 14, InteriorSkin.COL_SEPIA))
+
+
+func _add_item(item: Dictionary, item_name: String, slot: String, equipped: bool) -> void:
+	var card := PanelContainer.new()
+	card.theme_type_variation = "InsetPanel"
+	_items.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	card.add_child(row)
+	var item_label := _label(item_name, 14, InteriorSkin.COL_INK)
+	item_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	item_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	item_label.tooltip_text = item_name
+	row.add_child(item_label)
+	var count := maxi(1, int(item.get("count", 1)))
+	if count > 1:
+		row.add_child(_label("×%d" % count, 12, InteriorSkin.COL_SEPIA))
+	if not SLOTS.has(slot):
+		var held := _label("持有", 13, InteriorSkin.COL_SEPIA)
+		held.custom_minimum_size = Vector2(76, 36)
+		held.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		row.add_child(held)
+		return
+	var button := _action("卸下" if equipped else "装备")
+	if not equipped:
+		button.theme_type_variation = "CrimsonButton"
+		button.add_theme_color_override("font_focus_color", InteriorSkin.COL_PAPER_HI)
+	var action_id := str(REMOVE_ACTIONS[slot] if equipped else item.get("equip_action", "equip_" + item_name))
+	button.set_meta("action_id", action_id)
+	button.tooltip_text = button.text + item_name
+	button.pressed.connect(func(): action_requested.emit(action_id))
+	row.add_child(button)
+
+
+func _action(caption: String) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(76, 36)
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_focus_color", InteriorSkin.COL_INK)
+	return button
+
+
+func _label(caption: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = caption
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	return label

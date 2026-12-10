@@ -71,41 +71,58 @@ static func page_span(scenes: Dictionary, scene: String, page: int) -> Array:
 static func span_narrative(captain: String, span: Array, player_name: String, surname: String,
 		names: Dictionary = {}, speaker_aliases: Dictionary = {}, numbers: Dictionary = {},
 		inline_plates: Array = []) -> String:
-	if span.is_empty():
-		return ""
 	var lines: Array[String] = []
 	var last_speaker := ""
+	for entry: Dictionary in span_records(captain, span, player_name, surname, names, speaker_aliases, numbers, inline_plates):
+		var body: String = entry.text
+		if body.is_empty():
+			lines.append(str(entry.plate))
+			last_speaker = ""
+			continue
+		if str(entry.id).to_int() in inline_plates:
+			body = "%s\n%s" % [entry.plate, body]
+		var speaker: String = entry.speaker
+		lines.append(body if speaker == last_speaker else "%s　%s" % [speaker, body])
+		last_speaker = speaker
+	return "\n".join(lines)
+
+
+## One record per message, in order. A nameplate-only record has empty text.
+static func span_records(captain: String, span: Array, player_name := "", surname := "",
+		names: Dictionary = {}, speaker_aliases: Dictionary = {}, numbers: Dictionary = {},
+		inline_plates: Array = []) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	if span.size() < 2:
+		return rows
 	for id in range(int(span[0]), int(span[1]) + 1):
 		var entry := record(captain, "%04d" % id, player_name, surname, names, numbers)
 		if entry.is_empty():
-			return ""
+			return []
 		var speaker: String = speaker_aliases.get(entry["speaker"], entry["speaker"])
-		if entry["name_only"]:
-			lines.append(str(entry["plate"]))
-			last_speaker = ""
-			continue
 		var body := str(entry["text"])
-		if span.size() == 3:
+		if not entry.name_only and span.size() == 3:
 			var paragraphs := body.split("\n\n")
 			var part := int(span[2])
 			if part < 0 or part >= paragraphs.size():
-				return ""
+				return []
 			body = paragraphs[part]
-		elif span.size() == 4:
+		elif not entry.name_only and span.size() == 4:
 			var first_segment := int(span[2])
 			var last_segment := int(span[3])
 			var segments: PackedStringArray = entry["segments"]
 			if span[0] != span[1] or first_segment < 0 or last_segment < first_segment or last_segment >= segments.size():
-				return ""
+				return []
 			body = "\n".join(segments.slice(first_segment, last_segment + 1)).strip_edges()
-		# 有些自我介绍被入库脚本拆到了名牌栏，仍是原对白的一部分。
-		if id in inline_plates:
-			body = "%s\n%s" % [entry["plate"], body]
-		if body.is_empty() or not Story.pending_tokens(body).is_empty():
-			return ""
-		lines.append(body if speaker == last_speaker else "%s　%s" % [speaker, body])
-		last_speaker = speaker
-	return "\n".join(lines)
+		if not entry.name_only:
+			var rendered := "%s\n%s" % [entry.plate, body] if id in inline_plates else body
+			if rendered.is_empty() or not Story.pending_tokens(rendered).is_empty():
+				return []
+		var portrait: Texture2D = entry.portrait
+		if speaker != entry.speaker:
+			portrait = Portraits.for_person(speaker, captain if captain != "guild" else "")
+		rows.append({"id": entry.id, "speaker": speaker, "plate": entry.plate,
+			"text": body, "portrait": portrait, "rom": entry.rom})
+	return rows
 
 
 ## 工程补充页保留原剧情，也沿用主角自定义名和姓氏。

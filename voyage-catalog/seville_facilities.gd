@@ -10,15 +10,16 @@ const NAMES := ["交易所", "酒馆", "造船厂", "出港所", "旅馆", "王�
 
 
 static func is_open(slot: int, tick: int) -> bool:
-	# $02A0EA checks half-hour intervals before any story-specific lock.
+	if tick < 0 or tick >= 48:
+		return false
 	match slot:
 		0, 2, 5, 6, 8: return tick >= 8 and tick < 40
 		1: return tick < 8 or tick >= 16
+		3, 4, 7: return true
 		9: return (tick >= 4 and tick < 6) or (tick >= 16 and tick < 40)
 		10: return tick >= 8
 		11: return tick >= 32
-		7: return false # Locked for João in the verified opening.
-		_: return slot == 3 or slot == 4
+		_: return false
 
 
 static func clock_text(tick: int) -> String:

@@ -5,19 +5,21 @@ class_name PortUI
 ## Authentic 16-bit Mega Drive top-down walkable Lisbon map + Old-Paper HUD
 ## Dual-adapted for:
 ##   - PC Desktop (16:9, WASD / Arrow Keys / Click-to-Walk + Hotkeys E/M/F/L/S/T/ESC)
-##   - Samsung Galaxy S23 Ultra (19.3:9 landscape, Left Antique Brass D-Pad + Tap-to-Walk
-##     + Enlarged Right-Thumb 5-Button Dock + Punch-hole/Curved-edge Safe Areas)
+##   - Samsung Galaxy S23 Ultra (19.3:9 landscape, drag-to-steer, optional brass D-pad,
+##     tap-to-walk, and a safe-area HUD)
 
 signal depart_requested(live_state: Dictionary)
 signal facility_opened(facility_id: String)
+signal closed_door_requested(action_id: String)
+signal street_action_requested(action_id: String)
+signal dpad_visibility_changed(shown: bool)
 signal state_changed(live_state: Dictionary)
 
-## The ten in-town door cells are the MD original's, shared with the side-view
-## street walker so both views agree on where a door is.
+## The standalone preview still uses the original ten demo facilities.
 const Street := preload("res://lisbon_street.gd")
-const MD_FACILITIES := ["palace", "home", "yard", "church", "pier", "inn", "shop",
-	"market", "guild", "bank"]
-const MD_UI_SOURCE := {"shop": "itemshop", "yard": "shipyard", "home": "tavern"}
+const SpriteBank := preload("res://rpg_stage/actor_sprite_bank.gd")
+const MD_UI_SOURCE := {"shop": "itemshop", "yard": "shipyard", "home": "tavern",
+	"fortune_teller": "guild"}
 
 @export var layout_profile: PortResponsiveLayout.ProfileMode = PortResponsiveLayout.ProfileMode.AUTO
 @export var show_s23u_safe_overlay: bool = false
@@ -25,8 +27,19 @@ const MD_UI_SOURCE := {"shop": "itemshop", "yard": "shipyard", "home": "tavern"}
 ## Roof signboards naming every building. Off by default: the original town's
 ## buildings read on their own, and the plates cover the art.
 @export var show_building_signs: bool = false
+@export var show_dpad: bool = false:
+	set(value):
+		show_dpad = value
+		if current_metrics != null:
+			_update_dpad_visibility()
 
 const WALK_SPEED := 124.0  # Logical px/sec along cobblestone streets
+const NPC_WALK_SPEED := 64.0
+const ACTOR_SIZE := Vector2(32, 32)
+const FOOT_HALF_WIDTH := 7.0
+const STREET_STEPS := [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]
+const DRAG_THRESHOLD := 10.0
+const TOUCH_MOUSE_GUARD_MS := 250
 
 var state: Dictionary = {}
 var map_data: Dictionary = {}
@@ -46,9 +59,12 @@ var player_dir: String = "down"
 var walk_anim_t: float = 0.0
 var walk_path: Array[Vector2] = []
 var auto_enter_target: String = ""
+var _auto_talk_target: String = ""
+var _door_press_latched := false
 var nearby_building: Dictionary = {}
 var nearby_npc: Dictionary = {}
 var dpad_vec: Vector2 = Vector2.ZERO
+var street_conversations: Dictionary = {}
 
 var _theme_ref: Theme
 ## Optional purchase callback. When set, the host owns money and stock and the
@@ -62,16 +78,22 @@ var _paper_mat: ShaderMaterial
 # World Layer (Walkable Top-Down Town + Sprites + Roof Signboards)
 var _world_clip: Control
 var _world_root: Control
+var _actor_layer: Control
+var _building_overlay: Control
 var _town_map_rect: TextureRect
 var _minimap_tex_rect: TextureRect
 ## MD original town data (art/towns/<port>.png + data/<port>_tiles.json) drives
 ## the map when it exists; the bundled redrawn town is only a fallback.
 var port_id := "lisbon"
 var _md_town_tex: ImageTexture
+var _md_tiles := PackedByteArray()
 var _md_mode := false
+var _door_cells: Dictionary = {}
+var _npc_blocked_cells: Dictionary = {}
 var _roof_tags: Dictionary = {} # id -> Button
 var _npc_nodes: Array[TextureRect] = []
 var _player_sprite: TextureRect
+var _conversation_markers: Control
 var _door_prompt_pill: PanelContainer
 var _door_prompt_lbl: Label
 
@@ -90,7 +112,7 @@ var _plaque_crest: TextureRect
 ## 状态栏里的一行"当前在忙什么"；没有内容时隐藏。
 var _lbl_focus: Label
 ## 打烊/未开放的设施在门口挂的小字（不是建筑名牌）。
-var _closed_marks: Array[Label] = []
+var _closed_marks: Array[PanelContainer] = []
 ## 「已经打烊」提示的剩余显示时间，期间不让 proximity 把浮动条改回「进入」。
 var _closed_hint_timer := 0.0
 var _lbl_food: Label
@@ -103,6 +125,7 @@ var _lbl_port_zone: Label
 var _lbl_port_stats: Label
 
 var _sundial_tex: TextureRect
+var _clock_btn: Button
 var _lbl_clock_time: Label
 var _lbl_clock_status: Label
 ## 城内小地图默认关闭（`show_minimap=false`）；速行导览不受影响。
@@ -114,13 +137,15 @@ var _minimap_facility_dots: Array[ColorRect] = []
 var _minimap_blink_t: float = 0.0
 
 # Bottom HUD (S23U D-Pad / PC Walk Bar + 5-Button Command Dock mirroring Sailing HUD!)
-var _dpad_widget: Control
+var _dpad_widget: _BrassDPadControl
+var _dpad_toggle: Button
 var _pc_walk_bar: PanelContainer
 var _lbl_pc_zone_hint: Label
 var _lbl_profile_chip: Label
 
 var _cmd_box: HBoxContainer
 var _btn_context: Button
+var _context_highlight: StyleBoxTexture
 var _ic_context: TextureRect
 var _lbl_context: Label
 var _hk_context: Label
@@ -165,11 +190,13 @@ func _load_md_town(id: String) -> bool:
 	if not rows is Array or rows.size() != 32:
 		return false
 	var image := Image.create_empty(512, 512, false, Image.FORMAT_RGB8)
+	var tile_ids := PackedByteArray()
 	for y in 32:
 		var line: String = str(rows[y])
 		if line.length() != 64 or not line.is_valid_hex_number(false):
 			return false
 		var bytes := line.hex_decode()
+		tile_ids.append_array(bytes)
 		for x in 32:
 			var tile := int(bytes[x])
 			@warning_ignore("integer_division")
@@ -177,6 +204,7 @@ func _load_md_town(id: String) -> bool:
 			image.blit_rect(atlas_image, source, Vector2i(x * 16, y * 16))
 	image.resize(1024, 1024, Image.INTERPOLATE_NEAREST)
 	_md_town_tex = ImageTexture.create_from_image(image)
+	_md_tiles = tile_ids
 	_md_mode = true
 	return true
 
@@ -199,105 +227,140 @@ func _md_walkable() -> Array[String]:
 	return out
 
 
-## Rebuilds the facility list on the MD door cells from lisbon_street.ENTRANCES,
-## reusing the bundled UI copy (label/title/icon/quote) but dropping the tavern,
-## which the original town does not have as a separate door.
-## Original facility copy as loaded from the bundled map data; realignment always
-## rebuilds from this so re-binding never eats the renamed entries.
+## Presentation data from the bundled preview. The host supplies the actual doors.
 var _base_buildings: Array = []
 var _base_npcs: Array = []
-## 全域拖拽转向：按住任意位置拖动给方向，松手停；轻点仍点地寻路。
+## 兼容独立预览原有的十字键选项。
 @export var drag_steering: bool = true
-const DRAG_THRESHOLD := 12.0
 var _drag_ring: Control
+var _drag_finger_id: int = -1
+var _mouse_drag_active: bool = false
+var _touch_input_seen := false
+var _last_touch_ms := 0
+var _pointer_on_dpad := false
 var _drag_active := false
 var _drag_moved := false
 var _drag_origin := Vector2.ZERO
 var _drag_current := Vector2.ZERO
-## MD 原版行走图（art/actors/<captain>_{up,down,left,right}.png），由宿主注入；
-## 没注入时才退回自带的重绘小人。原版城内只有主角走动，NPC 默认不显示。
+## 宿主提供四向精灵表和可用的单帧资源。
 var walk_poses: Dictionary = {}
+var _walk_animation: Dictionary = {}
 @export var show_npcs: bool = true
 var _npc_poses: Array[Dictionary] = []
+var _npc_animation: Dictionary = {}
 var _npc_cells: Array[Vector2i] = []
 var _npc_dirs: Array[String] = []
 var _npc_timers: Array[float] = []
+var _npc_positions: Array[Vector2] = []
+var _npc_anim_times: Array[float] = []
 
 
 func _realign_buildings_to_md() -> void:
 	var source := {}
-	for b in (_base_buildings if not _base_buildings.is_empty() else buildings):
+	for b: Dictionary in _base_buildings:
 		source[str(b.get("id", ""))] = b
 	var doors: Dictionary = state.get("doors", Street.ENTRANCES)
 	var rebuilt: Array = []
-	for md_id in MD_FACILITIES:
-		if not doors.has(md_id):
-			continue
+	for md_id: String in doors:
 		var entry: Dictionary = source.get(MD_UI_SOURCE.get(md_id, md_id), {}).duplicate(true)
 		if entry.is_empty():
 			continue
-		var cell: Vector2i = doors[md_id]
+		var ref: Variant = doors[md_id]
+		if not (ref is Dictionary or ref is Vector2i):
+			continue
+		var approach: Vector2i = ref["approach_cell"] if ref is Dictionary else ref
+		var door: Vector2i = ref["door_cell"] if ref is Dictionary else approach + Vector2i.UP
 		entry["id"] = md_id
-		entry["door_tx"] = cell.x
-		entry["door_ty"] = cell.y
-		@warning_ignore("integer_division")
-		entry["tx"] = clampi(cell.x - 2, 0, 31)
-		entry["ty"] = clampi(cell.y - 3, 0, 31)
+		entry["door_cell"] = door
+		entry["approach_cell"] = approach
+		entry["door_tx"] = approach.x
+		entry["door_ty"] = approach.y
+		entry["tx"] = maxi(door.x - 2, 0)
+		entry["ty"] = maxi(door.y - 2, 0)
 		entry["tw"] = 5
 		entry["th"] = 3
 		if md_id == "home":
 			entry["label"] = "宅邸"
-			entry["title"] = "里斯本 · 法雷尔宅邸"
 			entry["icon"] = "icon_palace"
 			entry["npc"] = "portrait_captain"
+			entry["title"] = "里斯本 · 法雷尔宅邸"
 			entry["quote"] = "「约翰少爷，欢迎回来。公爵大人正等着听您这一路的见闻。」"
 			entry["open_night"] = true
+		if ref is Dictionary:
+			entry["rom_slot"] = ref.get("rom_slot", -1)
+			entry["action_id"] = ref.get("action_id", "")
+			entry["label"] = ref.get("label", entry["label"])
+			entry["title"] = "%s · %s" % [state.get("port", {}).get("name", port_id), entry["label"]]
 		rebuilt.append(entry)
-	if not rebuilt.is_empty():
-		buildings = rebuilt
+	buildings = rebuilt
 
 
-## Snaps each city NPC onto the nearest walkable MD street cell near the landmark
-## it belongs to (harbour, market square, palace), instead of the bundled 40x24
-## coordinates which mean nothing on the original grid.
+func _building_footprint(building: Dictionary) -> Rect2i:
+	return Rect2i(int(building["tx"]), int(building["ty"]), int(building["tw"]), int(building["th"]))
+
+
+func _rebuild_street_exclusions() -> void:
+	_door_cells.clear()
+	_npc_blocked_cells.clear()
+	for building: Dictionary in buildings:
+		var door := _door_cell(building)
+		_door_cells[door] = building
+		_npc_blocked_cells[door] = true
+		_npc_blocked_cells[_approach_cell(building)] = true
+		var doorway_footprint := Rect2i(int(building.door_tx) - 2, int(building.door_ty) - 3, 5, 4)
+		for footprint: Rect2i in [_building_footprint(building), doorway_footprint]:
+			for y in range(footprint.position.y, footprint.end.y):
+				for x in range(footprint.position.x, footprint.end.x):
+					_npc_blocked_cells[Vector2i(x, y)] = true
+
+
+## City NPCs start near landmarks or their preview coordinates.
 const NPC_ANCHORS := {
-	"sailor1": Vector2i(19, 23),     # 码头栈桥前
-	"merchant1": Vector2i(11, 21),   # 交易所前广场
-	"guard1": Vector2i(16, 7),       # 王宫台阶下
+	"sailor1": Vector2i(16, 22),     # 出港所西侧石板路
+	"merchant1": Vector2i(10, 23),   # 交易所门前横街
+	"guard1": Vector2i(16, 8),       # 王宫南侧大道
 }
 
 
-func _realign_npcs_to_md() -> void:
-	if npcs.is_empty():
-		return
-	var foreign_town := port_id != "lisbon"
+func _realign_npcs_to_streets() -> void:
+	var use_anchors := _md_mode and port_id == "lisbon"
+	var occupied := {}
 	var rebuilt: Array = []
-	for entry: Dictionary in (_base_npcs if not _base_npcs.is_empty() else npcs):
+	for entry: Dictionary in _base_npcs:
 		var copy: Dictionary = entry.duplicate(true)
-		var anchor: Vector2i = NPC_ANCHORS.get(str(copy.get("id", "")), Vector2i(-1, -1))
-		if foreign_town or anchor.x < 0:
-			# 外港没有这些地标：直接就近吸附到原坐标旁的街上。
-			@warning_ignore("integer_division")
-			anchor = Vector2i(int(copy.get("tx", 16)), int(copy.get("ty", 16)))
-		var cell := _nearest_walkable(anchor)
+		var anchor := Vector2i(int(copy.get("tx", 16)), int(copy.get("ty", 16)))
+		if use_anchors:
+			anchor = NPC_ANCHORS.get(str(copy.get("id", "")), anchor)
+		var cell := _nearest_npc_walkable(anchor, occupied)
+		occupied[cell] = true
 		copy["tx"] = cell.x
 		copy["ty"] = cell.y
 		rebuilt.append(copy)
 	npcs = rebuilt
 
 
-func _nearest_walkable(cell: Vector2i) -> Vector2i:
-	if _is_tile_walkable(cell.x, cell.y):
-		return cell
-	for radius in range(1, 13):
-		for dy in range(-radius, radius + 1):
-			for dx in range(-radius, radius + 1):
-				if maxi(absi(dx), absi(dy)) != radius:
-					continue
-				var probe := cell + Vector2i(dx, dy)
-				if _is_tile_walkable(probe.x, probe.y):
-					return probe
-	return cell
+func _nearest_npc_walkable(anchor: Vector2i, occupied: Dictionary) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var distance := INF
+	for y in map_h:
+		for x in map_w:
+			var cell := Vector2i(x, y)
+			var between := float(anchor.distance_squared_to(cell))
+			if between < distance and not occupied.has(cell) and _is_npc_walkable_cell(x, y):
+				best = cell
+				distance = between
+	return best
+
+
+func _is_npc_street_cell(cell: Vector2i) -> bool:
+	return _is_npc_walkable_cell(cell.x, cell.y)
+
+
+func _is_npc_walkable_cell(tx: int, ty: int) -> bool:
+	if not _is_tile_walkable(tx, ty) or _npc_blocked_cells.has(Vector2i(tx, ty)):
+		return false
+	# The MD street mask allows some architecture tiles. Roof edges start at 0x50.
+	return _md_tiles.is_empty() or _md_tiles[ty * map_w + tx] < 0x50
 
 
 func _ready() -> void:
@@ -316,7 +379,6 @@ func _ready() -> void:
 	_base_npcs = npcs.duplicate(true)
 
 	# MD original town wins over the bundled redrawn map whenever it exists.
-	port_id = str(state.get("port", {}).get("id", "lisbon"))
 	var md_loaded := _load_md_town(port_id)
 	if md_loaded:
 		map_w = 32
@@ -324,7 +386,8 @@ func _ready() -> void:
 		tile_size = 32
 		walkable_rows = _md_walkable()
 		_realign_buildings_to_md()
-		_realign_npcs_to_md()
+	_rebuild_street_exclusions()
+	_realign_npcs_to_streets()
 
 	var sp: Dictionary = map_data.get("spawn", {"tx": 19, "ty": 17})
 	var spawn_cell := Vector2i(int(sp["tx"]), int(sp["ty"]))
@@ -342,32 +405,60 @@ func _ready() -> void:
 		_paper_mat.shader = load("res://port_ui/shaders/aged_parchment.gdshader")
 
 	_build_scene_tree()
+	_sync_npc_nodes()
+	_update_player_sprite()
 	_refresh_all()
 	_apply_responsive_layout()
-	_update_world_camera(true)
 
 	get_viewport().size_changed.connect(_apply_responsive_layout)
+	_world_clip.resized.connect(_update_world_camera.bind(true))
+	visibility_changed.connect(func():
+		if not is_visible_in_tree():
+			_cancel_pointer()
+	)
 
 
 func bind_live_state(external_state: Dictionary) -> void:
 	for k in external_state.keys():
 		state[k] = external_state[k]
 	_host_bound = true
+	_clock_btn.disabled = true
+	_clock_btn.tooltip_text = ""
 	# 宿主会带来当前城镇的门表与出生点（里斯本与各外港都不一样）。
-	if state.has("doors"):
+	if external_state.has("doors"):
+		var bound_port := str(state.get("port", {}).get("id", port_id))
+		if bound_port != port_id and _load_md_town(bound_port):
+			port_id = bound_port
+			map_w = 32
+			map_h = 32
+			tile_size = 32
+			walkable_rows = _md_walkable()
+			_world_root.size = Vector2(map_w, map_h) * tile_size
+			_town_map_rect.size = _world_root.size
+			_cancel_pointer()
+			_cancel_walk_path()
 		_realign_buildings_to_md()
-		_realign_npcs_to_md()
+		_rebuild_street_exclusions()
+		_realign_npcs_to_streets()
 		_sync_npc_nodes()
-	if state.has("spawn_cell"):
+		_rebuild_roof_tags()
+	if external_state.has("spawn_cell"):
 		var cell: Vector2i = state["spawn_cell"]
+		if _door_cells.has(cell):
+			cell = _approach_cell(_door_cells[cell])
 		# 回到城内时想把船长放回刚才那扇门前；那一格若不可走就退回原出生点。
 		if _is_tile_walkable(cell.x, cell.y):
-			player_pos = Vector2((float(cell.x) + 0.5) * tile_size,
-				(float(cell.y) + 0.5) * tile_size)
-			walk_path.clear()
-	if state.has("walk_poses"):
-		walk_poses = state["walk_poses"]
-		_update_player_sprite()
+			player_pos = _cell_center(cell)
+			_cancel_walk_path()
+			_door_press_latched = false
+			walk_anim_t = 0.0
+	if external_state.has("street_conversations"):
+		street_conversations = state["street_conversations"]
+		_conversation_markers.queue_redraw()
+	walk_poses = state.get("walk_poses", {})
+	_walk_animation = state.get("walk_animation", {})
+	_npc_animation = state.get("npc_animation", {})
+	_update_player_sprite()
 	if state.has("captain_portrait") and state["captain_portrait"] != null and _captain_portrait != null:		# 立绘是 64×80 的半身像，小方格里只取头肩部分，脸才看得清。
 		var art: Texture2D = state["captain_portrait"]
 		var crop := AtlasTexture.new()
@@ -375,26 +466,30 @@ func bind_live_state(external_state: Dictionary) -> void:
 		# 只取脸和头发那一块（原图 64×80，左下角那把刺剑的亮光不取）。
 		crop.region = Rect2(10, 0, minf(44.0, art.get_width()), minf(44.0, art.get_height()))
 		_captain_portrait.texture = crop
-	if state.has("npc_poses"):
-		var supplied: Dictionary = state["npc_poses"]
-		for index in mini(npcs.size(), _npc_poses.size()):
-			var key := str(npcs[index].get("sprite", ""))
-			if supplied.has(key):
-				_npc_poses[index] = supplied[key]
-				_place_npc(index)
+	var supplied: Dictionary = state.get("npc_poses", {})
+	for index in mini(npcs.size(), _npc_poses.size()):
+		var key := str(npcs[index].get("sprite", ""))
+		_npc_poses[index] = supplied.get(key, {})
+		_place_npc(index)
+	_sort_actors()
 	_apply_responsive_layout()
 	_refresh_all()
+	_update_proximity()
 
 
 func _sync_npc_nodes() -> void:
 	for index in mini(npcs.size(), _npc_nodes.size()):
 		var npc: Dictionary = npcs[index]
-		_npc_nodes[index].position = Vector2(
-			(float(npc["tx"]) + 0.5) * tile_size - 16.0,
-			(float(npc["ty"]) + 0.5) * tile_size - 22.0)
+		_npc_cells[index] = Vector2i(int(npc["tx"]), int(npc["ty"]))
+		_npc_positions[index] = _cell_center(_npc_cells[index])
+		_npc_anim_times[index] = 0.0
+		_npc_timers[index] = randf_range(0.4, 2.2)
+		_place_npc(index)
 
 
 func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
 	# Blink player dot on Top-Right Live Town Minimap
 	_minimap_blink_t += delta * 4.5
 	if _minimap_player_dot:
@@ -404,72 +499,118 @@ func _process(delta: float) -> void:
 		return
 
 	var move_vec := _read_movement_input()
-	# 原版操作：站在门前按上方向键直接进门，不需要额外的确认键。
-	if try_enter_ahead(move_vec):
+	var previous := player_pos
+	var door_consumed := try_enter_ahead(move_vec)
+	if not is_visible_in_tree():
 		return
-	var moving := false
-
-	if move_vec.length_squared() > 0.01:
-		walk_path.clear()
-		auto_enter_target = ""
+	if door_consumed:
+		walk_anim_t = 0.0
+	elif move_vec.length_squared() > 0.01:
+		_cancel_walk_path()
 		_close_speech()
 		_move_player_by(move_vec.normalized() * WALK_SPEED * delta)
-		moving = true
-	elif walk_path.size() > 0:
-		var target := walk_path[0]
-		var diff := target - player_pos
-		var step := WALK_SPEED * delta
-		if diff.length() <= step:
-			player_pos = target
-			walk_path.remove_at(0)
-			if walk_path.is_empty() and auto_enter_target != "":
-				var tid := auto_enter_target
-				auto_enter_target = ""
-				open_facility(tid)
-		else:
-			_update_facing(diff)
-			player_pos += diff.normalized() * step
-		moving = true
-
-	if moving:
-		walk_anim_t += delta * 8.0
 	else:
-		walk_anim_t = 0.0
+		_follow_walk_path(WALK_SPEED * delta)
 
+	walk_anim_t = walk_anim_t + delta if not door_consumed and player_pos != previous else 0.0
+	_update_world_camera(false, delta)
 	_update_player_sprite()
 	_update_npcs(delta)
+	_sort_actors()
+	if _closed_hint_timer > 0.0 and not door_consumed:
+		_closed_hint_timer = maxf(0.0, _closed_hint_timer - delta)
 	_update_proximity()
-	_update_world_camera(false)
 	_update_minimap_dot()
+	if walk_path.is_empty():
+		if not _auto_talk_target.is_empty():
+			var action_id := _auto_talk_target
+			_auto_talk_target = ""
+			street_action_requested.emit(action_id)
+		elif not auto_enter_target.is_empty():
+			auto_enter_target = ""
+			_push_door_once()
 
 
-## The tile directly in front of the captain, in the pressed direction.
+func _follow_walk_path(distance: float) -> void:
+	while not walk_path.is_empty() and distance > 0.0:
+		var target := walk_path[0]
+		var diff := target - player_pos
+		var length := diff.length()
+		_update_facing(diff)
+		if length <= distance:
+			player_pos = target
+			walk_path.pop_front()
+			distance -= length
+		else:
+			player_pos += diff * (distance / length)
+			return
+
+
+func _cancel_walk_path() -> void:
+	walk_path.clear()
+	auto_enter_target = ""
+	_auto_talk_target = ""
+
+
+## An upward intent is eligible at the approach tile and within the doorway width.
 func _door_ahead(direction: Vector2) -> Dictionary:
-	var tile := Vector2i(int(floor(player_pos.x / tile_size)), int(floor(player_pos.y / tile_size)))
-	var ahead := tile
-	if absf(direction.y) >= absf(direction.x):
-		ahead.y += -1 if direction.y < 0.0 else 1
-	else:
-		ahead.x += 1 if direction.x > 0.0 else -1
-	for b in buildings:
-		if int(b["door_tx"]) == ahead.x and int(b["door_ty"]) == ahead.y:
-			return b
+	if direction.y > -0.1 or absf(direction.x) > absf(direction.y):
+		return {}
+	var cell := player_cell()
+	var door := _building_at_door(cell + Vector2i.UP)
+	if not door.is_empty() and _approach_cell(door) == cell:
+		var center := _cell_center(cell)
+		if absf(player_pos.x - center.x) <= tile_size * 0.5 - FOOT_HALF_WIDTH:
+			return door
+	if not _host_bound:
+		# The standalone demo also opens from the square below its approach marker.
+		return _building_at_door(cell + Vector2i.UP * 2)
+	return {}
+
+
+func _building_at_door(cell: Vector2i) -> Dictionary:
+	var building: Dictionary = _door_cells.get(cell, {})
+	if not building.is_empty() and _can_enter_facility(building["id"]):
+		return building
 	return {}
 
 
 ## Walking up into a door enters the building, like the Mega Drive original.
 ## Returns true when the press was consumed by a door.
 func try_enter_ahead(direction: Vector2) -> bool:
-	if direction.y > -0.1:
+	if direction.y > -0.1 or absf(direction.x) > absf(direction.y):
+		if not _door_input_held():
+			_door_press_latched = false
 		return false
 	var door := _door_ahead(direction)
 	if door.is_empty():
 		return false
-	open_facility(str(door["id"]))
+	if _door_press_latched:
+		return true
+	_door_press_latched = true
+	_cancel_walk_path()
+	player_pos = _cell_center(_approach_cell(door))
+	player_dir = "up"
+	walk_anim_t = 0.0
+	_update_player_sprite()
+	_sort_actors()
+	_enter_facility(door)
 	return true
 
 
+func _push_door_once() -> void:
+	_door_press_latched = false
+	try_enter_ahead(Vector2.UP)
+	_door_press_latched = false
+
+
+func _door_input_held() -> bool:
+	return _drag_moved or _pointer_on_dpad or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
+
+
 func _read_movement_input() -> Vector2:
+	if _drag_moved:
+		return dpad_vec
 	var v := dpad_vec
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
 		v.y -= 1.0
@@ -484,12 +625,15 @@ func _read_movement_input() -> Vector2:
 
 func _move_player_by(delta_pos: Vector2) -> void:
 	_update_facing(delta_pos)
-	var next_x := Vector2(player_pos.x + delta_pos.x, player_pos.y)
-	if _is_world_pos_walkable(next_x):
-		player_pos.x = next_x.x
-	var next_y := Vector2(player_pos.x, player_pos.y + delta_pos.y)
-	if _is_world_pos_walkable(next_y):
-		player_pos.y = next_y.y
+	var steps := maxi(1, ceili(delta_pos.length() / 8.0))
+	var step := delta_pos / steps
+	for i in steps:
+		var next_x := Vector2(player_pos.x + step.x, player_pos.y)
+		if _is_world_pos_walkable(next_x):
+			player_pos.x = next_x.x
+		var next_y := Vector2(player_pos.x, player_pos.y + step.y)
+		if _is_world_pos_walkable(next_y):
+			player_pos.y = next_y.y
 
 
 func _update_facing(v: Vector2) -> void:
@@ -497,6 +641,26 @@ func _update_facing(v: Vector2) -> void:
 		player_dir = "right" if v.x > 0 else "left"
 	elif absf(v.y) > 0.01:
 		player_dir = "down" if v.y > 0 else "up"
+
+
+func _cell_center(cell: Vector2i) -> Vector2:
+	return (Vector2(cell) + Vector2(0.5, 0.5)) * tile_size
+
+
+func _cell_at(point: Vector2) -> Vector2i:
+	return Vector2i((point / tile_size).floor())
+
+
+func player_cell() -> Vector2i:
+	return _cell_at(player_pos)
+
+
+func _door_cell(building: Dictionary) -> Vector2i:
+	return building.get("door_cell", Vector2i(int(building["door_tx"]), int(building["door_ty"])))
+
+
+func _approach_cell(building: Dictionary) -> Vector2i:
+	return building.get("approach_cell", _door_cell(building))
 
 
 func _is_tile_walkable(tx: int, ty: int) -> bool:
@@ -510,24 +674,27 @@ func _is_tile_walkable(tx: int, ty: int) -> bool:
 
 func _is_world_pos_walkable(pos: Vector2) -> bool:
 	# Small foot collision box around Captain's boots
-	var r := 7.0
+	var r := FOOT_HALF_WIDTH
 	for off in [Vector2(-r, -4), Vector2(r, -4), Vector2(-r, 8), Vector2(r, 8)]:
 		var p: Vector2 = pos + off
-		if not _is_tile_walkable(int(floor(p.x / tile_size)), int(floor(p.y / tile_size))):
+		if not _is_player_street_cell(_cell_at(p)):
 			return false
 	return true
 
 
+func _is_player_street_cell(cell: Vector2i) -> bool:
+	return _is_tile_walkable(cell.x, cell.y) and (not _host_bound or not _door_cells.has(cell))
+
+
 func _compute_bfs_path(goal_tile: Vector2i) -> Array[Vector2]:
-	var start := Vector2i(int(floor(player_pos.x / tile_size)), int(floor(player_pos.y / tile_size)))
-	if not _is_tile_walkable(goal_tile.x, goal_tile.y):
+	var start := player_cell()
+	if not _is_player_street_cell(goal_tile):
 		return []
 	if start == goal_tile:
-		return [Vector2((goal_tile.x + 0.5) * tile_size, (goal_tile.y + 0.5) * tile_size)]
+		return [_cell_center(goal_tile)]
 
 	var queue: Array[Vector2i] = [start]
 	var came_from: Dictionary = {start: start}
-	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	var found := false
 
 	while queue.size() > 0:
@@ -535,9 +702,9 @@ func _compute_bfs_path(goal_tile: Vector2i) -> Array[Vector2]:
 		if cur == goal_tile:
 			found = true
 			break
-		for d in dirs:
+		for d in STREET_STEPS:
 			var nxt: Vector2i = cur + d
-			if not came_from.has(nxt) and _is_tile_walkable(nxt.x, nxt.y):
+			if not came_from.has(nxt) and _is_player_street_cell(nxt):
 				came_from[nxt] = cur
 				queue.append(nxt)
 
@@ -547,13 +714,17 @@ func _compute_bfs_path(goal_tile: Vector2i) -> Array[Vector2]:
 	var rev: Array[Vector2] = []
 	var c := goal_tile
 	while c != start:
-		rev.append(Vector2((c.x + 0.5) * tile_size, (c.y + 0.5) * tile_size))
+		rev.append(_cell_center(c))
 		c = came_from[c]
 	rev.reverse()
+	if not player_pos.is_equal_approx(_cell_center(start)):
+		rev.push_front(_cell_center(start))
 	return rev
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kev := event as InputEventKey
 		match kev.keycode:
@@ -577,13 +748,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				open_facility("pier")
 				get_viewport().set_input_as_handled()
 			KEY_L:
-				open_facility("inn")
+				open_facility(_tavern_id())
 				get_viewport().set_input_as_handled()
 			KEY_Q:
 				open_sail_confirm()
 				get_viewport().set_input_as_handled()
 			KEY_T:
-				cycle_time_phase()
+				if not _host_bound:
+					cycle_time_phase()
 				get_viewport().set_input_as_handled()
 			KEY_F9:
 				_cycle_preview_profile()
@@ -603,7 +775,6 @@ func _build_scene_tree() -> void:
 	_world_clip = Control.new()
 	_world_clip.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_world_clip.clip_contents = true
-	_world_clip.gui_input.connect(_on_world_tap)
 	add_child(_world_clip)
 
 	_world_root = Control.new()
@@ -611,10 +782,12 @@ func _build_scene_tree() -> void:
 	_world_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_world_clip.add_child(_world_root)
 
-	# 全域拖拽转向的方向指示环（手指按住海面/街道即出现，松手消失）。
+	# 拖拽超过阈值后在城图上方显示罗盘。
 	_drag_ring = Control.new()
 	_drag_ring.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_drag_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_drag_ring.z_index = 10
+	_drag_ring.hide()
 	_drag_ring.draw.connect(_draw_drag_ring)
 	_world_clip.add_child(_drag_ring)
 
@@ -625,46 +798,41 @@ func _build_scene_tree() -> void:
 	_town_map_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_world_root.add_child(_town_map_rect)
 
-	# World-space NPCs
+	_actor_layer = Control.new()
+	_actor_layer.name = "Actors"
+	_actor_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world_root.add_child(_actor_layer)
+
 	for n in npcs:
 		var nr := TextureRect.new()
-		nr.texture = PortUITheme.get_tex(n["sprite"])
-		nr.size = Vector2(32, 32)
-		nr.position = Vector2((float(n["tx"]) + 0.5) * tile_size - 16.0, (float(n["ty"]) + 0.5) * tile_size - 22.0)
+		nr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		nr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		nr.visible = show_npcs
-		_world_root.add_child(nr)
+		_actor_layer.add_child(nr)
 		_npc_nodes.append(nr)
 		_npc_poses.append({})
 		_npc_cells.append(Vector2i(int(n["tx"]), int(n["ty"])))
 		_npc_dirs.append("down")
 		_npc_timers.append(randf_range(0.4, 2.2))
+		_npc_positions.append(Vector2.ZERO)
+		_npc_anim_times.append(0.0)
 
 	# Walkable Pixel Captain Sprite
 	_player_sprite = TextureRect.new()
 	_player_sprite.texture = PortUITheme.get_tex("sprite_captain_down")
-	_player_sprite.size = Vector2(32, 40)
+	_player_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_player_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_world_root.add_child(_player_sprite)
+	_actor_layer.add_child(_player_sprite)
 
-	# 屋顶招牌默认不挂：原版建筑本身就能认出来，牌子反而挡画面。
-	# 需要时把 SHOW_BUILDING_SIGNS 打开即可。
-	if show_building_signs:
-		for b in buildings:
-			var bid: String = b["id"]
-			var tag := Button.new()
-			tag.custom_minimum_size = Vector2(54, 20)
-			tag.size = Vector2(54, 20)
-			tag.add_theme_stylebox_override("normal", PortUITheme.make_9slice("btn_normal", 6.0, 4.0, 1.0))
-			tag.add_theme_stylebox_override("hover", PortUITheme.make_9slice("btn_hover", 6.0, 4.0, 1.0))
-			tag.add_theme_font_size_override("font_size", 11)
-			tag.text = b["label"]
-			var cx := (float(b["tx"]) + float(b["tw"]) * 0.5) * tile_size
-			var cy := float(b["ty"]) * tile_size + (12.0 if bid != "pier" else 34.0)
-			tag.position = Vector2(cx - 27.0, cy - 10.0)
-			tag.pressed.connect(func(): _walk_to_building(bid))
-			_world_root.add_child(tag)
-			_roof_tags[bid] = tag
+	_building_overlay = Control.new()
+	_building_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world_root.add_child(_building_overlay)
+	_rebuild_roof_tags()
+
+	_conversation_markers = Control.new()
+	_conversation_markers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_conversation_markers.z_index = 1
+	_conversation_markers.draw.connect(_draw_street_conversations)
+	_world_root.add_child(_conversation_markers)
 
 	# Floating World-Space Door Prompt Pill above Captain when near a door/NPC
 	_door_prompt_pill = PanelContainer.new()
@@ -681,7 +849,7 @@ func _build_scene_tree() -> void:
 	_drawer_dimmer.color = Color(0.11, 0.07, 0.04, 0.44)
 	_drawer_dimmer.visible = false
 	_drawer_dimmer.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.pressed:
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
 			close_drawer()
 	)
 	add_child(_drawer_dimmer)
@@ -750,7 +918,6 @@ func _build_scene_tree() -> void:
 
 	_dpad_widget = _BrassDPadControl.new()
 	_dpad_widget.custom_minimum_size = Vector2(118, 118)
-	_dpad_widget.direction_changed.connect(func(v): dpad_vec = v)
 	left_wrap.add_child(_dpad_widget)
 
 	_pc_walk_bar = _build_pc_walk_bar()
@@ -882,19 +1049,34 @@ func _build_top_right_radar() -> HBoxContainer:
 	hb.add_theme_constant_override("separation", 6)
 	hb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 
-	# Left: Brass Sundial Clock (Click to advance Day -> Dusk -> 02:00 Secret Night!)
-	var clock_btn := Button.new()
-	clock_btn.custom_minimum_size = Vector2(76, 84)
-	clock_btn.tooltip_text = "切换时辰 (白昼 / 黄昏 / 凌晨02:00) [T]"
-	clock_btn.pressed.connect(cycle_time_phase)
-	hb.add_child(clock_btn)
+	_dpad_toggle = Button.new()
+	_dpad_toggle.custom_minimum_size = Vector2(66, 34)
+	_dpad_toggle.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_dpad_toggle.focus_mode = Control.FOCUS_NONE
+	_dpad_toggle.tooltip_text = "显示或隐藏虚拟十字键"
+	_dpad_toggle.add_theme_font_size_override("font_size", 11)
+	_dpad_toggle.pressed.connect(func():
+		show_dpad = not show_dpad
+		dpad_visibility_changed.emit(show_dpad)
+	)
+	hb.add_child(_dpad_toggle)
+
+	_clock_btn = Button.new()
+	_clock_btn.custom_minimum_size = Vector2(76, 84)
+	_clock_btn.focus_mode = Control.FOCUS_NONE
+	_clock_btn.tooltip_text = "切换预览时辰 [T]"
+	_clock_btn.pressed.connect(func():
+		if not _host_bound:
+			cycle_time_phase()
+	)
+	hb.add_child(_clock_btn)
 
 	var cv := VBoxContainer.new()
 	cv.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cv.alignment = BoxContainer.ALIGNMENT_CENTER
 	cv.add_theme_constant_override("separation", 1)
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clock_btn.add_child(cv)
+	_clock_btn.add_child(cv)
 
 	_sundial_tex = TextureRect.new()
 	_sundial_tex.texture = PortUITheme.get_tex("sundial_day")
@@ -992,6 +1174,7 @@ func _build_bottom_5_dock() -> HBoxContainer:
 	# 1. Contextual Enter/Talk Button
 	var ctx := _make_dock_tile("进入", "icon_enter", "E", false)
 	_btn_context = ctx["btn"]
+	_context_highlight = PortUITheme.make_9slice("btn_active", 10.0, 6.0, 4.0)
 	_ic_context = ctx["icon"]
 	_lbl_context = ctx["label"]
 	_hk_context = ctx["hk"]
@@ -1013,7 +1196,7 @@ func _build_bottom_5_dock() -> HBoxContainer:
 
 	# 4. Captain's Log ("日志")
 	var lg := _make_dock_tile("日志", "icon_logbook", "L", false)
-	lg["btn"].pressed.connect(func(): open_facility("inn"))
+	lg["btn"].pressed.connect(func(): open_facility(_tavern_id()))
 	_cmd_box.add_child(lg["btn"])
 	_cmd_buttons.append(lg)
 
@@ -1170,28 +1353,119 @@ func _build_facility_drawer() -> PanelContainer:
 # ---------------------------------------------------------------------------
 # World Movement, Tap-to-Walk, Camera Follow & Proximity Detection
 # ---------------------------------------------------------------------------
-func _on_world_tap(ev: InputEvent) -> void:
-	if active_modal != "":
+func _input(event: InputEvent) -> void:
+	if _world_clip == null or not is_visible_in_tree():
 		return
-	# 全域触摸转向：按住拖动给方向，松手停；轻点仍是点地寻路。
-	if ev is InputEventScreenDrag:
-		_update_drag(ev.position)
+	if event is InputEventKey:
+		if active_modal.is_empty() and event.keycode in [KEY_UP, KEY_W]:
+			if not event.pressed:
+				if not _door_input_held():
+					_door_press_latched = false
+			elif not event.echo:
+				if try_enter_ahead(Vector2.UP):
+					get_viewport().set_input_as_handled()
+					return
+				var action_id := _nearby_street_action()
+				if action_id.is_empty():
+					return
+				get_viewport().set_input_as_handled()
+				street_action_requested.emit(action_id)
 		return
-	if ev is InputEventMouseMotion:
-		if _drag_active:
-			_update_drag(ev.position)
+
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		if event.device == InputEvent.DEVICE_ID_EMULATION:
+			return
+		_touch_input_seen = true
+		_last_touch_ms = Time.get_ticks_msec()
+		if _mouse_drag_active:
+			_cancel_pointer()
+		if event is InputEventScreenDrag:
+			if event.index == _drag_finger_id:
+				get_viewport().set_input_as_handled()
+				_move_pointer(event.position)
+		elif event.pressed and not event.canceled:
+			if _drag_finger_id == -1 and _start_pointer(event.position):
+				_drag_finger_id = event.index
+				get_viewport().set_input_as_handled()
+		elif event.index == _drag_finger_id:
+			get_viewport().set_input_as_handled()
+			if event.canceled:
+				_cancel_pointer()
+			else:
+				_finish_pointer(event.position)
 		return
-	var local := Vector2.ZERO
-	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
-		local = ev.position
-	elif ev is InputEventScreenTouch:
-		local = ev.position
+
+	if event is InputEventMouseButton or event is InputEventMouseMotion:
+		# HUD buttons can still receive Godot's emulated clicks through GUI input.
+		if event.device == InputEvent.DEVICE_ID_EMULATION or (
+				_touch_input_seen and Time.get_ticks_msec() - _last_touch_ms < TOUCH_MOUSE_GUARD_MS):
+			return
+		if event is InputEventMouseMotion:
+			if _mouse_drag_active:
+				get_viewport().set_input_as_handled()
+				_move_pointer(event.position)
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed and _drag_finger_id == -1 and not _mouse_drag_active:
+				_mouse_drag_active = _start_pointer(event.position)
+				if _mouse_drag_active:
+					get_viewport().set_input_as_handled()
+			elif not event.pressed and _mouse_drag_active:
+				get_viewport().set_input_as_handled()
+				_finish_pointer(event.position)
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		_cancel_pointer()
+
+
+## Keeps callers of the standalone preview's original input hook working.
+func _on_world_tap(event: InputEvent) -> void:
+	_input(event)
+
+
+func _pointer_local(control: Control, point: Vector2) -> Vector2:
+	return control.get_global_transform_with_canvas().affine_inverse() * point
+
+
+func _contains_pointer(control: Control, point: Vector2) -> bool:
+	return control.is_visible_in_tree() and Rect2(Vector2.ZERO, control.size).has_point(_pointer_local(control, point))
+
+
+func _hits_hud(control: Control, point: Vector2) -> bool:
+	if not control.visible:
+		return false
+	if control.mouse_filter != Control.MOUSE_FILTER_IGNORE and (control is BaseButton or control is ScrollContainer
+			or control == _speech_panel or control == _drawer_panel) and _contains_pointer(control, point):
+		return true
+	for child in control.get_children():
+		if child is Control and _hits_hud(child, point):
+			return true
+	return false
+
+
+func _can_tap_world(point: Vector2) -> bool:
+	return (active_modal.is_empty() and _contains_pointer(_world_clip, point)
+		and not _contains_pointer(_dpad_widget, point) and not _hits_hud(_safe_root, point)
+		and not _hits_hud(_world_root, point))
+
+
+func _start_pointer(point: Vector2) -> bool:
+	if active_modal.is_empty() and _contains_pointer(_dpad_widget, point):
+		_pointer_on_dpad = true
+		_move_pointer(point)
+		return true
+	if not _can_tap_world(point):
+		return false
+	_begin_drag(_pointer_local(_world_clip, point))
+	return true
+
+
+func _move_pointer(point: Vector2) -> void:
+	if _pointer_on_dpad:
+		dpad_vec = _dpad_widget.direction_at(_pointer_local(_dpad_widget, point))
 	else:
-		return
-	if (ev as InputEvent).is_pressed():
-		_begin_drag(local)
-	else:
-		_end_drag(local)
+		_update_drag(_pointer_local(_world_clip, point))
 
 
 func _begin_drag(at: Vector2) -> void:
@@ -1200,69 +1474,115 @@ func _begin_drag(at: Vector2) -> void:
 	_drag_origin = at
 	_drag_current = at
 	_close_speech()
-	if _drag_ring != null:
-		_drag_ring.queue_redraw()
 
 
 func _update_drag(at: Vector2) -> void:
 	if not _drag_active:
 		return
 	_drag_current = at
-	var delta := _drag_current - _drag_origin
-	if delta.length() >= DRAG_THRESHOLD:
+	var offset := _drag_current - _drag_origin
+	var beyond_threshold := offset.length_squared() >= DRAG_THRESHOLD * DRAG_THRESHOLD
+	if not _drag_moved and beyond_threshold:
 		_drag_moved = true
-		walk_path.clear()
-		auto_enter_target = ""
-		dpad_vec = delta.normalized()
-		_update_facing(delta)
-	if _drag_ring != null:
+		_cancel_walk_path()
+		_drag_ring.show()
+	if _drag_moved:
+		dpad_vec = offset.normalized() if beyond_threshold else Vector2.ZERO
+		_update_facing(dpad_vec)
 		_drag_ring.queue_redraw()
 
 
-func _end_drag(at: Vector2) -> void:
-	if not _drag_active:
-		return
-	_drag_current = at
-	dpad_vec = Vector2.ZERO
-	var was_drag := _drag_moved
+func _finish_pointer(point: Vector2) -> void:
+	var local := _pointer_local(_world_clip, point)
+	if _drag_active and not _drag_moved:
+		_update_drag(local)
+	var is_tap := _drag_active and not _drag_moved and _can_tap_world(point)
+	_cancel_pointer()
+	if is_tap:
+		_tap_walk(local)
+
+
+func _cancel_pointer() -> void:
+	_drag_finger_id = -1
+	_mouse_drag_active = false
+	_pointer_on_dpad = false
 	_drag_active = false
 	_drag_moved = false
+	dpad_vec = Vector2.ZERO
+	if not _door_input_held():
+		_door_press_latched = false
 	if _drag_ring != null:
-		_drag_ring.queue_redraw()
-	if was_drag:
-		return
-	# 没拖动就是一次轻点：沿用原来的点地/点建筑寻路。
-	_tap_walk(at)
+		_drag_ring.hide()
 
 
 func _tap_walk(at: Vector2) -> void:
-	var world_click: Vector2 = at - _world_root.position
-	var tx := int(floor(world_click.x / tile_size))
-	var ty := int(floor(world_click.y / tile_size))
-
-	# Check if player tapped a building body -> walk directly to its doorway and enter!
-	for b in buildings:
-		if tx >= int(b["tx"]) and tx < int(b["tx"]) + int(b["tw"]) and ty >= int(b["ty"]) and ty < int(b["ty"]) + int(b["th"]):
-			_walk_to_building(b["id"])
+	var cell := _cell_at(at - _world_root.position)
+	for action_id: String in street_conversations:
+		if street_conversations[action_id]["position"] == cell:
+			_walk_to_conversation(action_id)
 			return
 
-	# Otherwise BFS walk to tapped cobblestone tile
-	var path := _compute_bfs_path(Vector2i(tx, ty))
-	if path.size() > 0:
-		auto_enter_target = ""
+	var door := _building_at_door(cell)
+	if not door.is_empty():
+		_walk_to_building(door["id"])
+		return
+	if _is_tile_walkable(cell.x, cell.y):
+		_set_walk_destination(cell)
+		return
+	for building: Dictionary in buildings:
+		if _building_footprint(building).has_point(cell) and _can_enter_facility(building["id"]):
+			_walk_to_building(building["id"])
+			return
+
+
+func _set_walk_destination(cell: Vector2i, facility_id := "", action_id := "") -> void:
+	var path := _compute_bfs_path(cell)
+	if not path.is_empty():
 		walk_path = path
+		auto_enter_target = facility_id
+		_auto_talk_target = action_id
+
+
+func _walk_to_conversation(action_id: String) -> void:
+	var conversation: Dictionary = street_conversations[action_id]
+	_set_walk_destination(conversation["stand"], "", action_id)
+
+
+func _nearby_street_action() -> String:
+	var best_distance := float(tile_size) * 1.125
+	var nearest := ""
+	for action_id: String in street_conversations:
+		var distance := player_pos.distance_to(_cell_center(street_conversations[action_id]["stand"]))
+		if distance <= best_distance:
+			best_distance = distance
+			nearest = action_id
+	return nearest
+
+
+func _draw_street_conversations() -> void:
+	var ink := Color("#261a12")
+	var gold := Color("#ead29a")
+	for conversation: Dictionary in street_conversations.values():
+		var point := _cell_center(conversation["position"])
+		_conversation_markers.draw_circle(point, 11.0, ink)
+		_conversation_markers.draw_circle(point, 11.0, gold, false, 1.5)
+		_conversation_markers.draw_line(point - Vector2(0, 5), point + Vector2(0, 1), gold, 2.0)
+		_conversation_markers.draw_circle(point + Vector2(0, 5), 1.4, gold)
 
 
 ## 拖拽时的方向指示：黄铜圆环 + 指向线 + 箭头，和航海 UI 的罗盘导引同风格。
 func _draw_drag_ring() -> void:
-	if not _drag_active:
+	if not _drag_moved:
 		return
 	var origin := _drag_origin
-	var delta := _drag_current - _drag_origin
+	var delta := (_drag_current - origin).limit_length(56.0)
+	var tip_point := origin + delta
 	var ink := Color("#261a12")
 	var brass := Color("#d9b25f")
 	var paper := Color("#f8f3e2")
 	var radius := 30.0
+	_drag_ring.draw_arc(origin, radius, 0.0, TAU, 32, ink, 4.0)
+	_drag_ring.draw_arc(origin, radius, 0.0, TAU, 32, brass, 1.5)
 	for i in 16:
 		var angle := float(i) / 16.0 * TAU
 		var point := origin + Vector2.from_angle(angle) * radius
@@ -1270,10 +1590,10 @@ func _draw_drag_ring() -> void:
 		_drag_ring.draw_rect(Rect2(point - Vector2(1, 1), Vector2(2, 2)),
 			Color("#a63228") if i == 12 else brass)
 	if delta.length() > 1.0:
-		_drag_ring.draw_line(origin, _drag_current, ink, 3.0)
-		_drag_ring.draw_line(origin, _drag_current, brass, 1.0)
-	_drag_ring.draw_rect(Rect2(_drag_current - Vector2(4, 4), Vector2(8, 8)), ink)
-	_drag_ring.draw_rect(Rect2(_drag_current - Vector2(3, 3), Vector2(6, 6)), paper)
+		_drag_ring.draw_line(origin, tip_point, ink, 3.0)
+		_drag_ring.draw_line(origin, tip_point, brass, 1.0)
+		_drag_ring.draw_rect(Rect2(tip_point - Vector2(4, 4), Vector2(8, 8)), ink)
+		_drag_ring.draw_rect(Rect2(tip_point - Vector2(3, 3), Vector2(6, 6)), paper)
 	if delta.length() > 2.0:
 		var direction := delta.normalized()
 		var tip := origin + direction * radius
@@ -1286,50 +1606,70 @@ func _draw_drag_ring() -> void:
 
 
 func _walk_to_building(bid: String) -> void:
-	for b in buildings:
+	if _host_bound:
+		bid = PortUIBridge.facade_id(bid)
+	if not _can_enter_facility(bid):
+		return
+	for b: Dictionary in buildings:
 		if b["id"] == bid:
-			var d_tile := Vector2i(int(b["door_tx"]), int(b["door_ty"]))
-			var path := _compute_bfs_path(d_tile)
-			if path.size() > 0:
-				walk_path = path
-				auto_enter_target = bid
-			else:
-				open_facility(bid)
+			_set_walk_destination(_approach_cell(b), bid)
 			return
 
 
+func _animated_pose(animation: Dictionary, direction: String, elapsed: float) -> Texture2D:
+	var poses: Dictionary = animation.get("directions", {}).get(direction, {})
+	if poses.is_empty():
+		return null
+	if elapsed == 0.0:
+		return poses["idle"]
+	var walk: Array = poses["walk"]
+	return walk[floori(elapsed * float(animation["fps"])) % walk.size()]
+
+
 func _update_player_sprite() -> void:
-	var pose: Texture2D = walk_poses.get(player_dir, null)
-	var md_art := pose != null
+	var pose := _animated_pose(_walk_animation, player_dir, walk_anim_t)
+	if pose == null:
+		pose = walk_poses.get(player_dir)
+	if pose == null and not _host_bound:
+		var frame := floori(walk_anim_t * SpriteBank.get_fps("joao")) if walk_anim_t > 0.0 else -1
+		pose = SpriteBank.get_frame("joao", player_dir, frame)
 	if pose == null:
 		var tex_name := "sprite_captain_" + player_dir
-		if player_dir == "down" and int(walk_anim_t) % 2 == 1:
+		if player_dir == "down" and int(walk_anim_t * 7.0) % 2 == 1:
 			tex_name = "sprite_captain_step"
 		pose = PortUITheme.get_tex(tex_name)
 	_player_sprite.texture = pose
-	_player_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_player_sprite.size = Vector2(32, 32 if md_art else 40)
-	_player_sprite.position = Vector2(roundf(player_pos.x - 16.0),
-		roundf(player_pos.y - (20.0 if md_art else 28.0)))
+	_position_actor(_player_sprite, player_pos)
 
 
-## 城内百姓在街上来回走：隔一两秒随机挑一个可走的相邻格挪过去，并转向。
+## 城内百姓在相邻街格之间连续移动，到达后停留片刻。
 func _update_npcs(delta: float) -> void:
 	if not show_npcs:
 		return
 	for index in _npc_nodes.size():
+		if not _is_npc_street_cell(_npc_cells[index]):
+			continue
+		var target := _cell_center(_npc_cells[index])
+		if _npc_positions[index] != target:
+			_npc_positions[index] = _npc_positions[index].move_toward(target, NPC_WALK_SPEED * delta)
+			_npc_anim_times[index] = _npc_anim_times[index] + delta if _npc_positions[index] != target else 0.0
+			_place_npc(index)
+			continue
 		_npc_timers[index] -= delta
 		if _npc_timers[index] > 0.0:
 			continue
 		_npc_timers[index] = randf_range(1.0, 2.8)
-		var directions := [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]
-		var step: Vector2i = directions[randi() % directions.size()]
-		var next: Vector2i = _npc_cells[index] + step
-		if not _is_tile_walkable(next.x, next.y):
+		var choices: Array[Vector2i] = []
+		for step: Vector2i in STREET_STEPS:
+			var cell := _npc_cells[index] + step
+			if _is_npc_street_cell(cell) and not cell in _npc_cells:
+				choices.append(step)
+		if choices.is_empty():
 			continue
+		var step: Vector2i = choices.pick_random()
+		var next: Vector2i = _npc_cells[index] + step
 		_npc_cells[index] = next
 		_npc_dirs[index] = _dir_name(step)
-		_place_npc(index)
 
 
 func _dir_name(step: Vector2i) -> String:
@@ -1342,68 +1682,98 @@ func _dir_name(step: Vector2i) -> String:
 
 func _place_npc(index: int) -> void:
 	var node: TextureRect = _npc_nodes[index]
-	var cell: Vector2i = _npc_cells[index]
-	var poses: Dictionary = _npc_poses[index] if index < _npc_poses.size() else {}
-	var pose: Texture2D = poses.get(_npc_dirs[index], null)
-	var sprite_w := 32.0
-	var sprite_h := 32.0
-	if pose != null:
-		node.texture = pose
-		node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		# 原版百姓是 24×32 的源图，按城图同样的 2 倍放大，脚底对齐格子下沿。
-		sprite_w = pose.get_width() * 2.0
-		sprite_h = pose.get_height() * 2.0
-		node.size = Vector2(sprite_w, sprite_h)
-	node.position = Vector2((float(cell.x) + 0.5) * tile_size - sprite_w * 0.5,
-		(float(cell.y) + 1.0) * tile_size - sprite_h)
+	node.visible = show_npcs and _is_npc_street_cell(_npc_cells[index])
+	var direction := _npc_dirs[index]
+	var pose := _animated_pose(_npc_animation, direction, _npc_anim_times[index])
+	if pose == null:
+		pose = _npc_poses[index].get(direction)
+	if pose == null:
+		var elapsed := _npc_anim_times[index]
+		var frame := floori(elapsed * SpriteBank.get_fps("townsfolk")) if elapsed > 0.0 else -1
+		pose = SpriteBank.get_frame("townsfolk", direction, frame)
+	node.texture = pose if pose != null else PortUITheme.get_tex(npcs[index]["sprite"])
+	_position_actor(node, _npc_positions[index])
+
+
+func _position_actor(sprite: TextureRect, cell_center: Vector2) -> void:
+	sprite.size = ACTOR_SIZE
+	sprite.position = cell_center + Vector2(-ACTOR_SIZE.x * 0.5, tile_size * 0.5 - ACTOR_SIZE.y)
+
+
+func _sort_actors() -> void:
+	var ordered := _actor_layer.get_children()
+	ordered.sort_custom(func(a: TextureRect, b: TextureRect) -> bool:
+		var a_foot := a.position.y + a.size.y
+		var b_foot := b.position.y + b.size.y
+		if a_foot == b_foot:
+			return a.get_index() < b.get_index()
+		return a_foot < b_foot
+	)
+	for index in ordered.size():
+		if ordered[index].get_index() != index:
+			_actor_layer.move_child(ordered[index], index)
+
+
+func _rebuild_roof_tags() -> void:
+	for tag: Button in _roof_tags.values():
+		_building_overlay.remove_child(tag)
+		tag.queue_free()
+	_roof_tags.clear()
+	if not show_building_signs:
+		return
+	for building: Dictionary in buildings:
+		var bid: String = building["id"]
+		var tag := Button.new()
+		tag.custom_minimum_size = Vector2(54, 20)
+		tag.size = tag.custom_minimum_size
+		tag.add_theme_stylebox_override("hover", PortUITheme.make_9slice("btn_hover", 6.0, 4.0, 1.0))
+		tag.add_theme_font_size_override("font_size", 11)
+		var roof := _building_footprint(building)
+		tag.position = Vector2(roof.get_center().x * tile_size - 11.0, roof.position.y * tile_size + 2.0)
+		tag.pressed.connect(_walk_to_building.bind(bid))
+		_building_overlay.add_child(tag)
+		_roof_tags[bid] = tag
 
 
 ## 打烊/未开放的设施：门口挂一小条「闭市」（只是提示，不是建筑名牌）。
 func _rebuild_closed_marks() -> void:
 	for mark in _closed_marks:
 		if is_instance_valid(mark):
+			_building_overlay.remove_child(mark)
 			mark.queue_free()
 	_closed_marks.clear()
-	if _world_root == null:
+	if not _host_bound:
 		return
-	var open_state: Dictionary = state.get("facility_open", {})
-	for b in buildings:
-		var bid := str(b.get("id", ""))
-		if not open_state.has(bid) or bool(open_state[bid]):
+	for b: Dictionary in buildings:
+		if not _is_facility_closed(b):
 			continue
 		var mark := Label.new()
 		mark.text = "闭市"
 		mark.add_theme_font_size_override("font_size", 10)
 		mark.add_theme_color_override("font_color", PortUITheme.COL_INK)
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mark.position = Vector2((float(b["door_tx"]) + 0.5) * tile_size - 12.0,
-			float(b["door_ty"]) * tile_size - 4.0)
 		var plate := PanelContainer.new()
 		plate.add_theme_stylebox_override("panel",
 			PortUITheme.make_9slice("btn_closed", 6.0, 4.0, 1.0))
 		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		plate.position = mark.position
+		plate.position = _cell_center(_door_cell(b)) - Vector2(12.0, 4.0)
 		plate.add_child(mark)
-		mark.position = Vector2(4, 1)
-		_world_root.add_child(plate)
-		_closed_marks.append(mark)
+		_building_overlay.add_child(plate)
+		_closed_marks.append(plate)
 
 
-func _update_world_camera(instant: bool) -> void:
-	var vp := get_viewport_rect().size
+func _update_world_camera(instant: bool, delta := 0.0) -> void:
+	var vp := _world_clip.size
 	var world_sz := Vector2(map_w * tile_size, map_h * tile_size)
 	var target := vp * 0.5 - player_pos
 	target.x = clampf(target.x, minf(0.0, vp.x - world_sz.x), 0.0)
 	target.y = clampf(target.y, minf(0.0, vp.y - world_sz.y), 0.0)
-	if instant:
-		_world_root.position = target.round()
-	else:
-		_world_root.position = _world_root.position.lerp(target, 0.14).round()
+	_world_root.position = target if instant else _world_root.position.lerp(target, 1.0 - exp(-12.0 * delta))
 
 
 ## 小地图上的设施点：按门的位置等比铺在 84×52 的框里。
 const MINIMAP_DOT_COLOURS := {
-	"market": Color("#d9b25f"), "inn": Color("#a63228"), "yard": Color("#8a6a3a"),
+	"market": Color("#d9b25f"), "tavern": Color("#a63228"), "inn": Color("#bf8154"), "yard": Color("#8a6a3a"),
 	"pier": Color("#4f7fb5"), "palace": Color("#7a4fa6"), "guild": Color("#4f8f5a"),
 	"bank": Color("#3f8f8f"), "shop": Color("#c07a3a"), "church": Color("#efe6d0"),
 	"home": Color("#c8a06a"),
@@ -1419,13 +1789,14 @@ func _rebuild_minimap_dots() -> void:
 		return
 	var extent := _minimap_frame.size if _minimap_frame.size.x > 0.0 else Vector2(84, 52)
 	for b in buildings:
+		var door := Vector2(_door_cell(b)) + Vector2(0.5, 0.5)
 		var dot := ColorRect.new()
 		dot.size = Vector2(2, 2)
 		dot.color = MINIMAP_DOT_COLOURS.get(str(b.get("id", "")), Color("#e8dcc0"))
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dot.position = Vector2(
-			roundf((float(b["door_tx"]) + 0.5) / float(maxi(map_w, 1)) * extent.x - 1.0),
-			roundf((float(b["door_ty"]) + 0.5) / float(maxi(map_h, 1)) * extent.y - 1.0))
+			roundf(door.x / float(maxi(map_w, 1)) * extent.x - 1.0),
+			roundf(door.y / float(maxi(map_h, 1)) * extent.y - 1.0))
 		_minimap_frame.add_child(dot)
 		_minimap_facility_dots.append(dot)
 	# 玩家点永远画在设施点之上
@@ -1446,49 +1817,52 @@ func _update_minimap_dot() -> void:
 		roundf(ty / float(maxi(map_h, 1)) * extent.y - 2.0))
 
 
-## 闭市的提示：把门前的浮动小条改成「闭市」，两秒内不再被 proximity 刷新覆盖。
-func _flash_closed_hint(bdef: Dictionary) -> void:
-	var label := str(bdef.get("label", "这里"))
+## Keep the model's refusal visible independently of the ordinary proximity prompt.
+func show_door_notice(message: String) -> void:
+	_close_speech()
 	_door_prompt_pill.visible = true
-	_door_prompt_lbl.text = "%s 已经打烊" % label
-	_door_prompt_pill.position = Vector2(roundf(player_pos.x - 46.0), roundf(player_pos.y - 54.0))
-	_closed_hint_timer = 2.0
+	_door_prompt_lbl.text = message
+	_door_prompt_pill.reset_size()
+	_door_prompt_pill.position = player_pos - Vector2(_door_prompt_pill.size.x * 0.5, 48.0)
+	_closed_hint_timer = 3.0
 
 
 func _update_proximity() -> void:
 	if _closed_hint_timer > 0.0:
-		_closed_hint_timer = maxf(0.0, _closed_hint_timer - get_process_delta_time())
 		return
 	nearby_building = {}
 	nearby_npc = {}
 	var best_b_dist := 44.0
-	for b in buildings:
-		var dpos := Vector2((float(b["door_tx"]) + 0.5) * tile_size, (float(b["door_ty"]) + 0.5) * tile_size)
-		var dist := player_pos.distance_to(dpos)
+	for b: Dictionary in buildings:
+		if not _can_enter_facility(b["id"]):
+			continue
+		var dist := player_pos.distance_to(_cell_center(_approach_cell(b)))
 		if dist < best_b_dist:
 			best_b_dist = dist
 			nearby_building = b
 
 	var best_n_dist := 44.0
 	if show_npcs:
-		for n in npcs:
-			var npos := Vector2((float(n["tx"]) + 0.5) * tile_size, (float(n["ty"]) + 0.5) * tile_size)
-			var dist := player_pos.distance_to(npos)
+		for index in _npc_positions.size():
+			if not _npc_nodes[index].visible:
+				continue
+			var dist := player_pos.distance_to(_npc_positions[index])
 			if dist < best_n_dist:
 				best_n_dist = dist
-				nearby_npc = n
+				nearby_npc = npcs[index]
 
-	if not nearby_building.is_empty():
+	var action_id := _nearby_street_action()
+	if not action_id.is_empty():
+		_show_talk_prompt(str(street_conversations[action_id].get("name", "路人")))
+	elif not nearby_building.is_empty():
 		var lbl: String = nearby_building["label"]
-		var open_state: Dictionary = state.get("facility_open", {})
-		var closed := open_state.has(str(nearby_building["id"])) \
-			and not bool(open_state[str(nearby_building["id"])])
+		var closed := _is_facility_closed(nearby_building)
 		_door_prompt_pill.visible = true
 		_door_prompt_lbl.text = ("%s · 闭市" % lbl) if closed else ("进入 %s" % lbl)
-		_door_prompt_pill.position = Vector2(roundf(player_pos.x - 36.0), roundf(player_pos.y - 54.0))
+		_door_prompt_pill.position = player_pos - Vector2(36.0, 54.0)
 		_lbl_context.text = "进" + lbl.substr(0, 2)
 		_ic_context.texture = PortUITheme.get_tex("icon_enter")
-		_btn_context.add_theme_stylebox_override("normal", PortUITheme.make_9slice("btn_active", 10.0, 6.0, 4.0))
+		_highlight_context_button()
 		var status := str(state.get("port", {}).get("status", ""))
 		var relation := str(state.get("port", {}).get("relation", ""))
 		# 「本国首都 · 本国」是重复信息，只在同盟/友好/中立/敌对时补一句。
@@ -1498,24 +1872,37 @@ func _update_proximity() -> void:
 			status = ("%s · %s" % [status, relation]) if not status.is_empty() else relation
 		_lbl_port_zone.text = ("%s · 门前：%s" % [status, lbl]) if not status.is_empty() else ("门前：%s" % lbl)
 	elif not nearby_npc.is_empty():
-		_door_prompt_pill.visible = true
-		_door_prompt_lbl.text = "交谈 %s" % nearby_npc["name"]
-		_door_prompt_pill.position = Vector2(roundf(player_pos.x - 44.0), roundf(player_pos.y - 54.0))
-		_lbl_context.text = "交谈"
-		_ic_context.texture = PortUITheme.get_tex("icon_talk")
-		_btn_context.add_theme_stylebox_override("normal", PortUITheme.make_9slice("btn_active", 10.0, 6.0, 4.0))
-		_lbl_port_zone.text = "葡萄牙首都 · 遇见：%s" % nearby_npc["name"]
+		_show_talk_prompt(nearby_npc["name"])
 	else:
 		_door_prompt_pill.visible = false
 		_lbl_context.text = "探索"
 		_ic_context.texture = PortUITheme.get_tex("icon_enter")
-		_btn_context.remove_theme_stylebox_override("normal")
+		if _btn_context.has_theme_stylebox_override("normal"):
+			_btn_context.remove_theme_stylebox_override("normal")
 		var zone := "港务码头" if player_pos.y > 18 * tile_size else ("王宫广场" if player_pos.y < 9 * tile_size else "中央喷泉广场")
 		_lbl_port_zone.text = "葡萄牙首都 · %s" % zone
 
 
+func _show_talk_prompt(npc_name: String) -> void:
+	_door_prompt_pill.show()
+	_door_prompt_lbl.text = "交谈 %s" % npc_name
+	_door_prompt_pill.position = player_pos - Vector2(44.0, 54.0)
+	_lbl_context.text = "交谈"
+	_ic_context.texture = PortUITheme.get_tex("icon_talk")
+	_highlight_context_button()
+	_lbl_port_zone.text = "遇见：%s" % npc_name
+
+
+func _highlight_context_button() -> void:
+	if not _btn_context.has_theme_stylebox_override("normal"):
+		_btn_context.add_theme_stylebox_override("normal", _context_highlight)
+
+
 func _trigger_context_action() -> void:
-	if not nearby_building.is_empty():
+	var action_id := _nearby_street_action()
+	if not action_id.is_empty():
+		street_action_requested.emit(action_id)
+	elif not nearby_building.is_empty():
 		open_facility(nearby_building["id"])
 	elif not nearby_npc.is_empty():
 		_speech_portrait.texture = PortUITheme.get_tex(nearby_npc["portrait"])
@@ -1543,7 +1930,7 @@ func _apply_responsive_layout() -> void:
 	_safe_root.add_theme_constant_override("margin_right", int(m.safe_right))
 	_safe_root.add_theme_constant_override("margin_bottom", int(m.safe_bottom))
 
-	_dpad_widget.visible = m.show_dpad and not drag_steering
+	_update_dpad_visibility()
 	_dpad_widget.custom_minimum_size = Vector2(m.dpad_size, m.dpad_size)
 	# 键位提示只在独立预览里出现；接进游戏后不需要教玩家按什么键。
 	_pc_walk_bar.visible = not m.show_dpad and not _host_bound
@@ -1563,6 +1950,15 @@ func _apply_responsive_layout() -> void:
 		_overlay_guide.queue_redraw()
 
 	_update_world_camera(true)
+
+
+func _update_dpad_visibility() -> void:
+	var shown := current_metrics.show_dpad and (show_dpad or not drag_steering)
+	if not shown and _pointer_on_dpad:
+		_cancel_pointer()
+	_dpad_widget.visible = shown
+	_dpad_toggle.visible = current_metrics.is_touch_profile
+	_dpad_toggle.text = "十字键 开" if shown else "十字键 关"
 
 
 func _cycle_preview_profile() -> void:
@@ -1630,14 +2026,24 @@ func _refresh_all() -> void:
 	_lbl_port_stats.text = "商业 %d · 工业 %d · 物价 %d%%" % [port.get("commerce", 840), port.get("industry", 720), port.get("market_index", 102)]
 
 	var is_night := (phase == PortData.TimePhase.NIGHT)
-	_lbl_clock_time.text = "%s %s" % [state.get("hour_text", "14:00"), PortData.phase_short(phase)]
-	_lbl_clock_status.text = "秘宝夜" if is_night else "开市中"
-	_lbl_clock_status.add_theme_color_override("font_color", PortUITheme.COL_CRIMSON if is_night else PortUITheme.COL_GREEN)
+	var hour := str(state.get("hour_text", "14:00"))
+	var treasure_hour: bool = state["clock_tick"] in [4, 5] if state.has("clock_tick") else hour in ["02:00", "02:30"]
+	var treasure_night: bool = treasure_hour and buildings.any(func(building: Dictionary) -> bool:
+		return building["id"] == "shop")
+	_lbl_clock_time.text = hour if _host_bound else "%s %s" % [hour, PortData.phase_short(phase)]
+	_lbl_clock_status.text = "白昼"
+	if treasure_night:
+		_lbl_clock_status.text = "秘宝夜"
+	elif is_night:
+		_lbl_clock_status.text = "夜间"
+	elif phase == PortData.TimePhase.DUSK:
+		_lbl_clock_status.text = "黄昏"
+	_lbl_clock_status.add_theme_color_override("font_color", PortUITheme.COL_CRIMSON if treasure_night else PortUITheme.COL_INK)
 
 	for b in buildings:
 		var bid: String = b["id"]
 		if _roof_tags.has(bid):
-			var closed: bool = is_night and not b["open_night"]
+			var closed := _is_facility_closed(b)
 			var tag: Button = _roof_tags[bid]
 			tag.text = (b["label"] + "·闭") if closed else b["label"]
 			tag.add_theme_stylebox_override("normal", PortUITheme.make_9slice("btn_closed" if closed else "btn_normal", 6.0, 4.0, 1.0))
@@ -1646,6 +2052,8 @@ func _refresh_all() -> void:
 
 
 func cycle_time_phase() -> void:
+	if _host_bound:
+		return
 	var nxt := (int(state.get("time_phase", 0)) + 1) % 3
 	state["time_phase"] = nxt
 	match nxt:
@@ -1659,18 +2067,18 @@ func cycle_time_phase() -> void:
 
 
 func open_quick_directory() -> void:
+	_cancel_pointer()
 	active_modal = "_quicknav"
 	_close_speech()
 	_drawer_dimmer.visible = true
 	_drawer_panel.visible = true
 	_drawer_icon.texture = PortUITheme.get_tex("icon_quicknav")
-	_drawer_title.text = "里斯本 · 全城设施导览（速行）"
+	_drawer_title.text = "%s · 设施导览" % state.get("port", {}).get("name", "")
 	_drawer_subtitle.text = "选择设施自动沿街步行前往，或直接入内办理"
 	_drawer_npc_portrait.texture = PortUITheme.get_tex("portrait_captain")
-	_drawer_npc_quote.text = "“也可在城内自由漫步，或在凌晨 02:00 前往城西道具店寻觅隐藏秘宝！”"
+	_drawer_npc_quote.text = ""
 
 	_clear_drawer()
-	var is_night := int(state.get("time_phase", 0)) == PortData.TimePhase.NIGHT
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 6)
@@ -1680,7 +2088,9 @@ func open_quick_directory() -> void:
 	var rh: int = current_metrics.row_height if current_metrics else 28
 	for b in buildings:
 		var bid: String = b["id"]
-		var closed: bool = is_night and not b["open_night"]
+		if not _can_enter_facility(bid):
+			continue
+		var closed := _is_facility_closed(b)
 		var row := HBoxContainer.new()
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_theme_constant_override("separation", 4)
@@ -1689,7 +2099,7 @@ func open_quick_directory() -> void:
 		var btn := Button.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.custom_minimum_size = Vector2(0, rh + 4)
-		btn.text = "%s%s" % [b["label"], " (夜间闭市)" if closed else ""]
+		btn.text = "%s%s" % [b["label"], "（已打烊）" if closed else ""]
 		btn.disabled = closed
 		btn.pressed.connect(func():
 			close_drawer()
@@ -1702,9 +2112,13 @@ func open_quick_directory() -> void:
 		fast.custom_minimum_size = Vector2(46, rh + 4)
 		fast.disabled = closed
 		fast.pressed.connect(func():
-			player_pos = Vector2((float(b["door_tx"]) + 0.5) * tile_size, (float(b["door_ty"]) + 0.5) * tile_size)
+			var approach := _approach_cell(b)
+			if _compute_bfs_path(approach).is_empty():
+				return
+			close_drawer()
+			player_pos = _cell_center(approach)
 			_update_world_camera(true)
-			open_facility(bid)
+			_push_door_once()
 		)
 		row.add_child(fast)
 
@@ -1715,22 +2129,52 @@ func open_quick_directory() -> void:
 	_drawer_footer.add_child(cls)
 
 
+func _can_enter_facility(fid: String) -> bool:
+	return state.get("location", "") != "street" or fid == "home"
+
+
+func _tavern_id() -> String:
+	return "tavern" if _host_bound and state.has("doors") else "inn"
+
+
+func _is_facility_closed(building: Dictionary) -> bool:
+	if _host_bound:
+		var open_flag: Variant = state.get("facility_open", {}).get(building["id"])
+		return open_flag is bool and not open_flag
+	return int(state.get("time_phase", 0)) == PortData.TimePhase.NIGHT and not building["open_night"]
+
+
 func open_facility(fid: String) -> void:
-	var bdef: Dictionary = {}
+	if not _can_enter_facility(fid):
+		return
+	if _host_bound:
+		if not active_modal.is_empty():
+			close_drawer()
+		_walk_to_building(fid)
+		return
 	for b in buildings:
 		if b["id"] == fid:
-			bdef = b
-			break
-	if bdef.is_empty():
-		return
-	# A bound host owns the facilities: hand the tap over instead of drawing the
-	# demo drawer, so the game's own pages (trade, recruit, bank) stay in charge.
+			_enter_facility(b)
+			return
+
+
+func _enter_facility(bdef: Dictionary) -> void:
+	var fid := str(bdef["id"])
 	if _host_bound:
-		facility_opened.emit(fid)
+		var action_id := str(bdef.get("action_id", ""))
+		if _is_facility_closed(bdef):
+			show_door_notice("%s 现已打烊" % bdef.get("label", "这里"))
+			if not action_id.is_empty():
+				closed_door_requested.emit(action_id)
+			return
+		if action_id.is_empty():
+			facility_opened.emit(fid)
+		else:
+			street_action_requested.emit(action_id)
 		return
 
-	var is_night := int(state.get("time_phase", 0)) == PortData.TimePhase.NIGHT
-	if is_night and not bdef["open_night"]:
+	_cancel_pointer()
+	if _is_facility_closed(bdef):
 		_speech_portrait.texture = PortUITheme.get_tex("portrait_captain")
 		_speech_name.text = "营业时间提示"
 		_speech_text.text = "“%s夜间已经打烊了，去旅馆睡到明早再来看看吧。”" % bdef["label"]
@@ -1972,6 +2416,7 @@ func _populate_facility_body(fid: String) -> void:
 
 
 func open_sail_confirm() -> void:
+	_cancel_pointer()
 	active_modal = "_sail"
 	_close_speech()
 	_drawer_dimmer.visible = true
@@ -2003,8 +2448,11 @@ func open_sail_confirm() -> void:
 	go.text = "扬帆出航"
 	go.custom_minimum_size = Vector2(102, rh)
 	go.pressed.connect(func():
-		depart_requested.emit(state)
-		close_drawer()
+		if _host_bound:
+			open_facility("pier")
+		else:
+			depart_requested.emit(state)
+			close_drawer()
 	)
 	_drawer_footer.add_child(go)
 
@@ -2094,8 +2542,6 @@ static func _format_int(n: int) -> String:
 # Antique Brass Virtual D-Pad Widget for Samsung Galaxy S23 Ultra Touch
 # ---------------------------------------------------------------------------
 class _BrassDPadControl extends Control:
-	signal direction_changed(dir: Vector2)
-	var _active := false
 	var _tex: Texture2D
 
 	func _ready() -> void:
@@ -2106,36 +2552,13 @@ class _BrassDPadControl extends Control:
 		if _tex:
 			draw_texture_rect(_tex, Rect2(Vector2.ZERO, size), false)
 
-	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			_active = event.pressed
-			if _active:
-				_emit_dir(event.position)
-			else:
-				direction_changed.emit(Vector2.ZERO)
-			accept_event()
-		elif event is InputEventMouseMotion and _active:
-			_emit_dir(event.position)
-			accept_event()
-		elif event is InputEventScreenTouch:
-			_active = event.pressed
-			if _active:
-				_emit_dir(event.position)
-			else:
-				direction_changed.emit(Vector2.ZERO)
-			accept_event()
-		elif event is InputEventScreenDrag:
-			_emit_dir(event.position)
-			accept_event()
-
-	func _emit_dir(local_pos: Vector2) -> void:
+	func direction_at(local_pos: Vector2) -> Vector2:
 		var delta := local_pos - size * 0.5
 		if delta.length() < 12.0:
-			direction_changed.emit(Vector2.ZERO)
-		elif absf(delta.x) > absf(delta.y):
-			direction_changed.emit(Vector2(signf(delta.x), 0.0))
-		else:
-			direction_changed.emit(Vector2(0.0, signf(delta.y)))
+			return Vector2.ZERO
+		if absf(delta.x) > absf(delta.y):
+			return Vector2(signf(delta.x), 0.0)
+		return Vector2(0.0, signf(delta.y))
 
 
 class _SafeAreaGuideOverlay extends Control:

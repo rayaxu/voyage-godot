@@ -1,13 +1,5 @@
 extends RefCounted
-## Revisit greetings for João's home port.
-##
-## The DOS original repeats a short greeting on every return to the manor, pier
-## and tavern — roughly a quarter of its dialogue volume. This project had no
-## such layer. The table lives in data/joao_daily.json and is written in the
-## project's own voice, not copied from the DOS text.
-##
-## Wiring is deliberately not done yet: call `line()` from wherever a location
-## has nothing else to say, then advance `visits` once per return.
+## Greetings authored for each captain. The visit owns selection and persistence.
 
 const TABLE = preload("res://data/joao_daily.json")
 
@@ -58,3 +50,15 @@ static func line(captain: String, place: String, visits: int) -> Dictionary:
 		"index": index,
 		"count": lines.size(),
 	}
+
+
+## The actor and the line travel together, with no speaker prefix in the text.
+@warning_ignore("integer_division")
+static func visit_greeting(captain: String, place: String, visit_id: int, visits: int,
+		entry_day: int, entry_tick: int) -> Dictionary:
+	var row := line(captain, place, maxi(0, visits - 1) + entry_day * 2 + entry_tick / 8)
+	if row.is_empty():
+		return {}
+	row["visit_id"] = visit_id
+	row.text = str(row.text).trim_prefix(str(row.speaker) + "　")
+	return row

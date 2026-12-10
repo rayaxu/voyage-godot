@@ -72,8 +72,14 @@ const DOCK_RADIUS := 1.4
 const SEA := Color("#0044ac")
 const PAPER := Color("#fff4d2")
 const INK := Color("#182631")
+const TOUCH_MOUSE_GUARD_MS := 250
+const TOUCH_STEER_THRESHOLD := 10.0
 
-var dialogue_paused := false
+var dialogue_paused := false:
+	set(value):
+		dialogue_paused = value
+		if value:
+			_release_helm_touch()
 # 0 = anchored, 1 = half sail, 2 = full sail. The touch HUD drives this; the
 # keyboard helm keeps its old speed because the default is full sail.
 var sail_level := 2
@@ -90,6 +96,10 @@ var _village_button: Button
 var _fleet_button: Button
 var _hint: Label
 var _discovery_until := 0
+var _helm_finger_id := -1
+var _last_touch_ms := -TOUCH_MOUSE_GUARD_MS
+var _touch_origin := Vector2.ZERO
+var _touch_course := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -135,7 +145,7 @@ func _ready() -> void:
 	_hint.add_theme_color_override("font_outline_color", SEA.darkened(0.4))
 	_hint.position = Vector2(12, 8)
 	add_child(_hint)
-	_hint.text = "点海面航行 · 方向键操舵"
+	_hint.text = _helm_hint()
 	visibility_changed.connect(_stop_when_hidden)
 	_update_dock()
 
@@ -354,7 +364,13 @@ func _update_dock() -> void:
 
 func _stop_when_hidden() -> void:
 	if not is_visible_in_tree():
+		_release_helm_touch()
 		_sailing_to_point = false
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		_release_helm_touch()
 
 
 func show_discovery(message: String) -> void:
@@ -382,6 +398,8 @@ func _step_helm(helm: Vector2, delta: float) -> void:
 	if helm != Vector2.ZERO:
 		_sailing_to_point = false
 		_advance(helm.normalized(), _sailing_speed(helm) * delta)
+	elif _touch_course != Vector2.ZERO:
+		_advance(_touch_course, _sailing_speed(_touch_course) * delta)
 	elif _sailing_to_point:
 		var to_destination := _longitude_delta(_ship, _destination)
 		var remaining := to_destination.length()
@@ -461,7 +479,7 @@ func _advance(direction: Vector2, distance: float) -> void:
 		_sail_phase = fmod(_sail_phase + step * 2.0, 2.0)
 		distance -= step
 		if Time.get_ticks_msec() >= _discovery_until:
-			_hint.text = "点海面航行 · 方向键操舵"
+			_hint.text = _helm_hint()
 	_update_dock()
 	queue_redraw()
 	if start != _ship:
@@ -469,15 +487,51 @@ func _advance(direction: Vector2, distance: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if dialogue_paused: return
-	var at: Vector2
-	if event is InputEventScreenTouch and event.pressed:
-		at = event.position
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		at = event.position
-	else:
+	if dialogue_paused or event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
-	accept_event()
+	# GUI touch focus keeps drags on the chart when the finger crosses the HUD.
+	if event is InputEventScreenTouch:
+		_last_touch_ms = Time.get_ticks_msec()
+		if event.pressed and not event.canceled:
+			if (_helm_finger_id == -1 or _helm_finger_id == event.index) and _map_rect().has_point(event.position):
+				_helm_finger_id = event.index
+				_touch_origin = event.position
+				_touch_course = Vector2.ZERO
+				_set_chart_destination(event.position)
+		elif event.index == _helm_finger_id:
+			if event.canceled:
+				_sailing_to_point = false
+				queue_redraw()
+			_release_helm_touch()
+		accept_event()
+	elif event is InputEventScreenDrag:
+		_last_touch_ms = Time.get_ticks_msec()
+		if event.index == _helm_finger_id:
+			var drag: Vector2 = event.position - _touch_origin
+			if drag.length_squared() >= TOUCH_STEER_THRESHOLD * TOUCH_STEER_THRESHOLD:
+				_touch_course = drag.normalized()
+				_heading = _touch_course
+				_sailing_to_point = false
+				queue_redraw()
+			accept_event()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if _helm_finger_id == -1 and Time.get_ticks_msec() - _last_touch_ms >= TOUCH_MOUSE_GUARD_MS:
+			accept_event()
+			_set_chart_destination(event.position)
+
+
+func _release_helm_touch() -> void:
+	_helm_finger_id = -1
+	_touch_course = Vector2.ZERO
+
+
+func _helm_hint() -> String:
+	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available() or get_viewport_rect().size.aspect() >= 1.98:
+		return "轻点海面定航点 · 拖曳转舵"
+	return "点海面航行 · 方向键操舵"
+
+
+func _set_chart_destination(at: Vector2) -> void:
 	var chart := _map_rect()
 	if not chart.has_point(at):
 		return
@@ -499,7 +553,7 @@ func _gui_input(event: InputEvent) -> void:
 		_destination = world
 		_sailing_to_point = true
 		if Time.get_ticks_msec() >= _discovery_until:
-			_hint.text = "点海面航行 · 方向键操舵"
+			_hint.text = _helm_hint()
 	else:
 		_sailing_to_point = false
 		_hint.text = "此处为陆地，请点海面"

@@ -97,22 +97,25 @@ func _run() -> void:
 	check(night_town >= 0, "some town opens a fourth night slot (port %d)" % night_town)
 	game.seville_tick = 28
 
-	# Door tables: Lisbon uses the street walker's cells, a foreign port the ROM
-	# slot table, so both town views agree on where the doors are.
+	# The ROM table stores the approach square, one tile below the door.
 	var lisbon_doors := Bridge.town_doors(game)
-	check(int(lisbon_doors.size()) == 10, "Lisbon exposes ten doors (%d)" % lisbon_doors.size())
-	var street := load("res://lisbon_street.gd")
-	for id: String in street.ENTRANCES:
-		check(lisbon_doors.get(id, Vector2i(-1, -1)) == street.ENTRANCES[id],
-			"Lisbon door %s matches the street walker" % id)
+	check(lisbon_doors.size() == 11, "Lisbon exposes eleven doors (%d)" % lisbon_doors.size())
+	_check_door_cells(lisbon_doors, game.facility_steps(), "Lisbon")
+	check(lisbon_doors["home"]["action_id"] == "go_home", "the prologue manor uses go_home")
+	check(lisbon_doors["tavern"]["action_id"] == "inn", "slot 1 uses the legacy Lisbon tavern action")
+	check(lisbon_doors["inn"]["action_id"] == "lodging", "slot 4 uses the Lisbon lodging action")
 
 	game.location = "seville"
 	check(Bridge.port_id(game) == "seville", "foreign port resolves its town id")
 	check(Bridge.has_md_town("seville"), "Seville has an MD town dataset")
 	var foreign_doors := Bridge.town_doors(game)
 	var steps: Dictionary = game.facility_steps()
-	check(foreign_doors.get("pier", Vector2i(-1, -1)) == Vector2i(steps[3]),
-		"Seville pier door comes from the ROM slot table")
+	check(foreign_doors.size() == 12, "Seville exposes all twelve slots")
+	_check_door_cells(foreign_doors, steps, "Seville")
+	check(foreign_doors["tavern"]["action_id"] == "door_1"
+		and foreign_doors["inn"]["action_id"] == "door_4"
+		and foreign_doors["fortune_teller"]["action_id"] == "door_11",
+		"Seville routes tavern, inn and fortune teller to their ROM slots")
 	check(Bridge.live_state(game)["spawn_cell"] == Vector2i(steps[3]),
 		"the captain enters Seville at the pier")
 	var foreign_state: Dictionary = Bridge.live_state(game)
@@ -168,15 +171,17 @@ func _run() -> void:
 	check(Bridge.focus_text(bare_game).contains("公会委托"),
 		"the guild contract shows up in the status bar (%s)" % Bridge.focus_text(bare_game))
 
-	var expected := {"market": "market", "inn": "inn", "yard": "yard", "pier": "pier",
+	var expected := {"market": "market", "tavern": "inn", "inn": "lodging", "yard": "yard", "pier": "pier",
 		"palace": "palace", "guild": "guild", "home": "home", "bank": "bank",
 		"shop": "shop", "church": "church"}
 	for fid: String in expected:
 		check(Bridge.facility_action(fid) == expected[fid],
 			"%s opens the %s page" % [fid, expected[fid]])
-	check(Bridge.facility_action("tavern") == "", "unknown facility maps to no action")
+	check(Bridge.facility_action("fortune", true) == "door_11"
+		and Bridge.facility_action("door_4", true) == "door_4", "foreign facade aliases route to the same slot")
+	check(Bridge.facility_action("unknown") == "", "unknown facility maps to no action")
 
-	# The UI must accept the live state and expose exactly the ten facades.
+	# Binding should keep the same facades and replace the demo's state.
 	var ui: Control = PORT_UI.instantiate()
 	root.add_child(ui)
 	await process_frame
@@ -193,3 +198,11 @@ func _run() -> void:
 	print("----")
 	print("FAILURES: ", failures)
 	quit(1 if failures > 0 else 0)
+
+
+func _check_door_cells(doors: Dictionary, steps: Dictionary, port: String) -> void:
+	for id: String in doors:
+		var door: Dictionary = doors[id]
+		var slot := int(door.rom_slot)
+		check(door.approach_cell == steps.get(slot) and door.door_cell == door.approach_cell + Vector2i.UP,
+			"%s %s door and approach match the ROM slot" % [port, id])

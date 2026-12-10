@@ -6,6 +6,7 @@ extends SceneTree
 const Game := preload("res://joao_opening.gd")
 const PRELOAD_BRIDGE := preload("res://port_ui_bridge.gd")
 const VIEW := preload("res://opening.tscn")
+const Stage := preload("res://rpg_stage/rpg_stage.gd")
 
 var failures := 0
 
@@ -19,7 +20,7 @@ func check(condition: bool, label: String) -> void:
 
 
 func _initialize() -> void:
-	_run()
+	_run.call_deferred()
 
 
 func _run() -> void:
@@ -35,13 +36,16 @@ func _run() -> void:
 	game._set_ship_supply(0, "food", 100)
 	game._set_ship_supply(0, "water", 100)
 	view.game = game
-
-	var host := Control.new()
-	view.add_child(host)
-	check(view._mount_port_ui(host), "view mounts the port UI on the Lisbon street page")
-	check(view.port_ui != null, "view keeps a handle on the port UI")
+	view.page = "play"
+	view.slots.directory = "user://port-ui-mount-qa"
+	DirAccess.make_dir_recursive_absolute(view.slots.directory)
+	view._render()
 	await process_frame
-	check(host.get_child_count() >= 1, "port UI is inside the street pane")
+	if view.port_ui == null:
+		check(false, "view mounts the port UI on the Lisbon street page")
+		quit(1)
+		return
+	check(view._body.is_ancestor_of(view.port_ui), "port UI is inside the street pane")
 	check(str(view.port_ui.state["port"]["id"]) == "lisbon",
 		"port UI bound to the live port (%s)" % view.port_ui.state["port"]["id"])
 	check(int(view.port_ui.state["gold"]) == 1234,
@@ -83,68 +87,72 @@ func _run() -> void:
 			break
 	check(view.port_ui._npc_cells != before_cells, "NPCs wander along the streets")
 
-	view.port_ui.open_facility("market")
+	var street: PortUI = view.port_ui
+	street.open_facility("market")
+	check(not street.walk_path.is_empty(), "tapping the exchange queues a walk")
+	_finish_walk(street)
 	await process_frame
 	check(game.location == "market", "tapping the exchange opens the market page (%s)" % game.location)
-	check(view.port_ui.active_modal == "", "the demo drawer stays closed once the host owns facilities")
+	check(view.port_ui == null and view._interior._live_stage is Stage,
+		"the host shows a real room after the street walk")
 
-	game.location = "square"
+	view._act("back")
 	view.port_ui.depart_requested.emit({})
 	await process_frame
 	check(game.location == "pier", "the sail button goes to the departure office (%s)" % game.location)
 
 	# 外港：塞维利亚也挂同一套 UI，门点来自 ROM 的门表。
 	game.location = "seville"
-	var host2 := Control.new()
-	view.add_child(host2)
-	check(view._mount_port_ui(host2), "view mounts the port UI in a foreign port too")
+	view.street_cell = game.facility_steps()[3]
+	view._render()
 	await process_frame
+	check(view.port_ui != null, "view mounts the port UI in a foreign port too")
 	check(str(view.port_ui.state["port"]["id"]) == "seville",
 		"foreign town loads its own MD map (%s)" % view.port_ui.state["port"]["id"])
-	check(view.port_ui.buildings.size() == 10, "foreign town exposes the ten doors (%d)" % view.port_ui.buildings.size())
+	check(view.port_ui.buildings.size() == 12, "foreign town exposes twelve doors (%d)" % view.port_ui.buildings.size())
 	game.location = "square"
-	# 回到里斯本，后面的用例都按里斯本的城图算。
-	view.port_ui.bind_live_state(PRELOAD_BRIDGE.live_state(game))
-
-	# 原版进门：走到旅店门前按上方向键，直接进游戏的红鲸亭页面。
-	game.location = "square"
-	view.port_ui.player_pos = Vector2((27 + 0.5) * view.port_ui.tile_size,
-		(20 + 0.5) * view.port_ui.tile_size)
-	check(view.port_ui.try_enter_ahead(Vector2(0, -1)), "pressing up at the inn door is accepted")
+	game.seville_tick = 28
+	var tavern_cell: Vector2i = PRELOAD_BRIDGE.town_doors(game)["tavern"]["approach_cell"]
+	view.street_cell = tavern_cell
+	view._render()
 	await process_frame
-	check(game.location == "inn", "walking up into the inn opens the game's inn page (%s)" % game.location)
 
-	game.location = "square"
-	# 回到城内要落在刚离开的那扇门前，而不是出生点。
-	view.street_cell = Vector2i(3, 22)  # 教堂门前（MD 门表）
-	view._mount_port_ui(host)
+	# 红鲸亭占用 1 号门，旅馆是另一扇门。
+	check(view.port_ui.try_enter_ahead(Vector2.UP), "pressing up on the tavern approach is accepted")
 	await process_frame
-	var door_px := Vector2((3 + 0.5) * view.port_ui.tile_size, (22 + 0.5) * view.port_ui.tile_size)
-	check(view.port_ui.player_pos.is_equal_approx(door_px),
-		"returning to town puts the captain back at the last door (%s)" % str(view.port_ui.player_pos))
+	check(game.location == "inn", "the tavern facade opens the legacy inn page (%s)" % game.location)
 
-	game.location = "square"
-	# 打烊：02:00 时交易所不营业，点了不能进页面，门口要挂「闭市」。
+	view._act("back")
+	await process_frame
+	check(view.port_ui.player_cell() == tavern_cell,
+		"returning to town puts the captain back at the tavern approach")
+
+	# 打烊：02:00 时交易所不营业，离开视图和时刻保持原样。
 	game.seville_tick = 4
-	view.port_ui.bind_live_state(PRELOAD_BRIDGE.live_state(game))
+	var market_cell: Vector2i = PRELOAD_BRIDGE.town_doors(game)["market"]["approach_cell"]
+	view.street_cell = market_cell
+	view._render()
 	await process_frame
 	var open_map: Dictionary = view.port_ui.state["facility_open"]
 	check(open_map.has("market") and not bool(open_map["market"]),
 		"02:00 closes the exchange (market open=%s)" % str(open_map.get("market")))
 	check(bool(open_map.get("pier", false)), "the departure office stays open at night")
-	check(bool(open_map.get("home", false)), "the manor never counts as closed")
+	check(not bool(open_map.get("home", true)) and not game.facility_open(7),
+		"the manor follows the game's invitation gate")
 	check(view.port_ui._closed_marks.size() >= 1,
 		"closed facilities carry a marker (%d)" % view.port_ui._closed_marks.size())
-	# 门口提示改口成「闭市」——仍允许进门问讯，由游戏自己处理。
-	view.port_ui.player_pos = Vector2((11 + 0.5) * view.port_ui.tile_size,
-		(22 + 0.5) * view.port_ui.tile_size)
-	view.port_ui._update_proximity()
 	check(view.port_ui._door_prompt_lbl.text.contains("闭市"),
 		"the prompt marks the closed shop (%s)" % view.port_ui._door_prompt_lbl.text)
+	var closed_street: PortUI = view.port_ui
+	check(closed_street.try_enter_ahead(Vector2.UP) and view.port_ui == closed_street
+		and game.location == "square" and game.seville_tick == 4, "a denied door keeps the real street and its clock")
+	check(closed_street._door_prompt_lbl.text.contains("02:00") and game.door_denied_notice.is_empty(),
+		"the door bubble consumes the model's specific refusal")
 	game.seville_tick = 28
-	view.port_ui.bind_live_state(PRELOAD_BRIDGE.live_state(game))
+	view._render()
 	await process_frame
-	check(view.port_ui._closed_marks.is_empty(), "nothing is marked closed at 14:00")
+	check(bool(view.port_ui.state["facility_open"]["market"]) and not bool(view.port_ui.state["facility_open"]["home"])
+		and view.port_ui._closed_marks.size() == 1, "only the uninvited residence stays closed at 14:00")
 	check(view.port_ui._minimap_frame == null,
 		"the town minimap stays off by default (it earned its removal)")
 	check(view.port_ui._minimap_facility_dots.is_empty(),
@@ -168,7 +176,30 @@ func _run() -> void:
 		check(str(item["name"]) in game.inventory,
 			"%s lands in the inventory" % item["name"])
 
+	for route in [["square", "inn", "lodging", 4],
+			["seville", "inn", "door_4", 4], ["seville", "fortune_teller", "door_11", 11]]:
+		game.location = route[0]
+		game.seville_tick = 32
+		var cell: Vector2i = PRELOAD_BRIDGE.town_doors(game)[route[1]]["approach_cell"]
+		view.street_cell = cell
+		view._render()
+		await process_frame
+		check(view._town_facility_action(route[1]) == route[2] and view.port_ui.try_enter_ahead(Vector2.UP)
+			and game.location.ends_with("_room") and game.seville_slot == route[3],
+			"%s opens slot %d from its actual facade" % [route[0], route[3]])
+		view._act("back")
+		await process_frame
+		check(game.location == route[0] and view.port_ui != null and view.port_ui.player_cell() == cell,
+			"%s slot %d returns to its precise approach" % [route[0], route[3]])
+
 	print("----")
 	print("FAILURES: ", failures)
 	quit(1 if failures > 0 else 0)
+
+
+func _finish_walk(ui: PortUI) -> void:
+	for step in 400:
+		if not ui.is_visible_in_tree() or ui.walk_path.is_empty():
+			return
+		ui._process(0.05)
 

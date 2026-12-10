@@ -1,5 +1,8 @@
+param([string]$GodotAppData = 'F:\dsh\tools\godot-appdata')
+
 $ErrorActionPreference = 'Continue'
-$env:APPDATA = 'F:\dsh\tools\godot-appdata'
+$env:APPDATA = $GodotAppData
+New-Item -ItemType Directory -Path $env:APPDATA -Force -ErrorAction Stop | Out-Null
 $godot = 'F:\dsh\tools\Godot_v4.5.2-stable_win64_console.exe'
 $root = 'F:\dsh\voyage-godot'
 $log = Join-Path $env:APPDATA ("regression-{0}.log" -f (Get-Date -Format 'yyyy-MM-dd-HHmmss'))
@@ -10,10 +13,11 @@ Push-Location $root
 try {
     $smoke = & $godot --headless --path voyage-catalog --quit-after 120 2>&1
     $code = $LASTEXITCODE
+    $smokeFailed = $code -ne 0 -or ($smoke | Select-String -Pattern '^SCRIPT ERROR:' -Quiet)
     "## smoke --quit-after 120" | Add-Content -Path $log -Encoding utf8
     $smoke | Add-Content -Path $log -Encoding utf8
-    "exit=$code" | Add-Content -Path $log -Encoding utf8
-    if ($code -ne 0) { $failed++ }
+    "exit=$code failed=$smokeFailed" | Add-Content -Path $log -Encoding utf8
+    if ($smokeFailed) { $failed++ }
 
     $scripts = @(
         'work/voyage-finale-prize/prize_qa.gd',
@@ -27,8 +31,13 @@ try {
         'work/asset-audit/port_ui_bridge_qa.gd',
         'work/asset-audit/port_ui_mount_qa.gd',
         'work/asset-audit/port_ui_touch_qa.gd',
+        'work/asset-audit/port_walk_touch_qa.gd',
         'work/asset-audit/port_dock_qa.gd',
         'work/asset-audit/port_transition_qa.gd',
+        'work/asset-audit/md_port_rules_qa.gd',
+        'work/asset-audit/rpg_stage_qa.gd',
+        'work/asset-audit/mobile_ux_qa.gd',
+        'work/asset-audit/live_rpg_e2e_qa.gd',
         'work/asset-audit/interior_ui_qa.gd',
         'work/asset-audit/crt_shader_qa.gd',
         'work/asset-audit/story_zh_qa.gd',
@@ -41,6 +50,7 @@ try {
         'work/asset-audit/joao_dialogue_qa.gd',
         'work/asset-audit/guild_court_dialogue_qa.gd',
         'work/asset-audit/ship_art_qa.gd',
+        'work/asset-audit/sea_battle_polish_qa.gd',
         'work/dos-reference/daily_qa.gd',
         'work/dos-reference/daily_wiring_qa.gd',
         'work/sfx/sfx_qa.gd',
@@ -48,24 +58,42 @@ try {
         'work/godot-4.5.2/trade_atomicity_qa.gd',
         'work/godot-4.5.2/fleet_tracking_qa.gd'
     )
-    $rendered = @('work/asset-audit/interior_ui_qa.gd', 'work/asset-audit/crt_shader_qa.gd')
+    $liveQa = 'work/asset-audit/live_rpg_e2e_qa.gd'
+    $renderModes = @{
+        'work/asset-audit/interior_ui_qa.gd' = '--live-interior-layout'
+        'work/asset-audit/rpg_stage_qa.gd' = '--isolated-rpg-stage'
+        'work/asset-audit/mobile_ux_qa.gd' = '--isolated-mobile-ux'
+        'work/asset-audit/crt_shader_qa.gd' = '--isolated-crt'
+        'work/asset-audit/sea_battle_polish_qa.gd' = '--isolated-sea-battle'
+    }
     foreach ($script in $scripts) {
-        $path = Join-Path $root $script
-        $displayArgs = if ($script -in $rendered) {
-            @('--rendering-method', 'gl_compatibility', '--audio-driver', 'Dummy')
-        } else {
-            @('--headless')
+        $mode = $renderModes[$script]
+        $path = Join-Path $root $(if ($mode) { $liveQa } else { $script })
+        $displayArgs = @('--headless')
+        if ($mode -or $script -eq $liveQa) {
+            $displayArgs = @('--rendering-method', 'gl_compatibility', '--audio-driver', 'Dummy')
         }
-        $out = & $godot @displayArgs --path voyage-catalog --script $path 2>&1
+        if ($script -eq 'work/asset-audit/port_transition_qa.gd') {
+            # The transition suite counts process frames, so use a stable headless delta.
+            $displayArgs += @('--fixed-fps', '60')
+        }
+        $userArgs = if ($mode) { @('--', $mode) } else { @() }
+        $out = & $godot @displayArgs --path voyage-catalog --script $path @userArgs 2>&1
         $code = $LASTEXITCODE
-        "## $script exit=$code" | Add-Content -Path $log -Encoding utf8
-        if ($code -ne 0) { $failed++ }
+        $scriptFailed = $code -ne 0 -or ($out | Select-String -Pattern '^SCRIPT ERROR:|^FAIL\s|FAILURES:\s*[1-9]' -Quiet)
+        $result = if ($scriptFailed) { 'FAIL' } else { 'PASS' }
+        "$result $script exit=$code" | Add-Content -Path $log -Encoding utf8
+        if ($scriptFailed) { $failed++ }
         $out | Add-Content -Path $log -Encoding utf8
     }
 }
 finally {
     Pop-Location
 }
-"done $(Get-Date -Format o)" | Add-Content -Path $log -Encoding utf8
-Write-Output ("{0}/{1} passed. Log saved to {2}" -f ($scripts.Count + 1 - $failed), ($scripts.Count + 1), $log)
+$total = $scripts.Count + 1
+$summary = "{0}/{1} passed" -f ($total - $failed), $total
+$exitCode = if ($failed -gt 0) { 1 } else { 0 }
+"$summary (exit=$exitCode) $(Get-Date -Format o)" | Add-Content -Path $log -Encoding utf8
+Write-Output "$summary. Log saved to $log"
 if ($failed -gt 0) { exit 1 }
+exit 0

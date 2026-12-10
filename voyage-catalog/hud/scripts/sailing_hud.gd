@@ -2,6 +2,8 @@ extends CanvasLayer
 class_name SailingHUD
 
 const PortLayout := preload("res://port_ui/scripts/responsive_layout.gd")
+const InteriorTheme := preload("res://interior_ui/scripts/interior_ui_theme.gd")
+const SAFE_AREA_POLL_SECONDS := 0.25
 
 ## Emitted when the player switches sail speed (0 = Stop, 1 = Half, 2 = Full)
 signal sail_level_changed(level: int)
@@ -47,13 +49,33 @@ signal minimap_tapped
 var _sail_level: int = 2
 var _wind_target_rad: float = deg_to_rad(225.0)
 var _log_timer: SceneTreeTimer = null
+var _max_banner_width := 480.0
+var _display_safe_rect := Rect2i()
+var _safe_area_elapsed := 0.0
 var _ship_minimap_norm: Vector2 = Vector2(0.55, 0.52)
+var _command_buttons: Array[Button]
 ## Optional painter for the mini-map. When set, it replaces the built-in demo
 ## chart so a host project can draw its own coastline; see hud_bridge.gd.
 var minimap_provider: Callable
 var host_area: Control
 
 func _ready() -> void:
+	_command_buttons = [btn_lookout, btn_measure, btn_chart, btn_crew, btn_dock]
+	var button_theme := InteriorTheme.build_theme()
+	for button in [btn_sail_stop, btn_sail_half, btn_sail_full] + _command_buttons:
+		button.theme = button_theme
+		button.add_theme_font_size_override("font_size", 14)
+	for button in _command_buttons:
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", 18)
+	btn_dock.theme_type_variation = &"CrimsonButton"
+	btn_dock.add_theme_color_override("font_focus_color", InteriorTheme.COL_PAPER_HI)
+	btn_dock.add_theme_color_override("font_hover_pressed_color", InteriorTheme.COL_PAPER_LT)
+	log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	log_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	log_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	log_label.text = ""
+	log_banner.hide()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	if is_instance_valid(host_area):
@@ -74,30 +96,57 @@ func _ready() -> void:
 	minimap_canvas.gui_input.connect(_on_minimap_input)
 	wind_needle.pivot_offset = wind_needle.custom_minimum_size * 0.5
 	wind_needle.rotation = _wind_target_rad
-	log_banner.visible = false
 	set_sail_level(_sail_level, false)
 
 func _process(delta: float) -> void:
 	wind_needle.rotation = lerp_angle(wind_needle.rotation, _wind_target_rad, clampf(delta * 6.0, 0.0, 1.0))
 	minimap_canvas.queue_redraw()
+	if OS.has_feature("mobile"):
+		_safe_area_elapsed += delta
+		if _safe_area_elapsed >= SAFE_AREA_POLL_SECONDS:
+			_safe_area_elapsed = 0.0
+			# Insets can change when Android reverses landscape without resizing the viewport.
+			if _display_safe_rect != DisplayServer.get_display_safe_area():
+				_apply_safe_area()
 
 ## Automatically adapts HUD margins to Samsung Galaxy S23 Ultra (and any notch/punch-hole display)
 func _apply_safe_area() -> void:
-	var viewport_size := get_viewport().get_visible_rect().size
-	var metrics := PortLayout.compute(viewport_size)
-	var limits := Rect2(Vector2(metrics.safe_left, metrics.safe_top), viewport_size -
-		Vector2(metrics.safe_left + metrics.safe_right, metrics.safe_top + metrics.safe_bottom))
+	var viewport := get_viewport()
+	var bounds := viewport.get_visible_rect()
+	var mobile := OS.has_feature("mobile")
+	var touch := mobile or simulate_s23u_safe_area_in_editor or PortLayout.compute(bounds.size).is_touch_profile
+	var limits := bounds.grow_individual(-34, -10, -26, -14) if touch else bounds.grow_individual(-8, -8, -10, -8)
+	if mobile:
+		_display_safe_rect = DisplayServer.get_display_safe_area()
+		limits = _fit_display_safe_area(limits, Rect2(_display_safe_rect), viewport.get_screen_transform())
+	if simulate_s23u_safe_area_in_editor:
+		var left := maxf(limits.position.x, bounds.position.x + simulated_punch_hole_margin_px)
+		limits = Rect2(Vector2(left, limits.position.y), Vector2(limits.end.x - left, limits.size.y))
 	if is_instance_valid(host_area):
 		limits = limits.intersection(host_area.get_global_rect())
-	elif simulate_s23u_safe_area_in_editor:
-		limits.position.x = maxf(limits.position.x, simulated_punch_hole_margin_px)
-		limits.end.x = minf(limits.end.x, viewport_size.x - simulated_punch_hole_margin_px * 0.5)
-	safe_margin.offset_left = limits.position.x
-	safe_margin.offset_top = limits.position.y
-	safe_margin.offset_right = limits.end.x - viewport_size.x
-	safe_margin.offset_bottom = limits.end.y - viewport_size.y
+	if not limits.has_area():
+		return
+	safe_margin.offset_left = ceilf(limits.position.x - bounds.position.x)
+	safe_margin.offset_top = ceilf(limits.position.y - bounds.position.y)
+	safe_margin.offset_right = floorf(limits.end.x - bounds.end.x)
+	safe_margin.offset_bottom = floorf(limits.end.y - bounds.end.y)
 	for edge in ["left", "right", "top", "bottom"]:
 		safe_margin.add_theme_constant_override("margin_" + edge, base_padding_px)
+	_max_banner_width = clampf(limits.size.x - 2.0 * (236.0 + base_padding_px + 12.0), 120.0, 480.0)
+	_fit_log_banner()
+	for button in [btn_sail_stop, btn_sail_half, btn_sail_full]:
+		button.custom_minimum_size = Vector2(60, 42) if touch else Vector2(48, 32)
+	for button in _command_buttons:
+		var width := 66.0 if button == btn_dock else 58.0
+		button.custom_minimum_size = Vector2(width, 48) if touch else Vector2(width - 8.0, 42)
+
+
+static func _fit_display_safe_area(limits: Rect2, display_safe: Rect2, viewport_to_screen: Transform2D) -> Rect2:
+	if display_safe.has_area():
+		var intersection := limits.intersection(viewport_to_screen.affine_inverse() * display_safe)
+		if intersection.has_area():
+			return intersection
+	return limits
 
 func _emit_cmd(cmd_id: String) -> void:
 	command_pressed.emit(cmd_id)
@@ -139,15 +188,35 @@ func set_wind(wind_angle_rad: float, force_level: int) -> void:
 	_wind_target_rad = wind_angle_rad
 	wind_label.text = "风力 %d" % force_level
 
+func show_wind_report(force_level: int) -> void:
+	show_log_message("海面无风" if force_level == 0 else "风吹向%s · 风力 %d" % [_angle_to_cn_dir(_wind_target_rad), force_level])
+
 func show_log_message(text: String, duration_sec: float = 2.8) -> void:
-	log_label.text = text
-	log_banner.visible = true
+	log_label.text = text.strip_edges() if duration_sec > 0 else ""
+	log_banner.visible = not log_label.text.is_empty()
+	_log_timer = null
+	if not log_banner.visible:
+		return
+	_fit_log_banner()
 	_log_timer = get_tree().create_timer(duration_sec)
 	var current_timer := _log_timer
 	current_timer.timeout.connect(func():
 		if _log_timer == current_timer:
-			log_banner.visible = false
+			log_banner.hide()
+			log_label.text = ""
+			_log_timer = null
 	)
+
+func _fit_log_banner() -> void:
+	var font := log_label.get_theme_font("font")
+	var font_size := log_label.get_theme_font_size("font_size")
+	var text_width := 0.0
+	for line in log_label.text.split("\n"):
+		text_width = maxf(text_width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	var half_width := clampf(text_width + 28.0, 120.0, _max_banner_width) * 0.5
+	log_banner.offset_left = -half_width
+	log_banner.offset_right = half_width
+	log_banner.offset_bottom = 26.0
 
 func _angle_to_cn_dir(rad: float) -> String:
 	var deg := fposmod(rad_to_deg(rad), 360.0)
@@ -156,10 +225,12 @@ func _angle_to_cn_dir(rad: float) -> String:
 
 ## Draws an authentic 16th-century parchment Portolan mini-map inside the top-right box
 func _on_minimap_input(event: InputEvent) -> void:
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	var tapped := false
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		tapped = true
-	elif event is InputEventScreenTouch and event.pressed:
+	elif event is InputEventScreenTouch and event.pressed and not event.canceled:
 		tapped = true
 	if tapped:
 		minimap_tapped.emit()
