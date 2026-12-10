@@ -4,10 +4,12 @@ const View := preload("res://opening.tscn")
 const Game := preload("res://joao_opening.gd")
 const Interior := preload("res://interior_ui/scripts/interior_view.gd")
 const InteriorTheme := preload("res://interior_ui/scripts/interior_ui_theme.gd")
+const Profiles := preload("res://captain_profiles.gd")
 const Player := preload("res://story_player.gd")
 const Portraits := preload("res://character_portraits.gd")
 const Duel := preload("res://joao_yard_duel.gd")
 const Battle := preload("res://naval_battle.gd")
+const OLD_MENU_COLORS := [Color("#102a35"), Color("#24434d")]
 
 var failures := 0
 var profile := ""
@@ -26,26 +28,42 @@ func _run() -> void:
 	)
 	check(ProjectSettings.get_setting("display/window/stretch/aspect") == "expand", "canvas stretches by expansion")
 	test_portrait_sources()
+	var rendered := DisplayServer.get_name() != "headless"
+	var capture_dir := ""
+	var crt_capture_dir := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--opening-capture-dir="):
+			capture_dir = arg.trim_prefix("--opening-capture-dir=")
+		if arg.begins_with("--crt-capture-dir="):
+			crt_capture_dir = arg.trim_prefix("--crt-capture-dir=")
+	if not rendered and (not capture_dir.is_empty() or not crt_capture_dir.is_empty()):
+		push_error("Opening screenshots require a rendering driver")
+		quit(1)
+		return
 	var profiles := [
 		[Vector2i(960, 540), Vector2(960, 540), Vector4.ZERO],
 		[Vector2i(3088, 1440), Vector2(1158, 540), Vector4(34, 10, 26, 14)],
 	]
 	for layout: Array in profiles:
 		profile = "%dx%d" % [layout[1].x, layout[1].y]
-		root.size = layout[0]
+		root.size = Vector2i(layout[1]) if rendered else layout[0]
 		await settle_layout()
 		var viewport := root.get_visible_rect().size
-		check(viewport.is_equal_approx(layout[1]), "logical viewport %s expands from %s" % [viewport, layout[0]])
+		check(viewport.is_equal_approx(layout[1]), "logical viewport %s expands from %s" % [viewport, root.size])
 		var margins: Vector4 = layout[2]
 		safe = Rect2(Vector2(margins.x, margins.y), viewport - Vector2(margins.x + margins.z, margins.y + margins.w))
 		view = View.instantiate()
 		root.add_child(view)
+		var prefs := ConfigFile.new()
+		prefs.load("user://display.cfg")
+		check(view.crt == (prefs.get_value("display", "crt", true) == true), "CRT defaults on and honors a saved preference")
 		view.slots.directory = "user://interior-ui-qa"
 		DirAccess.make_dir_recursive_absolute(view.slots.directory)
+		await test_opening_pages(capture_dir, crt_capture_dir)
 		view.page = "play"
 		await test_audience()
 		await test_story_input()
-		await test_market()
+		await test_market(crt_capture_dir)
 		await test_facilities()
 		await test_regional_hosts()
 		await test_other_play_views(margins.x > 0)
@@ -77,6 +95,255 @@ func within(node: Control) -> bool:
 
 func separated(a: Control, b: Control) -> bool:
 	return not a.get_global_rect().intersects(b.get_global_rect())
+
+
+func test_opening_pages(capture_dir: String, crt_capture_dir: String) -> void:
+	var original_dir: String = view.slots.directory
+	var scratch := original_dir.path_join("opening-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
+	check(DirAccess.make_dir_recursive_absolute(scratch) == OK, "created isolated opening save slots")
+	view.slots.directory = scratch
+	view.crt = false
+	view.music.set_muted(false)
+	view._render()
+	await settle_layout()
+	check_opening_chrome("title")
+	var frame := view._body.find_child("TitleArtFrame", true, false) as PanelContainer
+	var ledger := view._body.find_child("TitleLedger", true, false) as PanelContainer
+	var art := view._body.find_child("TitleVoyageArt", true, false) as TextureRect
+	check(within(frame) and within(ledger) and within(art) and separated(frame, ledger)
+		and has_panel_texture(frame, "frame_wood_brass_9slice.png")
+		and has_panel_texture(ledger, "panel_ledger_page.png")
+		and art.texture != null and art.texture.resource_path.ends_with("/title_voyage.png"),
+		"title mounts the voyage artwork and leather ledger side by side")
+	var start := find_button(view._body, "新游戏")
+	var resume := find_button(view._body, "继续自动存档")
+	var load := find_button(view._body, "读取即时存档")
+	check(within(start) and start.theme_type_variation == "CrimsonButton"
+		and within(resume) and resume.disabled and within(load) and load.disabled
+		and resume.get_theme_color("font_disabled_color") == InteriorTheme.COL_SEPIA
+		and load.get_theme_color("font_disabled_color") == InteriorTheme.COL_SEPIA
+		and within(find_button(view._body, "航海资料库")), "title actions fit and empty saves use sepia disabled text")
+	await check_opening_render("title", capture_dir if profile == "960x540" else "")
+
+	if start != null:
+		start.pressed.emit()
+	await settle_layout()
+	check(view.page == "select", "New Game opens the captain selection")
+	check_opening_chrome("select")
+	var scroll := view._body.find_child("CaptainScroll", true, false) as ScrollContainer
+	var grid := view._body.find_child("CaptainFiles", true, false) as GridContainer
+	check(within(grid) and grid.columns == 3 and grid.get_child_count() == Profiles.ROWS.size()
+		and within(scroll) and not scroll.get_v_scroll_bar().is_visible_in_tree(), "all six dossiers fit in a 3 by 2 grid without scrolling")
+	if grid != null:
+		for id: String in Profiles.ROWS:
+			check_captain_file(grid.get_node_or_null(id) as PanelContainer, id)
+	await check_opening_render("select", capture_dir if profile == "1158x540" else "")
+	await check_crt_stack("select", 12, view._body.find_children("CaptainBio", "Label", true, false),
+		crt_capture_dir if profile == "1158x540" else "")
+
+	check(view.slots.write("auto", Game.new().to_save(), {}), "created an existing auto-save for New Game confirmation")
+	var choose := find_button(view._body, "选择奥托")
+	if choose != null:
+		choose.pressed.emit()
+	var dialog: ConfirmationDialog
+	for child in view.get_children():
+		if child is ConfirmationDialog:
+			dialog = child
+			break
+	check(is_instance_valid(dialog) and dialog.visible and view.page == "select" and view.game == null,
+		"the captain action waits for existing-save confirmation")
+	if is_instance_valid(dialog):
+		dialog.get_cancel_button().pressed.emit()
+	await settle_layout()
+	check(view.page == "select" and view.game == null and view.slots.candidates("auto").size() == 1,
+		"cancelling confirmation keeps the original voyage")
+	var back := find_button(view._header, "返回标题")
+	if back != null:
+		back.pressed.emit()
+	resume = find_button(view._body, "继续自动存档")
+	check(view.page == "title" and is_instance_valid(resume) and not resume.disabled,
+		"returning to title enables the existing auto-save")
+	view.slots.directory = original_dir
+	for file in DirAccess.get_files_at(scratch):
+		DirAccess.remove_absolute(scratch.path_join(file))
+	DirAccess.remove_absolute(scratch)
+
+
+func has_panel_texture(panel: PanelContainer, filename: String) -> bool:
+	var style := panel.get_theme_stylebox("panel") as StyleBoxTexture
+	return style != null and style.texture != null and style.texture.resource_path.ends_with("/" + filename)
+
+
+func check_captain_file(card: PanelContainer, id: String) -> void:
+	check(within(card) and has_panel_texture(card, "panel_parchment_chart.png"), id + " uses a parchment dossier")
+	if card == null:
+		return
+	var portrait := card.find_child("CaptainPortrait", true, false) as TextureRect
+	var scene := card.find_child("CaptainScene", true, false) as TextureRect
+	var rows: Array = Profiles.ROWS[id]
+	var captain := card.find_child("CaptainName", true, false) as Label
+	var origin := card.find_child("CaptainOrigin", true, false) as Label
+	var bio := card.find_child("CaptainBio", true, false) as Label
+	var choose := find_button(card, "选择" + rows[0])
+	check(within(portrait) and portrait.texture != null and portrait.texture == Profiles.portrait(id)
+		and portrait.texture.get_size() == Vector2(64, 80) and portrait.size == Vector2(64, 80)
+		and portrait.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and portrait.material == null
+		and has_panel_texture(portrait.get_parent(), "frame_wood_brass_9slice.png")
+		and within(scene) and scene.texture != null and scene.texture.resource_path.ends_with("/%s_scene.png" % id),
+		id + " displays the native framed portrait and scene thumbnail")
+	check(within(captain) and captain.text == rows[1] and captain.get_theme_color("font_color") == InteriorTheme.COL_INK
+		and within(origin) and origin.text == "%s　%d 岁" % [rows[2], rows[3]]
+		and origin.get_theme_color("font_color") == InteriorTheme.COL_CRIMSON
+		and within(bio) and bio.text == rows[4] and bio.get_visible_line_count() == bio.get_line_count()
+		and within(choose) and separated(bio, choose) and card.get_global_rect().encloses(choose.get_global_rect()),
+		id + " fits the full name, origin, biography and Choose action")
+
+
+func check_opening_chrome(stage: String) -> void:
+	var ribbon := view._column.get_node_or_null("OpeningRibbon") as PanelContainer
+	var inside := within(ribbon) and within(view._body) and separated(ribbon, view._body)
+	var cold: bool = view._background.color in OLD_MENU_COLORS or view._fade.color in OLD_MENU_COLORS
+	var parchment_buttons := true
+	for control: Control in view._column.find_children("*", "Control", true, false):
+		if not control.is_visible_in_tree():
+			continue
+		inside = within(control) and inside
+		if control is PanelContainer:
+			var style := control.get_theme_stylebox("panel") as StyleBoxFlat
+			cold = cold or (style != null and style.bg_color in OLD_MENU_COLORS)
+		if control is Button:
+			for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+				var style := control.get_theme_stylebox(state) as StyleBoxTexture
+				parchment_buttons = parchment_buttons and style != null and style.texture != null \
+					and style.texture.resource_path.get_file().begins_with("btn_")
+	check(inside, stage + " visible controls stay inside the safe area")
+	var desk: TextureRect = view._menu_desk
+	check(desk.is_visible_in_tree() and desk.get_global_rect().size == root.get_visible_rect().size
+		and desk.texture != null and desk.texture.resource_path.ends_with("/bg_walnut_desk.png")
+		and ribbon != null and has_panel_texture(ribbon, "panel_parchment_chart.png")
+		and parchment_buttons and not cold, stage + " uses walnut and riveted parchment without legacy teal chrome")
+	var audio := find_button(view._header, "音乐　开")
+	check(within(audio) and within(view._mode) and view._mode.text.contains("4×")
+		and (stage == "title" or within(find_button(view._header, "返回标题"))), stage + " exposes the parchment ribbon controls")
+
+
+func check_opening_render(stage: String, capture_dir: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var frame := root.get_texture().get_image()
+	check(frame != null and frame.get_size() == Vector2i(root.get_visible_rect().size), stage + " rendered at the logical resolution")
+	if frame == null or frame.is_empty():
+		return
+	frame.convert(Image.FORMAT_RGB8)
+	var pixels := frame.get_data()
+	var cold := false
+	for offset in range(0, pixels.size(), 3):
+		var rgb := (pixels[offset] << 16) | (pixels[offset + 1] << 8) | pixels[offset + 2]
+		if rgb == 0x102a35 or rgb == 0x24434d:
+			cold = true
+			break
+	check(not cold, stage + " rendered zero legacy teal pixels")
+	if not capture_dir.is_empty():
+		var path := capture_dir.path_join("sprint5-%s-%s.png" % [stage, profile])
+		check(frame.save_png(path) == OK, "captured " + path)
+
+
+func check_crt_stack(stage: String, expected_count: int, text_panels: Array[Node], capture_dir: String) -> void:
+	var previous: bool = view.crt
+	view.crt = true
+	view._update_display()
+	await settle_layout()
+	var masks: Array[ColorRect] = []
+	var buffers: Array[BackBufferCopy] = []
+	for node in get_nodes_in_group("voyage_crt_masks"):
+		var mask := node as ColorRect
+		if not view.is_ancestor_of(mask) or not mask.is_visible_in_tree():
+			continue
+		var buffer := mask.get_child(0) as BackBufferCopy if mask.get_child_count() > 0 else null
+		check(buffer != null and buffer.is_visible_in_tree() and buffer.show_behind_parent
+			and buffer.copy_mode == BackBufferCopy.COPY_MODE_RECT and buffer.rect.encloses(crt_target_rect(mask)),
+			stage + " refreshes the target pixels before drawing " + str(mask.get_parent().name))
+		if buffer != null:
+			masks.append(mask)
+			buffers.append(buffer)
+	check(masks.size() == expected_count, "%s has all %d CRT masks" % [stage, expected_count])
+	if DisplayServer.get_name() != "headless" and masks.size() == expected_count:
+		await check_crt_pixels(stage, masks, buffers, text_panels, capture_dir)
+	view.crt = false
+	view._update_display()
+	check(buffers.all(func(buffer: BackBufferCopy): return not buffer.is_visible_in_tree()),
+		stage + " stops all backbuffer copies in 4× mode")
+	view.crt = previous
+	view._update_display()
+
+
+func crt_target_rect(control: Control) -> Rect2:
+	var to_target := control.get_viewport_transform() * control.get_global_transform()
+	return to_target * Rect2(Vector2.ZERO, control.size)
+
+
+func check_crt_pixels(stage: String, masks: Array[ColorRect], buffers: Array[BackBufferCopy],
+		text_panels: Array[Node], capture_dir: String) -> void:
+	# A room transition changes the whole screen until the fade settles.
+	while not is_zero_approx(view._fade.modulate.a):
+		await process_frame
+	var combined := await capture_crt_frame()
+	if combined == null or combined.is_empty():
+		check(false, stage + " has a GPU readback")
+		return
+	for mask in masks:
+		mask.hide()
+	var untreated := await capture_crt_frame()
+	for panel: Control in text_panels:
+		var region := Rect2i(crt_target_rect(panel))
+		check(combined.get_region(region).get_data() == untreated.get_region(region).get_data(),
+			stage + " keeps parchment text pixels intact in " + str(panel.name))
+	for index in masks.size():
+		var mask := masks[index]
+		var buffer := buffers[index]
+		# The sole screen reader gets a fresh automatic full-screen copy from Godot.
+		buffer.hide()
+		mask.show()
+		var isolated := await capture_crt_frame()
+		var region := Rect2i(crt_target_rect(mask)).intersection(Rect2i(Vector2i.ZERO, combined.get_size()))
+		var artwork := combined.get_region(region)
+		var raw := untreated.get_region(region)
+		var result := artwork.get_data()
+		var reference := isolated.get_region(region).get_data()
+		check(crt_regions_match(result, reference) and result != raw.get_data()
+			and sampled_luminance(artwork) > 0.85 * sampled_luminance(raw),
+			"%s CRT frame %d matches its isolated GPU reference" % [stage, index + 1])
+		mask.hide()
+		buffer.show()
+	for mask in masks:
+		mask.show()
+	if not capture_dir.is_empty():
+		var path := capture_dir.path_join("sprint5b-%s-crt-%s.png" % [stage, profile])
+		check(combined.get_size() == Vector2i(root.get_visible_rect().size) and combined.save_png(path) == OK,
+			"captured " + path)
+
+
+func capture_crt_frame() -> Image:
+	await process_frame
+	await RenderingServer.frame_post_draw
+	return root.get_texture().get_image()
+
+
+func crt_regions_match(result: PackedByteArray, reference: PackedByteArray) -> bool:
+	# Regional and full-screen copies may round to adjacent byte values.
+	for offset in result.size():
+		if absi(int(result[offset]) - int(reference[offset])) > 1:
+			return false
+	return true
+
+
+func sampled_luminance(image: Image) -> float:
+	var sum := 0.0
+	for y in range(0, image.get_height(), 4):
+		for x in range(0, image.get_width(), 4):
+			sum += image.get_pixel(x, y).get_luminance()
+	return sum
 
 
 func check_quantity_action(interior: Interior, quantity: SpinBox, action: Button, label: String) -> void:
@@ -178,7 +445,7 @@ func test_story_input() -> void:
 		"submitting the flagship name advances the scenario")
 
 
-func test_market() -> void:
+func test_market(crt_capture_dir: String) -> void:
 	var game := Game.new()
 	game.location = "market"
 	game.seville_tick = 28
@@ -197,6 +464,7 @@ func test_market() -> void:
 		and imports.get_child(7).text.to_int() >= imports.get_child(11).text.to_int(),
 		"four highest-priced imports follow the local offers")
 	check(interior.find_child("FleetStamp", true, false) != null, "market includes a fleet stamp")
+	await check_crt_stack("market", 2, [interior._fac_ledger_panel], crt_capture_dir if profile == "960x540" else "")
 
 	game.balance = 5000
 	game._sailors = 20
@@ -386,6 +654,19 @@ func test_other_play_views(touch: bool) -> void:
 	var town: Control = view.port_ui
 	check(within(town._world_clip) and within(town._cmd_box) and within(town._btn_sail)
 		and within(find_button(view._body, "去出港所")), "port map, command dock and direct facilities fit")
+	var town_mask: Node = town._town_map_rect.get_node_or_null("CRTMask")
+	check(town_mask != null and town_mask.is_in_group("voyage_crt_masks"), "CRT covers the port map under the HUD")
+	var previous_crt: bool = view.crt
+	view.crt = true
+	view._update_display()
+	town.set_process(false)
+	var camera_position: Vector2 = town._world_root.position
+	town._world_root.position = camera_position - Vector2(16.0, 8.0)
+	await check_crt_stack("moved port map", 1, [], "")
+	town._world_root.position = camera_position
+	town.set_process(true)
+	view.crt = previous_crt
+	view._update_display()
 	if touch:
 		check(town.current_metrics.is_touch_profile and town.drag_steering, "port uses its touch steering profile")
 		town.drag_steering = false

@@ -35,6 +35,31 @@ const PLATES := {
 	"yard": "yard", "church": "church", "pier": "pier",
 }
 
+class CRTMask extends ColorRect:
+	@onready var _back_buffer := BackBufferCopy.new()
+
+	func _ready() -> void:
+		_back_buffer.copy_mode = BackBufferCopy.COPY_MODE_RECT
+		_back_buffer.show_behind_parent = true
+		add_child(_back_buffer)
+		set_notify_transform(true)
+		resized.connect(_sync_back_buffer)
+		visibility_changed.connect(_sync_back_buffer)
+		get_viewport().size_changed.connect(_sync_back_buffer)
+		_sync_back_buffer()
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_TRANSFORM_CHANGED and is_node_ready():
+			_sync_back_buffer()
+
+	func _sync_back_buffer() -> void:
+		if not is_visible_in_tree():
+			return
+		# GL Compatibility 4.5.2 reads the copy rect in render target pixels.
+		var to_target := get_viewport_transform() * get_global_transform()
+		_back_buffer.rect = (to_target * Rect2(Vector2.ZERO, size)).grow(2.0)
+
+
 var game: Opening
 var sea: Sea
 var hud: SailingHUD
@@ -43,6 +68,9 @@ var port_ui: Control
 var _facility_dock: Control
 var _interior: Interior
 var _outer_margin: MarginContainer
+var _background: ColorRect
+var _menu_desk: TextureRect
+var _menu_theme: Theme
 ## 换页时盖一层墨色快速淡出，遮住硬切；不吃输入。
 var _fade: ColorRect
 var _fade_location := ""
@@ -51,7 +79,7 @@ var street_cell := Street.MANOR
 var slots := Slots.new()
 var music:=preload("res://voyage_music.gd").new()
 var page := "title"
-var crt := false
+var crt := true
 var notice := ""
 var _column: VBoxContainer
 var _header: HBoxContainer
@@ -82,18 +110,23 @@ func _ready() -> void:
 	add_child(music)
 	var prefs := ConfigFile.new()
 	if FileAccess.file_exists("user://display.cfg") and prefs.load("user://display.cfg") == OK:
-		crt = prefs.get_value("display", "crt", false) == true
+		crt = prefs.get_value("display", "crt", crt) == true
 		music.set_muted(prefs.get_value("audio","muted",false)==true)
-	var background := ColorRect.new()
-	background.color = INK.darkened(0.32)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
+	_background = ColorRect.new()
+	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_background)
+	_menu_desk = _menu_texture(InteriorTheme.get_tex("bg_walnut_desk"))
+	_menu_desk.name = "OpeningWalnutDesk"
+	_menu_desk.stretch_mode = TextureRect.STRETCH_TILE
+	_menu_desk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_menu_desk)
+	_menu_theme = InteriorTheme.build_theme()
+	_menu_theme.set_color("font_disabled_color", "Button", InteriorTheme.COL_SEPIA)
 	_outer_margin = MarginContainer.new()
 	_outer_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_outer_margin)
 	get_viewport().size_changed.connect(_apply_outer_safe_area)
-	_apply_outer_safe_area()
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", 8)
 	_outer_margin.add_child(_column)
@@ -103,10 +136,11 @@ func _ready() -> void:
 
 func _apply_outer_safe_area() -> void:
 	var layout := PortLayout.compute(get_viewport_rect().size)
-	_outer_margin.add_theme_constant_override("margin_left", maxi(16, ceili(layout.safe_left)))
-	_outer_margin.add_theme_constant_override("margin_right", maxi(16, ceili(layout.safe_right)))
-	_outer_margin.add_theme_constant_override("margin_top", maxi(16, ceili(layout.safe_top)))
-	_outer_margin.add_theme_constant_override("margin_bottom", maxi(16, ceili(layout.safe_bottom)))
+	var padding := 0 if _is_opening_menu() and layout.is_touch_profile else 16
+	_outer_margin.add_theme_constant_override("margin_left", maxi(padding, ceili(layout.safe_left)))
+	_outer_margin.add_theme_constant_override("margin_right", maxi(padding, ceili(layout.safe_right)))
+	_outer_margin.add_theme_constant_override("margin_top", maxi(padding, ceili(layout.safe_top)))
+	_outer_margin.add_theme_constant_override("margin_bottom", maxi(padding, ceili(layout.safe_bottom)))
 	_refresh_sailing_layout()
 
 
@@ -193,6 +227,10 @@ func _add_quantity_action(row: HBoxContainer, amount: SpinBox, width: int, label
 
 
 func _render() -> void:
+	var menu := _is_opening_menu()
+	_background.color = InteriorTheme.COL_INK if menu else INK.darkened(0.32)
+	_menu_desk.visible = menu
+	_fade.color = InteriorTheme.COL_INK if menu else INK
 	# 地点变了才闪一下，同页内刷新（买卖、翻页）不打断视线。
 	var location := game.location if game != null else ""
 	if not _fade_location.is_empty() and location != _fade_location:
@@ -217,25 +255,64 @@ func _render() -> void:
 	_remove_interior()
 	_facility_dock = null
 	_clear(_column)
+	_column.theme = _menu_theme if menu else null
+	_apply_outer_safe_area()
+	if menu:
+		_render_opening_menu()
+	else:
+		_render_game_page()
+	_status = _label(_column, notice, 16, InteriorTheme.COL_PAPER_HI if menu else PAPER)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.visible = not menu or not notice.is_empty()
+	if _interior != null and not notice.is_empty():
+		_message(notice)
+	_update_display()
+
+
+func _is_opening_menu() -> bool:
+	return page == "title" or page == "select"
+
+
+func _render_opening_menu() -> void:
+	var ribbon := PanelContainer.new()
+	ribbon.name = "OpeningRibbon"
+	_column.add_child(ribbon)
+	_header = HBoxContainer.new()
+	_header.add_theme_constant_override("separation", 8)
+	ribbon.add_child(_header)
+	var heading := _label(_header, "航海敕令" if page == "title" else _section(), 20, InteriorTheme.COL_INK)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var audio_button := _menu_button(_header, "音乐　关" if music.muted else "音乐　开", func():
+		music.set_muted(not music.muted)
+		_save_preferences()
+		_render()
+	)
+	audio_button.tooltip_text = "切换背景音乐"
+	_mode = _menu_button(_header, "", _toggle_display)
+	if page == "select":
+		_menu_button(_header, "返回标题", _return_to_title)
+	_body = MarginContainer.new()
+	_body.name = "OpeningContent"
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_column.add_child(_body)
+	if page == "title":
+		_title_page()
+	else:
+		_select_page()
+
+
+func _render_game_page() -> void:
 	_header = HBoxContainer.new()
 	_column.add_child(_header)
-	var heading := _label(_header, "大航海时代 II" if page == "title" else "大航海时代 II　／　" + _section(), 22, GOLD)
+	var heading := _label(_header, "大航海时代 II　／　" + _section(), 22, GOLD)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mode = _button(_header, "", _toggle_display)
-	if page=="title":
-		var audio_button:=_button(_header,"音乐　关" if music.muted else "音乐　开",func():
-			music.set_muted(not music.muted)
-			_save_preferences()
-			_render()
-		)
-		audio_button.tooltip_text="切换背景音乐"
 	if page == "play":
 		_button(_header, "即时存档", _save_manual)
 		_button(_header, "航海士", _show_officer_roster)
 		if game != null and game._crew_management_allowed("flagship"):
 			_button(_header, "船员分工", _open_fleet_fittings.bind(true))
-	if page != "title":
-		_button(_header, "回标题", _return_to_title)
+	_button(_header, "回标题", _return_to_title)
 	_body = PanelContainer.new()
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var panel := StyleBoxFlat.new()
@@ -245,19 +322,10 @@ func _render() -> void:
 	_body.add_theme_stylebox_override("panel", panel)
 	_column.add_child(_body)
 	match page:
-		"title":
-			_title_page()
-		"select":
-			_select_page()
 		"play":
 			_play_page()
 		"catalog":
 			_body.add_child(CatalogScene.instantiate())
-	_status = _label(_column, notice, 16)
-	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if _interior != null and not notice.is_empty():
-		_message(notice)
-	_update_display()
 
 
 func _section() -> String:
@@ -387,15 +455,16 @@ func _market_cell(table: GridContainer, text: String, numeric: bool, tint: Color
 
 
 func _add_mask(parent: Control, nearest_only := false) -> void:
-	var mask := ColorRect.new()
+	var mask := CRTMask.new()
+	mask.name = "CRTMask"
 	var shader_material := ShaderMaterial.new()
 	shader_material.shader = CRT
 	mask.material = shader_material
 	mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mask.visible = crt
 	parent.add_child(mask)
 	mask.add_to_group("voyage_crt_masks")
-	mask.visible = crt
 	if nearest_only:
 		return
 	_register_display_art(parent)
@@ -409,61 +478,129 @@ func _register_display_art(layer: Control) -> void:
 	layer.material = null if crt else _hd_material
 
 
+func _menu_texture(texture: Texture2D, minimum := Vector2.ZERO) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = texture
+	rect.custom_minimum_size = minimum
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+func _menu_button(parent: Control, value: String, callback: Callable, height := 40, primary := false) -> Button:
+	var button := Button.new()
+	button.text = value
+	button.custom_minimum_size.y = height
+	button.add_theme_font_size_override("font_size", 16)
+	if primary:
+		button.theme_type_variation = "CrimsonButton"
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
+
+
 func _title_page() -> void:
-	var panes := _split()
-	_art(panes[0], "title_voyage", "", "captains")
-	var side: VBoxContainer = panes[1]
-	_label(side, "大航海时代 II", 34)
-	_button(side, "新游戏", _navigate.bind("select"), true)
-	_button(side, "继续自动存档", _load_slot.bind("auto")).disabled = slots.candidates("auto").is_empty()
-	_button(side, "读取即时存档", _load_slot.bind("manual")).disabled = slots.candidates("manual").is_empty()
-	_button(side, "航海资料库", _navigate.bind("catalog"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	_body.add_child(row)
+	var artwork := AspectRatioContainer.new()
+	artwork.ratio = 256.0 / 224.0
+	artwork.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	artwork.size_flags_stretch_ratio = 1.26
+	row.add_child(artwork)
+	var frame := PanelContainer.new()
+	frame.name = "TitleArtFrame"
+	frame.theme_type_variation = "WoodFramePanel"
+	artwork.add_child(frame)
+	var picture := _menu_texture(preload("res://art/captains/title_voyage.png"))
+	picture.name = "TitleVoyageArt"
+	frame.add_child(picture)
+	_add_mask(picture)
+
+	var ledger := PanelContainer.new()
+	ledger.name = "TitleLedger"
+	ledger.theme_type_variation = "LedgerPanel"
+	ledger.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(ledger)
+	var side := VBoxContainer.new()
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	side.custom_minimum_size.x = 280
+	side.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	side.add_theme_constant_override("separation", 10)
+	ledger.add_child(side)
+	side.add_child(_menu_texture(InteriorTheme.get_tex("wax_seal_crimson"), Vector2(44, 44)))
+	var title := _label(side, "大航海时代 II", 36, InteriorTheme.COL_INK)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	side.add_child(_menu_texture(InteriorTheme.get_tex("divider_brass_ornate"), Vector2(160, 9)))
+	_menu_button(side, "新游戏", _navigate.bind("select"), 48, true)
+	_menu_button(side, "继续自动存档", _load_slot.bind("auto"), 44).disabled = slots.candidates("auto").is_empty()
+	_menu_button(side, "读取即时存档", _load_slot.bind("manual"), 44).disabled = slots.candidates("manual").is_empty()
+	_menu_button(side, "航海资料库", _navigate.bind("catalog"), 44)
 
 
 func _select_page() -> void:
-	var scroll:=ScrollContainer.new()
-	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	var scroll := ScrollContainer.new()
+	scroll.name = "CaptainScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_body.add_child(scroll)
-	var grid:=GridContainer.new()
-	grid.columns=3
-	grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	grid.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation",16)
-	grid.add_theme_constant_override("v_separation",14)
+	var grid := GridContainer.new()
+	grid.name = "CaptainFiles"
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(grid)
 	for id: String in Profiles.ROWS:
-		var profile: Array=Profiles.ROWS[id]
-		var card:=VBoxContainer.new()
-		card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		card.size_flags_vertical=Control.SIZE_EXPAND_FILL
-		grid.add_child(card)
-		var header:=HBoxContainer.new()
-		card.add_child(header)
-		var portrait:=TextureRect.new()
-		portrait.texture=Profiles.portrait(id)
-		portrait.custom_minimum_size=Vector2(56,70)
-		portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		portrait.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-		header.add_child(portrait)
-		_add_mask(portrait)
-		var headings:=VBoxContainer.new()
-		headings.alignment=BoxContainer.ALIGNMENT_CENTER
-		header.add_child(headings)
-		_label(headings,profile[1],19,GOLD)
-		_label(headings,"%s　%d 岁"%[profile[2],profile[3]],16)
-		var scene_art:=TextureRect.new()
-		scene_art.texture=load("res://art/captains/%s_scene.png"%id)
-		scene_art.custom_minimum_size=Vector2(52,28)
-		scene_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		scene_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		scene_art.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-		header.add_child(scene_art)
-		_add_mask(scene_art)
-		var bio:=_label(card,profile[4],16)
-		bio.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-		bio.size_flags_vertical=Control.SIZE_EXPAND_FILL
-		_button(card,"选择"+profile[0],_choose_captain.bind(id))
+		grid.add_child(_captain_file(id))
+
+
+func _captain_file(id: String) -> PanelContainer:
+	var profile: Array = Profiles.ROWS[id]
+	var card := PanelContainer.new()
+	card.name = id
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 6)
+	card.add_child(content)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
+	content.add_child(header)
+	var frame := PanelContainer.new()
+	frame.theme_type_variation = "WoodFramePanel"
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(frame)
+	var portrait := _menu_texture(Profiles.portrait(id), Vector2(64, 80))
+	portrait.name = "CaptainPortrait"
+	frame.add_child(portrait)
+	_add_mask(portrait, true)
+
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.alignment = BoxContainer.ALIGNMENT_CENTER
+	identity.add_theme_constant_override("separation", 2)
+	header.add_child(identity)
+	_label(identity, profile[1], 19, InteriorTheme.COL_INK).name = "CaptainName"
+	_label(identity, "%s　%d 岁" % [profile[2], profile[3]], 14, InteriorTheme.COL_CRIMSON).name = "CaptainOrigin"
+	var inset := PanelContainer.new()
+	inset.theme_type_variation = "InsetPanel"
+	inset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	identity.add_child(inset)
+	var scene_art := _menu_texture(load("res://art/captains/%s_scene.png" % id), Vector2(132, 38))
+	scene_art.name = "CaptainScene"
+	inset.add_child(scene_art)
+	_add_mask(scene_art)
+
+	var bio := _label(content, profile[4], 14, InteriorTheme.COL_SEPIA)
+	bio.name = "CaptainBio"
+	bio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bio.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_menu_button(content, "选择" + profile[0], _choose_captain.bind(id))
+	return card
+
 
 func _choose_captain(id: String) -> void:
 	if slots.candidates("auto").is_empty():
@@ -1629,6 +1766,7 @@ func _mount_port_ui(parent: Control) -> bool:
 	parent.add_child(ui)
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.bind_live_state(PortUIBridge.live_state(game, street_cell))
+	_add_mask(ui._town_map_rect, true)
 	ui.facility_opened.connect(func(fid: String) -> void:
 		var action := PortUIBridge.facility_action(fid)
 		if not action.is_empty():
@@ -2183,6 +2321,8 @@ func _message(value: String) -> void:
 	notice = value
 	if is_instance_valid(_status):
 		_status.text = value
+		if _is_opening_menu():
+			_status.visible = not value.is_empty()
 	if is_instance_valid(_interior) and _interior.view_mode == Interior.Mode.FACILITY:
 		_interior.set_facility_quote(value)
 		_update_interior_status(_interior._lbl_room_title.text)

@@ -9,10 +9,11 @@ $failed = 0
 Push-Location $root
 try {
     $smoke = & $godot --headless --path voyage-catalog --quit-after 120 2>&1
+    $code = $LASTEXITCODE
     "## smoke --quit-after 120" | Add-Content -Path $log -Encoding utf8
     $smoke | Add-Content -Path $log -Encoding utf8
-    "exit=$LASTEXITCODE" | Add-Content -Path $log -Encoding utf8
-    if ($LASTEXITCODE -ne 0) { $failed++ }
+    "exit=$code" | Add-Content -Path $log -Encoding utf8
+    if ($code -ne 0) { $failed++ }
 
     $scripts = @(
         'work/voyage-finale-prize/prize_qa.gd',
@@ -29,6 +30,7 @@ try {
         'work/asset-audit/port_dock_qa.gd',
         'work/asset-audit/port_transition_qa.gd',
         'work/asset-audit/interior_ui_qa.gd',
+        'work/asset-audit/crt_shader_qa.gd',
         'work/asset-audit/story_zh_qa.gd',
         'work/asset-audit/story_playthrough_qa.gd',
         'work/asset-audit/otto_opening_qa.gd',
@@ -46,11 +48,18 @@ try {
         'work/godot-4.5.2/trade_atomicity_qa.gd',
         'work/godot-4.5.2/fleet_tracking_qa.gd'
     )
+    $rendered = @('work/asset-audit/interior_ui_qa.gd', 'work/asset-audit/crt_shader_qa.gd')
     foreach ($script in $scripts) {
         $path = Join-Path $root $script
-        $out = & $godot --headless --path voyage-catalog --script $path 2>&1
-        "## $script exit=$LASTEXITCODE" | Add-Content -Path $log -Encoding utf8
-        if ($LASTEXITCODE -ne 0) { $failed++ }
+        $displayArgs = if ($script -in $rendered) {
+            @('--rendering-method', 'gl_compatibility', '--audio-driver', 'Dummy')
+        } else {
+            @('--headless')
+        }
+        $out = & $godot @displayArgs --path voyage-catalog --script $path 2>&1
+        $code = $LASTEXITCODE
+        "## $script exit=$code" | Add-Content -Path $log -Encoding utf8
+        if ($code -ne 0) { $failed++ }
         $out | Add-Content -Path $log -Encoding utf8
     }
 }
