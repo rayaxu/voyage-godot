@@ -49,12 +49,18 @@ def parse(path: Path) -> list[tuple[str, str, str]]:
 
 
 def split_plate(speaker: str, text: str) -> tuple[str, str]:
-    """「名牌 / 台词」→ (名牌, 台词)。名牌段必须和说话人同名才算，避免误切台词。"""
+    """「名牌 / 台词」→ (名牌, 台词)。
+
+    原版名牌常常带职务或敬称（「地理学者墨卡托」「法雷尔公爵夫人」），
+    所以判定放宽成：名牌段里含有说话人的名字，或与说话人互为包含。
+    """
     if "/" not in text:
         return "", text
     head, _, tail = text.partition(" / ")
-    if head.strip() and (head.strip() == speaker.strip() or speaker.strip().endswith(head.strip())):
-        return head.strip(), tail
+    head = head.strip()
+    speaker = speaker.strip()
+    if head and speaker and (head == speaker or speaker in head or head in speaker):
+        return head, tail
     return "", text
 
 

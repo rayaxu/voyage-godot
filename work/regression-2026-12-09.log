@@ -1,4 +1,4 @@
-﻿# regression run 2026-12-10T00:43:03.7903464+08:00
+﻿# regression run 2026-12-10T19:19:28.2186544+08:00
 ## smoke --quit-after 120
 Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
 
@@ -195,16 +195,28 @@ PASS  the preview closes again
 ----
 FAILURES: 0
 ## work/asset-audit/otto_opening_qa.gd exit=0
-PASS  matthew_draw[2] reports message 0060
-PASS  matthew_joins[0] reports message 0061
-PASS  matthew_joins[1] reports message 0062
-PASS  the eight scenes hold 55 pages (55)
+PASS  bacchus maps every page (9 of 9)
+PASS  launch maps every page (13 of 13)
+PASS  pursuer maps every page (7 of 7)
+PASS  the pilot covers 108 pages
 PASS  every page speaks with the message's speaker (0 off)
 PASS  every page really reads from story_zh (0 still legacy)
 PASS  unmapped scenes keep their original text
 PASS  unmapped scenes report no message id
-PASS  the pilot covers 55 distinct messages
-PASS  commission page 5 equals story_zh 0005 (亨利八世　哦，来得好！ / 今日召卿前来)
+PASS  commission page 5 equals story_zh 0005
+PASS  bacchus page 8 equals story_zh 0154
+----
+FAILURES: 0
+## work/asset-audit/ernst_dialogue_qa.gd exit=0
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PASS  the JSON carries 21 scenes (21)
+PASS  the JSON carries 139 lines (139)
+PASS  no line is empty (0)
+PASS  26 pages read from story_zh (26)
+PASS  the other 113 pages keep the JSON text (113)
+PASS  no page drifted (0 off)
+PASS  the opening line is still Mercator (墨卡托　噢，恩斯特， /)
 ----
 FAILURES: 0
 ## work/asset-audit/ship_art_qa.gd exit=0
@@ -286,4 +298,4 @@ Cross-vessel trade: 0 failures
 Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
 
 Both English fleets dispatched a tracking order, followed a moving target, returned home when it disappeared, and survived JSON cold loads.
-done 2026-12-10T00:43:27.8152855+08:00
+done 2026-12-10T19:20:02.7397590+08:00

@@ -29,6 +29,7 @@ try {
         'work/asset-audit/story_zh_qa.gd',
         'work/asset-audit/story_playthrough_qa.gd',
         'work/asset-audit/otto_opening_qa.gd',
+        'work/asset-audit/ernst_dialogue_qa.gd',
         'work/asset-audit/ship_art_qa.gd',
         'work/dos-reference/daily_qa.gd',
         'work/dos-reference/daily_wiring_qa.gd',
