@@ -1,0 +1,1085 @@
+{
+  "version": 1,
+  "rom_crc32": "E040F0DA",
+  "rom_room_map_table": "0x1460F2",
+  "cell_coordinates": "Zero-based [x, y] from grid_origin_px, with +x right and +y down",
+  "entry_path": "Includes the door cell and the final position. The guild's D-pad route is interaction_walk_path.",
+  "npc_sprite_ids": "sprite_id links to a matching pose bank in actor_sprites.json where available.",
+  "walkable_tiles": "In walkable_bounds.rows a dot is floor and # is blocked. Bounds are inclusive.",
+  "rooms": {
+    "manor": {
+      "texture": "res://art/rooms/manor.png",
+      "width_px": 160,
+      "height_px": 224,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        0
+      ],
+      "door_cell": [
+        5,
+        13
+      ],
+      "entry_walk_path": [
+        [
+          5,
+          13
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          5,
+          8
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "duke_ferreiro",
+          "cell": [
+            5,
+            3
+          ],
+          "face": "down",
+          "sat_index": 55,
+          "sprite_top_left_px": [
+            72,
+            48
+          ],
+          "sprite_id": "leon"
+        },
+        {
+          "id": "rocco",
+          "cell": [
+            5,
+            4
+          ],
+          "face": "up",
+          "sat_index": 57,
+          "sprite_top_left_px": [
+            72,
+            64
+          ],
+          "sprite_id": "rocco",
+          "phase": "after_duke_briefing"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          9,
+          13
+        ],
+        "rows": [
+          "###########",
+          "###########",
+          "###########",
+          "#....#....#",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "#..#...#..#",
+          "#..#...#..#",
+          "#..#...#..#",
+          "#.........#",
+          "#####.#####"
+        ],
+        "source": "ceremonial_floor_tiles_and_replay"
+      },
+      "source": {
+        "port_id": 0,
+        "port": "lisbon",
+        "door_slot": 7,
+        "stage_slot": 12,
+        "rom_map_index": 11,
+        "rom_map_address": "0x1435C0",
+        "viewport_crop_px": [
+          56,
+          0,
+          216,
+          224
+        ],
+        "capture_frame": 6909,
+        "matched_unobscured_room_pixels": 32719
+      }
+    },
+    "palace": {
+      "texture": "res://art/rooms/palace.png",
+      "width_px": 240,
+      "height_px": 224,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        0
+      ],
+      "door_cell": [
+        7,
+        13
+      ],
+      "entry_walk_path": [
+        [
+          7,
+          13
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          7,
+          10
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          6
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "royal_escort",
+          "cell": [
+            6,
+            12
+          ],
+          "face": "right",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            88,
+            192
+          ]
+        },
+        {
+          "id": "king_henry_viii",
+          "cell": [
+            7,
+            4
+          ],
+          "face": "down",
+          "sat_index": 55,
+          "sprite_top_left_px": [
+            104,
+            64
+          ],
+          "sprite_id": "king"
+        },
+        {
+          "id": "second_throne_occupant",
+          "cell": [
+            8,
+            4
+          ],
+          "face": "down",
+          "sat_index": 56,
+          "sprite_top_left_px": [
+            120,
+            64
+          ]
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          4
+        ],
+        "max_cell": [
+          14,
+          13
+        ],
+        "rows": [
+          "################",
+          "################",
+          "################",
+          "################",
+          "#....#.##.#....#",
+          "#..............#",
+          "#....#....#....#",
+          "#....#....#....#",
+          "#....#....#....#",
+          "#..............#",
+          "#....#....#....#",
+          "#....#....#....#",
+          "#....#....#....#",
+          "#..............#"
+        ],
+        "source": "ceremonial_floor_tiles_and_replay"
+      },
+      "source": {
+        "port_id": 29,
+        "port": "london",
+        "door_slot": 5,
+        "stage_slot": 13,
+        "rom_map_index": 27,
+        "rom_map_address": "0x143B8C",
+        "viewport_crop_px": [
+          8,
+          0,
+          248,
+          224
+        ],
+        "capture_frame": 6555,
+        "matched_unobscured_room_pixels": 52276
+      }
+    },
+    "tavern": {
+      "texture": "res://art/rooms/tavern.png",
+      "width_px": 240,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        5,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "bartender",
+          "cell": [
+            4,
+            3
+          ],
+          "face": "down",
+          "sat_index": 52,
+          "sprite_top_left_px": [
+            56,
+            40
+          ]
+        },
+        {
+          "id": "carlota",
+          "cell": [
+            5,
+            4
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            72,
+            56
+          ],
+          "sprite_id": "carlota"
+        },
+        {
+          "id": "lucia",
+          "cell": [
+            3,
+            4
+          ],
+          "face": "down",
+          "sat_index": 55,
+          "sprite_top_left_px": [
+            40,
+            56
+          ],
+          "sprite_id": "lucia"
+        },
+        {
+          "id": "patron",
+          "cell": [
+            12,
+            4
+          ],
+          "face": "down",
+          "sat_index": 56,
+          "sprite_top_left_px": [
+            184,
+            56
+          ],
+          "sprite_id": "sailor"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          13,
+          12
+        ],
+        "rows": [
+          "################",
+          "################",
+          "################",
+          "#...############",
+          "#.......#..#.###",
+          "#########...#.##",
+          "#.............##",
+          "##............##",
+          "##............##",
+          "##.#...#....#.##",
+          "##............##",
+          "###..........###",
+          "###..........###",
+          "################"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 0,
+        "port": "lisbon",
+        "door_slot": 1,
+        "stage_slot": 1,
+        "rom_map_index": 2,
+        "rom_map_address": "0x143266",
+        "viewport_crop_px": [
+          8,
+          8,
+          248,
+          216
+        ],
+        "capture_frame": 6281,
+        "matched_unobscured_room_pixels": 47924
+      }
+    },
+    "market": {
+      "texture": "res://art/rooms/market.png",
+      "width_px": 240,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        11,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          11,
+          10
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "trader",
+          "cell": [
+            11,
+            5
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            168,
+            72
+          ],
+          "sprite_id": "townsfolk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          4
+        ],
+        "max_cell": [
+          14,
+          12
+        ],
+        "rows": [
+          "################",
+          "################",
+          "################",
+          "################",
+          "#############..#",
+          "#######...#....#",
+          "################",
+          "#..............#",
+          "#..............#",
+          "#.............##",
+          "#.............##",
+          "####.........###",
+          "####.........###",
+          "################"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 0,
+        "port": "lisbon",
+        "door_slot": 0,
+        "stage_slot": 0,
+        "rom_map_index": 6,
+        "rom_map_address": "0x1433EC",
+        "viewport_crop_px": [
+          8,
+          8,
+          248,
+          216
+        ],
+        "capture_frame": 6223,
+        "matched_unobscured_room_pixels": 46132
+      }
+    },
+    "shipyard": {
+      "texture": "res://art/rooms/shipyard.png",
+      "width_px": 192,
+      "height_px": 192,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        11
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "shipwright",
+          "cell": [
+            6,
+            6
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            88,
+            88
+          ]
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          4
+        ],
+        "max_cell": [
+          11,
+          11
+        ],
+        "rows": [
+          "#############",
+          "#############",
+          "#############",
+          "#############",
+          "######......#",
+          "######......#",
+          "#...........#",
+          "#############",
+          "#...........#",
+          "#...........#",
+          "##.........##",
+          "##.........##",
+          "#############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 0,
+        "port": "lisbon",
+        "door_slot": 2,
+        "stage_slot": 2,
+        "rom_map_index": 9,
+        "rom_map_address": "0x14351C",
+        "viewport_crop_px": [
+          24,
+          24,
+          216,
+          216
+        ],
+        "capture_frame": 6223,
+        "matched_unobscured_room_pixels": 36080
+      }
+    },
+    "pier": {
+      "texture": "res://art/rooms/pier.png",
+      "width_px": 192,
+      "height_px": 176,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        10
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "port_officer",
+          "cell": [
+            6,
+            5
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            88,
+            72
+          ],
+          "sprite_id": "townsfolk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          4
+        ],
+        "max_cell": [
+          11,
+          10
+        ],
+        "rows": [
+          "#############",
+          "#############",
+          "#############",
+          "#############",
+          "#######.....#",
+          "#.##........#",
+          "#.###########",
+          "#...........#",
+          "#...........#",
+          "####........#",
+          "####........#",
+          "#############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 0,
+        "port": "lisbon",
+        "door_slot": 3,
+        "stage_slot": 3,
+        "rom_map_index": 0,
+        "rom_map_address": "0x1431A4",
+        "viewport_crop_px": [
+          24,
+          24,
+          216,
+          200
+        ],
+        "capture_frame": 6223,
+        "matched_unobscured_room_pixels": 33058
+      }
+    },
+    "bank": {
+      "texture": "res://art/rooms/bank.png",
+      "width_px": 224,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        7,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          7,
+          12
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          7,
+          10
+        ],
+        [
+          7,
+          9
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "banker",
+          "cell": [
+            7,
+            7
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            104,
+            104
+          ],
+          "sprite_id": "townsfolk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          4
+        ],
+        "max_cell": [
+          13,
+          12
+        ],
+        "rows": [
+          "###############",
+          "###############",
+          "###############",
+          "###############",
+          "#########.....#",
+          "#.............#",
+          "#.............#",
+          "#...#...#...#.#",
+          "###############",
+          "##...........##",
+          "##...........##",
+          "##...........##",
+          "##...........##",
+          "###############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 0,
+        "port": "lisbon",
+        "door_slot": 8,
+        "stage_slot": 8,
+        "rom_map_index": 8,
+        "rom_map_address": "0x1434BE",
+        "viewport_crop_px": [
+          8,
+          8,
+          232,
+          216
+        ],
+        "capture_frame": 6223,
+        "matched_unobscured_room_pixels": 45519
+      }
+    },
+    "guild": {
+      "texture": "res://art/rooms/guild.png",
+      "width_px": 224,
+      "height_px": 176,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        7,
+        10
+      ],
+      "entry_walk_path": [
+        [
+          7,
+          10
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "guild_clerk",
+          "cell": [
+            10,
+            4
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            152,
+            56
+          ]
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          2,
+          4
+        ],
+        "max_cell": [
+          13,
+          10
+        ],
+        "rows": [
+          "###############",
+          "###############",
+          "###############",
+          "###############",
+          "######........#",
+          "##.############",
+          "##............#",
+          "##............#",
+          "##............#",
+          "##...........##",
+          "##...........##",
+          "###############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 0,
+        "port": "lisbon",
+        "door_slot": 6,
+        "stage_slot": 6,
+        "rom_map_index": 7,
+        "rom_map_address": "0x14345C",
+        "viewport_crop_px": [
+          24,
+          24,
+          248,
+          200
+        ],
+        "capture_frame": 6222,
+        "matched_unobscured_room_pixels": 36014
+      },
+      "interaction_walk_path": [
+        [
+          7,
+          10
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          10,
+          6
+        ]
+      ]
+    },
+    "shop": {
+      "texture": "res://art/rooms/shop.png",
+      "width_px": 240,
+      "height_px": 176,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        7,
+        10
+      ],
+      "entry_walk_path": [
+        [
+          7,
+          10
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "shopkeeper",
+          "cell": [
+            7,
+            5
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            104,
+            72
+          ],
+          "sprite_id": "townsfolk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          4
+        ],
+        "max_cell": [
+          14,
+          10
+        ],
+        "rows": [
+          "################",
+          "################",
+          "################",
+          "################",
+          "####........#.##",
+          "#..#....#...#..#",
+          "#..##########..#",
+          "#.............##",
+          "#.............##",
+          "##...........###",
+          "####.........###",
+          "################"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 0,
+        "port": "lisbon",
+        "door_slot": 9,
+        "stage_slot": 9,
+        "rom_map_index": 4,
+        "rom_map_address": "0x14331E",
+        "viewport_crop_px": [
+          8,
+          8,
+          248,
+          184
+        ],
+        "capture_frame": 6223,
+        "matched_unobscured_room_pixels": 41190
+      }
+    },
+    "church": {
+      "texture": "res://art/rooms/church.png",
+      "width_px": 224,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        7,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          7,
+          12
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          7,
+          10
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          7,
+          5
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "priest",
+          "cell": [
+            7,
+            3
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            104,
+            40
+          ]
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          13,
+          12
+        ],
+        "rows": [
+          "###############",
+          "###############",
+          "###############",
+          "####..#.#..####",
+          "####..###..####",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "###############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 0,
+        "port": "lisbon",
+        "door_slot": 10,
+        "stage_slot": 10,
+        "rom_map_index": 5,
+        "rom_map_address": "0x143386",
+        "viewport_crop_px": [
+          8,
+          8,
+          232,
+          216
+        ],
+        "capture_frame": 6222,
+        "matched_unobscured_room_pixels": 42754
+      }
+    }
+  }
+}

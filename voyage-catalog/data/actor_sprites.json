@@ -1,0 +1,653 @@
+{
+  "version": 1,
+  "source": {
+    "rom": "Daikoukai Jidai II (Japan).md",
+    "crc32": "E040F0DA",
+    "decompressor": "ROM routine 0x003C5E",
+    "palette_rom": "0x093D76",
+    "palette_line": 0,
+    "palette_encoding": "MD CRAM RGB333 expanded to full-range RGB888, index 0 transparent",
+    "layout": "Two 2x2-pattern poses per stored direction in up/right/down order. SAT bit 11 flips right to left.",
+    "verification": "JP opening and town scenes checked in Genesis Plus GX 1.7.6 using VRAM, CRAM and linked SAT entries.",
+    "timing": {
+      "ntsc_hz": 59.9227434,
+      "vblanks_per_walk_frame": 4
+    }
+  },
+  "actors": {
+    "joao": {
+      "sheet": "res://art/actors/joao_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x1AC43A",
+        "rom_lz_block": "0x1ABBB0",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Joao opening in Lisbon",
+        "vram_tile": "0x500"
+      },
+      "legacy_prefix": "joao"
+    },
+    "ali": {
+      "sheet": "res://art/actors/ali_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x1AC43A",
+        "rom_lz_block": "0x1ABBB0",
+        "decoded_offset": "0x0C00",
+        "capture_scene": "Ali opening in Istanbul",
+        "vram_tile": "0x500"
+      },
+      "legacy_prefix": "ali"
+    },
+    "otto": {
+      "sheet": "res://art/actors/otto_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x1AC43A",
+        "rom_lz_block": "0x1ABBB0",
+        "decoded_offset": "0x0F00",
+        "capture_scene": "Otto opening in London",
+        "vram_tile": "0x500"
+      },
+      "legacy_prefix": "otto"
+    },
+    "catalina": {
+      "sheet": "res://art/actors/catalina_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x1AC43A",
+        "rom_lz_block": "0x1ABBB0",
+        "decoded_offset": "0x0300",
+        "capture_scene": "Catalina opening in Seville",
+        "vram_tile": "0x500"
+      },
+      "legacy_prefix": "catalina"
+    },
+    "pietro": {
+      "sheet": "res://art/actors/pietro_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x1AC43A",
+        "rom_lz_block": "0x1ABBB0",
+        "decoded_offset": "0x0600",
+        "capture_scene": "Pietro opening in Genoa",
+        "vram_tile": "0x500"
+      },
+      "legacy_prefix": "pietro"
+    },
+    "ernst": {
+      "sheet": "res://art/actors/ernst_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x1AC43A",
+        "rom_lz_block": "0x1ABBB0",
+        "decoded_offset": "0x0900",
+        "capture_scene": "Ernst opening in Amsterdam",
+        "vram_tile": "0x500"
+      },
+      "legacy_prefix": "ernst"
+    },
+    "rocco": {
+      "sheet": "res://art/actors/rocco_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x161F3E",
+        "rom_lz_block": "0x1617EA",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Joao opening outside the Ferrero estate",
+        "vram_tile": "0x518"
+      }
+    },
+    "lucia": {
+      "sheet": "res://art/actors/lucia_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x161F4E",
+        "rom_lz_block": "0x161DEC",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Joao opening at the Lisbon tavern, left of Carlota",
+        "vram_tile": "0x530"
+      }
+    },
+    "leon": {
+      "sheet": "res://art/actors/leon_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x160F78",
+        "rom_lz_block": "0x160658",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Duke Leon in the Ferrero estate audience room",
+        "vram_tile": "0x530"
+      }
+    },
+    "carlota": {
+      "sheet": "res://art/actors/carlota_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x160F80",
+        "rom_lz_block": "0x16092C",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Joao opening at the Lisbon tavern counter",
+        "vram_tile": "0x518"
+      }
+    },
+    "enrico": {
+      "sheet": "res://art/actors/enrico_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x161F42",
+        "rom_lz_block": "0x16198C",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Joao recruitment scene at the Lisbon church",
+        "vram_tile": "0x578"
+      }
+    },
+    "king": {
+      "sheet": "res://art/actors/king_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x160644",
+        "rom_lz_block": "0x160364",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Henry VIII during Otto's audience in London",
+        "vram_tile": "0x530"
+      }
+    },
+    "matthew": {
+      "sheet": "res://art/actors/matthew_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x162838",
+        "rom_lz_block": "0x1623FC",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Otto meets Matthew in the London port office",
+        "vram_tile": "0x560"
+      }
+    },
+    "franco": {
+      "sheet": "res://art/actors/franco_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x16282C",
+        "rom_lz_block": "0x161F52",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Catalina meets Franco at the Seville commander's residence",
+        "vram_tile": "0x560"
+      }
+    },
+    "camillo": {
+      "sheet": "res://art/actors/camillo_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x1630E0",
+        "rom_lz_block": "0x162CD4",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Pietro meets Camillo at the Genoa tavern",
+        "vram_tile": "0x560"
+      }
+    },
+    "staten": {
+      "sheet": "res://art/actors/staten_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x1630E4",
+        "rom_lz_block": "0x162E56",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Mercator introduces Staten to Ernst in Amsterdam",
+        "vram_tile": "0x560"
+      }
+    },
+    "salim": {
+      "sheet": "res://art/actors/salim_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x16283C",
+        "rom_lz_block": "0x162556",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Ali meets Salim at the Istanbul shipyard",
+        "vram_tile": "0x560"
+      }
+    },
+    "proprietor": {
+      "sheet": "res://art/actors/proprietor_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x1578B6",
+        "rom_lz_block": "0x157736",
+        "decoded_offset": "0x0000",
+        "capture_scene": "London tavern proprietor during Otto's opening",
+        "vram_tile": "0x518"
+      }
+    },
+    "guard": {
+      "sheet": "res://art/actors/guard_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x15ECB0",
+        "rom_lz_block": "0x15E274",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Lisbon palace guard who greets Joao",
+        "vram_tile": "0x518"
+      },
+      "legacy_prefix": "npc_guard"
+    },
+    "sailor": {
+      "sheet": "res://art/actors/sailor_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x15F6CE",
+        "rom_lz_block": "0x15F0E8",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Sailor speaking in Catalina's Seville tavern scene",
+        "vram_tile": "0x548"
+      },
+      "legacy_prefix": "npc_sailor"
+    },
+    "merchant": {
+      "sheet": "res://art/actors/merchant_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x158188",
+        "rom_lz_block": "0x157D2A",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Seville trading post proprietor",
+        "vram_tile": "0x518"
+      },
+      "legacy_prefix": "npc_merchant"
+    },
+    "townsfolk": {
+      "sheet": "res://art/actors/townsfolk_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x157D1E",
+        "rom_lz_block": "0x1578BA",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Green-capped pedestrian in Lisbon",
+        "vram_tile": "0x518"
+      },
+      "legacy_prefix": "npc_town"
+    },
+    "marco": {
+      "sheet": "res://art/actors/marco_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x160236",
+        "rom_lz_block": "0x15FF62",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Ferrero estate entrance steward who greets Joao",
+        "vram_tile": "0x518"
+      }
+    },
+    "mercator": {
+      "sheet": "res://art/actors/mercator_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x1617CE",
+        "rom_lz_block": "0x160F94",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Mercator during Ernst's opening audience",
+        "vram_tile": "0x530"
+      }
+    },
+    "ezequiel": {
+      "sheet": "res://art/actors/ezequiel_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x162834",
+        "rom_lz_block": "0x162274",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Commander Ezequiel during Catalina's Seville audience",
+        "vram_tile": "0x530"
+      }
+    },
+    "gilbert": {
+      "sheet": "res://art/actors/gilbert_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x160F8C",
+        "rom_lz_block": "0x160D08",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Lord Gilbert during Otto's London palace audience",
+        "vram_tile": "0x560"
+      }
+    }
+  }
+}
