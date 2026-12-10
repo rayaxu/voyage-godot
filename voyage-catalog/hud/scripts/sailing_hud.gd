@@ -1,6 +1,8 @@
 extends CanvasLayer
 class_name SailingHUD
 
+const PortLayout := preload("res://port_ui/scripts/responsive_layout.gd")
+
 ## Emitted when the player switches sail speed (0 = Stop, 1 = Half, 2 = Full)
 signal sail_level_changed(level: int)
 ## Emitted when any nautical command button is pressed ("lookout", "measure", "chart", "crew", "dock")
@@ -49,10 +51,13 @@ var _ship_minimap_norm: Vector2 = Vector2(0.55, 0.52)
 ## Optional painter for the mini-map. When set, it replaces the built-in demo
 ## chart so a host project can draw its own coastline; see hud_bridge.gd.
 var minimap_provider: Callable
+var host_area: Control
 
 func _ready() -> void:
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
+	if is_instance_valid(host_area):
+		host_area.item_rect_changed.connect(_apply_safe_area)
 
 	btn_sail_stop.pressed.connect(func(): set_sail_level(0, true))
 	btn_sail_half.pressed.connect(func(): set_sail_level(1, true))
@@ -78,30 +83,21 @@ func _process(delta: float) -> void:
 
 ## Automatically adapts HUD margins to Samsung Galaxy S23 Ultra (and any notch/punch-hole display)
 func _apply_safe_area() -> void:
-	var left_pad := base_padding_px
-	var right_pad := base_padding_px
-	var top_pad := base_padding_px
-	var bottom_pad := base_padding_px
-
-	if OS.has_feature("mobile"):
-		var safe_rect: Rect2i = DisplayServer.get_display_safe_area()
-		var win_size: Vector2i = DisplayServer.window_get_size()
-		var vp_size: Vector2 = get_viewport().get_visible_rect().size
-		if win_size.x > 0 and win_size.y > 0:
-			var scale_x := vp_size.x / float(win_size.x)
-			var scale_y := vp_size.y / float(win_size.y)
-			left_pad += int(round(safe_rect.position.x * scale_x))
-			top_pad += int(round(safe_rect.position.y * scale_y))
-			right_pad += int(round((win_size.x - safe_rect.end.x) * scale_x))
-			bottom_pad += int(round((win_size.y - safe_rect.end.y) * scale_y))
+	var viewport_size := get_viewport().get_visible_rect().size
+	var metrics := PortLayout.compute(viewport_size)
+	var limits := Rect2(Vector2(metrics.safe_left, metrics.safe_top), viewport_size -
+		Vector2(metrics.safe_left + metrics.safe_right, metrics.safe_top + metrics.safe_bottom))
+	if is_instance_valid(host_area):
+		limits = limits.intersection(host_area.get_global_rect())
 	elif simulate_s23u_safe_area_in_editor:
-		left_pad += simulated_punch_hole_margin_px
-		right_pad += int(simulated_punch_hole_margin_px * 0.5)
-
-	safe_margin.add_theme_constant_override("margin_left", left_pad)
-	safe_margin.add_theme_constant_override("margin_right", right_pad)
-	safe_margin.add_theme_constant_override("margin_top", top_pad)
-	safe_margin.add_theme_constant_override("margin_bottom", bottom_pad)
+		limits.position.x = maxf(limits.position.x, simulated_punch_hole_margin_px)
+		limits.end.x = minf(limits.end.x, viewport_size.x - simulated_punch_hole_margin_px * 0.5)
+	safe_margin.offset_left = limits.position.x
+	safe_margin.offset_top = limits.position.y
+	safe_margin.offset_right = limits.end.x - viewport_size.x
+	safe_margin.offset_bottom = limits.end.y - viewport_size.y
+	for edge in ["left", "right", "top", "bottom"]:
+		safe_margin.add_theme_constant_override("margin_" + edge, base_padding_px)
 
 func _emit_cmd(cmd_id: String) -> void:
 	command_pressed.emit(cmd_id)

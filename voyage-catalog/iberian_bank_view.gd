@@ -22,6 +22,7 @@ func _ready() -> void:
 	for label: String in OPERATIONS.values():
 		operation.add_item(label)
 	operation.custom_minimum_size.y = 44
+	operation.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(operation)
 	quantity.min_value = 1
 	quantity.max_value = 1
@@ -29,6 +30,7 @@ func _ready() -> void:
 	quantity.update_on_text_changed = true
 	quantity.custom_minimum_size = Vector2(110, 44)
 	quantity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	quantity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(quantity)
 	submit.custom_minimum_size.y = 44
 	add_child(submit)

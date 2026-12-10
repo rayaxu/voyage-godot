@@ -6,6 +6,8 @@ class_name PortDock
 
 signal command(id: String)
 
+const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
+const Layout := preload("res://port_ui/scripts/responsive_layout.gd")
 const PortSkin := preload("res://port_ui/scripts/port_ui_theme.gd")
 const BUTTON_SIZE := Vector2(64, 58)
 const SAIL_SIZE := Vector2(74, 58)
@@ -19,28 +21,37 @@ const ITEMS := [
 	{"id": "sail", "label": "出航", "icon": "icon_sail", "key": "Q"},
 ]
 
+var embedded := false
+var _row: HBoxContainer
 var _buttons: Array[Button] = []
 var _labels: Array[Label] = []
 
 
 func _ready() -> void:
-	theme = PortSkin.build_theme()
+	if not embedded:
+		theme = PortSkin.build_theme()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_build()
+	if embedded:
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		get_viewport().size_changed.connect(_fit_embedded)
+		_fit_embedded()
 
 
 func _build() -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	add_child(row)
-	row.position = Vector2(-(MARGIN + float(ITEMS.size()) * (BUTTON_SIZE.x + 4.0) + 10.0),
-		-(MARGIN + SAIL_SIZE.y))
+	_row = HBoxContainer.new()
+	_row.add_theme_constant_override("separation", 4)
+	_row.mouse_filter = Control.MOUSE_FILTER_PASS
+	add_child(_row)
+	if embedded:
+		_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	else:
+		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_row.position = Vector2(-(MARGIN + float(ITEMS.size()) * (BUTTON_SIZE.x + 4.0) + 10.0),
+			-(MARGIN + SAIL_SIZE.y))
 
 	for item: Dictionary in ITEMS:
 		var crimson: bool = item["id"] == "sail"
@@ -49,7 +60,9 @@ func _build() -> void:
 		if crimson:
 			button.theme_type_variation = "CrimsonButton"
 		button.pressed.connect(func() -> void: command.emit(str(item["id"])))
-		row.add_child(button)
+		if embedded:
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_row.add_child(button)
 		_buttons.append(button)
 
 		var box := VBoxContainer.new()
@@ -72,10 +85,17 @@ func _build() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", 12)
 		label.add_theme_color_override("font_color",
-			PortSkin.COL_PAPER_HI if crimson else PortSkin.COL_INK)
+			InteriorSkin.COL_PAPER_HI if crimson else InteriorSkin.COL_INK)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(label)
 		_labels.append(label)
+
+
+func _fit_embedded() -> void:
+	var touch := Layout.compute(get_viewport_rect().size).is_touch_profile
+	for button in _buttons:
+		button.custom_minimum_size = Vector2(50, 56) if touch else Vector2(46, 48)
+	custom_minimum_size = _row.get_combined_minimum_size()
 
 
 ## 第一枚键的文案随场景变化（回城内 →「返回」，出港所 →「出航」等）。

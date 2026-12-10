@@ -1,25 +1,74 @@
 extends RefCounted
 
 const Profiles := preload("res://captain_profiles.gd")
+const SIZE := Vector2i(40, 48)
+const NON_SPEAKERS := ["", "旁白", "选项", "系统", "告示", "酒馆告示"]
+const VARIANTS_PER_BASE := 8 * 8 * 8
+const BASE_COUNT := 6
+const GENERATED_FACE_COUNT := BASE_COUNT * VARIANTS_PER_BASE
+
 const STORY_IDENTITIES := {
 	"卡米洛": "camillo", "洛克": "rocco", "洛克·阿莱姆克尔": "rocco",
 	"多明戈": "domingo", "多明戈·马尼亚纳": "domingo",
 	"恩里科": "enrico", "恩里科·马廖尼": "enrico",
-	"阿尔贝托": "alberto", "莱昂": "leon", "马丁内斯": "martinez",
+	"阿尔贝托": "alberto", "阿尔贝托王太子": "alberto",
+	"莱昂": "leon", "莱昂公爵": "leon", "马丁内斯": "martinez", "马丁内斯侯爵": "martinez",
 	"安东尼奥": "antonio", "鲁道夫": "rudolf", "露琪亚": "lucia",
 	"斯塔滕": "staten", "墨卡托": "mercator", "保拉": "paula",
 	"拉迪娅": "radia", "萨法": "safa", "萨利姆": "salim", "夏洛克": "shylock",
-	"苏莱曼大帝": "suleiman", "亨利八世": "henry", "吉尔伯特": "gilbert",
+	"苏莱曼大帝": "suleiman", "亨利八世": "henry", "吉尔伯特": "gilbert", "吉尔伯特卿": "gilbert",
 	"马修": "matthew", "马修·罗伊": "matthew",
 	"萨努德": "sanudo", "弗朗科·萨努德": "sanudo",
 	"吉吉": "ghisi", "安德烈亚·吉吉": "ghisi",
 	"佩罗": "perot", "普雷特·佩罗": "perot",
 	"法雷尔家管家": "ferrero_steward",
 	"马尔科": "ferrero_steward", "管家马尔科": "ferrero_steward",
-	"公爵夫人": "mother", "母亲": "mother",
+	"公爵夫人": "mother", "法雷尔公爵夫人": "mother", "母亲": "mother",
 	"露琪亚的母亲": "lucia_mother",
 	"约翰的母亲": "mother", "法布里斯": "fabrice",
 }
+
+const NPC_IDENTITIES := {
+	"交易所主人": "market_master", "交易所老板": "market_master", "交易所掌柜": "market_master",
+	"酒馆老板": "tavern_keeper", "酒馆主人": "tavern_keeper", "酒馆掌柜": "tavern_keeper",
+	"造船厂老板": "shipwright", "造船所老板": "shipwright", "造船厂师傅": "shipwright",
+	"码头管理员": "harbormaster", "港口管事": "harbormaster", "港口官员": "harbormaster",
+	"港口职员": "harbormaster", "码头职员": "harbormaster", "港务官": "harbormaster",
+	"港务总管": "harbormaster", "出港所港务官": "harbormaster",
+	"道具店老板": "outfitter", "道具店掌柜": "outfitter", "店主": "outfitter", "店家老板": "outfitter",
+	"银行职员": "banker", "银行掌柜": "banker", "银行老板": "banker", "银行家": "banker",
+	"公会老人": "guild_elder", "公会职员": "guild_elder", "行会职员": "guild_elder",
+	"旅馆老板": "innkeeper", "旅馆主人": "innkeeper", "旅馆老板娘": "innkeeper_woman",
+	"神父": "priest", "司祭": "priest", "费利佩司祭": "felipe", "僧侣": "monk",
+	"占卜师": "fortune_teller", "守杖人": "staff_keeper", "清真寺司事": "mosque_keeper",
+	"王宫卫兵": "guard", "卫兵": "guard", "王宫侍从": "palace_attendant", "侍从": "palace_attendant",
+	"埃泽基尔司令": "ezekiel", "埃泽基尔": "ezekiel", "捕缚队队长": "guard_captain",
+	"葡萄牙国王": "king_portugal", "曼努埃尔国王": "king_portugal",
+	"君主": "monarch", "他国君主": "foreign_monarch", "国王": "monarch",
+	"塔法里一世": "aksum_king", "马萨瓦国王": "aksum_king", "梅孔贝": "mekombe",
+	"拉迪诺": "ladino", "卡洛塔": "carlota", "乔瓦尼": "giovanni",
+	"水手": "sailor", "海盗": "pirate", "海盗头目": "pirate_chief", "被俘航海士": "captured_officer",
+	"债主": "debt_collector", "居民": "townsfolk", "堺港居民": "townsfolk_sakai",
+	"酒客": "tavern_patron", "酒客们": "tavern_patron", "醉汉": "tavern_patron",
+	"宅邸管事": "house_steward", "收藏家": "house_steward",
+}
+
+const FACILITY_HOSTS := {
+	"market": "交易所主人", "tavern": "酒馆老板", "shipyard": "造船厂老板",
+	"pier": "港务官", "inn": "旅馆老板", "palace": "王宫卫兵", "guild": "公会老人",
+	"home": "宅邸管事", "bank": "银行职员", "outfitter": "道具店老板", "church": "神父",
+}
+
+const REGIONAL_IDENTITIES := {
+	"istanbul": {"market_master": "market_ottoman", "tavern_keeper": "tavern_ottoman"},
+	"basra": {"market_master": "market_arabian", "tavern_keeper": "tavern_arabian"},
+	"massawa": {"market_master": "market_east_african", "tavern_keeper": "tavern_east_african"},
+}
+
+static var _generated_cache: Dictionary[int, Texture2D] = {}
+static var _generated_layers: Image
+static var _speaker_codes: Dictionary[String, int] = {}
+static var _assigned_codes: Dictionary[int, bool] = {}
 
 
 static func story_art(id: String) -> Texture2D:
@@ -31,45 +80,106 @@ static func story_art(id: String) -> Texture2D:
 
 static func for_officer(officer: Dictionary) -> Texture2D:
 	var record := int(officer.get("md_record", -1))
-	if record>=0 and officer.get("id","")=="md_random_%03d"%record:
-		var code := int(officer.get("face_code",-1))
-		if code<0x8000 or code>0xdffe:return null
-		return generated_face(code)
+	if record >= 0 and officer.get("id", "") == "md_random_%03d" % record:
+		var code := int(officer.get("face_code", -1))
+		if code >= 0x8000 and code <= 0xdffe:
+			return generated_face(code)
+		return null
 	if record >= 0 and officer.get("id", "") == "md_crew_%03d" % record:
 		var path := "res://art/officers/md_crew_%03d.png" % record
 		if ResourceLoader.exists(path, "Texture2D"):
 			return load(path) as Texture2D
-	return for_person(officer.name)
+	return for_person(str(officer.get("name", "")))
 
 
-static var generated_cache := {}
-static var generated_layers: Image
-
-static func generated_face(code:int) -> Texture2D:
-	if generated_cache.has(code):return generated_cache[code]
-	if generated_layers==null:
-		generated_layers=preload("res://art/officers/generated_layers.png").get_image()
-		generated_layers.convert(Image.FORMAT_RGBA8)
-	var face:=Image.create_empty(40,48,false,Image.FORMAT_RGBA8)
-	var group: int=(code>>12)-8
+static func generated_face(code: int) -> Texture2D:
+	var group := (code >> 12) - 8
+	if group < 0 or group >= BASE_COUNT:
+		return null
+	# Bits 9–11 do not select an atlas layer.
+	code &= 0xf1ff
+	if _generated_cache.has(code):
+		return _generated_cache[code]
+	if _generated_layers == null:
+		_generated_layers = preload("res://art/officers/generated_layers.png").get_image()
+		_generated_layers.convert(Image.FORMAT_RGBA8)
+	var face := Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
 	for layer in 4:
-		var variant: int=(code>>(3*layer))&7
-		var region:=Rect2(40*variant,48*(4*group+layer),40,48)
-		face.blend_rect(generated_layers,region,Vector2i.ZERO)
-	var texture:=ImageTexture.create_from_image(face)
-	generated_cache[code]=texture
+		var variant := (code >> (3 * layer)) & 7
+		var origin := Vector2i(SIZE.x * variant, SIZE.y * (4 * group + layer))
+		face.blend_rect(_generated_layers, Rect2i(origin, SIZE), Vector2i.ZERO)
+	var texture := ImageTexture.create_from_image(face)
+	_generated_cache[code] = texture
 	return texture
 
+static func has_speaker(person: String) -> bool:
+	return person.strip_edges() not in NON_SPEAKERS
 
-static func for_person(person: String, captain_id := "") -> Texture2D:
+
+static func for_person(person: String, captain_id := "", region := "") -> Texture2D:
+	person = person.strip_edges()
+	if not has_speaker(person):
+		return null
 	var identity: String = STORY_IDENTITIES.get(person, "")
-	if captain_id == "joao":
-		identity = {"母亲": "mother", "国王": "king"}.get(person, identity)
 	if not identity.is_empty():
-		return story_art(identity)
+		var texture := story_art(identity)
+		if is_portrait(texture):
+			return texture
 	for id: String in Profiles.ROWS:
 		var profile: Array = Profiles.ROWS[id]
 		if person in [profile[0], profile[1]]:
-			var portrait := story_art(id)
-			return portrait if portrait != null else Profiles.portrait(id)
+			var texture := story_art(id)
+			if is_portrait(texture):
+				return texture
+			break
+	identity = NPC_IDENTITIES.get(person, "")
+	if person == "国王" and captain_id == "joao":
+		identity = "king_portugal"
+	var npc := _npc_art(identity, region)
+	return npc if npc != null else _generated_for_person(person)
+
+
+static func for_facility(facility_key: String, region := "") -> Texture2D:
+	return for_person(facility_host_name(facility_key, region), "", region)
+
+
+static func facility_host_name(facility_key: String, region := "") -> String:
+	if facility_key == "church" and region in ["istanbul", "basra"]:
+		return "清真寺司事"
+	return FACILITY_HOSTS.get(facility_key, "")
+
+
+static func is_portrait(texture: Texture2D) -> bool:
+	return texture != null and texture.get_size() == Vector2(SIZE)
+
+
+static func _npc_art(identity: String, region: String) -> Texture2D:
+	if identity.is_empty():
+		return null
+	var local: Dictionary = REGIONAL_IDENTITIES.get(region, {})
+	var path := "res://art/portraits_npc/%s.png" % local.get(identity, identity)
+	if ResourceLoader.exists(path, "Texture2D"):
+		var texture := load(path) as Texture2D
+		if is_portrait(texture):
+			return texture
 	return null
+
+
+static func _generated_for_person(person: String) -> Texture2D:
+	if _speaker_codes.has(person):
+		return generated_face(_speaker_codes[person])
+	var first := posmod(person.hash(), GENERATED_FACE_COUNT)
+	# Keep a speaker's slot after probing so two names in the session never share
+	# a face code while there are free combinations.
+	for offset in GENERATED_FACE_COUNT:
+		var slot := (first + offset) % GENERATED_FACE_COUNT
+		var code := _code_from_slot(slot)
+		if not _assigned_codes.has(code):
+			_speaker_codes[person] = code
+			_assigned_codes[code] = true
+			return generated_face(code)
+	return generated_face(_code_from_slot(first))
+
+
+static func _code_from_slot(slot: int) -> int:
+	return 0x8000 + ((slot >> 9) << 12) + (slot & (VARIANTS_PER_BASE - 1))

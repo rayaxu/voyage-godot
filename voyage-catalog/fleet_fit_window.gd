@@ -25,7 +25,7 @@ var _post := OptionButton.new()
 var _assign := Button.new()
 
 
-func open(model: Opening, crew: bool) -> void:
+func open(model: Opening, crew: bool, host: VBoxContainer = null) -> void:
 	game = model
 	_crew_mode = crew
 	title = "船上分工" if crew else "造船厂 · 船只改装"
@@ -33,8 +33,18 @@ func open(model: Opening, crew: bool) -> void:
 	exclusive = true
 	close_requested.connect(queue_free)
 	var body := VBoxContainer.new()
-	body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
-	add_child(body)
+	if host == null:
+		body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+		add_child(body)
+	else:
+		host.add_child(body)
+		host.tree_exiting.connect(queue_free)
+		for select: OptionButton in [_ship, _service, _choice, _officer, _post]:
+			select.fit_to_longest_item = false
+			select.clip_text = true
+			select.custom_minimum_size.y = 40
+		_commit.theme_type_variation = "CrimsonButton"
+		_commit.custom_minimum_size.y = 40
 	for control: Control in [_ship, _summary, _service, _choice, _first_label, _first,
 			_second_label, _second, _name, _estimate, _commit, _post, _officer, _assign]:
 		body.add_child(control)
@@ -67,7 +77,8 @@ func open(model: Opening, crew: bool) -> void:
 		queue_free()
 		return
 	_configure()
-	popup_centered()
+	if host == null:
+		popup_centered()
 
 
 func _spin(box: SpinBox, label: Label, caption: String, minimum: int, maximum: int, value: int) -> void:

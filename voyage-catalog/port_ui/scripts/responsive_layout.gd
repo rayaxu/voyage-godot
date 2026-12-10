@@ -36,7 +36,7 @@ class LayoutMetrics:
 static func compute(viewport_size: Vector2, mode: int = ProfileMode.AUTO) -> LayoutMetrics:
 	var m := LayoutMetrics.new()
 	var aspect := viewport_size.x / maxf(viewport_size.y, 1.0)
-	var has_touch := DisplayServer.is_touchscreen_available()
+	var has_touch := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 
 	var use_s23u := false
 	match mode:
@@ -96,7 +96,10 @@ static func compute(viewport_size: Vector2, mode: int = ProfileMode.AUTO) -> Lay
 
 
 static func _query_logical_safe_insets(viewport_size: Vector2) -> Vector4:
-	var screen_size := Vector2(DisplayServer.screen_get_size())
+	# Desktop safe-area rectangles describe the monitor, not the game window.
+	if not OS.has_feature("mobile"):
+		return Vector4.ZERO
+	var screen_size := Vector2(DisplayServer.window_get_size())
 	if screen_size.x <= 0 or screen_size.y <= 0:
 		return Vector4.ZERO
 	var safe_rect := Rect2(DisplayServer.get_display_safe_area())

@@ -28,6 +28,7 @@ try {
         'work/asset-audit/port_ui_touch_qa.gd',
         'work/asset-audit/port_dock_qa.gd',
         'work/asset-audit/port_transition_qa.gd',
+        'work/asset-audit/interior_ui_qa.gd',
         'work/asset-audit/story_zh_qa.gd',
         'work/asset-audit/story_playthrough_qa.gd',
         'work/asset-audit/otto_opening_qa.gd',

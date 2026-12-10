@@ -27,11 +27,17 @@ func _ready() -> void:
 	row.add_child(caption)
 	vessel.add_item("旗舰 · "+str(game.ship_name))
 	for ship: Dictionary in game.fleet_prizes:vessel.add_item(str(ship.name))
-	vessel.visible=not game.fleet_prizes.is_empty()
-	row.add_child(vessel)
+	vessel.visible = not game.fleet_prizes.is_empty()
+	vessel.fit_to_longest_item = false
+	vessel.clip_text = true
+	vessel.custom_minimum_size.y = 44
+	add_child(vessel)
+	move_child(vessel, row.get_index())
 	vessel.item_selected.connect(func(_index: int): _refresh())
 	operation.add_item("装船")
 	operation.add_item("卸下（不退款）")
+	operation.custom_minimum_size.y = 44
+	operation.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(operation)
 	operation.item_selected.connect(func(_idx: int): _refresh())
 	quantity.min_value = 1
@@ -39,6 +45,7 @@ func _ready() -> void:
 	quantity.value = 1
 	quantity.update_on_text_changed = true
 	quantity.custom_minimum_size = Vector2(100, 44)
+	quantity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(quantity)
 	var buttons := GridContainer.new()
 	buttons.columns = 2
