@@ -1,0 +1,1034 @@
+{
+  "version": 1,
+  "source": {
+    "rom_crc32": "E040F0DA",
+    "core": "Genesis Plus GX 1.7.6",
+    "plane": "B",
+    "priority_bit": 15,
+    "tile_size": 16,
+    "tiles": "Decimal catalog tile ID to 16 hex row masks, one 16-bit word per row, MSB at left. 1 = priority and nonzero palette index.",
+    "lisbon_rocco": {
+      "frame": 2587,
+      "cell": [
+        22,
+        7
+      ],
+      "tile": 83,
+      "plane_b_words": [
+        "C346",
+        "C347",
+        "4356",
+        "4357"
+      ],
+      "joao_world_sprite_xy": [
+        352,
+        104
+      ],
+      "rocco_world_sprite_xy": [
+        352,
+        200
+      ],
+      "covered_joao_pixels": 68,
+      "opaque_joao_pixels": 139
+    },
+    "lisbon_pedestrians": {
+      "frame": 6650,
+      "visible_from_tick": 8,
+      "hidden_from_tick": 40,
+      "visible_sat_counts_by_half_hour": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "towns": {
+    "basra": {
+      "rom_port": 76,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "bordeaux": {
+      "rom_port": 27,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "cayenne": {
+      "rom_port": 56,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "113": "83c247e18ff28ff15ffaeff2eff8eff200000000000000000000000000000000"
+      }
+    },
+    "istanbul": {
+      "rom_port": 2,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "lisbon": {
+      "rom_port": 0,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "madeira": {
+      "rom_port": 57,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "massawa": {
+      "rom_port": 74,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "nagasaki": {
+      "rom_port": 99,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "panama": {
+      "rom_port": 46,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "111": "818003c187e28ff15ffa9ffa9ff8dffbffffffffffffffffffffffffffffffff",
+        "113": "83c247e18ff28ff15ffaeff2eff8eff200000000000000000000000000000000"
+      }
+    },
+    "pernambuco": {
+      "rom_port": 52,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_03": {
+      "rom_port": 3,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_04": {
+      "rom_port": 4,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_05": {
+      "rom_port": 5,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_06": {
+      "rom_port": 6,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_07": {
+      "rom_port": 7,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_08": {
+      "rom_port": 8,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_09": {
+      "rom_port": 9,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_10": {
+      "rom_port": 10,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_11": {
+      "rom_port": 11,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_12": {
+      "rom_port": 12,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_13": {
+      "rom_port": 13,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_14": {
+      "rom_port": 14,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_15": {
+      "rom_port": 15,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_16": {
+      "rom_port": 16,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_17": {
+      "rom_port": 17,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_18": {
+      "rom_port": 18,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "port_19": {
+      "rom_port": 19,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_20": {
+      "rom_port": 20,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "port_21": {
+      "rom_port": 21,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_22": {
+      "rom_port": 22,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "port_23": {
+      "rom_port": 23,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_24": {
+      "rom_port": 24,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_25": {
+      "rom_port": 25,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "port_26": {
+      "rom_port": 26,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_28": {
+      "rom_port": 28,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_29": {
+      "rom_port": 29,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_30": {
+      "rom_port": 30,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_31": {
+      "rom_port": 31,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_32": {
+      "rom_port": 32,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_33": {
+      "rom_port": 33,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_34": {
+      "rom_port": 34,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_35": {
+      "rom_port": 35,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_36": {
+      "rom_port": 36,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_37": {
+      "rom_port": 37,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_38": {
+      "rom_port": 38,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_39": {
+      "rom_port": 39,
+      "tiles": {
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_40": {
+      "rom_port": 40,
+      "tiles": {
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_41": {
+      "rom_port": 41,
+      "tiles": {
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_42": {
+      "rom_port": 42,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_43": {
+      "rom_port": 43,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "111": "818003c187e28ff15ffa9ffa9ff8dffbffffffffffffffffffffffffffffffff",
+        "113": "83c247e18ff28ff15ffaeff2eff8eff200000000000000000000000000000000"
+      }
+    },
+    "port_44": {
+      "rom_port": 44,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "111": "818003c187e28ff15ffa9ffa9ff8dffbffffffffffffffffffffffffffffffff",
+        "113": "83c247e18ff28ff15ffaeff2eff8eff200000000000000000000000000000000"
+      }
+    },
+    "port_45": {
+      "rom_port": 45,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_47": {
+      "rom_port": 47,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_48": {
+      "rom_port": 48,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "111": "818003c187e28ff15ffa9ffa9ff8dffbffffffffffffffffffffffffffffffff",
+        "113": "83c247e18ff28ff15ffaeff2eff8eff200000000000000000000000000000000"
+      }
+    },
+    "port_49": {
+      "rom_port": 49,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_50": {
+      "rom_port": 50,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_51": {
+      "rom_port": 51,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_54": {
+      "rom_port": 54,
+      "tiles": {
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "113": "83c247e18ff28ff15ffaeff2eff8eff200000000000000000000000000000000"
+      }
+    },
+    "port_55": {
+      "rom_port": 55,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "113": "83c247e18ff28ff15ffaeff2eff8eff200000000000000000000000000000000"
+      }
+    },
+    "port_58": {
+      "rom_port": 58,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_59": {
+      "rom_port": 59,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_60": {
+      "rom_port": 60,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_61": {
+      "rom_port": 61,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_62": {
+      "rom_port": 62,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_63": {
+      "rom_port": 63,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_64": {
+      "rom_port": 64,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_65": {
+      "rom_port": 65,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_66": {
+      "rom_port": 66,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_67": {
+      "rom_port": 67,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_68": {
+      "rom_port": 68,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_69": {
+      "rom_port": 69,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_70": {
+      "rom_port": 70,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_71": {
+      "rom_port": 71,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_72": {
+      "rom_port": 72,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_73": {
+      "rom_port": 73,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "port_75": {
+      "rom_port": 75,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "port_77": {
+      "rom_port": 77,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_78": {
+      "rom_port": 78,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "port_79": {
+      "rom_port": 79,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "port_80": {
+      "rom_port": 80,
+      "tiles": {
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "107": "00000000000003c00ff01ff01ff83ffc7ffeffffffffffffffffffffffffffff",
+        "113": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "114": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "115": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "port_81": {
+      "rom_port": 81,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_82": {
+      "rom_port": 82,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_83": {
+      "rom_port": 83,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_84": {
+      "rom_port": 84,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_85": {
+      "rom_port": 85,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_86": {
+      "rom_port": 86,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_87": {
+      "rom_port": 87,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_88": {
+      "rom_port": 88,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_89": {
+      "rom_port": 89,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_90": {
+      "rom_port": 90,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_91": {
+      "rom_port": 91,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_92": {
+      "rom_port": 92,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_93": {
+      "rom_port": 93,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_94": {
+      "rom_port": 94,
+      "tiles": {
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_95": {
+      "rom_port": 95,
+      "tiles": {
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_96": {
+      "rom_port": 96,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "port_97": {
+      "rom_port": 97,
+      "tiles": {
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "rio": {
+      "rom_port": 53,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "85": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "sakai": {
+      "rom_port": 98,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    },
+    "seville": {
+      "rom_port": 1,
+      "tiles": {
+        "80": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "81": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "82": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "83": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "84": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "86": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+        "87": "ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+      }
+    }
+  }
+}

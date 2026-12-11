@@ -63,6 +63,7 @@ func _ready() -> void:
 	_command_buttons = [btn_lookout, btn_measure, btn_chart, btn_crew, btn_dock]
 	var button_theme := InteriorTheme.build_theme()
 	for button in [btn_sail_stop, btn_sail_half, btn_sail_full] + _command_buttons:
+		button.focus_mode = Control.FOCUS_NONE
 		button.theme = button_theme
 		button.add_theme_font_size_override("font_size", 14)
 	for button in _command_buttons:
@@ -153,9 +154,9 @@ func _emit_cmd(cmd_id: String) -> void:
 
 func set_sail_level(level: int, emit_sig: bool = true) -> void:
 	_sail_level = clampi(level, 0, 2)
-	btn_sail_stop.button_pressed = (_sail_level == 0)
-	btn_sail_half.button_pressed = (_sail_level == 1)
-	btn_sail_full.button_pressed = (_sail_level == 2)
+	btn_sail_stop.set_pressed_no_signal(_sail_level == 0)
+	btn_sail_half.set_pressed_no_signal(_sail_level == 1)
+	btn_sail_full.set_pressed_no_signal(_sail_level == 2)
 	if emit_sig:
 		sail_level_changed.emit(_sail_level)
 

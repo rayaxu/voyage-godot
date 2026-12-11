@@ -10,7 +10,11 @@ const Portraits := preload("res://character_portraits.gd")
 const Duel := preload("res://joao_yard_duel.gd")
 const Battle := preload("res://naval_battle.gd")
 const RoomStage := preload("res://rpg_stage/rpg_stage.gd")
+const Choreography := preload("res://rpg_stage/opening_choreography.gd")
+const Music := preload("res://voyage_music.gd")
 const MarketPanelScript := preload("res://interior_ui/scripts/market_panel.gd")
+const OfficerPanelScript := preload("res://interior_ui/scripts/officer_assignment_panel.gd")
+const ShipyardPanelScript := preload("res://interior_ui/scripts/shipyard_menu_panel.gd")
 const TILE_CAPTURE_DIR := "F:/dsh/tools/godot-appdata"
 const OLD_MENU_COLORS := [Color("#102a35"), Color("#24434d")]
 
@@ -20,6 +24,7 @@ var profile := ""
 var safe := Rect2()
 var view: Control
 var _capture_tiles := false
+var _capture_compact := false
 var _max_stage_offset := 0.0
 
 
@@ -40,11 +45,13 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--r6tile-capture":
 			_capture_tiles = true
+		if arg == "--r7c-capture":
+			_capture_compact = true
 		if arg.begins_with("--opening-capture-dir="):
 			capture_dir = arg.trim_prefix("--opening-capture-dir=")
 		if arg.begins_with("--crt-capture-dir="):
 			crt_capture_dir = arg.trim_prefix("--crt-capture-dir=")
-	if not rendered and (_capture_tiles or not capture_dir.is_empty() or not crt_capture_dir.is_empty()):
+	if not rendered and (_capture_tiles or _capture_compact or not capture_dir.is_empty() or not crt_capture_dir.is_empty()):
 		push_error("Opening screenshots require a rendering driver")
 		quit(1)
 		return
@@ -73,8 +80,12 @@ func _run() -> void:
 		await _test_audience_layout()
 		await test_story_input()
 		await test_story_choices()
+		await test_manor_dialogue()
+		await test_lucia_cue()
 		await _test_market_layout(crt_capture_dir)
 		await _test_facility_layouts()
+		if profile == "960x540":
+			await test_inn_sleep_transition(rendered)
 		await test_regional_hosts()
 		await test_other_play_views(margins.x > 0)
 		print("MAX FACILITY CENTER OFFSET ", profile, " = %.2f px" % _max_stage_offset)
@@ -429,7 +440,8 @@ func _test_audience_layout() -> void:
 		and not interior._story_text_lbl.text.contains(" / "), "Henry VIII displays the exact localized multiline dialogue")
 	check(interior._story_portrait.texture == Portraits.for_person("亨利八世", "otto")
 		and interior._story_portrait.texture != null, "Henry VIII uses his portrait")
-	check_portrait(interior._story_portrait, 2, "audience")
+	check_portrait(interior._story_portrait, 1, "audience")
+	check_compact_dialogue(interior, "audience")
 	check_interior_textures(interior, "audience")
 	var art := interior.active_art()
 	check(art.texture == null and room.get_parent() == art
@@ -505,6 +517,144 @@ func test_story_choices() -> void:
 		decline.pressed.emit()
 		await settle_layout()
 	check(game.otto.scene == "declined_intro", "declining the offer advances the actual story branch")
+
+
+func check_compact_dialogue(interior: Interior, label: String) -> void:
+	var story := interior.view_mode == Interior.Mode.STORY
+	var scroll := interior._story_dialogue if story else interior._fac_dialogue
+	var frame := interior._story_portrait_frame if story else interior._fac_portrait_frame
+	var art := interior.active_art()
+	var share := art.size.y / root.get_visible_rect().size.y
+	var compact_height := scroll.size.y >= 76.0 and scroll.size.y <= 86.0 if story else scroll.size.y == 72.0
+	check(compact_height
+		and frame.size == (Vector2(48, 58) if story else Vector2(44, 52))
+		and share >= (0.64 if story else 0.55),
+		"%s fits a %.0f px scroll and %s portrait frame, with %.0f%% of viewport height for the stage"
+		% [label, scroll.size.y, frame.size, share * 100.0])
+
+
+func test_manor_dialogue() -> void:
+	var game := Game.new()
+	game.location = "manor"
+	view.game = game
+	view._render()
+	await settle_layout()
+	var interior := view._interior as Interior
+	var stage := view._live_stage as RoomStage
+	await reach_recorded_beat(interior, stage, "0026")
+	check(stage.current_beat == "0026" and interior._story_dialogue.is_visible_in_tree(),
+		"the recorded audience reaches León's dialogue")
+	var visibility_events: Array[bool] = []
+	var scroll := interior._story_dialogue
+	scroll.visibility_changed.connect(func(): visibility_events.append(scroll.visible))
+	var previous_line := interior._story_text_lbl.text
+	var advance := find_button(interior.story_actions(), "继续")
+	if advance != null:
+		advance.pressed.emit()
+	await settle_layout()
+	check(stage.current_beat == "0027" and interior._story_dialogue == scroll
+		and interior._story_text_lbl.text != previous_line and visibility_events.is_empty(),
+		"Continue updates adjacent dialogue without hiding or replacing the scroll")
+	check_compact_dialogue(interior, "Ferreiro manor")
+	if _capture_compact and profile == "960x540":
+		check(stage.has_actor("leon") and stage.actor_cell("joao") == Vector2(5, 8)
+			and interior._story_dialogue.is_visible_in_tree(), "manor capture shows João in the middle of the carpet")
+		await capture_tile_scene("r7c-compact-story-pc.png")
+
+
+func reach_recorded_beat(interior: Interior, stage: RoomStage, beat: String) -> void:
+	var scene := Choreography.recorded_room(view._opening_replays())
+	var turns: Array[Dictionary] = view._story_turns(scene)
+	for index in turns.size():
+		if turns[index].get("beat") == beat:
+			view._show_story_turn(interior, turns, index)
+			break
+	for segment in scene.steps.size():
+		if not stage.is_motion_busy():
+			break
+		stage.skip_active_walk()
+	await settle_layout()
+
+
+func test_lucia_cue() -> void:
+	var game := Game.new()
+	game.location = "inn_intro"
+	view.game = game
+	view._render()
+	await settle_layout()
+	var interior := view._interior as Interior
+	var stage := view._live_stage as RoomStage
+	await reach_recorded_beat(interior, stage, "0064")
+	var music := view.music as Music
+	var town_track := music.current
+	var advance := find_button(interior.story_actions(), "继续")
+	check(advance != null and stage.current_beat == "0064" and town_track != "lucia_song",
+		"normal port music plays up to the performance")
+	if advance == null:
+		return
+	stage.set_process(false)
+	advance.pressed.emit()
+	await settle_layout()
+	check(stage.is_motion_busy() and stage._replay_end == 4435, "Lucia's cue follows the measured VBlank")
+	stage._process((4434.0 - stage._replay_frame) / RoomStage.NTSC_VBLANK_HZ)
+	check(music.current == town_track, "the scene has no early music switch")
+	stage._process(2.0 / RoomStage.NTSC_VBLANK_HZ)
+	music.set_context("play", game)
+	var stream := load(Music.SCENE_TRACKS.lucia_song) as AudioStream
+	check(stream is AudioStreamOggVorbis and absf(stream.get_length() - 5.97) < 0.05
+		and music.current == "lucia_song"
+		and (DisplayServer.get_name() == "headless" or music.playing),
+		"the measured scene beat plays the imported Lucia cue and a context refresh keeps it")
+	music._on_bgm_finished()
+	check(music.current == town_track, "the background track resumes when the performance ends")
+
+
+func test_inn_sleep_transition(rendered: bool) -> void:
+	var game := Game.new()
+	game.location = "square"
+	game.seville_tick = 46
+	game._departed = true
+	game._visited_mother = true
+	check(game.act("lodging") and game.seville_slot == 4, "the Lisbon lodging counter is open")
+	view.game = game
+	view._render()
+	if is_instance_valid(view._live_stage):
+		view._live_stage.skip_active_walk()
+	await settle_layout()
+	var inn := view._interior as Interior
+	var stay := find_button(inn, "住宿至次日")
+	var music := view.music as Music
+	var entry: Dictionary = Music._effects().inn_sleep
+	var jingle := load(Music._base() + entry.file) as AudioStreamWAV
+	check(stay != null and jingle != null and absf(jingle.get_length() - 5.66) < 0.05,
+		"lodging exposes its normal action and the imported overnight cue")
+	if stay == null:
+		return
+	var original_scale := Engine.time_scale
+	if not rendered:
+		Engine.time_scale = 12.0
+	var day := game._bank_elapsed_days
+	stay.pressed.emit()
+	stay.pressed.emit()
+	var layer := view._inn_sleep_layer as CanvasLayer
+	check(layer != null and game.seville_slot == 4, "lodging starts the fade before committing the visit")
+	if layer != null:
+		var curtain := layer.get_child(0) as ColorRect
+		var message := curtain.get_node("WakeNotice") as Label
+		while game._bank_elapsed_days == day and is_instance_valid(view._inn_sleep_layer):
+			await process_frame
+		check(game._bank_elapsed_days == day + 1 and game.seville_tick == 16 and game.location == "square"
+			and curtain.modulate.a == 1.0 and curtain.size == root.get_visible_rect().size
+			and message.modulate.a == 0.0 and (not rendered or music.has_node("sfx_inn_sleep")),
+			"blackout commits one overnight stay and starts the jingle")
+		while message.modulate.a < 1.0 and is_instance_valid(view._inn_sleep_layer):
+			await process_frame
+		check(message.modulate.a == 1.0 and message.text == "一夜好眠…… 次日 08:00" and curtain.modulate.a == 1.0,
+			"the wake notice follows the jingle on black")
+		while is_instance_valid(view._inn_sleep_layer):
+			await process_frame
+		check(not music.stream_paused and is_instance_valid(view.port_ui), "the fade reveals the live morning port")
+	Engine.time_scale = original_scale
 
 
 func _test_market_layout(crt_capture_dir: String) -> void:
@@ -648,27 +798,28 @@ func _test_facility_layouts() -> void:
 					"the tavern greeting displays only the dialogue after the speaker heading")
 				var tavern_grid := interior.left_wing_body().get_node_or_null("ActionTileGrid") as GridContainer
 				var services := game.actions().filter(func(action: Dictionary) -> bool: return action.id != "back")
-				var tile_count := services.size() + int(not game.officer_offers().is_empty())
-				check(check_tile_grid(tavern_grid, interior._fac_ledger_scroll, "tavern actions") == tile_count,
+				var tile_count := services.size() + int(not game.officer_offers().is_empty()) + 1
+				check(check_tile_grid(tavern_grid, interior._fac_ledger_scroll, "tavern actions") == tile_count
+					and tavern_grid.has_node("TavernGambleTile"),
 					"the live tavern business options fit together")
 				if _capture_tiles:
 					await capture_tile_scene("r6tile-tavern-%s.png" % ("pc" if profile == "960x540" else "s23u"))
+				if _capture_compact and profile == "1158x540":
+					await capture_tile_scene("r7c-compact-tavern-s23u.png")
 				interior.top_buttons["officers"].pressed.emit()
 				await settle_layout()
-				var roster := interior.find_child("OfficerRoster", true, false) as Control
-				check(within(roster) and interior._fac_ledger_panel.is_ancestor_of(roster),
-					"the ribbon opens the officer roster inside the ledger")
-				var back := find_button(interior, "返回账簿")
-				if back != null: back.pressed.emit()
-				check(recruitment != null and recruitment.is_visible_in_tree(), "return restores the recruitment controls")
+				var roster := view.find_child("OfficerAssignmentPanel", true, false) as OfficerPanelScript
+				check(within(roster) and roster._page == OfficerPanelScript.Page.APPOINTMENTS,
+					"the ribbon opens the complete appointments panel inside the safe area")
+				if roster != null:
+					(roster.find_child("CloseOfficerRoster", true, false) as Button).pressed.emit()
+				check(recruitment.is_visible_in_tree(), "closing appointments restores the recruitment controls")
 			"yard":
-				var fitting := find_button(interior, "维修与改装")
-				if fitting != null: fitting.pressed.emit()
-				await settle_layout()
-				var controller = view.find_child("FleetFitWindow", true, false)
-				check(controller != null and within(controller._service)
-					and interior._fac_ledger_panel.is_ancestor_of(controller._service),
-					"shipyard refit controls stay in the ledger")
+				var panel := interior.left_wing_body().get_node_or_null("ShipyardMenuPanel") as ShipyardPanelScript
+				var grid := panel.find_child("ShipyardMainGrid", true, false) as GridContainer if panel != null else null
+				check(check_tile_grid(grid, interior._fac_ledger_scroll, "shipyard actions") == 6
+					and panel._detail.get_parent() == interior.right_wing_body(),
+					"the six shipyard categories share the two wings")
 			"pier":
 				var supplies = interior.find_child("SupplyCounter", true, false)
 				check(supplies != null and within(supplies.quantity) and within(supplies.operation)
@@ -727,6 +878,7 @@ func check_facility(name: String) -> Interior:
 	check(is_instance_valid(interior) and interior.view_mode == Interior.Mode.FACILITY, name + " mounts facility mode")
 	if not is_instance_valid(interior) or interior.view_mode != Interior.Mode.FACILITY: return null
 	check_portrait(interior._fac_npc_portrait, 1, name)
+	check_compact_dialogue(interior, name)
 	check_interior_textures(interior, name)
 	var dock: Control = view._facility_dock
 	var left := interior._fac_ledger_panel
@@ -899,7 +1051,7 @@ func test_other_play_views(touch: bool) -> void:
 	check(view._interior.view_mode == Interior.Mode.STORY and not view.hud.visible
 		and within(view._sea_dialogue.next) and view._sea_dialogue.line.text == game.sea_event_text(),
 		"sea dialogue temporarily replaces the HUD with a story scroll")
-	check_portrait(view._sea_dialogue.portrait, 2, "sea dialogue")
+	check_portrait(view._sea_dialogue.portrait, 1, "sea dialogue")
 	check_interior_textures(view._interior, "sea dialogue")
 	game._stowaway_step = Game.STOWAWAY_JOINED
 	view._sync_sea_event()

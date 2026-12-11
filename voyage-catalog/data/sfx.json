@@ -1,6 +1,6 @@
 {
 	"source": "dos-opl2",
-	"note": "当前音效来自 DOS 繁体中文版的 OPL2 渲染（coldshineb/koukai2 web/bgm/sfx）。换成 MD 原版 YM2612 音效时，只需把文件替换到 music/sfx/ 并把 source 改为 md-ym2612，代码不用动。voice 字段保留原始音色地址，便于和 ROM 数据表对齐。",
+	"note": "常驻音效来自 DOS OPL2 渲染，voice 记录原始音色地址。住宿提示使用原创 FM 乐曲，voice 记录供核对触发时序的日版 MD 曲目地址。",
 	"base": "res://music/sfx/",
 	"effects": {
 		"duel_hit": {"file": "duel_hit.wav", "voice": "0x0bd6", "use": "单挑命中"},
@@ -10,6 +10,7 @@
 		"sea_event": {"file": "sea_event.wav", "voice": "0x0c2e", "use": "海上事件"},
 		"sea_alert": {"file": "sea_alert.wav", "voice": "0x0c44", "use": "海上警戒"},
 		"storm": {"file": "storm.wav", "voice": "0x0c5a", "use": "暴风雨"},
-		"battle_loop": {"file": "battle_loop.wav", "voice": "0x0c02", "use": "海战循环", "loop": true}
+		"battle_loop": {"file": "battle_loop.wav", "voice": "0x0c02", "use": "海战循环", "loop": true},
+		"inn_sleep": {"file": "inn_sleep.wav", "voice": "0x1f912a", "source": "original-fm", "use": "旅馆过夜"}
 	}
 }

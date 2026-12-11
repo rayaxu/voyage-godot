@@ -71,6 +71,12 @@ static func time_phase(game) -> int:
 	return 0
 
 
+## JP MD $02AC06 compares $FFA95B with ticks $08 and $28.
+## Pedestrian hours follow their own clock window, independent of map lighting.
+static func town_pedestrians_visible(clock_tick: int) -> bool:
+	return clock_tick >= 8 and clock_tick < 40
+
+
 static func has_md_town(id: String) -> bool:
 	return (ResourceLoader.exists("res://art/towns/%s.png" % id)
 		and FileAccess.file_exists("res://data/%s_tiles.json" % id)

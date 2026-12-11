@@ -8,8 +8,11 @@ const Portraits := preload("res://character_portraits.gd")
 const Equipment := preload("res://interior_ui/scripts/equipment_drawer.gd")
 const Market := preload("res://interior_ui/scripts/market_panel.gd")
 const RoomStage := preload("res://rpg_stage/rpg_stage.gd")
+const Music := preload("res://voyage_music.gd")
 const STORY_ROOM_TITLE := "伦敦王宫 · 谒见厅"
 const FACILITY_ROOM_TITLE := "里斯本 · 交易所"
+const STORY_DIALOGUE_HEIGHT := 84
+const FACILITY_DIALOGUE_HEIGHT := 72
 const WING_GAP := 8
 const ACTION_TILE_PC := Vector2(104, 78)
 const ACTION_TILE_TOUCH := Vector2(120, 90)
@@ -85,7 +88,6 @@ var _story_portrait: TextureRect
 var _story_speaker_lbl: Label
 var _story_text_lbl: Label
 var _story_actions_box: VBoxContainer
-var _story_tri: TextureRect
 var _story_words: ScrollContainer
 var _story_notice: Label
 var _story_portrait_frame: PanelContainer
@@ -127,7 +129,6 @@ var _ledger_content: Control
 var _split_market: Market
 var _facility_refresh_pending := false
 
-var _blink_t: float = 0.0
 var _is_touch: bool = false
 var _safe_insets: Vector4 = Vector4.ZERO # L, T, R, B
 
@@ -153,10 +154,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_responsive)
 
 
-func _process(delta: float) -> void:
-	_blink_t += delta * 3.8
-	if _story_tri:
-		_story_tri.modulate.a = 1.0 if int(_blink_t) % 2 == 0 else 0.35
+func _process(_delta: float) -> void:
 	if is_instance_valid(_live_stage):
 		_refresh_stage_chrome()
 
@@ -280,7 +278,12 @@ func clear_live_stage() -> void:
 ## Apply a host-controlled dialogue gate in either mode, in addition to room choreography.
 func set_dialogue_visible(visible: bool) -> void:
 	_dialogue_visible = visible
-	_refresh_stage_chrome()
+	if view_mode == Mode.STORY and not visible:
+		# The host gates each new line while resolving its beat. Coalesce a
+		# close and open in the same update so the scroll keeps focus and layout.
+		_refresh_stage_chrome.call_deferred()
+	else:
+		_refresh_stage_chrome()
 
 
 ## Fold both facility wings away while retaining the room and dock positions.
@@ -335,10 +338,27 @@ func add_action_tile(grid: GridContainer, label: String, callback: Callable,
 	if primary:
 		button.theme_type_variation = "CrimsonButton"
 	if callback.is_valid():
-		button.pressed.connect(callback)
+		var wake_hour := grid.get_node_or_null("InnWakeHour") as SpinBox
+		if wake_hour != null and icon_key == "icon_inn":
+			button.pressed.connect(_stay_at_inn.bind(wake_hour, callback))
+		else:
+			button.pressed.connect(callback)
 	grid.add_child(button)
 	_style_action_tile(button, icon_key, subtitle)
 	return button
+
+
+func _stay_at_inn(wake_hour: SpinBox, callback: Callable) -> void:
+	var music := get_tree().get_first_node_in_group(Music.GROUP) as Music
+	if music == null:
+		callback.call()
+	else:
+		var next_hour := int(wake_hour.value)
+		music.play_inn_sleep_transition(next_hour, func():
+			if is_instance_valid(wake_hour) and wake_hour.is_inside_tree():
+				wake_hour.set_value_no_signal(next_hour)
+				callback.call()
+		)
 
 
 func _style_action_tile(button: Button, icon_key := "", subtitle := "") -> void:
@@ -362,7 +382,8 @@ func _style_action_tile(button: Button, icon_key := "", subtitle := "") -> void:
 		var dimmed := InteriorUITheme.make_9slice("btn_crimson_normal", 10, 10, 10, 10)
 		dimmed.modulate_color = Color(0.70, 0.67, 0.65)
 		button.add_theme_stylebox_override("disabled", dimmed)
-	var content := _ActionTileContent.new(button, _action_tile_font, icon_key, subtitle)
+	var content := _ActionTileContent.new(button, _action_tile_font, icon_key, subtitle,
+		_story_actions_box.is_ancestor_of(button))
 	button.add_child(content)
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	content.offset_left = _ActionTileContent.PAD_X
@@ -372,14 +393,19 @@ func _style_action_tile(button: Button, icon_key := "", subtitle := "") -> void:
 	content.set_touch_profile(_is_touch)
 
 
-## Mode A: Story dialogue with automatic " / " -> newline cleaning
-func set_story_dialogue(speaker: String, raw_text: String, portrait: Texture2D, choices: Array[Dictionary] = [], show_default := true) -> void:
-	set_mode(Mode.STORY)
+## Change the line while keeping the scroll, action controls and beat gate.
+func update_story_dialogue_in_place(speaker: String, text: String, portrait: Texture2D) -> void:
 	_story_speaker_lbl.text = speaker
-	_story_text_lbl.text = InteriorUITheme.clean_dialogue_text(raw_text)
+	_story_text_lbl.text = InteriorUITheme.clean_dialogue_text(text)
 	_story_portrait.texture = portrait if Portraits.is_portrait(portrait) else null
 	_story_portrait_frame.visible = _story_portrait.texture != null
 	_story_words.set_deferred("scroll_vertical", 0)
+
+
+func set_story_dialogue(speaker: String, raw_text: String, portrait: Texture2D, choices: Array[Dictionary] = [], show_default := true) -> void:
+	if view_mode != Mode.STORY:
+		set_mode(Mode.STORY)
+	update_story_dialogue_in_place(speaker, raw_text, portrait)
 
 	for c in _story_actions_box.get_children():
 		_story_actions_box.remove_child(c)
@@ -408,6 +434,7 @@ func set_story_dialogue(speaker: String, raw_text: String, portrait: Texture2D, 
 			var choice := choices[i]
 			add_action_tile(grid, str(choice.get("label", "确认")), choice.get("callback", Callable()),
 				bool(choice.get("primary", i == 0)), str(choice.get("icon_key", "")), str(choice.get("subtitle", "")))
+	_focus_story_actions.call_deferred()
 
 
 ## Mode B: High-density facility business setup
@@ -716,6 +743,11 @@ func _refresh_facility_sections() -> void:
 				_style_action_tile(submit, "icon_bank")
 		_tile_legacy_actions(_fac_ledger_body)
 		_tile_legacy_actions(_story_actions_box, true)
+	if _story_actions_box.get_child_count() == 1:
+		var advance := _story_actions_box.get_child(0) as Button
+		if advance != null:
+			advance.size_flags_horizontal = Control.SIZE_SHRINK_END
+			advance.custom_minimum_size = Vector2(104, 40 if _is_touch else 34)
 	for host: Control in [_fac_ledger_body, _fac_right_body, _fac_ledger_footer, _story_actions_box]:
 		for button: Button in host.find_children("*", "Button", true, false):
 			if button.custom_minimum_size.y < 34.0:
@@ -960,8 +992,8 @@ func _build_story_stage() -> VBoxContainer:
 	# Upper Full-Width Mahogany & Brass Gallery Frame
 	var frame := PanelContainer.new()
 	frame.theme_type_variation = "WoodFramePanel"
+	frame.add_theme_stylebox_override("panel", _room_frame_style())
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	frame.size_flags_stretch_ratio = 1.7
 	vb.add_child(frame)
 
 	var pic_host := Control.new()
@@ -988,34 +1020,38 @@ func _build_story_stage() -> VBoxContainer:
 
 	# The dialogue retains its space when hidden so the actors stay in place.
 	var scroll_slot := Control.new()
-	scroll_slot.custom_minimum_size.y = 168
-	scroll_slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll_slot.custom_minimum_size.y = STORY_DIALOGUE_HEIGHT
 	scroll_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(scroll_slot)
 	var scroll := PanelContainer.new()
+	scroll.name = "StoryDialogue"
 	scroll.theme_type_variation = "ScrollDialoguePanel"
+	scroll.add_theme_stylebox_override("panel",
+		InteriorUITheme.make_9slice("panel_scroll_rolled", 16, 14, 20, 18, 14, 8, 18, 8))
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll_slot.add_child(scroll)
 	_story_dialogue = scroll
 
 	var shb := HBoxContainer.new()
-	shb.add_theme_constant_override("separation", 14)
+	shb.add_theme_constant_override("separation", 10)
 	scroll.add_child(shb)
 
 	# Framed Character Portrait (left)
 	var pframe := PanelContainer.new()
 	pframe.theme_type_variation = "WoodFramePanel"
+	pframe.add_theme_stylebox_override("panel",
+		InteriorUITheme.make_9slice("frame_wood_brass_9slice", 10, 10, 10, 10, 4, 5, 4, 5))
 	pframe.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	shb.add_child(pframe)
 	_story_portrait_frame = pframe
 
-	_story_portrait = _portrait_rect(2)
+	_story_portrait = _portrait_rect()
 	pframe.add_child(_story_portrait)
 
 	# Dialogue Text Column (center)
 	var text_col := VBoxContainer.new()
 	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_col.add_theme_constant_override("separation", 6)
+	text_col.add_theme_constant_override("separation", 2)
 	shb.add_child(text_col)
 
 	var name_row := HBoxContainer.new()
@@ -1025,11 +1061,11 @@ func _build_story_stage() -> VBoxContainer:
 	var seal := TextureRect.new()
 	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	seal.texture = InteriorUITheme.get_tex("wax_seal_crimson")
-	seal.custom_minimum_size = Vector2(20, 20)
+	seal.custom_minimum_size = Vector2(14, 14)
 	seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	name_row.add_child(seal)
 
-	_story_speaker_lbl = _lbl("亨利八世", 16, InteriorUITheme.COL_CRIMSON)
+	_story_speaker_lbl = _lbl("亨利八世", 14, InteriorUITheme.COL_CRIMSON)
 	name_row.add_child(_story_speaker_lbl)
 
 	var div := TextureRect.new()
@@ -1041,38 +1077,30 @@ func _build_story_stage() -> VBoxContainer:
 	div.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	name_row.add_child(div)
 
-	_story_text_lbl = _lbl("", 16, InteriorUITheme.COL_INK)
+	_story_text_lbl = _lbl("", 14, InteriorUITheme.COL_INK)
 	_story_text_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_story_text_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_story_words = ScrollContainer.new()
 	_story_words.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_story_words.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_story_words.follow_focus = true
 	text_col.add_child(_story_words)
-	_story_text_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_story_words.add_child(_story_text_lbl)
+	var copy := VBoxContainer.new()
+	copy.add_theme_constant_override("separation", 2)
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_story_words.add_child(copy)
+	copy.add_child(_story_text_lbl)
 
 	_story_notice = _lbl("", 13, InteriorUITheme.COL_CRIMSON)
 	_story_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story_notice.hide()
-	text_col.add_child(_story_notice)
-
-	# Blinking Golden Advance Triangle
-	var tri_row := HBoxContainer.new()
-	tri_row.alignment = BoxContainer.ALIGNMENT_END
-	text_col.add_child(tri_row)
-	_story_tri = TextureRect.new()
-	_story_tri.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_story_tri.texture = InteriorUITheme.get_tex("prompt_tri_gold")
-	_story_tri.custom_minimum_size = Vector2(12, 8)
-	tri_row.add_child(_story_tri)
+	copy.add_child(_story_notice)
 
 	# Right Choices / Continue Column
 	_story_actions_box = VBoxContainer.new()
 	_story_actions_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	_story_actions_box.add_theme_constant_override("separation", 6)
+	_story_actions_box.add_theme_constant_override("separation", 2)
 	var action_scroll := ScrollContainer.new()
-	action_scroll.custom_minimum_size.x = 200
+	action_scroll.custom_minimum_size.x = 232
 	action_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	action_scroll.follow_focus = true
 	shb.add_child(action_scroll)
@@ -1123,6 +1151,7 @@ func _build_facility_room(center: VBoxContainer) -> void:
 	var rframe := PanelContainer.new()
 	rframe.name = "FacilityRoomFrame"
 	rframe.theme_type_variation = "WoodFramePanel"
+	rframe.add_theme_stylebox_override("panel", _room_frame_style())
 	rframe.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	center.add_child(rframe)
 
@@ -1151,12 +1180,14 @@ func _build_facility_room(center: VBoxContainer) -> void:
 	rplaque.add_child(_fac_plaque_lbl)
 
 	var dialogue_slot := Control.new()
-	dialogue_slot.custom_minimum_size.y = 90
+	dialogue_slot.custom_minimum_size.y = FACILITY_DIALOGUE_HEIGHT
 	dialogue_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(dialogue_slot)
 	var npc_scroll := PanelContainer.new()
 	npc_scroll.name = "FacilityDialogue"
 	npc_scroll.theme_type_variation = "ScrollDialoguePanel"
+	npc_scroll.add_theme_stylebox_override("panel",
+		InteriorUITheme.make_9slice("panel_scroll_rolled", 16, 14, 20, 18, 12, 8, 14, 8))
 	npc_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dialogue_slot.add_child(npc_scroll)
 	_fac_dialogue = npc_scroll
@@ -1167,11 +1198,13 @@ func _build_facility_room(center: VBoxContainer) -> void:
 
 	var pbox := PanelContainer.new()
 	pbox.theme_type_variation = "InsetPanel"
+	pbox.add_theme_stylebox_override("panel",
+		InteriorUITheme.make_9slice("panel_parchment_inset", 8, 8, 8, 8, 2, 2, 2, 2))
 	pbox.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	nhb.add_child(pbox)
 	_fac_portrait_frame = pbox
 
-	_fac_npc_portrait = _portrait_rect(1)
+	_fac_npc_portrait = _portrait_rect()
 	pbox.add_child(_fac_npc_portrait)
 
 	var nvb := VBoxContainer.new()
@@ -1364,6 +1397,10 @@ func _stage_backdrop(node_name: String) -> TextureRect:
 	return backing
 
 
+func _room_frame_style() -> StyleBoxTexture:
+	return InteriorUITheme.make_9slice("frame_wood_brass_9slice", 14, 14, 14, 14, 10, 6, 10, 6)
+
+
 # ---------------------------------------------------------------------------
 # Dual-Screen Responsive Adaptation (PC 16:9 <-> Samsung S23 Ultra 19.3:9)
 # ---------------------------------------------------------------------------
@@ -1396,9 +1433,9 @@ func _apply_responsive() -> void:
 	_overlay_guide.queue_redraw()
 
 
-func _portrait_rect(pixel_scale: int) -> TextureRect:
+func _portrait_rect() -> TextureRect:
 	var rect := TextureRect.new()
-	rect.custom_minimum_size = Vector2(Portraits.SIZE * pixel_scale)
+	rect.custom_minimum_size = Vector2(Portraits.SIZE)
 	rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1452,14 +1489,16 @@ class _ActionTileContent extends VBoxContainer:
 	var _last_caption: String
 	var _last_icon: Texture2D
 	var _touch := false
+	var _compact_story: bool
 
-	func _init(button: Button, title_font: Font, icon_key: String, subtitle: String) -> void:
+	func _init(button: Button, title_font: Font, icon_key: String, subtitle: String, compact_story: bool) -> void:
 		name = "ActionTileContent"
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_theme_constant_override("separation", 1)
 		_button = button
 		_icon_key = icon_key
 		_subtitle_override = subtitle
+		_compact_story = compact_story
 		var primary := button.theme_type_variation == &"CrimsonButton"
 
 		_icon = TextureRect.new()
@@ -1494,6 +1533,9 @@ class _ActionTileContent extends VBoxContainer:
 		_touch = touch
 		_button.custom_minimum_size = ACTION_TILE_TOUCH if touch else ACTION_TILE_PC
 		_icon.custom_minimum_size = Vector2(22, 22) if touch else Vector2(19, 19)
+		if _compact_story:
+			_button.custom_minimum_size = Vector2(108 if touch else 96, 64)
+			_icon.custom_minimum_size = Vector2(18, 18)
 		_refresh_caption(true)
 
 	func _refresh_caption(force := false) -> void:

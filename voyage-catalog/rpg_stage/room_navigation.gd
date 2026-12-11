@@ -19,6 +19,19 @@ func has_floor(cell: Vector2i) -> bool:
 	return _floor.has(cell)
 
 
+func clamp_to_floor(point: Vector2) -> Vector2:
+	if has_floor(Vector2i(point.round())):
+		return point
+	var best := Vector2.INF
+	var distance := INF
+	for cell: Vector2i in _floor:
+		var next := Vector2(cell).distance_squared_to(point)
+		if next < distance:
+			best = Vector2(cell)
+			distance = next
+	return best
+
+
 func search(start: Vector2i, occupied: Dictionary[Vector2i, String]) -> Dictionary[Vector2i, Vector2i]:
 	var parents: Dictionary[Vector2i, Vector2i] = {start: start}
 	var queue: Array[Vector2i] = [start]

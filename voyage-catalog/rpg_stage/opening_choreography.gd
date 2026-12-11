@@ -4,6 +4,7 @@ class_name OpeningChoreography
 const ROOMS := preload("res://data/md_rooms.json")
 const MDReplay := preload("res://rpg_stage/md_replay.gd")
 const MD_PATH := "res://data/md_choreography.json"
+const RED_WHALE_PERFORMANCE_FRAME := 4435
 const SLOT_ROOMS := ["market", "tavern", "shipyard", "pier", "", "palace",
 	"guild", "manor", "bank", "shop", "church", ""]
 const ROOM_ALIASES := {
@@ -84,7 +85,15 @@ static func recorded_room(scene_ids: Array) -> Dictionary:
 		if clip == null or clip.source.stage_kind != "room":
 			return {}
 		room = str(clip.source.room_id)
-		steps.append_array(clip.steps())
+		for step: Dictionary in clip.steps():
+			if id == "joao_red_whale_first_visit" and step.op == "replay" \
+					and step.first <= RED_WHALE_PERFORMANCE_FRAME and step.last > RED_WHALE_PERFORMANCE_FRAME:
+				var next := step.duplicate()
+				next.first = RED_WHALE_PERFORMANCE_FRAME
+				step.last = RED_WHALE_PERFORMANCE_FRAME
+				steps.append_array([step, {"op": "scene_bgm", "track": "lucia_song"}, next])
+			else:
+				steps.append(step)
 	if steps.is_empty():
 		return {}
 	steps.append({"op": "beat", "id": MDReplay.END_BEAT})
@@ -121,12 +130,17 @@ static func room_npcs(room_id: String, port_id := "lisbon") -> Array:
 			elif npc["id"] == "lucia":
 				npc["id"] = "server"
 				npc["sprite_id"] = "townsfolk"
-		if room_id == "manor" and port_id != "lisbon":
-			if npc.has("phase"):
-				continue
-			var residents: Array = RESIDENCE_SPRITES.get(port_id, ["proprietor"])
-			npc["id"] = residents[0]
-			npc["sprite_id"] = residents[0]
+		if room_id == "manor":
+			if npc["id"] == "duke_ferreiro":
+				# The center tile in this row is occupied by the throne.
+				npc["cell"] = [4, 3]
+				npc["sprite_top_left_px"] = [56, 48]
+			if port_id != "lisbon":
+				if npc.has("phase"):
+					continue
+				var residents: Array = RESIDENCE_SPRITES.get(port_id, ["proprietor"])
+				npc["id"] = residents[0]
+				npc["sprite_id"] = residents[0]
 		cast.append(npc)
 	if room_id == "palace":
 		cast.append({"id": "royal_escort_right", "sprite_id": "guard", "cell": [8, 12],
@@ -202,6 +216,7 @@ static func _joao_tavern() -> Array:
 		{"op": "beat", "id": "joao.tavern.carlota"},
 		{"op": "walk", "actor": "joao", "path": [[4, 6], [3, 6]]},
 		{"op": "face", "actor": "joao", "face": "up"},
+		{"op": "scene_bgm", "track": "lucia_song"},
 		{"op": "beat", "id": "joao.tavern.lucia"},
 		{"op": "walk", "actor": "joao", "path": [[4, 6], [5, 6], [5, 7], [5, 8],
 			[5, 9], [5, 10], [5, 11], [5, 12]]},

@@ -199,7 +199,7 @@
       "id": "sailor1",
       "name": "老水手佩德罗",
       "sprite": "npc_sailor",
-      "portrait": "portrait_shipwright",
+      "portrait": "res://art/portraits_npc/sailor.png",
       "tx": 17,
       "ty": 18,
       "dialog": "“听说塞维利亚最近急缺欧洲岩盐，装满货舱跑一趟能狠赚一笔！”"
@@ -208,7 +208,7 @@
       "id": "merchant1",
       "name": "威尼斯商贩",
       "sprite": "npc_merchant",
-      "portrait": "portrait_merchant",
+      "portrait": "res://art/portraits_npc/market_master.png",
       "tx": 22,
       "ty": 15,
       "dialog": "“凌晨两点千万别睡太早，城西道具店的老头子那时候会摆出压箱底的珍宝！”"
@@ -217,7 +217,7 @@
       "id": "guard1",
       "name": "王宫卫兵",
       "sprite": "npc_guard",
-      "portrait": "portrait_harbormaster",
+      "portrait": "res://art/portraits_npc/guard.png",
       "tx": 18,
       "ty": 7,
       "dialog": "“止步！前方乃葡萄牙王宫。若是立下航海大功，国王陛下定会召见您。”"

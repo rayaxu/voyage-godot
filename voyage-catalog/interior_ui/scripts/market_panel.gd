@@ -5,6 +5,7 @@ signal buy_requested(good_id: int, qty: int)
 signal sell_requested(good_id: int, qty: int)
 signal sell_all_requested()
 signal invest_requested()
+signal haggle_requested(is_buy: bool, good_id: int)
 
 const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
 const TRADE_WIDTHS := [0, 76, 72, 90]
@@ -25,6 +26,11 @@ var _sale_total := 0
 var _page := Page.BUY
 var _selected: Array[int] = [-1, -1]
 var _amounts: Array[int] = [0, 0]
+var _haggle_quotes: Dictionary[Vector2i, Dictionary] = {}
+var _haggle_locked := false
+var _haggle_lock_message := ""
+var _haggle_visit_id := -1
+var _can_haggle := true
 
 var _left_host: Control
 var _right_host: Control
@@ -53,6 +59,8 @@ var _limit_label: Label
 var _quantity: LineEdit
 var _steppers: Array[Button] = []
 var _maximum: Button
+var _haggle: Button
+var _haggle_status: Label
 var _confirm: Button
 var _invest: Button
 
@@ -137,11 +145,14 @@ func _apply_mount() -> void:
 	_invest.reparent(_checkout if _split else _actions, false)
 	var wrap := TextServer.AUTOWRAP_WORD_SMART if _split else TextServer.AUTOWRAP_OFF
 	_sell_all.autowrap_mode = wrap
-	_sell_all.custom_minimum_size.y = 60 if _split else 44
+	_sell_all.custom_minimum_size.y = 56 if _split else 44
 	_confirm.autowrap_mode = wrap
 	_confirm.custom_minimum_size.y = 54 if _split else 42
+	_haggle.custom_minimum_size = Vector2(72, 54) if _split else Vector2(56, 42)
 	_maximum.custom_minimum_size.y = 46 if _split else 38
-	_invest.custom_minimum_size.y = 48 if _split else 42
+	_invest.custom_minimum_size.y = 44 if _split else 42
+	_console.add_theme_constant_override("separation", 3 if _split else 6)
+	_checkout.add_theme_constant_override("separation", 5 if _split else 8)
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE if _split else ScrollContainer.SCROLL_MODE_AUTO
 	for tab: Button in _tabs:
 		tab.clip_text = _split
@@ -164,15 +175,21 @@ func _apply_mount() -> void:
 	_refresh_page()
 
 
-## A port snapshot with cargo_free, optional balance and can_invest, and goods in display order.
+## A port snapshot with cargo_free, optional balance, can_invest and visit_id, and goods in display order.
 ## Each good: id, name, buy, sell, owned, special, rate (100 = usual price).
 ## A good may override cargo_free and supply buy_limit or sell_limit for additional port rules.
 ## Prices of zero mark an unavailable trade. The host settles requests and supplies fresh data.
 func populate(data: Dictionary) -> void:
+	if data.has("visit_id") and _haggle_visit_id != int(data.visit_id):
+		_haggle_visit_id = int(data.visit_id)
+		_haggle_quotes.clear()
+		_haggle_locked = false
+		_haggle_lock_message = ""
 	_goods.clear()
 	_cargo_free = maxi(0, int(data.get("cargo_free", 0)))
 	_balance = maxi(0, int(data.balance)) if data.has("balance") else -1
 	_can_invest = bool(data.get("can_invest", true))
+	_can_haggle = bool(data.get("can_haggle", true))
 	for good: Dictionary in data.get("goods", []):
 		var id := int(good.get("id", -1))
 		if id >= 0:
@@ -193,6 +210,29 @@ func populate(data: Dictionary) -> void:
 			_amounts[page] = 0
 	if _catalog:
 		_refresh_page()
+
+
+func restore_haggle_context(context: Dictionary) -> void:
+	_haggle_quotes.clear()
+	_haggle_locked = bool(context.get("trade_blocked", false))
+	_haggle_lock_message = ""
+	for key: String in context.get("haggles", {}):
+		var side := Page.BUY if key.get_slice("/", 1) == "buy" else Page.SELL
+		var good_id := key.get_slice("/", 0).to_int()
+		_haggle_quotes[Vector2i(side, good_id)] = {"modifier": int(context.haggles[key].adjustment)}
+	if _haggle and _page != Page.OVERVIEW:
+		_refresh_haggle()
+
+
+## Update the selected good and trade direction. The lock applies to the visit.
+## The host refreshes authoritative prices and limits through populate().
+func set_haggle_state(modifier_pct: int, locked: bool, message: String) -> void:
+	_haggle_locked = locked
+	_haggle_lock_message = message if locked else ""
+	if not locked and _page != Page.OVERVIEW and _selected[_page] >= 0:
+		_haggle_quotes[Vector2i(_page, _selected[_page])] = {"modifier": modifier_pct, "message": message}
+	if _haggle and _page != Page.OVERVIEW:
+		_refresh_haggle()
 
 
 func _build() -> void:
@@ -309,9 +349,17 @@ func _build() -> void:
 	_maximum.pressed.connect(func(): _set_quantity(_maximum_quantity()))
 	_quantity_row.add_child(_maximum)
 
+	_haggle_status = _label("", 12, InteriorSkin.COL_SEPIA)
+	_haggle_status.name = "HaggleStatus"
+	_haggle_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_console.add_child(_haggle_status)
 	_actions = HBoxContainer.new()
 	_actions.add_theme_constant_override("separation", 6)
 	_console.add_child(_actions)
+	_haggle = _button("杀价", 42)
+	_haggle.name = "HaggleTrade"
+	_haggle.pressed.connect(_request_haggle)
+	_actions.add_child(_haggle)
 	_confirm = _button("", 42, true)
 	_confirm.name = "ConfirmTrade"
 	_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -638,6 +686,39 @@ func _set_quantity(value: int, sync_entry := true) -> void:
 	_confirm.disabled = amount == 0
 	var action := "确认买入" if buying else "确认卖出"
 	_confirm.text = "%s %d 箱（%s）" % [action, amount, _gold(price * amount)] if amount > 0 else action
+	_refresh_haggle()
+
+
+func _refresh_haggle() -> void:
+	var buying := _page == Page.BUY
+	var good_id := _selected[_page]
+	var has_quote := _unit_price(_goods.get(good_id, {}), _page) > 0
+	var terms: Dictionary = _haggle_quotes.get(Vector2i(_page, good_id), {})
+	var modifier := int(terms.get("modifier", 0))
+	var status := str(terms.get("message", ""))
+	var detail := status
+	var ink := InteriorSkin.COL_SEPIA
+	if _haggle_locked:
+		status = _haggle_lock_message if not _haggle_lock_message.is_empty() else "掌柜生气，本趟谢绝议价"
+		ink = InteriorSkin.COL_CRIMSON
+	elif modifier != 0:
+		if not status.contains("%+d%%" % modifier):
+			status = "议价成功：%s %+d%%" % ["买价" if buying else "卖价", modifier]
+		ink = InteriorSkin.COL_GREEN if (modifier < 0) == buying else InteriorSkin.COL_CRIMSON
+	elif status.is_empty():
+		status = "尚未议价" if has_quote else "选定有报价的货物后可议价"
+	_haggle.text = "杀价" if buying else "抬价"
+	_haggle.disabled = not _can_haggle or _haggle_locked or not has_quote or modifier != 0
+	var tooltip := status + "\n" + detail if not _haggle_locked and not detail.is_empty() and detail != status else status
+	_haggle.tooltip_text = tooltip
+	_haggle_status.text = status
+	_haggle_status.tooltip_text = tooltip
+	_haggle_status.add_theme_color_override("font_color", ink)
+
+
+func _request_haggle() -> void:
+	if _page != Page.OVERVIEW and not _haggle.disabled:
+		haggle_requested.emit(_page == Page.BUY, _selected[_page])
 
 
 func _submit_trade() -> void:

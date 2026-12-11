@@ -46,6 +46,8 @@ func _run() -> void:
 	stage.set_process(false)
 	_test_facilities(stage)
 	_test_joao(stage)
+	_test_md_actor_timing(stage)
+	_test_manor_floor(stage)
 	_test_opening_library(stage)
 	_test_parallel_and_wait(stage)
 	_test_motion_gate(stage)
@@ -198,8 +200,8 @@ func _test_joao(stage: Stage) -> void:
 
 	_play_scene(stage, "joao_manor")
 	_check(stage.actor_cell("joao") == Vector2(5, 13)
-		and stage.actor_cell("duke_ferreiro") == Vector2(5, 3) and not stage.has_actor("rocco"),
-		"the manor starts on the measured carpet entrance before Rocco appears")
+		and stage.actor_cell("duke_ferreiro") == Vector2(4, 3) and not stage.has_actor("rocco"),
+		"the manor starts on the carpet entrance with the duke beside the throne")
 	stage.skip_active_walk()
 	_check(beats.back() == "joao.manor.duke" and stage.actor_cell("joao") == Vector2(5, 8),
 		"João reaches the duke's audience tile")
@@ -216,6 +218,90 @@ func _test_joao(stage: Stage) -> void:
 	stage.resume_beat()
 	_check(stage.current_beat.is_empty() and beats.size() == 5, "the five João dialogue gates emit once each")
 	stage.beat_reached.disconnect(on_beat)
+
+
+func _test_md_actor_timing(stage: Stage) -> void:
+	var vblank := 1.0 / 59.9227434
+	stage.mode = Stage.Mode.STORY
+	stage.load_room("tavern")
+	stage.play_steps([
+		{"op": "place", "actor": "joao", "sprite": "joao", "cell": [5, 9], "face": "up"},
+		{"op": "walk", "actor": "joao", "path": [[5, 6]], "speed": 1.0},
+	])
+	var correct := true
+	for frame in range(1, 61):
+		stage._process(vblank)
+		var expected := Bank.get_frame("joao", "up", floori(frame / 4.0))
+		correct = correct and stage._actors["joao"].sprite.texture == expected
+	_check(correct, "scripted walking switches poses every four measured NTSC VBlanks")
+
+	for sample: Array in [
+		["tavern", "joao_red_whale_first_visit", 4068],
+		["manor", "joao_ferreiro_audience", 8008],
+		["manor", "joao_ferreiro_audience", 11058],
+	]:
+		var clip := Choreography.recording(sample[1])
+		stage.load_room(sample[0])
+		stage.play_steps([
+			{"op": "replay", "clip": clip, "first": sample[2], "last": sample[2] + 59},
+			{"op": "beat", "id": "hold"},
+		])
+		var stationary := {}
+		for id: String in stage._actors:
+			var actor := stage._actors[id]
+			stationary[id] = actor.sprite.position
+		var stable := stationary.size() >= 2
+		for frame in 120:
+			for id: String in stationary:
+				var actor := stage._actors[id]
+				stable = stable and actor.sprite.position == stationary[id] \
+					and actor.sprite.texture == Bank.get_frame(actor.sprite_id, actor.facing, -1)
+			stage._process(vblank)
+		_check(stable and stage.current_beat == "hold" and not stage.is_walking(),
+			"%s f%d matches 60 stationary VBlanks and keeps the pose while dialogue waits" % [sample[0], sample[2]])
+
+
+func _test_manor_floor(stage: Stage) -> void:
+	for id: String in ["joao_ferreiro_vestibule", "joao_ferreiro_audience", "joao_ferreiro_departure",
+		"catalina_seville_residence_entry", "catalina_seville_audience",
+		"ernst_amsterdam_mercator", "ernst_amsterdam_manor_departure"]:
+		var clip := Choreography.recording(id)
+		var first := int(clip.source.rom_frames[0])
+		var last := int(clip.source.rom_frames[1]) - 1
+		stage.load_room("manor")
+		stage.play_steps([{"op": "replay", "clip": clip, "first": first, "last": last}])
+		if id == "joao_ferreiro_vestibule":
+			_check(stage.actor_cell("joao") == Vector2(5, 13), "vestibule projects its threshold onto the carpet door")
+		var on_floor := true
+		for frame in range(first, last + 1):
+			on_floor = on_floor and _manor_cast_on_floor(stage)
+			if clip.source.captain == "joao":
+				var x := stage.actor_cell("joao").x
+				on_floor = on_floor and x >= 4.0 and x <= 6.0
+			stage._process(1.0 / clip.fps)
+		_check(on_floor and not stage.is_motion_busy(),
+			"%s keeps every visible foot on the manor floor over %d VBlanks" % [id, last - first + 1])
+
+	stage.load_room("manor")
+	stage.spawn_actor("joao", "joao", Vector2(2, 10), "right")
+	stage.move_actor_cell("joao", Vector2(5, 10))
+	var routed := true
+	for frame in 300:
+		routed = routed and _manor_cast_on_floor(stage)
+		stage._process(FRAME)
+	_check(routed and stage.actor_cell("joao") == Vector2(5, 10),
+		"a scripted move between legal tiles routes around the pillar between them")
+
+
+func _manor_cast_on_floor(stage: Stage) -> bool:
+	for actor: Stage.Actor in stage._actors.values():
+		if not actor.sprite.visible:
+			continue
+		var sole := (actor.sprite.position - Vector2.DOWN - stage._grid_origin) / stage._tile_size
+		if not stage._navigation.has_floor(Vector2i(actor.cell.round())) \
+				or not stage._navigation.has_floor(Vector2i(sole.floor())):
+			return false
+	return not stage._actors.is_empty()
 
 
 func _stage_depth_sorted(stage: Stage) -> bool:

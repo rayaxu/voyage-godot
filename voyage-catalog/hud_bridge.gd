@@ -10,6 +10,9 @@ class_name HudBridge
 
 signal chart_requested
 signal dock_requested
+signal sea_commands_requested(page: String)
+
+const COMMAND_PAGES := {"crew": "rations", "lookout": "lookout", "measure": "survey"}
 
 const Portraits := preload("res://character_portraits.gd")
 
@@ -41,6 +44,8 @@ func bind(hud_node: SailingHUD, sea_node: Control, model) -> bool:
 	game = model
 	if not hud.sail_level_changed.is_connected(_on_sail_level):
 		hud.sail_level_changed.connect(_on_sail_level)
+	if sea.has_signal("sail_level_changed") and not sea.is_connected("sail_level_changed", _on_sea_sail_level):
+		sea.connect("sail_level_changed", _on_sea_sail_level)
 	if not hud.command_pressed.is_connected(_on_command):
 		hud.command_pressed.connect(_on_command)
 	if "minimap_provider" in hud:
@@ -48,7 +53,7 @@ func bind(hud_node: SailingHUD, sea_node: Control, model) -> bool:
 	if hud.has_signal("minimap_tapped") and not hud.minimap_tapped.is_connected(toggle_minimap_zoom):
 		hud.minimap_tapped.connect(toggle_minimap_zoom)
 	hud.set_captain_portrait(captain_portrait())
-	_apply_sail_level(int(sea.sail_level), false)
+	hud.set_sail_level(int(sea.sail_level), false)
 	_wind_report_pending = true
 	push_status()
 	return true
@@ -63,20 +68,22 @@ func _process(_delta: float) -> void:
 	push_status()
 
 
-func _apply_sail_level(level: int, emit_signal: bool) -> void:
-	if "sail_level" in sea:
-		sea.sail_level = clampi(level, 0, 2)
-	if hud != null:
-		hud.set_sail_level(clampi(level, 0, 2), emit_signal)
-
-
 func _on_sail_level(level: int) -> void:
-	_apply_sail_level(level, false)
-	push_status()
+	if is_instance_valid(sea):
+		sea.sail_level = level
+
+
+func _on_sea_sail_level(level: int) -> void:
+	if is_instance_valid(hud):
+		hud.set_sail_level(level, false)
+		push_status()
 
 
 func _on_command(cmd_id: String) -> void:
 	if hud == null:
+		return
+	if COMMAND_PAGES.has(cmd_id) and not sea_commands_requested.get_connections().is_empty():
+		sea_commands_requested.emit(COMMAND_PAGES[cmd_id])
 		return
 	match cmd_id:
 		"lookout":

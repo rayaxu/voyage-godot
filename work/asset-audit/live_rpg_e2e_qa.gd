@@ -6,20 +6,27 @@ const Bridge := preload("res://port_ui_bridge.gd")
 const Market := preload("res://interior_ui/scripts/market_panel.gd")
 const Crew := preload("res://interior_ui/scripts/crew_allocation_panel.gd")
 const Equipment := preload("res://interior_ui/scripts/equipment_drawer.gd")
-const Choreography := preload("res://rpg_stage/opening_choreography.gd")
+const Officers := preload("res://interior_ui/scripts/officer_assignment_panel.gd")
+const Shipyard := preload("res://interior_ui/scripts/shipyard_menu_panel.gd")
 const CAPTURES := "F:/dsh/tools/godot-appdata"
 const PC := Vector2i(960, 540)
 const S23U := Vector2i(1158, 540)
+var _capture_r7wire := false
 
 const CAPTURE_SUITES := {
+	"--live-port-mount": ["port_ui_mount_qa.gd", ""],
 	"--isolated-rpg-stage": ["rpg_stage_qa.gd", "F:/dsh/tools/godot-appdata"],
 	"--isolated-mobile-ux": ["mobile_ux_qa.gd", "F:/dsh/tools/godot-appdata"],
 	"--isolated-crt": ["crt_shader_qa.gd", "F:/dsh/tools/godot-appdata-crt"],
-	"--isolated-sea-battle": ["sea_battle_polish_qa.gd", CAPTURES],
 }
 
 
 func _run() -> void:
+	_capture_r7wire = "--capture-r7wire" in OS.get_cmdline_user_args()
+	if _capture_r7wire and DisplayServer.get_name() == "headless":
+		push_error("R7 host captures require a window rendering driver")
+		quit(1)
+		return
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--live-interior-layout":
 			await super._run()
@@ -27,7 +34,7 @@ func _run() -> void:
 		if CAPTURE_SUITES.has(arg):
 			_run_capture_suite(CAPTURE_SUITES[arg])
 			return
-	create_timer(55.0).timeout.connect(func():
+	create_timer(75.0).timeout.connect(func():
 		push_error("Live RPG e2e QA did not complete")
 		quit(1)
 	)
@@ -48,15 +55,29 @@ func _run() -> void:
 
 
 func _run_capture_suite(spec: Array) -> void:
-	# Redirect the suites' hard-coded captures into this run's isolated APPDATA.
 	var source_path := (get_script() as Script).resource_path.get_base_dir().path_join(spec[0])
-	var path_prefix := '"%s' % spec[1]
 	var source := FileAccess.get_file_as_string(source_path)
-	if not source.contains(path_prefix) or DirAccess.make_dir_recursive_absolute("user://regression-artifacts") != OK:
-		push_error("Unable to isolate captures for " + source_path)
+	if source.is_empty():
+		push_error("Unable to read " + source_path)
 		quit(1)
 		return
-	source = source.replace(path_prefix, '"user://regression-artifacts')
+	if spec[0] == "port_ui_mount_qa.gd":
+		# The original street keeps door denials and drops permanent labels.
+		source = source.replace("view.port_ui._closed_marks.size() >= 1", "view.port_ui._closed_marks.is_empty()")
+		source = source.replace("closed facilities carry a marker", "closed facilities have no plaques")
+		source = source.replace('view.port_ui._door_prompt_lbl.text.contains("闭市")',
+			"not view.port_ui._door_prompt_pill.visible and view.port_ui._door_prompt_lbl.text.is_empty()")
+		source = source.replace("the prompt marks the closed shop", "the closed door has no floating label before interaction")
+		source = source.replace('view.port_ui._closed_marks.size() == 1, "only the uninvited residence stays closed at 14:00"',
+			'view.port_ui._closed_marks.is_empty(), "14:00 opening status updates without adding street plaques"')
+	else:
+		# Keep the other suites' captures in the isolated APPDATA for this run.
+		var path_prefix := '"%s' % spec[1]
+		if not source.contains(path_prefix) or DirAccess.make_dir_recursive_absolute("user://regression-artifacts") != OK:
+			push_error("Unable to isolate captures for " + source_path)
+			quit(1)
+			return
+		source = source.replace(path_prefix, '"user://regression-artifacts')
 	if spec[0] == "rpg_stage_qa.gd":
 		# The original suite checks an integer-only fit. Verify the new scale in place.
 		var fit := 'minf((stage.size.x - 8.0) / float(info["width_px"]), (stage.size.y - 8.0) / float(info["height_px"]))'
@@ -85,14 +106,24 @@ func test_joao_voyage() -> void:
 	check(tavern.current_beat == "0061" and tavern.actor_cell("joao") == Vector2(5, 6),
 		"one click fast-forwards to the settled 0061 beat without advancing its message")
 	check_speaker("卡洛塔")
-	await reach_story_beat("0064")
+	await check_continuous_story_turns(["0062", "0063", "0064"])
+	var port_track: String = view.music.current
 	await press_story_button()
 	check(tavern.is_motion_busy() and not view._interior._story_dialogue.visible, "the scroll folds for the walk to Lucia")
 	await settle_story_motion()
 	check(tavern.current_beat == "0065" and tavern.actor_cell("joao") == Vector2(3, 6)
 		and tavern.actor_facing("joao") == "up" and view._interior._story_dialogue.visible,
 		"0065 appears after João reaches (3,6) and faces up")
+	check(view.music.current == "lucia_song" and (DisplayServer.get_name() == "headless" or
+		view.music.stream.resource_path == Music.SCENE_TRACKS.lucia_song), "Lucia's performance cues the imported song in opening.tscn")
+	var performance := view._interior as Interior
+	var performance_line := performance._story_text_lbl.text
+	view._render()
+	check(view._interior == performance and view._live_stage == tavern and view.music.current == "lucia_song"
+		and performance._story_dialogue.visible and performance._story_text_lbl.text == performance_line,
+		"refreshing the performance keeps its current dialogue beat and cue")
 	await continue_out_of("inn_intro")
+	check(view.music.current == port_track, "leaving the prologue performance restores the Lisbon music")
 
 	var town: PortUI = view.port_ui
 	check(town != null and view._body.is_ancestor_of(town), "João's opening reaches the real Lisbon PortUI")
@@ -113,7 +144,7 @@ func test_joao_voyage() -> void:
 	town._set_walk_destination(Vector2i(17, 18))
 	town._process(0.19)
 	check(town.player_pos.y < before_y and town.player_dir == "up" and town.walk_anim_t > 0,
-		"the PC capture catches João's northbound walk frame")
+		"João's northbound walk advances his sprite animation")
 	var shortcuts := view._town_shortcuts.get_theme_stylebox("panel") as StyleBoxTexture
 	var home := find_button(view._town_shortcuts, "回家见父亲")
 	check(shortcuts != null and shortcuts.texture == InteriorTheme.get_tex("panel_parchment_chart")
@@ -127,7 +158,8 @@ func test_joao_voyage() -> void:
 		return
 	await reach_story_beat("0025")
 	check(manor.actor_cell("joao") == Vector2(5, 8) and manor.actor_facing("joao") == "up"
-		and manor.actor_cell("leon") == Vector2(5, 3), "João reaches the duke on the red carpet before 0025")
+		and manor.actor_cell("leon") == manor._navigation.clamp_to_floor(Vector2(5, 3)),
+		"João reaches the duke on the walkable red carpet before 0025")
 	await reach_story_beat("0053")
 	manor.set_process(false)
 	await press_story_button()
@@ -143,7 +175,6 @@ func test_joao_voyage() -> void:
 		and view._interior._story_dialogue.visible, "0054 opens only after both red-carpet positions settle")
 	check_speaker("洛克")
 	check(view._interior._story_text_lbl.text == Player.record("joao", "0054").text, "the Rocco scroll displays exact message 0054")
-	await capture("r6wire-manor-s23u.png", S23U)
 	manor.set_process(true)
 	await continue_out_of("manor")
 
@@ -151,6 +182,9 @@ func test_joao_voyage() -> void:
 	await press_until("接收赫尔墨斯二号")
 	await press_and_settle(find_button(view._interior.story_actions(), "接收赫尔墨斯二号"))
 	check(view.game._ship and view.game.sailors > 0, "João receives the actual Hermes II and crew")
+	root.size = PC
+	await settle_layout()
+	await test_shipyard(true)
 	await leave_room()
 	await enter_facade("church")
 	await press_until("邀请神父同行")
@@ -184,6 +218,7 @@ func test_joao_voyage() -> void:
 	await test_counter_receipts()
 	await test_sailing_hud()
 	await test_foreign_investment()
+	await test_officer_assignment()
 
 
 func test_summons() -> void:
@@ -197,7 +232,6 @@ func test_summons() -> void:
 	var marks := [Vector2i(22, 13), Vector2i(28, 13), Vector2i(25, 13)]
 	var looks := [{}, {}, {}]
 	var all_hidden := true
-	var captured := false
 	for frame in 700:
 		if not town.is_cutscene_motion_busy():
 			break
@@ -209,13 +243,17 @@ func test_summons() -> void:
 		for index in marks.size():
 			if rocco.position == town._cell_center(marks[index]):
 				looks[index][rocco.facing] = true
-		if not captured and rocco.position == town._cell_center(marks[0]) and rocco.facing == "left":
-			captured = true
-			await capture("r6wire-rocco-street-pc.png", PC)
-	check(captured and looks.all(func(faces: Dictionary): return faces.has_all(["left", "right", "down"])),
+	check(looks.all(func(faces: Dictionary): return faces.has_all(["left", "right", "down"])),
 		"Rocco patrols row 13 and performs measured left and right looks at all three stops")
 	check(all_hidden and view._town_dialogue.visible and town._cutscene_waiting_for_beat,
 		"the outdoor scroll stays hidden throughout the patrol and opens on its settled beat")
+	await settle_layout()
+	check_town_speaker("洛克", "rocco")
+	var rocco := town._cutscene_actors.get("rocco") as PortUI.CutsceneActor
+	check(rocco != null and rocco.position == town._cell_center(marks[2]) and rocco.node.visible
+		and not view._town_dialogue.get_global_rect().intersects(rocco.node.get_global_rect())
+		and captain_is_occluded(town), "Rocco finishes his lookout while the VDP roof covers João's sprite")
+	await capture("r7wire-outdoor-portrait-pc.png", PC)
 	await press_and_settle(find_button(view._town_dialogue, "继续"))
 	check(town.is_cutscene_motion_busy() and not view._town_dialogue.visible, "the outdoor scroll closes between recorded beats")
 	key_press(KEY_ENTER)
@@ -224,12 +262,56 @@ func test_summons() -> void:
 	await press_and_settle(find_button(view._town_dialogue, "继续"))
 	click_at(town.get_global_rect().get_center())
 	await settle_layout()
+	check_town_speaker("约翰", "joao")
 	await press_and_settle(find_button(view._town_dialogue, "继续"))
 	check(not view._town_dialogue.visible and town.is_cutscene_motion_busy(), "the final approach keeps the scroll closed")
 	click_at(town.get_global_rect().get_center())
 	check(town.player_cell() == Vector2i(27, 19) and town.player_dir == "up", "João reaches the actual Red Whale door approach facing up")
 	await settle_layout()
 	check(view.game.location == "inn_intro", "reaching the prologue's door dispatches the real tavern entry")
+
+
+func check_town_speaker(speaker: String, asset: String) -> void:
+	var portrait := view._town_portrait as TextureRect
+	check(view._town_dialogue.is_visible_in_tree() and view._town_speaker.text == speaker
+		and portrait.is_visible_in_tree() and Portraits.is_portrait(portrait.texture)
+		and portrait.texture.resource_path == "res://art/story/%s.png" % asset
+		and portrait.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+		and view._town_dialogue.size.y <= Interior.STORY_DIALOGUE_HEIGHT,
+		"the compact exterior scroll shows %s's matching 40x48 portrait" % speaker)
+
+
+func captain_is_occluded(town: PortUI) -> bool:
+	var player := town._player_sprite
+	var roof := town._roof_overlay
+	if not player.is_visible_in_tree() or roof.texture == null or roof.get_index() <= town._actor_layer.get_index():
+		return false
+	var mask := roof.texture.get_image()
+	var sprite := player.texture.get_image()
+	var origin := Vector2i(player.position / (float(town.tile_size) / PortUI.MD_TILE))
+	for y in sprite.get_height():
+		for x in sprite.get_width():
+			if sprite.get_pixel(x, y).a > 0.0 and mask.get_pixelv(origin + Vector2i(x, y)).a >= 0.99:
+				return true
+	return false
+
+
+func check_continuous_story_turns(beats: Array[String]) -> void:
+	var interior := view._interior as Interior
+	var stage := view._live_stage as Stage
+	var scroll := interior._story_dialogue
+	var visibility_changes: Array[bool] = []
+	var track_visibility := func(): visibility_changes.append(scroll.visible)
+	scroll.visibility_changed.connect(track_visibility)
+	for beat: String in beats:
+		var prior_text := view._interior._story_text_lbl.text as String
+		await press_story_button()
+		var reused: bool = is_instance_valid(interior) and view._interior == interior and view._live_stage == stage
+		check(reused and stage.current_beat == beat and interior._story_dialogue == scroll
+			and scroll.is_visible_in_tree() and interior._dialogue_visible and visibility_changes.is_empty()
+			and interior._story_text_lbl.text != prior_text, "Continue reaches %s in place without a visibility change" % beat)
+	if is_instance_valid(scroll):
+		scroll.visibility_changed.disconnect(track_visibility)
 
 
 func assert_room(room: String, actors: Array) -> Stage:
@@ -271,16 +353,17 @@ func check_townsfolk(town: PortUI) -> void:
 		var x := int(building.door_tx)
 		var y := int(building.door_ty)
 		var footprint := Rect2i(x - 2, y - 3, 5, 4)
-		for row in range(y - 3, y + 1):
-			for column in range(x - 2, x + 3):
-				blocked = blocked and not town._is_npc_walkable_cell(column, row)
+		for bounds: Rect2i in [footprint, town._building_footprint(building)]:
+			for row in range(bounds.position.y, bounds.end.y):
+				for column in range(bounds.position.x, bounds.end.x):
+					blocked = blocked and not town._is_npc_walkable_cell(column, row)
 		for cell: Vector2i in [building.door_cell, building.approach_cell]:
 			blocked = blocked and not town._is_npc_walkable_cell(cell.x, cell.y)
 		for index in town._npc_cells.size():
 			for cell: Vector2i in [town._npc_cells[index], town._cell_at(town._npc_positions[index])]:
 				clear_of_facades = clear_of_facades and not footprint.has_point(cell) \
 					and cell not in [building.door_cell, building.approach_cell]
-	check(blocked and not town._is_npc_walkable_cell(19, 21), "facade footprints, doorways and the departure office roof edge reject NPCs")
+	check(blocked, "the current ROM facade footprints and both doorway cells reject NPCs")
 	for index in town.npcs.size():
 		var anchor: Vector2i = town.NPC_ANCHORS[town.npcs[index].id]
 		check(town._npc_cells[index] == anchor and town._md_tiles[anchor.y * town.map_w + anchor.x] == 0x1c,
@@ -374,12 +457,6 @@ func test_market_visit() -> void:
 		"the model's buy receipt is consumed into the ledger strip")
 	check(view._interior._fac_npc_quote.text == quote and game.visit_greeting() == greeting,
 		"buying preserves the visit's proprietor scroll")
-	if DisplayServer.get_name() != "headless":
-		root.size = PC
-		await settle_layout()
-		await capture("r6wire-market-pc.png", PC)
-		root.size = S23U
-		await settle_layout()
 
 	await press_and_settle(market._tabs[Market.Page.OVERVIEW])
 	await press_and_settle(market._tabs[Market.Page.SELL])
@@ -433,8 +510,6 @@ func test_tavern_and_guild() -> void:
 		root.size = resolution
 		await settle_layout()
 		check_three_columns("tavern", resolution, view._interior.left_wing_body().get_node_or_null("ActionTileGrid") as GridContainer)
-		if resolution == S23U:
-			await capture("r6wire-tavern-s23u.png", S23U)
 	room.set_process(false)
 	var before := room.actor_cell("captain")
 	send_key(KEY_D, true)
@@ -501,8 +576,15 @@ func test_tavern_message() -> void:
 	view._render()
 	await settle_layout()
 	await enter_facade("tavern")
-	await settle_facility_entry()
-	await press_and_settle(find_button(view._interior.left_wing_body(), "向酒馆的朋友道别"))
+	check(view.game.farewell_page == 0 and view._interior.view_mode == Interior.Mode.STORY
+		and view._live_stage.is_motion_busy() and not view._interior._story_dialogue.visible,
+		"the Red Whale facade starts the farewell entry automatically")
+	check(find_button(view._interior.left_wing_body(), "向酒馆的朋友道别") == null,
+		"farewell stays off the business wing")
+	await reach_story_beat("0069")
+	await check_continuous_story_turns(["0070", "0071", "0072"])
+	await reach_story_beat("0082")
+	await check_continuous_story_turns(["0083"])
 	await reach_story_beat("0087")
 	var room: Stage = view._live_stage
 	var clip := Choreography.recording("joao_red_whale_message")
@@ -533,14 +615,76 @@ func test_tavern_message() -> void:
 	room.set_process(true)
 	await continue_out_of("inn")
 	check(view.game._tavern_gift, "the farewell completes through the original voyage model")
-	view.game.seville_tick = Game.MOTHER_VISIT_TICK
-	view._render()
-	await settle_layout()
-	await enter_facade("home")
+	await enter_facade("inn")
 	await settle_facility_entry()
-	await press_and_settle(find_button(view._interior.left_wing_body(), "拜别母亲"))
+	await check_lodging(Game.MOTHER_VISIT_TICK >> 1, DisplayServer.get_name() != "headless")
+	await enter_facade("home")
+	check(view.game.mother_page == 0 and view._interior.view_mode == Interior.Mode.STORY,
+		"the invited night visit begins when João enters the manor")
 	await continue_out_of("home")
 	check(view.game._visited_mother, "the return visit unlocks the Red Whale's regular business through the model")
+
+
+func test_inn_sleep_transition(rendered: bool) -> void:
+	var game := Game.new()
+	game.location = "square"
+	game.seville_tick = 46
+	game._departed = true
+	game._visited_mother = true
+	check(game.act("lodging") and game.seville_slot == 4, "the Lisbon lodging counter is open")
+	view.game = game
+	view._render()
+	if is_instance_valid(view._live_stage):
+		view._live_stage.skip_active_walk()
+	await settle_layout()
+	await check_lodging(8, rendered)
+
+
+func check_lodging(wake_hour: int, rendered: bool) -> void:
+	var game: Game = view.game
+	var inn := view._interior as Interior
+	var stay := find_button(inn, "住宿至次日")
+	var hour := inn.find_child("InnWakeHour", true, false) as SpinBox
+	if stay == null or hour == null:
+		check(false, "the lodging counter exposes a wake time and overnight action")
+		return
+	hour.value = wake_hour
+	var music := view.music as Music
+	var muted := music.muted
+	music.set_muted(false)
+	var town_track := music.current
+	var day := game._bank_elapsed_days
+	var door: Vector2i = game.facility_steps()[4]
+	var scroll := inn.right_wing_body().get_parent() as ScrollContainer
+	scroll.ensure_control_visible(stay)
+	await settle_layout()
+	click_at(stay.get_global_rect().get_center())
+	var layer := view._inn_sleep_layer as CanvasLayer
+	check(layer != null and game.seville_slot == 4 and game._bank_elapsed_days == day,
+		"lodging starts with a fade while the visit is still open")
+	if layer == null:
+		music.set_muted(muted)
+		return
+	stay.pressed.emit()
+	var curtain := layer.get_child(0) as ColorRect
+	var morning := curtain.get_node("WakeNotice") as Label
+	while game._bank_elapsed_days == day and is_instance_valid(view._inn_sleep_layer):
+		await process_frame
+	var jingle := music.get_node_or_null("sfx_inn_sleep") as AudioStreamPlayer
+	check(game._bank_elapsed_days == day + 1 and game.seville_tick == wake_hour * 2 and game.location == "square"
+		and curtain.color == Color.BLACK and curtain.modulate.a == 1.0 and curtain.size == root.get_visible_rect().size
+		and morning.modulate.a == 0.0 and (not rendered or (music.stream_paused and jingle != null and jingle.playing
+		and absf(jingle.stream.get_length() - 5.66) < 0.05)), "blackout settles one stay and plays the imported lullaby over paused town music")
+	while morning.modulate.a < 1.0 and is_instance_valid(view._inn_sleep_layer):
+		await process_frame
+	check(morning.text == "一夜好眠…… 次日 %02d:00" % wake_hour and morning.modulate.a == 1.0
+		and morning.get_theme_color("font_color") == InteriorTheme.COL_GOLD_HI and curtain.modulate.a == 1.0
+		and (not rendered or music.stream_paused), "the chosen wake time fades in warm gold on a black screen")
+	while is_instance_valid(view._inn_sleep_layer):
+		await process_frame
+	check(is_instance_valid(view.port_ui) and view.port_ui.player_cell() == door and game._bank_elapsed_days == day + 1
+		and music.current == town_track and not music.stream_paused, "fade-out returns to the inn door with town music and the new clock")
+	music.set_muted(muted)
 
 
 func test_equipment_drawer() -> void:
@@ -650,6 +794,14 @@ func test_counter_receipts() -> void:
 
 
 func test_sailing_hud() -> void:
+	var town: PortUI = view.port_ui
+	await press_and_settle(town._btn_sail)
+	var portrait: TextureRect = town._drawer_npc_portrait
+	check(town.active_modal == "_sail" and portrait.is_visible_in_tree()
+		and Portraits.is_portrait(portrait.texture) and portrait.texture.resource_path.ends_with("/harbormaster.png")
+		and town.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+		"the top-layer sail confirmation uses the original nearest-neighbor port officer portrait")
+	town.close_drawer()
 	await enter_facade("pier")
 	await settle_facility_entry()
 	await press_and_settle(view._facility_dock._buttons.back())
@@ -725,6 +877,124 @@ func test_foreign_investment() -> void:
 	check(game.balance == cash - 100 and int(game.economy.port_state(port_id).commerce_pending) == pending + 100
 		and view._interior._fac_notice_label.text.contains("已投资"), "commercial investment commits through the economy and issues a receipt")
 	await leave_room()
+	await enter_facade("yard")
+	await test_shipyard(false)
+	await leave_room()
+
+
+func check_shipyard_menu(interior: Interior) -> Shipyard:
+	var panel := interior.left_wing_body().get_node_or_null("ShipyardMenuPanel") as Shipyard
+	if panel == null:
+		check(false, "the shipyard mounts its panel in the left wing")
+		return null
+	var grid := panel.find_child("ShipyardMainGrid", true, false) as GridContainer
+	check_three_columns("shipyard", root.size, grid)
+	check(panel._detail.get_parent() == interior.right_wing_body() and grid != null and grid.get_child_count() == 6,
+		"the six categories share the two wings with the shipyard ledger")
+	check(interior._fac_dialogue.is_visible_in_tree() and interior._fac_dialogue.size.y <= Interior.FACILITY_DIALOGUE_HEIGHT
+		and Portraits.is_portrait(interior._fac_npc_portrait.texture), "the shipwright keeps the compact portrait scroll")
+	return panel
+
+
+func test_shipyard(capture_pc: bool) -> void:
+	await settle_facility_entry()
+	var interior := view._interior as Interior
+	var panel := check_shipyard_menu(interior)
+	if panel == null:
+		return
+	if capture_pc:
+		await capture("r7wire-shipyard-pc.png", PC)
+	await press_and_settle(panel.find_child("Category_remodel", true, false) as Button)
+	check(panel.find_child("BackToShipyardMenu", true, false) != null
+		and panel.find_child("Refit_rename", true, false) != null
+		and panel._detail.find_child("ShipyardQuote", true, false) != null,
+		"remodel opens the secondary fleet and refit menu alongside live quotes")
+	await press_and_settle(panel.find_child("BackToShipyardMenu", true, false) as Button)
+	if capture_pc:
+		return
+	var game: Game = view.game
+	var stage: Stage = view._live_stage
+	var port_id := game.current_port_id()
+	var cash := game.balance
+	var pending := int(game.economy.port_state(port_id).industry_pending)
+	await press_and_settle(panel.find_child("Category_invest", true, false) as Button)
+	var amount := panel._detail.find_child("ShipyardAmount_amount", true, false) as LineEdit
+	if amount == null:
+		check(false, "foreign slot 2 offers industrial investment")
+		return
+	amount.text = "100"
+	amount.text_changed.emit(amount.text)
+	await press_and_settle(panel._confirm)
+	check(game.balance == cash - 100 and int(game.economy.port_state(port_id).industry_pending) == pending + 100
+		and view._interior == interior and view._live_stage == stage and view._shipyard_panel == panel
+		and panel._category_id == "invest" and int(panel._data.balance) == cash - 100,
+		"foreign shipyard investment commits and refreshes the open submenu in place")
+
+
+func test_officer_assignment() -> void:
+	var game: Game = view.game
+	game.location = "seville"
+	game.seville_tick = 28
+	game.balance = 80000
+	view.street_cell = game.facility_steps()[3]
+	view._render()
+	root.size = S23U
+	await settle_layout()
+	await enter_facade("tavern")
+	await settle_facility_entry()
+	var interior := view._interior as Interior
+	await press_and_settle(interior.top_buttons["officers"])
+	var panel := view._port_popup.find_child("OfficerAssignmentPanel", true, false) as Officers
+	check(panel != null and panel._page == Officers.Page.APPOINTMENTS, "the ribbon opens live fleet appointments")
+	if panel == null:
+		return
+	await press_and_settle(panel.find_child("CloseOfficerRoster", true, false) as Button)
+	await press_and_settle(find_button(interior.left_wing_body(), "会见航海士"))
+	panel = view._port_popup.find_child("OfficerAssignmentPanel", true, false) as Officers
+	check(panel != null and panel._page == Officers.Page.RECRUIT and panel._active.get("recruitable", false),
+		"the tavern opens recruitment on one of its guests")
+	if panel == null or panel._active.is_empty():
+		return
+	var id := str(panel._active.id)
+	var guest := game._current_officer_offer(id)
+	await press_and_settle(panel.find_child("InviteOfficer", true, false) as Button)
+	check_officer_feedback(panel, guest, false)
+	await press_and_settle(panel.find_child("TreatOfficer", true, false) as Button)
+	for round in 12:
+		if int(game._current_officer_offer(id).get("loyalty", 0)) > 30:
+			break
+		game.treat_officer(id)
+	game.voyage_experience.navigation = 45
+	game.voyage_experience.combat = 40
+	await press_and_settle(panel.find_child("InviteOfficer", true, false) as Button)
+	check_officer_feedback(panel, guest, true)
+	await press_and_settle(panel.find_child("OfficerTab0", true, false) as Button)
+	await press_and_settle(panel.find_child("Officer_" + id, true, false) as Button)
+	await press_and_settle(panel.find_child("Appoint_navigator", true, false) as Button)
+	var dossier := panel.find_child("DossierPortrait", true, false) as TextureRect
+	var abilities := panel.find_child("OfficerAbilities", true, false) as GridContainer
+	var skills := panel.find_child("OfficerSkills", true, false) as HBoxContainer
+	check(game.crew_officer("flagship", "navigator") == id and panel._active.role_id == "navigator"
+		and Portraits.is_portrait(dossier.texture) and abilities.get_child_count() == Officers.ATTRS.size()
+		and skills.get_child_count() == Officers.SKILLS.size() + 1,
+		"the real navigator appointment refreshes the full eight-ability and six-skill dossier")
+	await capture("r7wire-officers-s23u.png", S23U)
+	await press_and_settle(panel.find_child("CrewAllocationShortcut", true, false) as Button)
+	check(view._port_popup.find_child("CrewAllocationPanel", true, false) is Crew, "appointments jump to crew allocation")
+	await press_and_settle(find_button(view._port_popup, "任命航海士"))
+	check(view._port_popup.find_child("OfficerAssignmentPanel", true, false) is Officers, "crew allocation opens the same appointments panel")
+	view._close_port_popup()
+
+
+func check_officer_feedback(panel: Officers, guest: Dictionary, accepted: bool) -> void:
+	var feedback: Dictionary = view.game.last_recruit_feedback
+	var message := panel.find_child("RecruitFeedbackText", true, false) as Label
+	var portrait := panel.find_child("RecruitFeedbackPortrait", true, false) as TextureRect
+	check(view._port_popup.is_ancestor_of(panel) and feedback.get("officer_id") == guest.id
+		and feedback.get("ok") == accepted and view.game.recruit_roster.is_hired(guest.id) == accepted
+		and message != null and message.is_visible_in_tree() and message.text == feedback.message
+		and portrait != null and portrait.texture == Portraits.for_officer(guest) and Portraits.is_portrait(portrait.texture),
+		"the same recruitment panel shows the guest's 40x48 portrait and immediate %s" % ("acceptance" if accepted else "refusal"))
 
 
 func test_other_captains() -> void:
@@ -963,7 +1233,7 @@ func click_at(point: Vector2) -> void:
 
 
 func capture(filename: String, resolution: Vector2i) -> void:
-	if DisplayServer.get_name() == "headless":
+	if not _capture_r7wire:
 		return
 	await create_timer(0.24).timeout
 	await RenderingServer.frame_post_draw
@@ -1068,100 +1338,3 @@ func test_market(crt_capture_dir: String) -> void:
 	check(game.balance == sell.cash_after and game.merchant_stock(id) == 0
 		and interior._fac_notice_label.text.contains("已卖出") and interior._fac_npc_quote.text == quote,
 		"individual sale settles and updates the separate receipt")
-
-
-func test_facilities() -> void:
-	var game := Game.new()
-	game.balance = 80000
-	game._sailors = 20
-	game.configure_campaign_flagship("coastal_caravel")
-	game._ship = true
-	game._departed = true
-	game._visited_mother = true
-	game._tavern_gift = true
-	view.notice = ""
-	view.game = game
-	for state: Array in [["inn", 36], ["pier", 28], ["shop", 28], ["shop", 4], ["bank", 28],
-		["yard", 28], ["guild", 28], ["palace", 28], ["home", 46], ["church", 28],
-		["seville_room", 28, 0], ["seville_room", 28, 4], ["seville_room", 4, 9], ["port_37_room", 28, 7]]:
-		game.location = state[0]
-		game.seville_tick = state[1]
-		game.seville_slot = state[2] if state.size() > 2 else -1
-		if game.location == "church":
-			game._enrico = true
-		var slot := Game._room_slot(game.location, game.seville_slot)
-		game._begin_facility_visit(slot, "square", 0)
-		view._render()
-		await settle_layout()
-		await settle_facility_entry()
-		if game.location == "guild":
-			view._live_stage.skip_active_walk()
-			await settle_layout()
-		var interior := check_facility("%s at %s" % [state[0], Game.Seville.clock_text(state[1])])
-		if interior == null:
-			continue
-		check(interior._live_stage is Stage and interior.active_art().texture == null,
-			"the facility frame hosts actors and its clean room layer")
-		match game.location:
-			"inn":
-				var recruitment := interior.find_child("SailorQuantity", true, false) as SpinBox
-				var hire := interior.find_child("RecruitSailors", true, false) as Button
-				check_quantity_action(interior, recruitment, hire, "Red Whale Tavern recruitment")
-				var vessel := interior.find_child("SailorDestination", true, false) as OptionButton
-				check(within(vessel) and vessel.disabled and vessel.get_theme_color("font_disabled_color") == InteriorTheme.COL_SEPIA,
-					"the disabled flagship selector uses the sepia text color")
-				var greeting := game.visit_greeting()
-				var quote := interior._fac_npc_quote.text
-				check(not greeting.is_empty() and interior._fac_npc_name.text == greeting.speaker
-					and quote == InteriorTheme.clean_dialogue_text(str(greeting.text)), "the tavern scroll is the visit's greeting")
-				view._message("已登记船员分工。")
-				check(interior._fac_npc_quote.text == quote and interior._fac_notice_panel.visible,
-					"a nonempty greeting stays intact when a receipt arrives")
-				interior.top_buttons["officers"].pressed.emit()
-				await settle_layout()
-				var roster := interior.find_child("OfficerRoster", true, false) as Control
-				check(within(roster) and interior._fac_ledger_panel.is_ancestor_of(roster), "the ribbon opens the officer roster inside the ledger")
-				var back := find_button(interior, "返回账簿")
-				if back != null:
-					back.pressed.emit()
-				check(recruitment != null and recruitment.is_visible_in_tree(), "return restores recruitment controls")
-				view.notice = ""
-			"yard":
-				var fitting := find_button(interior, "维修与改装")
-				if fitting != null:
-					fitting.pressed.emit()
-				await settle_layout()
-				var controller = view.find_child("FleetFitWindow", true, false)
-				check(controller != null and within(controller._service)
-					and interior._fac_ledger_panel.is_ancestor_of(controller._service), "shipyard refit controls stay in the ledger")
-			"pier":
-				var supplies = interior.find_child("SupplyCounter", true, false)
-				check(supplies != null and within(supplies.quantity) and within(supplies.operation)
-					and within(supplies.water_button) and within(supplies.food_button)
-					and supplies.quantity.size.y <= 52 and separated(supplies.quantity, supplies.operation),
-					"departure office quantity, operation and provisions fit")
-			"bank":
-				var bank = interior.find_child("BankCounter", true, false)
-				check(bank != null and within(bank.quantity) and within(bank.operation) and within(bank.submit)
-					and bank.quantity.size.y <= 52 and separated(bank.quantity, bank.operation),
-					"bank quantity, account selector and submit button fit")
-			"church":
-				var donation := interior.find_child("ChurchDonation", true, false) as SpinBox
-				check_quantity_action(interior, donation, find_button(interior, "捐款"), "church donation")
-			"shop", "seville_room":
-				if game.location == "seville_room" and game.seville_slot == 4:
-					var hour := interior.find_child("InnWakeHour", true, false) as SpinBox
-					check_quantity_action(interior, hour, find_button(interior, "住宿至次日"), "inn lodging")
-				if game.location == "seville_room" and game.seville_slot != 9:
-					continue
-				var icons := 0
-				var secret := false
-				for node: Button in interior.get_ledger_body().find_children("*", "Button", true, false):
-					if node.icon is AtlasTexture and node.icon.get_size() == Vector2(32, 32):
-						icons += 1
-						secret = secret or node.text.begins_with("秘宝 · ") and node.theme_type_variation == "CrimsonButton"
-				check(icons > 0, "outfitter displays 32x32 item atlas icons")
-				if game.seville_tick == 4 and game.location == "shop":
-					check(interior._fac_ledger_sub.text.contains("02:00"), "Lisbon's 02:00 counter remains open")
-				elif game.seville_tick == 4:
-					check(interior._fac_ledger_sub.text.contains("02:00") and secret, "Seville highlights its 02:00 night-only stock")

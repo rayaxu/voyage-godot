@@ -16,7 +16,13 @@ const Stage = preload("res://rpg_stage/rpg_stage.gd")
 const Choreography = preload("res://rpg_stage/opening_choreography.gd")
 const MDReplay := preload("res://rpg_stage/md_replay.gd")
 const MarketPanel = preload("res://interior_ui/scripts/market_panel.gd")
+const GamblePanel := preload("res://interior_ui/scripts/tavern_gamble_panel.gd")
+const SeaPanel := preload("res://interior_ui/scripts/sea_commands_panel.gd")
+const RuntimeBridge := preload("res://uw2_core/runtime_bridge.gd")
+const NegotiatedBattle := preload("res://negotiated_battle_view.gd")
 const CrewPanel = preload("res://interior_ui/scripts/crew_allocation_panel.gd")
+const OfficerPanel = preload("res://interior_ui/scripts/officer_assignment_panel.gd")
+const ShipyardPanel = preload("res://interior_ui/scripts/shipyard_menu_panel.gd")
 const EquipmentPanel = preload("res://interior_ui/scripts/equipment_drawer.gd")
 const PortLayout = preload("res://port_ui/scripts/responsive_layout.gd")
 const PortTheme = preload("res://port_ui/scripts/port_ui_theme.gd")
@@ -26,6 +32,8 @@ const Slots = preload("res://opening_slots.gd")
 const CatalogScene = preload("res://catalog.tscn")
 const SCALE4X = preload("res://opening_scale4x.gdshader")
 const CRT = preload("res://opening_crt.gdshader")
+const Music := preload("res://voyage_music.gd")
+const SEA_SHORTCUTS := {"船务": "rations", "瞭望": "lookout", "测量": "survey"}
 const PREFERENCES_PATH := "user://preferences.cfg"
 const CAPTIONS := {
 	"summons": "法雷尔宅邸外", "street": "里斯本街区", "manor": "法雷尔宅邸",
@@ -87,8 +95,11 @@ class VoyageMarketLedger extends MarketPanel:
 		# Rates can move between shiploads and the purse has a credit cap.
 		_sale_units = int(sale_preview.get("total_boxes", 0))
 		_sell_all.disabled = _sale_units == 0
-		_sell_all.text = "当前船舱无待售货物" if _sale_units == 0 else \
-			"一键全部卖出（共 %d 箱 · 预计入账 %s）" % [_sale_units, _gold(int(sale_preview.total_gold))]
+		if model.market_trade_blocked:
+			_sell_all.text = "掌柜本趟谢绝买卖"
+		else:
+			_sell_all.text = "当前船舱无待售货物" if _sale_units == 0 else \
+				"一键全部卖出（共 %d 箱 · 预计入账 %s）" % [_sale_units, _gold(int(sale_preview.total_gold))]
 
 	func _maximum_quantity() -> int:
 		if _page == Page.OVERVIEW:
@@ -127,10 +138,18 @@ var _facility_npc_id := ""
 var _pending_town_scene := ""
 var _completed_replays: Dictionary = {}
 var _town_dialogue: PanelContainer
+var _town_portrait: TextureRect
 var _town_speaker: Label
 var _town_text: Label
 var _town_next: Button
 var _market_panel: VoyageMarketLedger
+var _runtime_bridge := RuntimeBridge.new()
+var _tavern_gamble_panel: GamblePanel
+var _sea_commands_panel: SeaPanel
+var _negotiated_battle: NegotiatedBattle
+var _negotiated_settlement: RuntimeBridge.World
+var _negotiated_receipt: Dictionary = {}
+var _shipyard_panel: ShipyardPanel
 var _facility_greeting: Dictionary = {}
 var _facility_greeting_key: Array = []
 var _town_shortcuts: PanelContainer
@@ -148,7 +167,8 @@ var _fade_location := ""
 var street_cell := Street.MANOR
 var _street_facing := "up"
 var slots := Slots.new()
-var music:=preload("res://voyage_music.gd").new()
+var music := Music.new()
+var _inn_sleep_layer: CanvasLayer
 var page := "title"
 var crt := true
 var show_dpad := false
@@ -279,7 +299,8 @@ func _button(parent: Control, value: String, callback: Callable, primary := fals
 		button.add_theme_font_size_override("font_size", 16)
 	if primary:
 		button.theme_type_variation = "CrimsonButton"
-	button.pressed.connect(callback)
+	if callback.is_valid():
+		button.pressed.connect(callback)
 	parent.add_child(button)
 	return button
 
@@ -305,13 +326,20 @@ func _render() -> void:
 		_facility_greeting.clear()
 	# 地点变了才闪一下，同页内刷新（买卖、翻页）不打断视线。
 	var location := game.location if game != null else ""
-	if not _fade_location.is_empty() and location != _fade_location:
+	if not is_instance_valid(_inn_sleep_layer) and not _fade_location.is_empty() and location != _fade_location:
 		_flash_transition()
 	_fade_location = location
+	_close_tavern_gamble()
+	_close_sea_commands()
+	_close_negotiated_battle()
 	_close_port_popup()
 	if is_instance_valid(_epilogue):_ending_seek=_epilogue.seconds
 	_epilogue=null
 	music.set_context(page,game)
+	if is_instance_valid(_inn_sleep_layer):
+		music.stream_paused = true
+	if _refresh_room_dialogue():
+		return
 	sea = null
 	_village_panel = null
 	_sea_dialogue = null
@@ -324,6 +352,7 @@ func _render() -> void:
 	_last_sea_clock = -1
 	_remove_interior()
 	_market_panel = null
+	_shipyard_panel = null
 	_town_shortcuts = null
 	_town_dialogue = null
 	_facility_dock = null
@@ -396,7 +425,10 @@ func _render_game_page() -> void:
 		if game != null:
 			_menu_button(_header, "装备", _open_equipment, 38)
 		if game != null and game._crew_management_allowed("flagship"):
-			_menu_button(_header, "船员分工", _open_fleet_fittings.bind(true), 38)
+			_menu_button(_header, "船员分工", _open_crew_allocation, 38)
+		if game != null and game.is_at_sea() and not game.voyage_lost:
+			for caption: String in SEA_SHORTCUTS:
+				_menu_button(_header, caption, _open_sea_commands.bind(SEA_SHORTCUTS[caption]), 38)
 	_menu_button(_header, "回标题", _return_to_title, 38)
 	_body = PanelContainer.new()
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -476,8 +508,10 @@ func _refresh_market() -> void:
 	for id in names.size():
 		var buy: Dictionary = buy_rows.get(id, {})
 		var sell: Dictionary = sell_rows.get(id, {})
-		var buy_price := int(buy.get("price", game.market_rates.price(port, id, true, commerce, exempt)))
-		var sell_price := int(sell.get("price", game.market_rates.price(port, id, false, commerce, exempt)))
+		var buy_base := game.market_rates.price(port, id, true, commerce, exempt)
+		var sell_base := game.market_rates.price(port, id, false, commerce, exempt)
+		var buy_price := int(buy.get("price", game._adjust_market_price(buy_base, true, id)))
+		var sell_price := int(sell.get("price", game._adjust_market_price(sell_base, false, id)))
 		var owned := int(sell.get("boxes", game.merchant_stock(id)))
 		if buy_price == 0 and sell_price == 0 and owned == 0:
 			continue
@@ -492,8 +526,10 @@ func _refresh_market() -> void:
 	var can_invest := (not game.investment_sector().is_empty()
 		and game.economy.investment_limit(port, "commerce", game.balance) > 0)
 	_market_panel.sale_preview = game.sell_all_cargo_preview()
+	var visit_id := int(game._active_visit.visit_id) if game._visit_is_current() else 0
 	_market_panel.populate({"goods": goods, "cargo_free": game.merchant_space(),
-		"balance": game.balance, "can_invest": can_invest})
+		"balance": game.balance, "can_invest": can_invest, "visit_id": visit_id,
+		"can_haggle": visit_id != 0 and not game.trading_port().is_empty()})
 
 
 func _mount_market(interior: Interior) -> void:
@@ -504,7 +540,15 @@ func _mount_market(interior: Interior) -> void:
 	_market_panel.sell_requested.connect(_settle_market_trade.bind(false))
 	_market_panel.sell_all_requested.connect(_act.bind("sell_all_cargo"))
 	_market_panel.invest_requested.connect(_open_market_investment)
+	_market_panel.haggle_requested.connect(_attempt_market_haggle)
+	var context := {}
+	if game._visit_is_current() and not game.trading_port().is_empty():
+		var world := _runtime_bridge.sync_from_legacy(game)
+		context = world.facility_visit.context
+		game.market_haggle_price = _runtime_bridge.haggle_price
+		game.market_trade_blocked = bool(context.get("trade_blocked", false))
 	_refresh_market()
+	_market_panel.restore_haggle_context(context)
 	_market_panel.mount_split_wings(interior.left_wing_body(), interior.right_wing_body())
 	var actions := game.actions().filter(func(action: Dictionary) -> bool:
 		return action.id not in ["sell_all_cargo", "back", "to_street"]
@@ -516,6 +560,13 @@ func _mount_market(interior: Interior) -> void:
 			_add_port_actions(body, actions)
 			_button(body, "返回账簿", _close_port_popup)
 		)
+
+
+func _attempt_market_haggle(buying: bool, good_id: int) -> void:
+	var reply := _runtime_bridge.attempt_market_haggle(game, buying, good_id)
+	game.market_trade_blocked = reply.locked
+	_refresh_market()
+	_market_panel.set_haggle_state(reply.modifier_pct, reply.locked, reply.message)
 
 
 func _settle_market_trade(good_id: int, quantity: int, buying: bool) -> void:
@@ -868,11 +919,14 @@ func _play_page() -> void:
 		combat.selected.connect(func(index: int): _act("card_%d" % index))
 		_add_mask(combat)
 		return
-	if not game.is_at_sea() and _show_opening_town_cutscene():
-		return
-	if not game.is_at_sea() and _has_room_story():
-		_show_port_dialogue()
-		return
+	if not game.is_at_sea():
+		if _show_opening_town_cutscene():
+			return
+		_start_facility_story()
+		var scene := _room_dialogue_scene()
+		if not scene.is_empty():
+			_show_port_dialogue(scene)
+			return
 	if game.is_at_sea():
 		sea = Sea.new()
 		sea.restored_aksum = game.massawa_restored()
@@ -938,7 +992,7 @@ func _play_page() -> void:
 		watch_button.offset_right = -106
 		watch_button.offset_top = 10
 		watch_button.offset_bottom = 44
-		watch_button.pressed.connect(_open_sea_watch)
+		watch_button.pressed.connect(_open_sea_commands.bind("lookout"))
 		if not game.sea_event_active and game.discoveries.village_id < 0:
 			var shore_button := Button.new()
 			_sea_shore_button = shore_button
@@ -1033,10 +1087,6 @@ func _play_page() -> void:
 				_show_village()
 		return
 	if _is_facility():
-		var introduction := _facility_opening_replay()
-		if not introduction.is_empty():
-			_show_port_dialogue(introduction)
-			return
 		_show_facility()
 		return
 	var actions := game.actions()
@@ -1071,25 +1121,46 @@ func _show_opening_town_cutscene() -> bool:
 	_town_dialogue = PanelContainer.new()
 	_town_dialogue.name = "TownCutsceneDialogue"
 	_town_dialogue.theme_type_variation = "ScrollDialoguePanel"
+	_town_dialogue.custom_minimum_size.y = Interior.STORY_DIALOGUE_HEIGHT
 	town.add_child(_town_dialogue)
 	_town_dialogue.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	if summons:
+		# Leave Rocco's lookout on the right of the scroll in the recorded view.
+		_town_dialogue.anchor_right = 0.62
 	_town_dialogue.offset_left = 24
 	_town_dialogue.offset_right = -24
 	_town_dialogue.offset_bottom = -12
 	_town_dialogue.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	row.add_theme_constant_override("separation", 10)
 	_town_dialogue.add_child(row)
+	var portrait_frame := PanelContainer.new()
+	portrait_frame.add_theme_stylebox_override("panel",
+		InteriorTheme.make_9slice("frame_wood_brass_9slice", 10, 10, 10, 10, 4, 5, 4, 5))
+	portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(portrait_frame)
+	_town_portrait = TextureRect.new()
+	_town_portrait.name = "TownCutscenePortrait"
+	_town_portrait.custom_minimum_size = Vector2(Portraits.SIZE)
+	_town_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_town_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_town_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_town_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_frame.add_child(_town_portrait)
+	_add_mask(_town_portrait, true)
 	var scroll_text := VBoxContainer.new()
 	scroll_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_text.alignment = BoxContainer.ALIGNMENT_CENTER
+	scroll_text.add_theme_constant_override("separation", 2)
 	row.add_child(scroll_text)
 	_town_speaker = _label(scroll_text, "", 14, InteriorTheme.COL_CRIMSON)
-	_town_text = _label(scroll_text, "", 16)
+	_town_text = _label(scroll_text, "", 15)
 	_town_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_town_next = _button(row, "继续", func():
 		if ui == port_ui and _town_dialogue.visible and not ui.is_cutscene_motion_busy():
-			_town_dialogue.hide()
 			ui.resume_cutscene_beat()
+			if ui.is_cutscene_motion_busy() or not ui.is_cutscene_active():
+				_town_dialogue.hide()
 	, true)
 	_town_next.custom_minimum_size = Vector2(112, 44)
 	_town_next.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1115,7 +1186,9 @@ func _show_town_beat(beat: String, ui: PortUI) -> void:
 			line[1] += "\n" + local[1]
 	_town_speaker.text = str(line[0])
 	_town_speaker.visible = not _town_speaker.text.is_empty()
-	_town_text.text = str(line[1])
+	_town_portrait.texture = Portraits.for_person(_town_speaker.text, game.captain_id)
+	(_town_portrait.get_parent() as Control).visible = Portraits.is_portrait(_town_portrait.texture)
+	_town_text.text = InteriorTheme.clean_dialogue_text(str(line[1]))
 	_town_dialogue.show()
 	_town_next.grab_focus()
 
@@ -1261,8 +1334,13 @@ func _show_facility() -> void:
 		_mount_market(interior)
 		return
 	var left := interior.left_wing_body()
+	if slot == 2:
+		_mount_shipyard(interior)
+		_add_port_actions(left, game.actions().filter(func(action: Dictionary) -> bool: return action.id == "wait_open"), true)
+		return
 	var right := interior.right_wing_body()
-	var actions := game.actions().filter(func(action: Dictionary) -> bool: return action.id not in ["back", "to_street", "inn_stay", "worship_donate"])
+	var actions := game.actions().filter(func(action: Dictionary) -> bool:
+		return action.id not in ["back", "to_street", "inn_stay", "worship_donate", "tavern_gift", "night_visit"])
 	if actions.is_empty() and not game.at_bank():
 		actions = game.actions().filter(func(action: Dictionary) -> bool: return action.id in ["back", "to_street"])
 	var services := _add_port_actions(left, actions, true)
@@ -1270,10 +1348,10 @@ func _show_facility() -> void:
 		services = interior.create_action_tile_grid(left, 2)
 	if game.at_workshop() and game.chart.client == game.current_port_id():
 		interior.add_action_tile(services, "查看测绘海图", _open_voyage_chart, false, "icon_chart")
-	if game._at_fleet_shipyard():
-		interior.add_action_tile(services, "维修与改装", _open_fleet_fittings.bind(false), false, "icon_shipyard")
 	if not game.officer_offers().is_empty():
 		interior.add_action_tile(services, "会见航海士", _show_officer_roster.bind(true), false, "icon_talk")
+	if slot == 1 and game._visit_is_current() and game._open_facility_slot() == slot and game._port_interaction_available():
+		interior.add_action_tile(services, "牌局赌博", _open_tavern_gamble, false, "icon_gold").name = "TavernGambleTile"
 	if not game.recruitment_port().is_empty():
 		_add_recruitment(right)
 	if "inn_stay" in _action_ids():
@@ -1335,6 +1413,45 @@ func _show_facility() -> void:
 		var grid := interior.create_action_tile_grid(right, 2)
 		interior.add_action_tile(grid, "船队概览", _show_facility_fleet, false, "icon_fleet")
 	_add_fleet_stamp(right)
+
+
+func _open_tavern_gamble() -> void:
+	if is_instance_valid(_tavern_gamble_panel):
+		return
+	var table := _runtime_bridge.create_gamble_session(game)
+	if table == null:
+		_message("现在无法入座牌桌。", "warning")
+		return
+	var panel := GamblePanel.new()
+	_tavern_gamble_panel = panel
+	panel.bind_state(table, _portrait_region())
+	panel.balance_delta_requested.connect(_settle_gamble_delta)
+	panel.closed.connect(_close_tavern_gamble)
+	add_child(panel)
+	panel.open_over(_column)
+
+
+func _settle_gamble_delta(delta: int, summary: String) -> void:
+	var receipt := _runtime_bridge.apply_gamble_delta(game, delta, summary)
+	_save_receipt(receipt)
+
+
+func _close_tavern_gamble() -> void:
+	if is_instance_valid(_tavern_gamble_panel):
+		_retire_page(_tavern_gamble_panel)
+		_tavern_gamble_panel = null
+
+
+func _mount_shipyard(interior: Interior) -> void:
+	var panel := ShipyardPanel.new()
+	panel.name = "ShipyardMenuPanel"
+	_shipyard_panel = panel
+	panel.populate(game.shipyard_menu_snapshot())
+	panel.mount_split_wings(interior.left_wing_body(), interior.right_wing_body())
+	panel.action_requested.connect(func(action: String, payload: Dictionary):
+		if panel == _shipyard_panel:
+			_act(action, "", 8, 0, payload)
+	)
 
 
 func _show_facility_fleet() -> void:
@@ -1431,23 +1548,6 @@ func _add_fleet_stamp(side: VBoxContainer) -> void:
 		_label(rows, "　·　".join(details), 12).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
-func _open_fleet_fittings(crew: bool) -> void:
-	if crew:
-		_open_crew_allocation()
-		return
-	var window := preload("res://fleet_fit_window.gd").new()
-	window.name = "FleetFitWindow"
-	window.hide()
-	var host: VBoxContainer
-	if is_instance_valid(_interior):
-		window.theme = _interior.theme
-		if _interior.view_mode == Interior.Mode.FACILITY:
-			host = _open_ledger_page("维修与改装")
-	add_child(window)
-	window.completed.connect(_save_receipt.bind(true))
-	window.open(game, false, host)
-
-
 func _open_port_popup(title: String, minimum := Vector2(432, 0)) -> VBoxContainer:
 	_close_port_popup()
 	_popup_background = _interior if is_instance_valid(_interior) else _column
@@ -1461,6 +1561,8 @@ func _open_port_popup(title: String, minimum := Vector2(432, 0)) -> VBoxContaine
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_port_popup = shade
+	if is_instance_valid(sea):
+		_refresh_sailing_layout()
 	var center := CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.add_child(center)
@@ -1493,6 +1595,8 @@ func _close_port_popup() -> void:
 		_popup_focus.grab_focus()
 	_popup_background = null
 	_popup_focus = null
+	if is_instance_valid(sea):
+		_refresh_sailing_layout()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1543,7 +1647,7 @@ func _open_crew_allocation() -> void:
 	panel.allocation_confirmed.connect(_apply_crew_allocation.bind(roster))
 	panel.closed.connect(_close_port_popup)
 	body.add_child(panel)
-	var appointments := _button(body, "任命航海士", _open_officer_appointments)
+	var appointments := _button(body, "任命航海士", _show_officer_roster)
 	appointments.theme = _opening_theme
 
 
@@ -1556,54 +1660,16 @@ func _apply_crew_allocation(index: int, sailing: int, lookout: int, combat: int,
 		return
 	var navigation := roundi(sailing * 100.0 / total) if total > 0 else 0
 	var through_lookout := roundi((sailing + lookout) * 100.0 / total) if total > 0 else 0
-	if game.set_crew_watch(vessel.id, navigation, through_lookout - navigation):
+	var applied: bool
+	if game.is_at_sea():
+		var result := _runtime_bridge.execute_sea_command(game, "set_crew_watch", {"ship_id": vessel.id,
+			"navigation": navigation, "lookout": through_lookout - navigation, "battle": 100 - through_lookout}, sea)
+		applied = result.ok
+	else:
+		applied = game.set_crew_watch(vessel.id, navigation, through_lookout - navigation)
+	if applied:
 		_close_port_popup()
 		_save_receipt("已登记%s的船员分工。" % vessel.name)
-
-
-func _open_officer_appointments() -> void:
-	_close_port_popup()
-	var window := preload("res://fleet_fit_window.gd").new()
-	window.name = "FleetFitWindow"
-	window.theme = InteriorTheme.build_theme()
-	add_child(window)
-	window.completed.connect(_save_receipt)
-	window.open(game, true)
-	for field: Control in [window._first_label, window._first, window._second_label,
-			window._second, window._commit, window._estimate]:
-		field.hide()
-
-
-func _open_ledger_page(title: String) -> VBoxContainer:
-	var ledger := _interior.get_ledger_body()
-	var previous := ledger.get_node_or_null("LedgerPage")
-	if previous != null:
-		var close: Callable = previous.get_meta("close_page")
-		close.call()
-	var hidden: Array[Control] = []
-	for child: Control in ledger.get_children():
-		if child.visible:
-			child.hide()
-			hidden.append(child)
-	var scroll: ScrollContainer = ledger.get_parent()
-	var original_position := scroll.scroll_vertical
-	var subpage := VBoxContainer.new()
-	subpage.name = "LedgerPage"
-	ledger.add_child(subpage)
-	scroll.set_deferred("scroll_vertical", 0)
-	var close_page := func():
-		ledger.remove_child(subpage)
-		subpage.queue_free()
-		for child: Control in hidden:
-			child.show()
-		scroll.set_deferred("scroll_vertical", original_position)
-	subpage.set_meta("close_page", close_page)
-	var toolbar := HBoxContainer.new()
-	subpage.add_child(toolbar)
-	var heading := _label(toolbar, title, 15, InteriorTheme.COL_CRIMSON)
-	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_button(toolbar, "返回账簿", close_page)
-	return subpage
 
 
 func _foreign_room_art(slot: int) -> String:
@@ -1622,18 +1688,53 @@ func _has_room_story() -> bool:
 		or (game.location == "church" and not game._enrico)
 
 
-func _show_port_dialogue(scene := {}) -> void:
-	var title := game.title_text()
-	var interior := _mount_interior(Interior.Mode.STORY, title)
-	interior.set_dialogue_visible(false)
-	if scene.is_empty():
-		scene = Choreography.recorded_room(_opening_replays())
+func _start_facility_story() -> void:
+	if game.captain_id != "joao" or not game._commissioned or game._departed or not game._story_quiet():
+		return
+	# The story stage plays the arrival itself, including the walk in from the door.
+	match game.location:
+		"inn": game.act("tavern_gift")
+		"home": game.act("night_visit")
+
+
+func _room_dialogue_scene() -> Dictionary:
+	if not _has_room_story():
+		return _facility_opening_replay() if _is_facility() else {}
+	var scene := Choreography.recorded_room(_opening_replays())
 	if scene.is_empty():
 		scene = Choreography.get_scene(_opening_scene_id())
+	return {"id": ""} if scene.is_empty() else scene
+
+
+func _refresh_room_dialogue() -> bool:
+	if page != "play" or story_preview_active or not is_instance_valid(_interior) \
+			or _interior.view_mode != Interior.Mode.STORY or not is_instance_valid(_live_stage) \
+			or _interior._live_stage != _live_stage or game.is_at_sea() or game.voyage_lost \
+			or game.has_reached_ending() or game.otto.duel != null or game.campaign.duel != null \
+			or game.finale.is_duel() or game.crown.in_duel():
+		return false
+	var scene := _room_dialogue_scene()
+	if scene.is_empty() or _room_key(Interior.Mode.STORY, scene) != _live_room_key:
+		return false
+	_show_port_dialogue(scene, true)
+	return true
+
+
+func _show_port_dialogue(scene: Dictionary, reuse := false) -> void:
+	var title := game.title_text()
+	var interior := _interior if reuse else _mount_interior(Interior.Mode.STORY, title)
 	var turns := _story_turns(scene)
-	_mount_room_stage(interior, title, scene, str(turns[0].get("beat", "")))
-	_show_story_turn(interior, turns, 0, str(scene.get("introduction", "")))
-	_add_mask(interior._story_portrait, true)
+	var index := 0
+	if reuse:
+		_update_interior_status(title)
+		interior.set_story_notice(notice)
+		if _story_beat_target >= 0:
+			var beat := _story_beats[_story_beat_target]
+			index = maxi(0, turns.find_custom(func(row: Dictionary) -> bool: return row.get("beat", "") == beat))
+	else:
+		_mount_room_stage(interior, title, scene, str(turns[0].get("beat", "")))
+		_add_mask(interior._story_portrait, true)
+	_show_story_turn(interior, turns, index, str(scene.get("introduction", "")))
 
 
 func _opening_replays() -> Array:
@@ -1720,6 +1821,18 @@ func _opening_scene_id() -> String:
 	return ""
 
 
+func _room_key(mode: int, scene: Dictionary) -> Array:
+	var key := [game.get_instance_id(), game.location, game.current_port_id(), _facility_slot(),
+		game._active_visit.get("visit_id", -1), mode]
+	if mode == Interior.Mode.STORY:
+		key.append_array([game.ali.scene, game.otto.scene, game.campaign.scene, game.pietro.scene,
+			game.ernst.scene, game.finale.scene, game.nagasaki.scene, game.massawa.scene,
+			game.pursuit.scene, game.crown.scene, game.tavern_page >= 0, game.farewell_page >= 0,
+			game.mother_page >= 0])
+	key.append(scene.get("id", ""))
+	return key
+
+
 func _mount_room_stage(interior: Interior, title: String, scene := {}, first_beat := "") -> void:
 	var slot := _facility_slot()
 	var port := PortUIBridge.port_id(game)
@@ -1734,8 +1847,7 @@ func _mount_room_stage(interior: Interior, title: String, scene := {}, first_bea
 	if room.is_empty():
 		_set_interior_art(interior, _room_art(not game.crown.scene.is_empty()), title)
 		return
-	var key := [game.get_instance_id(), game.location, game.current_port_id(), slot,
-		game._active_visit.get("visit_id", -1), interior.view_mode, scene.get("id", "")]
+	var key := _room_key(interior.view_mode, scene)
 	var facility := interior.view_mode == Interior.Mode.FACILITY
 	if not is_instance_valid(_live_stage) or key != _live_room_key:
 		var same_visit := is_instance_valid(_live_stage) and key.slice(0, 5) == _live_room_key.slice(0, 5)
@@ -1848,12 +1960,23 @@ func _start_story_walk(stage: Stage, room: String, setup: Dictionary, scene: Dic
 	stage.beat_reached.connect(_advance_story_beat.bind(stage))
 	stage.motion_started.connect(_story_motion_started.bind(stage))
 	stage.motion_finished.connect(_story_motion_finished.bind(stage))
-	if scene.get("recorded", false) and not first_beat.is_empty():
+	if scene.get("recorded", false):
+		_skip_static_dialogue_handoffs(steps)
 		for index in range(1, steps.size()):
 			if steps[index].get("id") == first_beat and steps[index - 1].op == "replay":
 				steps = steps.slice(index - 1)
 				break
 	stage.play_steps(steps)
+
+
+func _skip_static_dialogue_handoffs(steps: Array) -> void:
+	for index in range(1, steps.size() - 1):
+		var replay: Dictionary = steps[index]
+		if replay.op != "replay" or steps[index - 1].op != "beat" or steps[index + 1].op != "beat":
+			continue
+		# Some pauses in the capture span a second or more with the cast holding its pose.
+		if replay.last > replay.first and replay.clip._poses_hold(replay.first, replay.last):
+			replay.first = replay.last
 
 
 func _advance_story_beat(beat: String, stage: Stage) -> void:
@@ -1962,7 +2085,7 @@ func _remove_interior() -> void:
 func _interior_top_command(command: String) -> void:
 	match command:
 		"officers": _show_officer_roster()
-		"crew": _open_fleet_fittings(true)
+		"crew": _open_crew_allocation()
 		"save": _save_manual()
 		"crt": _toggle_display()
 		"title": _return_to_title()
@@ -2066,7 +2189,6 @@ func _show_story_turn(interior: Interior, turns: Array[Dictionary], index: int, 
 		return
 	_story_revision += 1
 	var revision := _story_revision
-	interior.set_dialogue_visible(false)
 	var row := turns[index]
 	var beat := str(row.get("beat", ""))
 	if _live_room_key.size() > 6 and _live_room_key[-1] == "ernst_manor":
@@ -2079,13 +2201,20 @@ func _show_story_turn(interior: Interior, turns: Array[Dictionary], index: int, 
 	var portrait: Texture2D = row.get("portrait")
 	if portrait == null:
 		portrait = Portraits.for_person(speaker, game.captain_id, _portrait_region())
-	interior.set_story_dialogue(speaker, text, portrait, [], false)
+	interior.update_story_dialogue_in_place(speaker, text, portrait)
 	var side := interior.story_actions()
+	var focus := get_viewport().gui_get_focus_owner()
+	var refocus := is_instance_valid(focus) and side.is_ancestor_of(focus)
+	for old_action in side.get_children():
+		side.remove_child(old_action)
+		old_action.queue_free()
 	if index < turns.size() - 1:
 		_button(side, "继续", _invoke_story_button.bind(interior, revision,
 			_show_story_turn.bind(interior, turns, index + 1, introduction)), true)
 	else:
 		_add_story_actions(interior, revision, introduction)
+	if refocus:
+		interior._focus_story_actions.call_deferred()
 	if not is_instance_valid(_live_stage) or not interior.is_ancestor_of(_live_stage):
 		interior.set_dialogue_visible(true)
 		return
@@ -2159,7 +2288,6 @@ func _finish_story_turn(callback: Callable) -> void:
 	if is_instance_valid(_live_stage) and _interior.is_ancestor_of(_live_stage) and _story_beats.size() >= 2 \
 			and _story_beats[-1] == MDReplay.END_BEAT and _live_stage.current_beat == _story_beats[-2]:
 		_story_finish_action = callback
-		_interior.set_dialogue_visible(false)
 		_live_stage.resume_beat()
 	else:
 		callback.call()
@@ -2228,152 +2356,42 @@ func _add_donation_counter(side: VBoxContainer) -> void:
 	_add_counter_tile(side, amount, "捐款", func(): _act("worship_donate", "", 8, int(amount.value)), "icon_church")
 
 
-func _show_officer_roster(recruiting := false, pending_id := "") -> void:
-	var heading := "会见航海士" if recruiting else "航海士名册"
-	if is_instance_valid(_market_panel):
-		var body := _open_port_popup(heading, Vector2(470, 390))
-		var scroll := ScrollContainer.new()
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		body.add_child(scroll)
-		var roster := VBoxContainer.new()
-		roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		scroll.add_child(roster)
-		_populate_officer_roster(roster, recruiting, pending_id)
-		_button(body, "返回账簿", _close_port_popup)
-		return
-	if is_instance_valid(_interior) and _interior.view_mode == Interior.Mode.FACILITY:
-		var ledger_page := _open_ledger_page(heading)
-		var roster := VBoxContainer.new()
-		roster.name = "OfficerRoster"
-		ledger_page.add_child(roster)
-		_populate_officer_roster(roster, recruiting, pending_id)
-		return
-	var host: Control = _interior._safe_root if is_instance_valid(_interior) else _body
-	var sailing_before := is_instance_valid(sea) and sea.dialogue_paused
-	var before := host.get_node_or_null("OfficerRoster")
-	if is_instance_valid(sea) and before == null:
-		sea.dialogue_paused = true
-	if before != null:
-		sailing_before = before.get_meta("was_paused", false)
-		host.remove_child(before)
-		before.queue_free()
-	var panel := PanelContainer.new()
-	panel.name = "OfficerRoster"
-	panel.set_meta("was_paused", sailing_before)
-	panel.theme_type_variation = "LedgerPanel"
-	host.add_child(panel)
-	var layout := VBoxContainer.new()
-	panel.add_child(layout)
-	var toolbar := HBoxContainer.new()
-	layout.add_child(toolbar)
-	var title := _label(toolbar, heading, 23, InteriorTheme.COL_CRIMSON)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_button(toolbar, "关闭名册", func():
-		panel.queue_free()
-		if is_instance_valid(sea): sea.dialogue_paused = sailing_before
-	)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	layout.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	_populate_officer_roster(list, recruiting, pending_id)
+func _show_officer_roster(recruiting := false) -> void:
+	var metrics := PortLayout.compute(get_viewport_rect().size)
+	var inset := Vector2(maxf(metrics.safe_left, metrics.safe_right) + 12.0,
+		maxf(metrics.safe_top, metrics.safe_bottom) + 8.0)
+	var popup_size := (get_viewport_rect().size - inset * 2.0).min(Vector2(1024, 512))
+	var body := _open_port_popup("", popup_size)
+	var panel := OfficerPanel.new()
+	panel.name = "OfficerAssignmentPanel"
+	panel.open_roster(game.officer_roster_snapshot(), recruiting)
+	body.add_child(panel)
+	panel.action_requested.connect(_handle_officer_action.bind(panel))
+	(panel.find_child("CloseOfficerRoster", true, false) as Button).grab_focus()
 
 
-func _populate_officer_roster(list: VBoxContainer, recruiting: bool, pending_id: String) -> void:
-	var members := game.recruit_roster.officers()
-	var cap: int = game.recruit_roster.MAX_OFFICERS
-	var experience := game.voyage_experience
-	var captain := HBoxContainer.new()
-	list.add_child(captain)
-	_add_person_portrait(captain, Portraits.for_person(game.captain_name, game.captain_id), Vector2(40, 48))
-	_label(captain, "%s　航海等级 %d　战斗等级 %d" % [game.captain_name, experience.navigation, experience.combat], 20, InteriorTheme.COL_CRIMSON)
-	_label(list, "航海经验 %d　战斗经验 %d" % [experience.navigation_xp, experience.combat_xp], 17)
-	_label(list, "随行航海士　%d / %d" % [game.officer_capacity_count(), cap], 19, InteriorTheme.COL_CRIMSON)
-	for name in game.crew_names.slice(1):
-		var companion := HBoxContainer.new()
-		list.add_child(companion)
-		_add_person_portrait(companion, Portraits.for_person(name), Vector2(40, 48))
-		_label(companion, name, 17)
-	for officer in members:
-		_add_officer_profile(list, officer)
-		_label(list, "忠诚 %d　月薪 %d 金币" % [officer.loyalty, officer.wage], 17)
-	if not recruiting:
+func _handle_officer_action(action: String, payload: Dictionary, panel: OfficerPanel) -> void:
+	if not is_instance_valid(_port_popup) or not _port_popup.is_ancestor_of(panel):
 		return
-	for candidate in game.officer_offers():
-		_add_officer_profile(list, candidate)
-		var id: String = candidate.id
-		if pending_id == id:
-			_label(list, "月薪 %d 金币" % candidate.wage, 17)
-			_button(list, "同意雇用%s" % candidate.name, func():
-				if game.hire_officer(id): _record_officer_choice("%s已加入船队。" % candidate.name)
-			)
-			_button(list, "暂不雇用%s" % candidate.name, func(): _show_officer_roster(true))
-			continue
-		if int(candidate.facility) == 1:
-			var treat := _button(list, "请%s喝酒 · %d 金币" % [candidate.name, candidate.drink_cost], func():
-				if game.treat_officer(id): _record_officer_choice("请%s喝了一杯酒。" % candidate.name)
-			)
-			treat.disabled = game.balance < int(candidate.drink_cost)
-		if game.treasure_seller(id) and game.court.commission.phase==3:
-			var sale:=_button(list,"购买%s · 1000 金币"%game.royal_chart_name(),func():
-				if game.buy_treasure_chart(id):_record_officer_choice("已收到藏宝图。")
-			)
-			sale.disabled=game.balance<1000 or game.inventory.size()>=game.Outfitter.PACK_LIMIT
-		var invite := _button(list, "邀请%s" % candidate.name, func():
-			var response := game.officer_response(candidate)
-			if response.is_empty():
-				_show_officer_roster(true, id)
+	match action:
+		"close":
+			_close_port_popup()
+		"crew_allocation":
+			_open_crew_allocation()
+		_:
+			var applied: bool
+			if game.is_at_sea() and action in ["assign_crew_officer", "relieve_officer"]:
+				var result := _runtime_bridge.execute_sea_command(game, "assign_officer", {
+					"officer_id": payload.officer_id, "ship_id": payload.get("vessel_id", "flagship"),
+					"role": "reserve" if action == "relieve_officer" else payload.post}, sea)
+				applied = result.ok
 			else:
-				_message(response)
-		)
-		invite.disabled = game.officer_capacity_count() >= cap or (game.treasure_seller(id) and game.court.commission.phase<4)
-
-
-func _add_person_portrait(row: HBoxContainer, texture: Texture2D, minimum: Vector2) -> void:
-	if texture == null:
-		return
-	var portrait := TextureRect.new()
-	portrait.name = "PersonPortrait"
-	portrait.texture = texture
-	portrait.custom_minimum_size = minimum
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	row.add_child(portrait)
-	_add_mask(portrait, true)
-
-
-func _add_officer_profile(list: VBoxContainer, officer: Dictionary) -> void:
-	var row := HBoxContainer.new()
-	if _interior != null and _interior.is_ancestor_of(list):
-		var card := PanelContainer.new()
-		card.theme_type_variation = "InsetPanel"
-		list.add_child(card)
-		card.add_child(row)
-	else:
-		list.add_child(row)
-	_add_person_portrait(row, Portraits.for_officer(officer), Vector2(40, 48))
-	var details := VBoxContainer.new()
-	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(details)
-	_label(details, officer.name, 20, InteriorTheme.COL_CRIMSON)
-	var stats: Dictionary = officer.get("stats", {})
-	var values := PackedStringArray()
-	for field in stats:
-		values.append("%s %s" % [field, stats[field]])
-	if not values.is_empty():
-		_label(details, "　".join(values), 17).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-
-
-func _record_officer_choice(message: String) -> void:
-	_render()
-	if _autosave():
-		_message(message)
-	_show_officer_roster(true)
+				applied = game.apply_officer_action(action, payload)
+			if applied:
+				_save_receipt("")
+			else:
+				game.consume_notice()
+			panel.populate(game.officer_roster_snapshot())
 
 
 func _pause_for_sea_window(window: Window) -> void:
@@ -2385,82 +2403,135 @@ func _pause_for_sea_window(window: Window) -> void:
 	)
 
 
-func _open_sea_watch() -> void:
-	if not is_instance_valid(sea) or sea.dialogue_paused: return
-	var window := AcceptDialog.new()
-	window.title = "海面观测"
-	window.ok_button_text = "返回航行"
-	window.close_requested.connect(window.queue_free)
-	window.confirmed.connect(window.queue_free)
-	add_child(window)
-	_pause_for_sea_window(window)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	window.add_child(scroll)
-	var body := VBoxContainer.new()
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(body)
-	var land := sea.watch_land()
-	if not land.is_empty():
-		_label(body, "港口　" + "、".join(land), 18, InteriorTheme.COL_PAPER_HI)
-	var fleets := sea.watch_contacts()
-	for contact in fleets:
-		_label(body, "%s　%s" % [str(contact.name), str(contact.affiliation)], 18, InteriorTheme.COL_PAPER_HI)
-	if land.is_empty() and fleets.is_empty():
-		_label(body, "视野内没有可辨认的港口或舰队。", 18, InteriorTheme.COL_PAPER_HI)
-	var position := sea._ship
-	var result := _label(body, "", 18, InteriorTheme.COL_PAPER_HI)
-	for item in Opening.SeaObservation.instruments(game.inventory):
-		var reading := Opening.SeaObservation.bearing(position, int(item.detail))
-		_button(body, "使用" + str(item.name), func(): result.text = reading)
-	if game.sailing_weather.oil_days > 0:
-		_label(body,"圣香油防护剩余 %d 天" % game.sailing_weather.oil_days,17,InteriorTheme.COL_PAPER_HI)
-	if Opening.Outfitter.POCKET_WATCH in game.inventory:
-		_button(body,"使用怀表",func(): result.text = Opening.Seville.clock_text(game.seville_tick))
-	if Opening.Outfitter.CAT in game.inventory:
-		_button(body,"看看猫",func(): result.text = "喵——")
-	var displayed := {}
-	for item: String in game.inventory:
-		if not displayed.has(item) and Opening.Outfitter.identify(item).get("kind", -1) == Opening.Outfitter.CONSUMABLE_KIND:
-			displayed[item] = true
-			_button(body,"使用" + item,func():
-				if game.use_sea_consumable(item, position):
-					_refresh_sailing_status()
-					_autosave()
-					window.hide()
-					window.queue_free()
-			)
-	var maps := Opening.TreasureCharts.held(game.inventory)
-	if not maps.is_empty():
-		_button(body,"藏宝图",_show_sea_charts.bind(body,maps))
-	window.popup_centered_clamped(Vector2i(420, 330), 0.9)
+func _open_sea_commands(initial_page: String) -> void:
+	if game == null or not game.is_at_sea() or not is_instance_valid(sea) or sea.dialogue_paused:
+		return
+	var panel := SeaPanel.new()
+	panel.populate(_runtime_bridge.sea_commands_snapshot(game, sea))
+	panel.roster_actions = {"crew": _open_sea_roster.bind(false), "officers": _open_sea_roster.bind(true)}
+	panel.command_requested.connect(_run_sea_command)
+	panel.closed.connect(_close_sea_commands)
+	_sea_commands_panel = panel
+	sea.dialogue_paused = true
+	add_child(panel)
+	panel.open_over(_column, initial_page)
+	_refresh_sailing_layout()
 
 
-func _show_sea_charts(previous: VBoxContainer, maps: Array[String]) -> void:
-	previous.hide()
-	var reader := VBoxContainer.new()
-	reader.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	previous.get_parent().add_child(reader)
-	_show_sea_chart_list(reader,previous,maps)
+func _close_sea_commands() -> void:
+	if not is_instance_valid(_sea_commands_panel):
+		return
+	_retire_page(_sea_commands_panel)
+	_sea_commands_panel = null
+	if is_instance_valid(sea):
+		sea.dialogue_paused = false
+		_refresh_sailing_layout()
 
 
-func _show_sea_chart_list(reader: VBoxContainer, previous: VBoxContainer, maps: Array[String]) -> void:
-	_clear(reader)
-	reader.add_child(Opening.TreasureCharts.selector(maps,_show_sea_treasure_chart.bind(reader,previous,maps)))
-	_button(reader,"返回观测",func():
-		reader.hide()
-		reader.queue_free()
-		previous.show()
-	)
+func _open_sea_roster(officers: bool) -> void:
+	_close_sea_commands()
+	if officers:
+		_show_officer_roster()
+	else:
+		_open_crew_allocation()
 
 
-func _show_sea_treasure_chart(chart: String, reader: VBoxContainer, previous: VBoxContainer, maps: Array[String]) -> void:
-	var site := game.treasure_chart_site(chart)
-	if site.x < 0: return
-	_clear(reader)
-	_label(reader,chart,20,InteriorTheme.COL_PAPER_HI)
-	reader.add_child(Opening.TreasureCharts.picture(site))
-	_button(reader,"收起藏宝图",_show_sea_chart_list.bind(reader,previous,maps))
+func _run_sea_command(command: String, payload: Dictionary) -> void:
+	if not is_instance_valid(_sea_commands_panel) or not is_instance_valid(sea):
+		return
+	var before := game._sea_days * Opening.DAY_TICKS + game.seville_tick
+	var result := _runtime_bridge.execute_sea_command(game, command, payload, sea)
+	if result.has("battle_engine"):
+		_close_sea_commands()
+		_start_negotiated_battle(result.battle_engine, int(result.battle.opponent_fleet.nation))
+		return
+	if result.get("code") == "rations_set":
+		game.sea_ration_percent = {"food": result.endurance.food.percent, "water": result.endurance.water.percent}
+	if result.ok and command not in ["lookout", "survey", "inspect_fleet", "negotiate_greet"]:
+		var elapsed := game._sea_days * Opening.DAY_TICKS + game.seville_tick - before
+		if elapsed > 0:
+			_advance_sea_fleets(elapsed)
+		if game.voyage_lost or game.sea_event_active or not game.pending_forecast.is_empty() or not game._port_interaction_available():
+			_close_sea_commands()
+			var position := sea.ship_state()
+			_render()
+			if is_instance_valid(sea):
+				sea.restore_ship(position)
+			_autosave()
+			return
+		_refresh_sailing_status()
+		_autosave()
+	var snapshot := _runtime_bridge.sea_commands_snapshot(game, sea)
+	snapshot.message = result.message
+	if result.get("code") == "chart_read" and result.has("position"):
+		snapshot.chart = {"name": Opening.Outfitter.item(result.item_id).name, "position": result.position}
+	elif result.get("code") == "time_read":
+		snapshot.message = Opening.Seville.clock_text(result.tick)
+	_sea_commands_panel.populate(snapshot)
+
+
+func _start_negotiated_battle(engine: NegotiatedBattle.HexBattle, enemy_nation: int) -> void:
+	sea.dialogue_paused = true
+	_hide_sailing_view()
+	_column.process_mode = Node.PROCESS_MODE_DISABLED
+	_column.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	_negotiated_battle = NegotiatedBattle.new()
+	_negotiated_battle.name = "NegotiatedFleetBattle"
+	_negotiated_battle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_negotiated_battle)
+	_negotiated_battle.open_battle(engine, game.captain_id)
+	_negotiated_battle.settlement_requested.connect(_settle_negotiated_battle.bind(enemy_nation))
+	_add_mask(_negotiated_battle)
+	_update_display()
+	music.set_context(page, game, true)
+
+
+func _settle_negotiated_battle(enemy_nation: int) -> void:
+	if _negotiated_settlement == null:
+		var world := _runtime_bridge.sync_from_legacy(game, sea)
+		var report := _negotiated_battle.apply_result(world)
+		if not report.ok:
+			_negotiated_battle.settlement_failed("当前无法结算这场海战。")
+			return
+		_negotiated_settlement = world
+		_negotiated_receipt = report
+	if not _runtime_bridge.sync_back_to_legacy(game, _negotiated_settlement):
+		_negotiated_battle.settlement_failed("航程状态暂时无法同步，请重新确认海战结算。")
+		return
+	var receipt: String
+	match _negotiated_receipt.outcome:
+		"win":
+			game.court.record_naval_victory(enemy_nation)
+			if game.captain_id == "catalina":
+				game.campaign.ordinary_win()
+			var prizes := _negotiated_receipt.prizes.filter(func(prize: Dictionary) -> bool: return prize.action == "recruit") as Array
+			receipt = "海战获胜，实收 %d 金币，接收 %d 艘缴获船。" % [_negotiated_receipt.gold, prizes.size()]
+		"loss": receipt = "旗舰战败，海战损失已登记。"
+		"retreat": receipt = "舰队已撤离，海战损失已登记。"
+		_: receipt = "双方休战，海战损失已登记。"
+	game.consume_notice()
+	_close_negotiated_battle()
+	music.set_context(page, game)
+	if game.voyage_lost:
+		_render()
+	else:
+		_refresh_sailing_status()
+	_save_receipt(receipt)
+
+
+func _close_negotiated_battle() -> void:
+	if not is_instance_valid(_negotiated_battle):
+		return
+	_retire_page(_negotiated_battle)
+	_negotiated_battle = null
+	_negotiated_settlement = null
+	_negotiated_receipt.clear()
+	_column.process_mode = Node.PROCESS_MODE_INHERIT
+	_column.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	if is_instance_valid(sea):
+		sea.dialogue_paused = false
+		sea.show()
+		_refresh_sailing_layout()
 
 
 func _open_voyage_chart() -> void:
@@ -2627,6 +2698,7 @@ func _mount_touch_hud() -> void:
 		hud = null
 		return
 	hud_bridge.chart_requested.connect(_open_voyage_chart)
+	hud_bridge.sea_commands_requested.connect(_open_sea_commands)
 	hud_bridge.dock_requested.connect(func() -> void:
 		if is_instance_valid(sea):
 			sea.request_dock()
@@ -2636,7 +2708,8 @@ func _refresh_sailing_layout() -> void:
 	if not is_instance_valid(sea):
 		return
 	var show_hud := is_instance_valid(hud) and PortLayout.compute(get_viewport_rect().size).is_touch_profile \
-		and sea.is_visible_in_tree() and not is_instance_valid(_sea_dialogue)
+		and sea.is_visible_in_tree() and not is_instance_valid(_sea_dialogue) \
+		and not is_instance_valid(_sea_commands_panel) and not is_instance_valid(_port_popup)
 	if is_instance_valid(hud):
 		hud.visible = show_hud
 	if is_instance_valid(_sea_chart_button):
@@ -3067,7 +3140,31 @@ func _inspect_shop_item(action: String) -> void:
 	dialog.popup_centered_clamped(Vector2i(420,210),0.9)
 
 
-func _act(id: String, prize_name := "", inn_hour: int = 8, donation: int = 0) -> void:
+func _act(id: String, prize_name := "", inn_hour: int = 8, donation: int = 0, yard_payload := {}) -> void:
+	if is_instance_valid(_inn_sleep_layer):
+		return
+	if id in ["inn_stay", "inn_sleep"]:
+		_start_inn_sleep(inn_hour)
+	elif not yard_payload.is_empty():
+		_act_shipyard(id, yard_payload)
+	else:
+		_apply_action(id, prize_name, inn_hour, donation)
+
+
+func _act_shipyard(id: String, payload: Dictionary) -> void:
+	if not is_instance_valid(_shipyard_panel):
+		return
+	if game.apply_shipyard_menu_action(id, payload):
+		_save_receipt("")
+	else:
+		var receipt := game.consume_notice()
+		if not receipt.is_empty():
+			_message(receipt, "warning")
+	_shipyard_panel.populate(game.shipyard_menu_snapshot())
+	_update_interior_status(_interior._lbl_room_title.text)
+
+
+func _apply_action(id: String, prize_name: String, inn_hour: int, donation: int) -> void:
 	var ship_position := sea.ship_state() if is_instance_valid(sea) else {}
 	var before := game.location
 	var before_slot := _facility_slot()
@@ -3155,6 +3252,8 @@ func _navigate(target: String) -> void:
 
 
 func _return_to_title() -> void:
+	if is_instance_valid(_inn_sleep_layer):
+		return
 	if page == "play" and not _autosave():
 		return
 	game = null
@@ -3317,7 +3416,13 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST] and page == "play" and is_instance_valid(game):
 		_autosave()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_inside_tree():
-		if page == "title":
+		if is_instance_valid(_tavern_gamble_panel):
+			_tavern_gamble_panel._leave()
+		elif is_instance_valid(_sea_commands_panel):
+			_close_sea_commands()
+		elif is_instance_valid(_port_popup):
+			_close_port_popup()
+		elif page == "title":
 			get_tree().quit()
 		else:
 			_return_to_title()
@@ -3339,7 +3444,45 @@ func _lodging_counter(side: VBoxContainer) -> void:
 	hour.value = 8
 	hour.suffix = "时"
 	hour.update_on_text_changed = true
-	_add_counter_tile(side, hour, "住宿至次日", func(): _act("inn_stay", "", int(hour.value)), "icon_inn")
+	# The integrated host owns the curtain. Mount the tile before wiring its action.
+	var stay := _add_counter_tile(side, hour, "住宿至次日", Callable(), "icon_inn")
+	stay.pressed.connect(func(): _act("inn_stay", "", int(hour.value)))
+
+
+func _start_inn_sleep(wake_hour: int) -> void:
+	if wake_hour < 0 or wake_hour > 23 or "inn_stay" not in _action_ids():
+		return
+	_inn_sleep_layer = CanvasLayer.new()
+	_inn_sleep_layer.name = "InnSleepTransition"
+	_inn_sleep_layer.layer = 100
+	add_child(_inn_sleep_layer)
+	var curtain := Music.SleepCurtain.new()
+	curtain.color = Color.BLACK
+	curtain.modulate.a = 0.0
+	_inn_sleep_layer.add_child(curtain)
+	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var morning := _label(curtain, "一夜好眠…… 次日 %02d:00" % wake_hour, 20, InteriorTheme.COL_GOLD_HI)
+	morning.name = "WakeNotice"
+	morning.add_theme_font_override("font", InteriorTheme.get_font())
+	morning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	morning.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	morning.modulate.a = 0.0
+	morning.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var headless := DisplayServer.get_name() == "headless"
+	var fade_time := 0.0 if headless else Music.SLEEP_FADE_SECONDS
+	await create_tween().tween_property(curtain, "modulate:a", 1.0, fade_time).finished
+	music.stream_paused = true
+	var duration := music.play_inn_sleep_jingle()
+	_apply_action("inn_stay", "", wake_hour, 0)
+	var wake := create_tween().set_parallel()
+	wake.tween_property(morning, "modulate:a", 1.0, fade_time).set_delay(0.0 if headless else Music.SLEEP_BLACK_LEAD_SECONDS)
+	wake.tween_interval(0.0 if headless else duration)
+	await wake.finished
+	await create_tween().tween_property(curtain, "modulate:a", 0.0, fade_time).finished
+	_inn_sleep_layer.queue_free()
+	_inn_sleep_layer = null
+	music.stream_paused = music.muted
 
 
 func _investment_counter(side: VBoxContainer) -> void:

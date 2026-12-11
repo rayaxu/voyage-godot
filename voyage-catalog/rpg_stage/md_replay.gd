@@ -5,6 +5,9 @@ extends RefCounted
 const TILE := 16.0
 const PLAYER_SAT := 53
 const END_BEAT := "replay_end"
+const TEXT_HANDOFF_FRAMES := 8
+# These layouts use the manor backdrop but have a different native threshold.
+const MANOR_THRESHOLDS := {10: Vector2(8, 9), 24: Vector2(8, 12), 25: Vector2(7, 13)}
 
 var source: Dictionary
 var fps: float
@@ -41,7 +44,12 @@ func steps() -> Array:
 	var beats: Array = source.steps.filter(func(op: Dictionary) -> bool: return op.op == "beat")
 	for beat: Dictionary in beats:
 		var frame := maxi(cursor, _settled_frame(int(beat.rom_frames[0])))
-		result.append(_segment(cursor, frame))
+		# The text renderer can take a few VBlanks between two static lines.
+		# Do not turn that handoff into a stage movement and hide the scroll.
+		var first := cursor
+		if not result.is_empty() and frame - cursor <= TEXT_HANDOFF_FRAMES and _poses_hold(cursor, frame):
+			first = frame
+		result.append(_segment(first, frame))
 		var id := str(beat.rom_address) if beat.dialogue_id == null else "%04d" % int(beat.dialogue_id)
 		result.append({"op": "beat", "id": id})
 		# Drop the recorded player's reading time. The next motion keeps its own timing.
@@ -69,6 +77,14 @@ func _settled_frame(frame: int) -> int:
 
 func _segment(first: int, last: int) -> Dictionary:
 	return {"op": "replay", "clip": self, "first": first, "last": last}
+
+
+func _poses_hold(first: int, last: int) -> bool:
+	var initial := poses_at(first)
+	for frame in range(first + 1, last + 1):
+		if poses_at(frame) != initial:
+			return false
+	return true
 
 
 func poses_at(frame: int) -> Dictionary:
@@ -101,8 +117,14 @@ func scroll_at(frame: int) -> Vector2:
 	return Vector2(-float(row[5]), float(row[6]))
 
 
-func room_offset(canonical_crop: Array) -> Vector2:
-	return _crop - (_pair(canonical_crop) / TILE).floor() * TILE
+func room_offset(room: Dictionary) -> Vector2:
+	var map_index := int(source.get("map", {}).get("rom_map_index", -1))
+	if source.get("room_id") == "manor" and MANOR_THRESHOLDS.has(map_index):
+		return (_pair(room["door_cell"]) - MANOR_THRESHOLDS[map_index]) * TILE
+	# Undo the capture's grid offset, then convert from the MD viewport into
+	# the cropped texture and finally into the room's (possibly negative) grid.
+	var crop := _pair(room.get("source", {}).get("viewport_crop_px", [0, 0]))
+	return _crop - crop - _pair(room["grid_origin_px"])
 
 
 static func _pair(pair: Array) -> Vector2:

@@ -13,7 +13,7 @@ const DuelView := preload("res://joao_duel_view.gd")
 const InteriorTheme := preload("res://interior_ui/scripts/interior_ui_theme.gd")
 const PC := Vector2i(960, 540)
 const S23U := Vector2i(1158, 540)
-const BATTLE_PC_PNG := "F:/dsh/tools/godot-appdata/r4-battle-pc.png"
+const BATTLE_PC_PNG := "r4-battle-pc.png"
 
 var _viewport: SubViewport
 var _gpu := false
@@ -41,6 +41,9 @@ func _run() -> void:
 		if resolution == S23U:
 			await _test_sailing_hud()
 			await _test_helm()
+		else:
+			await _test_pc_keyboard()
+			await _test_pc_ports_and_drag()
 		await _test_battle(resolution == S23U)
 		await _test_duel(resolution == S23U)
 		_viewport.free()
@@ -53,7 +56,7 @@ func _finish() -> void:
 	quit(1 if _failures > 0 else 0)
 
 
-func _test_sailing_hud() -> void:
+func _mount_sailing_opening() -> OpeningView:
 	var game := Game.new()
 	game.location = "pier"
 	game._ship = true
@@ -69,6 +72,12 @@ func _test_sailing_hud() -> void:
 	opening.page = "play"
 	opening.crt = false
 	_mount(opening)
+	return opening
+
+
+func _test_sailing_hud() -> void:
+	var opening := _mount_sailing_opening()
+	var game: Game = opening.game
 	var hud: SailingHUD = opening.hud
 	var sea: Sea = opening.sea
 	_check(is_instance_valid(hud) and is_instance_valid(sea), "the game mounts the HUD on the actual sea chart")
@@ -128,6 +137,20 @@ func _test_sailing_hud() -> void:
 	_check(not hud.log_banner.visible and hud.log_label.text.is_empty(), "timed report clears and collapses")
 	hud.show_log_message(" ")
 	_check(not hud.log_banner.visible, "empty report keeps the chart clear")
+	_check(hud_buttons.all(func(button: Button) -> bool: return button.focus_mode == Control.FOCUS_NONE),
+		"#19 every SailingHUD button leaves keyboard focus available to the helm")
+	_tap(hud.btn_sail_stop.get_global_rect().get_center(), true)
+	_check(sea.sail_level == 0 and hud.btn_sail_stop.button_pressed, "#19 HUD stop anchors the flagship")
+	var start := sea.ship_position()
+	_key(KEY_A, true)
+	sea._physics_process(1.0 / 60.0)
+	_key(KEY_A, false)
+	_check(sea.ship_position().x < start.x and sea.sail_level == 2 and hud.btn_sail_full.button_pressed
+		and not hud.btn_sail_stop.button_pressed and not hud.btn_sail_half.button_pressed,
+		"#19 a single keyboard tick raises full sail in the sea and HUD after a HUD tap")
+	_tap(hud.btn_dock.get_global_rect().get_center(), true)
+	_check(game.location == "pier", "#19 the SailingHUD dock button returns the live voyage to Lisbon")
+	await _settle()
 	opening.free()
 
 
@@ -180,7 +203,7 @@ func _test_helm() -> void:
 	_touch(origin, 3, true)
 	_touch(origin, 3, false, true)
 	_drag(origin + Vector2(-30, 0), 3)
-	_check(not sea._sailing_to_point and sea._touch_course == Vector2.ZERO, "canceled touch cannot leave steering held")
+	_check(not sea._sailing_to_point and sea._pointer_course == Vector2.ZERO, "canceled touch cannot leave steering held")
 	_tap(origin, true)
 	_check(sea._sailing_to_point and sea._destination.is_equal_approx(waypoint), "short Android tap keeps its exact waypoint after release")
 	await create_timer(0.27).timeout
@@ -193,18 +216,198 @@ func _test_helm() -> void:
 func _test_coastal_route(sea: Sea) -> void:
 	sea.depart_from("lisbon")
 	for waypoint: Vector2 in [Vector2(118, 360), Vector2(116.5, 376.5), Vector2(138.5, 376.5),
-			Vector2(138.5, 374.5), Sea.SEVILLE]:
+			Vector2(138.5, 374.5)]:
 		_tap(sea._project(waypoint, sea._map_rect()), true)
-		for tick in 200:
-			if not sea._sailing_to_point:
-				break
-			sea._step_helm(Vector2.ZERO, 0.10)
-		var expected := Sea.SEVILLE_ANCHORAGE if waypoint == Sea.SEVILLE else waypoint
-		_check(sea.ship_position().distance_to(expected) < 0.025, "first coastal route reaches %s by touch" % expected)
+		_run_chart_course(sea)
+		_check(sea.ship_position().distance_to(waypoint) < 0.025, "first coastal route reaches %s by touch" % waypoint)
 	var arrivals: Array[String] = []
 	sea.arrived.connect(func(id: String): arrivals.append(id))
-	sea.request_dock()
-	_check(arrivals == ["seville"], "the Seville pier still snaps and signals docking")
+	_tap(sea._project(Sea.SEVILLE, sea._map_rect()), true)
+	_check(_run_chart_course(sea) and arrivals == ["seville"] and sea.can_dock(),
+		"#19 Android taps the Seville land icon and automatically docks once")
+
+
+func _test_pc_keyboard() -> void:
+	var opening := _mount_sailing_opening()
+	var sea: Sea = opening.sea
+	var game: Game = opening.game
+	sea.set_physics_process(false)
+	await _settle()
+	var start := Vector2(113.25, 361.25)
+	_check(_place_ship(sea, start), "#19 PC keyboard starts in open water")
+	game.sailing_weather.period = floori((game._bank_elapsed_days * 48 + game.seville_tick) / 8.0)
+	game.sailing_weather.strength = 5
+	var top_button: Button = opening._mode
+	_tap(top_button.get_global_rect().get_center(), false)
+	_check(top_button.has_focus(), "#19 clicking the real PC top bar gives it GUI focus")
+	var compass := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN,
+		Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
+	for keys: Array in [[KEY_A, KEY_D, KEY_W, KEY_S], [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]]:
+		for direction: Vector2 in compass:
+			_place_ship(sea, start)
+			sea.sail_level = 0
+			var chord: Array[int] = []
+			if direction.x != 0:
+				chord.append(keys[0] if direction.x < 0 else keys[1])
+			if direction.y != 0:
+				chord.append(keys[2] if direction.y < 0 else keys[3])
+			var names: PackedStringArray = []
+			for key in chord:
+				names.append(OS.get_keycode_string(key))
+				_key(key, true)
+			sea._physics_process(1.0 / 60.0)
+			var travel := sea.ship_position() - start
+			var expected := direction.normalized()
+			_check(sea.sail_level == 2 and travel.length() > 0.001 and travel.normalized().dot(expected) > 0.999
+				and sea.ship_heading().is_equal_approx(expected) and top_button.has_focus(),
+				"#19 %s raises full sail and moves %s in one tick with GUI focus" % ["+".join(names), direction])
+			for key in chord:
+				_key(key, false)
+	var released := sea.ship_position()
+	sea._physics_process(1.0 / 60.0)
+	_check(sea.ship_position() == released, "#19 releasing all keys ends keyboard steering")
+	sea.sail_level = 0
+	sea.dialogue_paused = true
+	_key(KEY_W, true)
+	sea._physics_process(1.0 / 60.0)
+	_key(KEY_W, false)
+	_check(sea.sail_level == 0 and sea.ship_position() == released, "#19 a paused dialogue keeps the helm anchored")
+	sea.dialogue_paused = false
+	sea.set_physics_process(true)
+	_key(KEY_W, true)
+	await physics_frame
+	await physics_frame
+	_key(KEY_W, false)
+	sea.set_physics_process(false)
+	_check(sea.sail_level == 2 and sea.ship_position().y < released.y,
+		"#19 the live physics scheduler moves the flagship after a viewport key event")
+	sea.depart_from("lisbon")
+	var icon := sea.get_global_transform_with_canvas() * sea._project(Sea.PORT, sea._map_rect())
+	_tap(icon, false)
+	_check(game.location == "pier", "#19 the PC chart's Lisbon icon returns the live voyage to port")
+	await _settle()
+	opening.free()
+
+
+func _test_pc_ports_and_drag() -> void:
+	var sea := Sea.new()
+	_mount(sea)
+	sea.set_physics_process(false)
+	await _settle()
+	var arrivals: Array[String] = []
+	sea.returned_to_lisbon.connect(func(): arrivals.append("lisbon"))
+	sea.arrived.connect(func(id: String): arrivals.append(id))
+	sea.sail_level = 0
+	_tap(sea._project(Sea.PORT, sea._map_rect()), false)
+	_check(not sea._is_water(Sea.PORT) and sea.sail_level == 2 and arrivals == ["lisbon"]
+		and not sea._sailing_to_point, "#19 clicking Lisbon's land icon in range immediately docks once")
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, true, true)
+	_key(KEY_ENTER, false)
+	_check(arrivals == ["lisbon", "lisbon"], "#19 Enter docks once with keyboard repeat")
+
+	var offshore := Vector2(113.25, 358.25)
+	_check(_place_ship(sea, offshore) and not sea.can_dock(), "#19 offshore Lisbon fixture is outside docking range")
+	sea.sail_level = 0
+	_tap(sea._project(Sea.PORT, sea._map_rect()), false)
+	_check(sea.sail_level == 2 and sea._sailing_to_point and sea._auto_dock_port_id == 0
+		and arrivals.size() == 2, "#19 offshore click raises sails and plots Lisbon's water berth")
+	_check(_run_chart_course(sea) and arrivals == ["lisbon", "lisbon", "lisbon"] and sea.can_dock(),
+		"#19 Lisbon auto-docks once on entering berth range")
+
+	var west_of_iberia := Vector2(116.25, 363.25)
+	_check(_place_ship(sea, west_of_iberia) and not sea._is_water(Sea.SEVILLE)
+		and not sea._clear_water_segment(west_of_iberia, Sea.SEVILLE_ANCHORAGE),
+		"#19 the direct route to Seville crosses the Iberian shore")
+	_tap(sea._project(Sea.SEVILLE, sea._map_rect()), false)
+	_check(sea._auto_dock_port_id == 1 and not sea._route.is_empty()
+		and sea._destination == Sea.SEVILLE_ANCHORAGE, "#19 clicking Seville plots a water route around the coast")
+	sea._physics_process(0.1)
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(sea.ship_state()))
+	var old_waypoint := saved.duplicate()
+	old_waypoint.erase("target_port_id")
+	_check(sea.restore_ship(old_waypoint) and sea._sailing_to_point and sea._auto_dock_port_id == -1,
+		"#19 older saves still restore their water waypoint")
+	_check(sea.restore_ship(saved) and sea._auto_dock_port_id == 1 and not sea._route.is_empty(),
+		"#19 a saved automatic Seville course rebuilds the coastal detour")
+	_check(_run_chart_course(sea) and arrivals.back() == "seville" and arrivals.size() == 4 and sea.can_dock(),
+		"#19 the detour stays in water and docks at Seville once")
+
+	sea.depart_from("bordeaux")
+	var chart := sea._map_rect()
+	var pin := sea._project(Sea.BORDEAUX, chart)
+	var label := sea._port_label_rect("波尔多", pin, chart.size.x / sea._visible_chart().size.x)
+	_tap(Vector2(label.end.x - 1, label.position.y + 1), false)
+	_check(arrivals.back() == "bordeaux" and arrivals.size() == 5, "#19 clicking the visible Bordeaux name docks")
+	sea.depart_from("pier_3")
+	var berth_cell := sea.ship_position() + Vector2(0.25, 0.25)
+	_tap(sea._project(berth_cell, sea._map_rect()), false)
+	_check(arrivals.back() == "pier_3" and arrivals.size() == 6, "#19 regional berth clicks keep their existing docking signal")
+	sea.depart_from("pier_98")
+	var locked: Dictionary = Sea.PORTS.data[98]
+	_tap(sea._project(Vector2(locked.x, locked.y), sea._map_rect()), false)
+	_check(not sea.can_dock() and sea._auto_dock_port_id == -1 and arrivals.size() == 6,
+		"#19 port clicks respect the existing Japan unlock")
+
+	_place_ship(sea, offshore)
+	var port_pin := sea._project(Sea.PORT, sea._map_rect())
+	_tap(port_pin, false)
+	_key(KEY_A, true)
+	_check(not sea._sailing_to_point and sea._auto_dock_port_id == -1, "#19 a direction press clears auto-docking before the next tick")
+	_key(KEY_A, false)
+	_tap(port_pin, false)
+	sea.sail_level = 0
+	_mouse_button(port_pin, true)
+	var drag := port_pin + Vector2(-48, 0)
+	_mouse_motion(drag, 0, MOUSE_BUTTON_MASK_LEFT)
+	sea._physics_process(0.08)
+	_check(sea.sail_level == 2 and sea.ship_position().x < offshore.x and sea.ship_heading() == Vector2.LEFT
+		and not sea._sailing_to_point and sea._auto_dock_port_id == -1 and arrivals.size() == 6,
+		"#19 PC left drag takes the helm from automatic docking and raises sail")
+	drag = port_pin + Vector2(0, 45)
+	_mouse_motion(drag, 0, MOUSE_BUTTON_MASK_LEFT)
+	var before_turn := sea.ship_position()
+	sea._physics_process(0.08)
+	_check(sea.ship_position().y > before_turn.y and sea.ship_heading() == Vector2.DOWN,
+		"#19 the held mouse can change course continuously")
+	_mouse_button(drag, false)
+	var released := sea.ship_position()
+	sea._physics_process(0.08)
+	_check(sea.ship_position() == released and arrivals.size() == 6, "#19 releasing a drag stops steering and leaves the ship at sea")
+	sea.sail_level = 0
+	var waypoint := Vector2(111.25, 365.25)
+	_tap(sea._project(waypoint, sea._map_rect()), false)
+	_check(sea.sail_level == 2 and sea._sailing_to_point and sea._auto_dock_port_id == -1
+		and sea._destination.is_equal_approx(waypoint), "#19 a PC water click still raises sail and sets an ordinary waypoint")
+	sea.depart_from("lisbon")
+	port_pin = sea._project(Sea.PORT, sea._map_rect())
+	_mouse_button(port_pin, true)
+	_mouse_motion(port_pin + Vector2(-48, 0), 0, MOUSE_BUTTON_MASK_LEFT)
+	_mouse_button(port_pin + Vector2(-48, 0), false)
+	_check(arrivals.size() == 6 and not sea._sailing_to_point, "#19 a drag started on a port icon stays at sea even in docking range")
+
+	var villages: Array[int] = []
+	sea.discoveries = Game.new().discoveries
+	sea.village_landing.connect(func(id: int): villages.append(id))
+	_place_ship(sea, Vector2(168.5, 272.25))
+	_key(KEY_SPACE, true)
+	_key(KEY_SPACE, false)
+	_check(villages == [130], "#19 Space lands at the nearby village")
+	sea.free()
+
+
+func _place_ship(sea: Sea, point: Vector2) -> bool:
+	return sea.restore_ship({"x": point.x, "y": point.y, "dx": 0, "dy": -1, "chart": Sea.CHART_VERSION})
+
+
+func _run_chart_course(sea: Sea) -> bool:
+	for tick in 400:
+		if not sea._sailing_to_point:
+			break
+		sea._physics_process(0.10)
+		if not sea._is_water(sea.ship_position()):
+			return false
+	return not sea._sailing_to_point
 
 
 func _test_battle(phone: bool) -> void:
@@ -270,7 +473,9 @@ func _test_battle_render(view: BattleView, battle: Battle) -> void:
 		return
 	_check_battle_colors(image, view, battle, "battle")
 	if _viewport.size == PC:
-		_check(image.save_png(BATTLE_PC_PNG) == OK, "saved " + BATTLE_PC_PNG)
+		var directory := OS.get_environment("APPDATA") if OS.has_environment("APPDATA") else "user://"
+		var path := directory.path_join(BATTLE_PC_PNG)
+		_check(image.save_png(path) == OK, "saved " + path)
 
 	var crt := OpeningView.CRTMask.new()
 	var material := ShaderMaterial.new()
@@ -458,11 +663,12 @@ func _mouse_button(point: Vector2, down: bool, device := 0) -> void:
 	_viewport.push_input(event, true)
 
 
-func _mouse_motion(point: Vector2, device: int) -> void:
+func _mouse_motion(point: Vector2, device: int, button_mask := 0) -> void:
 	var event := InputEventMouseMotion.new()
 	event.device = device
 	event.position = point
 	event.global_position = point
+	event.button_mask = button_mask
 	_viewport.push_input(event, true)
 
 
@@ -479,6 +685,15 @@ func _drag(point: Vector2, index: int) -> void:
 	var event := InputEventScreenDrag.new()
 	event.position = point
 	event.index = index
+	_viewport.push_input(event, true)
+
+
+func _key(code: Key, down: bool, repeated := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = down
+	event.echo = repeated
 	_viewport.push_input(event, true)
 
 

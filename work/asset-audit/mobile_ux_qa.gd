@@ -261,7 +261,9 @@ func _test_action_tiles() -> void:
 	await _settle()
 	var advance := _view.story_actions().get_child(0) as Button
 	_check(advance != null and advance.text == "继续 ▶" and advance.theme_type_variation == "CrimsonButton"
-		and advance.size.y >= (44.0 if _size.x > 1000 else 38.0), "a single Continue stays a large CTA")
+		and advance.size.x >= 104.0 and advance.size.y >= (40.0 if _size.x > 1000 else 34.0)
+		and _view._story_dialogue.get_global_rect().encloses(advance.get_global_rect()),
+		"Continue fits the compact scroll at its target size")
 	_show_market_room()
 	_view.clear_ledger()
 	await _settle()

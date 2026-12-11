@@ -16,6 +16,9 @@ const SUMMONS_CELL := Vector2i(23, 13)
 const TAVERN_STEP := Vector2i(27, 19)
 const CUTSCENE_FRAME := 1.0 / 120.0
 const CAPTURE_PATH := "F:/dsh/tools/godot-appdata/r6c-rocco-lookaround-pc.png"
+const R7A_CAPTURE_DIR := "F:/dsh/tools/godot-appdata"
+const ROCCO_HIDING_FRAME := 2587
+const MANOR_HIDE := Vector2i(22, 7)
 
 
 class OpeningConversation extends Game:
@@ -53,8 +56,18 @@ func _run() -> void:
 		push_error("Port walk and touch QA timed out")
 		quit(1)
 	)
-	if "--capture-town-cutscene" in OS.get_cmdline_user_args():
-		await _capture_town_cutscene()
+	var args := OS.get_cmdline_user_args()
+	if "--capture-town-cutscene" in args or "--capture-r7a" in args:
+		if "--capture-r7a" in args:
+			await _capture_r7a()
+			if is_instance_valid(view):
+				view.music.stop()
+				view.music.stream = null
+				await _settle_layout()
+				view.queue_free()
+				await _settle_layout()
+		else:
+			await _capture_town_cutscene()
 		print("FAILURES: ", failures)
 		quit(1 if failures else 0)
 		return
@@ -69,6 +82,9 @@ func _run() -> void:
 	view._render()
 	await _settle_layout()
 	var old_town: PortUI = view.port_ui
+	_test_foreground(old_town)
+	if _seek_rocco_hiding_frame(old_town):
+		_test_rocco_coverage(old_town)
 	var retired := [false, false]
 	old_town.tree_exiting.connect(func(): retired[0] = not old_town.is_visible_in_tree() and not old_town.can_process())
 	await _finish_story_page(game, "summons")
@@ -99,6 +115,7 @@ func _run() -> void:
 	_test_town_cutscene(ui)
 	await _test_opening_actions(ui, game)
 	await _test_live_conversation()
+	await _test_r7a_street()
 	print("FAILURES: ", failures)
 	quit(1 if failures else 0)
 
@@ -106,6 +123,68 @@ func _run() -> void:
 func _settle_layout() -> void:
 	for frame in 5:
 		await process_frame
+
+
+func _test_foreground(ui: PortUI) -> void:
+	var overlay := ui._roof_overlay
+	_check(overlay != null and overlay.texture != null and overlay.get_parent() == ui._actor_layer.get_parent()
+		and overlay.get_index() > ui._actor_layer.get_index(),
+		"the MD town foreground draws above every street actor")
+	if overlay == null or overlay.texture == null:
+		return
+	var mask := overlay.texture.get_image()
+	var ground := ui._md_town_tex.get_image()
+	var origin := MANOR_HIDE * 16
+	var opaque := 0
+	var aligned := true
+	for y in 16:
+		for x in 16:
+			var point := origin + Vector2i(x, y)
+			var pixel := mask.get_pixelv(point)
+			if pixel.a > 0.0:
+				opaque += 1
+				aligned = aligned and pixel == ground.get_pixelv(point * 2)
+			aligned = aligned and pixel.a == (1.0 if y < 8 else 0.0)
+	_check(opaque == 128 and aligned and mask.get_pixelv(origin - Vector2i(0, 1)).a == 0.0,
+		"the atlas colors at (22,7) cover only the high-priority upper half of tile 0x53")
+	_check(ui._is_player_street_cell(MANOR_HIDE) and ui._is_npc_street_cell(MANOR_HIDE),
+		"the roof edge remains traversable for both the captain and pedestrians")
+
+
+func _seek_rocco_hiding_frame(ui: PortUI) -> bool:
+	var replay := ui._cutscene_replay
+	var can_sample := (replay != null and ui._cutscene_frame <= ROCCO_HIDING_FRAME
+		and ui._cutscene_end_frame >= ROCCO_HIDING_FRAME)
+	_check(can_sample, "the live Lisbon scene exposes original opening frame 2587")
+	if can_sample:
+		ui._cutscene_frame = float(ROCCO_HIDING_FRAME)
+		ui._process(0.0)
+	return can_sample
+
+
+func _test_rocco_coverage(ui: PortUI) -> void:
+	var hero := ui._player_sprite
+	var rocco := ui._cutscene_actors.get("rocco") as PortUI.CutsceneActor
+	var pose := hero.texture as AtlasTexture
+	_check(ui.player_cell() == MANOR_HIDE and hero.position == Vector2(704, 208)
+		and rocco != null and rocco.node.visible and rocco.node.position == Vector2(704, 400),
+		"frame 2587 projects João and Rocco to their original SAT positions")
+	if pose == null or ui._roof_overlay.texture == null:
+		_check(false, "the opening sprite and foreground are available for the pixel coverage check")
+		return
+	var sprite := pose.atlas.get_image().get_region(Rect2i(pose.region))
+	var mask := ui._roof_overlay.texture.get_image()
+	var origin := Vector2i(hero.position / 2.0)
+	var opaque := 0
+	var covered := 0
+	for y in sprite.get_height():
+		for x in sprite.get_width():
+			var point := Vector2i(x, y)
+			if sprite.get_pixelv(point).a > 0.0:
+				opaque += 1
+				covered += int(mask.get_pixelv(origin + point).a > 0.0)
+	_check(covered == 68 and opaque == 139,
+		"the blue roof covers 68 of João's 139 opaque pixels, matching the MD frame")
 
 
 func _advance_story() -> void:
@@ -586,6 +665,161 @@ func _capture_town_cutscene() -> void:
 			print("SHOT ", CAPTURE_PATH)
 		return
 	_check(false, "the cutscene exposes a rendered left look before dialogue")
+
+
+func _capture_r7a() -> void:
+	if DisplayServer.get_name() == "headless":
+		_check(false, "R7-A capture requires a rendered PC window")
+		return
+	root.size = Vector2i(960, 540)
+	view = View.instantiate()
+	root.add_child(view)
+	view.page = "play"
+	var game := Game.new()
+	var ui := await _mount_r7a_town(game, Vector2i(-1, -1))
+	if ui == null:
+		return
+	_test_foreground(ui)
+	if _seek_rocco_hiding_frame(ui):
+		_test_rocco_coverage(ui)
+		await _save_r7a_frame("r7a-rocco-occlusion-pc.png")
+
+	game.location = "square"
+	game.seville_tick = 44
+	ui = await _mount_r7a_town(game, Vector2i(25, 13))
+	if ui == null:
+		return
+	_check(ui._npc_nodes.all(func(npc: TextureRect) -> bool: return not npc.is_visible_in_tree())
+		and ui._closed_marks.is_empty() and not ui._door_prompt_pill.visible,
+		"the 22:00 Lisbon capture has no pedestrians or world-space door labels")
+	await _save_r7a_frame("r7a-night-empty-street-pc.png")
+
+	game.seville_tick = 20
+	game.configure_campaign_flagship("coastal_caravel")
+	game._set_ship_supply(0, "food", 240)
+	game._set_ship_supply(0, "water", 180)
+	ui.bind_live_state(Bridge.live_state(game, ui.player_cell()))
+	_tap(ui._btn_sail.get_global_rect().get_center())
+	await _settle_layout()
+	_check_sail_drawer(ui, "PC GPU")
+	await _save_r7a_frame("r7a-sail-confirm-pc.png")
+
+
+func _save_r7a_frame(filename: String) -> void:
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	var path := R7A_CAPTURE_DIR.path_join(filename)
+	var saved := image != null and image.get_size() == Vector2i(960, 540) and image.save_png(path) == OK
+	_check(saved, "GPU viewport saves " + path)
+
+
+func _mount_r7a_town(game: Game, cell: Vector2i) -> PortUI:
+	view.game = game
+	view.street_cell = cell
+	view.notice = ""
+	view._render()
+	var ui: PortUI = view.port_ui
+	_check(is_instance_valid(ui), "OpeningView mounts the live MD town for R7-A")
+	if ui != null:
+		ui.set_process(false)
+	await _settle_layout()
+	return ui
+
+
+func _test_r7a_street() -> void:
+	var game := Game.new()
+	game.location = "square"
+	game.seville_tick = 20
+	var ui := await _mount_r7a_town(game, Vector2i(25, 13))
+	if ui == null:
+		return
+	var market: Dictionary = ui.state["doors"]["market"]
+	_place_player(ui, market["approach_cell"])
+	_check(ui.nearby_building.get("id") == "market" and not ui._door_prompt_pill.visible
+		and ui._closed_marks.is_empty(),
+		"walking to the trading post shows neither a floating prompt nor closed plaques")
+
+	for index in ui.npcs.size():
+		_place_player(ui, ui._npc_cells[index])
+		ui._trigger_context_action()
+		var texture := ui._speech_portrait.texture
+		var definition: Dictionary = ui.npcs[index]
+		_check(ui._npc_nodes[index].is_visible_in_tree() and ui._speech_panel.visible
+			and ui._speech_name.text == definition["name"] and not ui._door_prompt_pill.visible
+			and texture != null and texture.resource_path.begins_with("res://art/portraits_npc/")
+			and texture.resource_path == definition["portrait"] and texture.get_size() == Vector2(40, 48)
+			and ui._speech_portrait.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+			"%s speaks with the source 40×48 pixel portrait at 10:00" % definition["name"])
+
+	for tick: int in [4, 7, 8, 39, 40, 44, 20]:
+		game.seville_tick = tick
+		ui.bind_live_state(Bridge.live_state(game, ui.player_cell()))
+		var daylight := tick in [8, 39, 20]
+		_check(ui._npc_nodes.all(func(npc: TextureRect) -> bool: return npc.is_visible_in_tree() == daylight),
+			"pedestrian visibility at %s follows the MD window [04:00, 20:00)" % Bridge.hour_text(game))
+		if not daylight:
+			var before := ui._npc_positions.duplicate()
+			var timers := ui._npc_timers.duplicate()
+			ui._update_npcs(10.0)
+			_place_player(ui, ui._npc_cells[0])
+			_check(ui._npc_positions == before and ui._npc_timers == timers
+				and ui.nearby_npc.is_empty() and not ui._speech_panel.visible
+				and ui._nearby_street_action().is_empty() and ui._is_world_pos_walkable(ui.player_pos),
+				"at %s pedestrians cannot wander, talk or occupy a street tile" % Bridge.hour_text(game))
+
+	game.seville_tick = 4
+	ui.bind_live_state(Bridge.live_state(game, market["approach_cell"]))
+	ui._push_door_once()
+	_check(ui._speech_panel.visible and ui._speech_text.text.contains("交易所")
+		and ui._speech_text.text.contains("02:00") and not ui._door_prompt_pill.visible
+		and ui._closed_marks.is_empty(),
+		"pushing a closed door produces the model's notice in the HUD dialogue")
+	ui._close_speech()
+
+	game.seville_tick = 20
+	ui.bind_live_state(Bridge.live_state(game, WALK_START))
+	root.size = Vector2i(960, 540)
+	ui.layout_profile = Layout.ProfileMode.PC_16_9
+	ui._apply_responsive_layout()
+	await _settle_layout()
+	ui.open_quick_directory()
+	ui.open_sail_confirm()
+	await _settle_layout()
+	_check_sail_drawer(ui, "PC 960×540")
+	var cancel := ui._drawer_footer.get_child(0) as Button
+	_tap(cancel.get_global_rect().get_center())
+	_check(ui.active_modal.is_empty(), "cancel receives a real GUI click through the modal stack")
+
+	root.size = Vector2i(3088, 1440)
+	ui.layout_profile = Layout.ProfileMode.S23U_TOUCH
+	ui._apply_responsive_layout()
+	await _settle_layout()
+	ui.open_sail_confirm()
+	await _settle_layout()
+	_check_sail_drawer(ui, "S23 Ultra")
+	var confirm := ui._drawer_footer.get_child(1) as Button
+	_tap(confirm.get_global_rect().get_center())
+	_check(ui.active_modal.is_empty() and ui.auto_enter_target == "pier",
+		"confirm receives a GUI click and routes the captain to the live port office")
+
+
+func _check_sail_drawer(ui: PortUI, profile: String) -> void:
+	var viewport := ui.get_viewport_rect()
+	var dock := ui._cmd_box.get_global_rect()
+	var host := ui._drawer_panel.get_parent()
+	_check(ui.active_modal == "_sail" and host is CenterContainer and host.get_parent() == ui
+		and ui._safe_root.get_index() < ui._drawer_dimmer.get_index()
+		and ui._drawer_dimmer.get_index() < host.get_index() and ui._drawer_dimmer.visible,
+		"%s sail confirmation has a top-level center layer above the dock and dimmer" % profile)
+	var buttons := ui._drawer_footer.get_children()
+	var panel := ui._drawer_panel.get_global_rect()
+	_check(buttons.size() == 2 and viewport.encloses(panel) and not panel.intersects(dock),
+		"%s the entire sail confirmation fits above the dock inside the viewport" % profile)
+	for button: Button in buttons:
+		var rect := button.get_global_rect()
+		_check(button.is_visible_in_tree() and rect.has_area() and viewport.encloses(rect)
+			and not rect.intersects(dock),
+			"%s %s is fully visible with zero dock overlap" % [profile, button.text])
 
 
 func _test_opening_actions(ui: PortUI, game: OpeningConversation) -> void:

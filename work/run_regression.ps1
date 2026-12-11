@@ -39,6 +39,7 @@ try {
         'work/asset-audit/mobile_ux_qa.gd',
         'work/asset-audit/live_rpg_e2e_qa.gd',
         'work/asset-audit/interior_ui_qa.gd',
+        'work/asset-audit/officer_shipyard_qa.gd',
         'work/asset-audit/crt_shader_qa.gd',
         'work/asset-audit/story_zh_qa.gd',
         'work/asset-audit/story_playthrough_qa.gd',
@@ -56,21 +57,28 @@ try {
         'work/sfx/sfx_qa.gd',
         'work/sfx/sea_hazard_sfx_qa.gd',
         'work/godot-4.5.2/trade_atomicity_qa.gd',
-        'work/godot-4.5.2/fleet_tracking_qa.gd'
+        'work/godot-4.5.2/fleet_tracking_qa.gd',
+        'work/asset-audit/uw2_core_m1_qa.gd',
+        'work/asset-audit/uw2_m2_facilities_qa.gd',
+        'work/asset-audit/uw2_m3_sea_qa.gd',
+        'work/asset-audit/uw2_m4_m5_qa.gd',
+        'work/asset-audit/uw2_runtime_bridge_qa.gd',
+        'work/asset-audit/m6_gameplay_panels_qa.gd'
     )
     $liveQa = 'work/asset-audit/live_rpg_e2e_qa.gd'
     $renderModes = @{
+        'work/asset-audit/port_ui_mount_qa.gd' = '--live-port-mount'
         'work/asset-audit/interior_ui_qa.gd' = '--live-interior-layout'
         'work/asset-audit/rpg_stage_qa.gd' = '--isolated-rpg-stage'
         'work/asset-audit/mobile_ux_qa.gd' = '--isolated-mobile-ux'
         'work/asset-audit/crt_shader_qa.gd' = '--isolated-crt'
-        'work/asset-audit/sea_battle_polish_qa.gd' = '--isolated-sea-battle'
     }
+    $gpuScripts = @($liveQa, 'work/asset-audit/sea_battle_polish_qa.gd')
     foreach ($script in $scripts) {
         $mode = $renderModes[$script]
         $path = Join-Path $root $(if ($mode) { $liveQa } else { $script })
         $displayArgs = @('--headless')
-        if ($mode -or $script -eq $liveQa) {
+        if (($mode -and $mode -ne '--live-port-mount') -or $script -in $gpuScripts) {
             $displayArgs = @('--rendering-method', 'gl_compatibility', '--audio-driver', 'Dummy')
         }
         if ($script -eq 'work/asset-audit/port_transition_qa.gd') {
@@ -94,6 +102,6 @@ $total = $scripts.Count + 1
 $summary = "{0}/{1} passed" -f ($total - $failed), $total
 $exitCode = if ($failed -gt 0) { 1 } else { 0 }
 "$summary (exit=$exitCode) $(Get-Date -Format o)" | Add-Content -Path $log -Encoding utf8
-Write-Output "$summary. Log saved to $log"
+Write-Output "$summary (exit=$exitCode). Log saved to $log"
 if ($failed -gt 0) { exit 1 }
 exit 0

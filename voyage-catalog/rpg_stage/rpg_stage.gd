@@ -15,7 +15,10 @@ const Choreography := preload("res://rpg_stage/opening_choreography.gd")
 const Navigation := preload("res://rpg_stage/room_navigation.gd")
 const WalkInput := preload("res://rpg_stage/stage_walk_input.gd")
 const MDReplay := preload("res://rpg_stage/md_replay.gd")
+const Music := preload("res://voyage_music.gd")
 const WALK_CELLS_PER_SECOND := 3.5
+const NTSC_VBLANK_HZ := 59.9227434
+const WALK_POSE_VBLANKS := 4
 const DOOR_FADE_SECONDS := 0.18
 const PLAYER := "captain"
 
@@ -49,6 +52,7 @@ var current_beat: String:
 var _room: Dictionary = {}
 var _tile_size := 16.0
 var _grid_origin := Vector2.ZERO
+var _manor_floor := false
 var _room_layer := Node2D.new()
 var _backdrop := Sprite2D.new()
 var _actor_layer := Node2D.new()
@@ -121,6 +125,7 @@ func _set_room(room: Dictionary, texture: Texture2D) -> void:
 	_room = room
 	_tile_size = float(room["tile_size"])
 	_grid_origin = _point(room["grid_origin_px"])
+	_manor_floor = room.get("texture") == "res://art/rooms/manor.png"
 	_navigation.load_rows(room.get("walkable_bounds", {}).get("rows", []))
 	_backdrop.texture = texture
 	_layout_room()
@@ -135,7 +140,7 @@ func spawn_actor(actor_id: String, sprite_id: String, cell: Vector2, facing: Str
 	actor.sprite = Sprite2D.new()
 	actor.sprite.centered = false
 	actor.sprite_id = sprite_id
-	actor.cell = cell
+	actor.cell = _navigation.clamp_to_floor(cell) if _manor_floor else cell
 	actor.facing = facing if facing in SpriteBank.DIRECTIONS else "down"
 	_actors[actor_id] = actor
 	_actor_layer.add_child(actor.sprite)
@@ -325,6 +330,9 @@ func _advance_steps(skip_motion := false) -> void:
 				_replay_frame = float(step.first)
 				_replay_end = int(step.last)
 				_tick_replay(0.0)
+			"scene_bgm":
+				if is_inside_tree():
+					get_tree().call_group(Music.GROUP, "play_scene_bgm", str(step.track))
 			"wait":
 				_wait_left = _seconds(step.get("sec", 0.0))
 			"beat":
@@ -384,24 +392,21 @@ func _tick_replay(delta: float) -> void:
 	_replay_frame = minf(_replay_frame + delta * _replay.fps, _replay_end)
 	var poses := _replay.poses_at(floori(_replay_frame))
 	var captain := str(_replay.source.captain)
-	var crop: Array = _room.get("source", {}).get("viewport_crop_px", [0, 0])
-	var offset := _replay.room_offset(crop)
+	var offset := _replay.room_offset(_room)
 	for id: String in _actors:
 		_actors[id].sprite.visible = poses.has(id)
 	for id: String in poses:
 		var pose: Dictionary = poses[id]
 		var cell: Vector2 = (pose.pixel + offset) / _tile_size
+		if _manor_floor:
+			cell = _navigation.clamp_to_floor(cell)
 		if not _actors.has(id) or _actors[id].sprite_id != pose.sprite:
 			spawn_actor(id, pose.sprite, cell, pose.face)
 		var actor := _actors[id]
 		actor.cell = cell
 		actor.facing = pose.face
 		actor.foot_offset = Vector2.ZERO if id == captain else Vector2(0.0, _tile_size * 0.5)
-		var texture := SpriteBank.get_frame(actor.sprite_id, actor.facing, pose.animation)
-		actor.sprite.texture = texture
-		if texture != null:
-			actor.sprite.offset = Vector2(-texture.get_width() * 0.5, -texture.get_height())
-		actor.sprite.position = _foot_at(cell) + actor.foot_offset
+		_apply_actor_pose(actor, pose.animation)
 	_sort_actors()
 	if _replay_frame >= _replay_end:
 		_replay = null
@@ -435,7 +440,21 @@ func _start_walk(step: Dictionary) -> Walk:
 	var previous := _actors[actor_id].cell
 	for value: Variant in points:
 		var cell := _point(value)
-		if cell.is_finite() and not cell.is_equal_approx(previous):
+		if not cell.is_finite():
+			continue
+		if _manor_floor:
+			cell = _navigation.clamp_to_floor(cell)
+			var start := Vector2i(previous.round())
+			var finish := Vector2i(cell.round())
+			if start != finish:
+				var route := _navigation.path_to(finish, _navigation.search(start, {}))
+				if route.is_empty():
+					continue
+				if previous != Vector2(start):
+					walk.path.append(Vector2(start))
+				walk.path.append_array(route)
+				previous = Vector2(finish)
+		if not cell.is_equal_approx(previous):
 			walk.path.append(cell)
 			previous = cell
 	if walk.path.is_empty():
@@ -461,7 +480,7 @@ func _enter_door(step: Dictionary, actor_id: String) -> void:
 	if existing == null or sprite_id != existing.sprite_id:
 		spawn_actor(actor_id, sprite_id, door, "up")
 	var actor := _actors[actor_id]
-	actor.cell = door
+	actor.cell = _navigation.clamp_to_floor(door) if _manor_floor else door
 	actor.walk_time = 0.0
 	set_actor_facing(actor_id, str(step.get("face", "up")))
 	_start_fade(actor_id, _seconds(step.get("fade", DOOR_FADE_SECONDS)), true)
@@ -579,14 +598,26 @@ func _face_motion(actor: Actor, motion: Vector2) -> void:
 
 
 func _update_actor(actor: Actor) -> void:
+	# SAT captures hold the standing tile during dialogue. Only movement
+	# alternates the two steps, every four NTSC VBlanks.
 	var frame := -1
 	if actor.walk_time > 0.0:
-		frame = floori(actor.walk_time * SpriteBank.get_fps(actor.sprite_id))
+		frame = floori(actor.walk_time * NTSC_VBLANK_HZ / WALK_POSE_VBLANKS + 0.000000001)
+	_apply_actor_pose(actor, frame)
+
+
+func _apply_actor_pose(actor: Actor, frame: int) -> void:
 	var pose := SpriteBank.get_frame(actor.sprite_id, actor.facing, frame)
 	actor.sprite.texture = pose
 	if pose != null:
 		actor.sprite.offset = Vector2(-pose.get_width() * 0.5, -pose.get_height())
-	actor.sprite.position = _foot_at(actor.cell) + actor.foot_offset
+	var foot := _foot_at(actor.cell) + actor.foot_offset
+	if _manor_floor:
+		# The bottom of a sprite can land exactly on a tile boundary.
+		# Use the last visible row of its feet for the floor check.
+		var support := (foot - Vector2.DOWN - _grid_origin) / _tile_size - Vector2(0.5, 0.5)
+		foot = _foot_at(_navigation.clamp_to_floor(support)) + Vector2.DOWN
+	actor.sprite.position = foot
 
 
 func _foot_at(cell: Vector2) -> Vector2:

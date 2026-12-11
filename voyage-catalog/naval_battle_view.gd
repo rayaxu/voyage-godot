@@ -93,8 +93,12 @@ static func _fx_texture(kind: String) -> Texture2D:
 
 func show_battle(model: Battle, offer_settlement := false, captain_id := "joao") -> void:
 	_battle = model
+	_show_battle_state(model.snapshot(), offer_settlement, captain_id)
+
+
+func _show_battle_state(state: Dictionary, offer_settlement: bool, captain_id: String) -> void:
 	_fx.clear()
-	_state = model.snapshot()
+	_state = state
 	_map = null
 	_inset = null
 	for child in get_children():
@@ -183,6 +187,8 @@ func show_battle(model: Battle, offer_settlement := false, captain_id := "joao")
 	helm.add_theme_constant_override("v_separation", 6)
 	dock.add_child(helm)
 	for action: Dictionary in _state.actions:
+		if action.get("chart_only", false):
+			continue
 		var action_id := str(action.id)
 		var primary := action_id.get_slice("_", 0) in ["fire", "board", "challenge"] or action_id == "accept_challenge"
 		helm.add_child(_command_button(action_id, str(action.label), primary))
@@ -284,6 +290,10 @@ func _layout_view() -> Vector2i:
 	return center
 
 
+func _on_chart(cell: Vector2i) -> bool:
+	return Rect2i(0, 0, Battle.WIDTH, Battle.HEIGHT).has_point(cell)
+
+
 func _draw_chart() -> void:
 	var area := Rect2(Vector2.ZERO, _map.size)
 	var water := area.grow(-6)
@@ -294,16 +304,18 @@ func _draw_chart() -> void:
 	var scale_factor := _view_scale
 	var origin := _view_origin
 	var window := Rect2i(center - Vector2i.ONE * VIEW_RADIUS, Vector2i.ONE * (VIEW_RADIUS * 2 + 1))
-	var cells := window.intersection(Rect2i(0, 0, Battle.WIDTH, Battle.HEIGHT))
 	var grid := PackedVector2Array()
-	for row in range(cells.position.y, cells.end.y):
-		for column in range(cells.position.x, cells.end.x):
+	for row in range(window.position.y, window.end.y):
+		for column in range(window.position.x, window.end.x):
 			var cell := Vector2i(column, row)
+			if not _on_chart(cell):
+				continue
 			var hex := _hex_outline(_project_cell(cell, origin, scale_factor), scale_factor)
 			_map.draw_colored_polygon(hex, CHART_HEX)
 			for edge in hex.size():
 				# Draw shared edges once so their translucent strokes stay even.
-				if edge >= 3 and cells.has_point(cell + HEX_EDGE_NEIGHBORS[edge]):
+				var neighbor := cell + Vector2i(HEX_EDGE_NEIGHBORS[edge])
+				if edge >= 3 and window.has_point(neighbor) and _on_chart(neighbor):
 					continue
 				grid.append(hex[edge])
 				grid.append(hex[(edge + 1) % hex.size()])
