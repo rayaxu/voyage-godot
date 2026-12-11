@@ -205,7 +205,7 @@ func restore_ship(data: Dictionary) -> bool:
 func apply_ship_state(state: Dictionary) -> void:
 	_ship = state.position
 	_heading = state.heading
-	_destination = state.target
+	_destination = state.get("target", Vector2.ZERO)
 	_sailing_to_point = state.targeted
 	_anchor_seconds = state.remainder
 	_update_dock()

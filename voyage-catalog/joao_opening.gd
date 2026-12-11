@@ -221,6 +221,7 @@ func explore_village() -> Dictionary:
 var raid_food := 0
 var raid_charm_loss := 0
 var raid_luck_loss := 0
+const ADMIRAL_SKILLS := {"joao": 1, "catalina": 4, "otto": 4, "ernst": 24, "pietro": 16, "ali": 3}
 const TAVERN_HOSTS = preload("res://data/md_tavern_hosts.json")
 # MD officer records 69–78, excluding passengers outside the 30 officer slots.
 const STORY_OFFICERS = preload("res://data/md_story_officers.json")
