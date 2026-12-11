@@ -86,6 +86,7 @@ func _init(profile: Dictionary = {}) -> void:
 		var occupied := {Vector2i(_player.cell): true, Vector2i(_enemy.cell): true}
 		_player_escorts = _escort_profiles(profile.get("player_escorts", []), true, occupied)
 		_enemy_escorts = _escort_profiles(profile.get("enemy_escorts", []), false, occupied)
+		_log = "双方舰队已列阵。"
 	var default_level := 32 if _duel_variant == "hayreddin" else 16 if _duel_variant == "rudolf" else 0
 	_opponent_level = clampi(int(profile.get("duel_combat_level", default_level)), 0, 100)
 	_settlement_power = clampi(int(profile.get("settlement_power", _enemy_hull_total())), 0, MAX_TRACKED)
@@ -111,6 +112,8 @@ func _ship_profile(data: Dictionary, fallback: Vector2i, hull: int, crew: int, g
 		"cargo": _ship_cargo(data.get("cargo", {})),
 		"gun_kind": str(data.get("gun_kind", "")),
 	}
+	if data.get("commander") is String and not data.commander.is_empty():
+		ship.commander = data.commander
 	for field in SHIP_STORES:
 		if data.has(field) and _valid_store(field, data[field]):
 			ship[field] = int(data[field])
@@ -770,6 +773,10 @@ static func _restore_ship(data: Variant) -> Dictionary:
 		if not data.get(field, "") is String:
 			return {}
 		ship[field] = data.get(field, "")
+	if data.has("commander"):
+		if not data.commander is String:
+			return {}
+		ship.commander = data.commander
 	var cargo: Variant = data.get("cargo", {})
 	if not cargo is Dictionary:
 		return {}

@@ -2,8 +2,9 @@
 """Extract the MD JP interior stages with the repository's Genesis Plus GX core.
 
 Run with Python and Pillow. The default input is the local E040F0DA ROM, and
---check replays the captures and compares all generated files byte for byte.
-The replay starts at power-on and keeps its checkpoints in memory.
+--check replays the captures and compares the generated files byte for byte.
+Use --sheet to include a diagnostic contact sheet. The replay starts at
+power-on and keeps its checkpoints in memory.
 """
 
 from __future__ import annotations
@@ -28,7 +29,6 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / "work"
 CATALOG = ROOT / "voyage-catalog"
 DEFAULT_ROM = WORK / "rom-local" / "Daikoukai Jidai II (Japan).md"
-SHEET_PATH = Path("F:/dsh/tools/godot-appdata/r1c-rooms-sheet.png")
 
 # Keep the imported audit tools read-only, including on the first run.
 sys.dont_write_bytecode = True
@@ -42,8 +42,11 @@ ROM_CRC32 = 0xE040F0DA
 ROOM_MAP_TABLE = 0x1460F2
 ROOM_MAP_RAM = 0x9004
 CAMERA_AND_PLAYER = 0x1E
+CURRENT_PORT = 0x17 ^ 1
 CLOCK = 0xA95B ^ 1
 ROOM_CRAM_CRC32 = 0x3AB053E8
+ISTANBUL_ROOM_CRAM_CRC32 = 0x88E819D3
+PORT_NAMES = {0: "lisbon", 1: "seville", 2: "istanbul", 29: "london"}
 FRAME_SIZE = (256, 224)
 CELL_SIZE = 16
 MAP_WIDTH, MAP_HEIGHT = (length // CELL_SIZE for length in FRAME_SIZE)
@@ -67,6 +70,7 @@ class Room:
     stop_cell: tuple[int, int]
     actors: tuple[tuple[int, str, str | None], ...]
     port_id: int = 0
+    entry_tick: int = 18  # 09:00, in half-hours since midnight.
 
 
 ROOMS = (
@@ -86,6 +90,11 @@ ROOMS = (
     Room("guild", "Guild", 6, 6, 7, (8, 11), ((54, "guild_clerk", None),)),
     Room("shop", "Item Shop", 9, 9, 4, (7, 7), ((54, "shopkeeper", "townsfolk"),)),
     Room("church", "Church", 10, 10, 5, (7, 5), ((54, "priest", None),)),
+    Room("manor_foyer", "Ferreiro Manor Foyer", 7, 7, 10, (8, 3), ((54, "marco", "marco"),)),
+    Room("inn", "Inn", 4, 4, 1, (4, 10), ((54, "innkeeper", None), (55, "lodger", "sailor"))),
+    Room("fortune_teller", "Fortune Teller", 11, 11, 17, (7, 9), ((54, "fortune_teller", None),),
+         port_id=1, entry_tick=32),  # The Seville door opens at 16:00.
+    Room("mosque", "Mosque", 10, 10, 57, (7, 12), ((54, "imam", None),), port_id=2),
 )
 
 
@@ -184,42 +193,64 @@ def boot_lisbon(player: RomPlayer) -> None:
         player.run(90)
     advance_pages(player, 36, 95)
     player.run(1)
-    require(c.c_uint8.from_address(player.ram + (0x17 ^ 1)).value == 0
+    require(c.c_uint8.from_address(player.ram + CURRENT_PORT).value == 0
             and c.c_uint16.from_address(player.ram + INSIDE).value == 0
             and player.camera_and_player() == (17, 12, 10, 7),
             "The Joao opening did not reach the Lisbon street checkpoint")
 
 
-def enter_lisbon_room(player: RomPlayer, exterior: bytes, x: int, y: int) -> None:
+def enter_town_room(player: RomPlayer, exterior: bytes, x: int, y: int, entry_tick: int) -> None:
     player.rewind(exterior)
-    # Place Joao one tile south of the ROM door and let Up invoke its handler.
+    # Place the captain one tile south of the ROM door and let Up invoke its handler.
     cx = max(0, min(17, x - 7))
     cy = max(0, min(18, y + 1 - 6))
     c.memmove(player.ram + CAMERA_AND_PLAYER, pack("<4H", cx, cy, x - cx, y + 1 - cy), 8)
-    c.c_uint8.from_address(player.ram + CLOCK).value = 18  # 09:00 opening hours
+    c.c_uint8.from_address(player.ram + CLOCK).value = entry_tick
     player.run(8, "up")
 
 
-def boot_royal_audience(player: RomPlayer) -> None:
-    # Otto's scripted London audience enters the European throne room (stage 13).
+def start_captain(player: RomPlayer, selection: tuple[str, ...]) -> None:
     captain_menu(player)
     player.run(45)
-    for _ in range(2):
-        player.run(8, "right")
+    for button in selection:
+        player.run(8, button)
         player.run(24)
     player.run(1)
     player.run(8, "md_c")
     player.run(136)
     player.run(8, "md_c")
     player.run(116)
-    player.run(8, "right")  # Keep Otto's default name.
+    player.run(8, "right")  # Keep the captain's default name.
     player.run(25)
     player.run(8, "md_c")
     player.run(150)
+
+
+def boot_foreign_town(player: RomPlayer, port_id: int) -> None:
+    # Finish Catalina's Seville or Ali's Istanbul opening on the native street.
+    selection, street = {
+        1: (("right",), (17, 18, 11, 7)),
+        2: (("down", "right", "right"), (15, 11, 7, 7)),
+    }[port_id]
+    start_captain(player, selection)
+    player.run(8, "md_c")
+    for _ in range(41):
+        player.run(20)
+        player.run(1, "md_c")
+        player.run(79)
+    require(c.c_uint8.from_address(player.ram + CURRENT_PORT).value == port_id
+            and c.c_uint16.from_address(player.ram + INSIDE).value == 0
+            and player.camera_and_player() == street,
+            f"The {PORT_NAMES[port_id]} opening did not reach the street checkpoint")
+
+
+def boot_royal_audience(player: RomPlayer) -> None:
+    # Otto's scripted London audience enters the European throne room (stage 13).
+    start_captain(player, ("right", "right"))
     advance_pages(player, 38, 110)
     player.run(1)
     player.run(1, "md_c")
-    require(c.c_uint8.from_address(player.ram + (0x17 ^ 1)).value == 29,
+    require(c.c_uint8.from_address(player.ram + CURRENT_PORT).value == 29,
             "The Otto opening did not reach London")
 
 
@@ -368,6 +399,7 @@ def trace_room(player: RomPlayer, room: Room, layout: bytes):
     path = []
     background = last_actors = capture_frame = checked_pixels = None
     loaded_frames = 0
+    palette_crc = ISTANBUL_ROOM_CRAM_CRC32 if room.port_id == 2 else ROOM_CRAM_CRC32
     player.capture = True
     try:
         for _ in range(460):
@@ -375,7 +407,7 @@ def trace_room(player: RomPlayer, room: Room, layout: bytes):
             if not player.is_in_room(room):
                 continue
             raw = player.checkpoint()
-            if crc32(raw[CRAM_OFFSET:VSRAM_OFFSET]) != ROOM_CRAM_CRC32:
+            if crc32(raw[CRAM_OFFSET:VSRAM_OFFSET]) != palette_crc:
                 continue
             frame = VDPFrame(raw)
             sprites = frame.sprites()
@@ -404,18 +436,20 @@ def trace_room(player: RomPlayer, room: Room, layout: bytes):
     return background, path, last_actors, capture_frame, checked_pixels
 
 
-def guild_approach(player: RomPlayer, room: Room, start: tuple[int, int]) -> list[tuple[int, int]]:
-    # The guild gives the D-pad back at the entrance. Replay a legal approach.
+def counter_approach(player: RomPlayer, room: Room, start: tuple[int, int],
+                     directions: tuple[str, ...], stop: tuple[int, int]) -> list[tuple[int, int]]:
+    # Replay the D-pad walk when the native room gives control back at the door.
     route = [start]
-    for direction in ("right",) * 3 + ("up",) * 4:
+    for direction in directions:
         player.run(8, direction)
         player.run(16)
         x, y = player.camera_and_player()[2:]
         require(player.is_in_room(room) and abs(x - route[-1][0]) + abs(y - route[-1][1]) == 1,
-                "The guild approach was blocked")
+                f"{room.name}: the counter approach was blocked")
         route.append((x, y))
     hero = VDPFrame(player.checkpoint()).sprites()[PLAYER_SAT]
-    require(route[-1] == (11, 7) and actor_facing(hero) == "up", "The guild approach missed the clerk's counter")
+    require(route[-1] == stop and actor_facing(hero) == "up",
+            f"{room.name}: the counter approach did not end facing up at {stop}")
     return route
 
 
@@ -447,7 +481,11 @@ def extract_stage(player: RomPlayer, rom: bytes, room: Room) -> tuple[Image.Imag
         sprites[57] = rocco
         actor_specs.append((57, "rocco", "rocco"))
 
-    manual_route = guild_approach(player, room, path[0]) if room.name == "guild" else None
+    manual_route = None
+    if room.name == "guild":
+        manual_route = counter_approach(player, room, path[0], ("right",) * 3 + ("up",) * 4, (11, 7))
+    elif room.name == "mosque":
+        manual_route = counter_approach(player, room, path[0], ("up",) * 6, (7, 6))
     crop = image.getbbox()
     left, top, right, bottom = crop
     # Manor's first SAT pose enters from the transparent row below the carpet.
@@ -462,9 +500,9 @@ def extract_stage(player: RomPlayer, rom: bytes, room: Room) -> tuple[Image.Imag
         require(0 <= x < cols and 0 <= y < rows, f"{room.name}: cell {cell} falls outside the trimmed stage")
         return x, y
 
-    ceremonial = room.name in ("manor", "palace")
+    ceremonial = room.name in ("manor", "manor_foyer", "palace")
     floor = walkable_floor(layout, ceremonial)
-    if room.name == "manor":
+    if room.name in ("manor", "manor_foyer"):
         floor.add(path[0])
     require(set(path).issubset(floor) and (not manual_route or set(manual_route).issubset(floor)),
             f"{room.name}: an observed walkway is absent from the floor mask")
@@ -501,7 +539,7 @@ def extract_stage(player: RomPlayer, rom: bytes, room: Room) -> tuple[Image.Imag
         ),
         source=dict(
             port_id=room.port_id,
-            port="london" if room.port_id == 29 else "lisbon",
+            port=PORT_NAMES[room.port_id],
             door_slot=room.door_slot,
             stage_slot=room.stage,
             rom_map_index=room.map_index,
@@ -520,7 +558,8 @@ def overview(rooms: dict) -> Image.Image:
     scale = 2
     panel_w, panel_h = 546, 553
     gap = 14
-    sheet = Image.new("RGB", (5 * (panel_w + gap) + gap, 2 * (panel_h + gap) + 107), "#11151e")
+    rows = (len(ROOMS) + 4) // 5
+    sheet = Image.new("RGB", (5 * (panel_w + gap) + gap, rows * (panel_h + gap) + 107), "#11151e")
     draw = ImageDraw.Draw(sheet)
     title = ImageFont.load_default(size=28)
     label = ImageFont.load_default(size=18)
@@ -531,7 +570,7 @@ def overview(rooms: dict) -> Image.Image:
                            (387, "NPC position", red)):
         draw.ellipse((x, 60, x + 9, 69), fill=color)
         draw.text((x + 16, 56), text, font=small, fill="#d1d8e6")
-    draw.text((550, 56), "Dashed line = guild approach by D-pad. Grid = 16 native pixels.",
+    draw.text((550, 56), "Dashed line = D-pad approach. Grid = 16 native pixels.",
               font=small, fill="#d1d8e6")
 
     for index, room in enumerate(ROOMS):
@@ -594,44 +633,61 @@ def png_bytes(image: Image.Image) -> bytes:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", default=DEFAULT_ROM, type=Path)
+    parser.add_argument("--room", choices=[room.name for room in ROOMS], help="Extract only this room and its catalog entry")
+    parser.add_argument("--sheet", type=Path, help="Include a contact sheet of the full room catalog")
     parser.add_argument("--check", action="store_true", help="Compare a replay with the existing PNG and JSON files")
     args = parser.parse_args()
+    if args.room and args.sheet:
+        parser.error("--sheet requires the full room catalog")
     rom_path = args.rom.resolve()
     rom = rom_path.read_bytes()
     require(crc32(rom) == ROM_CRC32, f"Expected ROM CRC32 {ROM_CRC32:08X}")
     require(CORE.is_file(), f"The local libretro core is missing: {CORE}")
 
+    selected = [room for room in ROOMS if args.room in (None, room.name)]
     rooms = {}
-    with closing(RomPlayer(rom_path, rom)) as player:
-        boot_lisbon(player)
-        exterior = player.checkpoint()
-        exterior_frame = player.frames
-        entrances = {slot: (x, y) for slot, x, y, _, _ in doors(rom, 0)}
-        for room in ROOMS:
-            if room.port_id == 0:
-                enter_lisbon_room(player, exterior, *entrances[room.door_slot])
+    for port_id in (0, 1, 2):
+        port_rooms = [room for room in selected if room.port_id == port_id]
+        if not port_rooms:
+            continue
+        with closing(RomPlayer(rom_path, rom)) as player:
+            if port_id == 0:
+                boot_lisbon(player)
+            else:
+                boot_foreign_town(player, port_id)
+            exterior = player.checkpoint()
+            exterior_frame = player.frames
+            entrances = {slot: (x, y) for slot, x, y, _, _ in doors(rom, port_id)}
+            for room in port_rooms:
+                enter_town_room(player, exterior, *entrances[room.door_slot], room.entry_tick)
                 player.frames = exterior_frame + 8
                 rooms[room.name] = extract_stage(player, rom, room)
 
-    with closing(RomPlayer(rom_path, rom)) as player:
-        boot_royal_audience(player)
-        room = next(room for room in ROOMS if room.name == "palace")
-        rooms[room.name] = extract_stage(player, rom, room)
+    if palace := next((room for room in selected if room.name == "palace"), None):
+        with closing(RomPlayer(rom_path, rom)) as player:
+            boot_royal_audience(player)
+            rooms[palace.name] = extract_stage(player, rom, palace)
 
     metadata = dict(
         version=1,
         rom_crc32=f"{ROM_CRC32:08X}",
         rom_room_map_table=f"0x{ROOM_MAP_TABLE:06X}",
         cell_coordinates="Zero-based [x, y] from grid_origin_px, with +x right and +y down",
-        entry_path="Includes the door cell and the final position. The guild's D-pad route is interaction_walk_path.",
+        entry_path="Includes the door cell and the final position. D-pad approaches are interaction_walk_path.",
         npc_sprite_ids="sprite_id links to a matching pose bank in actor_sprites.json where available.",
         walkable_tiles="In walkable_bounds.rows a dot is floor and # is blocked. Bounds are inclusive.",
-        rooms={room.name: rooms[room.name][1] for room in ROOMS},
+        rooms={room.name: rooms[room.name][1] for room in selected},
     )
     directory = CATALOG / "art" / "rooms"
     outputs = {directory / f"{name}.png": png_bytes(image) for name, (image, _) in rooms.items()}
-    outputs[CATALOG / "data" / "md_rooms.json"] = (json.dumps(metadata, indent=2) + "\n").encode("utf-8")
-    outputs[SHEET_PATH] = png_bytes(overview(rooms))
+    catalog = CATALOG / "data" / "md_rooms.json"
+    if args.room:
+        existing = json.loads(catalog.read_text(encoding="utf-8"))
+        existing["rooms"].update(metadata["rooms"])
+        metadata = existing
+    if args.sheet:
+        outputs[args.sheet] = png_bytes(overview(rooms))
+    outputs[catalog] = (json.dumps(metadata, indent=2) + "\n").encode("utf-8")
 
     if args.check:
         mismatches = [str(path) for path, data in outputs.items() if not path.is_file() or path.read_bytes() != data]
@@ -641,11 +697,11 @@ def main() -> None:
         for path, data in outputs.items():
             path.write_bytes(data)
 
-    for room in ROOMS:
+    for room in selected:
         image, meta = rooms[room.name]
         checked = meta["source"]["matched_unobscured_room_pixels"]
         print(f"{room.name:8} {image.width:3} x {image.height:<3}  {checked:6,} verified background pixels")
-    print(f"{'Verified' if args.check else 'Wrote'} {len(outputs)} files, including {SHEET_PATH}")
+    print(f"{'Verified' if args.check else 'Wrote'} {len(outputs)} files")
 
 
 if __name__ == "__main__":

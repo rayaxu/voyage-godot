@@ -14,10 +14,13 @@ const HUD_ART := "res://hud/assets/ui/"
 const PAGES := {
 	"lookout": ["瞭望周边", "icon_spyglass"],
 	"survey": ["星盘测量", "icon_astrolabe"],
+	"port_travel": ["入港/靠泊", "icon_pier"],
+	"signal": ["信号", "icon_talk"],
+	"attack": ["攻击", "icon_sail"],
+	"fleets": ["舰队侦察/交涉", "icon_fleet"],
 	"rations": ["水粮配给", "icon_food"],
 	"formation": ["编队调配", "icon_fleet"],
 	"items": ["海上道具", "icon_itemshop"],
-	"fleets": ["舰队侦察/交涉", "icon_talk"],
 	"crew": ["船员分工", "icon_crew"],
 	"officers": ["航海士任命", "icon_logbook"],
 	"rest": ["抛锚休整", "icon_anchor"],
@@ -155,6 +158,7 @@ func _build() -> void:
 	log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(log)
 	_voyage_line = _label("", 15, InteriorSkin.COL_SEPIA)
+	_voyage_line.name = "SeaVoyageDay"
 	_voyage_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	log.add_child(_voyage_line)
 
@@ -165,7 +169,7 @@ func _build() -> void:
 	wings.add_child(rail)
 	var grid := GridContainer.new()
 	grid.name = "SeaCommandGrid"
-	grid.columns = 2
+	grid.columns = 3
 	grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 6)
@@ -177,7 +181,7 @@ func _build() -> void:
 		tile.text = ""
 		tile.accessibility_name = page[0]
 		tile.tooltip_text = page[0]
-		tile.custom_minimum_size = Vector2(104, 78)
+		tile.custom_minimum_size = Vector2(104, 70)
 		tile.pressed.connect(_select_page.bind(id))
 		grid.add_child(tile)
 		var face := _column(tile, 3)
@@ -237,7 +241,7 @@ func _render_page() -> void:
 	var ship: Dictionary = ships.front() if not ships.is_empty() else {}
 	var summary := str(_snapshot.get("ship_name", ship.get("name", "舰队")))
 	if status.has("days_at_sea"):
-		summary += "   ·   航行 %d 天" % status.days_at_sea
+		summary += "   ·   航海 %d 天" % maxi(1, int(status.days_at_sea))
 	if status.has("speed_knots"):
 		summary += "   ·   %.1f 节" % status.speed_knots
 	_voyage_line.text = summary
@@ -252,6 +256,9 @@ func _render_page() -> void:
 		"formation": _show_formation()
 		"items": _show_items()
 		"fleets": _show_fleets()
+		"signal": _show_fleets("greet")
+		"attack": _show_fleets("engage_battle")
+		"port_travel": _show_port_travel()
 		"crew": _show_crew()
 		"officers": _show_officers()
 		"rest": _show_rest()
@@ -490,7 +497,22 @@ func _show_items() -> void:
 		_body.add_child(_label("暂无可使用的海上道具。", 16))
 
 
-func _show_fleets() -> void:
+func _show_port_travel() -> void:
+	var destinations: Array = _snapshot.get("destinations", [])
+	if destinations.is_empty():
+		_body.add_child(_label("附近没有可停靠的港口或村落。", 16))
+	for destination: Dictionary in destinations:
+		var village: bool = destination.kind == "village"
+		_command(_body, "TravelDestination%d" % destination.id,
+			("登陆 %s" if village else "停靠 %s") % destination.name, "port_travel", destination, true)
+
+
+func _show_fleets(direct_action := "") -> void:
+	var mission: Dictionary = _snapshot.get("mission_contact", {})
+	var mission_available: bool = mission.get("action") == _page
+	if mission_available:
+		_command(_body, "MissionFleetContact", ("向%s发信号" if _page == "signal" else "攻击%s") % mission.name,
+			"mission_contact", {}, true)
 	var lookout: Dictionary = _snapshot.get("lookout", {})
 	var fleets: Dictionary[String, Dictionary] = {}
 	for sighting: Dictionary in lookout.get("contacts", []):
@@ -501,13 +523,22 @@ func _show_fleets() -> void:
 		var contact: Dictionary = option.get("contact", {})
 		var detail := option.merged(contact, true)
 		fleets[id] = fleets.get(id, {"id": id}).merged(detail, true)
-	if fleets.is_empty():
-		_body.add_child(_label("瞭望范围内暂无可侦察的舰队。", 16))
+	var targets := fleets.values()
+	if not direct_action.is_empty():
+		targets = targets.filter(func(fleet: Dictionary) -> bool: return direct_action in fleet.get("actions", []))
+	if targets.is_empty():
+		if not mission_available:
+			var message := "瞭望范围内暂无可侦察的舰队。"
+			if _page == "signal":
+				message = "附近没有可联络的舰队。"
+			elif _page == "attack":
+				message = "附近没有可接战的舰队。"
+			_body.add_child(_label(message, 16))
 		return
 	var selector_row := _row(_body)
 	var picker := _picker(selector_row, "FleetTarget", "附近舰队")
 	var selected := 0
-	for fleet: Dictionary in fleets.values():
+	for fleet: Dictionary in targets:
 		if str(fleet.id) == _selected_fleet:
 			selected = picker.item_count
 		_add_option(picker, str(fleet.get("name", fleet.id)), fleet)
@@ -541,6 +572,11 @@ func _show_fleets() -> void:
 	_fact(profile, "舰队动向", "%d 艘  ·  %s  ·  %s" % [int(contact.get("ship_count", 0)), attitude, intent])
 	if not str(contact.get("target_port_name", "")).is_empty():
 		_fact(profile, "航向港口", str(contact.target_port_name))
+	if not direct_action.is_empty():
+		var caption := "发送信号" if direct_action == "greet" else "攻击舰队"
+		_command(_body, "SignalFleet" if direct_action == "greet" else "AttackFleet", caption,
+			FLEET_ACTIONS[direct_action][1], payload, true)
+		return
 	var actions: Array = contact.get("actions", [])
 	var diplomacy := _row(_body)
 	diplomacy.name = "FleetNegotiation"

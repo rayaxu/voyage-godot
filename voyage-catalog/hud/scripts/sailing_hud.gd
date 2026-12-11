@@ -34,6 +34,7 @@ signal minimap_tapped
 @onready var wind_label: Label = %WindLabel
 @onready var coord_label: Label = %CoordLabel
 @onready var minimap_canvas: Control = %MinimapCanvas
+@onready var navigation_instruments: HBoxContainer = $SafeAreaMargin/RootControl/TopRightInstruments
 
 @onready var btn_sail_stop: Button = %BtnSailStop
 @onready var btn_sail_half: Button = %BtnSailHalf

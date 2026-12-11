@@ -16,6 +16,8 @@ const FACILITY_DIALOGUE_HEIGHT := 72
 const WING_GAP := 8
 const ACTION_TILE_PC := Vector2(104, 78)
 const ACTION_TILE_TOUCH := Vector2(120, 90)
+const DIALOGUE_BREAK_FLAGS := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND \
+	| TextServer.BREAK_ADAPTIVE | TextServer.BREAK_TRIM_EDGE_SPACES
 const ACTION_ICONS := {
 	"icon_enter": ["返回", "退出", "回到港区"],
 	"icon_sail": ["出航", "出港", "启航", "起航"],
@@ -88,11 +90,18 @@ var _story_portrait: TextureRect
 var _story_speaker_lbl: Label
 var _story_text_lbl: Label
 var _story_actions_box: VBoxContainer
+var _story_action_scroll: ScrollContainer
 var _story_words: ScrollContainer
 var _story_notice: Label
+var _story_pages := _DialoguePages.new()
+var _story_page_indicator: Label
+var _story_page_next: Button
+var _story_accept_key := KEY_NONE
 var _story_portrait_frame: PanelContainer
 var _fac_portrait_frame: PanelContainer
 var _fac_quote_scroll: ScrollContainer
+var _fac_pages := _DialoguePages.new()
+var _fac_page_next: Button
 var _fac_ledger_scroll: ScrollContainer
 
 # Facility wings, centered room and safe-area dock.
@@ -159,6 +168,33 @@ func _process(_delta: float) -> void:
 		_refresh_stage_chrome()
 
 
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or key.keycode not in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+		return
+	# Consume the release as well. A page may have moved focus to a story action
+	# during the press, and that action should wait for its own keypress.
+	if key.keycode == _story_accept_key:
+		get_viewport().set_input_as_handled()
+		if not key.pressed:
+			_story_accept_key = KEY_NONE
+		return
+	if not key.pressed or key.echo or view_mode != Mode.STORY or not _story_dialogue.is_visible_in_tree() \
+			or (is_instance_valid(_equipment_layer) and _equipment_layer.visible):
+		return
+	var button: Button
+	if _story_pages.has_next():
+		button = _story_page_next
+	elif _story_actions_box.get_child_count() == 1:
+		button = _story_actions_box.get_child(0) as Button
+	var focus := get_viewport().gui_get_focus_owner()
+	if button == null or not button.is_visible_in_tree() or button.disabled or (focus != null and focus != button):
+		return
+	_story_accept_key = key.keycode
+	get_viewport().set_input_as_handled()
+	button.pressed.emit()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not (event is InputEventKey and event.pressed and not event.echo):
 		return
@@ -182,11 +218,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_overlay_guide.visible = show_s23u_safe_overlay
 			_overlay_guide.queue_redraw()
 			get_viewport().set_input_as_handled()
-		KEY_SPACE, KEY_ENTER:
-			if (view_mode == Mode.STORY and _story_dialogue.visible and not integrated
-					and _story_actions_box.get_child_count() == 1 and _story_actions_box.get_child(0) is Button):
-				story_advance_requested.emit()
-				get_viewport().set_input_as_handled()
 
 
 # ---------------------------------------------------------------------------
@@ -396,10 +427,10 @@ func _style_action_tile(button: Button, icon_key := "", subtitle := "") -> void:
 ## Change the line while keeping the scroll, action controls and beat gate.
 func update_story_dialogue_in_place(speaker: String, text: String, portrait: Texture2D) -> void:
 	_story_speaker_lbl.text = speaker
-	_story_text_lbl.text = InteriorUITheme.clean_dialogue_text(text)
 	_story_portrait.texture = portrait if Portraits.is_portrait(portrait) else null
 	_story_portrait_frame.visible = _story_portrait.texture != null
-	_story_words.set_deferred("scroll_vertical", 0)
+	_story_pages.set_text(text)
+	_refresh_story_pages()
 
 
 func set_story_dialogue(speaker: String, raw_text: String, portrait: Texture2D, choices: Array[Dictionary] = [], show_default := true) -> void:
@@ -416,7 +447,7 @@ func set_story_dialogue(speaker: String, raw_text: String, portrait: Texture2D, 
 		cont.theme_type_variation = "CrimsonButton"
 		cont.text = "继续 ▶"
 		cont.custom_minimum_size = Vector2(114, 44 if _is_touch else 38)
-		cont.pressed.connect(func(): story_advance_requested.emit())
+		cont.pressed.connect(_run_story_choice.bind(story_advance_requested.emit))
 		_story_actions_box.add_child(cont)
 	elif choices.size() == 1:
 		var choice := choices[0]
@@ -426,15 +457,42 @@ func set_story_dialogue(speaker: String, raw_text: String, portrait: Texture2D, 
 		button.custom_minimum_size = Vector2(124, 42 if _is_touch else 34)
 		var callback: Callable = choice.get("callback", Callable())
 		if callback.is_valid():
-			button.pressed.connect(callback)
+			button.pressed.connect(_run_story_choice.bind(callback))
 		_story_actions_box.add_child(button)
 	elif choices.size() > 1:
 		var grid := create_action_tile_grid(_story_actions_box)
 		for i in choices.size():
 			var choice := choices[i]
-			add_action_tile(grid, str(choice.get("label", "确认")), choice.get("callback", Callable()),
+			var callback: Callable = choice.get("callback", Callable())
+			add_action_tile(grid, str(choice.get("label", "确认")), _run_story_choice.bind(callback),
 				bool(choice.get("primary", i == 0)), str(choice.get("icon_key", "")), str(choice.get("subtitle", "")))
 	_focus_story_actions.call_deferred()
+
+
+func _run_story_choice(callback: Callable) -> void:
+	if not _advance_story_page() and callback.is_valid():
+		callback.call()
+
+
+func _refresh_story_pages() -> void:
+	_story_pages.reflow(_story_words.size.x, _story_text_lbl)
+	_story_text_lbl.text = _story_pages.current_text()
+	var paging := _story_pages.has_next()
+	var refocus := _story_page_next.visible != paging
+	_story_page_indicator.visible = _story_pages.pages.size() > 1
+	_story_page_indicator.text = _story_pages.page_number()
+	_story_action_scroll.visible = not paging
+	_story_page_next.visible = paging
+	if refocus:
+		_focus_story_actions.call_deferred()
+
+
+func _advance_story_page() -> bool:
+	if not _story_pages.has_next():
+		return false
+	_story_pages.show_page(_story_pages.current + 1)
+	_refresh_story_pages()
+	return true
 
 
 ## Mode B: High-density facility business setup
@@ -460,15 +518,23 @@ func mark_facility_interaction() -> void:
 
 
 func set_facility_quote(text: String) -> void:
-	var quote := InteriorUITheme.clean_dialogue_text(text)
+	var quote := text.strip_edges()
 	if not _fac_npc_name.text.is_empty():
 		quote = quote.trim_prefix(_fac_npc_name.text + "　")
-	_fac_npc_quote.text = quote
-	_fac_quote_scroll.set_deferred("scroll_vertical", 0)
+	_fac_pages.set_text(quote)
+	_refresh_facility_pages()
+
+
+func _refresh_facility_pages() -> void:
+	_fac_pages.reflow(_fac_quote_scroll.size.x, _fac_npc_quote)
+	_fac_npc_quote.text = _fac_pages.current_text()
+	_fac_page_next.visible = _fac_pages.pages.size() > 1
+	_fac_page_next.text = _fac_pages.page_number() + " ▾"
 
 
 func set_story_notice(text: String) -> void:
 	_story_notice.text = text
+	_story_notice.tooltip_text = text
 	_story_notice.visible = not text.is_empty()
 
 
@@ -613,6 +679,9 @@ func _update_wings(show_wings: bool) -> void:
 func _focus_story_actions() -> void:
 	if not _story_dialogue.is_visible_in_tree() or get_viewport().gui_get_focus_owner() != null:
 		return
+	if _story_page_next.is_visible_in_tree():
+		_story_page_next.grab_focus()
+		return
 	for button: Button in _story_actions_box.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree() and not button.disabled:
 			button.grab_focus()
@@ -719,21 +788,6 @@ func _refresh_facility_sections() -> void:
 			if integrated:
 				for action: Button in child.find_children("*", "Button", false, false):
 					_style_action_tile(action)
-	for label: Label in _fac_right_body.find_children("*", "Label", true, false):
-		if label.text == "数量（桶）" and label.get_parent() is HBoxContainer:
-			var row := label.get_parent()
-			var counter := row.get_parent()
-			if counter.name == "SupplyCounter":
-				label.reparent(counter, false)
-				counter.move_child(label, row.get_index())
-	var supplies := _fac_right_body.get_node_or_null("SupplyCounter")
-	if supplies:
-		for button: Button in supplies.find_children("*", "Button", true, false):
-			var grid := button.get_parent() as GridContainer
-			if grid:
-				grid.add_theme_constant_override("h_separation", 8)
-				grid.add_theme_constant_override("v_separation", 8)
-				_style_action_tile(button)
 	if integrated:
 		var bank := _fac_right_body.get_node_or_null("BankCounter")
 		if bank:
@@ -1068,6 +1122,13 @@ func _build_story_stage() -> VBoxContainer:
 	_story_speaker_lbl = _lbl("亨利八世", 14, InteriorUITheme.COL_CRIMSON)
 	name_row.add_child(_story_speaker_lbl)
 
+	_story_notice = _lbl("", 13, InteriorUITheme.COL_CRIMSON)
+	_story_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_story_notice.size_flags_stretch_ratio = 4.0
+	_story_notice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_story_notice.hide()
+	name_row.add_child(_story_notice)
+
 	var div := TextureRect.new()
 	div.texture = InteriorUITheme.get_tex("divider_brass_ornate")
 	div.custom_minimum_size = Vector2(0, 9)
@@ -1077,37 +1138,52 @@ func _build_story_stage() -> VBoxContainer:
 	div.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	name_row.add_child(div)
 
+	_story_page_indicator = _lbl("", 12, InteriorUITheme.COL_SEPIA)
+	_story_page_indicator.hide()
+	name_row.add_child(_story_page_indicator)
+
 	_story_text_lbl = _lbl("", 14, InteriorUITheme.COL_INK)
 	_story_text_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_story_text_lbl.clip_text = true
+	_story_text_lbl.add_theme_constant_override("line_spacing", 1)
 	_story_words = ScrollContainer.new()
 	_story_words.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_story_words.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_story_words.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_story_words.follow_focus = true
 	text_col.add_child(_story_words)
-	var copy := VBoxContainer.new()
-	copy.add_theme_constant_override("separation", 2)
-	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_story_words.add_child(copy)
-	copy.add_child(_story_text_lbl)
-
-	_story_notice = _lbl("", 13, InteriorUITheme.COL_CRIMSON)
-	_story_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_story_notice.hide()
-	copy.add_child(_story_notice)
+	_story_text_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_story_text_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_story_words.add_child(_story_text_lbl)
 
 	# Right Choices / Continue Column
+	var action_column := VBoxContainer.new()
+	action_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	action_column.custom_minimum_size.x = 232
+	shb.add_child(action_column)
+
 	_story_actions_box = VBoxContainer.new()
 	_story_actions_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_story_actions_box.add_theme_constant_override("separation", 2)
-	var action_scroll := ScrollContainer.new()
-	action_scroll.custom_minimum_size.x = 232
-	action_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	action_scroll.follow_focus = true
-	shb.add_child(action_scroll)
+	_story_action_scroll = ScrollContainer.new()
+	_story_action_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_story_action_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_story_action_scroll.follow_focus = true
+	action_column.add_child(_story_action_scroll)
 	_story_actions_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_story_actions_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	action_scroll.add_child(_story_actions_box)
+	_story_action_scroll.add_child(_story_actions_box)
 	_story_actions_box.child_entered_tree.connect(_queue_facility_refresh)
+
+	_story_page_next = Button.new()
+	_story_page_next.name = "StoryPageNext"
+	_story_page_next.text = "继续 ▶"
+	_story_page_next.theme_type_variation = "CrimsonButton"
+	_story_page_next.custom_minimum_size = Vector2(114, 44)
+	_story_page_next.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_story_page_next.pressed.connect(_advance_story_page)
+	_story_page_next.hide()
+	action_column.add_child(_story_page_next)
+	_story_words.resized.connect(_refresh_story_pages)
 
 	return vb
 
@@ -1212,17 +1288,41 @@ func _build_facility_room(center: VBoxContainer) -> void:
 	nvb.add_theme_constant_override("separation", 2)
 	nhb.add_child(nvb)
 
+	var heading := HBoxContainer.new()
+	nvb.add_child(heading)
 	_fac_npc_name = _lbl("交易所老板", 14, InteriorUITheme.COL_CRIMSON)
-	nvb.add_child(_fac_npc_name)
+	_fac_npc_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(_fac_npc_name)
+
+	_fac_page_next = Button.new()
+	_fac_page_next.name = "FacilityQuoteNext"
+	_fac_page_next.accessibility_name = "下一页问候"
+	_fac_page_next.add_theme_font_size_override("font_size", 12)
+	var page_style := StyleBoxFlat.new()
+	page_style.bg_color = InteriorUITheme.COL_BRASS
+	page_style.set_content_margin(SIDE_LEFT, 5)
+	page_style.set_content_margin(SIDE_RIGHT, 5)
+	for state in ["normal", "hover", "focus", "pressed"]:
+		_fac_page_next.add_theme_stylebox_override(state, page_style)
+	_fac_page_next.pressed.connect(func():
+		_fac_pages.show_page((_fac_pages.current + 1) % _fac_pages.pages.size())
+		_refresh_facility_pages())
+	_fac_page_next.hide()
+	heading.add_child(_fac_page_next)
 
 	_fac_npc_quote = _lbl("", 13, InteriorUITheme.COL_INK)
 	_fac_npc_quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_fac_npc_quote.clip_text = true
+	_fac_npc_quote.add_theme_constant_override("line_spacing", 1)
 	_fac_quote_scroll = ScrollContainer.new()
 	_fac_quote_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_fac_quote_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_fac_quote_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	nvb.add_child(_fac_quote_scroll)
 	_fac_npc_quote.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fac_npc_quote.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_fac_quote_scroll.add_child(_fac_npc_quote)
+	_fac_quote_scroll.resized.connect(_refresh_facility_pages)
 
 
 func _build_facility_dock() -> HBoxContainer:
@@ -1463,6 +1563,36 @@ func _ic(icon_name: String, sz: int) -> TextureRect:
 	return tr
 
 
+## Keep existing line breaks where they fit. Otherwise let the text server reflow
+## the whole turn using its Unicode word, punctuation and grapheme boundaries.
+static func paginate_dialogue(raw_text: String, max_width: float, font: Font, font_size: int,
+		max_lines: int = 2) -> Array[String]:
+	var source := StoryPlayer.dialogue_with_line_breaks(raw_text)
+	if source.is_empty():
+		return [""]
+	max_lines = maxi(1, max_lines)
+	var paragraph := TextParagraph.new()
+	paragraph.width = maxf(1.0, max_width)
+	paragraph.break_flags = DIALOGUE_BREAK_FLAGS
+	paragraph.add_string(source, font, font_size)
+	if source.contains("\n") and paragraph.get_line_count() > max_lines:
+		source = StoryPlayer.join_dialogue_lines(source)
+		paragraph.clear()
+		paragraph.add_string(source, font, font_size)
+
+	var pages: Array[String] = []
+	var lines := PackedStringArray()
+	for i in paragraph.get_line_count():
+		var span := paragraph.get_line_range(i)
+		lines.append(source.substr(span.x, span.y - span.x).strip_edges())
+		if lines.size() == max_lines:
+			pages.append("\n".join(lines))
+			lines.clear()
+	if not lines.is_empty():
+		pages.append("\n".join(lines))
+	return pages
+
+
 static func _fmt_int(n: int) -> String:
 	var s := str(n)
 	var out := ""
@@ -1473,6 +1603,58 @@ static func _fmt_int(n: int) -> String:
 		out = s[i] + out
 		c += 1
 	return out
+
+
+class _DialoguePages:
+	var pages: Array[String] = [""]
+	var current := 0
+	var _text := ""
+	var _width := -1.0
+	var _reading_offset := 0
+
+	func set_text(text: String) -> void:
+		_text = StoryPlayer.dialogue_with_line_breaks(text)
+		_width = -1.0
+		_reading_offset = 0
+		current = 0
+		pages.assign([""])
+
+	func reflow(available_width: float, label: Label) -> void:
+		# Leave room for pixel rounding and glyph overhang at the parchment edge.
+		var width := floorf(available_width) - 2.0
+		if width <= 0.0 or width == _width:
+			return
+		_width = width
+		pages = InteriorView.paginate_dialogue(_text, width, label.get_theme_font("font"),
+			label.get_theme_font_size("font_size"))
+		current = 0
+		var offset := _reading_offset
+		while has_next():
+			var length := _reading_length(pages[current])
+			if offset < length:
+				break
+			offset -= length
+			current += 1
+
+	func show_page(index: int) -> void:
+		current = index
+		_reading_offset = 0
+		for i in current:
+			_reading_offset += _reading_length(pages[i])
+
+	func current_text() -> String:
+		if pages.size() == 1 and not _text.contains("\n"):
+			return _text
+		return pages[current]
+
+	func has_next() -> bool:
+		return current + 1 < pages.size()
+
+	func page_number() -> String:
+		return "%d/%d" % [current + 1, pages.size()]
+
+	static func _reading_length(text: String) -> int:
+		return text.replace("\n", "").replace(" ", "").replace("\t", "").length()
 
 
 class _ActionTileContent extends VBoxContainer:

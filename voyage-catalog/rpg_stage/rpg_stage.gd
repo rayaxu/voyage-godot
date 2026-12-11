@@ -27,6 +27,7 @@ class Actor:
 	var sprite_id: String
 	var cell: Vector2
 	var facing: String
+	var anchored := false
 	var foot_offset := Vector2.ZERO
 	var walk_time := 0.0
 	var npc_info: Dictionary = {}
@@ -105,18 +106,25 @@ func _init() -> void:
 
 
 func load_room(room_id: String) -> bool:
+	return _load_room(room_id, true)
+
+
+func _load_room(room_id: String, reset_steps: bool) -> bool:
 	var room := Choreography.room_definition(room_id)
 	if room.is_empty():
 		return false
+	if not reset_steps and room == _room:
+		return true
 	var texture := SpriteBank.load_texture(str(room["texture"]))
 	if texture == null:
 		return false
-	_set_room(room, texture)
+	_set_room(room, texture, reset_steps)
 	return true
 
 
-func _set_room(room: Dictionary, texture: Texture2D) -> void:
-	_clear_steps()
+func _set_room(room: Dictionary, texture: Texture2D, reset_steps := true) -> void:
+	if reset_steps:
+		_clear_steps()
 	set_free_walk_enabled(false)
 	_player_id = PLAYER
 	_guild_quick_entry = false
@@ -129,10 +137,11 @@ func _set_room(room: Dictionary, texture: Texture2D) -> void:
 	_navigation.load_rows(room.get("walkable_bounds", {}).get("rows", []))
 	_backdrop.texture = texture
 	_layout_room()
-	_set_motion_busy(false)
+	if reset_steps:
+		_set_motion_busy(false)
 
 
-func spawn_actor(actor_id: String, sprite_id: String, cell: Vector2, facing: String = "down") -> void:
+func spawn_actor(actor_id: String, sprite_id: String, cell: Vector2, facing := "down", anchored := false) -> void:
 	if actor_id.is_empty() or not cell.is_finite():
 		return
 	remove_actor(actor_id)
@@ -140,7 +149,8 @@ func spawn_actor(actor_id: String, sprite_id: String, cell: Vector2, facing: Str
 	actor.sprite = Sprite2D.new()
 	actor.sprite.centered = false
 	actor.sprite_id = sprite_id
-	actor.cell = _navigation.clamp_to_floor(cell) if _manor_floor else cell
+	actor.anchored = anchored
+	actor.cell = _navigation.clamp_to_floor(cell) if _manor_floor and not anchored else cell
 	actor.facing = facing if facing in SpriteBank.DIRECTIONS else "down"
 	_actors[actor_id] = actor
 	_actor_layer.add_child(actor.sprite)
@@ -325,11 +335,10 @@ func _advance_steps(skip_motion := false) -> void:
 				for walk: Variant in step.get("walks", []):
 					if walk is Dictionary:
 						_start_walk(walk)
+			"room":
+				_load_room(str(step.room_id), false)
 			"replay":
-				_replay = step.clip
-				_replay_frame = float(step.first)
-				_replay_end = int(step.last)
-				_tick_replay(0.0)
+				_start_replay(step)
 			"scene_bgm":
 				if is_inside_tree():
 					get_tree().call_group(Music.GROUP, "play_scene_bgm", str(step.track))
@@ -386,6 +395,21 @@ func _finish_timed_motion() -> void:
 	_wait_left = 0.0
 
 
+func _start_replay(step: Dictionary) -> void:
+	var clip: MDReplay = step.clip
+	var previous_room := _room
+	if not _load_room(str(clip.source.room_id), false):
+		return
+	_replay = clip
+	_replay_frame = float(step.first)
+	_replay_end = int(step.last)
+	_tick_replay(0.0)
+	var captain := str(clip.source.captain)
+	if _room != previous_room and _actors.has(captain):
+		# The hall's waiting cast is visible while the captain enters at the threshold.
+		_start_fade(captain, DOOR_FADE_SECONDS, true)
+
+
 func _tick_replay(delta: float) -> void:
 	if _replay == null:
 		return
@@ -394,19 +418,24 @@ func _tick_replay(delta: float) -> void:
 	var captain := str(_replay.source.captain)
 	var offset := _replay.room_offset(_room)
 	for id: String in _actors:
-		_actors[id].sprite.visible = poses.has(id)
+		if not poses.has(id):
+			_actors[id].sprite.hide()
 	for id: String in poses:
 		var pose: Dictionary = poses[id]
 		var cell: Vector2 = (pose.pixel + offset) / _tile_size
-		if _manor_floor:
-			cell = _navigation.clamp_to_floor(cell)
+		var entering := not _actors.has(id) or not _actors[id].sprite.visible
+		# León's recorded anchor sits on the throne tile, which still blocks walking.
+		var anchored := _manor_floor and id == "leon"
 		if not _actors.has(id) or _actors[id].sprite_id != pose.sprite:
-			spawn_actor(id, pose.sprite, cell, pose.face)
+			spawn_actor(id, pose.sprite, cell, pose.face, anchored)
 		var actor := _actors[id]
-		actor.cell = cell
+		actor.sprite.show()
+		actor.cell = _navigation.clamp_to_floor(cell) if _manor_floor and not anchored else cell
 		actor.facing = pose.face
 		actor.foot_offset = Vector2.ZERO if id == captain else Vector2(0.0, _tile_size * 0.5)
 		_apply_actor_pose(actor, pose.animation)
+		if entering and _manor_floor and id == "rocco" and cell == _point(_room["door_cell"]):
+			_start_fade(id, DOOR_FADE_SECONDS, true)
 	_sort_actors()
 	if _replay_frame >= _replay_end:
 		_replay = null
@@ -416,7 +445,7 @@ func _place_step(step: Dictionary, actor_id: String) -> void:
 	var cell := _point(step.get("cell"))
 	if actor_id.is_empty() or not cell.is_finite():
 		return
-	spawn_actor(actor_id, str(step.get("sprite", "")), cell, str(step.get("face", "down")))
+	spawn_actor(actor_id, str(step.get("sprite", "")), cell, str(step.get("face", "down")), step.get("anchored", false))
 	if step.get("player", false):
 		_player_id = actor_id
 	var actor := _actors[actor_id]
@@ -612,7 +641,7 @@ func _apply_actor_pose(actor: Actor, frame: int) -> void:
 	if pose != null:
 		actor.sprite.offset = Vector2(-pose.get_width() * 0.5, -pose.get_height())
 	var foot := _foot_at(actor.cell) + actor.foot_offset
-	if _manor_floor:
+	if _manor_floor and not actor.anchored:
 		# The bottom of a sprite can land exactly on a tile boundary.
 		# Use the last visible row of its feet for the floor check.
 		var support := (foot - Vector2.DOWN - _grid_origin) / _tile_size - Vector2(0.5, 0.5)

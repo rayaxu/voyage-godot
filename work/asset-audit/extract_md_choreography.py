@@ -28,7 +28,7 @@ sys.dont_write_bytecode = True
 
 from extract_md_rooms import (
     BUILDING, CATALOG, CORE, DEFAULT_ROM, INSIDE, PLAYER_SAT, ROM_CRC32,
-    ROOM_MAP_TABLE, RomPlayer, Sprite, VDPFrame, actor_facing, captain_menu, decode, doors, require,
+    ROOM_MAP_RAM, ROOM_MAP_TABLE, RomPlayer, Sprite, VDPFrame, actor_facing, captain_menu, decode, doors, require,
     walkable_floor,
 )
 from extract_md_actors import ACTOR_BYTES, CAPTAIN_POINTER, CAPTAIN_ROM_ORDER, NPC_SOURCES, NTSC_HZ
@@ -84,7 +84,7 @@ WESTERN_TAVERN = (Role(54, "proprietor", "proprietor"), Role(55, "hostess", "luc
 SCENES = (
     Scene("joao_lisbon_estate_exterior", "joao", None, 3, None, (Role(54, "rocco", "rocco"),)),
     Scene("joao_red_whale_first_visit", "joao", "tavern", 1, 2, RED_WHALE),
-    Scene("joao_ferreiro_vestibule", "joao", "manor", 7, 10, (Role(54, "marco", "marco"),)),
+    Scene("joao_ferreiro_vestibule", "joao", "manor_foyer", 7, 10, (Role(54, "marco", "marco"),)),
     Scene("joao_ferreiro_audience", "joao", "manor", 12, 11,
           (Role(55, "leon", "leon"), Role(57, "rocco", "rocco"))),
     Scene("joao_ferreiro_departure", "joao", "manor", 7, 11, (Role(55, "leon", "leon"),)),
@@ -140,9 +140,9 @@ NAMED_ACTORS = {
 }
 
 # These sampled movements use the scene script's coordinates even where the
-# ordinary movement mask marks a threshold or the bar counter as blocked.
+# ordinary movement mask marks scenery, a threshold or the bar counter as blocked.
 MASK_CROSSINGS = {
-    "joao_ferreiro_vestibule": {("joao", (8, 9), (8, 8), ((8, 9),))},
+    "joao_lisbon_estate_exterior": {("joao", (22, 7), (20, 7), ((22, 7), (21, 7)))},
     "joao_red_whale_message": {
         ("rocco", (5, 13), (5, 12), ((5, 13),)),
         ("lucia", (3, 4), (3, 7), ((2, 5), (1, 5))),
@@ -369,7 +369,13 @@ class Replay:
             button, dx, dy = DIRECTIONS[step]
             old = self.town_cell()
             target = old[0] + dx, old[1] + dy
-            require(on_floor(rows, list(target)), f"{self.captain}: route leaves the street at {target}")
+            if index not in blocked and not on_floor(rows, list(target)):
+                tx, ty = target
+                require(0 <= tx < 32 and 1 <= ty < 32, f"{self.captain}: route leaves the town at {target}")
+                # The captured D-pad route can cross a live $FE stamp. The
+                # static street mask still describes the original map tile.
+                tile = c.c_uint8.from_address(self.player.ram + ROOM_MAP_RAM + ((ty * 32 + tx) ^ 1)).value
+                require(tile == 0xFE, f"{self.captain}: route leaves the street at {target}")
             self.press(button, 8, 22)
             require(self.word(INSIDE) == 0 and self.town_cell() == (old if index in blocked else target),
                     f"{self.captain}: D-pad replay diverged at f{self.player.frames} going to {target}")
@@ -837,7 +843,6 @@ def verify_scene(spec: Scene, scene: dict, sources: Sources, replay: dict) -> No
     require(crossings == MASK_CROSSINGS.get(name, set()), f"{name}: unexpected motion outside the floor mask: {crossings}")
 
     if name == "joao_lisbon_estate_exterior":
-        require(not scene["verification"]["scripted_mask_crossings"], f"{name}: a SAT route leaves Lisbon's street mask")
         looks = [item for item in scene["steps"] if item["op"] == "look_around"]
         require(len(looks) == 3 and all(item["actor"] == "rocco" for item in looks),
                 f"{name}: missing Rocco's three look-around sequences")

@@ -262,8 +262,12 @@ func _tap(point: Vector2) -> void:
 
 
 func _confirm(pressed: bool, echo := false) -> void:
+	_key(KEY_ENTER, pressed, echo)
+
+
+func _key(code: Key, pressed: bool, echo := false) -> void:
 	var event := InputEventKey.new()
-	event.keycode = KEY_ENTER
+	event.keycode = code
 	event.pressed = pressed
 	event.echo = echo
 	root.push_input(event, true)
@@ -460,15 +464,25 @@ func _test_live_sheets(ui: PortUI) -> void:
 
 func _test_dpad(ui: PortUI) -> void:
 	var saved: bool = view.show_dpad
-	var toggle := ui._dpad_toggle.get_global_rect().get_center()
+	var toggle := await _open_dpad_tile()
+	if toggle == null:
+		return
 	if saved:
-		_tap(toggle)
-	_check(ui._dpad_toggle.is_visible_in_tree() and not ui._dpad_widget.visible,
-		"the safe-area toggle is available with the D-pad off")
-	_tap(toggle)
+		_tap(toggle.get_global_rect().get_center())
+	_check(toggle.text.ends_with("关") and not view.show_dpad and not ui.show_dpad
+		and not ui._dpad_widget.visible and not ui._dpad_toggle.is_visible_in_tree(),
+		"the command menu shows the D-pad tile with the street D-pad off")
+	_tap(toggle.get_global_rect().get_center())
+	var overlay := view.find_child("CommandOverlay", true, false) as Control
+	var close := overlay.find_child("CloseCommandOverlay", true, false) as Button if overlay != null else null
+	_check(close != null and close.is_visible_in_tree(), "the command menu exposes its close button")
+	if close == null or not close.is_visible_in_tree():
+		return
+	_tap(close.get_global_rect().get_center())
 	await _settle_layout()
-	_check(ui.show_dpad and ui._dpad_widget.is_visible_in_tree() and not ui._drag_active and ui.walk_path.is_empty(),
-		"a touch activates the toggle through GUI input without starting a world gesture")
+	_check(view._command_overlay == null and view.show_dpad and ui.show_dpad and ui._dpad_widget.is_visible_in_tree()
+		and not ui._drag_active and ui.walk_path.is_empty(),
+		"a touch on the menu tile enables the D-pad without starting a world gesture")
 	var prefs := ConfigFile.new()
 	_check(prefs.load(PREFS) == OK and prefs.get_value("controls", "show_dpad", false), "the toggle saves show_dpad to preferences.cfg")
 	var reopened: Control = View.instantiate()
@@ -487,12 +501,33 @@ func _test_dpad(ui: PortUI) -> void:
 		"the optional D-pad owns the touch and steers without opening the world compass")
 	_touch(pad_point, false)
 	_mouse_button(pad_point, false)
-	_tap(toggle)
-	_check(not ui._dpad_widget.visible and ui.dpad_vec == Vector2.ZERO and ui.walk_path.is_empty(),
+	toggle = await _open_dpad_tile()
+	if toggle == null:
+		return
+	_tap(toggle.get_global_rect().get_center())
+	_check(not view.show_dpad and not ui.show_dpad and not ui._dpad_widget.visible
+		and ui.dpad_vec == Vector2.ZERO and ui.walk_path.is_empty(),
 		"switching the D-pad off hides it immediately")
 	_check(prefs.load(PREFS) == OK and not prefs.get_value("controls", "show_dpad", true), "switching off updates preferences.cfg")
 	if saved:
-		_tap(toggle)
+		_tap(toggle.get_global_rect().get_center())
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await _settle_layout()
+
+
+func _open_dpad_tile() -> Button:
+	var menu := view.find_child("CommandMenuButton", true, false) as Button
+	_check(menu != null and menu.is_visible_in_tree(), "the street command button is available")
+	if menu == null or not menu.is_visible_in_tree():
+		return null
+	_tap(menu.get_global_rect().get_center())
+	await _settle_layout()
+	var overlay := view.find_child("CommandOverlay", true, false) as Control
+	var tile := overlay.find_child("CommandDpadTile", true, false) as Button if overlay != null else null
+	var available := tile != null and tile.is_visible_in_tree() and not tile.disabled
+	_check(available, "CommandOverlay offers an enabled D-pad tile")
+	return tile if available else null
 
 
 func _finish_walk(ui: PortUI) -> void:
@@ -591,8 +626,9 @@ func _test_town_cutscene(ui: PortUI) -> void:
 		and poses_at_beat[1]["face"] == "up" and not poses_at_beat[1]["moving"],
 		"arrive_tavern fires centered on the tavern approach with João already facing up")
 	ui.resume_cutscene_beat()
-	_check(finished == [true] and ui._safe_root.visible and ui._dpad_toggle.visible
-		and rocco.node.get_parent() == null, "finishing removes the temporary actor and restores the town HUD")
+	_check(finished == [true] and rocco.node.get_parent() == null and ui._safe_root.is_visible_in_tree()
+		and ui._clock_badge.is_visible_in_tree() and _command_buttons_visible() and not ui._cmd_box.is_visible_in_tree(),
+		"finishing removes the temporary actor and restores the compact town HUD")
 
 	var point := _at_cell(ui, TAVERN_STEP)
 	var before_drag := ui.player_pos
@@ -699,7 +735,8 @@ func _capture_r7a() -> void:
 	game._set_ship_supply(0, "food", 240)
 	game._set_ship_supply(0, "water", 180)
 	ui.bind_live_state(Bridge.live_state(game, ui.player_cell()))
-	_tap(ui._btn_sail.get_global_rect().get_center())
+	_key(KEY_Q, true)
+	_key(KEY_Q, false)
 	await _settle_layout()
 	_check_sail_drawer(ui, "PC GPU")
 	await _save_r7a_frame("r7a-sail-confirm-pc.png")
@@ -805,21 +842,26 @@ func _test_r7a_street() -> void:
 
 func _check_sail_drawer(ui: PortUI, profile: String) -> void:
 	var viewport := ui.get_viewport_rect()
-	var dock := ui._cmd_box.get_global_rect()
+	var hud: Array[Control] = [view._command_triggers, ui._dpad_widget, ui._quick_directory_button]
+	var occupied: Array[Rect2] = []
+	for control in hud:
+		if is_instance_valid(control) and control.is_visible_in_tree():
+			occupied.append(control.get_global_rect())
 	var host := ui._drawer_panel.get_parent()
 	_check(ui.active_modal == "_sail" and host is CenterContainer and host.get_parent() == ui
 		and ui._safe_root.get_index() < ui._drawer_dimmer.get_index()
-		and ui._drawer_dimmer.get_index() < host.get_index() and ui._drawer_dimmer.visible,
-		"%s sail confirmation has a top-level center layer above the dock and dimmer" % profile)
+		and ui._drawer_dimmer.get_index() < host.get_index() and ui._drawer_dimmer.visible
+		and not ui._cmd_box.is_visible_in_tree(),
+		"%s sail confirmation has a top-level center layer above the HUD and dimmer" % profile)
 	var buttons := ui._drawer_footer.get_children()
 	var panel := ui._drawer_panel.get_global_rect()
-	_check(buttons.size() == 2 and viewport.encloses(panel) and not panel.intersects(dock),
-		"%s the entire sail confirmation fits above the dock inside the viewport" % profile)
+	_check(buttons.size() == 2 and viewport.encloses(panel) and not occupied.any(panel.intersects),
+		"%s the entire sail confirmation fits clear of the HUD inside the viewport" % profile)
 	for button: Button in buttons:
 		var rect := button.get_global_rect()
 		_check(button.is_visible_in_tree() and rect.has_area() and viewport.encloses(rect)
-			and not rect.intersects(dock),
-			"%s %s is fully visible with zero dock overlap" % [profile, button.text])
+			and not occupied.any(rect.intersects),
+			"%s %s is fully visible with zero HUD overlap" % [profile, button.text])
 
 
 func _test_opening_actions(ui: PortUI, game: OpeningConversation) -> void:
@@ -835,17 +877,19 @@ func _test_opening_actions(ui: PortUI, game: OpeningConversation) -> void:
 	await _settle_layout()
 
 	ui = view.port_ui
-	ui.set_process(false)
-	_check(ui._lbl_context.text == "交谈", "a nearby street conversation takes the context button")
-	_tap(ui._btn_context.get_global_rect().get_center())
-	_check(game.talks == 2, "the actual context button triggers the nearby dialogue")
-	await _settle_layout()
-	var up := InputEventKey.new()
-	up.keycode = KEY_UP
-	up.pressed = true
-	root.push_input(up, true)
-	_check(game.talks == 3, "a key press up also triggers the nearby dialogue")
-	await _settle_layout()
+	_check(ui._nearby_street_action() == TALK and not ui._cmd_box.is_visible_in_tree()
+		and _command_buttons_visible(),
+		"the nearby conversation is available from the clean street HUD")
+	for code: Key in [KEY_E, KEY_ENTER, KEY_UP]:
+		ui = view.port_ui
+		ui.set_process(false)
+		var before := game.talks
+		_key(code, true)
+		_key(code, false)
+		_check(game.talks == before + 1 and view.street_cell == NPC_STAND
+			and view.notice.contains("回家见父亲") and game.consume_notice().is_empty(),
+			"%s triggers the nearby dialogue once and leaves the captain in place" % OS.get_keycode_string(code))
+		await _settle_layout()
 
 	ui = view.port_ui
 	ui.set_process(false)
@@ -857,6 +901,12 @@ func _test_opening_actions(ui: PortUI, game: OpeningConversation) -> void:
 		"the old port is still in the tree during teardown and no longer receives input")
 	await _settle_layout()
 	_check(not is_instance_valid(ui), "the retired port is freed at the end of the frame")
+
+
+func _command_buttons_visible() -> bool:
+	var menu := view.find_child("CommandMenuButton", true, false) as Button
+	var speed := view.find_child("SpeedToggleButton", true, false) as Button
+	return menu != null and menu.is_visible_in_tree() and speed != null and speed.is_visible_in_tree()
 
 
 func _test_live_conversation() -> void:

@@ -62,13 +62,22 @@ static func hour_text(game) -> String:
 	return "%02d:%02d" % [hour, 30 if tick % 2 == 1 else 0]
 
 
+## JP MD $0260D2 indexes the palette table at $090EC0 by half-hour tick / 8.
+static func lighting_period(tick: int) -> String:
+	if tick < 8 or tick >= 40:
+		return "night"
+	if tick < 16:
+		return "dawn"
+	if tick < 32:
+		return "day"
+	return "dusk"
+
+
 static func time_phase(game) -> int:
-	var hour := hour_of(game)
-	if hour >= 22 or hour <= 5:
-		return 2
-	if hour >= 18:
-		return 1
-	return 0
+	match lighting_period(int(game.seville_tick)):
+		"night": return 2
+		"dusk": return 1
+		_: return 0  # Dawn and day share the legacy phase value.
 
 
 ## JP MD $02AC06 compares $FFA95B with ticks $08 and $28.
@@ -307,6 +316,7 @@ static func live_state(game, spawn_override := Vector2i(-1, -1)) -> Dictionary:
 		"focus": focus_text(game),
 		"facility_open": facility_open_map(game, doors),
 		"time_phase": time_phase(game),
+		"lighting_period": lighting_period(int(game.seville_tick)),
 		"clock_tick": int(game.seville_tick),
 		"hour_text": hour_text(game),
 		"gold": int(game.balance),

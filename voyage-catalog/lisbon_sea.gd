@@ -33,6 +33,7 @@ func can_engage() -> bool:
 
 signal returned_to_lisbon
 signal arrived(port_id: String)
+signal port_dock_prompt_requested(port_id: int, port_name: String)
 signal sail_level_changed(level: int)
 signal distance_sailed(distance: float)
 signal time_at_anchor(half_hours: int)
@@ -44,6 +45,7 @@ var clocked_motion := false
 # player coordinates (118,358) in the first departure capture.
 const Opening = preload("res://joao_opening.gd")
 const Terrain = preload("res://lisbon_terrain.gd")
+const FleetAI = preload("res://uw2_core/fleet_ai.gd")
 const SeaPursuit = preload("res://sea_pursuit.gd")
 const PORTS = preload("res://data/adventure_ports.json")
 const SHIP_SPRITES = preload("res://data/lisbon_ship.png")
@@ -54,6 +56,10 @@ const CHART := Rect2(Vector2.ZERO, Vector2(Terrain.WORLD))
 const CHART_VERSION := 3
 const ATLANTIC_CHART := Rect2(34, 180, 497, 449)
 const IBERIA := Rect2(101, 347, 57, 42)
+const CHART_ROWS := 24.0
+const HELM_LOOK_AHEAD := 5.0
+const PORT_EDGE_REACH := 5.0
+const SHIP_WATERLINE := Vector2(0, 3.0 / 8.0)
 const BORDEAUX := Vector2(170, 314)
 const BORDEAUX_ANCHORAGE := Vector2(170, 312)
 const SEVILLE := Vector2(142, 372)
@@ -72,6 +78,8 @@ const LEGACY_ESTUARY := [
 	LEGACY_SEVILLE_ANCHORAGE, SEVILLE
 ]
 const SPEED := 2.7
+const HELM_STEP := 0.12
+const CHANNEL_CENTER_REACH := 0.45
 const DOCK_RADIUS := 1.4
 const PIER_DOCK_RADIUS := 0.95
 const PORT_HIT_RADIUS := 1.8
@@ -101,8 +109,13 @@ var sail_level := 2:
 			sail_level_changed.emit(level)
 const SAIL_SCALES := [0.0, 0.5, 1.0]
 var _terrain := Terrain.new()
-var _ship := SPAWN
+var _ship := SPAWN:
+	set(value):
+		if _bump_dock_latched and value != _ship:
+			_clear_bump_dock_latch()
+		_ship = value
 var _heading := Vector2.UP
+var _camera_lead := 0.0
 var _sail_phase := 1.0
 var _destination := Vector2.ZERO
 var _sailing_to_point := false
@@ -122,6 +135,10 @@ var _last_touch_ms := -TOUCH_MOUSE_GUARD_MS
 var _pointer_origin := Vector2.ZERO
 var _pointer_course := Vector2.ZERO
 var _pending_port_id := -1
+var _bump_dock_latched := false
+var _bump_helm_keys: Array[int] = []
+var _bump_helm_finger_id := -1
+var _bump_helm_mouse_held := false
 
 
 func _ready() -> void:
@@ -196,7 +213,10 @@ func decode_ship_state(data: Dictionary) -> Dictionary:
 	if legacy:
 		pos = _migrate_chart_point(pos)
 	var heading := Vector2(data.dx, data.dy)
-	if not saved_chart.has_point(pos) or not _is_water(pos) or not is_equal_approx(heading.length(), 1.0):
+	if not saved_chart.has_point(pos) or not is_equal_approx(heading.length(), 1.0):
+		return {}
+	pos = _terrain.fit_water_position(pos, pos.floor())
+	if not pos.is_finite():
 		return {}
 	var targeted := data.has("target_x") or data.has("target_y")
 	var target := Vector2.ZERO
@@ -206,7 +226,7 @@ func decode_ship_state(data: Dictionary) -> Dictionary:
 		target = Vector2(data.target_x, data.target_y)
 		if legacy:
 			target = _migrate_chart_point(target)
-		if not saved_chart.has_point(target) or not _is_water(target):
+		if not saved_chart.has_point(target):
 			return {}
 	var port_id := -1
 	if data.has("target_port_id"):
@@ -215,6 +235,10 @@ func decode_ship_state(data: Dictionary) -> Dictionary:
 			return {}
 		port_id = int(id)
 		if not target.is_equal_approx(Opening.Harbors.berth(port_id)):
+			return {}
+	if targeted:
+		target = _terrain.fit_water_position(target, target.floor())
+		if not target.is_finite():
 			return {}
 	var remainder: Variant = data.get("clock_remainder", 0.0)
 	if not _number(remainder) or remainder < 0.0 or remainder >= HALF_HOUR_SECONDS:
@@ -232,10 +256,16 @@ func restore_ship(data: Dictionary) -> bool:
 
 
 func apply_ship_state(state: Dictionary) -> void:
+	var position: Vector2 = state.position
+	var aligned := _terrain.fit_water_position(position, position.floor())
+	if not aligned.is_finite():
+		return
 	_release_helm()
+	_clear_bump_dock_latch()
 	_cancel_destination()
-	_ship = state.position
+	_ship = aligned
 	_heading = state.heading
+	_camera_lead = 0.0
 	if state.targeted:
 		var port_id: int = state.get("target_port_id", -1)
 		if port_id < 0 or (_port_is_open(port_id) and _plan_port_route(state.target)):
@@ -252,10 +282,7 @@ func _number(value: Variant) -> bool:
 
 
 func _is_water(point: Vector2) -> bool:
-	if not point.is_finite() or point.y < 0 or point.y >= CHART.end.y:
-		return false
-	# MD $051F3A checks all four cells under the ship for solid tiles.
-	return _terrain.is_water(Vector2i(point.floor()))
+	return _terrain.is_water_at(point)
 
 
 func _longitude_delta(from: Vector2, to: Vector2) -> Vector2:
@@ -279,8 +306,9 @@ func _migrate_chart_point(point: Vector2) -> Vector2:
 		return Vector2.INF
 	if point.distance_to(LEGACY_SEVILLE_ANCHORAGE) <= 0.95:
 		return SEVILLE_ANCHORAGE
-	if _is_water(point):
-		return point
+	var aligned := _terrain.fit_water_position(point, point.floor())
+	if aligned.is_finite():
+		return aligned
 	var best := Vector2.INF
 	var best_distance := INF
 	for y in range(int(IBERIA.position.y), int(IBERIA.end.y)):
@@ -289,7 +317,7 @@ func _migrate_chart_point(point: Vector2) -> Vector2:
 			if not _terrain.is_water(cell):
 				continue
 			var origin := Vector2(cell)
-			var candidate := point.clamp(origin + Vector2(0.05, 0.05), origin + Vector2(0.95, 0.95))
+			var candidate := _terrain.fit_water_position(point.clamp(origin, origin + Vector2.ONE), origin)
 			var distance := point.distance_squared_to(candidate)
 			if distance < best_distance:
 				best_distance = distance
@@ -326,9 +354,11 @@ func _nearby_port() -> int:
 func depart_from(port_id: String) -> void:
 	var id := port_id.trim_prefix("pier_").to_int() if port_id.begins_with("pier_") else int(Opening.TOWN_IDS.get(port_id, 0))
 	_release_helm()
+	_clear_bump_dock_latch()
 	_cancel_destination()
 	_ship = Opening.Harbors.berth(id)
 	_heading = Vector2.LEFT if port_id == "seville" else Vector2.UP
+	_camera_lead = 0.0
 	_update_dock()
 	queue_redraw()
 
@@ -357,8 +387,14 @@ func _visit_nearby_village() -> void:
 		village_landing.emit(nearby_village)
 
 
+func confirm_dock_port(port_id: int) -> void:
+	if port_id >= 0 and port_id < PORTS.data.size() and _port_is_open(port_id):
+		_dock_at(port_id)
+
+
 func _dock_at(id: int) -> void:
 	_release_helm()
+	_clear_bump_dock_latch()
 	_cancel_destination()
 	match id:
 		0: returned_to_lisbon.emit()
@@ -370,6 +406,7 @@ func _dock_at(id: int) -> void:
 func request_regular_fleet() -> void:
 	if dialogue_paused or not is_visible_in_tree() or not regular_fleets_enabled or regular_fleets == null:
 		return
+	sync_fleet_navigation()
 	var contact := regular_fleets.nearest(_ship, regular_fleet_day)
 	if not contact.is_empty():
 		_cancel_destination()
@@ -377,17 +414,49 @@ func request_regular_fleet() -> void:
 
 
 func set_regular_fleet_day(day: int, enabled: bool) -> void:
-	if day == regular_fleet_day and enabled == regular_fleets_enabled:
-		return
 	regular_fleet_day = day
 	regular_fleets_enabled = enabled
 	_update_fleet_button()
 	queue_redraw()
 
 
+func sync_fleet_navigation() -> void:
+	if regular_fleets != null and voyage_model != null and voyage_model.is_at_sea():
+		regular_fleets.set_live_clock(voyage_model._bank_elapsed_days, voyage_model.seville_tick,
+			voyage_model.sailing_weather.seed, _anchor_seconds / HALF_HOUR_SECONDS)
+		for order: Dictionary in regular_fleets._navigation.ai_fleets.values():
+			if order.mode == "at_sea":
+				_align_fleet_leg(order)
+
+
+func _align_fleet_leg(order: Dictionary) -> void:
+	var start := FleetAI._cell(order.position)
+	var step: int = order.route_step
+	var goal := FleetAI.Route.node_cell(order.route[step]) if step < order.route.size() else FleetAI._berth(order.target_port)
+	var leg := FleetAI._water_leg(start, goal)
+	if leg.is_empty() or leg.has("hull_aligned"):
+		return
+	# The fleet clock, lookout, and encounters all sample this cached polyline.
+	var points: PackedVector2Array = leg.points.duplicate()
+	for i in points.size():
+		points[i] -= FleetAI.CELL_CENTER
+	for i in range(1, points.size()):
+		if not _clear_water_segment(points[i - 1], points[i]):
+			var cells := FleetAI._coastal_path(start, Vector2i(points[-1]))
+			if cells.is_empty():
+				return
+			points = PackedVector2Array(_hull_waypoints(cells))
+			break
+	var distances := PackedFloat32Array([0.0])
+	for i in range(1, points.size()):
+		distances.append(distances[-1] + points[i - 1].distance_to(points[i]))
+	leg.merge({"points": points, "distances": distances, "hull_aligned": true}, true)
+
+
 func _update_fleet_button() -> void:
 	if _fleet_button == null:
 		return
+	sync_fleet_navigation()
 	var contact := regular_fleets.nearest(_ship, regular_fleet_day) if regular_fleets_enabled and regular_fleets != null else {}
 	_fleet_button.visible = not contact.is_empty()
 	if _fleet_button.visible:
@@ -420,6 +489,7 @@ func _update_dock() -> void:
 func _stop_when_hidden() -> void:
 	if not is_visible_in_tree():
 		_release_helm()
+		_clear_bump_dock_latch()
 		_cancel_destination()
 
 
@@ -428,10 +498,12 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED:
 			_application_suspended = true
 			_release_helm()
+			_clear_bump_dock_latch()
 		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED:
 			_application_suspended = false
 		NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 			_release_helm()
+			_clear_bump_dock_latch()
 
 
 func show_discovery(message: String) -> void:
@@ -440,14 +512,22 @@ func show_discovery(message: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not event is InputEventKey or dialogue_paused or not is_visible_in_tree():
+	if not is_visible_in_tree():
+		return
+	if _bump_dock_latched and _has_bump_helm_input():
+		_track_bump_helm_release(event)
+	if not event is InputEventKey:
 		return
 	var key: int = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+	var physical_key: int = event.physical_keycode if event.physical_keycode != KEY_NONE else key
+	if dialogue_paused:
+		if event.pressed and event.echo and _bump_helm_keys.has(physical_key):
+			get_viewport().set_input_as_handled()
+		return
 	var course: Vector2 = HELM_KEYS.get(key, HELM_KEYS.get(event.physical_keycode, Vector2.ZERO))
 	if course != Vector2.ZERO:
 		# Consume the direction before GUI focus navigation runs.
 		get_viewport().set_input_as_handled()
-		var physical_key: int = event.physical_keycode if event.physical_keycode != KEY_NONE else key
 		if not event.pressed:
 			_held_helm_keys.erase(physical_key)
 		elif not event.echo:
@@ -462,7 +542,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if dialogue_paused or _application_suspended or not is_visible_in_tree():
+	if (dialogue_paused and not _bump_dock_latched) or _application_suspended or not is_visible_in_tree():
 		return
 	var directions := _held_helm_keys.values()
 	var helm := Vector2(int(directions.has(Vector2.RIGHT)) - int(directions.has(Vector2.LEFT)),
@@ -474,6 +554,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _step_helm(helm: Vector2, delta: float) -> void:
+	if _bump_dock_latched and helm == Vector2.ZERO and _pointer_course == Vector2.ZERO and not _has_bump_helm_input():
+		_bump_dock_latched = false
 	if dialogue_paused or delta <= 0.0:
 		return
 	if voyage_model != null:
@@ -486,9 +568,9 @@ func _step_helm(helm: Vector2, delta: float) -> void:
 	clocked_motion = true
 	if helm != Vector2.ZERO:
 		_cancel_destination()
-		_advance(helm.normalized(), _sailing_speed(helm) * delta)
+		_advance(helm.normalized(), _sailing_speed(helm) * delta, true)
 	elif _pointer_course != Vector2.ZERO:
-		_advance(_pointer_course, _sailing_speed(_pointer_course) * delta)
+		_advance(_pointer_course, _sailing_speed(_pointer_course) * delta, true)
 	elif _sailing_to_point:
 		_follow_destination(delta)
 	clocked_motion = false
@@ -498,6 +580,9 @@ func _step_helm(helm: Vector2, delta: float) -> void:
 		if ticks > 0:
 			_anchor_seconds = maxf(0.0, _anchor_seconds - ticks * HALF_HOUR_SECONDS)
 			time_at_anchor.emit(ticks)
+		if regular_fleets_enabled:
+			_update_fleet_button()
+			queue_redraw()
 
 
 func _raise_sails() -> void:
@@ -517,22 +602,29 @@ func _cancel_destination() -> void:
 func _follow_destination(delta: float) -> void:
 	if _try_auto_dock() or sail_level == 0:
 		return
-	while not _route.is_empty() and _longitude_delta(_ship, _route.back()).length() < 0.012:
+	while not _route.is_empty() and _longitude_delta(_ship, _route.back()) == Vector2.ZERO:
 		_route.pop_back()
 	var next: Vector2 = _destination if _route.is_empty() else _route.back()
 	var offset := _longitude_delta(_ship, next)
-	var remaining := offset.length()
-	if remaining < 0.012:
+	if offset == Vector2.ZERO:
 		_cancel_destination()
 		return
-	_advance(offset.normalized(), minf(remaining, _sailing_speed(offset) * delta))
+	_heading = offset.normalized()
+	var target := _ship + offset.limit_length(_sailing_speed(offset) * delta)
+	var end := _terrain.water_step(_ship, target)
+	var sailed := 0.0
+	if end.is_finite():
+		sailed = _ship.distance_to(end)
+		_ship = end
+	_finish_sailing(sailed, end != target)
 	_try_auto_dock()
 
 
 func _try_auto_dock() -> bool:
 	if _auto_dock_port_id < 0 or dialogue_paused or not is_visible_in_tree():
 		return false
-	if not _within_berth(_auto_dock_port_id, _destination):
+	if not _within_berth(_auto_dock_port_id, _destination) \
+			or not _clear_water_segment(_ship, _ship + _longitude_delta(_ship, _destination)):
 		return false
 	if _port_is_open(_auto_dock_port_id):
 		_dock_at(_auto_dock_port_id)
@@ -587,27 +679,122 @@ func current_knots() -> int:
 	return roundi(voyage_model.sailing_knots(course) * SAIL_SCALES[clampi(sail_level, 0, 2)])
 
 
-func _advance(direction: Vector2, distance: float) -> void:
+func _advance(direction: Vector2, distance: float, manual := false) -> void:
 	_heading = direction
-	var start := _ship
-	# Short steps prevent a delayed frame from jumping a narrow coastal spit.
+	var sailed := 0.0
+	var blocked := false
+	# Short steps let the helm pick up the intended course again after a bend.
 	while distance > 0.0:
-		var step := minf(distance, 0.12)
-		var next := _ship + step * direction
-		next.x = fposmod(next.x, CHART.size.x)
-		if not _is_water(next):
-			_cancel_destination()
-			_hint.text = "前方为岸线或海图边界，请转向"
+		var step := minf(distance, HELM_STEP)
+		var target := _ship + step * direction
+		var contact := _terrain.water_step(_ship, target)
+		if not contact.is_finite():
+			blocked = true
 			break
+		var next := contact
+		if contact != target:
+			var port_id := _bumped_port(target) if manual and not _sailing_to_point else -1
+			if port_id >= 0:
+				sailed += _ship.distance_to(contact)
+				_ship = contact
+				if not _bump_dock_latched:
+					_prompt_bump_dock(port_id)
+				break
+			next = _slide_along_shore(contact, target)
+			if next == _ship:
+				next = _center_in_channel(direction, step)
+		if next == _ship:
+			blocked = contact != target
+			break
+		sailed += _ship.distance_to(contact) + contact.distance_to(next)
 		_ship = next
-		_sail_phase = fmod(_sail_phase + step * 2.0, 2.0)
 		distance -= step
-		if Time.get_ticks_msec() >= _discovery_until:
-			_hint.text = _helm_hint()
+	_finish_sailing(sailed, blocked)
+
+
+func _bumped_port(target: Vector2) -> int:
+	var hull := Rect2(Vector2.ZERO, Vector2(Terrain.HULL_SIZE))
+	var closest := -1
+	var best := INF
+	for port: Dictionary in PORTS.data:
+		var offset := _longitude_delta(target, Vector2(port.x, port.y))
+		var id := int(port.id)
+		if offset.length_squared() < best and hull.intersects(Rect2(offset, Vector2(2, 2)), true) and _port_is_open(id):
+			closest = id
+			best = offset.length_squared()
+	return closest
+
+
+func _prompt_bump_dock(port_id: int) -> void:
+	# The helm stops immediately. Remember which inputs are still physically held.
+	_bump_helm_keys.assign(_held_helm_keys.keys())
+	_bump_helm_finger_id = _helm_finger_id
+	_bump_helm_mouse_held = _helm_mouse_held
+	_release_helm()
+	_cancel_destination()
+	_bump_dock_latched = true
+	if Time.get_ticks_msec() >= _discovery_until:
+		_hint.text = _helm_hint()
+	port_dock_prompt_requested.emit(port_id, _port_name(PORTS.data[port_id]))
+
+
+func _has_bump_helm_input() -> bool:
+	return not _bump_helm_keys.is_empty() or _bump_helm_finger_id >= 0 or _bump_helm_mouse_held
+
+
+func _track_bump_helm_release(event: InputEvent) -> void:
+	if event is InputEventKey and not event.pressed:
+		_bump_helm_keys.erase(event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode)
+	elif event is InputEventScreenTouch and event.index == _bump_helm_finger_id and (not event.pressed or event.canceled):
+		_bump_helm_finger_id = -1
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed \
+			and event.device != InputEvent.DEVICE_ID_EMULATION:
+		_bump_helm_mouse_held = false
+	if not _has_bump_helm_input():
+		_bump_dock_latched = false
+
+
+func _clear_bump_dock_latch() -> void:
+	_bump_dock_latched = false
+	_bump_helm_keys.clear()
+	_bump_helm_finger_id = -1
+	_bump_helm_mouse_held = false
+
+
+func _slide_along_shore(contact: Vector2, target: Vector2) -> Vector2:
+	var horizontal := _terrain.water_step(contact, Vector2(target.x, contact.y))
+	var vertical := _terrain.water_step(contact, Vector2(contact.x, target.y))
+	return horizontal if absf(horizontal.x - contact.x) >= absf(vertical.y - contact.y) else vertical
+
+
+func _center_in_channel(direction: Vector2, step: float) -> Vector2:
+	var forward := Vector2(signf(direction.x), 0) if absf(direction.x) >= absf(direction.y) else Vector2(0, signf(direction.y))
+	var cross_axis := Vector2(absf(forward.y), absf(forward.x))
+	var across := _ship.dot(cross_axis)
+	var shift := roundf(across) - across
+	if shift == 0.0 or absf(shift) > CHANNEL_CENTER_REACH:
+		return _ship
+	var centered := _ship + cross_axis * shift
+	if _clear_water_segment(_ship, centered) and _clear_water_segment(centered, centered + forward * CHANNEL_CENTER_REACH):
+		return _ship.move_toward(centered, step)
+	return _ship
+
+
+func _finish_sailing(distance: float, blocked: bool) -> void:
+	_ship.x = fposmod(_ship.x, CHART.size.x)
+	if _ship.x == CHART.size.x:
+		_ship.x = 0.0
+	_camera_lead = move_toward(_camera_lead, _heading.y * HELM_LOOK_AHEAD, distance * 3.0)
+	if blocked:
+		_cancel_destination()
+		_hint.text = "前方为岸线或海图边界，请转向"
+	elif distance > 0.0 and Time.get_ticks_msec() >= _discovery_until:
+		_hint.text = _helm_hint()
+	_sail_phase = fmod(_sail_phase + distance * 2.0, 2.0)
 	_update_dock()
 	queue_redraw()
-	if start != _ship:
-		distance_sailed.emit(_longitude_delta(start, _ship).length())
+	if distance > 0.0:
+		distance_sailed.emit(distance)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -710,6 +897,7 @@ func _set_chart_destination(at: Vector2) -> void:
 func _chart_port_at(at: Vector2, world: Vector2, chart: Rect2, cell_size: Vector2) -> int:
 	var closest := -1
 	var best := INF
+	var visible := _visible_chart()
 	for port: Dictionary in PORTS.data:
 		var id := int(port.id)
 		var marker := Vector2(port.x, port.y)
@@ -722,8 +910,11 @@ func _chart_port_at(at: Vector2, world: Vector2, chart: Rect2, cell_size: Vector
 			var berth: Vector2 = HOME_BERTHS[id] if HOME_BERTHS.has(id) else Opening.REGIONAL_PIERS[id][0]
 			hit = world.floor().is_equal_approx(berth.floor())
 		if not hit and _port_label_visible(port):
-			var pin := _project(marker, chart)
+			var raw_pin := _project_chart_position(marker, chart, visible)
+			var pin := _port_pin(raw_pin, chart, cell_size.x)
 			hit = chart.has_point(pin) and _port_label_rect(_port_name(port), pin, cell_size.x).grow(2.0).has_point(at)
+			if not hit and pin != raw_pin:
+				hit = Rect2(pin - Vector2(5, 5), Vector2(cell_size.x * 2.0 + 5.0, cell_size.y)).has_point(at)
 		if hit and _port_is_open(id):
 			closest = id
 			best = distance
@@ -735,23 +926,25 @@ func _sail_to_port(id: int) -> void:
 		return
 	var berth := Opening.Harbors.berth(id)
 	_raise_sails()
-	if _within_berth(id, berth):
-		_dock_at(id)
-		return
 	if not _plan_port_route(berth):
 		_hint.text = "没有通往该港泊位的水路"
 		return
 	_destination = berth
 	_auto_dock_port_id = id
 	_sailing_to_point = true
+	if _try_auto_dock():
+		return
 	if Time.get_ticks_msec() >= _discovery_until:
 		_hint.text = _helm_hint()
 	queue_redraw()
 
 
 func _plan_port_route(berth: Vector2) -> bool:
+	if not _is_water(berth):
+		return false
 	var local_berth := _ship + _longitude_delta(_ship, berth)
 	if _clear_water_segment(_ship, local_berth):
+		_route.clear()
 		return true
 	var start := Vector2i(_ship.floor())
 	var cells := _local_water_route(start, Vector2i(local_berth.floor()))
@@ -762,20 +955,26 @@ func _plan_port_route(berth: Vector2) -> bool:
 			return false
 		cells.append(start)
 		cells.reverse()
-	# Sail through the centers of the passable cells and keep only the turns.
-	var previous := Vector2(cells[0]) + Vector2(0.5, 0.5)
-	var previous_course := Vector2.ZERO
-	_route.append(previous)
-	for i in range(1, cells.size()):
-		var center := Vector2(cells[i]) + Vector2(0.5, 0.5)
-		var course := _longitude_delta(previous, center)
-		if i > 1 and course != previous_course:
-			_route.append(previous)
-		previous = center
-		previous_course = course
-	_route.append(previous)
+	_route = _hull_waypoints(cells)
 	_route.reverse()
 	return true
+
+
+func _hull_waypoints(cells: Array[Vector2i]) -> Array[Vector2]:
+	# The grid cells already mark the top-left of each clear 2x2 hull.
+	var previous := Vector2(cells[0])
+	var previous_course := Vector2.ZERO
+	var waypoints: Array[Vector2] = [previous]
+	for i in range(1, cells.size()):
+		var point := Vector2(cells[i])
+		var course := _longitude_delta(previous, point)
+		if i > 1 and course != previous_course:
+			waypoints.append(previous)
+		previous = point
+		previous_course = course
+	if waypoints[-1] != previous:
+		waypoints.append(previous)
+	return waypoints
 
 
 func _local_water_route(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
@@ -800,32 +999,7 @@ func _local_water_route(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 
 
 func _clear_water_segment(from: Vector2, to: Vector2) -> bool:
-	var cell := Vector2i(from.floor())
-	var goal := Vector2i(to.floor())
-	var offset := to - from
-	var step := Vector2i(offset.sign())
-	var boundary := Vector2(cell + Vector2i(maxi(step.x, 0), maxi(step.y, 0)))
-	var cross_x := INF if step.x == 0 else (boundary.x - from.x) / offset.x
-	var cross_y := INF if step.y == 0 else (boundary.y - from.y) / offset.y
-	var stride_x := INF if step.x == 0 else absf(1.0 / offset.x)
-	var stride_y := INF if step.y == 0 else absf(1.0 / offset.y)
-	while cell != goal:
-		# At a corner both adjacent cells must be clear, as on the A* grid.
-		if cell.x != goal.x and cell.y != goal.y and is_equal_approx(cross_x, cross_y):
-			if not _terrain.is_water(cell + Vector2i(step.x, 0)) or not _terrain.is_water(cell + Vector2i(0, step.y)):
-				return false
-			cell += step
-			cross_x += stride_x
-			cross_y += stride_y
-		elif cell.y == goal.y or (cell.x != goal.x and cross_x < cross_y):
-			cell.x += step.x
-			cross_x += stride_x
-		else:
-			cell.y += step.y
-			cross_y += stride_y
-		if not _terrain.is_water(cell):
-			return false
-	return true
+	return to.is_finite() and _terrain.water_step(from, to) == to
 
 
 func _port_label_visible(port: Dictionary) -> bool:
@@ -844,14 +1018,13 @@ func _port_label_rect(label: String, pin: Vector2, cell_width: float) -> Rect2:
 
 
 func _visible_chart() -> Rect2:
-	var anchor := _ship.clamp(IBERIA.position + Vector2(2, 2), IBERIA.end - Vector2(2, 2))
-	var offset := _ship - anchor
-	var center_shift := Vector2(clampf(offset.x, -25, 25), clampf(offset.y, -17, 17))
-	var origin := IBERIA.position + offset + center_shift
-	origin.y = clampf(origin.y, CHART.position.y, CHART.end.y - IBERIA.size.y)
-	var width := maxf(IBERIA.size.x, IBERIA.size.y * size.x / maxf(size.y,1.0))
-	origin.x -= (width - IBERIA.size.x) * 0.5
-	return Rect2(origin, Vector2(width,IBERIA.size.y))
+	var width := minf(CHART.size.x, CHART_ROWS * maxf(size.x, 1.0) / maxf(size.y, 1.0))
+	var span := Vector2(width, CHART_ROWS)
+	# Center the sprite envelope and ease the north/south look-ahead as the ship sails.
+	var focus := _ship + Vector2(Terrain.HULL_SIZE) * 0.5 - SHIP_WATERLINE + Vector2(0, _camera_lead)
+	var origin := focus - span * 0.5
+	origin.y = clampf(origin.y, CHART.position.y, CHART.end.y - span.y)
+	return Rect2(origin, span)
 
 
 func _map_rect() -> Rect2:
@@ -862,8 +1035,34 @@ func _map_rect() -> Rect2:
 
 func _project(world: Vector2, chart: Rect2) -> Vector2:
 	var visible := _visible_chart()
+	var pin := _project_chart_position(world, chart, visible)
+	var edge := _port_pin(pin, chart, chart.size.x / visible.size.x)
+	if edge != pin:
+		for port: Dictionary in PORTS.data:
+			if world == Vector2(port.x, port.y) and _port_label_visible(port):
+				return edge
+	return pin
+
+
+func _project_chart_position(world: Vector2, chart: Rect2, visible: Rect2) -> Vector2:
 	var offset := _longitude_delta(visible.get_center(), world) + visible.size * 0.5
 	return chart.position + offset * chart.size / visible.size
+
+
+func _port_pin(pin: Vector2, chart: Rect2, cell_width: float) -> Vector2:
+	# Nearby ports just beyond a side of the chart keep a clickable bearing.
+	if pin.y < chart.position.y + cell_width or pin.y >= chart.end.y - cell_width:
+		return pin
+	var reach := cell_width * PORT_EDGE_REACH
+	if pin.x < chart.position.x and pin.x >= chart.position.x - reach:
+		return Vector2(chart.position.x + cell_width, pin.y)
+	if pin.x >= chart.end.x and pin.x < chart.end.x + reach:
+		return Vector2(chart.end.x - cell_width * 3.0, pin.y)
+	return pin
+
+
+func _ship_draw_rect(pin: Vector2, cell_size: Vector2) -> Rect2:
+	return Rect2(pin - cell_size * SHIP_WATERLINE, cell_size * Vector2(Terrain.HULL_SIZE))
 
 
 func _draw_terrain(visible: Rect2, chart: Rect2) -> void:
@@ -885,8 +1084,9 @@ func watch_contacts() -> Array[Dictionary]:
 	var visible: Array[Dictionary] = []
 	if not regular_fleets_enabled or regular_fleets == null or voyage_model == null:
 		return visible
+	sync_fleet_navigation()
 	var reach := voyage_model.sea_lookout_reach()
-	for contact: Dictionary in regular_fleets.nearby(_ship, regular_fleet_day, float(reach) * sqrt(2.0) + 2.0):
+	for contact: Dictionary in regular_fleets.nearby(_ship, regular_fleet_day, float(reach) * sqrt(2.0) + 2.0, true):
 		if Opening.SeaObservation.on_watch(_ship, contact.position, reach):
 			visible.append(contact)
 	return visible
@@ -916,34 +1116,53 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	for port: Dictionary in PORTS.data:
 		if not _port_label_visible(port): continue
-		var pin := _project(Vector2(port.x, port.y), chart)
+		var raw_pin := _project_chart_position(Vector2(port.x, port.y), chart, visible)
+		var pin := _port_pin(raw_pin, chart, cell_size.x)
 		if not chart.has_point(pin): continue
+		if pin != raw_pin:
+			var direction := signf(raw_pin.x - pin.x)
+			var center := pin + Vector2(cell_size.x, 4)
+			var bearing := PackedVector2Array([center + Vector2(-5 * direction, -5),
+				center + Vector2(5 * direction, 0), center + Vector2(-5 * direction, 5)])
+			draw_polyline(bearing, INK, 5.0, true)
+			draw_polyline(bearing, PAPER, 2.0, true)
 		var label := _port_name(port)
 		var label_pos := _port_label_rect(label, pin, cell_size.x).position + Vector2(0, font.get_ascent(PORT_LABEL_SIZE))
 		draw_string_outline(font, label_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, PORT_LABEL_SIZE, 4, INK)
 		draw_string(font, label_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, PORT_LABEL_SIZE, PAPER)
-	if mission_fleet_id >= 0 or defense_wave >= 0:
-		var fleet_pos := _project(defense_target(), chart)
+	var mission_position := defense_target()
+	if _is_water(mission_position):
+		var fleet_pos := _project(mission_position, chart)
 		if chart.has_point(fleet_pos):
-			draw_texture_rect_region(SHIP_SPRITES, Rect2(fleet_pos, cell_size * 2.0), Rect2(96, 0, 16, 16))
+			draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(fleet_pos, cell_size), Rect2(96, 0, 16, 16))
 			draw_string_outline(font, fleet_pos, fleet_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, INK)
 			draw_string(font, fleet_pos, fleet_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, PAPER)
 	if regular_fleets_enabled and regular_fleets != null:
-		var identified := watch_contacts()
+		sync_fleet_navigation()
+		var reach := voyage_model.sea_lookout_reach() if voyage_model != null else -1
+		var tick := voyage_model.seville_tick if voyage_model != null else 0
+		var sail_frame := floori((tick + _anchor_seconds / HALF_HOUR_SECONDS) / 4.0) % 2
 		var search_radius := visible.size.length()*0.5 + _longitude_delta(visible.get_center(),_ship).length()
-		for contact: Dictionary in regular_fleets.nearby(_ship, regular_fleet_day, search_radius):
-			var fleet_pos := _project(contact.position, chart)
+		for contact: Dictionary in regular_fleets.nearby(_ship, regular_fleet_day, search_radius, true):
+			var anchor: Vector2 = contact.position
+			var position := _terrain.fit_water_position(anchor, anchor.floor())
+			if not position.is_finite():
+				continue
+			var fleet_pos := _project(position, chart)
 			if chart.has_point(fleet_pos):
-				draw_texture_rect_region(SHIP_SPRITES, Rect2(fleet_pos, cell_size * 2.0), Rect2(96, 0, 16, 16))
-				var can_identify := identified.any(func(fleet: Dictionary) -> bool: return fleet.id == contact.id)
-				if can_identify:
+				draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(fleet_pos, cell_size),
+					_ship_sprite(contact.heading, sail_frame))
+				if Opening.SeaObservation.on_watch(_ship, contact.position, reach):
 					draw_string_outline(font, fleet_pos, contact.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, INK)
 					draw_string(font, fleet_pos, contact.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, PAPER)
-	var sprite_pos := _project(_ship, chart) - cell_size * Vector2(0, 3.0 / 8.0)
+	var ship_pin := _project(_ship, chart)
 	if _sailing_to_point:
 		var next: Vector2 = _destination if _route.is_empty() else _route.back()
-		draw_dashed_line(sprite_pos + cell_size, _project(next, chart) + cell_size, Color("#eedfb0"), 1.2, 6, true)
+		draw_dashed_line(ship_pin + cell_size, _project(next, chart) + cell_size, Color("#eedfb0"), 1.2, 6, true)
 		draw_arc(_project(_destination, chart) + cell_size, 4, 0, TAU, 16, PAPER, 1.3, true)
-	var direction_index := posmod(roundi(atan2(_heading.x, -_heading.y) / (PI / 4.0)), 8)
-	var source := Rect2(16 * direction_index, 16 * int(_sail_phase), 16, 16)
-	draw_texture_rect_region(SHIP_SPRITES, Rect2(sprite_pos, cell_size * 2.0), source)
+	draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(ship_pin, cell_size), _ship_sprite(_heading, int(_sail_phase)))
+
+
+func _ship_sprite(heading: Vector2, frame: int) -> Rect2:
+	var direction_index := posmod(roundi(atan2(heading.x, -heading.y) / (PI / 4.0)), 8)
+	return Rect2(16 * direction_index, 16 * frame, 16, 16)

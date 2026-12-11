@@ -1,4 +1,4 @@
-param([string]$GodotAppData = 'F:\dsh\tools\godot-appdata')
+param([string]$GodotAppData = 'F:\dsh\tools\godot-appdata-r13')
 
 $ErrorActionPreference = 'Continue'
 $env:APPDATA = $GodotAppData
@@ -63,7 +63,19 @@ try {
         'work/asset-audit/uw2_m3_sea_qa.gd',
         'work/asset-audit/uw2_m4_m5_qa.gd',
         'work/asset-audit/uw2_runtime_bridge_qa.gd',
-        'work/asset-audit/m6_gameplay_panels_qa.gd'
+        'work/asset-audit/m6_gameplay_panels_qa.gd',
+        'voyage-catalog/tests/r8_rom_fidelity_qa.gd',
+        'voyage-catalog/tests/r8_md_audio_qa.gd',
+        'voyage-catalog/tests/r8_live_fleets_qa.gd',
+        'voyage-catalog/tests/r8_dialogue_provision_icons_qa.gd',
+        'voyage-catalog/tests/r8_hud_controls_qa.gd',
+        'voyage-catalog/tests/r8_sea_shore_qa.gd',
+        'voyage-catalog/tests/r9_missing_rooms_qa.gd',
+        'voyage-catalog/tests/r10_menus_rooms_qa.gd',
+        'voyage-catalog/tests/r10_street_camera_palette_qa.gd',
+        'voyage-catalog/tests/r10_facilities_clock_qa.gd',
+        'voyage-catalog/tests/r10_sea_battle_parity_qa.gd',
+        'voyage-catalog/tests/r12_joao_campaign_gates_qa.gd'
     )
     $liveQa = 'work/asset-audit/live_rpg_e2e_qa.gd'
     $renderModes = @{
@@ -73,7 +85,8 @@ try {
         'work/asset-audit/mobile_ux_qa.gd' = '--isolated-mobile-ux'
         'work/asset-audit/crt_shader_qa.gd' = '--isolated-crt'
     }
-    $gpuScripts = @($liveQa, 'work/asset-audit/sea_battle_polish_qa.gd')
+    $gpuScripts = @($liveQa, 'work/asset-audit/sea_battle_polish_qa.gd',
+        'voyage-catalog/tests/r10_sea_battle_parity_qa.gd')
     foreach ($script in $scripts) {
         $mode = $renderModes[$script]
         $path = Join-Path $root $(if ($mode) { $liveQa } else { $script })

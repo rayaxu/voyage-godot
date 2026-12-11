@@ -4,6 +4,9 @@ const Battle = preload("res://naval_battle.gd")
 const FleetCatalog = preload("res://fleet_contacts_catalog.gd")
 const RecruitRoster = preload("res://recruit_roster.gd")
 const JoaoVoyage = preload("res://joao_fleet_voyage.gd")
+const AI := preload("res://uw2_core/fleet_ai.gd")
+const World := preload("res://uw2_core/world_state.gd")
+const WorldCatalog := preload("res://uw2_core/catalog.gd")
 const WORLD_WIDTH := 2160.0
 const WORLD_HEIGHT := 1080.0
 const CONTACT_RANGE := 2.5
@@ -24,6 +27,8 @@ var _joao_voyage: JoaoVoyage
 var _companion_voyage: JoaoVoyage
 var _local_current := -1
 var _rebuild_seed := randi()
+var _navigation: World
+var _subtick := -1.0
 
 
 func _rebuild_roll(limit: int) -> int:
@@ -85,6 +90,76 @@ func _init(profiles: Array = [], roster: RecruitRoster = null) -> void:
 		add_fleet(profile)
 
 
+## The chart and bridge advance the same orders, using the calendar even when
+## the player spends time ashore. The clock fraction only samples those orders.
+func navigation_at(day: int, tick: int, seed_value: int) -> World:
+	if _navigation == null or day < _navigation.elapsed_days:
+		_navigation = World.new()
+		_navigation.elapsed_days = day
+		_navigation.seed_streams(seed_value)
+		AI.initialize(_navigation)
+		for id: String in _resolved:
+			if _navigation.ai_fleets.has(id):
+				AI.deactivate(_navigation.ai_fleets[id])
+	if day != _navigation.elapsed_days or tick != _navigation.tick:
+		if _subtick >= 0.0:
+			_subtick = 0.0
+	while _navigation.elapsed_days < day:
+		_navigation.elapsed_days += 1
+		AI.advance_day(_navigation)
+	_navigation.tick = tick
+	_relaunch_fleets()
+	return _navigation
+
+
+func set_live_clock(day: int, tick: int, seed_value: int, subtick: float) -> void:
+	navigation_at(day, tick, seed_value)
+	_subtick = clampf(subtick, 0.0, 1.0)
+
+
+func has_live_clock() -> bool:
+	return _subtick >= 0.0
+
+
+func commit_navigation(state: World, fleets: Dictionary) -> void:
+	if state.elapsed_days != _navigation.elapsed_days or state.tick != _navigation.tick:
+		if has_live_clock():
+			_subtick = 0.0
+	_navigation.elapsed_days = state.elapsed_days
+	_navigation.tick = state.tick
+	_navigation.rng.ai = state.rng.ai
+	_navigation.ai_fleets = fleets.duplicate(true)
+
+
+func _relaunch_fleets() -> void:
+	for id: String in _reformed:
+		var renewal: Dictionary = _reformed[id]
+		var fleet: Dictionary = _navigation.ai_fleets.get(id, {})
+		if fleet.is_empty() or _resolved.has(id) or fleet.get("generation", 0) >= renewal.generation:
+			continue
+		var original: Dictionary = _fleets[id]
+		var ships: Array = [original.enemy] + original.get("enemy_escorts", [])
+		var models: Array = renewal.get("models", [])
+		fleet.ships = []
+		for index in int(renewal.ships):
+			var model: String = models[index] if not models.is_empty() else ships[index % ships.size()].type
+			var ship := FleetCatalog.encounter_specs(model).duplicate(true)
+			ship.merge({"id": "%s-r%d-%d" % [id, renewal.generation, index], "model_id": model, "ammo": ship.guns})
+			fleet.ships.append(ship)
+		fleet.generation = renewal.generation
+		fleet.commander_id = renewal.get("commander", fleet.commander_id)
+		fleet.treasury = renewal.get("treasury", fleet.treasury)
+		fleet.cooldown_until = 0
+		for field in ["sea_supplies", "tribute_day", "withdraw_tick", "treasury_coins"]:
+			fleet.erase(field)
+		AI.relaunch(_navigation, fleet)
+
+
+func reformed_commander(id: String) -> Dictionary:
+	var commander: String = _reformed.get(id, {}).get("commander", "")
+	return _roster._details(commander) if _roster._catalog.has(commander) and not _resolved.has(id) else {}
+
+
 func add_fleet(profile: Dictionary) -> bool:
 	var id := str(profile.get("id", ""))
 	if id.is_empty() or _fleets.has(id) or not profile.get("enemy") is Dictionary:
@@ -126,12 +201,12 @@ func nearest(position: Vector2, sea_day: int, radius := CONTACT_RANGE) -> Dictio
 	return nearest_fleet
 
 
-func nearby(position: Vector2, sea_day: int, radius: float) -> Array[Dictionary]:
+func nearby(position: Vector2, sea_day: int, radius: float, include_unavailable := false) -> Array[Dictionary]:
 	var fleets: Array[Dictionary] = []
 	if radius < 0 or not _active_id.is_empty():
 		return fleets
 	for id: String in _fleets:
-		var fleet := _contact(id, position, sea_day, radius)
+		var fleet := _contact(id, position, sea_day, radius, include_unavailable)
 		if not fleet.is_empty():
 			fleets.append(fleet)
 	return fleets
@@ -201,6 +276,8 @@ func finish(id: String, settlement: Dictionary, sea_day: int) -> bool:
 			_enemy_crews.erase(id)
 			_roster.release_appointed_commander(_reformed.get(id, {}).get("commander", ""))
 			_resolved[id] = true
+			if _navigation != null and _navigation.ai_fleets.has(id):
+				AI.deactivate(_navigation.ai_fleets[id])
 			_available_day.erase(id)
 			var defeated: Array = settlement.get("defeated_fleet",[])
 			if not defeated.is_empty() and int(defeated[0].hull)==0:
@@ -278,13 +355,17 @@ func advance_month(sea_day: int, revenues: Array[int]) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"active_id": _active_id, "rebuild_seed": _rebuild_seed, "resolved": _resolved.keys(), "available_day": _available_day.duplicate(),
+	var saved := {"active_id": _active_id, "rebuild_seed": _rebuild_seed, "resolved": _resolved.keys(), "available_day": _available_day.duplicate(),
 		"reformed":_reformed.duplicate(true),"sunk":_sunk.keys(), "enemy_hulls": _enemy_hulls.duplicate(true),
 		"enemy_crews": _enemy_crews.duplicate(true), "unassigned_ships": _unassigned_ships.duplicate(true),
 		"replacement_flagships": _replacement_flagships.duplicate(),
 		"joao_voyage": [_joao_voyage.snapshot(),_companion_voyage.snapshot()] if _joao_voyage != null else null,
 		"first_fleet_slot":_joao_voyage.slot if _joao_voyage != null else 5,
 		"fleet_current":_local_current}
+	if has_live_clock():
+		saved.navigation = {"day": _navigation.elapsed_days, "tick": _navigation.tick, "subtick": _subtick,
+			"seed": _navigation.rng.ai, "fleets": _navigation.ai_fleets.duplicate(true)}
+	return saved
 
 
 func restore_state(state: Dictionary) -> bool:
@@ -374,6 +455,15 @@ func restore_state(state: Dictionary) -> bool:
 	if not JoaoVoyage._integer(state.get("fleet_current",-1),-1,63): return false
 	var rebuild_seed: Variant = state.get("rebuild_seed", _roster.population.seed)
 	if not JoaoVoyage._integer(rebuild_seed, 0, 0xffffffff): return false
+	var navigation: World
+	var subtick := -1.0
+	if state.has("navigation"):
+		navigation = _restore_navigation(state.navigation, rebuilt)
+		if navigation == null:
+			return false
+		subtick = float(state.navigation.get("subtick", -1.0))
+	_navigation = navigation
+	_subtick = subtick
 	_rebuild_seed = int(rebuild_seed)
 	_local_current = int(state.get("fleet_current",-1))
 	_joao_voyage = voyage
@@ -391,6 +481,36 @@ func restore_state(state: Dictionary) -> bool:
 	return true
 
 
+static func _restore_navigation(saved: Variant, rebuilt: Dictionary) -> World:
+	if not saved is Dictionary or not WorldCatalog.integer(saved.get("day"), 0, World.MAX_DAYS) \
+			or not WorldCatalog.integer(saved.get("tick"), 0, World.TICKS_PER_DAY - 1) \
+			or not WorldCatalog.integer(saved.get("seed"), 0, 0xffffffff):
+		return null
+	var subtick: Variant = saved.get("subtick", -1.0)
+	if not (subtick is float or subtick is int) or not is_finite(subtick) \
+			or (subtick != -1.0 and (subtick < 0.0 or subtick > 1.0)):
+		return null
+	var commanders := {}
+	for row: Dictionary in WorldCatalog.COMMANDERS.data:
+		commanders["md_crew_%03d" % int(row.record)] = {"role": "ai_commander", "ai_fleet_id": "md-%02d" % int(row.fleet)}
+	for id: String in rebuilt:
+		if rebuilt[id].has("commander"):
+			commanders[rebuilt[id].commander] = {"role": "ai_commander", "ai_fleet_id": id}
+	var fleets: Variant = WorldCatalog.plain(saved.get("fleets"))
+	if not World._valid_ai({"ai_fleets": fleets, "officers": commanders, "elapsed_days": saved.day, "pending_encounter": {}}):
+		return null
+	for fleet: Dictionary in fleets.values():
+		if not WorldCatalog.integer(fleet.get("nation"), 0, World.NEUTRAL) or not fleet.get("name") is String \
+				or not WorldCatalog.integer(fleet.get("treasury"), 0, World.CASH_CAP):
+			return null
+	var navigation := World.new()
+	navigation.elapsed_days = int(saved.day)
+	navigation.tick = int(saved.tick)
+	navigation.rng.ai = int(saved.seed)
+	navigation.ai_fleets = fleets
+	return navigation
+
+
 func _ship_count(id: String, rebuilt: Dictionary) -> int:
 	return rebuilt[id].ships if rebuilt.has(id) else 1 + _fleets[id].get("enemy_escorts", []).size()
 
@@ -405,37 +525,54 @@ func _valid_ship_values(values: Variant, expected: int) -> bool:
 
 
 func _fleet_position(id: String, sea_day: int) -> Vector2:
+	return fleet_pose(id, sea_day).get("position", Vector2.INF)
+
+
+func fleet_pose(id: String, sea_day: int) -> Dictionary:
 	if not _fleets.has(id) or _resolved.has(id):
-		return Vector2.INF
+		return {}
 	var fleet: Dictionary = _fleets[id]
 	if sea_day < fleet.start_day or sea_day > fleet.end_day:
-		return Vector2.INF
+		return {}
+	if _reformed.has(id) and sea_day < int(_reformed[id].day):
+		return {}
+	var available := sea_day >= int(_available_day.get(id, 0))
+	if has_live_clock() and fleet.has("world_slot"):
+		var order: Dictionary = _navigation.ai_fleets[id]
+		if order.mode != "at_sea" or _roster.is_hired(order.commander_id):
+			return {}
+		var fraction := (_navigation.tick + _subtick) / World.TICKS_PER_DAY
+		return AI.sailing_pose(order, fraction).merged({"encounterable": available and order.encounterable})
 	@warning_ignore("integer_division")
 	var route_step := (sea_day - int(fleet.start_day)) / int(fleet.days_per_stop)
 	var position: Vector2 = fleet.route[route_step % fleet.route.size()]
+	var target: Vector2 = fleet.route[(route_step + 1) % fleet.route.size()]
 	if _reformed.has(id):
-		if sea_day<int(_reformed[id].day): return Vector2.INF
 		position=_coordinate(fleet.rebuild_home)
+		target = position
 	elif _joao_voyage != null and id in ["md-%02d" % _joao_voyage.slot,"md-%02d" % _companion_voyage.slot]:
 		var voyage := _joao_voyage if id == "md-%02d" % _joao_voyage.slot else _companion_voyage
 		if voyage.in_port:
-			return Vector2.INF
+			return {}
 		position = Vector2(voyage.position / JoaoVoyage.SUBCELLS)
-	return position
+		target = Vector2(voyage.target)
+	var heading := Vector2(_longitude_delta(position.x, target.x), target.y - position.y).normalized()
+	return {"position": position, "heading": heading, "encounterable": available}
 
 
-func _contact(id: String, player_position: Vector2, sea_day: int, radius: float) -> Dictionary:
-	if not player_position.is_finite() or sea_day < _available_day.get(id, 0):
+func _contact(id: String, player_position: Vector2, sea_day: int, radius: float, include_unavailable := false) -> Dictionary:
+	if not player_position.is_finite():
 		return {}
-	var position := _fleet_position(id, sea_day)
-	if not position.is_finite():
+	var pose := fleet_pose(id, sea_day)
+	if pose.is_empty() or (not include_unavailable and not pose.encounterable):
 		return {}
+	var position: Vector2 = pose.position
 	var fleet: Dictionary = _fleets[id]
 	var distance := Vector2(_longitude_delta(player_position.x, position.x), position.y - player_position.y).length()
 	if distance > radius:
 		return {}
-	return {"id": id, "name": str(fleet.get("name", id)), "position": position, "distance": distance,
-		"affiliation": str(fleet.get("affiliation", ""))}
+	return pose.merged({"id": id, "name": str(fleet.get("name", id)), "distance": distance,
+		"affiliation": str(fleet.get("affiliation", ""))})
 
 
 func _coordinate(cell: Variant) -> Vector2:

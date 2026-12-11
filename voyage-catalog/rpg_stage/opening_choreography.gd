@@ -3,19 +3,25 @@ class_name OpeningChoreography
 
 const ROOMS := preload("res://data/md_rooms.json")
 const MDReplay := preload("res://rpg_stage/md_replay.gd")
+const Harbors := preload("res://md_harbors.gd")
+const Services := preload("res://uw2_core/facilities/services_session.gd")
 const MD_PATH := "res://data/md_choreography.json"
 const RED_WHALE_PERFORMANCE_FRAME := 4435
-const SLOT_ROOMS := ["market", "tavern", "shipyard", "pier", "", "palace",
-	"guild", "manor", "bank", "shop", "church", ""]
+const SLOT_ROOMS := ["market", "tavern", "shipyard", "pier", "inn", "palace",
+	"guild", "manor", "bank", "shop", "church", "fortune_teller"]
 const ROOM_ALIASES := {
 	"yard": "shipyard", "port_office": "pier", "home": "manor", "residence": "manor",
-	"item_shop": "shop", "worship": "church",
+	"item_shop": "shop", "worship": "church", "lodging": "inn",
+	"fortune": "fortune_teller", "mosque": "mosque",
 }
 const ROLE_SPRITES := {
 	"bartender": "proprietor", "shipwright": "proprietor", "guild_clerk": "merchant",
 	"priest": "enrico", "royal_escort": "guard", "second_throne_occupant": "merchant",
+	"innkeeper": "proprietor", "fortune_teller": "carlota", "imam": "salim",
 }
-const PORT_ALIASES := {"port_08": "genoa", "port_29": "london", "port_33": "amsterdam"}
+const PORT_ALIASES := {
+	"port_08": "genoa", "port_29": "london", "port_33": "amsterdam", "alexandria": "port_18",
+}
 const RESIDENCE_SPRITES := {
 	"istanbul": ["salim"], "genoa": ["camillo"], "amsterdam": ["mercator", "staten"],
 }
@@ -30,7 +36,7 @@ const OPENINGS := {
 }
 const SCENES := {
 	"joao_tavern": {"captain": "joao", "port": "lisbon", "room": "tavern"},
-	"joao_manor": {"captain": "joao", "port": "lisbon", "room": "manor"},
+	"joao_manor": {"captain": "joao", "port": "lisbon", "room": "manor_foyer"},
 	"otto_palace": {"captain": "otto", "port": "london", "room": "palace",
 		"beat": "otto.london.audience"},
 	"otto_shipyard": {"captain": "otto", "port": "london", "room": "shipyard",
@@ -59,6 +65,7 @@ const SCENES := {
 
 static var _recordings: Dictionary[String, MDReplay] = {}
 static var _recordings_loaded := false
+static var _harbor_ids := Harbors.town_ids()
 
 
 static func recording(scene_id: String) -> MDReplay:
@@ -75,8 +82,8 @@ static func recording(scene_id: String) -> MDReplay:
 	return _recordings.get(scene_id)
 
 
-## Each capture segment retains its own cast and clock. A room can span several
-## captures, such as the hall before an audience and the walk out afterwards.
+## Each capture retains its room, cast and clock. Start on the first backdrop
+## and let the stage switch rooms when the next recording begins.
 static func recorded_room(scene_ids: Array) -> Dictionary:
 	var steps: Array = []
 	var room := ""
@@ -84,7 +91,8 @@ static func recorded_room(scene_ids: Array) -> Dictionary:
 		var clip := recording(id)
 		if clip == null or clip.source.stage_kind != "room":
 			return {}
-		room = str(clip.source.room_id)
+		if room.is_empty():
+			room = str(clip.source.room_id)
 		for step: Dictionary in clip.steps():
 			if id == "joao_red_whale_first_visit" and step.op == "replay" \
 					and step.first <= RED_WHALE_PERFORMANCE_FRAME and step.last > RED_WHALE_PERFORMANCE_FRAME:
@@ -105,15 +113,25 @@ static func room_definition(room_id: String) -> Dictionary:
 
 
 ## A facility name or ROM slot resolves to a room and a cast for the given port.
-## Slots 4 and 11 have no matching clean room in the supplied room catalog.
 static func facility_setup(facility: Variant, port_id := "lisbon") -> Dictionary:
 	var room_id := str(facility)
 	if facility is int and facility >= 0 and facility < SLOT_ROOMS.size():
 		room_id = SLOT_ROOMS[facility]
 	room_id = ROOM_ALIASES.get(room_id, room_id)
+	if room_id == "church" and _is_mosque_port(port_id):
+		room_id = "mosque"
 	if room_definition(room_id).is_empty():
 		return {}
 	return {"room_id": room_id, "npc_spots": room_npcs(room_id, port_id)}
+
+
+static func _is_mosque_port(port_id: String) -> bool:
+	port_id = PORT_ALIASES.get(port_id, port_id)
+	var harbor_id: int = _harbor_ids.get(port_id, -1)
+	var number := port_id.trim_prefix("port_")
+	if harbor_id < 0 and number != port_id and number.is_valid_int():
+		harbor_id = number.to_int()
+	return harbor_id in Services.MOSQUE_PORTS
 
 
 static func room_npcs(room_id: String, port_id := "lisbon") -> Array:
@@ -168,9 +186,6 @@ static func get_scene(scene_id: String) -> Dictionary:
 	var room := room_definition(room_id)
 	var steps: Array = []
 	for npc: Dictionary in room_npcs(room_id, port_id):
-		# Rocco's arrival in the red-carpet hall is a separate beat.
-		if scene_id == "joao_manor" and npc.has("phase"):
-			continue
 		steps.append(npc_place_step(npc))
 	for guest: Dictionary in spec.get("guests", []):
 		var place := guest.duplicate(true)
@@ -185,7 +200,7 @@ static func get_scene(scene_id: String) -> Dictionary:
 			dialogue = {"joao.tavern.carlota": [61, 61], "joao.tavern.lucia": [62, 67]}
 		"joao_manor":
 			steps.append_array(_joao_manor())
-			dialogue = {"joao.manor.duke": [25, 53], "joao.manor.rocco": [54, 57],
+			dialogue = {"joao.manor.marco": [22, 24], "joao.manor.duke": [25, 53], "joao.manor.rocco": [54, 57],
 				"joao.manor.departure": [58, 59]}
 		_:
 			steps.append({"op": "beat", "id": spec["beat"]})
@@ -224,19 +239,27 @@ static func _joao_tavern() -> Array:
 
 
 static func _joao_manor() -> Array:
-	# The replay confirms Rocco at (5, 4). The approach gives him a visible entrance from the side.
+	var hall := room_definition("manor")
+	var leon := npc_place_step(hall["npc_spots"][0])
+	leon["anchored"] = true
 	return [
+		{"op": "beat", "id": "joao.manor.marco"},
+		{"op": "parallel", "walks": [
+			{"actor": "marco", "path": [[5, 2], [5, 3]]},
+			{"actor": "joao", "path": [[6, 2], [6, 1], [6, 0]]},
+		]},
+		{"op": "room", "room_id": "manor"},
+		leon,
+		{"op": "enter_door", "actor": "joao", "sprite": "joao"},
 		{"op": "beat", "id": "joao.manor.duke"},
-		{"op": "place", "actor": "rocco", "sprite": "rocco", "cell": [8, 4], "face": "left",
-			"sprite_top_left_px": [120, 64]},
-		{"op": "walk", "actor": "rocco", "path": [[7, 4], [6, 4], [5, 4]]},
+		{"op": "walk", "actor": "joao", "path": [[4, 8]]},
+		{"op": "enter_door", "actor": "rocco", "sprite": "rocco",
+			"path": [[5, 12], [5, 11], [5, 10], [5, 9], [5, 8], [5, 7], [5, 6], [5, 5], [5, 4]]},
 		{"op": "face", "actor": "rocco", "face": "up"},
 		{"op": "beat", "id": "joao.manor.rocco"},
-		{"op": "parallel", "walks": [
-			{"actor": "rocco", "path": [[6, 4], [7, 4], [8, 4]]},
-			{"actor": "joao", "path": [[5, 9], [5, 10], [5, 11], [5, 12], [5, 13]]},
-		]},
+		{"op": "exit_door", "actor": "rocco"},
 		{"op": "remove", "actor": "rocco"},
+		{"op": "walk", "actor": "joao", "path": [[5, 8], [5, 9], [5, 10], [5, 11], [5, 12], [5, 13]]},
 		{"op": "face", "actor": "joao", "face": "up"},
 		{"op": "beat", "id": "joao.manor.departure"},
 	]

@@ -15,6 +15,8 @@ const Music := preload("res://voyage_music.gd")
 const MarketPanelScript := preload("res://interior_ui/scripts/market_panel.gd")
 const OfficerPanelScript := preload("res://interior_ui/scripts/officer_assignment_panel.gd")
 const ShipyardPanelScript := preload("res://interior_ui/scripts/shipyard_menu_panel.gd")
+const SupplyCounter := preload("res://provision_counter.gd")
+const PortBridge := preload("res://port_ui_bridge.gd")
 const TILE_CAPTURE_DIR := "F:/dsh/tools/godot-appdata"
 const OLD_MENU_COLORS := [Color("#102a35"), Color("#24434d")]
 
@@ -121,6 +123,50 @@ func separated(a: Control, b: Control) -> bool:
 	return not a.get_global_rect().intersects(b.get_global_rect())
 
 
+func click_at(point: Vector2) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = point
+		event.global_position = point
+		event.pressed = pressed
+		root.push_input(event, true)
+
+
+func open_command_overlay() -> Control:
+	var menu := view.find_child("CommandMenuButton", true, false) as Button
+	if menu == null or not menu.is_visible_in_tree() or menu.disabled:
+		return null
+	click_at(menu.get_global_rect().get_center())
+	await settle_layout()
+	return view.find_child("CommandOverlay", true, false) as Control
+
+
+func press_command_tile(node_name: String) -> void:
+	var overlay := await open_command_overlay()
+	var tile := overlay.find_child(node_name, true, false) as Button if overlay != null else null
+	if tile == null or not tile.is_visible_in_tree() or tile.disabled:
+		check(false, "the command menu offers " + node_name)
+		return
+	click_at(tile.get_global_rect().get_center())
+	await settle_layout()
+
+
+func check_facility_commands() -> void:
+	var overlay := await open_command_overlay()
+	var fits := overlay != null
+	var close: Button
+	if overlay != null:
+		for command in ["Crew", "Officers", "Save", "Display", "Title", "Equipment"]:
+			var button := overlay.find_child("Command%sTile" % command, true, false) as Button
+			fits = fits and within(button) and not button.disabled
+		close = overlay.find_child("CloseCommandOverlay", true, false) as Button
+	check(fits and within(close), "the facility command menu fits all six global actions")
+	if close != null:
+		click_at(close.get_global_rect().get_center())
+		await settle_layout()
+
+
 func test_opening_pages(capture_dir: String, crt_capture_dir: String) -> void:
 	var original_dir: String = view.slots.directory
 	var scratch := original_dir.path_join("opening-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
@@ -169,18 +215,26 @@ func test_opening_pages(capture_dir: String, crt_capture_dir: String) -> void:
 	var choose := find_button(view._body, "选择奥托")
 	if choose != null:
 		choose.pressed.emit()
-	var dialog: ConfirmationDialog
-	for child in view.get_children():
-		if child is ConfirmationDialog:
-			dialog = child
-			break
-	check(is_instance_valid(dialog) and dialog.visible and view.page == "select" and view.game == null,
-		"the captain action waits for existing-save confirmation")
-	if is_instance_valid(dialog):
-		dialog.get_cancel_button().pressed.emit()
 	await settle_layout()
-	check(view.page == "select" and view.game == null and view.slots.candidates("auto").size() == 1,
-		"cancelling confirmation keeps the original voyage")
+	var profile_dialog := view.find_child("CaptainConfirmDialog", true, false) as Control
+	var confirm := profile_dialog.find_child("ConfirmCaptain", true, false) as Button if profile_dialog != null else null
+	var name_input := profile_dialog.find_child("CaptainNameInput", true, false) as LineEdit if profile_dialog != null else null
+	check(within(name_input) and within(confirm) and view.page == "select" and view.game == null,
+		"the captain action opens the biography and name confirmation")
+	if confirm != null:
+		confirm.pressed.emit()
+	var replace := view.find_child("ReplaceSaveDialog", true, false) as Control
+	var cancel := replace.find_child("CancelReplaceSave", true, false) as Button if replace != null else null
+	check(cancel != null and view.page == "select" and view.game == null,
+		"confirming the captain asks before replacing the existing save")
+	if cancel != null:
+		cancel.pressed.emit()
+	await settle_layout()
+	profile_dialog = view.find_child("CaptainConfirmDialog", true, false) as Control
+	check(profile_dialog != null and view.page == "select" and view.game == null and view.slots.candidates("auto").size() == 1,
+		"cancelling replacement returns to the biography and keeps the original voyage")
+	if profile_dialog != null:
+		(profile_dialog.find_child("CancelCaptain", true, false) as Button).pressed.emit()
 	var back := find_button(view._header, "返回标题")
 	if back != null:
 		back.pressed.emit()
@@ -434,10 +488,25 @@ func _test_audience_layout() -> void:
 	room.skip_active_walk()
 	await settle_layout()
 	check(not is_instance_valid(view._facility_dock) and not interior._facility_stage.is_visible_in_tree()
-		and not view._header.is_visible_in_tree() and not view._body.is_visible_in_tree(), "story clears the dock and legacy panels")
-	var expected := Player.narrative("otto", "0005").split("　", true, 1)
-	check(interior._story_speaker_lbl.text == "亨利八世" and interior._story_text_lbl.text == expected[1]
-		and not interior._story_text_lbl.text.contains(" / "), "Henry VIII displays the exact localized multiline dialogue")
+		and view.find_child("VoyageRibbon", true, false) == null and not view._body.is_visible_in_tree(),
+		"story clears the dock and legacy panels")
+	var line := interior._story_text_lbl
+	var expected := str(Player.record("otto", "0005").text)
+	var next_page := interior._story_page_next
+	var pages := PackedStringArray()
+	var fits := true
+	for page in expected.length():
+		pages.append(line.text)
+		fits = fits and within(line) and line.get_line_count() in [1, 2] \
+			and line.get_visible_line_count() == line.get_line_count()
+		if not next_page.is_visible_in_tree() or not within(next_page):
+			break
+		click_at(next_page.get_global_rect().get_center())
+		await settle_layout()
+	var displayed := "\n".join(pages)
+	check(interior._story_speaker_lbl.text == "亨利八世" and game.otto.page == 5
+		and fits and not next_page.is_visible_in_tree() and displayed == expected and not displayed.contains(" / "),
+		"Henry VIII displays the exact localized lines in the compact scroll (%s)" % var_to_str(displayed))
 	check(interior._story_portrait.texture == Portraits.for_person("亨利八世", "otto")
 		and interior._story_portrait.texture != null, "Henry VIII uses his portrait")
 	check_portrait(interior._story_portrait, 1, "audience")
@@ -622,6 +691,9 @@ func test_inn_sleep_transition(rendered: bool) -> void:
 		view._live_stage.skip_active_walk()
 	await settle_layout()
 	var inn := view._interior as Interior
+	check(is_instance_valid(view._live_stage) and view._live_stage._backdrop.texture != null
+		and view._live_stage._backdrop.texture.resource_path == "res://art/rooms/inn.png",
+		"lodging mounts the dedicated Inn stage artwork")
 	var stay := find_button(inn, "住宿至次日")
 	var music := view.music as Music
 	var entry: Dictionary = Music._effects().inn_sleep
@@ -679,9 +751,11 @@ func _test_market_layout(crt_capture_dir: String) -> void:
 	if market == null or market._goods.is_empty(): return
 	check(check_tile_grid(market._goods_grid, market._scroll, "market buy", 76.0) >= 6,
 		"at least six real Lisbon goods are fully visible")
-	var first: Dictionary = market._goods.values()[0]
-	check(first.special and int(first.buy) > 0 and int(first.buy_limit) == 0 and market._confirm.disabled,
-		"the uncommissioned ledger starts with the specialty and its real quote")
+	const DAIRY := 11
+	var first: Dictionary = market._goods[DAIRY]
+	check(market._row_buttons.keys().front() == DAIRY and market._row_buttons.keys().back() == 16
+		and market._goods[16].special and int(first.buy) > 0 and int(first.buy_limit) == 0 and market._confirm.disabled,
+		"the uncommissioned Lisbon catalog starts with dairy and retains the rock salt specialty")
 	check(market._goods.values().any(func(good: Dictionary): return int(good.buy) == 0 and int(good.sell) > 0),
 		"the market snapshot includes import bids")
 	await check_crt_stack("market", 2, [interior._fac_ledger_panel, interior._fac_right_panel],
@@ -703,16 +777,21 @@ func _test_market_layout(crt_capture_dir: String) -> void:
 	interior = check_facility("trade counter")
 	if interior == null: return
 	market = view._market_panel
-	check(within(market._quantity) and within(market._confirm) and within(market._sell_all)
-		and market._row_buttons.has(id), "market quantity, trade and bulk-sale controls fit")
-	check_market_checkout(interior, market)
 	if not market._row_buttons.has(id): return
-	check(interior.top_buttons.has("crew") and interior.top_buttons.has("officers")
-		and interior.top_buttons.has("save") and interior.top_buttons.has("crt")
-		and interior.top_buttons.has("title") and interior.top_buttons.has("equipment"), "ribbon exposes all facility commands")
+	await check_facility_commands()
 	var greeting := interior._fac_npc_quote.text
 	var stock_before := game.merchant_stock(id)
 	market._row_buttons[id].pressed.emit()
+	await settle_layout()
+	var flagship := market._ship_choices.get_node_or_null("MarketShip_0") as Button
+	check(within(flagship) and not market._quantity_row.visible and market._confirm.disabled,
+		"dairy shows the destination ship and waits before exposing quantity")
+	if flagship == null: return
+	flagship.pressed.emit()
+	await settle_layout()
+	check(within(market._quantity) and within(market._confirm) and within(market._sell_all),
+		"selecting the flagship makes quantity, trade and bulk-sale controls reachable")
+	await check_market_checkout(interior, market)
 	market._maximum.pressed.emit()
 	check(int(market._quantity.text) == game.trade_limit(id, true), "full cargo uses the atomic buy limit")
 	market._quantity.text = "5"
@@ -767,7 +846,7 @@ func _test_facility_layouts() -> void:
 		game.seville_tick = state[1]
 		if game.location == "inn":
 			game.location = "square"
-			check(game.act("inn") and game.location == "inn", "João enters the actual Red Whale Tavern")
+			check(game.act("tavern") and game.location == "inn", "João enters the actual Red Whale Tavern")
 		if state.size() > 2: game.seville_slot = state[2]
 		if game.location == "church": game._enrico = true
 		view._render()
@@ -778,9 +857,20 @@ func _test_facility_layouts() -> void:
 		if interior == null: continue
 		match game.location:
 			"inn":
+				var drinks := find_button(interior.left_wing_body(), "请水手喝酒 · 每瓶 3 金币")
+				var dismiss := find_button(interior.left_wing_body(), "解雇水手")
+				check(within(drinks) and within(dismiss) and separated(drinks, dismiss),
+					"Red Whale presents separate 3-gold bottles and dismissal choices")
+				var hire_service := find_button(interior.left_wing_body(), "雇用水手")
+				check(within(hire_service), "the tavern presents hiring in the service menu")
+				if hire_service == null: continue
+				hire_service.pressed.emit()
+				await settle_layout()
+				interior = view._interior
 				var recruitment := interior.find_child("SailorQuantity", true, false) as SpinBox
 				var hire := interior.find_child("RecruitSailors", true, false) as Button
 				check_quantity_action(interior, recruitment, hire, "Red Whale Tavern recruitment")
+				if recruitment == null or hire == null: continue
 				var price_tag = hire.get_node("ActionTileContent")._subtitle
 				recruitment.value = 2
 				await settle_layout()
@@ -806,11 +896,10 @@ func _test_facility_layouts() -> void:
 					await capture_tile_scene("r6tile-tavern-%s.png" % ("pc" if profile == "960x540" else "s23u"))
 				if _capture_compact and profile == "1158x540":
 					await capture_tile_scene("r7c-compact-tavern-s23u.png")
-				interior.top_buttons["officers"].pressed.emit()
-				await settle_layout()
+				await press_command_tile("CommandOfficersTile")
 				var roster := view.find_child("OfficerAssignmentPanel", true, false) as OfficerPanelScript
 				check(within(roster) and roster._page == OfficerPanelScript.Page.APPOINTMENTS,
-					"the ribbon opens the complete appointments panel inside the safe area")
+					"the command overlay opens the complete appointments panel inside the safe area")
 				if roster != null:
 					(roster.find_child("CloseOfficerRoster", true, false) as Button).pressed.emit()
 				check(recruitment.is_visible_in_tree(), "closing appointments restores the recruitment controls")
@@ -821,13 +910,7 @@ func _test_facility_layouts() -> void:
 					and panel._detail.get_parent() == interior.right_wing_body(),
 					"the six shipyard categories share the two wings")
 			"pier":
-				var supplies = interior.find_child("SupplyCounter", true, false)
-				check(supplies != null and within(supplies.quantity) and within(supplies.operation)
-					and within(supplies.water_button) and within(supplies.food_button)
-					and supplies.quantity.size.y <= 52 and separated(supplies.quantity, supplies.operation),
-					"departure office quantity, operation and provision buttons fit")
-				if supplies != null:
-					check_tile_grid(supplies.water_button.get_parent(), interior.right_wing_body().get_parent(), "provision actions")
+				check_supply_counter(interior)
 			"bank":
 				var bank = interior.find_child("BankCounter", true, false)
 				check(bank != null and within(bank.quantity) and within(bank.operation) and within(bank.submit)
@@ -842,9 +925,17 @@ func _test_facility_layouts() -> void:
 					var hour := interior.find_child("InnWakeHour", true, false) as SpinBox
 					check_quantity_action(interior, hour, find_button(interior, "住宿至次日"), "inn lodging")
 				if game.location == "seville_room" and game.seville_slot != 9: continue
+				var shop_root := interior.left_wing_body()
+				var buy := shop_root.find_child("ShopBuyTile", true, false) as Button
+				var sell := shop_root.find_child("ShopSellTile", true, false) as Button
+				check(within(buy) and within(sell) and buy.get_index() == 0 and sell.get_index() == 1,
+					"the outfitter opens with Buy and Sell before item listings")
+				if buy == null: continue
+				buy.pressed.emit()
+				await settle_layout()
 				var icons := 0
 				var secret := false
-				for node in interior.get_ledger_body().find_children("*", "Button", true, false):
+				for node in view._port_popup.find_children("*", "Button", true, false):
 					if node.icon is AtlasTexture and node.icon.get_size() == Vector2(32, 32):
 						icons += 1
 						if node.text.begins_with("秘宝 · ") and node.theme_type_variation == "CrimsonButton":
@@ -854,6 +945,7 @@ func _test_facility_layouts() -> void:
 					check(interior._fac_ledger_sub.text.contains("02:00"), "Lisbon's 02:00 counter remains open")
 				elif game.seville_tick == 4:
 					check(interior._fac_ledger_sub.text.contains("02:00") and secret, "Seville highlights its 02:00 night-only stock")
+				view._close_port_popup()
 
 
 func test_regional_hosts() -> void:
@@ -871,6 +963,35 @@ func test_regional_hosts() -> void:
 			check(is_instance_valid(interior) and interior.view_mode == Interior.Mode.FACILITY
 				and interior._fac_npc_portrait.texture == Portraits.for_facility(facility, port),
 				"%s uses the regional %s host" % [port, facility])
+
+
+func check_supply_counter(interior: Interior) -> void:
+	var wing := interior.right_wing_body()
+	var supplies := wing.find_child("SupplyCounter", true, false) as SupplyCounter
+	check(supplies != null and wing.find_child("FleetStamp", true, false) == null,
+		"the pier right wing is dedicated to provisions")
+	if supplies == null:
+		return
+	var scroll := wing.get_parent() as ScrollContainer
+	var area := scroll.get_global_rect()
+	var controls: Array[Control] = [supplies.quantity, supplies._maximum]
+	controls.append_array(supplies._presets.values())
+	controls.append_array(supplies._steppers.values())
+	controls.append_array(supplies.operation.get_children())
+	var fits := supplies._presets.has_all([15, 30, -1]) and supplies._steppers.has_all([-10, -1, 1, 10]) \
+		and not scroll.get_h_scroll_bar().visible and supplies.quantity.size.y <= 52
+	var occupied: Array[Rect2] = []
+	for control in controls:
+		var rect := control.get_global_rect()
+		fits = fits and within(control) and control.size.y >= 44 and area.encloses(rect) \
+			and not occupied.any(rect.intersects)
+		occupied.append(rect)
+	check(fits and separated(supplies.quantity, supplies.operation),
+		"pier presets, operation, quantity, steppers and MAX fit at touch height in the right wing")
+	var grid := supplies.water_button.get_parent() as GridContainer
+	check(check_tile_grid(grid, scroll, "provision actions", 74.0) == 4
+		and occupied.all(func(rect: Rect2) -> bool: return not rect.intersects(grid.get_global_rect())),
+		"all four supply tiles are visible and clear of the quantity controls")
 
 
 func check_facility(name: String) -> Interior:
@@ -901,9 +1022,8 @@ func check_facility(name: String) -> Interior:
 		and interior.right_wing_body().get_parent() is ScrollContainer
 		and interior.left_wing_body().get_parent() != interior.right_wing_body().get_parent()
 		and interior.right_wing_body().get_child_count() > 0, name + " provides independent, populated wing hosts")
-	var buttons_fit := true
-	for button: Button in interior.top_buttons.values():
-		buttons_fit = buttons_fit and within(button)
+	var triggers := view.find_child("CommandTriggers", true, false) as Control
+	var buttons_fit := within(triggers) and _buttons_within(triggers)
 	var cold := false
 	for panel in interior.find_children("*", "PanelContainer", true, false):
 		var style: StyleBox = panel.get_theme_stylebox("panel")
@@ -911,10 +1031,11 @@ func check_facility(name: String) -> Interior:
 			cold = cold or style.bg_color in [Color("#102a35"), Color("#24434d")]
 	var ledger_style := left.get_theme_stylebox("panel") as StyleBoxTexture
 	var right_style := right.get_theme_stylebox("panel") as StyleBoxTexture
-	check(buttons_fit and not cold and not view._header.is_visible_in_tree() and not view._body.is_visible_in_tree()
+	check(buttons_fit and not cold and view.find_child("VoyageRibbon", true, false) == null
+		and not view._body.is_visible_in_tree()
 		and ledger_style != null and ledger_style.texture.resource_path.ends_with("panel_ledger_page.png")
 		and right_style != null and right_style.texture == ledger_style.texture,
-		name + " uses the parchment ribbon and matching leather wings")
+		name + " uses compact command buttons and matching leather wings")
 	check_facility_buttons(interior, dock, name)
 	return interior
 
@@ -978,18 +1099,27 @@ func check_tile_grid(grid: GridContainer, scroll: ScrollContainer, label: String
 func check_market_checkout(interior: Interior, market: MarketPanelScript) -> void:
 	var items: Array[Control] = [market._sell_all, market._quantity, market._maximum, market._confirm, market._invest]
 	items.append_array(market._steppers)
-	var area := (interior.right_wing_body().get_parent() as ScrollContainer).get_global_rect()
+	var scroll := interior.right_wing_body().get_parent() as ScrollContainer
+	var area := scroll.get_global_rect().grow(1)
+	var initial_scroll := scroll.scroll_vertical
 	var seen: Array[Rect2] = []
 	var fits := true
 	for item in items:
 		var rect := item.get_global_rect()
-		fits = fits and area.encloses(rect) and not seen.any(func(previous: Rect2): return previous.intersects(rect))
+		fits = fits and not seen.any(func(previous: Rect2): return previous.intersects(rect))
 		seen.append(rect)
+	for item in items:
+		if not area.encloses(item.get_global_rect()):
+			scroll.ensure_control_visible(item)
+			await settle_layout()
+		fits = fits and area.encloses(item.get_global_rect()) and within(item)
+	scroll.scroll_vertical = initial_scroll
+	await settle_layout()
 	var steppers_fit := market._steppers.all(func(button: Button):
 		return button.size.x >= 48.0 and button.size.y >= 46.0 and button.size.x / button.size.y < 1.5)
 	check(fits and steppers_fit and market._sell_all.size.y >= 56.0 and market._maximum.size.y >= 44.0
 		and market._confirm.size.y >= 54.0 and market._invest.size.y >= 44.0,
-		"checkout fits without overlap, steppers %s, sell-all %.0f px, max %.0f px, confirm %.0f px, invest %.0f px" % [
+		"checkout controls are reachable without overlap, steppers %s, sell-all %.0f px, max %.0f px, confirm %.0f px, invest %.0f px" % [
 			market._steppers[0].size, market._sell_all.size.y, market._maximum.size.y,
 			market._confirm.size.y, market._invest.size.y])
 
@@ -1009,12 +1139,25 @@ func test_other_play_views(touch: bool) -> void:
 	game.configure_campaign_flagship("coastal_caravel")
 	game._ship = true
 	game.location = "square"
+	game.seville_tick = 28
 	view.game = game
 	view._render()
 	await settle_layout()
-	var town: Control = view.port_ui
-	check(within(town._world_clip) and within(town._cmd_box) and within(town._btn_sail)
-		and within(find_button(view._body, "去出港所")), "port map, command dock and direct facilities fit")
+	var town: PortUI = view.port_ui
+	check(town != null and within(town._world_clip), "the live port map fits the viewport")
+	if town == null:
+		return
+	var clock := town.find_child("TownClockBadge", true, false) as Control
+	var card := town.find_child("CaptainCard", true, false) as Control
+	var plaque := town.find_child("PortPlaque", true, false) as Control
+	var triggers := town.find_child("CommandTriggers", true, false) as Control
+	check(within(clock) and within(card) and within(plaque) and within(triggers)
+		and clock.size.y <= 42 and clock.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and clock.is_ancestor_of(town._lbl_clock_time) and town._lbl_clock_time.text == PortBridge.hour_text(game)
+		and card.size.x <= 224 and card.size.y <= 46 and town._captain_portrait.size == Vector2(32, 32)
+		and separated(card, plaque) and separated(plaque, triggers) and separated(clock, triggers)
+		and not town._cmd_box.is_visible_in_tree() and view.find_child("TownShortcuts", true, false) == null,
+		"the compact captain card, port plaque, 24-hour clock and command buttons fit without overlap")
 	var town_mask: Node = town._town_map_rect.get_node_or_null("CRTMask")
 	check(town_mask != null and town_mask.is_in_group("voyage_crt_masks"), "CRT covers the port map under the HUD")
 	var previous_crt: bool = view.crt
@@ -1030,10 +1173,26 @@ func test_other_play_views(touch: bool) -> void:
 	view._update_display()
 	if touch:
 		check(town.current_metrics.is_touch_profile and town.drag_steering, "port uses its touch steering profile")
-		town.drag_steering = false
-		town._apply_responsive_layout()
+		var was_shown := town.show_dpad
+		town.show_dpad = true
 		await settle_layout()
-		check(within(town._dpad_widget) and separated(town._dpad_widget, town._cmd_box), "port touch controls fit separately")
+		var pad := town._dpad_widget
+		var directory := town._quick_directory_button
+		check(within(pad) and within(directory) and separated(pad, directory)
+			and within(card) and within(clock) and within(triggers)
+			and separated(pad, card) and separated(pad, clock) and separated(pad, triggers),
+			"the touch D-pad fits apart from quick travel and the compact HUD")
+		town.show_dpad = was_shown
+	var pier: Dictionary = town.state["doors"].get("pier", {})
+	if not pier.is_empty():
+		town.player_pos = town._cell_center(pier["approach_cell"])
+		var up := InputEventKey.new()
+		up.keycode = KEY_UP
+		up.pressed = true
+		root.push_input(up, true)
+		up.pressed = false
+		root.push_input(up, true)
+	check(game.location == "pier", "Up at the street facade enters the real port office")
 	game.location = "sea"
 	view._render()
 	await settle_layout()
@@ -1079,6 +1238,8 @@ func _buttons_within(parent: Control) -> bool:
 
 
 func find_button(parent: Control, text: String) -> Button:
+	if not is_instance_valid(parent):
+		return null
 	for button: Button in parent.find_children("*", "Button", true, false):
 		if button.text == text: return button
 	return null

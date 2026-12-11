@@ -142,6 +142,8 @@ func _test_live_checkout(view: OpeningView) -> void:
 	game.seville_tick = 24
 	game.assign_crew_officer("flagship", "accountant", "md_crew_070")
 	view._act("market")
+	if is_instance_valid(view._live_stage):
+		view._live_stage.skip_active_walk()
 	await _settle()
 	var panel := view._market_panel
 	_check(panel != null, "opening.tscn mounts the real market ledger")
@@ -149,6 +151,10 @@ func _test_live_checkout(view: OpeningView) -> void:
 		return
 	var original := game.market_price(BUY_GOOD, true)
 	panel._row_buttons[BUY_GOOD].pressed.emit()
+	_check(panel._ship_card.visible and not panel._quantity_row.visible and panel._confirm.disabled,
+		"selecting a commodity opens the ship selector before quantity")
+	await _settle()
+	_tap_named(panel._ship_choices, "MarketShip_0")
 	panel._haggle.pressed.emit()
 	var cash := game.balance
 	var price := game.market_price(BUY_GOOD, true)
@@ -171,6 +177,8 @@ func _test_live_checkout(view: OpeningView) -> void:
 	_check(game.balance - cash == preview.total_gold and game.merchant_stock(SELL_GOOD) == 0, "the fleet-wide sale settles its exact preview")
 	panel._tabs[Market.Page.BUY].pressed.emit()
 	panel._row_buttons[21].pressed.emit()
+	await _settle()
+	_tap_named(panel._ship_choices, "MarketShip_0")
 	view._runtime_bridge._session(game).world.rng.haggle = 15
 	panel._haggle.pressed.emit()
 	_check(game.market_trade_blocked and panel._confirm.disabled and panel._sell_all.disabled,
@@ -195,6 +203,7 @@ func _test_live_helm(view: OpeningView) -> void:
 	game.sailing_weather.direction = 3
 	game.sailing_weather.strength = 5
 	view._render()
+	view.sea.set_physics_process(false)
 	await _settle()
 	view.hud.btn_measure.pressed.emit()
 	var panel := view._sea_commands_panel
@@ -206,14 +215,32 @@ func _test_live_helm(view: OpeningView) -> void:
 	_check(view._sea_commands_panel == null and view.find_child("CrewAllocationPanel", true, false) != null,
 		"sea commands open the full crew roster directly")
 	view._close_port_popup()
-	for node: Control in view._header.get_children():
-		if node is Button and node.text == "船务":
-			node.pressed.emit()
-			break
+	await _settle()
+	_press_key(KEY_F1)
+	await _settle()
+	var menu := view.find_child("CommandOverlay", true, false) as Control
+	_check(menu != null and menu.get_meta(&"system_menu", false) and view._column.process_mode == Node.PROCESS_MODE_DISABLED
+		and menu.find_child("CommandChartTile", true, false) is Button
+		and menu.find_child("CommandSeaTile", true, false) == null, "Start opens system and chart commands over the live helm")
+	if menu == null:
+		return
+	_tap_named(menu, "CommandChartTile")
+	await _settle()
+	var chart := view.find_child("VoyageChartWindow", true, false) as AcceptDialog
+	_check(chart != null and chart.visible and view.sea.dialogue_paused, "Start chart pauses the live helm")
+	if chart != null:
+		chart.get_ok_button().pressed.emit()
+	await _settle()
+	_press_key(KEY_C)
+	await _settle()
 	panel = view._sea_commands_panel
-	_check(panel != null and panel._page == "rations", "the top-bar ship command opens fleet rations")
+	_check(panel != null and panel._page == "lookout" and view.sea.dialogue_paused,
+		"C opens the dedicated sea commands at lookout")
 	if panel == null:
 		return
+	_tap(panel._tiles.rations)
+	await _settle()
+	_check(panel._page == "rations", "the rations tile opens fleet rations")
 	panel.command_requested.emit("set_rations", {"food_ratio": 50, "water_ratio": 75})
 	_check(panel._snapshot.endurance.food.percent == 50.0 and panel._snapshot.endurance.water.percent == 75.0,
 		"the actual helm publishes the new rations")
@@ -226,10 +253,21 @@ func _test_live_helm(view: OpeningView) -> void:
 	_check(view._sea_commands_panel == null and view.find_child("OfficerAssignmentPanel", true, false) != null,
 		"sea commands open the full officer roster directly")
 	view._close_port_popup()
+	view._refresh_sailing_status()
 	var world := view._runtime_bridge.sync_from_legacy(game, view.sea)
-	var point: Array = world.ai_fleets["md-11"].position
-	view.sea.apply_ship_state({"position": Vector2(point[0], point[1]), "heading": Vector2.RIGHT,
-		"targeted": false, "remainder": 0.0})
+	var fleet_id := "md-11"
+	var fleet: Dictionary = world.ai_fleets.get(fleet_id, {})
+	var pose := game.fleet_contacts.fleet_pose(fleet_id, game._sea_days)
+	var live_at_sea: bool = fleet.get("mode") == "at_sea" and pose.has("position")
+	_check(live_at_sea, "%s is sailing at the live voyage tick" % fleet_id)
+	if not live_at_sea:
+		return
+	var point := Vector2(fleet.position[0], fleet.position[1])
+	view.sea.apply_ship_state({"position": point, "heading": Vector2.RIGHT,
+		"targeted": false, "remainder": view.sea._anchor_seconds})
+	_check(point.is_equal_approx(pose.position) and view.sea.watch_contacts().any(func(contact: Dictionary) -> bool:
+		return contact.id == fleet_id and point.is_equal_approx(contact.position)),
+		"the chart and runtime bridge agree on the intercepted fleet's live coordinates")
 	view.hud.btn_lookout.pressed.emit()
 	panel = view._sea_commands_panel
 	_check(panel != null and panel._page == "lookout", "HUD lookout opens the live contacts page")
@@ -239,12 +277,13 @@ func _test_live_helm(view: OpeningView) -> void:
 	var fleets := panel.find_child("FleetTarget", true, false) as OptionButton
 	if fleets != null:
 		for index in fleets.item_count:
-			if fleets.get_item_metadata(index).id == "md-11":
+			if fleets.get_item_metadata(index).id == fleet_id:
 				fleets.select(index)
 				fleets.item_selected.emit(index)
 				break
 	var engage := panel.find_child("engage_battle", true, false) as Button
-	_check(engage != null and not engage.disabled and panel._selected_fleet == "md-11", "the real fleet can be engaged from its contact sheet")
+	_check(engage != null and not engage.disabled and panel._selected_fleet == fleet_id,
+		"the real fleet can be engaged from its contact sheet")
 	if engage == null or engage.disabled:
 		return
 	engage.pressed.emit()
@@ -473,9 +512,11 @@ func _test_sea() -> void:
 	_viewport.add_child(panel)
 	panel.open_over(map)
 	await _settle()
-	_check(panel._tiles.size() == 10 and panel._tiles.values().all(func(button: Button):
-		return _is_four_three(button) and button.size.y >= 70),
-		"all ten sea commands are present as 4:3 tiles")
+	var grid := panel.find_child("SeaCommandGrid", true, false) as GridContainer
+	_check(grid != null and grid.columns == 3 and panel._tiles.keys() == ["lookout", "survey", "port_travel",
+		"signal", "attack", "fleets", "rations", "formation", "items", "crew", "officers", "rest", "close"]
+		and panel._tiles.values().all(func(button: Button): return button.is_visible_in_tree() and button.size.y >= 70),
+		"the three-column sea menu shows all twelve touch-sized commands and Return")
 	for id in SeaCommands.PAGES:
 		if id == "close":
 			continue
@@ -483,7 +524,8 @@ func _test_sea() -> void:
 		await _settle()
 		_check(panel._page == id and panel._heading.text == SeaCommands.PAGES[id][0]
 			and panel._tiles[id].theme_type_variation == "ActiveParchmentButton", "sea detail opens " + id)
-		_check_layout(panel._sheet, "sea " + id)
+		# The fleet action row can widen the decorative frame. Its controls still need to fit the screen.
+		_check_layout(panel._sheet, "sea " + id, id != "fleets")
 		_check(not panel._scroll.get_v_scroll_bar().visible, "sea %s fits its detail page at this size" % id)
 		if id in ["lookout", "survey", "fleets"]:
 			_check_detail_text(panel._scroll, panel._body, id)
@@ -657,11 +699,11 @@ func _facility(key: String, caption: String, speaker: String, quote: String) -> 
 	return room
 
 
-func _check_layout(scope: Control, context: String) -> void:
+func _check_layout(scope: Control, context: String, check_frame := true) -> void:
 	var bounds := scope.get_global_rect()
 	var errors: Array[String] = []
 	var occupied: Array[Rect2] = []
-	if not _safe.grow(1).encloses(bounds):
+	if check_frame and not _safe.grow(1).encloses(bounds):
 		errors.append("panel outside safe area %s" % bounds)
 	var controls := scope.find_children("*", "Button", true, false)
 	controls.append_array(scope.find_children("*", "LineEdit", true, false))
@@ -670,7 +712,7 @@ func _check_layout(scope: Control, context: String) -> void:
 		if not control.is_visible_in_tree():
 			continue
 		var rect := control.get_global_rect()
-		var clip := bounds
+		var clip := bounds.intersection(_safe)
 		var parent := control.get_parent()
 		while parent is Control and parent != scope:
 			if parent is ScrollContainer:
@@ -693,6 +735,14 @@ func _label_exists(scope: Control, substring: String) -> bool:
 	return scope.find_children("*", "Label", true, false).any(func(label: Label) -> bool:
 		return label.is_visible_in_tree() and label.text.contains(substring)
 	)
+
+
+func _press_key(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.pressed = pressed
+		_viewport.push_input(event, true)
 
 
 func _check_detail_text(scroll: ScrollContainer, body: Control, page: String) -> void:

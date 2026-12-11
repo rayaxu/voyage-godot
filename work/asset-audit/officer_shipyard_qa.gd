@@ -100,12 +100,12 @@ func _test_shipyard(mobile: bool) -> void:
 		game.consume_notice()
 	var snapshot := game.shipyard_menu_snapshot()
 	var categories: Array = snapshot.categories
-	_check(categories.map(func(row: Dictionary): return row.title) == ["新造船", "买二手船", "卖船", "改造", "修理", "工业投资"],
+	_check(categories.map(func(row: Dictionary): return row.id) == ["build", "buy_used", "repair", "sell", "remodel", "invest"],
 		"snapshot has the six ordered shipyard categories")
-	_check(not categories[1].items.is_empty() and not categories[4].items.is_empty(),
+	_check(not categories[1].items.is_empty() and not categories[2].items.is_empty(),
 		"current port stock and damaged vessels are included")
 	if not mobile:
-		_check(not categories[2].enabled and categories[2].reason.contains("一艘"), "sole flagship has an explicit sale restriction")
+		_check(not categories[3].enabled and categories[3].reason.contains("一艘"), "sole flagship has an explicit sale restriction")
 
 	var view := _live_facility(game)
 	await _settle()
@@ -135,8 +135,12 @@ func _test_shipyard(mobile: bool) -> void:
 		await _capture("r7d-shipyard-l1-pc.png")
 
 	await _click(grid.find_child("Category_remodel", true, false) as Button)
-	_check(panel.find_child("ShipyardMainGrid", true, false) == null and panel.find_child("Refit_layout", true, false) != null,
-		"clicking 改造 opens the vessel and refit list")
+	var refits := panel.find_child("RemodelCategories", true, false) as GridContainer
+	_check(refits != null and refits.get_children().map(func(button: Button): return button.name).slice(0, 4)
+		== [&"Refit_figure", &"Refit_arm", &"Refit_layout", &"Refit_rename"]
+		and panel.find_child("RemodelVessel", true, false) == null,
+		"clicking 改造 opens the MD refit categories before ship selection")
+	await _select_refit_ship(panel, "layout")
 	_check(_controls_fit(panel, left.get_parent().get_global_rect()), "second-level left controls fit without overlap")
 	var detail := right.get_node("ShipyardDetails") as Control
 	_check(_controls_fit(detail, right.get_parent().get_global_rect()), "refit fields and right-side confirmation fit")
@@ -150,7 +154,7 @@ func _test_shipyard(mobile: bool) -> void:
 		and game.sailor_capacity(0) == 31 and game.hold_capacity() == 79,
 		"the changed berth, hold and gunport ratio commits at the quote")
 
-	await _click(panel.find_child("Refit_sails", true, false) as Button)
+	await _select_refit_ship(panel, "sails")
 	var rigs: Array[Node] = detail.find_children("*", "OptionButton", true, false)
 	if not rigs.is_empty():
 		var rig := rigs[0] as OptionButton
@@ -164,17 +168,17 @@ func _test_shipyard(mobile: bool) -> void:
 		var saved: Dictionary = JSON.parse_string(JSON.stringify(game.to_save()))
 		_check(not price.is_empty() and last_request == "fleet_yard_service" and game.balance == before - int(price.price),
 			"sail refit applies the quoted charge")
-		_check(loaded.restore(saved) and loaded._yard_fittings.flagship.get("rig") == "square"
+		_check(loaded.restore(saved) and loaded._yard_fittings.get("flagship", {}).get("rig") == "square"
 			and int(loaded._yard_weather_fittings("flagship", "coastal_caravel", loaded._flagship_class()).wind_class) == 4,
 			"sail refit and its wind profile survive save/load")
 	else:
 		_check(false, "sail refit exposes the fitting choices")
-	await _click(panel.find_child("Refit_arm", true, false) as Button)
+	await _select_refit_ship(panel, "arm")
 	await _click(detail.find_child("ShipyardConfirm", true, false) as Button)
 	_check(game._flagship_guns() == 1, "weapon service installs the chosen gun count")
-	await _click(panel.find_child("Refit_figure", true, false) as Button)
+	await _select_refit_ship(panel, "figure")
 	await _click(detail.find_child("ShipyardConfirm", true, false) as Button)
-	_check(game._yard_fittings.flagship.get("figure") == 0, "figurehead service installs the selected carving")
+	_check(game._yard_fittings.get("flagship", {}).get("figure") == 0, "figurehead service installs the selected carving")
 
 	await _click(panel.find_child("BackToShipyardMenu", true, false) as Button)
 	_check(panel.find_child("ShipyardMainGrid", true, false) != null, "clicking back restores the six categories")
@@ -185,6 +189,12 @@ func _test_shipyard(mobile: bool) -> void:
 	_check(not repair.is_empty() and game.balance == balance - int(repair.price)
 		and game._flagship_hull() == game._flagship_hull_max() and game.sailing_weather.rudder_wear == 0,
 		"one-click repair charges the quote and restores the flagship")
+	await _click(panel.find_child("BackToShipyardMenu", true, false) as Button)
+	await _click(panel.find_child("Category_repair", true, false) as Button)
+	var vessel := panel.find_child("Vessel_flagship", true, false) as Button
+	var confirm := detail.find_child("ShipyardConfirm", true, false) as Button
+	_check(vessel != null and vessel.text.contains("100/100") and confirm != null and confirm.disabled,
+		"repair remains accessible with a sound flagship and shows 100/100")
 
 	await _click(panel.find_child("BackToShipyardMenu", true, false) as Button)
 	await _click(panel.find_child("Category_build", true, false) as Button)
@@ -206,6 +216,18 @@ func _test_shipyard(mobile: bool) -> void:
 		"empty stock visibly disables the secondhand category")
 	view.queue_free()
 	await _settle()
+
+
+func _select_refit_ship(panel: ShipyardPanel, service: String) -> void:
+	await _click(panel.find_child("Refit_" + service, true, false) as Button)
+	var selector := panel.find_child("RemodelVessel", true, false) as OptionButton
+	var ready := selector != null and selector.is_visible_in_tree() and selector.item_count > 0
+	_check(ready and selector.selected == -1 and selector.get_item_metadata(0).id == "flagship",
+		"%s asks for a vessel with the flagship first" % service)
+	if ready:
+		selector.select(0)
+		selector.item_selected.emit(0)
+		await _settle()
 
 
 func _test_officers(mobile: bool) -> void:

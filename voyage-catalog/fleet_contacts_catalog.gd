@@ -8,7 +8,6 @@ const DUEL_WEAPONS := [15, 7, 13, 12, 14, 11]
 const DUEL_ARMOR := [17, 18, 19, 19]
 
 const FLAG_NAMES := ["葡萄牙", "西班牙", "奥斯曼", "英格兰", "意大利", "荷兰", "海盗"]
-const ALTERNATE_COURSES := {48: [[145, 382]], 59: [[145, 382]]}
 
 
 static func is_pirate(id: String) -> bool:
@@ -85,8 +84,6 @@ static func voyages() -> Array:
 		var id := "md-%02d" % slot
 		var affiliation: String = FLAG_NAMES[int(commander.flags) & 15]
 		var name := affiliation + "舰队"
-		var route: Array = [commander.position]
-		route.append_array(ALTERNATE_COURSES.get(slot, []))
 		var ships: Array = []
 		var models: Array = _ships.fleets[str(slot)]
 		for index in models.size():
@@ -94,7 +91,7 @@ static func voyages() -> Array:
 			var stats: Dictionary = _ships.profiles[model]
 			ships.append(stats.merged({"id": "%s-%d" % [id, index], "type": model, "ammo": stats.guns,
 				"name": name + "旗舰" if index == 0 else "%d号舰" % (index + 1)}))
-		profiles.append({"id": id, "name": name, "affiliation": affiliation, "route": route, "days_per_stop": 2,
+		profiles.append({"id": id, "name": name, "affiliation": affiliation, "world_slot": slot, "position": commander.position,
 			"enemy": ships[0], "enemy_escorts": ships.slice(1), "objective": "flagship", "duel_variant": "generic",
 			"duel_combat_level": level,
 			"rebuild_home": HARBORS.data[int(commander.home)].berth,

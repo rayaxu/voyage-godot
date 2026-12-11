@@ -122,7 +122,7 @@ func _render_main(categories: Array) -> void:
 	grid.name = "ShipyardMainGrid"
 	for category: Dictionary in categories:
 		var button := _button(grid, "", 44)
-		button.name = "Category_" + str(category.id)
+		button.name = "Category_used" if category.id == "buy_used" else "Category_" + str(category.id)
 		button.disabled = not bool(category.enabled)
 		button.tooltip_text = "%s · %s" % [category.title, category.reason] if button.disabled else category.title
 		button.pressed.connect(_open_category.bind(str(category.id)))
@@ -188,21 +188,28 @@ func _render_submenu(category: Dictionary) -> void:
 		if not str(_data.get("notice", "")).is_empty():
 			_note(_detail, _data.notice)
 		return
+	if category.id == "remodel":
+		_render_refit_menu(items)
+		return
 	var selected := _find(items, _item_id)
 	if selected.is_empty():
 		selected = items[0]
 		_item_id = selected.id
 	for item: Dictionary in items:
 		var text := str(item.name)
-		if item.has("price") and category.id != "build":
+		if category.id == "repair":
+			text += "\n" + str(item.status)
+			text += " · %s" % item.reason if item.has("reason") else " · %d 金币" % int(item.price)
+		elif item.has("price") and category.id != "build":
 			text += "　%d 金币" % int(item.price)
-		if item.has("status"):
+		if item.has("status") and category.id != "repair":
 			text += "　" + str(item.status)
 		var button := _button(_menu, text, 44, item.id == selected.id)
 		button.name = "Vessel_" + str(item.id)
+		if category.id == "repair":
+			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			button.tooltip_text = text
 		button.pressed.connect(_select_item.bind(str(item.id)))
-	if category.id == "remodel":
-		_render_refit_menu(selected)
 	_render_details(category.id, selected)
 
 
@@ -211,25 +218,53 @@ func _select_item(id: String) -> void:
 	_render()
 
 
-func _render_refit_menu(vessel: Dictionary) -> void:
-	var services: Array = vessel.services
-	if _find(services, _service_id).is_empty():
-		_service_id = services[0].id
+func _render_refit_menu(vessels: Array) -> void:
 	var options := _grid(_menu, 5)
-	for service: Dictionary in services:
-		var button := _button(options, service.name, 44, service.id == _service_id)
-		button.name = "Refit_" + str(service.id)
-		button.disabled = not str(service.get("reason", "")).is_empty()
-		if button.disabled:
-			button.tooltip_text = str(service.reason)
-		button.pressed.connect(func():
-			_service_id = service.id
-			_render()
+	options.name = "RemodelCategories"
+	var eligible: Array = []
+	for service: Dictionary in vessels[0].services:
+		var service_id := str(service.id)
+		var choices := vessels.filter(func(vessel: Dictionary):
+			var refit := _find(vessel.services, service_id)
+			return not refit.is_empty() and str(refit.get("reason", "")).is_empty()
 		)
+		if service_id == "rig" and choices.is_empty():
+			continue
+		var button := _button(options, service.name, 44, service.id == _service_id)
+		button.name = "Refit_" + str(service.get("service", service_id))
+		button.disabled = choices.is_empty()
+		if button.disabled:
+			button.tooltip_text = str(service.get("reason", "没有适用船只"))
+		button.pressed.connect(_select_refit.bind(service_id))
+		if service.id == _service_id:
+			eligible = choices
+	if eligible.is_empty():
+		_note(_detail, "请选择改造项目")
+		return
+	var selected := _find(eligible, _item_id)
+	if selected.is_empty():
+		_item_id = ""
+	var selector := _choices(_menu, "选择要改造的船只", eligible, _item_id)
+	selector.name = "RemodelVessel"
+	if selected.is_empty():
+		selector.select(-1)
+		selector.text = "选择要改造的船只"
+	selector.item_selected.connect(func(index: int): _select_item(str(eligible[index].id)))
+	if selected.is_empty():
+		_note(_detail, "请选择船只")
+	else:
+		_render_details("remodel", selected)
+
+
+func _select_refit(id: String) -> void:
+	if id != _service_id:
+		_item_id = ""
+	_service_id = id
+	_render()
 
 
 func _render_details(category: String, item: Dictionary) -> void:
-	if category in ["build", "used", "remodel", "repair"]:
+	if category in ["build", "buy_used", "remodel", "repair"]:
 		_render_hull(item)
 	else:
 		_label(_detail, item.name, 20, InteriorSkin.COL_CRIMSON)
@@ -251,14 +286,17 @@ func _render_details(category: String, item: Dictionary) -> void:
 			_metric(_detail, "本月已投", "%d 金币" % item.pending)
 			_metric(_detail, "可再投资", "%d 金币" % item.limit)
 			_number(_detail, "amount", "金币", 1, item.limit, mini(1000, item.limit), 100)
-	if category == "used":
+	if category == "buy_used":
 		_name_input = _line_edit(_detail, "船名（可选）", "", 24)
 	_estimate = _note(_detail, "")
 	_estimate.name = "ShipyardQuote"
 	_confirm = _button(_detail, str(item.get("confirm", "确认改造")), 48)
 	_confirm.name = "ShipyardConfirm"
 	_confirm.theme_type_variation = "CrimsonButton"
-	_confirm.pressed.connect(func(): _emit_action(_action_id, _payload))
+	_confirm.pressed.connect(func():
+		if not _confirm.disabled:
+			_emit_action(_action_id, _payload)
+	)
 	_refresh_quote()
 	if not str(_data.get("notice", "")).is_empty():
 		_note(_detail, _data.notice)
@@ -295,10 +333,10 @@ func _render_refit_fields(item: Dictionary) -> void:
 		"layout":
 			_number(_detail, "first", "水手", maxi(item.minimum_crew, item.crew), maxi(item.maximum_crew, item.crew_max), item.crew_max)
 			_number(_detail, "second", "炮门", 0, maxi(item.maximum_gunports, item.gunports), item.gunports)
-		"arm":
+		"guns":
 			_option = _choices(_detail, "炮种", service.options, service.current)
 			_number(_detail, "first", "炮数", 0, item.gunports, maxi(1, item.guns))
-		"figure", "sails":
+		"figurehead", "rig":
 			_option = _choices(_detail, "式样", service.options, service.current)
 		"rename":
 			_name_input = _line_edit(_detail, "新船名", item.name, 24)
@@ -317,7 +355,7 @@ func _refresh_quote() -> void:
 	var option: Dictionary = {} if _option == null or _option.selected < 0 else _option.get_selected_metadata()
 	var name_input := _name_input.text.strip_edges() if _name_input != null else ""
 	match _category_id:
-		"used": _payload.ship_name = name_input
+		"buy_used": _payload.ship_name = name_input
 		"repair": _payload = {"vessel_id": item.id, "service": "repair"}
 		"sell":
 			_payload = {"vessel_id": item.id, "successor_id": option.get("id", "")}
@@ -345,16 +383,16 @@ func _refresh_quote() -> void:
 							reason = "配比需容纳在船水手与货物"
 						elif first == int(item.crew_max) and second == int(item.gunports) and hold == int(item.hold):
 							reason = "请选择新配比"
-					"arm":
+					"guns":
 						price = maxi(0, first) * int(option.price)
 						description = "射程 %d · 威力 %d" % [option.range, option.power]
 						if first < 0 or first > int(item.gunports):
 							reason = "炮数不得超过炮门数"
 						elif first == int(item.guns) and (first == 0 or detail == str(service.current)):
 							reason = "已是当前武装"
-					"figure", "sails":
+					"figurehead", "rig":
 						price = int(option.price)
-						first = int(option.id) if _service_id == "figure" else 0
+						first = int(option.id) if _service_id == "figurehead" else 0
 						description = str(option.get("note", ""))
 						if option.id == service.current:
 							reason = "已是当前式样"
@@ -362,13 +400,15 @@ func _refresh_quote() -> void:
 						detail = name_input
 						if detail.is_empty() or detail == item.name:
 							reason = "请输入不同的船名"
-			_payload = {"vessel_id": item.id, "service": _service_id, "first": first,
+			_payload = {"vessel_id": item.id, "service": service.get("service", _service_id), "first": first,
 				"second": second, "detail": detail}
 	if _category_id != "sell" and reason.is_empty() and price > int(_data.balance):
 		reason = "现款不足"
 	var estimate := "费用 %d 金币" % price
 	if _category_id == "sell":
 		estimate = description
+	elif _category_id == "repair" and not item.has("action"):
+		estimate = item.status
 	elif not description.is_empty():
 		estimate = description + "\n" + estimate
 	_estimate.text = estimate if reason.is_empty() else estimate + "\n" + reason

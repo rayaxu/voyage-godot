@@ -12,7 +12,7 @@ const ACTORS := ["joao", "ali", "otto", "catalina", "pietro", "ernst",
 	"rocco", "lucia", "leon", "carlota", "enrico", "king", "matthew", "franco",
 	"camillo", "staten", "salim", "proprietor", "guard", "sailor", "merchant",
 	"townsfolk", "marco", "mercator", "ezequiel", "gilbert"]
-const ROOMS := ["manor", "palace", "tavern", "market", "shipyard",
+const ROOMS := ["manor", "manor_foyer", "palace", "tavern", "market", "shipyard",
 	"pier", "bank", "guild", "shop", "church"]
 const CAPTAINS := ["joao", "otto", "catalina", "ali", "pietro", "ernst"]
 const FRAME := 1.0 / 120.0
@@ -199,14 +199,17 @@ func _test_joao(stage: Stage) -> void:
 		"the tavern script returns to its exit")
 
 	_play_scene(stage, "joao_manor")
-	_check(stage.actor_cell("joao") == Vector2(5, 13)
-		and stage.actor_cell("duke_ferreiro") == Vector2(4, 3) and not stage.has_actor("rocco"),
-		"the manor starts on the carpet entrance with the duke beside the throne")
+	_check(stage.actor_cell("joao") == Vector2(6, 9) and stage.actor_cell("marco") == Vector2(6, 2),
+		"the manor starts in the foyer with Marco in place")
 	stage.skip_active_walk()
-	_check(beats.back() == "joao.manor.duke" and stage.actor_cell("joao") == Vector2(5, 8),
+	_check(beats.back() == "joao.manor.marco" and stage.actor_cell("joao") == Vector2(6, 3),
+		"João reaches Marco before the audience")
+	stage.resume_beat()
+	stage.skip_active_walk()
+	_check(beats.back() == "joao.manor.duke" and stage.actor_cell("joao") == Vector2(5, 8)
+		and stage.actor_cell("duke_ferreiro") == Vector2(5, 3) and not stage.has_actor("rocco"),
 		"João reaches the duke's audience tile")
 	stage.resume_beat()
-	_check(stage.is_walking() and stage.has_actor("rocco"), "Rocco appears only after the duke's briefing")
 	stage.skip_active_walk()
 	_check(beats.back() == "joao.manor.rocco" and stage.actor_cell("rocco") == Vector2(5, 4)
 		and stage.actor_facing("rocco") == "up" and _stage_depth_sorted(stage),
@@ -214,9 +217,9 @@ func _test_joao(stage: Stage) -> void:
 	stage.resume_beat()
 	stage.skip_active_walk()
 	_check(beats.back() == "joao.manor.departure" and not stage.has_actor("rocco")
-		and stage.actor_cell("joao") == Vector2(5, 13), "parallel exit stops at the departure dialogue")
+		and stage.actor_cell("joao") == Vector2(5, 13), "the exit walks stop at the departure dialogue")
 	stage.resume_beat()
-	_check(stage.current_beat.is_empty() and beats.size() == 5, "the five João dialogue gates emit once each")
+	_check(stage.current_beat.is_empty() and beats.size() == 6, "the six João dialogue gates emit once each")
 	stage.beat_reached.disconnect(on_beat)
 
 
@@ -268,19 +271,20 @@ func _test_manor_floor(stage: Stage) -> void:
 		var clip := Choreography.recording(id)
 		var first := int(clip.source.rom_frames[0])
 		var last := int(clip.source.rom_frames[1]) - 1
-		stage.load_room("manor")
+		stage.load_room(str(clip.source.room_id))
 		stage.play_steps([{"op": "replay", "clip": clip, "first": first, "last": last}])
-		if id == "joao_ferreiro_vestibule":
-			_check(stage.actor_cell("joao") == Vector2(5, 13), "vestibule projects its threshold onto the carpet door")
+		var foyer: bool = clip.source.room_id == "manor_foyer"
+		if foyer:
+			_check(stage.actor_cell("joao") == Vector2(6, 9), "the vestibule uses its own threshold")
 		var on_floor := true
 		for frame in range(first, last + 1):
 			on_floor = on_floor and _manor_cast_on_floor(stage)
-			if clip.source.captain == "joao":
+			if clip.source.captain == "joao" and not foyer:
 				var x := stage.actor_cell("joao").x
 				on_floor = on_floor and x >= 4.0 and x <= 6.0
 			stage._process(1.0 / clip.fps)
 		_check(on_floor and not stage.is_motion_busy(),
-			"%s keeps every visible foot on the manor floor over %d VBlanks" % [id, last - first + 1])
+			"%s keeps actors on their recorded floor or throne over %d VBlanks" % [id, last - first + 1])
 
 	stage.load_room("manor")
 	stage.spawn_actor("joao", "joao", Vector2(2, 10), "right")
@@ -296,6 +300,8 @@ func _test_manor_floor(stage: Stage) -> void:
 func _manor_cast_on_floor(stage: Stage) -> bool:
 	for actor: Stage.Actor in stage._actors.values():
 		if not actor.sprite.visible:
+			continue
+		if actor.anchored and actor.sprite_id == "leon" and actor.cell == Vector2(5, 3):
 			continue
 		var sole := (actor.sprite.position - Vector2.DOWN - stage._grid_origin) / stage._tile_size
 		if not stage._navigation.has_floor(Vector2i(actor.cell.round())) \
@@ -345,6 +351,12 @@ func _valid_scene(scene: Dictionary) -> bool:
 	for step: Dictionary in scene["steps"]:
 		var id := str(step.get("actor", ""))
 		match step["op"]:
+			"room":
+				room = Choreography.room_definition(step["room_id"])
+				if room.is_empty():
+					return false
+				rows = room["walkable_bounds"]["rows"]
+				cast.clear()
 			"place":
 				if not Bank.has_actor(step["sprite"]) or not _valid_cell(step["cell"], rows):
 					return false
@@ -354,6 +366,14 @@ func _valid_scene(scene: Dictionary) -> bool:
 					return false
 				if step["op"] == "remove":
 					cast.erase(id)
+			"enter_door":
+				if not Bank.has_actor(step["sprite"]) or not _valid_cell(room["door_cell"], rows):
+					return false
+				cast[id] = step.get("path", room["entry_walk_path"]).back()
+			"exit_door":
+				if not cast.has(id):
+					return false
+				cast[id] = room["door_cell"]
 			"walk", "parallel":
 				for walk: Dictionary in step.get("walks", [step]):
 					var walker: String = walk["actor"]

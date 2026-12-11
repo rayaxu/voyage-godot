@@ -215,11 +215,12 @@ func _test_helm() -> void:
 
 func _test_coastal_route(sea: Sea) -> void:
 	sea.depart_from("lisbon")
-	for waypoint: Vector2 in [Vector2(118, 360), Vector2(116.5, 376.5), Vector2(138.5, 376.5),
-			Vector2(138.5, 374.5)]:
+	# The full 2×2 hull fits the narrow channel on its tile-aligned edge.
+	for waypoint: Vector2 in [Vector2(118, 360), Vector2(115, 376), Vector2(138, 376), Vector2(138, 374.5)]:
 		_tap(sea._project(waypoint, sea._map_rect()), true)
-		_run_chart_course(sea)
-		_check(sea.ship_position().distance_to(waypoint) < 0.025, "first coastal route reaches %s by touch" % waypoint)
+		var sailed := _run_chart_course(sea)
+		_check(sailed and sea.ship_position().distance_to(waypoint) < 0.025,
+			"first coastal route reaches %s by touch" % waypoint)
 	var arrivals: Array[String] = []
 	sea.arrived.connect(func(id: String): arrivals.append(id))
 	_tap(sea._project(Sea.SEVILLE, sea._map_rect()), true)
@@ -237,9 +238,19 @@ func _test_pc_keyboard() -> void:
 	_check(_place_ship(sea, start), "#19 PC keyboard starts in open water")
 	game.sailing_weather.period = floori((game._bank_elapsed_days * 48 + game.seville_tick) / 8.0)
 	game.sailing_weather.strength = 5
-	var top_button: Button = opening._mode
-	_tap(top_button.get_global_rect().get_center(), false)
-	_check(top_button.has_focus(), "#19 clicking the real PC top bar gives it GUI focus")
+	var chart_button := opening._sea_chart_button
+	var chart_available := is_instance_valid(chart_button) and chart_button.is_visible_in_tree() \
+		and sea.get_global_rect().encloses(chart_button.get_global_rect())
+	if chart_available:
+		var center := chart_button.get_global_rect().get_center()
+		_mouse_motion(center, 0)
+		_mouse_button(center, true)
+		# Keep the focus without activating the chart window on release.
+		var outside := center + Vector2(0, chart_button.size.y)
+		_mouse_motion(outside, 0, MOUSE_BUTTON_MASK_LEFT)
+		_mouse_button(outside, false)
+	_check(chart_available and chart_button.has_focus() and not sea.dialogue_paused,
+		"#19 a pointer press on the PC chart action gives it GUI focus")
 	var compass := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN,
 		Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 	for keys: Array in [[KEY_A, KEY_D, KEY_W, KEY_S], [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]]:
@@ -259,7 +270,7 @@ func _test_pc_keyboard() -> void:
 			var travel := sea.ship_position() - start
 			var expected := direction.normalized()
 			_check(sea.sail_level == 2 and travel.length() > 0.001 and travel.normalized().dot(expected) > 0.999
-				and sea.ship_heading().is_equal_approx(expected) and top_button.has_focus(),
+				and sea.ship_heading().is_equal_approx(expected) and chart_available and chart_button.has_focus(),
 				"#19 %s raises full sail and moves %s in one tick with GUI focus" % ["+".join(names), direction])
 			for key in chord:
 				_key(key, false)

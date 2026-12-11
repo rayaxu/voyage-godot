@@ -6164,25 +6164,17 @@
         },
         {
           "op": "walk",
-          "rom_frames": [3193, 3401],
+          "rom_frames": [3193, 3225],
           "actor": "joao",
-          "path": [
+          "method": "sat_pixels",
+          "from_pixel": [352, 112],
+          "to_pixel": [320, 112],
+          "from_cell": [22, 7],
+          "to_cell": [20, 7],
+          "off_mask_cells": [
             [22, 7],
-            [21, 7],
-            [20, 7],
-            [20, 8],
-            [20, 9],
-            [20, 10],
-            [20, 11],
-            [21, 11],
-            [22, 11],
-            [23, 11],
-            [23, 12],
-            [23, 13],
-            [24, 13],
-            [25, 13]
+            [21, 7]
           ],
-          "arrival_frames": [3192, 3208, 3224, 3240, 3256, 3272, 3288, 3304, 3320, 3336, 3352, 3368, 3384, 3400],
           "step_id": 21
         },
         {
@@ -6200,46 +6192,67 @@
           "step_id": 23
         },
         {
+          "op": "walk",
+          "rom_frames": [3225, 3401],
+          "actor": "joao",
+          "path": [
+            [20, 7],
+            [20, 8],
+            [20, 9],
+            [20, 10],
+            [20, 11],
+            [21, 11],
+            [22, 11],
+            [23, 11],
+            [23, 12],
+            [23, 13],
+            [24, 13],
+            [25, 13]
+          ],
+          "arrival_frames": [3224, 3240, 3256, 3272, 3288, 3304, 3320, 3336, 3352, 3368, 3384, 3400],
+          "step_id": 24
+        },
+        {
           "op": "face",
           "rom_frames": [3288, 3289],
           "actor": "joao",
           "face": "right",
-          "step_id": 24
+          "step_id": 25
         },
         {
           "op": "face",
           "rom_frames": [3336, 3337],
           "actor": "joao",
           "face": "down",
-          "step_id": 25
+          "step_id": 26
         },
         {
           "op": "camera",
           "rom_frames": [3337, 3369],
           "from_scroll": [-248, 80],
           "to_scroll": [-248, 112],
-          "step_id": 26
+          "step_id": 27
         },
         {
           "op": "face",
           "rom_frames": [3368, 3369],
           "actor": "joao",
           "face": "right",
-          "step_id": 27
+          "step_id": 28
         },
         {
           "op": "face",
           "rom_frames": [3400, 3401],
           "actor": "joao",
           "face": "down",
-          "step_id": 28
+          "step_id": 29
         },
         {
           "op": "wait",
           "rom_frames": [3401, 3404],
           "frames": 3,
           "seconds": 0.050064,
-          "step_id": 29
+          "step_id": 30
         },
         {
           "op": "beat",
@@ -6255,15 +6268,15 @@
             }
           },
           "confirm_frames": [3447, 3547],
-          "step_id": 30,
-          "requires": [16, 28]
+          "step_id": 31,
+          "requires": [16, 29]
         },
         {
           "op": "wait",
           "rom_frames": [3550, 3556],
           "frames": 6,
           "seconds": 0.100129,
-          "step_id": 31
+          "step_id": 32
         },
         {
           "op": "walk",
@@ -6281,35 +6294,35 @@
             [27, 19]
           ],
           "arrival_frames": [3555, 3571, 3587, 3603, 3619, 3635, 3651, 3667, 3683],
-          "step_id": 32
+          "step_id": 33
         },
         {
           "op": "camera",
           "rom_frames": [3556, 3652],
           "from_scroll": [-248, 112],
           "to_scroll": [-248, 208],
-          "step_id": 33
+          "step_id": 34
         },
         {
           "op": "face",
           "rom_frames": [3651, 3652],
           "actor": "joao",
           "face": "right",
-          "step_id": 34
+          "step_id": 35
         },
         {
           "op": "face",
           "rom_frames": [3683, 3684],
           "actor": "joao",
           "face": "up",
-          "step_id": 35
+          "step_id": 36
         },
         {
           "op": "wait",
           "rom_frames": [3684, 3731],
           "frames": 47,
           "seconds": 0.784343,
-          "step_id": 36
+          "step_id": 37
         },
         {
           "op": "enter_door",
@@ -6328,14 +6341,14 @@
             "ram_camera_xy": [16, 13],
             "ram_actor_xy": [11, 5]
           },
-          "step_id": 37
+          "step_id": 38
         }
       ],
       "dialogue_id_range": null,
       "verification": {
         "method": "live VDP SAT, VRAM, 68000 RAM and controller input",
         "grid_walks": 5,
-        "scripted_mask_crossings": [],
+        "scripted_mask_crossings": [21],
         "catalog_stand_ins": []
       }
     },
@@ -7292,15 +7305,15 @@
       "scene_id": "joao_ferreiro_vestibule",
       "captain": "joao",
       "stage_kind": "room",
-      "room_id": "manor",
+      "room_id": "manor_foyer",
       "port_id": 0,
       "stage_slot": 7,
       "map": {
         "rom_map_address": "0x14357C",
         "rom_map_index": 10,
         "ram_layout_crc32": "DF02CF3F",
-        "grid_offset": [0, 0],
-        "walk_mask": "native room map decoded from ROM and matched in RAM"
+        "grid_offset": [2, 0],
+        "walk_mask": "md_rooms.json:manor_foyer.walkable_bounds"
       },
       "rom_frames": [7240, 7636],
       "ram_layout_crc32": "DF02CF3F",
@@ -7556,8 +7569,8 @@
           "sprite_id": "joao",
           "sat_index": 53,
           "rom_frame": 7240,
-          "cell": [8, 9],
-          "pixel": [128, 144],
+          "cell": [6, 9],
+          "pixel": [96, 144],
           "face": "up",
           "vram_bank_crc32": "4BE24536",
           "sprite_match": "rom_bank"
@@ -7567,8 +7580,8 @@
           "sprite_id": "marco",
           "sat_index": 54,
           "rom_frame": 7240,
-          "cell": [8, 2],
-          "pixel": [128, 32],
+          "cell": [6, 2],
+          "pixel": [96, 32],
           "face": "down",
           "vram_bank_crc32": "C0D59735",
           "sprite_match": "rom_bank"
@@ -7580,8 +7593,8 @@
           "rom_frames": [7240, 7241],
           "actor": "joao",
           "at": {
-            "cell": [8, 9],
-            "pixel": [128, 144],
+            "cell": [6, 9],
+            "pixel": [96, 144],
             "face": "up"
           },
           "transition_frame": 7074,
@@ -7592,8 +7605,8 @@
           "rom_frames": [7240, 7241],
           "actor": "marco",
           "at": {
-            "cell": [8, 2],
-            "pixel": [128, 32],
+            "cell": [6, 2],
+            "pixel": [96, 32],
             "face": "down"
           },
           "visible": true,
@@ -7608,46 +7621,26 @@
         },
         {
           "op": "walk",
-          "rom_frames": [7269, 7284],
-          "actor": "joao",
-          "method": "sat_pixels",
-          "from_pixel": [128, 144],
-          "to_pixel": [128, 128],
-          "from_cell": [8, 9],
-          "to_cell": [8, 8],
-          "off_mask_cells": [
-            [8, 9]
-          ],
-          "step_id": 4
-        },
-        {
-          "op": "wait",
-          "rom_frames": [7284, 7285],
-          "frames": 1,
-          "seconds": 0.016688,
-          "step_id": 5
-        },
-        {
-          "op": "walk",
-          "rom_frames": [7285, 7364],
+          "rom_frames": [7269, 7364],
           "actor": "joao",
           "path": [
-            [8, 8],
-            [8, 7],
-            [8, 6],
-            [8, 5],
-            [8, 4],
-            [8, 3]
+            [6, 9],
+            [6, 8],
+            [6, 7],
+            [6, 6],
+            [6, 5],
+            [6, 4],
+            [6, 3]
           ],
-          "arrival_frames": [7284, 7299, 7315, 7331, 7347, 7363],
-          "step_id": 6
+          "arrival_frames": [7268, 7283, 7299, 7315, 7331, 7347, 7363],
+          "step_id": 4
         },
         {
           "op": "wait",
           "rom_frames": [7364, 7370],
           "frames": 6,
           "seconds": 0.100129,
-          "step_id": 7
+          "step_id": 5
         },
         {
           "op": "beat",
@@ -7657,26 +7650,26 @@
           "source": "SNDT_C8",
           "at": {
             "joao": {
-              "cell": [8, 3],
-              "pixel": [128, 48],
+              "cell": [6, 3],
+              "pixel": [96, 48],
               "face": "up"
             },
             "marco": {
-              "cell": [8, 2],
-              "pixel": [128, 32],
+              "cell": [6, 2],
+              "pixel": [96, 32],
               "face": "down"
             }
           },
           "confirm_frames": [7377],
-          "step_id": 8,
-          "requires": [2, 6]
+          "step_id": 6,
+          "requires": [2, 4]
         },
         {
           "op": "wait",
           "rom_frames": [7379, 7384],
           "frames": 5,
           "seconds": 0.083441,
-          "step_id": 9
+          "step_id": 7
         },
         {
           "op": "beat",
@@ -7686,26 +7679,26 @@
           "source": "SNDT_C8",
           "at": {
             "joao": {
-              "cell": [8, 3],
-              "pixel": [128, 48],
+              "cell": [6, 3],
+              "pixel": [96, 48],
               "face": "up"
             },
             "marco": {
-              "cell": [8, 2],
-              "pixel": [128, 32],
+              "cell": [6, 2],
+              "pixel": [96, 32],
               "face": "down"
             }
           },
           "confirm_frames": [7477],
-          "step_id": 10,
-          "requires": [2, 6, 8]
+          "step_id": 8,
+          "requires": [2, 4, 6]
         },
         {
           "op": "wait",
           "rom_frames": [7480, 7485],
           "frames": 5,
           "seconds": 0.083441,
-          "step_id": 11
+          "step_id": 9
         },
         {
           "op": "beat",
@@ -7715,33 +7708,33 @@
           "source": "SNDT_C8",
           "at": {
             "joao": {
-              "cell": [8, 3],
-              "pixel": [128, 48],
+              "cell": [6, 3],
+              "pixel": [96, 48],
               "face": "up"
             },
             "marco": {
-              "cell": [8, 2],
-              "pixel": [128, 32],
+              "cell": [6, 2],
+              "pixel": [96, 32],
               "face": "down"
             }
           },
           "confirm_frames": [7577],
-          "step_id": 12,
-          "requires": [2, 6, 10]
+          "step_id": 10,
+          "requires": [2, 4, 8]
         },
         {
           "op": "wait",
           "rom_frames": [7580, 7586],
           "frames": 6,
           "seconds": 0.100129,
-          "step_id": 13
+          "step_id": 11
         },
         {
           "op": "face",
           "rom_frames": [7586, 7587],
           "actor": "marco",
           "face": "left",
-          "step_id": 14
+          "step_id": 12
         },
         {
           "op": "parallel",
@@ -7752,57 +7745,57 @@
               "rom_frames": [7587, 7618],
               "actor": "marco",
               "path": [
-                [8, 2],
-                [7, 2],
-                [7, 3]
+                [6, 2],
+                [5, 2],
+                [5, 3]
               ],
               "arrival_frames": [7586, 7601, 7617],
-              "step_id": 16
+              "step_id": 14
             },
             {
               "op": "walk",
               "rom_frames": [7587, 7634],
               "actor": "joao",
               "path": [
-                [8, 3],
-                [8, 2],
-                [8, 1],
-                [8, 0]
+                [6, 3],
+                [6, 2],
+                [6, 1],
+                [6, 0]
               ],
               "arrival_frames": [7586, 7601, 7617, 7633],
-              "step_id": 17
+              "step_id": 15
             }
           ],
-          "step_id": 15
+          "step_id": 13
         },
         {
           "op": "face",
           "rom_frames": [7602, 7603],
           "actor": "marco",
           "face": "down",
-          "step_id": 18
+          "step_id": 16
         },
         {
           "op": "face",
           "rom_frames": [7618, 7619],
           "actor": "marco",
           "face": "up",
-          "step_id": 19
+          "step_id": 17
         },
         {
           "op": "wait",
           "rom_frames": [7634, 7636],
           "frames": 2,
           "seconds": 0.033376,
-          "step_id": 20
+          "step_id": 18
         },
         {
           "op": "exit_door",
           "rom_frames": [7636, 7636],
           "actor": "joao",
           "at": {
-            "cell": [8, 0],
-            "pixel": [128, 0],
+            "cell": [6, 0],
+            "pixel": [96, 0],
             "face": "up"
           },
           "transition": {
@@ -7813,14 +7806,14 @@
             "ram_camera_xy": [0, 0],
             "ram_actor_xy": [8, 3]
           },
-          "step_id": 21
+          "step_id": 19
         }
       ],
       "dialogue_id_range": [22, 24],
       "verification": {
         "method": "live VDP SAT, VRAM, 68000 RAM and controller input",
         "grid_walks": 3,
-        "scripted_mask_crossings": [4],
+        "scripted_mask_crossings": [],
         "catalog_stand_ins": []
       }
     },

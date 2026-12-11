@@ -3,7 +3,7 @@
   "rom_crc32": "E040F0DA",
   "rom_room_map_table": "0x1460F2",
   "cell_coordinates": "Zero-based [x, y] from grid_origin_px, with +x right and +y down",
-  "entry_path": "Includes the door cell and the final position. The guild's D-pad route is interaction_walk_path.",
+  "entry_path": "Includes the door cell and the final position. D-pad approaches are interaction_walk_path.",
   "npc_sprite_ids": "sprite_id links to a matching pose bank in actor_sprites.json where available.",
   "walkable_tiles": "In walkable_bounds.rows a dot is floor and # is blocked. Bounds are inclusive.",
   "rooms": {
@@ -1080,6 +1080,407 @@
         "capture_frame": 6222,
         "matched_unobscured_room_pixels": 42754
       }
+    },
+    "manor_foyer": {
+      "texture": "res://art/rooms/manor_foyer.png",
+      "width_px": 192,
+      "height_px": 160,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        0
+      ],
+      "door_cell": [
+        6,
+        9
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "marco",
+          "cell": [
+            6,
+            2
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            88,
+            32
+          ],
+          "sprite_id": "marco"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          0
+        ],
+        "max_cell": [
+          11,
+          9
+        ],
+        "rows": [
+          "#...#...#...#",
+          "#...#...#...#",
+          "#...#...#...#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "######.######"
+        ],
+        "source": "ceremonial_floor_tiles_and_replay"
+      },
+      "source": {
+        "port_id": 0,
+        "port": "lisbon",
+        "door_slot": 7,
+        "stage_slot": 7,
+        "rom_map_index": 10,
+        "rom_map_address": "0x14357C",
+        "viewport_crop_px": [
+          40,
+          0,
+          232,
+          160
+        ],
+        "capture_frame": 6223,
+        "matched_unobscured_room_pixels": 28109
+      }
+    },
+    "inn": {
+      "texture": "res://art/rooms/inn.png",
+      "width_px": 240,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        4,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          4,
+          12
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          10
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "innkeeper",
+          "cell": [
+            4,
+            8
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            56,
+            120
+          ]
+        },
+        {
+          "id": "lodger",
+          "cell": [
+            13,
+            3
+          ],
+          "face": "down",
+          "sat_index": 55,
+          "sprite_top_left_px": [
+            200,
+            40
+          ],
+          "sprite_id": "sailor"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          14,
+          12
+        ],
+        "rows": [
+          "################",
+          "################",
+          "################",
+          "#########...#..#",
+          "##.#.#.#.....#.#",
+          "##.#.#.#......##",
+          "##.#.#.#......##",
+          "##########.#####",
+          "#..#...#......##",
+          "########......##",
+          "#.............##",
+          "#.............##",
+          "#.........######",
+          "################"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 0,
+        "port": "lisbon",
+        "door_slot": 4,
+        "stage_slot": 4,
+        "rom_map_index": 1,
+        "rom_map_address": "0x1431FA",
+        "viewport_crop_px": [
+          8,
+          8,
+          248,
+          216
+        ],
+        "capture_frame": 6226,
+        "matched_unobscured_room_pixels": 48436
+      }
+    },
+    "fortune_teller": {
+      "texture": "res://art/rooms/fortune_teller.png",
+      "width_px": 160,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        5,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          9
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "fortune_teller",
+          "cell": [
+            5,
+            7
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            72,
+            104
+          ]
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          4
+        ],
+        "max_cell": [
+          9,
+          12
+        ],
+        "rows": [
+          "###########",
+          "###########",
+          "###########",
+          "###########",
+          "##.......##",
+          "#.........#",
+          "#....#....#",
+          "#...#.#...#",
+          "#....#....#",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "##.......##",
+          "###########"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 1,
+        "port": "seville",
+        "door_slot": 11,
+        "stage_slot": 11,
+        "rom_map_index": 17,
+        "rom_map_address": "0x1437E6",
+        "viewport_crop_px": [
+          40,
+          8,
+          200,
+          216
+        ],
+        "capture_frame": 6558,
+        "matched_unobscured_room_pixels": 32640
+      }
+    },
+    "mosque": {
+      "texture": "res://art/rooms/mosque.png",
+      "width_px": 192,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          12
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "imam",
+          "cell": [
+            6,
+            4
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            88,
+            56
+          ]
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          4
+        ],
+        "max_cell": [
+          11,
+          12
+        ],
+        "rows": [
+          "#############",
+          "#############",
+          "#############",
+          "#############",
+          "#....#.#....#",
+          "##...###...##",
+          "#..#.....#..#",
+          "#..#.....#..#",
+          "#..#.....#..#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "##.........##",
+          "#############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 2,
+        "port": "istanbul",
+        "door_slot": 10,
+        "stage_slot": 10,
+        "rom_map_index": 57,
+        "rom_map_address": "0x144708",
+        "viewport_crop_px": [
+          24,
+          8,
+          216,
+          216
+        ],
+        "capture_frame": 6612,
+        "matched_unobscured_room_pixels": 39119
+      },
+      "interaction_walk_path": [
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          6
+        ]
+      ]
     }
   }
 }

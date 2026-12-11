@@ -22,8 +22,25 @@ const Street := preload("res://lisbon_street.gd")
 const SpriteBank := preload("res://rpg_stage/actor_sprite_bank.gd")
 const MDReplay := preload("res://rpg_stage/md_replay.gd")
 const MD_FOREGROUND_PATH := "res://data/md_town_foreground_tiles.json"
+const MD_PALETTES_PATH := "res://data/md_town_palettes.json"
 const MD_TILE := 16
 const MD_SIDE := 32
+const MD_ATLAS_SIDE := 256
+const MD_VIEW_TILES := Vector2(16, 14)
+const MD_WATER_SHADER := """
+shader_type canvas_item;
+uniform sampler2D water_mask : filter_nearest, repeat_disable;
+uniform sampler2D water_palette : source_color, filter_nearest, repeat_disable;
+uniform float seconds_per_frame;
+
+void fragment() {
+	int index = int(texture(water_mask, UV).r * 255.0 + 0.5);
+	if (index > 0) {
+		int frame = int(mod(floor(TIME / seconds_per_frame), 2.0));
+		COLOR.rgb = texelFetch(water_palette, ivec2(index - 1, frame), 0).rgb;
+	}
+}
+"""
 const MD_UI_SOURCE := {"shop": "itemshop", "yard": "shipyard", "home": "tavern",
 	"fortune_teller": "guild"}
 
@@ -98,6 +115,7 @@ var _paper_mat: ShaderMaterial
 
 # World Layer (Walkable Top-Down Town + Sprites + Roof Signboards)
 var _world_clip: Control
+var _world_frame: Control
 var _world_root: Control
 var _actor_layer: Control
 var _roof_overlay: TextureRect
@@ -111,6 +129,12 @@ var _md_town_tex: ImageTexture
 var _md_foreground_tex: ImageTexture
 var _md_tiles := PackedByteArray()
 var _md_mode := false
+var _md_period_textures: Dictionary
+var _md_water_material: ShaderMaterial
+# OpeningView remounts PortUI after room visits. Keep one town ready to reuse.
+static var _md_cached_town: Dictionary
+static var _md_palette_data: Dictionary
+static var _md_water_shader: Shader
 var _door_cells: Dictionary = {}
 var _npc_blocked_cells: Dictionary = {}
 var _roof_tags: Dictionary = {} # id -> Button
@@ -135,8 +159,6 @@ var _lbl_gold: Label
 var _captain_portrait: TextureRect
 ## 港口牌上的国别纹章：按港口所属国更换，中立港不显示。
 var _plaque_crest: TextureRect
-## 状态栏里的一行"当前在忙什么"；没有内容时隐藏。
-var _lbl_focus: Label
 ## 门口不挂闭市牌，推门失败时在对白栏显示通知。
 var _closed_marks: Array[PanelContainer] = []
 var _closed_hint_timer := 0.0
@@ -151,17 +173,20 @@ var _lbl_port_stats: Label
 
 var _sundial_tex: TextureRect
 var _clock_btn: Button
+var _clock_badge: PanelContainer
+var _town_instruments: HBoxContainer
 var _lbl_clock_time: Label
 var _lbl_clock_status: Label
 ## 城内小地图默认关闭（`show_minimap=false`）；速行导览不受影响。
 @export var show_minimap: bool = false
 var _minimap_frame: Control
+var _minimap_button: Button
 var _minimap_player_dot: ColorRect
 ## 小地图上的设施点：每种设施一个颜色，找交易所/旅馆不用再满城跑。
 var _minimap_facility_dots: Array[ColorRect] = []
 var _minimap_blink_t: float = 0.0
 
-# Bottom HUD (S23U D-Pad / PC Walk Bar + 5-Button Command Dock mirroring Sailing HUD!)
+# Bottom HUD
 var _dpad_widget: _BrassDPadControl
 var _dpad_toggle: Button
 var _pc_walk_bar: PanelContainer
@@ -169,6 +194,7 @@ var _lbl_pc_zone_hint: Label
 var _lbl_profile_chip: Label
 
 var _cmd_box: HBoxContainer
+var _quick_directory_button: Button
 var _btn_context: Button
 var _context_highlight: StyleBoxTexture
 var _ic_context: TextureRect
@@ -195,47 +221,125 @@ var _drawer_body: VBoxContainer
 var _drawer_footer: HBoxContainer
 
 
-## Builds the MD original town image (32x32 tiles of 16 px, doubled to 32 px per
-## tile so the UI keeps its 32 px grid) plus the walkable rows from the ROM-derived
-## street grid. Returns false when this port has no MD town data.
+## Load the ROM town on the UI's 32 px grid. Each source tile is 16×16.
 func _load_md_town(id: String) -> bool:
-	var atlas_path := "res://art/towns/%s.png" % id
-	var tiles_path := "res://data/%s_tiles.json" % id
-	var streets_path := "res://data/%s_streets.json" % id
-	if not (ResourceLoader.exists(atlas_path) and FileAccess.file_exists(tiles_path)
-			and FileAccess.file_exists(streets_path)):
-		return false
-	var atlas := load(atlas_path) as Texture2D
-	if atlas == null:
-		return false
-	var atlas_image := atlas.get_image()
-	if atlas_image == null or atlas_image.get_size() != Vector2i(256, 256):
-		return false
-	var rows: Variant = JSON.parse_string(FileAccess.get_file_as_string(tiles_path))
-	if not rows is Array or rows.size() != MD_SIDE:
-		return false
-	var extent := MD_SIDE * MD_TILE
-	var image := Image.create_empty(extent, extent, false, Image.FORMAT_RGB8)
-	var foreground_atlas := _md_foreground_atlas(id, atlas_image)
-	var foreground := Image.create_empty(extent, extent, false, Image.FORMAT_RGBA8)
-	var tile_ids := PackedByteArray()
-	for y in MD_SIDE:
-		var line: String = str(rows[y])
-		if line.length() != MD_SIDE * 2 or not line.is_valid_hex_number(false):
+	if _md_cached_town.get("id") != id:
+		var town := _md_build_town(id)
+		if town.is_empty():
 			return false
-		var bytes := line.hex_decode()
-		tile_ids.append_array(bytes)
-		for x in MD_SIDE:
-			var source := Rect2i(_md_atlas_origin(bytes[x]), Vector2i(MD_TILE, MD_TILE))
-			var target := Vector2i(x, y) * MD_TILE
-			image.blit_rect(atlas_image, source, target)
-			foreground.blit_rect(foreground_atlas, source, target)
-	image.resize(extent * 2, extent * 2, Image.INTERPOLATE_NEAREST)
-	_md_town_tex = ImageTexture.create_from_image(image)
-	_md_foreground_tex = ImageTexture.create_from_image(foreground)
-	_md_tiles = tile_ids
+		_md_cached_town = town
+	_md_tiles = _md_cached_town["tiles"]
+	_md_period_textures = _md_cached_town["periods"]
+	_md_water_material = null
+	var mask: ImageTexture = _md_cached_town.get("water_mask")
+	if mask != null:
+		if _md_water_shader == null:
+			_md_water_shader = Shader.new()
+			_md_water_shader.code = MD_WATER_SHADER
+		_md_water_material = ShaderMaterial.new()
+		_md_water_material.shader = _md_water_shader
+		_md_water_material.set_shader_parameter("water_mask", mask)
+		_md_water_material.set_shader_parameter("seconds_per_frame", _md_cached_town["water_frame_seconds"])
 	_md_mode = true
 	return true
+
+
+func _md_build_town(id: String) -> Dictionary:
+	var atlas_path := "res://art/towns/%s.png" % id
+	if not ResourceLoader.exists(atlas_path) or not FileAccess.file_exists("res://data/%s_streets.json" % id):
+		return {}
+	var rows: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s_tiles.json" % id))
+	if not rows is Array or rows.size() != MD_SIDE:
+		return {}
+	var tile_ids := PackedByteArray()
+	for line: String in rows:
+		if line.length() != MD_SIDE * 2 or not line.is_valid_hex_number(false):
+			return {}
+		tile_ids.append_array(line.hex_decode())
+
+	if _md_palette_data.is_empty() and FileAccess.file_exists(MD_PALETTES_PATH):
+		var palette_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(MD_PALETTES_PATH))
+		if palette_data is Dictionary:
+			_md_palette_data = palette_data
+	var occlusion: Variant = JSON.parse_string(FileAccess.get_file_as_string(MD_FOREGROUND_PATH))
+	var masks: Dictionary = occlusion.get("towns", {}).get(id, {}).get("tiles", {}) if occlusion is Dictionary else {}
+	var town: Dictionary = _md_palette_data.get("towns", {}).get(id, {})
+	var atlases: Dictionary = _md_palette_data.get("index_atlases", {})
+	var compressed := str(atlases.get(str(int(town.get("tileset", -1))), ""))
+	var periods := {}
+	var result := {"id": id, "tiles": tile_ids, "periods": periods}
+	if not compressed.is_empty():
+		var indices := Marshalls.base64_to_raw(compressed).decompress(
+			MD_ATLAS_SIDE * MD_ATLAS_SIDE, FileAccess.COMPRESSION_DEFLATE)
+		var family: Dictionary = _md_palette_data.get("families", {}).get(str(int(town["palette_family"])), {})
+		if indices.size() == MD_ATLAS_SIDE * MD_ATLAS_SIDE and not family.is_empty():
+			var backdrop := int(town["backdrop_index"])
+			for period: String in family["periods"]:
+				var bank: Dictionary = family["periods"][period]
+				var rgb: PackedByteArray = str(bank["rgb"]).hex_decode()
+				var atlas := _md_palette_atlas(indices, rgb, backdrop)
+				var textures := _md_period_images(atlas, masks, tile_ids)
+				var water: Array = bank["water_rgb"]
+				var water_rgb: PackedByteArray = (str(water[0]) + str(water[1])).hex_decode()
+				textures["water"] = ImageTexture.create_from_image(
+					Image.create_from_data(2, 2, false, Image.FORMAT_RGB8, water_rgb))
+				periods[period] = textures
+			var cycle: Dictionary = _md_palette_data["water_cycle"]
+			result["water_mask"] = _md_water_mask(indices, cycle["indices"], tile_ids)
+			result["water_frame_seconds"] = float(cycle["vblanks_per_frame"]) / float(cycle["ntsc_hz"])
+	if not periods.has("day"):
+		var texture := load(atlas_path) as Texture2D
+		var atlas := texture.get_image() if texture != null else null
+		if atlas == null or atlas.get_size() != Vector2i(MD_ATLAS_SIDE, MD_ATLAS_SIDE):
+			return {}
+		atlas.convert(Image.FORMAT_RGB8)
+		periods["day"] = _md_period_images(atlas, masks, tile_ids)
+	return result
+
+
+func _md_palette_atlas(indices: PackedByteArray, rgb: PackedByteArray, backdrop: int) -> Image:
+	var pixels := PackedByteArray()
+	pixels.resize(indices.size() * 3)
+	for i in indices.size():
+		var offset := (indices[i] if indices[i] != 0 else backdrop) * 3
+		var pixel := i * 3
+		pixels[pixel] = rgb[offset]
+		pixels[pixel + 1] = rgb[offset + 1]
+		pixels[pixel + 2] = rgb[offset + 2]
+	return Image.create_from_data(MD_ATLAS_SIDE, MD_ATLAS_SIDE, false, Image.FORMAT_RGB8, pixels)
+
+
+func _md_water_mask(indices: PackedByteArray, water: Array, tile_ids: PackedByteArray) -> ImageTexture:
+	var mask := PackedByteArray()
+	mask.resize(indices.size())
+	var first := int(water[0])
+	var second := int(water[1])
+	for i in indices.size():
+		if indices[i] == first:
+			mask[i] = 1
+		elif indices[i] == second:
+			mask[i] = 2
+	var atlas := Image.create_from_data(MD_ATLAS_SIDE, MD_ATLAS_SIDE, false, Image.FORMAT_R8, mask)
+	return ImageTexture.create_from_image(_md_blit_layout(atlas, tile_ids))
+
+
+func _md_period_images(atlas: Image, masks: Dictionary, tile_ids: PackedByteArray) -> Dictionary:
+	var map_image := _md_blit_layout(atlas, tile_ids)
+	var foreground := _md_blit_layout(_md_foreground_atlas(atlas, masks), tile_ids)
+	map_image.resize(map_image.get_width() * 2, map_image.get_height() * 2, Image.INTERPOLATE_NEAREST)
+	return {"map": ImageTexture.create_from_image(map_image),
+		"foreground": ImageTexture.create_from_image(foreground)}
+
+
+func _md_blit_layout(atlas: Image, tile_ids: PackedByteArray) -> Image:
+	var extent := MD_SIDE * MD_TILE
+	var image := Image.create_empty(extent, extent, false, atlas.get_format())
+	for y in MD_SIDE:
+		for x in MD_SIDE:
+			var origin := _md_atlas_origin(tile_ids[y * MD_SIDE + x])
+			var source := Rect2i(origin, Vector2i(MD_TILE, MD_TILE))
+			image.blit_rect(atlas, source, Vector2i(x, y) * MD_TILE)
+	return image
 
 
 func _md_atlas_origin(tile: int) -> Vector2i:
@@ -245,12 +349,8 @@ func _md_atlas_origin(tile: int) -> Vector2i:
 
 ## Copy the catalog colors wherever the original VDP plane could cover a sprite.
 ## The rows capture 8×8 priority and preserve the pattern's transparent pixels.
-func _md_foreground_atlas(id: String, atlas: Image) -> Image:
+func _md_foreground_atlas(atlas: Image, masks: Dictionary) -> Image:
 	var result := Image.create_empty(atlas.get_width(), atlas.get_height(), false, Image.FORMAT_RGBA8)
-	var document: Variant = JSON.parse_string(FileAccess.get_file_as_string(MD_FOREGROUND_PATH))
-	if not document is Dictionary:
-		return result
-	var masks: Dictionary = document.get("towns", {}).get(id, {}).get("tiles", {})
 	for key: String in masks:
 		var rows := str(masks[key]).hex_decode()
 		if rows.size() != MD_TILE * 2:
@@ -482,7 +582,7 @@ func _ready() -> void:
 	_apply_responsive_layout()
 
 	get_viewport().size_changed.connect(_apply_responsive_layout)
-	_world_clip.resized.connect(_update_world_camera.bind(true))
+	_world_frame.resized.connect(_update_world_camera.bind(true))
 	visibility_changed.connect(func():
 		if not is_visible_in_tree():
 			_cancel_pointer()
@@ -494,9 +594,26 @@ func bind_live_state(external_state: Dictionary) -> void:
 	var doors_changed: bool = external_state.has("doors") and external_state["doors"] != state.get("doors")
 	for k in external_state.keys():
 		state[k] = external_state[k]
-	_host_bound = true
-	_clock_btn.disabled = true
-	_clock_btn.tooltip_text = ""
+	if not external_state.has("lighting_period"):
+		if external_state.has("clock_tick"):
+			state["lighting_period"] = PortUIBridge.lighting_period(int(state["clock_tick"]))
+		elif external_state.has("time_phase"):
+			state.erase("lighting_period")
+	if not _host_bound:
+		_host_bound = true
+		_clock_btn.disabled = true
+		_clock_btn.tooltip_text = ""
+		_clock_btn.hide()
+		_sundial_tex.hide()
+		_lbl_clock_status.hide()
+		_lbl_clock_time.reparent(_clock_badge, false)
+		_lbl_clock_time.add_theme_font_size_override("font_size", 15)
+		_clock_badge.show()
+		_lbl_port_zone.text = ""
+		_lbl_port_zone.hide()
+		_cmd_box.hide()
+		if is_instance_valid(_minimap_button):
+			_minimap_button.hide()
 	# 宿主会带来当前城镇的门表与出生点（里斯本与各外港都不一样）。
 	if external_state.has("doors"):
 		var bound_port := str(state.get("port", {}).get("id", port_id))
@@ -551,6 +668,11 @@ func bind_live_state(external_state: Dictionary) -> void:
 	_apply_responsive_layout()
 	_refresh_all()
 	_update_proximity()
+
+
+func mount_command_triggers(triggers: Control) -> void:
+	_town_instruments.add_child(triggers)
+	_town_instruments.move_child(triggers, _clock_badge.get_index())
 
 
 func _sync_npc_nodes() -> void:
@@ -1154,6 +1276,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					close_drawer()
 				elif _speech_panel.visible:
 					_close_speech()
+				elif _host_bound:
+					return
 				get_viewport().set_input_as_handled()
 			KEY_E, KEY_ENTER, KEY_SPACE:
 				if active_modal == "":
@@ -1198,10 +1322,16 @@ func _build_scene_tree() -> void:
 	_world_clip.clip_contents = true
 	add_child(_world_clip)
 
+	_world_frame = Control.new()
+	_world_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_world_frame.clip_contents = true
+	_world_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world_clip.add_child(_world_frame)
+
 	_world_root = Control.new()
 	_world_root.size = Vector2(map_w * tile_size, map_h * tile_size)
 	_world_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_world_clip.add_child(_world_root)
+	_world_frame.add_child(_world_root)
 
 	# 拖拽超过阈值后在城图上方显示罗盘。
 	_drag_ring = Control.new()
@@ -1284,7 +1414,7 @@ func _build_scene_tree() -> void:
 	hud_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_safe_root.add_child(hud_vbox)
 
-	# --- TOP ROW: Captain Status | Slim Port Plaque | Brass Clock + Live Town Minimap ---
+	# Captain status, port plaque and town instruments.
 	var top_row := HBoxContainer.new()
 	top_row.add_theme_constant_override("separation", 8)
 	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1316,7 +1446,7 @@ func _build_scene_tree() -> void:
 	_speech_panel.visible = false
 	hud_vbox.add_child(_speech_panel)
 
-	# --- BOTTOM ROW: Left D-Pad (S23U) or Walk Info (PC) | Right 5-Button Dock ---
+	# Optional touch steering and quick travel. The full dock is for preview.
 	var bottom_row := HBoxContainer.new()
 	bottom_row.alignment = BoxContainer.ALIGNMENT_END
 	bottom_row.add_theme_constant_override("separation", 8)
@@ -1341,6 +1471,15 @@ func _build_scene_tree() -> void:
 	bottom_row.add_child(sp_bot)
 
 	bottom_row.add_child(_build_bottom_5_dock())
+	_quick_directory_button = Button.new()
+	_quick_directory_button.name = "QuickDirectoryButton"
+	_quick_directory_button.text = "速行"
+	_quick_directory_button.custom_minimum_size = Vector2(62, 44)
+	_quick_directory_button.focus_mode = Control.FOCUS_NONE
+	_quick_directory_button.size_flags_vertical = Control.SIZE_SHRINK_END
+	_quick_directory_button.pressed.connect(open_quick_directory)
+	_quick_directory_button.hide()
+	bottom_row.add_child(_quick_directory_button)
 
 	# 4. S23 Ultra Safe-Area Debug Overlay (F10)
 	_overlay_guide = _SafeAreaGuideOverlay.new()
@@ -1377,112 +1516,103 @@ func _build_scene_tree() -> void:
 
 func _build_captain_card() -> PanelContainer:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(344, 56)
+	card.name = "CaptainCard"
+	card.custom_minimum_size = Vector2(206, 46)
 	card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	card.add_theme_stylebox_override("panel", PortUITheme.make_9slice("panel_parchment_chart", 12, 7, 4))
 	if _paper_mat:
 		card.material = _paper_mat
 
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 8)
+	hb.add_theme_constant_override("separation", 6)
 	card.add_child(hb)
 
 	_captain_portrait = TextureRect.new()
 	_captain_portrait.texture = PortUITheme.get_tex("portrait_captain")
-	_captain_portrait.custom_minimum_size = Vector2(36, 36)
+	_captain_portrait.custom_minimum_size = Vector2(32, 32)
+	_captain_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_captain_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_captain_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hb.add_child(_captain_portrait)
 
 	var info := VBoxContainer.new()
-	info.add_theme_constant_override("separation", 3)
+	info.add_theme_constant_override("separation", 1)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hb.add_child(info)
 
 	var r1 := HBoxContainer.new()
-	r1.add_theme_constant_override("separation", 6)
+	r1.add_theme_constant_override("separation", 4)
 	info.add_child(r1)
-	_lbl_date = _make_label("1522年5月17日 第7日", 12, PortUITheme.COL_CRIMSON)
+	_lbl_date = _make_label("5月17日", 12, PortUITheme.COL_CRIMSON)
 	r1.add_child(_lbl_date)
-	_lbl_focus = _make_label("", 12, PortUITheme.COL_SEPIA)
-	_lbl_focus.clip_text = true
-	_lbl_focus.custom_minimum_size.x = 82
-	r1.add_child(_lbl_focus)
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	r1.add_child(sp)
-	r1.add_child(_make_icon("icon_gold", 14))
 	_lbl_gold = _make_label("12,480G", 12, PortUITheme.COL_SEPIA)
+	_lbl_gold.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lbl_gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	r1.add_child(_lbl_gold)
 
 	var r2 := HBoxContainer.new()
-	r2.add_theme_constant_override("separation", 6)
+	r2.add_theme_constant_override("separation", 4)
 	info.add_child(r2)
-	r2.add_child(_make_icon("icon_food", 15))
-	_lbl_food = _make_label("24", 12, PortUITheme.COL_INK)
-	r2.add_child(_lbl_food)
-	r2.add_child(_make_icon("icon_water", 15))
-	_lbl_water = _make_label("18", 12, PortUITheme.COL_INK)
-	r2.add_child(_lbl_water)
-	r2.add_child(_make_icon("icon_crew", 15))
-	_lbl_crew = _make_label("20", 12, PortUITheme.COL_INK)
-	r2.add_child(_lbl_crew)
-	r2.add_child(_make_icon("icon_ship", 15))
-	_lbl_hull = _make_label("100", 12, PortUITheme.COL_INK)
-	r2.add_child(_lbl_hull)
+	_lbl_food = _add_captain_stat(r2, "icon_food", "24")
+	_lbl_water = _add_captain_stat(r2, "icon_water", "18")
+	_lbl_crew = _add_captain_stat(r2, "icon_crew", "20")
+	_lbl_hull = _add_captain_stat(r2, "icon_ship", "100")
 
 	return card
 
 
+func _add_captain_stat(row: HBoxContainer, icon_name: String, value: String) -> Label:
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 2)
+	row.add_child(pair)
+	var icon := _make_icon(icon_name, 13)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pair.add_child(icon)
+	var label := _make_label(value, 11, PortUITheme.COL_INK)
+	pair.add_child(label)
+	return label
+
+
 func _build_slim_port_plaque() -> PanelContainer:
 	var plaque := PanelContainer.new()
-	plaque.add_theme_stylebox_override("panel", PortUITheme.make_9slice("panel_parchment_ornate", 18.0, 12.0, 5.0))
-	plaque.custom_minimum_size = Vector2(288, 52)
+	plaque.name = "PortPlaque"
+	plaque.add_theme_stylebox_override("panel", PortUITheme.make_9slice("panel_parchment_ornate", 14, 10, 3))
+	plaque.custom_minimum_size = Vector2(200, 42)
 	plaque.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	if _paper_mat:
 		plaque.material = _paper_mat
 
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 8)
-	plaque.add_child(hb)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 0)
+	rows.alignment = BoxContainer.ALIGNMENT_CENTER
+	plaque.add_child(rows)
 
-	_plaque_crest = TextureRect.new()
-	_plaque_crest.texture = PortUITheme.get_tex("crest_portugal")
-	_plaque_crest.custom_minimum_size = Vector2(30, 36)
-	_plaque_crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_plaque_crest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hb.add_child(_plaque_crest)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 5)
+	rows.add_child(row)
+	_plaque_crest = _make_icon("crest_portugal", 18)
+	_plaque_crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	row.add_child(_plaque_crest)
 
-	var mid := VBoxContainer.new()
-	mid.add_theme_constant_override("separation", 1)
-	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hb.add_child(mid)
-
-	var row1 := HBoxContainer.new()
-	row1.add_theme_constant_override("separation", 8)
-	mid.add_child(row1)
-	_lbl_port_name = _make_label("里斯本", 15, PortUITheme.COL_INK)
-	row1.add_child(_lbl_port_name)
+	_lbl_port_name = _make_label("里斯本", 14, PortUITheme.COL_INK)
+	row.add_child(_lbl_port_name)
 	_lbl_port_zone = _make_label("葡萄牙首都 · 码头大道", 11, PortUITheme.COL_SEPIA)
 	_lbl_port_zone.size_flags_vertical = Control.SIZE_SHRINK_END
-	row1.add_child(_lbl_port_zone)
+	row.add_child(_lbl_port_zone)
 
-	_lbl_port_stats = _make_label("商业 840  ·  工业 720  ·  物价 102%", 11, PortUITheme.COL_BRONZE)
-	mid.add_child(_lbl_port_stats)
-
-	var seal := TextureRect.new()
-	seal.texture = PortUITheme.get_tex("wax_seal_crimson")
-	seal.custom_minimum_size = Vector2(22, 22)
-	seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	seal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hb.add_child(seal)
+	_lbl_port_stats = _make_label("商业840 · 工业720 · 物价102%", 11, PortUITheme.COL_SEPIA)
+	_lbl_port_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(_lbl_port_stats)
 
 	return plaque
 
 
 func _build_top_right_radar() -> HBoxContainer:
 	var hb := HBoxContainer.new()
+	_town_instruments = hb
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_theme_constant_override("separation", 6)
 	hb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 
@@ -1524,17 +1654,29 @@ func _build_top_right_radar() -> HBoxContainer:
 
 	_lbl_clock_time = _make_label("14:00 昼", 12, PortUITheme.COL_INK)
 	_lbl_clock_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lbl_clock_time.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_lbl_clock_time.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cv.add_child(_lbl_clock_time)
 
 	_lbl_clock_status = _make_label("开市中", 11, PortUITheme.COL_GREEN)
 	_lbl_clock_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cv.add_child(_lbl_clock_status)
 
+	_clock_badge = PanelContainer.new()
+	_clock_badge.name = "TownClockBadge"
+	_clock_badge.custom_minimum_size = Vector2(68, 32)
+	_clock_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_clock_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clock_badge.add_theme_stylebox_override("panel", PortUITheme.make_9slice("btn_normal", 10, 6, 4))
+	_clock_badge.hide()
+	hb.add_child(_clock_badge)
+
 	# Right: LIVE Top-Down Town Minimap with Real-Time Blinking Captain Marker!
 	# 默认关掉：城内图信息量太低（32×32 的图缩到 84×52，色点分不清设施），
 	# 想要时把 show_minimap 打开即可，速行导览（右下「速行」/ M 键）仍然在。
 	if show_minimap:
-		hb.add_child(_build_minimap_button())
+		_minimap_button = _build_minimap_button()
+		hb.add_child(_minimap_button)
 
 	return hb
 
@@ -1603,7 +1745,6 @@ func _build_pc_walk_bar() -> PanelContainer:
 
 
 func _build_bottom_5_dock() -> HBoxContainer:
-	# Exact 5-button visual twin of the user's Sailing HUD bottom-right bar!
 	_cmd_box = HBoxContainer.new()
 	_cmd_box.alignment = BoxContainer.ALIGNMENT_END
 	_cmd_box.add_theme_constant_override("separation", 4)
@@ -1798,6 +1939,11 @@ func _input(event: InputEvent) -> void:
 	if is_cutscene_active() or not _cutscene_captured_presses.is_empty() or _cutscene_touch_emulation:
 		if _consume_cutscene_input(event) or is_cutscene_active():
 			return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		if not active_modal.is_empty():
+			close_drawer()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey:
 		if active_modal.is_empty() and event.keycode in [KEY_UP, KEY_W]:
 			if not event.pressed:
@@ -1938,7 +2084,7 @@ func _hits_hud(control: Control, point: Vector2) -> bool:
 
 
 func _can_tap_world(point: Vector2) -> bool:
-	return (active_modal.is_empty() and _contains_pointer(_world_clip, point)
+	return (active_modal.is_empty() and _contains_pointer(_world_frame, point)
 		and not _contains_pointer(_dpad_widget, point) and not _hits_hud(_safe_root, point)
 		and not _hits_hud(_world_root, point))
 
@@ -1992,7 +2138,7 @@ func _finish_pointer(point: Vector2) -> void:
 	var is_tap := _drag_active and not _drag_moved and _can_tap_world(point)
 	_cancel_pointer()
 	if is_tap:
-		_tap_walk(local)
+		_tap_walk(point)
 
 
 func _cancel_pointer() -> void:
@@ -2009,7 +2155,7 @@ func _cancel_pointer() -> void:
 
 
 func _tap_walk(at: Vector2) -> void:
-	var cell := _cell_at(at - _world_root.position)
+	var cell := _cell_at(_pointer_local(_world_root, at))
 	if _street_pedestrians_visible():
 		for action_id: String in street_conversations:
 			if street_conversations[action_id]["position"] == cell:
@@ -2260,17 +2406,25 @@ func _rebuild_roof_tags() -> void:
 
 
 func _update_world_camera(instant: bool, delta := 0.0) -> void:
-	var vp := _world_clip.size
-	var world_sz := Vector2(map_w * tile_size, map_h * tile_size)
+	var vp := _world_frame.size
+	if vp.y <= 0.0:
+		return
+	# The viewport height sets the MD tile scale. Wider screens show more columns.
+	var zoom := vp.y / (MD_VIEW_TILES.y * tile_size) if _md_mode else 1.0
+	_world_root.scale = Vector2.ONE * zoom
+	var world_sz := _world_root.size * zoom
 	var focus := player_pos
+	if _md_mode:
+		focus.y -= ACTOR_SIZE.y * 0.5
 	if is_cutscene_active():
 		if _cutscene_scroll.is_finite():
-			focus = _cutscene_scroll + Vector2(160, 112) * (float(tile_size) / MDReplay.TILE)
+			var view_tiles := MD_VIEW_TILES if _md_mode else Vector2(20, 14)
+			focus = _cutscene_scroll + view_tiles * tile_size * 0.5
 		elif _cutscene_camera_target is Vector2i:
 			focus = _cell_center(_cutscene_camera_target)
 		else:
 			focus = _cutscene_actor_position(_cutscene_camera_target)
-	var target := vp * 0.5 - focus
+	var target := vp * 0.5 - focus * zoom
 	target.x = clampf(target.x, minf(0.0, vp.x - world_sz.x), 0.0)
 	target.y = clampf(target.y, minf(0.0, vp.y - world_sz.y), 0.0)
 	_world_root.position = target if instant else _world_root.position.lerp(target, 1.0 - exp(-12.0 * delta))
@@ -2357,6 +2511,8 @@ func _update_proximity() -> void:
 				best_n_dist = dist
 				nearby_npc = npcs[index]
 
+	if _host_bound:
+		return
 	var action_id := _nearby_street_action()
 	if not action_id.is_empty():
 		_set_talk_context(str(street_conversations[action_id].get("name", "路人")))
@@ -2435,6 +2591,7 @@ func _apply_responsive_layout() -> void:
 	_dpad_widget.custom_minimum_size = Vector2(m.dpad_size, m.dpad_size)
 	# 键位提示只在独立预览里出现；接进游戏后不需要教玩家按什么键。
 	_pc_walk_bar.visible = not m.show_dpad and not _host_bound
+	_quick_directory_button.visible = _host_bound and m.is_touch_profile
 
 	_cmd_box.add_theme_constant_override("separation", m.cmd_gap)
 	for item in _cmd_buttons:
@@ -2457,7 +2614,10 @@ func _fit_drawer() -> void:
 	if current_metrics == null:
 		return
 	var m := current_metrics
-	var dock_inset := m.safe_bottom + _cmd_box.get_combined_minimum_size().y + 8.0
+	var dock_height := _cmd_box.get_combined_minimum_size().y if _cmd_box.visible else 0.0
+	if _quick_directory_button.visible:
+		dock_height = _quick_directory_button.get_combined_minimum_size().y
+	var dock_inset := m.safe_bottom + dock_height + 8.0
 	_drawer_center.offset_left = m.safe_left
 	_drawer_center.offset_top = m.safe_top
 	_drawer_center.offset_right = -m.safe_right
@@ -2471,7 +2631,7 @@ func _update_dpad_visibility() -> void:
 	if not shown and _pointer_on_dpad:
 		_cancel_pointer()
 	_dpad_widget.visible = shown
-	_dpad_toggle.visible = current_metrics.is_touch_profile
+	_dpad_toggle.visible = current_metrics.is_touch_profile and not _host_bound
 	_dpad_toggle.text = "十字键 开" if shown else "十字键 关"
 
 
@@ -2502,23 +2662,23 @@ func _refresh_all() -> void:
 	_refresh_street_pedestrians()
 	_rebuild_minimap_dots()
 
-	if _md_mode and _md_town_tex != null:
+	if _md_mode:
+		var period := str(state.get("lighting_period", pkey))
+		var textures: Dictionary = _md_period_textures.get(period, _md_period_textures["day"])
+		_md_town_tex = textures["map"]
+		_md_foreground_tex = textures["foreground"]
+		if _md_water_material != null:
+			_md_water_material.set_shader_parameter("water_palette", textures["water"])
 		_town_map_rect.texture = _md_town_tex
+		_town_map_rect.material = _md_water_material
 		_roof_overlay.texture = _md_foreground_tex
-		match phase:
-			PortData.TimePhase.DUSK:
-				_town_map_rect.self_modulate = Color(1.0, 0.86, 0.72)
-			PortData.TimePhase.NIGHT:
-				_town_map_rect.self_modulate = Color(0.45, 0.5, 0.78)
-			_:
-				_town_map_rect.self_modulate = Color.WHITE
-		_roof_overlay.self_modulate = _town_map_rect.self_modulate
+		_roof_overlay.material = _md_water_material
 		if _minimap_tex_rect != null:
 			_minimap_tex_rect.texture = _md_town_tex
+			_minimap_tex_rect.material = _md_water_material
 			_minimap_tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			_minimap_tex_rect.stretch_mode = TextureRect.STRETCH_SCALE
 	else:
-		_town_map_rect.self_modulate = Color.WHITE
 		_town_map_rect.texture = PortUITheme.get_tex("town_lisbon_topdown_" + pkey)
 		_roof_overlay.texture = null
 		if _minimap_tex_rect != null:
@@ -2527,11 +2687,7 @@ func _refresh_all() -> void:
 			_minimap_tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_sundial_tex.texture = PortUITheme.get_tex("sundial_" + pkey)
 
-	_lbl_date.text = "%s 第%d日" % [PortData.format_date(state), state.get("voyage_day", 7)]
-	if _lbl_focus != null:
-		var focus := str(state.get("focus", ""))
-		_lbl_focus.text = "" if focus.is_empty() else "· " + focus
-		_lbl_focus.visible = not focus.is_empty()
+	_lbl_date.text = "%d月%d日" % [state.get("month", 5), state.get("day", 17)]
 	_lbl_gold.text = "%sG" % _format_int(state.get("gold", 0))
 	_lbl_food.text = str(state.get("food", 0))
 	_lbl_water.text = str(state.get("water", 0))
@@ -2540,10 +2696,13 @@ func _refresh_all() -> void:
 
 	var port: Dictionary = state.get("port", {})
 	_lbl_port_name.text = port.get("name", "里斯本")
-	_lbl_port_stats.text = "商业 %d · 工业 %d · 物价 %d%%" % [port.get("commerce", 840), port.get("industry", 720), port.get("market_index", 102)]
+	_lbl_port_stats.text = "商业%d · 工业%d · 物价%d%%" % [port.get("commerce", 840), port.get("industry", 720), port.get("market_index", 102)]
 
 	var is_night := (phase == PortData.TimePhase.NIGHT)
 	var hour := str(state.get("hour_text", "14:00"))
+	if _host_bound and state.has("clock_tick"):
+		var tick := posmod(int(state["clock_tick"]), 48)
+		hour = "%02d:%02d" % [floori(tick / 2.0), (tick % 2) * 30]
 	var treasure_hour: bool = state["clock_tick"] in [4, 5] if state.has("clock_tick") else hour in ["02:00", "02:30"]
 	var treasure_night: bool = treasure_hour and buildings.any(func(building: Dictionary) -> bool:
 		return building["id"] == "shop")

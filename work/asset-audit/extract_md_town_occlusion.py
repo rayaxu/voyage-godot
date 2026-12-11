@@ -65,7 +65,7 @@ def town_layouts(rom: bytes) -> dict[str, tuple[int, bytes]]:
         layout = bytes(decode(rom, address))
         require(len(layout) == SIDE * SIDE and layout not in native,
                 f"Unexpected town layout at ROM port {port}")
-        native[layout] = port
+        native[layout] = (port, layout)
 
     layouts = {}
     for atlas in sorted((CATALOG / "art" / "towns").glob("*.png")):
@@ -74,7 +74,7 @@ def town_layouts(rom: bytes) -> dict[str, tuple[int, bytes]]:
                 f"{atlas.stem}: expected 32 rows of 32 tile IDs")
         layout = bytes.fromhex("".join(rows))
         require(layout in native, f"{atlas.stem}: catalog layout differs from the MD ROM")
-        layouts[atlas.stem] = (native.pop(layout), layout)
+        layouts[atlas.stem] = native.pop(layout)
     require(not native and len(layouts) == TOWNS, "The catalog must cover all 100 MD towns")
     return layouts
 

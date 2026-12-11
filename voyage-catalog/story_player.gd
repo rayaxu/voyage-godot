@@ -15,6 +15,41 @@ const DEFAULT_NAMES := {"joao": ["约翰", "法雷尔"], "otto": ["奥托", "斯
 ## 韦拉克鲁斯运金船队的固定指挥官（人物名录 md_crew_015）。
 const OTTO_GOLD_FLEET_NAMES := {"名称4": "埃斯特万", "名称3": "奥尔特加"}
 
+static var _dialogue_breaks := RegEx.create_from_string(
+	"[ \\t]+/[ \\t]*|[ \\t]*/[ \\t]+|(?<=[^\\x00-\\x7f])/(?=[^\\x00-\\x7f])")
+
+
+## ROM slashes are layout hints. Keep literal slashes in expressions like 15/30.
+static func dialogue_with_line_breaks(raw_text: String) -> String:
+	var text := raw_text.replace("\r\n", "\n").replace("\r", "\n")
+	return _dialogue_breaks.sub(text, "\n", true).strip_edges()
+
+
+static func join_dialogue_lines(text: String) -> String:
+	var joined := ""
+	for segment: String in text.split("\n", false):
+		var line := segment.strip_edges()
+		if line.is_empty():
+			continue
+		# Chinese can flow across the export breaks. Keep spacing between Latin words.
+		if not joined.is_empty() and joined.unicode_at(joined.length() - 1) < 128 \
+				and line.unicode_at(0) < 128 and line.left(1) not in ".,!?:;)]}" \
+				and joined.right(1) not in "([{":
+			joined += " "
+		joined += line
+	return joined
+
+
+## Keep the first pause of an utterance. Later MD line breaks reflect the
+## original display width. Paragraph boundaries and the ROM segments are kept.
+static func _display_paragraphs(text: String) -> String:
+	var paragraphs := text.split("\n\n")
+	for i in paragraphs.size():
+		var first := paragraphs[i].find("\n")
+		if first >= 0 and paragraphs[i].find("\n", first + 1) >= 0:
+			paragraphs[i] = paragraphs[i].left(first + 1) + join_dialogue_lines(paragraphs[i].substr(first + 1))
+	return "\n\n".join(paragraphs)
+
 
 ## 某条消息的完整记录；没有这条就返回空字典。
 static func record(captain: String, id: String, player_name := "", surname := "",
@@ -33,13 +68,15 @@ static func record(captain: String, id: String, player_name := "", surname := ""
 	var segments := rendered.split(" / ", true)
 	var body := "\n".join(segments).strip_edges()
 	var name_only := body.is_empty() and not str(line.get("plate", "")).is_empty()
+	# Catalina's flagship naming replaces the first two lines and uses the break before the third.
+	var text := body if captain == "catalina" and id == "0153" else _display_paragraphs(body)
 	return {
 		"captain": captain,
 		"id": id,
 		"rom": int(line.get("rom", 0)),
 		"speaker": speaker,
 		"plate": str(line.get("plate", "")),
-		"text": body,
+		"text": text,
 		"name_only": name_only,
 		"segments": segments,
 		"portrait": Portraits.for_person(speaker, captain if captain != "guild" else ""),

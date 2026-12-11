@@ -16,6 +16,7 @@ const BUY_GOOD := 11
 const SELL_GOOD := 12
 const FLAGSHIP_GOOD := "12"
 const PEER := "md-11"
+const LISBON_HELM := Vector2(117.25, 358.5)
 
 var passed := 0
 var failures := 0
@@ -82,7 +83,7 @@ func _sail(game: Opening) -> SeaMap:
 	sea.voyage_model = game
 	sea.discoveries = game.discoveries
 	sea.sail_level = Voyage.HALF_SAIL
-	_set_helm(sea, Vector2(118.25, 358.5))
+	_set_helm(sea, LISBON_HELM)
 	return sea
 
 
@@ -230,8 +231,13 @@ func _check_observation() -> void:
 	var before := game.to_save()
 	var snapshot := bridge.sea_commands_snapshot(game, sea)
 	var lisbon := _find(snapshot.lookout.get("contacts", []), 0)
-	check(snapshot.ok and lisbon.get("name") == "里斯本" and float(lisbon.get("distance_nm", 0)) > 0.0
-		and is_equal_approx(float(lisbon.get("bearing_degrees", 0)), rad_to_deg(atan2(1.75, 0.5))),
+	var lisbon_offset := Vector2(120, 358) - LISBON_HELM
+	var lisbon_bearing := rad_to_deg(atan2(lisbon_offset.x, -lisbon_offset.y))
+	# The chart's longitude and latitude scales give this great-circle distance in nautical miles.
+	check(snapshot.ok and lisbon.get("name") == "里斯本"
+		and is_equal_approx(float(lisbon.get("bearing_degrees", -1.0)), lisbon_bearing)
+		and is_equal_approx(float(lisbon.get("distance_tiles", -1.0)), lisbon_offset.length())
+		and is_equal_approx(float(lisbon.get("distance_nm", -1.0)), 21.62021475),
 		"lookout locates real Lisbon at the measured bearing and distance")
 	check(snapshot.survey.instrument.id == 21 and snapshot.survey.coordinates.latitude > 0
 		and snapshot.survey.coordinates.longitude < 0, "sextant returns live signed latitude and longitude")
@@ -243,14 +249,21 @@ func _check_observation() -> void:
 		and _find(snapshot.officers, "md_crew_070").get("name") == "恩里科·马廖尼", "snapshot supplies the panel with actual cargo and officer names")
 	check(_find(snapshot.items, 43).get("count") == 2 and _find(snapshot.items, 42).get("name") == "圣香油"
 		and _find(snapshot.items, 3).is_empty(), "sea item list shows usable carried tools with stack counts")
-	check(Voyage.position(bridge.sync_from_legacy(game)) == sea.ship_position()
-		and snapshot.status.heading == 90.0 and snapshot.status.sail_level == Voyage.HALF_SAIL, "bridge retains sub-tile position and reads the bound helm")
-	var marker: Dictionary = Catalog.VILLAGES.data[0]
-	_set_helm(sea, Vector2(marker.x + 1.0, marker.y))
+	check(sea.ship_position() == LISBON_HELM and Voyage.position(bridge.sync_from_legacy(game)) == LISBON_HELM
+		and snapshot.status.heading == 90.0 and snapshot.status.sail_level == Voyage.HALF_SAIL,
+		"bridge retains sub-tile position and reads the bound helm")
+	# Three tiles east of village 149 is clear water at the same latitude, 20.210526 degrees south.
+	var marker := Voyage.village(149)
+	var village_helm := Vector2(marker.x + 3.0, marker.y)
+	_set_helm(sea, village_helm)
 	snapshot = bridge.sea_commands_snapshot(game)
 	var village := _find(snapshot.lookout.get("contacts", []), int(marker.id))
-	check(village.get("kind") == "village" and village.get("name") == marker.name and village.get("direction") == 6,
-		"lookout distinguishes a real village and its westward bearing")
+	check(sea.ship_position() == village_helm and village.get("kind") == "village"
+		and village.get("name") == marker.name and village.get("direction") == 6
+		and is_equal_approx(float(village.get("bearing_degrees", -1.0)), 270.0)
+		and is_equal_approx(float(village.get("distance_tiles", -1.0)), 3.0)
+		and is_equal_approx(float(village.get("distance_nm", -1.0)), 28.15287641),
+		"lookout distinguishes a real village and its westward bearing and distance")
 	check(game.to_save() == before, "lookout, survey and item list do not consume time or change the save")
 	sea.free()
 

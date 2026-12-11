@@ -42,7 +42,7 @@ func _run() -> void:
 	root.size = PC
 	view = View.instantiate()
 	root.add_child(view)
-	view.slots.directory = "user://live-rpg-e2e"
+	view.slots.directory = "user://live-rpg-e2e/%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	check(DirAccess.make_dir_recursive_absolute(view.slots.directory) == OK, "isolated voyage saves")
 	view.music.set_muted(true)
 	view.crt = true
@@ -94,8 +94,8 @@ func _run_capture_suite(spec: Array) -> void:
 
 
 func test_joao_voyage() -> void:
-	view._start_game("joao")
-	await settle_layout()
+	if not await start_captain("joao"):
+		return
 	await test_summons()
 	var tavern := assert_room("tavern", ["joao", "carlota", "lucia"])
 	if tavern == null:
@@ -107,7 +107,7 @@ func test_joao_voyage() -> void:
 		"one click fast-forwards to the settled 0061 beat without advancing its message")
 	check_speaker("卡洛塔")
 	await check_continuous_story_turns(["0062", "0063", "0064"])
-	var port_track: String = view.music.current
+	check(view.music.current == Music.TAVERN_TRACK, "the prologue tavern starts with the ordinary tavern cue")
 	await press_story_button()
 	check(tavern.is_motion_busy() and not view._interior._story_dialogue.visible, "the scroll folds for the walk to Lucia")
 	await settle_story_motion()
@@ -123,7 +123,7 @@ func test_joao_voyage() -> void:
 		and performance._story_dialogue.visible and performance._story_text_lbl.text == performance_line,
 		"refreshing the performance keeps its current dialogue beat and cue")
 	await continue_out_of("inn_intro")
-	check(view.music.current == port_track, "leaving the prologue performance restores the Lisbon music")
+	check(view.music.current == Music.TOWNS.data[0], "leaving the tavern restores the Lisbon street music")
 
 	var town: PortUI = view.port_ui
 	check(town != null and view._body.is_ancestor_of(town), "João's opening reaches the real Lisbon PortUI")
@@ -134,10 +134,14 @@ func test_joao_voyage() -> void:
 	check(town.player_dir == "up" and town._player_sprite.texture == SpriteBank.get_frame("joao", "up", -1)
 		and has_sprite_color(town._player_sprite.texture), "north-facing idle João is the opaque MD actor")
 	var tick: int = view.game.seville_tick
-	var displayed_time := town._lbl_clock_time.text
-	click_at(town._clock_btn.get_global_rect().get_center())
-	check(town._clock_btn.disabled and town._lbl_clock_time.text == displayed_time
-		and view.game.seville_tick == tick, "the visible clock cannot change the voyage time")
+	var clock := town.find_child("TownClockBadge", true, false) as PanelContainer
+	var clock_visible := clock != null and clock.is_visible_in_tree()
+	if clock_visible:
+		click_at(clock.get_global_rect().get_center())
+	check(clock_visible and clock.size.y <= 42 and clock.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and clock.is_ancestor_of(town._lbl_clock_time) and town._lbl_clock_time.text == Bridge.hour_text(view.game)
+		and not town._clock_btn.is_visible_in_tree() and view.game.seville_tick == tick,
+		"the compact 24-hour clock displays voyage time and ignores clicks")
 	check_townsfolk(town)
 	place_player(town, Vector2i(17, 21))
 	var before_y := town.player_pos.y
@@ -145,20 +149,22 @@ func test_joao_voyage() -> void:
 	town._process(0.19)
 	check(town.player_pos.y < before_y and town.player_dir == "up" and town.walk_anim_t > 0,
 		"João's northbound walk advances his sprite animation")
-	var shortcuts := view._town_shortcuts.get_theme_stylebox("panel") as StyleBoxTexture
-	var home := find_button(view._town_shortcuts, "回家见父亲")
-	check(shortcuts != null and shortcuts.texture == InteriorTheme.get_tex("panel_parchment_chart")
-		and uses_parchment(home) and uses_parchment(view._mode), "the Lisbon shortcuts and host ribbon share parchment styling")
+	check(view.find_child("TownShortcuts", true, false) == null and view.find_child("VoyageRibbon", true, false) == null,
+		"the live Lisbon HUD has no bottom shortcuts or top ribbon")
+	var speed := view.find_child("SpeedToggleButton", true, false) as Button
+	var menu := view.find_child("CommandMenuButton", true, false) as Button
+	check(uses_parchment(speed) and uses_parchment(menu) and speed.text == "1×" and menu.text == "菜单",
+		"the matching corner controls use authentic parchment and dark ink")
 
 	root.size = S23U
 	await settle_layout()
 	await enter_facade("home")
-	var manor := assert_room("manor", ["joao", "marco"])
+	var manor := assert_room("manor_foyer", ["joao", "marco"])
 	if manor == null:
 		return
 	await reach_story_beat("0025")
 	check(manor.actor_cell("joao") == Vector2(5, 8) and manor.actor_facing("joao") == "up"
-		and manor.actor_cell("leon") == manor._navigation.clamp_to_floor(Vector2(5, 3)),
+		and manor.actor_cell("leon") == Vector2(5, 3) and manor._backdrop.texture.resource_path.ends_with("/manor.png"),
 		"João reaches the duke on the walkable red carpet before 0025")
 	await reach_story_beat("0053")
 	manor.set_process(false)
@@ -199,17 +205,14 @@ func test_joao_voyage() -> void:
 
 	await enter_facade("shop")
 	await settle_facility_entry()
-	var rapier: Button
-	for action: Button in view._interior.get_ledger_body().find_children("*", "Button", true, false):
-		if action.text.contains("刺剑") and not action.text.contains("卸下"):
-			rapier = action
-			break
-	await press_and_settle(rapier)
+	await press_and_settle(find_button(view._interior.left_wing_body(), "领取赠礼 · 刺剑"))
 	check("刺剑" in view.game.inventory, "the shop grants João his rapier")
-	await press_and_settle(view._interior.top_buttons["equipment"])
-	var shop_drawer: Equipment = view._interior._equipment_drawer
-	await press_and_settle(equipment_action(shop_drawer, "equip_刺剑"))
-	await press_and_settle(shop_drawer._close_button)
+	await press_command_tile("CommandEquipmentTile")
+	var shop_drawer: Equipment = view._street_equipment
+	check(shop_drawer != null and shop_drawer.is_visible_in_tree(), "the shop command opens the equipment drawer")
+	if shop_drawer != null:
+		await press_and_settle(equipment_action(shop_drawer, "equip_刺剑"))
+		await press_and_settle(shop_drawer._close_button)
 	await leave_room()
 	await test_tavern_message()
 	await test_tavern_and_guild()
@@ -251,8 +254,9 @@ func test_summons() -> void:
 	check_town_speaker("洛克", "rocco")
 	var rocco := town._cutscene_actors.get("rocco") as PortUI.CutsceneActor
 	check(rocco != null and rocco.position == town._cell_center(marks[2]) and rocco.node.visible
-		and not view._town_dialogue.get_global_rect().intersects(rocco.node.get_global_rect())
-		and captain_is_occluded(town), "Rocco finishes his lookout while the VDP roof covers João's sprite")
+		and not view._town_dialogue.get_global_rect().intersects(rocco.node.get_global_rect()),
+		"Rocco is visible at his final lookout tile clear of the scroll")
+	check(captain_is_occluded(town), "the VDP roof covers João's sprite at the end of the lookout")
 	await capture("r7wire-outdoor-portrait-pc.png", PC)
 	await press_and_settle(find_button(view._town_dialogue, "继续"))
 	check(town.is_cutscene_motion_busy() and not view._town_dialogue.visible, "the outdoor scroll closes between recorded beats")
@@ -435,6 +439,7 @@ func test_market_visit() -> void:
 	check(no_equipment, "market and facility commands contain no rapier removal action")
 
 	var buy_rows := game.market_buy_rows()
+	check(market._row_buttons.keys().front() == 11, "dairy is the first Lisbon commodity tile")
 	var chosen := -1
 	for row: Dictionary in buy_rows:
 		if int(row.limit) >= 2:
@@ -447,8 +452,11 @@ func test_market_visit() -> void:
 	var owned := game.merchant_stock(chosen)
 	check(market._confirm.disabled, "trade confirmation waits for a commodity selection")
 	await press_and_settle(market._row_buttons[chosen])
+	check(market._ship_card.visible and not market._quantity_row.visible and market._confirm.disabled,
+		"choosing a commodity asks for its receiving ship before quantity")
+	await press_and_settle(market._ship_choices.get_node_or_null("MarketShip_0") as Button)
 	await press_and_settle(market._steppers[2])
-	check(game.balance == balance and market._quantity.text == "2", "selecting goods and quantity is the first step")
+	check(game.balance == balance and market._quantity.text == "2", "ship selection and quantity leave gold unchanged until confirmation")
 	var buy := game.trade_quote(chosen, true, 2)
 	await press_and_settle(market._confirm)
 	check(game.balance == int(buy.cash_after) and game.merchant_stock(chosen) == owned + 2,
@@ -460,7 +468,7 @@ func test_market_visit() -> void:
 
 	await press_and_settle(market._tabs[Market.Page.OVERVIEW])
 	await press_and_settle(market._tabs[Market.Page.SELL])
-	await press_and_settle(market._row_buttons[chosen])
+	await press_and_settle(market._row_buttons.get(chosen) as Button)
 	var preview := game.sell_all_cargo_preview()
 	check(not market._sell_all.disabled and market._sell_all.text.contains("一键全部卖出")
 		and market._sell_all.text.contains(market._gold(int(preview.total_gold))),
@@ -510,6 +518,22 @@ func test_tavern_and_guild() -> void:
 		root.size = resolution
 		await settle_layout()
 		check_three_columns("tavern", resolution, view._interior.left_wing_body().get_node_or_null("ActionTileGrid") as GridContainer)
+	var cash: int = view.game.balance
+	await press_and_settle(find_button(view._interior.left_wing_body(), "请水手喝酒 · 每瓶 3 金币"))
+	check(view.game.balance == cash, "opening the bottle quote leaves gold unchanged")
+	await press_and_settle(find_button(view._interior.left_wing_body(), "请喝 1 瓶 · 3 金币"))
+	check(view.game.balance == cash - 3, "confirming one bottle spends three gold")
+	await press_and_settle(find_button(view._interior.left_wing_body(), "返回酒馆柜台"))
+	var crew: int = view.game.sailors
+	await press_and_settle(find_button(view._interior.left_wing_body(), "解雇水手"))
+	await press_and_settle(find_button(view._interior.left_wing_body(), view.game.ship_name))
+	await press_and_settle(find_button(view._interior.left_wing_body(), view.game.ship_name + " · 解雇 1 名水手"))
+	check(view.game.sailors == crew - 1 and view.game.balance == cash - 3, "dismissing one sailor updates only the crew")
+	await press_and_settle(find_button(view._interior.left_wing_body(), "返回酒馆柜台"))
+	await press_and_settle(find_button(view._interior.left_wing_body(), "雇用水手"))
+	await press_and_settle(view._interior.find_child("RecruitSailors", true, false) as Button)
+	check(view.game.sailors == crew, "hiring a replacement restores the original sailing watch")
+	await press_and_settle(find_button(view._interior.left_wing_body(), "返回酒馆柜台"))
 	room.set_process(false)
 	var before := room.actor_cell("captain")
 	send_key(KEY_D, true)
@@ -643,6 +667,7 @@ func test_inn_sleep_transition(rendered: bool) -> void:
 func check_lodging(wake_hour: int, rendered: bool) -> void:
 	var game: Game = view.game
 	var inn := view._interior as Interior
+	assert_room("inn", ["captain", "innkeeper", "lodger"])
 	var stay := find_button(inn, "住宿至次日")
 	var hour := inn.find_child("InnWakeHour", true, false) as SpinBox
 	if stay == null or hour == null:
@@ -688,10 +713,9 @@ func check_lodging(wake_hour: int, rendered: bool) -> void:
 
 
 func test_equipment_drawer() -> void:
-	var interior: Interior = view._interior
-	await press_and_settle(interior.top_buttons["equipment"])
-	var drawer := interior._equipment_drawer as Equipment
-	check(drawer != null and drawer.is_visible_in_tree(), "the equipment ribbon opens an independent drawer")
+	await press_command_tile("CommandEquipmentTile")
+	var drawer := view._street_equipment as Equipment
+	check(drawer != null and drawer.is_visible_in_tree(), "the equipment command opens an independent drawer")
 	if drawer == null:
 		return
 	await press_and_settle(equipment_action(drawer, "unequip"))
@@ -713,7 +737,7 @@ func test_crew_drawer() -> void:
 	var roster := game.fleet_yard_roster()
 	var vessel := roster[0]
 	var escort := roster[1]
-	await press_and_settle(view._interior.top_buttons["crew"])
+	await press_command_tile("CommandCrewTile")
 	var panel := view.find_child("CrewAllocationPanel", true, false) as Crew
 	check(panel != null and panel.is_visible_in_tree() and panel._ships.size() == 2
 		and panel._ships[0].total == vessel.crew and panel._ships[0].minimum == int(design.minimum_crew)
@@ -731,7 +755,7 @@ func test_crew_drawer() -> void:
 	await press_and_settle(panel._apply)
 	check(game.crew_watch("flagship") == [100, 0, 0] and view._interior._fac_notice_label.text.contains("已登记"),
 		"applying the preset commits the real flagship watch and shows a receipt")
-	await press_and_settle(view._interior.top_buttons["crew"])
+	await press_command_tile("CommandCrewTile")
 	panel = view.find_child("CrewAllocationPanel", true, false) as Crew
 	await press_and_settle(panel.find_child("Ship_1", true, false) as Button)
 	await press_and_settle(panel._presets[Crew.Preset.LOOKOUT])
@@ -795,7 +819,8 @@ func test_counter_receipts() -> void:
 
 func test_sailing_hud() -> void:
 	var town: PortUI = view.port_ui
-	await press_and_settle(town._btn_sail)
+	key_press(KEY_Q)
+	await settle_layout()
 	var portrait: TextureRect = town._drawer_npc_portrait
 	check(town.active_modal == "_sail" and portrait.is_visible_in_tree()
 		and Portraits.is_portrait(portrait.texture) and portrait.texture.resource_path.ends_with("/harbormaster.png")
@@ -833,8 +858,18 @@ func test_sailing_hud() -> void:
 		for button: Button in hud.safe_margin.find_children("*", "Button", true, false):
 			clear_of_hud = clear_of_hud and not shortcut.get_global_rect().intersects(button.get_global_rect())
 	check(clear_of_hud, "both parchment shortcuts remain visible and clear of the touch command buttons")
-	await press_and_settle(view._mode)
-	await press_and_settle(view._mode)
+	var overlay := await open_command_overlay()
+	if overlay == null:
+		check(false, "the sea command menu opens over the chart")
+	else:
+		var display := overlay.find_child("CommandDisplayTile", true, false) as Button
+		var original_crt: bool = view.crt
+		await press_and_settle(display)
+		check(view.crt != original_crt and display != null and display.text.contains(view._display_mode_name()),
+			"the display tile switches the live chart and updates its caption")
+		await press_and_settle(display)
+		check(view.crt == original_crt, "the display tile restores the previous rendering mode")
+		await press_and_settle(overlay.find_child("CloseCommandOverlay", true, false) as Button)
 	var wind_report: SceneTreeTimer = hud._log_timer
 	if wind_report != null and wind_report.time_left > 0.0:
 		await wind_report.timeout
@@ -845,6 +880,13 @@ func test_sailing_hud() -> void:
 	check(not hud.visible and view._sailing_status.is_visible_in_tree()
 		and uses_parchment(chart._dock_button) and uses_parchment(view._sea_chart_button),
 		"desktop resize restores its chart commands with the same parchment skin")
+	key_press(KEY_C)
+	await settle_layout()
+	var commands: SeaCommandsPanel = view._sea_commands_panel
+	check(is_instance_valid(commands) and commands._voyage_line.text.contains("航海 1 天")
+		and view._sailing_status.text.begins_with("航海 1 天"), "chart and sea commands both show voyage day one")
+	key_press(KEY_ESCAPE)
+	await settle_layout()
 	root.size = S23U
 	await settle_layout()
 	await press_and_settle(hud.btn_dock)
@@ -905,10 +947,18 @@ func test_shipyard(capture_pc: bool) -> void:
 	if capture_pc:
 		await capture("r7wire-shipyard-pc.png", PC)
 	await press_and_settle(panel.find_child("Category_remodel", true, false) as Button)
-	check(panel.find_child("BackToShipyardMenu", true, false) != null
-		and panel.find_child("Refit_rename", true, false) != null
-		and panel._detail.find_child("ShipyardQuote", true, false) != null,
-		"remodel opens the secondary fleet and refit menu alongside live quotes")
+	check(panel.find_child("RemodelCategories", true, false) != null
+		and panel.find_child("RemodelVessel", true, false) == null,
+		"remodel shows the refit categories before any vessel picker")
+	await press_and_settle(panel.find_child("Refit_rename", true, false) as Button)
+	var selector := panel.find_child("RemodelVessel", true, false) as OptionButton
+	check(selector != null and selector.selected == -1 and panel._detail.find_child("ShipyardQuote", true, false) == null,
+		"choosing a refit asks which ship before showing a quote")
+	if selector != null and selector.item_count > 0:
+		selector.select(0)
+		selector.item_selected.emit(0)
+		await settle_layout()
+		check(panel._detail.find_child("ShipyardQuote", true, false) != null, "choosing the ship opens the live quote")
 	await press_and_settle(panel.find_child("BackToShipyardMenu", true, false) as Button)
 	if capture_pc:
 		return
@@ -943,9 +993,9 @@ func test_officer_assignment() -> void:
 	await enter_facade("tavern")
 	await settle_facility_entry()
 	var interior := view._interior as Interior
-	await press_and_settle(interior.top_buttons["officers"])
-	var panel := view._port_popup.find_child("OfficerAssignmentPanel", true, false) as Officers
-	check(panel != null and panel._page == Officers.Page.APPOINTMENTS, "the ribbon opens live fleet appointments")
+	await press_command_tile("CommandOfficersTile")
+	var panel := view.find_child("OfficerAssignmentPanel", true, false) as Officers
+	check(panel != null and panel._page == Officers.Page.APPOINTMENTS, "the command menu opens live fleet appointments")
 	if panel == null:
 		return
 	await press_and_settle(panel.find_child("CloseOfficerRoster", true, false) as Button)
@@ -1000,8 +1050,8 @@ func check_officer_feedback(panel: Officers, guest: Dictionary, accepted: bool) 
 func test_other_captains() -> void:
 	root.size = PC
 	await settle_layout()
-	view._start_game("otto")
-	await settle_layout()
+	if not await start_captain("otto"):
+		return
 	await enter_facade("tavern")
 	await reach_story_beat("0036")
 	assert_room("tavern", ["otto", "proprietor", "hostess"])
@@ -1015,8 +1065,8 @@ func test_other_captains() -> void:
 	await enter_facade("yard")
 	assert_room("shipyard", ["otto", "matthew"])
 
-	view._start_game("catalina")
-	await settle_layout()
+	if not await start_captain("catalina"):
+		return
 	await finish_town_replay()
 	await reach_story_beat("0073")
 	assert_room("shipyard", ["catalina", "shipwright"])
@@ -1024,8 +1074,8 @@ func test_other_captains() -> void:
 	await enter_facade("home")
 	await reach_story_beat("0051")
 	assert_room("manor", ["catalina", "franco", "ezequiel"])
-	view._start_game("ali")
-	await settle_layout()
+	if not await start_captain("ali"):
+		return
 	await finish_town_replay()
 	await enter_facade("tavern")
 	await reach_story_beat("0000")
@@ -1039,8 +1089,8 @@ func test_other_captains() -> void:
 	await reach_story_beat("0016")
 	assert_room("shipyard", ["ali", "salim"])
 	check_speaker("萨利姆")
-	view._start_game("pietro")
-	await settle_layout()
+	if not await start_captain("pietro"):
+		return
 	await finish_town_replay()
 	await enter_facade("pier")
 	await reach_story_beat("0025")
@@ -1050,8 +1100,8 @@ func test_other_captains() -> void:
 	await reach_story_beat("0002")
 	assert_room("tavern", ["pietro", "camillo"])
 	check_speaker("卡米洛")
-	view._start_game("ernst")
-	await settle_layout()
+	if not await start_captain("ernst"):
+		return
 	await finish_town_replay()
 	await enter_facade("home")
 	await reach_story_beat("0000")
@@ -1059,6 +1109,25 @@ func test_other_captains() -> void:
 	check_speaker("墨卡托")
 	await reach_story_beat("0030")
 	assert_room("manor", ["ernst", "mercator", "staten"])
+
+
+func start_captain(id: String) -> bool:
+	if view.page != "title":
+		view._return_to_title()
+	await settle_layout()
+	await press_and_settle(find_button(view._body, "新游戏"))
+	await press_and_settle(find_button(view._body, "选择" + Profiles.ROWS[id][0]))
+	var dialog := view.find_child("CaptainConfirmDialog", true, false) as Control
+	check(is_instance_valid(dialog) and view.game == null, "%s opens a confirmation before starting" % id)
+	if dialog == null:
+		return false
+	await press_and_settle(dialog.find_child("ConfirmCaptain", true, false) as Button)
+	var replace := view.find_child("ConfirmReplaceSave", true, false) as Button
+	if replace != null:
+		await press_and_settle(replace)
+	var started: bool = view.page == "play" and view.game != null and view.game.captain_id == id
+	check(started, "%s starts after confirming the name" % id)
+	return started
 
 
 func equipment_action(drawer: Equipment, id: String) -> Button:
@@ -1209,7 +1278,7 @@ func key_press(key: Key) -> void:
 
 func press_and_settle(button: Button) -> void:
 	if not is_instance_valid(button) or not button.is_visible_in_tree() or button.disabled:
-		check(false, "expected an enabled on-screen action in %s (%s)" % [view.game.location,
+		check(false, "expected an enabled on-screen action in %s (%s)" % [view.game.location if view.game != null else view.page,
 			button.text if is_instance_valid(button) else "missing button"])
 		return
 	var ancestor := button.get_parent()
@@ -1220,16 +1289,6 @@ func press_and_settle(button: Button) -> void:
 		ancestor = ancestor.get_parent()
 	click_at(button.get_global_rect().get_center())
 	await settle_layout()
-
-
-func click_at(point: Vector2) -> void:
-	for pressed in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.position = point
-		event.global_position = point
-		event.pressed = pressed
-		root.push_input(event, true)
 
 
 func capture(filename: String, resolution: Vector2i) -> void:
@@ -1262,7 +1321,7 @@ func test_audience() -> void:
 	if stage == null:
 		return
 	check(interior.view_mode == Interior.Mode.STORY and not is_instance_valid(view._facility_dock)
-		and not interior._facility_stage.is_visible_in_tree() and not view._header.is_visible_in_tree()
+		and not interior._facility_stage.is_visible_in_tree() and view.find_child("VoyageRibbon", true, false) == null
 		and not view._body.is_visible_in_tree(), "the audience owns the story layout")
 	check_speaker("亨利八世")
 	var expected := Player.narrative("otto", "0005").split("　", true, 1)
@@ -1317,8 +1376,7 @@ func test_market(crt_capture_dir: String) -> void:
 	check(interior != null and within(market._tabs[Market.Page.BUY]) and within(market._tabs[Market.Page.SELL])
 		and within(market._scroll) and within(market._quantity) and within(market._confirm)
 		and market._quantity.size.y <= 52, "trade tabs, prices, quantity and separate confirmation fit")
-	check(interior.top_buttons.has_all(["crew", "officers", "equipment", "save", "crt", "title"]),
-		"the ribbon exposes the complete set of facility commands")
+	await check_facility_commands()
 	var quote := interior._fac_npc_quote.text
 	var id := int(game.market_buy_rows()[0].id)
 	market._row_buttons[id].pressed.emit()

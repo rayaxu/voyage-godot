@@ -60,7 +60,7 @@ func _run() -> void:
 				"pose %s comes from the MD actor art (%s)" % [direction, poses[direction].resource_path])
 
 	# Town clock comes from the voyage clock, in half-hours.
-	for row in [[4, 2, "02:00"], [28, 0, "14:00"], [37, 1, "18:30"], [44, 2, "22:00"], [9, 2, "04:30"], [13, 0, "06:30"]]:
+	for row in [[4, 2, "02:00"], [28, 0, "14:00"], [37, 1, "18:30"], [44, 2, "22:00"], [9, 0, "04:30"], [13, 0, "06:30"]]:
 		game.seville_tick = row[0]
 		var phase := Bridge.time_phase(game)
 		var text := Bridge.hour_text(game)

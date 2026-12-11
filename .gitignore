@@ -32,3 +32,11 @@ work/rom-reference/prompt_probe/
 work/rom-reference/auto_pages/
 work/rom-reference/story_pages/
 work/rom-reference/crop_*.png
+work/md-diff/md_golden/**/*.ram
+work/md-diff/md_golden/**/*.state
+work/md-diff/md_golden/**/*.png
+work/md-diff/godot_mirror/**/*.png
+work/md-diff/*.log
+work/md-diff/project-snapshot-*/
+work/md-diff/probe/
+work/md-diff/godot_mirror/session/

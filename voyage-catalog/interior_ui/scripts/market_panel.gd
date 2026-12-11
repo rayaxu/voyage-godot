@@ -8,6 +8,7 @@ signal invest_requested()
 signal haggle_requested(is_buy: bool, good_id: int)
 
 const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
+const Opening := preload("res://joao_opening.gd")
 const TRADE_WIDTHS := [0, 76, 72, 90]
 const OVERVIEW_WIDTHS := [0, 60, 60]
 const CARD_GAP := 8
@@ -31,6 +32,8 @@ var _haggle_locked := false
 var _haggle_lock_message := ""
 var _haggle_visit_id := -1
 var _can_haggle := true
+var _game: Opening
+var _buy_ship := ""
 
 var _left_host: Control
 var _right_host: Control
@@ -55,6 +58,8 @@ var _actions: HBoxContainer
 var _overview_summary: Label
 var _good_label: Label
 var _price: Label
+var _ship_card: PanelContainer
+var _ship_choices: VBoxContainer
 var _limit_label: Label
 var _quantity: LineEdit
 var _steppers: Array[Button] = []
@@ -180,11 +185,14 @@ func _apply_mount() -> void:
 ## A good may override cargo_free and supply buy_limit or sell_limit for additional port rules.
 ## Prices of zero mark an unavailable trade. The host settles requests and supplies fresh data.
 func populate(data: Dictionary) -> void:
+	# The live ledger subclass supplies its model before populating the panel.
+	_game = get(&"model") as Opening
 	if data.has("visit_id") and _haggle_visit_id != int(data.visit_id):
 		_haggle_visit_id = int(data.visit_id)
 		_haggle_quotes.clear()
 		_haggle_locked = false
 		_haggle_lock_message = ""
+		_buy_ship = ""
 	_goods.clear()
 	_cargo_free = maxi(0, int(data.get("cargo_free", 0)))
 	_balance = maxi(0, int(data.balance)) if data.has("balance") else -1
@@ -208,6 +216,8 @@ func populate(data: Dictionary) -> void:
 		if not _listed(_goods.get(_selected[page], {}), page):
 			_selected[page] = -1
 			_amounts[page] = 0
+	if _selected[Page.BUY] < 0:
+		_buy_ship = ""
 	if _catalog:
 		_refresh_page()
 
@@ -304,6 +314,15 @@ func _build() -> void:
 	summary.add_child(_good_label)
 	_price = _label("", 13, InteriorSkin.COL_SEPIA)
 	summary.add_child(_price)
+	_ship_card = PanelContainer.new()
+	_ship_card.name = "MarketShipSelector"
+	_ship_card.add_theme_stylebox_override("panel", InteriorSkin.make_9slice("panel_parchment_inset", 8, 8, 8, 8, 5, 5, 5, 5))
+	_console.add_child(_ship_card)
+	var ships := VBoxContainer.new()
+	_ship_card.add_child(ships)
+	ships.add_child(_label("选择装货船只", 13, InteriorSkin.COL_SEPIA))
+	_ship_choices = VBoxContainer.new()
+	ships.add_child(_ship_choices)
 	_limit_label = _label("", 12, InteriorSkin.COL_SEPIA)
 	_limit_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_console.add_child(_limit_label)
@@ -333,7 +352,7 @@ func _build() -> void:
 	_quantity.tooltip_text = "交易数量"
 	_quantity.text_changed.connect(func(text: String):
 		if _page != Page.OVERVIEW and _quantity.editable and text.is_valid_int():
-			_set_quantity(text.to_int(), false)
+			_set_checkout_quantity(text.to_int(), false)
 	)
 	_quantity.text_submitted.connect(func(_text: String):
 		_read_quantity()
@@ -346,7 +365,7 @@ func _build() -> void:
 	_maximum.name = "MaxQuantity"
 	_maximum.custom_minimum_size.x = 64
 	_maximum.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_maximum.pressed.connect(func(): _set_quantity(_maximum_quantity()))
+	_maximum.pressed.connect(func(): _set_checkout_quantity(_checkout_limit()))
 	_quantity_row.add_child(_maximum)
 
 	_haggle_status = _label("", 12, InteriorSkin.COL_SEPIA)
@@ -422,7 +441,9 @@ func _rebuild_page() -> void:
 			captions.assign(["货物", "买价 / 箱", "较常价", "已持有"])
 		_list_header.add_child(_table_line(captions, TRADE_WIDTHS, true))
 		_align_header()
-	for good in _goods.values():
+	var ids := _game.market_buy_slot_ids() if _page == Page.BUY and _game != null else _goods.keys()
+	for id: int in ids:
+		var good: Dictionary = _goods.get(id, {})
 		if _listed(good, _page):
 			_add_trade_row(good)
 	if _row_buttons.is_empty():
@@ -436,7 +457,8 @@ func _rebuild_page() -> void:
 		empty_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_goods_grid.add_child(empty_cell)
 	_highlight_row()
-	_set_quantity(_amounts[_page])
+	_refresh_buy_ships()
+	_set_checkout_quantity(_amounts[_page])
 
 
 func _add_trade_row(good: Dictionary) -> void:
@@ -642,8 +664,58 @@ func _select_good(id: int) -> void:
 		return
 	var changed := _selected[_page] != id
 	_selected[_page] = id
+	if _page == Page.BUY and changed:
+		_buy_ship = ""
 	_highlight_row()
-	_set_quantity(1 if changed else _amounts[_page])
+	_refresh_buy_ships()
+	_set_checkout_quantity(1 if changed else _amounts[_page])
+
+
+func _refresh_buy_ships() -> void:
+	_ship_card.visible = _game != null and _page == Page.BUY and _selected[Page.BUY] >= 0
+	_wipe(_ship_choices)
+	if not _ship_card.visible:
+		return
+	var good_id := _selected[Page.BUY]
+	for index in _game.cargo_ships(Opening.ALL_SHIPS, true):
+		var flagship := index == 0
+		var vessel: Dictionary = {} if flagship else _game.fleet_prizes[index - 1]
+		var id := "flagship" if flagship else str(vessel.id)
+		var title := "旗舰 · " + _game.ship_name if flagship else str(vessel.name)
+		var space := _game.ship_hold_space(index)
+		var reason := ""
+		if not flagship and int(vessel.staff) <= 0:
+			reason = "未配员"
+		elif _game.room_for_goods(index, good_id) <= 0:
+			reason = "没有可用货位"
+		var hold := "货舱余量 %d 箱" % space
+		if not reason.is_empty():
+			hold += " · " + reason
+		var button := _button(title + "\n" + hold, 48)
+		button.name = "MarketShip_%d" % index
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.tooltip_text = button.text
+		button.theme_type_variation = "ActiveParchmentButton" if _buy_ship == id else ""
+		button.disabled = not reason.is_empty()
+		button.pressed.connect(_select_buy_ship.bind(id))
+		_ship_choices.add_child(button)
+
+
+func _select_buy_ship(id: String) -> void:
+	var changed := _buy_ship != id
+	_buy_ship = id
+	_refresh_buy_ships()
+	_set_checkout_quantity(1 if changed else _amounts[Page.BUY])
+
+
+func _buy_ship_index() -> int:
+	if _buy_ship == "flagship":
+		return 0
+	if _game != null and not _buy_ship.is_empty():
+		for index in _game.fleet_prizes.size():
+			if str(_game.fleet_prizes[index].id) == _buy_ship:
+				return index + 1
+	return -1
 
 
 func _highlight_row() -> void:
@@ -657,25 +729,38 @@ func _highlight_row() -> void:
 
 func _read_quantity() -> void:
 	if _page != Page.OVERVIEW and _quantity.editable:
-		_set_quantity(_quantity.text.to_int() if _quantity.text.is_valid_int() else _amounts[_page])
+		_set_checkout_quantity(_quantity.text.to_int() if _quantity.text.is_valid_int() else _amounts[_page])
 
 
 func _step(delta: int) -> void:
 	_read_quantity()
-	_set_quantity(_amounts[_page] + delta)
+	_set_checkout_quantity(_amounts[_page] + delta)
+
+
+func _set_checkout_quantity(value: int, sync_entry := true) -> void:
+	var ship := _buy_ship_index()
+	if _page == Page.BUY and _game != null and ship >= 0:
+		_game.with_market_checkout_ship(ship, _set_quantity.bind(value, sync_entry))
+	else:
+		_set_quantity(value, sync_entry)
 
 
 func _set_quantity(value: int, sync_entry := true) -> void:
-	var limit := _maximum_quantity()
+	var limit := _checkout_limit()
 	var amount := clampi(value, 1, limit) if limit > 0 else 0
 	_amounts[_page] = amount
 	var good: Dictionary = _goods.get(_selected[_page], {})
 	var price := _unit_price(good, _page)
 	var buying := _page == Page.BUY
+	var has_ship := not buying or _game == null or _buy_ship_index() >= 0
 	_good_label.text = str(good.get("name", "请选择货物"))
 	_price.text = "%s / 箱" % _gold(price) if price > 0 else ""
 	_limit_label.text = "货舱余量 %d 箱  ·  最多可买 %d 箱" % [_free_space(good), limit] if buying else \
 		"船上持有 %d 箱  ·  最多可卖 %d 箱" % [_owned(good), limit]
+	_limit_label.visible = has_ship
+	_quantity_limit_row.visible = has_ship and _split
+	_quantity_row.visible = has_ship
+	_confirm.visible = has_ship
 	if sync_entry:
 		_quantity.text = str(amount)
 	_quantity.editable = limit > 0
@@ -723,12 +808,28 @@ func _request_haggle() -> void:
 
 func _submit_trade() -> void:
 	_read_quantity()
-	if _page == Page.OVERVIEW or _amounts[_page] == 0:
+	if _page == Page.OVERVIEW or _confirm.disabled or _amounts[_page] == 0:
 		return
 	if _page == Page.BUY:
-		buy_requested.emit(_selected[_page], _amounts[_page])
+		var good_id := _selected[Page.BUY]
+		var amount := _amounts[Page.BUY]
+		if _game == null:
+			buy_requested.emit(good_id, amount)
+		else:
+			var ship := _buy_ship_index()
+			if ship >= 0:
+				_game.with_market_checkout_ship(ship, func(): buy_requested.emit(good_id, amount))
 	else:
 		sell_requested.emit(_selected[_page], _amounts[_page])
+
+
+func _checkout_limit() -> int:
+	if _page == Page.OVERVIEW or _haggle_locked:
+		return 0
+	if _page == Page.BUY and _game != null:
+		var ship := _buy_ship_index()
+		return _game.trade_limit(_selected[Page.BUY], true, ship) if ship >= 0 else 0
+	return _maximum_quantity()
 
 
 func _maximum_quantity() -> int:
@@ -747,6 +848,10 @@ func _maximum_quantity() -> int:
 
 
 func _free_space(good: Dictionary) -> int:
+	if _game != null:
+		var ship := _buy_ship_index()
+		if ship >= 0 and good.has("id"):
+			return _game.room_for_goods(ship, int(good.id))
 	return clampi(int(good.get("cargo_free", _cargo_free)), 0, _cargo_free)
 
 

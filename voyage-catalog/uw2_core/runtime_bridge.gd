@@ -68,16 +68,49 @@ class LiveSession extends RefCounted:
 	var table: World
 
 
+## Keep the chart positions available to bridge callers and serialize the
+## integer anchors used by the world clock and tactical battle snapshots.
+class LiveWorld extends World:
+	var fleet_cells: Dictionary = {}
+	var sampled_day := -1
+
+	func to_dict() -> Dictionary:
+		var saved := super.to_dict()
+		_restore_cells(saved.ai_fleets)
+		return saved
+
+	func clear_fleet_poses() -> void:
+		_restore_cells(ai_fleets)
+		fleet_cells.clear()
+		if has_meta(AI.CONTACT_ORIGIN):
+			remove_meta(AI.CONTACT_ORIGIN)
+
+	func _restore_cells(fleets: Dictionary) -> void:
+		if elapsed_days != sampled_day:
+			return
+		for id: String in fleet_cells:
+			var fleet: Dictionary = fleets.get(id, {})
+			if fleet.is_empty():
+				continue
+			var sample: Dictionary = fleet_cells[id]
+			if ai_fleets[id].position == sample.projected:
+				fleet.position = sample.cell.duplicate()
+			if sample.hidden and fleet.mode == "inactive":
+				fleet.mode = "at_sea"
+			fleet.encounterable = fleet.mode == "at_sea" and fleet.cooldown_until <= elapsed_days
+
+
 var _market_game: WeakRef
 
 
 ## The sea scene owns position in the legacy save. Supplying it also binds it for later reads.
-func sync_from_legacy(game: Opening, sea_node: SeaMap = null) -> World:
+func sync_from_legacy(game: Opening, sea_node: SeaMap = null) -> LiveWorld:
 	var live := _session(game)
 	if sea_node != null:
 		live.sea_node = weakref(sea_node)
+	var navigation := _fleet_navigation(game, live)
 	var saved := game.to_save().duplicate(true)
-	var state := World.new()
+	var state := LiveWorld.new()
 	state.captain_id = game.captain_id
 	state.nation_id = game.country_id
 	state.port_id = -1 if game.is_at_sea() else game.current_port_id()
@@ -101,7 +134,8 @@ func sync_from_legacy(game: Opening, sea_node: SeaMap = null) -> World:
 		state.flags.combat_defeat = "fleet_defeated"
 	state.rng = live.world.rng.duplicate()
 	state.rng.market = game.market_rates.rng_state
-	state.ai_fleets = live.world.ai_fleets.duplicate(true)
+	state.rng.ai = navigation.rng.ai
+	state.ai_fleets = navigation.ai_fleets.duplicate(true)
 	state.pending_encounter = live.world.pending_encounter.duplicate(true)
 	state.ship_orders = live.world.ship_orders.duplicate(true)
 	state.used_yards = live.world.used_yards.duplicate(true)
@@ -122,6 +156,8 @@ func sync_from_legacy(game: Opening, sea_node: SeaMap = null) -> World:
 		"weather_id": game.sailing_weather.get_instance_id(), "save": saved, "port_id": state.port_id,
 		"ships": state.ships.duplicate(true), "sea": Voyage.voyage_data(state).duplicate(true),
 		"position": Voyage.position(state)})
+	if state.pending_encounter.is_empty():
+		_project_fleet_contacts(game, state)
 	return state
 
 
@@ -134,13 +170,15 @@ func _session(game: Opening) -> LiveSession:
 		live.world = NewGame.create(game.captain_id, int(game.sailing_weather.seed))
 		live.world.elapsed_days = game._bank_elapsed_days
 		game.set_meta(SESSION_META, live)
-	while live.world.elapsed_days < game._bank_elapsed_days:
-		live.world.elapsed_days += 1
-		AI.advance_day(live.world)
-		for fleet: Dictionary in live.world.ai_fleets.values():
-			if fleet.mode == "docked":
-				fleet.erase("sea_supplies")
+	live.world.elapsed_days = game._bank_elapsed_days
 	return live
+
+
+static func _fleet_navigation(game: Opening, live: LiveSession) -> World:
+	var helm: SeaMap = live.sea_node.get_ref() if live.sea_node != null else null
+	if helm != null and helm.regular_fleets == game.fleet_contacts:
+		helm.sync_fleet_navigation()
+	return game.fleet_contacts.navigation_at(game._bank_elapsed_days, game.seville_tick, game.sailing_weather.seed)
 
 
 static func _read_economy(game: Opening, state: World) -> void:
@@ -193,6 +231,7 @@ static func _read_ships(game: Opening, state: World) -> void:
 
 static func _read_officers(game: Opening, state: World, template: Dictionary) -> void:
 	state.officers = template.duplicate(true)
+	_read_reformed_commanders(game, state)
 	for officer: Dictionary in state.officers.values():
 		if officer.role in World.PLAYER_ROLES:
 			officer.role = "story"
@@ -210,8 +249,8 @@ static func _read_officers(game: Opening, state: World, template: Dictionary) ->
 		var previous: Dictionary = state.officers.get(member.id, {})
 		if previous.get("role") == "ai_commander":
 			var fleet: Dictionary = state.ai_fleets[previous.ai_fleet_id]
-			fleet.merge({"mode": "inactive", "port_id": -1, "dock_days": 0, "encounterable": false,
-				"route": [], "route_step": 0}, true)
+			if fleet.commander_id == member.id:
+				AI.deactivate(fleet)
 		var person: Dictionary = previous.merged(Catalog.plain(member), true)
 		person.merge({"role": "reserve", "vessel_id": "", "wage": int(member.get("wage", 0)),
 			"port": int(member.get("port", -1)), "portrait_id": member.get("portrait_id", member.id)}, true)
@@ -223,6 +262,16 @@ static func _read_officers(game: Opening, state: World, template: Dictionary) ->
 			if state.officers.has(id) and state.officers[id].role == "reserve":
 				state.officers[id].role = POSTS[post]
 				state.officers[id].vessel_id = ship.id
+
+
+static func _read_reformed_commanders(game: Opening, state: World) -> void:
+	for fleet: Dictionary in state.ai_fleets.values():
+		if not fleet.has("generation"):
+			continue
+		var person := game.fleet_contacts.reformed_commander(fleet.id)
+		if person.get("id") == fleet.commander_id:
+			state.officers[person.id] = Catalog.plain(person.merged({"role": "ai_commander", "vessel_id": "",
+				"ai_fleet_id": fleet.id, "port": -1}, true))
 
 
 static func _read_sea(game: Opening, state: World, live: LiveSession) -> void:
@@ -242,7 +291,7 @@ static func _read_sea(game: Opening, state: World, live: LiveSession) -> void:
 		live.position = at
 		sea.sail_level = Voyage.ANCHORED
 	_set_position(state, at)
-	sea.days_at_sea = maxi(0, game._sea_days - game._departure_day)
+	sea.days_at_sea = maxi(1, game._sea_days - game._departure_day + 1)
 	var health: Dictionary = sea.get("health", {})
 	health.merge(game.sea_health.save_state(), true)
 	sea.health = health
@@ -424,7 +473,7 @@ func sync_back_to_legacy(game: Opening, state: World) -> bool:
 
 	live.world.elapsed_days = state.elapsed_days
 	live.world.rng = state.rng.duplicate()
-	live.world.ai_fleets = state.ai_fleets.duplicate(true)
+	game.fleet_contacts.commit_navigation(state, validation.ai_fleets)
 	live.world.pending_encounter = state.pending_encounter.duplicate(true)
 	live.world.discoveries = state.discoveries.duplicate(true)
 	live.world.flags = state.flags.duplicate(true)
@@ -808,7 +857,18 @@ func execute_sea_command(game: Opening, cmd_id: String, payload: Dictionary, sea
 	elif cmd_id.begins_with("negotiate_") and not game.can_contact_fleets() and Voyage.landing(state).is_empty():
 		result = {"ok": false, "code": "sea_busy"}
 	else:
+		if cmd_id not in ["lookout", "inspect_fleet"] and not cmd_id.begins_with("negotiate_"):
+			state.clear_fleet_poses()
 		result = _sea_command(game, state, cmd_id, payload)
+		state.clear_fleet_poses()
+		if result.get("code") == "battle_ready":
+			var wind: Dictionary = result.battle.wind
+			var battle := HexBattle.start(state, {"fleet_id": result.fleet_id, "gold": result.battle.gold},
+				{"wind_direction": roundi(float(wind.direction) * 0.75), "wind_force": wind.strength})
+			if battle == null:
+				result = {"ok": false, "code": "battle_unavailable"}
+			else:
+				result.battle_engine = battle
 		if result.ok and cmd_id not in ["lookout", "survey", "inspect_fleet", "negotiate_greet"] \
 				and not sync_back_to_legacy(game, state):
 			result = {"ok": false, "code": "sync_failed"}
@@ -819,6 +879,26 @@ func execute_sea_command(game: Opening, cmd_id: String, payload: Dictionary, sea
 		if result.code in ["storm_calmed", "storm_protected"]:
 			game.weather_notice = result.message
 	return result
+
+
+static func _project_fleet_contacts(game: Opening, state: LiveWorld) -> void:
+	if state.port_id != -1 or not game.fleet_contacts.has_live_clock():
+		return
+	state.sampled_day = state.elapsed_days
+	state.set_meta(AI.CONTACT_ORIGIN, Voyage.position(state))
+	for fleet: Dictionary in state.ai_fleets.values():
+		if fleet.mode != "at_sea":
+			continue
+		var cell: Array = fleet.position
+		var pose := game.fleet_contacts.fleet_pose(fleet.id, game._sea_days)
+		if pose.is_empty():
+			fleet.mode = "inactive"
+			fleet.encounterable = false
+		else:
+			var at: Vector2 = pose.position
+			fleet.position = [at.x, at.y]
+			fleet.encounterable = fleet.encounterable and pose.encounterable
+		state.fleet_cells[fleet.id] = {"cell": cell, "projected": fleet.position, "hidden": pose.is_empty()}
 
 
 static func _sea_command(game: Opening, state: World, cmd_id: String, payload: Dictionary) -> Dictionary:
@@ -889,16 +969,7 @@ static func _sea_command(game: Opening, state: World, cmd_id: String, payload: D
 			var target := ship_idx if payload.has("ship_idx") else -1
 			return Negotiation.trade_supply(state, fleet_id, request, target)
 		"negotiate_tribute": return Negotiation.demand_tribute(state, fleet_id)
-		"negotiate_battle":
-			var order := Negotiation.engage_battle(state, fleet_id)
-			if order.ok:
-				var wind: Dictionary = order.battle.wind
-				var battle := HexBattle.start(state, {"fleet_id": fleet_id, "gold": order.battle.gold},
-					{"wind_direction": roundi(float(wind.direction) * 0.75), "wind_force": wind.strength})
-				if battle == null:
-					return {"ok": false, "code": "battle_unavailable"}
-				order.battle_engine = battle
-			return order
+		"negotiate_battle": return Negotiation.engage_battle(state, fleet_id)
 		"negotiate_withdraw": return Negotiation.withdraw(state, fleet_id)
 	return {"ok": false, "code": "invalid_command"}
 
@@ -939,19 +1010,18 @@ func world_fleets_near(game: Opening, ship_pos: Vector2, radius := 18.0) -> Arra
 	if not ship_pos.is_finite() or not is_finite(radius) or radius < 0.0:
 		return contacts
 	var live := _session(game)
+	var navigation := _fleet_navigation(game, live)
 	var at := Vector2(fposmod(ship_pos.x, Catalog.WIDTH), ship_pos.y)
-	var query := World.new()
-	query.position = [floori(at.x), floori(at.y)]
-	query.ai_fleets = live.world.ai_fleets
-	query.officers = live.world.officers
-	# The domain broad phase uses cells. Refine the radius from the exact chart position.
-	for contact: Dictionary in AI.nearby(query, radius + sqrt(2.0)):
+	var query := LiveWorld.new()
+	_set_position(query, at)
+	query.ai_fleets = navigation.ai_fleets.duplicate(true)
+	query.officers = live.world.officers.duplicate()
+	_read_reformed_commanders(game, query)
+	_project_fleet_contacts(game, query)
+	query.set_meta(AI.CONTACT_ORIGIN, at)
+	for contact: Dictionary in AI.nearby(query, radius):
 		if game.recruit_roster.is_hired(contact.commander_id):
 			continue
 		var report := Voyage.location_report(at, Voyage.point(contact.position))
-		if report.distance_tiles <= radius:
-			contacts.append(contact.merged(report).merged({"distance": report.distance_tiles,
-				"nation_name": AI.FLAG_NAMES[contact.nation], "encounterable": true}, true))
-	contacts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a.id < b.id if a.distance == b.distance else a.distance < b.distance)
+		contacts.append(contact.merged(report).merged({"nation_name": AI.FLAG_NAMES[contact.nation], "encounterable": true}))
 	return contacts

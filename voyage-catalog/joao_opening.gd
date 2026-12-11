@@ -81,6 +81,9 @@ const SUPPLY_SCALE := 10
 const SUPPLY_NAMES := {"water": "淡水", "food": "粮食", "materials": "资材", "ammo": "炮弹"}
 const STARTING_SAILORS := 20
 const MAX_SAILORS := 30 # Hermes II's berth limit in the MD hiring counter.
+const TAVERN_BOTTLE_PRICE := 3
+const TAVERN_BOTTLE_LIMIT := 50
+const WAITRESS_VISIT_PRICE := 10
 const SHORTAGE_GRACE := 6
 # Crew counts from the controlled ROM runs, including the starting complement.
 const WATER_SHORTAGE_CREW := [20, 17, 11, 6, 3, 1, 0]
@@ -90,6 +93,7 @@ const MAX_SHORTAGE_PROGRESS := SHORTAGE_GRACE + 5 # Water-only depletion lasts f
 # Scale the Lisbon–Seville path to the captured 35 hours sailing plus dock entry.
 const DISTANCE_PER_CLOCK_TICK := 0.654
 const FIRST_DEPARTURE_TICK := 36
+const FIRST_LISBON_DEPARTURE_TICKS := 10
 const STOWAWAY_TRIGGER_DAYS := 3
 const STOWAWAY_NOT_STARTED := -1
 const STOWAWAY_JOINED := -2
@@ -253,6 +257,9 @@ const PARTNER_LOYALTY := [
 var _choosing_fortune_partner := false
 var host_affection := {}
 var _host_conversation_port := -1
+var _tavern_service := ""
+var _tavern_quantity := 1
+var _tavern_ship := -1
 var _shared_finding_today := false
 var devotion_luck := -1
 var prayed_this_visit := false
@@ -272,7 +279,7 @@ func local_host() -> Dictionary:
 	for host: Dictionary in TAVERN_HOSTS.data:
 		var flags := int(host.flags)
 		if int(host.port) == port and flags & 8 and not (flags & 64):
-			return host
+			return host.merged({"name": "露琪亚"}, true) if port == 0 else host
 	return {}
 
 
@@ -355,14 +362,12 @@ func love_fortune() -> String:
 
 
 func _offer_host_conversation(options: Array[Dictionary]) -> void:
-	if location == "inn":
-		if not _visited_mother or not facility_open(1): return
-	elif not location.ends_with("_room") or seville_slot != 1 or not facility_open(1):
+	if not _at_tavern_counter():
 		return
 	var host := local_host()
 	if host.is_empty() or captain_id == "catalina": return
 	if _host_conversation_port != current_port_id():
-		_offer(options, "host_visit", "请%s喝一杯 · 10 金币" % host.name)
+		_offer(options, "host_visit", "请%s喝一杯 · %d 金币" % [host.name, WAITRESS_VISIT_PRICE])
 		return
 	_offer(options, "host_leave", "结束交谈")
 	var has_story := false
@@ -664,7 +669,9 @@ var naval: NavalBattle
 var fleet_battle: NavalBattle
 var fleet_contacts := FleetContacts.new(FleetCatalog.voyages(), recruit_roster)
 var fleet_defeated := false
+const MOORING_LIMIT := 10
 var fleet_prizes: Array[Dictionary] = []
+var moored_ships: Dictionary = {}
 var _fleet_hull := -1
 var _fleet_ammo := -1
 var _fleet_guns := -1
@@ -791,6 +798,10 @@ func _residence_open(tick: int) -> bool:
 			return true
 		if nagasaki.stage == Nagasaki.TO_NAGASAKI:
 			return true
+		if massawa.stage == Massawa.PIETRO_REQUEST:
+			return true
+		if finale.stage == Finale.RETURN_LISBON:
+			return true
 		return not _departed and _tavern_gift and not _visited_mother and tick >= MOTHER_VISIT_TICK
 	if captain_id=="otto" and current_port_id()==1 and otto.stage==Otto.APPOINTMENT and not otto.challenged:return true
 	if captain_id=="ali" and current_port_id()==0:return ali.stage==Ali.DUCHESS
@@ -826,6 +837,7 @@ func _facility_tick(slot := -1) -> int:
 func _begin_facility_visit(slot: int, street: String, cost: int) -> void:
 	_visit_sequence += 1
 	market_trade_blocked = false
+	_reset_tavern_service()
 	var place := daily_place()
 	if not place.is_empty() and cost > 0:
 		daily_visits[place] = int(daily_visits.get(place, 0)) + 1
@@ -836,9 +848,10 @@ func _begin_facility_visit(slot: int, street: String, cost: int) -> void:
 			int(daily_visits.get(place, 0)), _bank_elapsed_days, seville_tick)}
 
 
-func _finish_facility_visit(wake_tick := -1) -> void:
+func _finish_facility_visit(wake_tick := -1, departure_ticks := 0) -> void:
 	var cost := 0
 	market_trade_blocked = false
+	_reset_tavern_service()
 	if not _active_visit.is_empty():
 		facility_return_cell = _active_visit.return_cell
 		if not _active_visit.clock_committed:
@@ -847,6 +860,11 @@ func _finish_facility_visit(wake_tick := -1) -> void:
 	if wake_tick >= 0:
 		_advance_bank_calendar(1)
 		seville_tick = wake_tick
+	elif departure_ticks > 0:
+		var departure := seville_tick + maxi(cost, departure_ticks)
+		if departure >= DAY_TICKS:
+			_advance_bank_calendar(1)
+		seville_tick = departure % DAY_TICKS
 	elif seville_tick + cost >= DAY_TICKS:
 		_advance_bank_calendar(1)
 		seville_tick = 0
@@ -1155,7 +1173,11 @@ func actions() -> Array[Dictionary]:
 	if tavern_page >= 0:
 		_offer(result, "missing_next", "继续")
 		return result
-	if not recruitment_port().is_empty() and balance>=10:_offer(result,"tavern_drink","请水手喝酒 · 10 金币")
+	if _at_tavern_counter():
+		_offer_tavern_services(result)
+		if not _tavern_service.is_empty():
+			_offer(result, "back", "回到港区")
+			return result
 	match location_kind():
 		"summons", "inn_intro": _offer(result, "next", "继续")
 		"street": _offer(result, "go_home", "回家见父亲")
@@ -1255,7 +1277,6 @@ func actions() -> Array[Dictionary]:
 	if at_worship_counter():
 		_offer(result, "worship_pray", "礼拜")
 		_offer(result, "worship_donate", "捐款")
-	_offer_host_conversation(result)
 	_offer_outfitter(result)
 	_offer_guild_jobs(result)
 	if treasure_guild_open():_offer(result,"treasure_clue","打听王室寻宝委托")
@@ -1836,6 +1857,14 @@ func _offer_departure(list: Array[Dictionary], label: String) -> void:
 
 
 func act(action_id: String, inn_hour: int = 8, donation: int = 0, ship_name_input := "") -> bool:
+	if action_id == "tavern_drink" or action_id.begins_with("tavern_drink_"):
+		var bottles := "1" if action_id == "tavern_drink" else action_id.trim_prefix("tavern_drink_")
+		return bottles.is_valid_int() and _buy_tavern_round(bottles.to_int())
+	if action_id.begins_with("dismiss_sailor_"):
+		var count := action_id.trim_prefix("dismiss_sailor_")
+		return count.is_valid_int() and dismiss_sailors(count.to_int(), maxi(0, _tavern_ship))
+	if action_id == "host_visit":
+		return _visit_waitress()
 	if action_id == "inn_sleep":
 		action_id = "inn_stay"
 	elif action_id == "back" and location.ends_with("_room"):
@@ -1887,13 +1916,6 @@ func _act_authorized(action_id: String, inn_hour: int, donation: int, ship_name_
 		return _wait_for_opening(denied_slot if denied_slot >= 0 else _room_slot(location, seville_slot))
 	if action_id == "sell_all_cargo":
 		return _sell_all_cargo()
-	if action_id == "host_visit":
-		if balance < 10:
-			last_receipt = "请客需要 10 金币，你带的钱不够。"
-		else:
-			balance -= 10
-			_host_conversation_port = current_port_id()
-		return true
 	if action_id == "host_no_story":
 		last_receipt = "等你在旅途中有了新发现，再来讲给我听吧。"
 		return true
@@ -1905,6 +1927,9 @@ func _act_authorized(action_id: String, inn_hour: int, donation: int, ship_name_
 		return true
 	_host_conversation_port = -1
 	if action_id == "host_leave": return true
+	if ((action_id.begins_with("tavern_") and action_id != "tavern_gift") or action_id in ["hire_sailors", "dismiss_sailors"]) \
+			and _at_tavern_counter():
+		return _act_tavern_service(action_id)
 	if action_id == "cancel_partner" or action_id.begins_with("read_partner_"):
 		_choosing_fortune_partner = false
 		if action_id != "cancel_partner":
@@ -1948,11 +1973,6 @@ func _act_authorized(action_id: String, inn_hour: int, donation: int, ship_name_
 		return true
 	if action_id.begins_with("court_"):
 		return _court_action(action_id, ship_name_input)
-	if action_id=="tavern_drink":
-		balance-=10
-		last_receipt="酒馆收取了 10 金币。"
-		_announce_court_invitation(1)
-		return true
 	if not ali.scene.is_empty():
 		var effect := ali.advance(action_id,self)
 		if effect=="repairs":_commissioned=true
@@ -2319,8 +2339,10 @@ func _depart() -> void:
 			seville_slot = 3
 		return
 	var legacy_departure := not _visit_is_current() or bool(_active_visit.clock_committed)
+	var first_lisbon_departure := not _departed and captain_id == "joao" and location == "pier"
 	if _visit_is_current():
-		_finish_facility_visit()
+		# The first free-sail checkpoint includes the opening lead-in from the office clock.
+		_finish_facility_visit(-1, FIRST_LISBON_DEPARTURE_TICKS if first_lisbon_departure and not legacy_departure else 0)
 	if not _departed:
 		# Preserve the first voyage clock in pier checkpoints that predate visits.
 		if captain_id == "joao":
@@ -2528,7 +2550,7 @@ func hold_capacity() -> int:
 	return int(_flagship_class().get("hold", HOLD_SPACE))
 
 func hold_free() -> int:
-	return maxi(0,hold_capacity() - hold_used())
+	return ship_hold_space(0)
 
 
 var _materials_tenths := 0
@@ -2638,14 +2660,60 @@ func merchant_capacity() -> int:
 
 const MANIFEST_SLOTS := 5
 const ALL_SHIPS := -1
+const MARKET_CHECKOUT_SHIP := -2
+var _market_checkout_ship := ALL_SHIPS
 
 func ship_manifest(index: int) -> Dictionary:
 	return cargo if index==0 else fleet_prizes[index-1].cargo
 
 func ship_hold_space(index: int) -> int:
-	if index==0:return hold_free()
-	var ship:=fleet_prizes[index-1]
-	return maxi(0,_escort_capacity(ship)-_manifest_units(ship.cargo)-ship_supply_space(index))
+	return maxi(0, _ship_hold_remaining(index))
+
+
+func _ship_hold_remaining(index: int) -> int:
+	if index == 0:
+		return hold_capacity() - hold_used()
+	var ship := fleet_prizes[index - 1]
+	return _escort_capacity(ship) - _manifest_units(ship.cargo) - ship_supply_space(index)
+
+
+## Commodities use units. Supplies use tenths of a barrel, with whole barrels for materials and ammunition.
+@warning_ignore("integer_division")
+func town_transfer_limit(source: int, target: int, item: String) -> int:
+	if is_at_sea() or not _can_use_port_services() or voyage_lost or source == target \
+			or source < 0 or target < 0 or source > fleet_prizes.size() or target > fleet_prizes.size():
+		return 0
+	var space := _ship_hold_remaining(target)
+	if space < 0:
+		return 0
+	if SUPPLY_NAMES.has(item):
+		var stock := ship_supply(source, item)
+		if item in ["water", "food"]:
+			# Partial barrels share the same hold space as the supply already aboard.
+			var remainder := ship_supply(target, item) % SUPPLY_SCALE
+			return mini(stock, (space + 1) * SUPPLY_SCALE - 1 - remainder)
+		return mini(stock / SUPPLY_SCALE, space) * SUPPLY_SCALE
+	if not item.is_valid_int() or item != str(item.to_int()) or item.to_int() not in range(MARKET_DATA.data.names.size()):
+		return 0
+	var manifest := ship_manifest(target)
+	if not manifest.has(item) and manifest.size() >= MANIFEST_SLOTS:
+		return 0
+	return mini(int(ship_manifest(source).get(item, 0)), space)
+
+
+func transfer_town_cargo(source: int, target: int, item: String, quantity: int) -> bool:
+	if quantity <= 0 or quantity > town_transfer_limit(source, target, item):
+		return false
+	if SUPPLY_NAMES.has(item):
+		if item in ["materials", "ammo"] and quantity % SUPPLY_SCALE != 0:
+			return false
+		_set_ship_supply(source, item, ship_supply(source, item) - quantity)
+		_set_ship_supply(target, item, ship_supply(target, item) + quantity)
+	else:
+		_change_manifest(ship_manifest(source), item.to_int(), -quantity)
+		_change_manifest(ship_manifest(target), item.to_int(), quantity)
+	_departure_confirmation = _departure_confirmation and _ready_to_depart()
+	return true
 
 func ship_supply_space(index: int) -> int:
 	var occupied := 0
@@ -2735,9 +2803,23 @@ func market_buy_rows() -> Array[Dictionary]:
 	for good: Dictionary in market_goods():
 		if good.buy <= 0:
 			continue
-		var quote := trade_quote(int(good.id), true, MAX_BALANCE)
+		var quote := trade_quote(int(good.id), true, MAX_BALANCE, ALL_SHIPS)
 		rows.append(good.merged({"price": good.buy, "limit": quote.units, "total_gold": quote.total}))
 	return rows
+
+
+func market_buy_slot_ids() -> Array:
+	# Offers are stored in the native row order, with the specialty in its own slot.
+	var offers: Dictionary = MarketRates.RULES.data.ports[current_port_id()].offers
+	return offers.keys().map(func(id: String): return int(id))
+
+
+## The ledger's existing two-argument buy signal settles synchronously in its host.
+func with_market_checkout_ship(ship: int, checkout: Callable) -> void:
+	var previous := _market_checkout_ship
+	_market_checkout_ship = ship
+	checkout.call()
+	_market_checkout_ship = previous
 
 
 func market_sell_rows() -> Array[Dictionary]:
@@ -2819,9 +2901,11 @@ func market_terms_text() -> String:
 	return terms
 
 
-func trade_quote(id: int,buying: bool,requested: int,selected:=ALL_SHIPS) -> Dictionary:
+func trade_quote(id: int,buying: bool,requested: int,selected:=MARKET_CHECKOUT_SHIP) -> Dictionary:
 	if market_trade_blocked or requested <= 0 or trading_port().is_empty() or id < 0 or id >= MARKET_DATA.data.names.size():
 		return {"units": 0, "total": 0, "lots": [], "cash_after": balance}
+	if selected == MARKET_CHECKOUT_SHIP:
+		selected = _market_checkout_ship if buying else ALL_SHIPS
 	return _plan_trade(id, buying, requested, selected, balance, _trade_rate_snapshot(current_port_id()))
 
 
@@ -2875,7 +2959,7 @@ func trade_limit(id: int,buying: bool,selected:=ALL_SHIPS) -> int:
 func trade(id: int,buying: bool,quantity: int,selected:=ALL_SHIPS) -> bool:
 	return not settle_trade(id,buying,quantity,selected).is_empty()
 
-func settle_trade(id: int,buying: bool,quantity: int,selected:=ALL_SHIPS) -> Dictionary:
+func settle_trade(id: int,buying: bool,quantity: int,selected:=MARKET_CHECKOUT_SHIP) -> Dictionary:
 	var quote:=trade_quote(id,buying,quantity,selected)
 	if quantity<=0 or quote.units!=quantity:return {}
 	var cash_before := balance
@@ -2897,15 +2981,118 @@ func _commit_trade_lots(id: int, buying: bool, lots: Array) -> void:
 		market_rates.record_trade(port,id,buying,lot.units,lot.price,commerce)
 
 
+func _at_tavern_counter() -> bool:
+	return (location == "inn" or location.ends_with("_room")) and _open_facility_slot() == 1 and _port_interaction_available()
+
+
+func _reset_tavern_service() -> void:
+	_tavern_service = ""
+	_tavern_quantity = 1
+	_tavern_ship = -1
+
+
+func _offer_tavern_services(options: Array[Dictionary]) -> void:
+	match _tavern_service:
+		"drinks":
+			_offer(options, "tavern_drink_%d" % _tavern_quantity,
+				"请喝 %d 瓶 · %d 金币" % [_tavern_quantity, TAVERN_BOTTLE_PRICE * _tavern_quantity])
+			_offer_tavern_quantity(options, TAVERN_BOTTLE_LIMIT, "瓶")
+		"dismiss":
+			if _tavern_ship < 0:
+				for ship in cargo_ships(ALL_SHIPS, true):
+					if dismiss_limit(ship) > 0:
+						var name := ship_name if ship == 0 else str(fleet_prizes[ship - 1].name)
+						_offer(options, "tavern_dismiss_ship_%d" % ship, name)
+			else:
+				var limit := dismiss_limit(_tavern_ship)
+				if limit > 0:
+					var name := ship_name if _tavern_ship == 0 else str(fleet_prizes[_tavern_ship - 1].name)
+					_offer(options, "dismiss_sailor_%d" % _tavern_quantity,
+						"%s · 解雇 %d 名水手" % [name, _tavern_quantity])
+					_offer_tavern_quantity(options, limit, "名")
+				_offer(options, "dismiss_sailors", "重新选择船只")
+		"waitress":
+			_offer_host_conversation(options)
+		"":
+			_offer(options, "tavern_drinks", "请水手喝酒 · 每瓶 %d 金币" % TAVERN_BOTTLE_PRICE)
+			_offer(options, "hire_sailors", "雇用水手")
+			_offer(options, "dismiss_sailors", "解雇水手")
+			var host := local_host()
+			if not host.is_empty() and captain_id != "catalina":
+				_offer(options, "tavern_waitress", "与%s交谈" % host.name)
+	if not _tavern_service.is_empty():
+		_offer(options, "tavern_services", "返回酒馆柜台")
+
+
+func _offer_tavern_quantity(options: Array[Dictionary], limit: int, unit: String) -> void:
+	for step in [-1, 1, 10]:
+		var count := _tavern_quantity + int(step)
+		if count >= 1 and count <= limit:
+			_offer(options, "tavern_quantity_%d" % count, "%+d %s · %d %s" % [step, unit, count, unit])
+
+
+func _act_tavern_service(action_id: String) -> bool:
+	match action_id:
+		"tavern_drinks", "tavern_waitress":
+			_reset_tavern_service()
+			_tavern_service = action_id.trim_prefix("tavern_")
+		"hire_sailors":
+			_tavern_service = "recruit" if _ship else ""
+			if not _ship:
+				last_receipt = "请先领船，再雇用水手。"
+		"dismiss_sailors":
+			_reset_tavern_service()
+			_tavern_service = "dismiss"
+			if not cargo_ships(ALL_SHIPS, true).any(func(ship: int): return dismiss_limit(ship) > 0):
+				last_receipt = "舰队没有可解雇的水手。"
+		"tavern_services":
+			_reset_tavern_service()
+		_:
+			if action_id.begins_with("tavern_dismiss_ship_"):
+				_tavern_ship = action_id.trim_prefix("tavern_dismiss_ship_").to_int()
+				_tavern_quantity = 1
+			elif action_id.begins_with("tavern_quantity_"):
+				_tavern_quantity = action_id.trim_prefix("tavern_quantity_").to_int()
+			else:
+				return false
+	return true
+
+
+func _buy_tavern_round(bottles: int) -> bool:
+	if not _at_tavern_counter() or bottles < 1 or bottles > TAVERN_BOTTLE_LIMIT:
+		return false
+	var cost := TAVERN_BOTTLE_PRICE * bottles
+	if balance < cost:
+		last_receipt = "请水手喝酒需要 %d 金币，现款不足。" % cost
+		return true
+	balance -= cost
+	last_receipt = "请水手喝了 %d 瓶酒，支付 %d 金币。" % [bottles, cost]
+	_announce_court_invitation(1)
+	return true
+
+
+func _visit_waitress() -> bool:
+	if not _at_tavern_counter() or captain_id == "catalina" or local_host().is_empty() or _host_conversation_port == current_port_id():
+		return false
+	if balance < WAITRESS_VISIT_PRICE:
+		last_receipt = "请客需要 %d 金币，你带的钱不够。" % WAITRESS_VISIT_PRICE
+	else:
+		balance -= WAITRESS_VISIT_PRICE
+		_tavern_service = "waitress"
+		_host_conversation_port = current_port_id()
+		last_receipt = ""
+	return true
+
+
 func recruitment_port() -> String:
-	if officer_facility() != 1: return ""
-	if location == "inn": return "lisbon" if _visited_mother else ""
-	return foreign_port()
+	if _tavern_service != "recruit" or officer_facility() != 1:
+		return ""
+	return "lisbon" if location == "inn" else foreign_port()
 
 
 @warning_ignore("integer_division")
 func hire_price() -> int:
-	if recruitment_port().is_empty(): return 0
+	if not _at_tavern_counter() or not _ship: return 0
 	return int(economy.port_state(current_port_id()).commerce) / 20 + 5
 
 
@@ -2931,6 +3118,33 @@ func hire_sailors(quantity: int, ship := 0) -> bool:
 	else:
 		var escort := fleet_prizes[ship-1]
 		_set_escort_crew(escort, int(escort.staff) + quantity)
+	return true
+
+
+func dismiss_limit(ship := 0) -> int:
+	if not _at_tavern_counter() or not _ship:
+		return 0
+	if ship == 0:
+		# Keep a crew aboard the flagship so it remains a valid in-port save.
+		return maxi(0, _sailors - 1)
+	return maxi(0, int(fleet_prizes[ship - 1].staff)) if ship > 0 and ship <= fleet_prizes.size() else 0
+
+
+func dismiss_sailors(quantity: int, ship := 0) -> bool:
+	if quantity <= 0 or quantity > dismiss_limit(ship):
+		return false
+	var name := ship_name
+	if ship == 0:
+		_sailors -= quantity
+	else:
+		var escort := fleet_prizes[ship - 1]
+		name = str(escort.name)
+		_set_escort_crew(escort, int(escort.staff) - quantity)
+	if _tavern_service == "dismiss":
+		_tavern_quantity = 1
+		if dismiss_limit(ship) == 0:
+			_tavern_ship = -1
+	last_receipt = "%s已解雇 %d 名水手。" % [name, quantity]
 	return true
 
 
@@ -3709,15 +3923,18 @@ func shipyard_menu_snapshot() -> Dictionary:
 			var card := vessel.duplicate()
 			var native := FleetYard.Shipyard.native_shipyard_model(vessel.type)
 			card.model = str(native.get("id", vessel.type))
+			var repair_card := card.duplicate()
+			var quote := fleet_yard_quote(vessel.id, "repair", 0, 0, "")
+			repair_card.status = "%d/100" % floori(100.0 * int(vessel.hull) / maxi(1, int(vessel.hull_max)))
+			repair_card.confirm = "一键修理"
+			if quote.is_empty():
+				repair_card.reason = "船体完好，无需修理"
+			else:
+				repair_card.price = int(quote.price)
+				repair_card.action = "fleet_yard_service"
+			repair.append(repair_card)
 			card.services = _shipyard_refits(vessel, native)
 			remodel.append(card)
-			var quote := fleet_yard_quote(vessel.id, "repair", 0, 0, "")
-			if not quote.is_empty():
-				card = card.duplicate()
-				card.price = int(quote.price)
-				card.action = "fleet_yard_service"
-				card.confirm = "一键修理"
-				repair.append(card)
 		var limit := economy.investment_limit(port, "industry", balance)
 		if limit > 0:
 			investment.append({"id": "industry", "name": "本港工业", "industry": industry,
@@ -3725,10 +3942,10 @@ func shipyard_menu_snapshot() -> Dictionary:
 				"action": "shipyard_invest", "confirm": "确认投资"})
 	var categories: Array[Dictionary] = [
 		_shipyard_category("build", "新造船", "icon_shipyard", build, "舰队船位已满" if not room_in_fleet else "本港暂不能建造新船"),
-		_shipyard_category("used", "买二手船", "icon_ship", used, "舰队船位已满" if not room_in_fleet else "本港暂无二手船"),
+		_shipyard_category("buy_used", "买二手船", "icon_ship", used, "舰队船位已满" if not room_in_fleet else "本港暂无二手船"),
+		_shipyard_category("repair", "船体修理", "icon_pier", repair, "舰队暂无可修理船只"),
 		_shipyard_category("sell", "卖船", "icon_market", sell, "舰队仅剩一艘船"),
 		_shipyard_category("remodel", "改造", "icon_sail", remodel, "舰队暂无可改造船只"),
-		_shipyard_category("repair", "修理", "icon_pier", repair, "舰队船只完好"),
 		_shipyard_category("invest", "工业投资", "icon_gold", investment, _shipyard_invest_reason(state)),
 	]
 	if not open:
@@ -3739,8 +3956,9 @@ func shipyard_menu_snapshot() -> Dictionary:
 		"materials": materials, "material": _fleet_yard.campaign_material, "notice": last_action_notice}
 
 
-func _snapshot_port_name() -> String:
-	var port := current_port_id()
+func _snapshot_port_name(port := -1) -> String:
+	if port < 0:
+		port = current_port_id()
 	if port == TOWN_IDS.massawa and massawa_restored():
 		return "阿克苏姆"
 	return str(discoveries.PORTS.data[port].name) if port >= 0 and port < discoveries.PORTS.data.size() else "本港"
@@ -3790,14 +4008,14 @@ func _shipyard_refits(vessel: Dictionary, native: Dictionary) -> Array[Dictionar
 				choice.price = int(native.base_price_unit)
 				rigs.append(choice)
 	return [
-		{"id": "layout", "name": "改舱容", "volume": int(native.get("volume", 0)),
-			"price": int(native.get("base_price_unit", 0)), "reason": "暂无此船的舱容图纸" if native.is_empty() else ""},
-		{"id": "arm", "name": "换武装火炮", "options": cannons, "current": vessel.installed_gun_kind,
+		{"id": "figurehead", "service": "figure", "name": "船首像", "options": figures, "current": vessel.figure},
+		{"id": "guns", "service": "arm", "name": "武装", "options": cannons, "current": vessel.installed_gun_kind,
 			"reason": "这艘船没有炮门" if int(vessel.gunports) == 0 else ""},
-		{"id": "figure", "name": "换船首像", "options": figures, "current": vessel.figure},
-		{"id": "sails", "name": "换帆装", "options": rigs, "current": rig,
-			"reason": "这艘船只适用原配帆装" if rigs.is_empty() else ""},
+		{"id": "layout", "name": "舱室分配", "volume": int(native.get("volume", 0)),
+			"price": int(native.get("base_price_unit", 0)), "reason": "暂无此船的舱容图纸" if native.is_empty() else ""},
 		{"id": "rename", "name": "更改船名", "price": 0},
+		{"id": "rig", "service": "sails", "name": "帆装", "options": rigs, "current": rig,
+			"reason": "这艘船只适用原配帆装" if rigs.is_empty() else ""},
 	]
 
 
@@ -4005,10 +4223,25 @@ func _arrive_used_yard(port: int) -> void:
 
 
 func _available_vessel_id(base_id: String) -> String:
+	return _unused_vessel_id(base_id, _reserved_vessel_ids())
+
+
+func _reserved_vessel_ids() -> Dictionary:
 	var reserved := _yard_fittings.duplicate()
 	for ship: Dictionary in fleet_prizes:
 		reserved[ship.id] = true
-	return _unused_vessel_id(base_id, reserved)
+	for dock: Array in moored_ships.values():
+		for ship: Dictionary in dock:
+			reserved[ship.id] = true
+	return reserved
+
+
+func next_captured_vessel_sequence(sequence: int) -> int:
+	for id: String in _reserved_vessel_ids():
+		var serial := id.trim_prefix("vessel-")
+		if serial != id and serial.is_valid_int():
+			sequence = maxi(sequence, serial.to_int() + 1)
+	return sequence
 
 
 static func _unused_vessel_id(base_id: String, reserved: Dictionary) -> String:
@@ -4026,6 +4259,98 @@ static func _set_escort_crew(ship: Dictionary, count: int) -> void:
 	ship.crew = count
 
 
+func moored_ships_at(port_id: int) -> Array[Dictionary]:
+	if moored_ships.has(port_id):
+		return moored_ships[port_id]
+	return []
+
+
+func moor_ship_issue(prize_index: int) -> String:
+	if not at_supply_pier() or _departure_confirmation:
+		return "请在出港所办理系留。"
+	if prize_index == -1:
+		return "旗舰不可系留。"
+	if prize_index < 0 or prize_index >= fleet_prizes.size() or fleet_prizes[prize_index].id == "flagship":
+		return "请选择一艘随队护航船。"
+	if moored_ships_at(current_port_id()).size() >= MOORING_LIMIT:
+		return "本港泊位已满。"
+	if not _mooring_hold_empty(fleet_prizes[prize_index]):
+		return "请先调走船上的货物和补给。"
+	return ""
+
+
+func moor_ship(prize_index: int) -> bool:
+	if not moor_ship_issue(prize_index).is_empty():
+		return false
+	var ship := fleet_prizes[prize_index]
+	var fittings: Dictionary = _yard_fittings.get(ship.id, {})
+	# The officers stay with the fleet. Preserve the ship's refits and watch settings in port.
+	fittings.erase("officers")
+	ship.fittings = fittings
+	_yard_fittings.erase(ship.id)
+	fleet_prizes.remove_at(prize_index)
+	var port := current_port_id()
+	var dock := moored_ships_at(port)
+	dock.append(ship)
+	moored_ships[port] = dock
+	return true
+
+
+func unmoor_ship(moored_index: int) -> bool:
+	if not at_supply_pier() or _departure_confirmation or 1 + fleet_prizes.size() >= NavalBattle.FLEET_LIMIT:
+		return false
+	var port := current_port_id()
+	var dock := moored_ships_at(port)
+	if moored_index < 0 or moored_index >= dock.size():
+		return false
+	var ship := dock[moored_index]
+	var fittings: Dictionary = ship.fittings
+	ship.erase("fittings")
+	if not fittings.is_empty():
+		_yard_fittings[ship.id] = fittings
+	dock.remove_at(moored_index)
+	if dock.is_empty():
+		moored_ships.erase(port)
+	fleet_prizes.append(ship)
+	return true
+
+
+func _mooring_hold_empty(ship: Dictionary) -> bool:
+	return _manifest_units(ship.cargo) == 0 and int(ship.ammo) == 0 \
+		and int(ship.get("water_tenths", 0)) == 0 and int(ship.get("food_tenths", 0)) == 0 \
+		and int(ship.get("materials_tenths", 0)) == 0
+
+
+func _restore_moored_ships(raw: Variant, active_ids: Dictionary) -> Variant:
+	if not raw is Dictionary:
+		return null
+	var ids := active_ids.duplicate()
+	var docks := {}
+	for key: Variant in raw:
+		# The in-memory keys are port IDs. JSON writes object keys as strings.
+		var port := str(key).to_int()
+		var bank: Variant = raw[key]
+		if str(key) != str(port) or port < 0 or port >= discoveries.PORTS.data.size() or docks.has(port) \
+				or not bank is Array or bank.is_empty() or bank.size() > MOORING_LIMIT:
+			return null
+		var dock: Array[Dictionary] = []
+		for saved: Variant in bank:
+			var ship := NavalBattle.restore_captured_ship(saved)
+			if ship.is_empty() or ship.id == "flagship" or ids.has(ship.id) or not _mooring_hold_empty(ship) \
+					or not _whole_number(saved.get("staff", 0), ship.crew_max):
+				return null
+			var fittings: Variant = _restore_yard_fittings({ship.id: saved.get("fittings", {})})
+			if fittings == null or fittings[ship.id].has("officers"):
+				return null
+			ship.fittings = fittings[ship.id]
+			FleetCatalog.restore_prize_type(ship)
+			_set_escort_crew(ship, int(saved.get("staff", 0)))
+			ids[ship.id] = true
+			dock.append(ship)
+		docks[port] = dock
+	return docks
+
+
 static func _valid_optional_ship_name(value: String) -> bool:
 	return not value.contains("\n") and not value.contains("\r") and value.strip_edges().length() <= 24
 
@@ -4035,6 +4360,10 @@ func receive_prize(source: Dictionary, ship_name_input := "") -> bool:
 		return false
 	var candidate := source.duplicate()
 	if not candidate.get("id", "") is String: return false
+	if captain_id == "joao" and finale.scene == "prize_pick" and str(candidate.get("id", "")).begins_with("martinez-prize-"):
+		# The finale records the prize at surrender, before it has a fleet position.
+		var model := FleetYard.Shipyard.campaign_model("md_ship_20")
+		candidate.merge({"type": model.id, "cell": [0, 0], "hull_max": Finale.PRIZE_HULL, "movement": model.movement})
 	candidate.id = _available_vessel_id(candidate.get("id", ""))
 	var prize := NavalBattle.restore_captured_ship(candidate)
 	if prize.is_empty(): return false
@@ -5013,7 +5342,8 @@ func to_save() -> Dictionary:
 		"shared_finding_today":_shared_finding_today, "host_affection":host_affection.duplicate(), "devotion_luck":devotion_luck,"prayed_this_visit":prayed_this_visit,
 		"paid_visit": "partner" if _choosing_fortune_partner else ("host" if _host_conversation_port >= 0 else ""),
 		"excavated_royal": _excavated_royal.duplicate(), "treasure_seed": treasure_seed,
-		"fleet_prizes": fleet_prizes.duplicate(true), "fleet_hull": _fleet_hull, "fleet_ammo": _fleet_ammo,
+		"fleet_prizes": fleet_prizes.duplicate(true), "moored_ships": moored_ships.duplicate(true),
+		"fleet_hull": _fleet_hull, "fleet_ammo": _fleet_ammo,
 		"fleet_class": _fleet_class, "fleet_guns": _fleet_guns,
 		"fleet_yard_contracts": _fleet_yard.save_campaign_contracts(),
 		"fleet_yard_material": _fleet_yard.campaign_material,
@@ -5463,7 +5793,6 @@ func restore(data: Dictionary) -> bool:
 	var next_fleet: NavalBattle
 	var prizes: Array[Dictionary] = []
 	var reserved_ids: Dictionary = fittings.duplicate()
-	var fleet_sailors := int(saved_sailors)
 	for captured: Variant in saved_fleet_prizes:
 		var owned := NavalBattle.restore_captured_ship(captured)
 		if owned.is_empty() or owned.id == "flagship": return false
@@ -5471,7 +5800,6 @@ func restore(data: Dictionary) -> bool:
 		reserved_ids[captured.id] = true
 		FleetCatalog.restore_prize_type(owned)
 		_set_escort_crew(owned, int(captured.get("staff", 0)))
-		fleet_sailors += owned.staff
 		prizes.append(owned)
 	var seen_ids := {}
 	for owned: Dictionary in prizes:
@@ -5482,12 +5810,13 @@ func restore(data: Dictionary) -> bool:
 			owned.id = _unused_vessel_id(owned.id, reserved_ids)
 			reserved_ids[owned.id] = true
 		seen_ids[owned.id] = true
+	var next_moorings: Variant = _restore_moored_ships(data.get("moored_ships", {}), seen_ids)
+	if next_moorings == null or (not data.ship and not next_moorings.is_empty()):
+		return false
 	# Older saves can retain fittings and officer posts after an escort leaves the fleet.
 	for vessel_id: String in fittings.keys():
 		if vessel_id != "flagship" and not seen_ids.has(vessel_id):
 			fittings.erase(vessel_id)
-	if not data.departed and saved_captain != "ali" and not promoted_in_port and fleet_sailors < legacy_sailors:
-		return false
 	if not stored_fleet.is_empty():
 		if data.location != "sea" or saved_loss or saved_stowaway >= 0 or ledger.village_id >= 0 or not data.ship: return false
 		if next_otto.battle != null or not next_otto.scene.is_empty(): return false
@@ -5521,6 +5850,7 @@ func restore(data: Dictionary) -> bool:
 	camp_spring = shore[2]
 	fleet_defeated = saved_fleet_defeat
 	fleet_prizes = prizes
+	moored_ships = next_moorings
 	_fleet_hull = int(saved_fleet_hull)
 	_fleet_ammo = int(saved_fleet_ammo)
 	_fleet_class = saved_fleet_class
@@ -5558,6 +5888,7 @@ func restore(data: Dictionary) -> bool:
 	raid_charm_loss = int(data.get("raid_charm_loss",0))
 	raid_luck_loss = int(data.get("raid_luck_loss",0))
 	_host_conversation_port = -1
+	_reset_tavern_service()
 	_choosing_fortune_partner = false
 	_shared_finding_today = data.get("shared_finding_today", false)
 	host_affection = saved_affection.duplicate()

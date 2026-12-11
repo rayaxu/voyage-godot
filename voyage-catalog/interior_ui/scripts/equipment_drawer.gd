@@ -5,11 +5,13 @@ signal action_requested(action_id: String)
 signal closed()
 
 const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
+const Outfitter := preload("res://outfitter.gd")
 const SLOTS := {"weapon": "佩剑 / 武器", "armor": "护甲 / 防具"}
 const REMOVE_ACTIONS := {"weapon": "unequip", "armor": "unequip_armor"}
 
 var _data: Dictionary = {}
 var _slot_labels: Dictionary[String, Label] = {}
+var _slot_icons: Dictionary[String, TextureRect] = {}
 var _items: VBoxContainer
 var _close_button: Button
 
@@ -65,9 +67,14 @@ func _build() -> void:
 		card.theme_type_variation = "InsetPanel"
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slots.add_child(card)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		card.add_child(row)
+		_slot_icons[slot] = _add_icon(row)
 		var text := VBoxContainer.new()
 		text.add_theme_constant_override("separation", 2)
-		card.add_child(text)
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(text)
 		text.add_child(_label(SLOTS[slot], 12, InteriorSkin.COL_SEPIA))
 		var value := _label("", 16, InteriorSkin.COL_CRIMSON)
 		value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -95,9 +102,10 @@ func _refresh() -> void:
 		var equipped := str(_data.get(slot, ""))
 		_slot_labels[slot].text = "空置" if equipped.is_empty() else equipped
 		_slot_labels[slot].tooltip_text = equipped
+		_slot_icons[slot].texture = null if equipped.is_empty() else _item_texture(equipped)
 
 	var shown_equipment: Array[String] = []
-	for item: Dictionary in _data.get("items", []):
+	for item: Dictionary in _pack_items():
 		var item_name := str(item.get("name", ""))
 		var slot := str(item.get("slot", ""))
 		if item_name.is_empty():
@@ -114,6 +122,29 @@ func _refresh() -> void:
 		_items.add_child(_label("行囊为空", 14, InteriorSkin.COL_SEPIA))
 
 
+func _pack_items() -> Array:
+	var items: Array = _data.get("items", []).duplicate()
+	# The opening view supplies the equipment actions in its snapshot. Read the
+	# same host's pack for held items such as tools, consumables and gifts.
+	var host := get_parent()
+	while host != null:
+		if "game" in host:
+			var game: Variant = host.get("game")
+			if game is RefCounted and game.has_method("equipment_summary") and "inventory" in game:
+				var represented := {}
+				for item: Dictionary in items:
+					represented[str(item.get("name", ""))] = true
+				var counts := {}
+				for item_name: String in game.inventory:
+					if not represented.has(item_name):
+						counts[item_name] = int(counts.get(item_name, 0)) + 1
+				for item_name: String in counts:
+					items.append({"name": item_name, "count": counts[item_name]})
+				break
+		host = host.get_parent()
+	return items
+
+
 func _add_item(item: Dictionary, item_name: String, slot: String, equipped: bool) -> void:
 	var card := PanelContainer.new()
 	card.theme_type_variation = "InsetPanel"
@@ -121,6 +152,7 @@ func _add_item(item: Dictionary, item_name: String, slot: String, equipped: bool
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	card.add_child(row)
+	_add_icon(row).texture = _item_texture(item_name)
 	var item_label := _label(item_name, 14, InteriorSkin.COL_INK)
 	item_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	item_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -144,6 +176,35 @@ func _add_item(item: Dictionary, item_name: String, slot: String, equipped: bool
 	button.tooltip_text = button.text + item_name
 	button.pressed.connect(func(): action_requested.emit(action_id))
 	row.add_child(button)
+
+
+func _add_icon(row: HBoxContainer) -> TextureRect:
+	var frame := PanelContainer.new()
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = InteriorSkin.COL_PAPER_DK
+	style.border_color = InteriorSkin.COL_BRASS.darkened(0.21)
+	style.set_border_width_all(1)
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		style.set_content_margin(side, 3)
+	frame.add_theme_stylebox_override("panel", style)
+	row.add_child(frame)
+
+	var icon := TextureRect.new()
+	icon.name = "ItemIcon"
+	icon.custom_minimum_size = Vector2(Outfitter.ICON_SIZE, Outfitter.ICON_SIZE)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(icon)
+	return icon
+
+
+func _item_texture(item_name: String) -> Texture2D:
+	var texture := Outfitter.icon_texture(item_name)
+	return texture if texture != null else Outfitter.icon_texture(Outfitter.PACK_ICON)
 
 
 func _action(caption: String) -> Button:
