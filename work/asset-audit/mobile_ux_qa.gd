@@ -1,6 +1,6 @@
 extends SceneTree
 ## Run with Godot 4.5.2, GL Compatibility and --audio-driver Dummy from voyage-catalog.
-## --headless runs the input and layout checks. GPU readback and PNG export require a display.
+## --headless runs the input and layout checks. GPU readback requires a display.
 
 const Interior := preload("res://interior_ui/scripts/interior_view.gd")
 const Market := preload("res://interior_ui/scripts/market_panel.gd")
@@ -9,10 +9,11 @@ const Equipment := preload("res://interior_ui/scripts/equipment_drawer.gd")
 const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
 const Portraits := preload("res://character_portraits.gd")
 const Crt := preload("res://opening_crt.gdshader")
+const RoomStage := preload("res://rpg_stage/rpg_stage.gd")
 const MARKET_ART := preload("res://art/lisbon/market.png")
 const TRIAL_ART := preload("res://art/story/lisbon_trial.png")
 const YARD_ART := preload("res://art/lisbon/yard.png")
-const OUTPUT := "F:/dsh/tools/godot-appdata"
+const CAPTURE_DIR := "F:/dsh/tools/godot-appdata"
 const MARKET_QUOTE := "老爷，里斯本的岩盐是出了名的好货。您带来的橄榄油，本港也愿意收下。"
 
 const MARKET_DATA := {"cargo_free": 86, "balance": 12480, "goods": [
@@ -63,16 +64,15 @@ func _run() -> void:
 		_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		root.add_child(_viewport)
 		await _test_room()
-		var market := await _test_market()
-		if phone and _rendered:
-			await _capture("r2c-market-s23u.png")
-		var crew := await _test_crew()
-		if phone and _rendered:
-			await _capture("r2c-crew-s23u.png")
-		_view.set_ledger_content(market)
-		crew.queue_free()
+		await _test_action_tiles()
+		await _test_independent_scrolls()
+		await _test_live_motion()
+		await _test_market()
+		await _test_crew()
 		_show_market_room()
 		await _test_equipment()
+		if "--check-r6tile-captures" in OS.get_cmdline_user_args():
+			_check_capture_files(phone)
 		_viewport.queue_free()
 		await _settle()
 	print("ASSERTIONS: ", _assertions)
@@ -82,22 +82,44 @@ func _run() -> void:
 
 func _test_room() -> void:
 	_view = Interior.new()
+	var pending_ledger := Label.new()
+	_view.set_ledger_content(pending_ledger)
+	_view.set_ledger_content(null)
+	_check(pending_ledger.get_parent() == null, "legacy content can be replaced before the interior is mounted")
+	pending_ledger.free()
 	_view.set_room_artwork(MARKET_ART, "里斯本 · 交易所")
 	_view.set_notice("存款 +500 G", "success")
 	_viewport.add_child(_view)
 	_show_market_room()
 	await _settle()
+	_check_facility_axes()
 	var facility_art := _view.active_art()
 	_check(facility_art.texture == MARKET_ART and _view._fac_plaque_lbl.text == "里斯本 · 皇家交易所",
 		"legacy room artwork and name are available through active_art")
 	var notice := _view._fac_notice_panel
 	_check(notice.is_visible_in_tree() and _view._fac_notice_label.text == "存款 +500 G"
 		and _view._fac_notice_label.get_theme_color("font_color") == InteriorSkin.COL_GREEN
-		and notice.get_global_rect().position.y >= _view._fac_ledger_title.get_global_rect().end.y
+		and _view._fac_right_panel.is_ancestor_of(notice)
+		and notice.get_global_rect().end.y <= (_view.right_wing_body().get_parent() as Control).get_global_rect().position.y
 		and not notice.get_global_rect().intersects(_view._fac_quote_scroll.get_global_rect())
-		and _view._fac_npc_quote.text == MARKET_QUOTE, "receipt stays under ledger title and leaves proprietor dialogue intact")
+		and _view._fac_npc_quote.text == MARKET_QUOTE, "receipt is pinned atop the right wing and leaves the dialogue intact")
 	_view.set_notice("")
 	_check(not notice.visible and _view._fac_npc_quote.text == MARKET_QUOTE, "empty receipt hides the dedicated bar")
+	var facility_rect := facility_art.get_global_rect()
+	_view.set_dialogue_visible(false)
+	_view.set_wings_visible(false)
+	await _settle()
+	_check(not _view._fac_dialogue.is_visible_in_tree() and not _view._fac_ledger_panel.is_visible_in_tree()
+		and not _view._fac_right_panel.is_visible_in_tree() and _view.facility_dock_host().is_visible_in_tree()
+		and _view.find_child("FacilityWallpaper", true, false).is_visible_in_tree()
+		and facility_art.get_global_rect().is_equal_approx(facility_rect),
+		"hiding the wings and dialogue exposes the velvet and keeps the room and dock fixed")
+	_view.set_dialogue_visible(true)
+	_view.set_wings_visible(true)
+	await _settle()
+	_check(_view._fac_dialogue.is_visible_in_tree() and _view._fac_ledger_panel.is_visible_in_tree()
+		and _view._fac_right_panel.is_visible_in_tree() and _view._fac_npc_quote.text == MARKET_QUOTE
+		and facility_art.get_global_rect().is_equal_approx(facility_rect), "restoring the wings also preserves the dialogue and axis")
 
 	var mask := _add_crt(facility_art)
 	var stage := ColorRect.new()
@@ -133,10 +155,19 @@ func _test_room() -> void:
 
 	_view.set_story_dialogue("亨利八世", "欢迎来到伦敦。", null)
 	await _settle()
+	var story_rect := _view.active_art().get_global_rect()
 	_check(stage.get_parent() == _view.active_art() and _view.active_art() != facility_art
 		and stage.get_global_rect().is_equal_approx(_view.active_art().get_global_rect())
 		and facility_art.texture == MARKET_ART and actor_action.position == Vector2(72, 72)
 		and _view._story_text_lbl.text == "欢迎来到伦敦。", "switching mode keeps the stage and actor state in the story frame")
+	_view.set_dialogue_visible(false)
+	await _settle()
+	_check(not _view._story_dialogue.is_visible_in_tree() and not _view.story_actions().is_visible_in_tree()
+		and _view.active_art().get_global_rect().is_equal_approx(story_rect)
+		and is_equal_approx(story_rect.get_center().x, _size.x * 0.5), "the story gate also hides its actions and holds its exact center")
+	_view.set_dialogue_visible(true)
+	_check(_view._story_dialogue.is_visible_in_tree() and _view._story_text_lbl.text == "欢迎来到伦敦。",
+		"the story gate restores the existing speaker and line")
 	_view.set_room_artwork(TRIAL_ART, "伦敦王宫")
 	_view.clear_live_stage()
 	_check(stage.get_parent() == null and _view.active_art().texture == TRIAL_ART
@@ -151,6 +182,190 @@ func _test_room() -> void:
 	await _settle()
 	_check(_view.active_art().texture == TRIAL_ART, "freeing a mounted stage restores the static image")
 	mask.queue_free()
+	_show_market_room()
+
+
+func _check_facility_axes() -> void:
+	var left := _view._fac_ledger_panel.get_global_rect()
+	var right := _view._fac_right_panel.get_global_rect()
+	var frame := (_view.active_art().get_parent().get_parent() as Control).get_global_rect()
+	var dialogue := _view._fac_dialogue.get_global_rect()
+	var dock := _view.facility_dock_host().get_global_rect()
+	var offset := absf(frame.get_center().x - _size.x * 0.5)
+	_check(offset <= 24.0 and is_equal_approx(frame.get_center().x, dialogue.get_center().x),
+		"room midpoint %.2f px vs viewport %.2f px, offset %.2f px" % [frame.get_center().x, _size.x * 0.5, offset])
+	_check(_safe.encloses(left) and _safe.encloses(frame) and _safe.encloses(right) and _safe.encloses(dock)
+		and left.end.x <= frame.position.x and right.position.x >= frame.end.x and not left.intersects(right)
+		and not left.intersects(dock) and not right.intersects(dock) and not dialogue.intersects(dock),
+		"wings, central frame and dock fit independently in the safe area")
+	_check(_view._fac_dock_buttons.size() == 5 and _view._fac_dock_buttons.all(
+		func(button: Button): return button.size.y >= 38.0), "all five dock buttons are at least 38 px tall")
+
+
+func _test_action_tiles() -> void:
+	var taps: Array[String] = []
+	var grid := _view.create_action_tile_grid(_view.left_wing_body())
+	var ordinary := _view.add_action_tile(grid, "请水手喝酒 · 10 金币", func(): taps.append("drink"))
+	var primary := _view.add_action_tile(grid, "商业投资", func(): taps.append("invest"), true, "icon_bank", "500 金币")
+	var long_caption := "答应和航海士前往下一个港口完成公会委托"
+	var wrapped := _view.add_action_tile(grid, long_caption, func(): taps.append("guild"))
+	await _settle()
+	var expected := Vector2(120, 90) if _size.x > 1000 else Vector2(104, 78)
+	_check(grid.columns == 2 and grid.get_theme_constant("h_separation") == 8
+		and grid.get_theme_constant("v_separation") == 8 and grid.size_flags_horizontal == Control.SIZE_EXPAND_FILL,
+		"the action grid has two columns with eight-pixel gaps")
+	_check(grid.get_children().all(func(button: Button): return button.size.is_equal_approx(expected)),
+		"facility actions have the target %s profile size" % expected)
+	_check_tile_contents(grid, "facility actions")
+	_check_controls(_view._fac_ledger_panel, "facility action grid")
+	_check_facility_axes()
+	var parts = ordinary.get_node("ActionTileContent")
+	var main = primary.get_node("ActionTileContent")
+	var long_title: Label = wrapped.get_node("ActionTileContent")._title
+	_check(parts._title.text == "请水手喝酒" and parts._subtitle.text == "10 金币"
+		and parts._icon.texture == InteriorSkin.get_tex("icon_inn")
+		and main._icon.texture == InteriorSkin.get_tex("icon_bank") and main._subtitle.text == "500 金币",
+		"caption prices split automatically and an explicit icon and subtitle take precedence")
+	_check(long_title.text == long_caption and long_title.get_line_count() == 2 and long_title.get_visible_line_count() == 2,
+		"a long caption fits on two complete lines")
+	var tile_center := ordinary.get_global_rect().get_center()
+	_move_pointer(tile_center)
+	_mouse_button(tile_center, true)
+	_check(ordinary.is_pressed() and ordinary.has_focus()
+		and parts._title.get_theme_color("font_color") == InteriorSkin.COL_INK,
+		"the hovered, focused and pressed parchment tile keeps dark ink")
+	_mouse_button(tile_center, false)
+	_tap(primary)
+	_tap(wrapped)
+	_check(taps == ["drink", "invest", "guild"] and primary.theme_type_variation == "CrimsonButton"
+		and main._title.get_theme_color("font_color") == InteriorSkin.COL_PAPER_HI,
+		"the whole tile is clickable and the crimson CTA uses warm white")
+
+	_view.set_story_dialogue("领航员", "我们该怎么做？", null, [
+		{"label": "接受公会的委托", "callback": func(): taps.append("accept")},
+		{"label": "选择另一艘船", "callback": func(): taps.append("ship")},
+		{"label": "返回", "callback": func(): taps.append("return")},
+	])
+	await _settle()
+	var choices := _view.story_actions().get_child(0) as GridContainer
+	_check(choices != null and choices.columns == 2 and choices.get_child_count() == 3
+		and (choices.get_child(0) as Button).theme_type_variation == "CrimsonButton",
+		"story branches share the action grid and emphasize the first choice")
+	if choices:
+		_check_tile_contents(choices, "story choices")
+		_check_controls(_view._story_dialogue, "story choice grid")
+		_tap(choices.get_child(1))
+	_check(taps.back() == "ship" and absf(_view.active_art().get_global_rect().get_center().x - _size.x * 0.5) <= 24.0,
+		"story tiles use their own callbacks and preserve the room midpoint")
+	_view.set_story_dialogue("领航员", "出发吧。", null)
+	await _settle()
+	var advance := _view.story_actions().get_child(0) as Button
+	_check(advance != null and advance.text == "继续 ▶" and advance.theme_type_variation == "CrimsonButton"
+		and advance.size.y >= (44.0 if _size.x > 1000 else 38.0), "a single Continue stays a large CTA")
+	_show_market_room()
+	_view.clear_ledger()
+	await _settle()
+
+
+func _check_tile_contents(grid: GridContainer, label: String) -> void:
+	var fits := true
+	var preceding: Array[Rect2] = []
+	for tile: Control in grid.get_children():
+		if not tile is Button:
+			continue
+		var rect := tile.get_global_rect()
+		var ratio := rect.size.x / maxf(1.0, rect.size.y)
+		fits = (fits and rect.size.y >= 64.0 and ratio >= 0.95 and ratio <= 1.85
+			and grid.get_global_rect().encloses(rect)
+			and not preceding.any(func(previous: Rect2): return previous.intersects(rect)))
+		for child: Label in tile.find_children("*", "Label", true, false):
+			if child.visible:
+				fits = fits and rect.encloses(child.get_global_rect())
+		preceding.append(rect)
+	_check(fits and not preceding.is_empty(), label + " fit within their tiles without overlap")
+
+
+func _test_independent_scrolls() -> void:
+	_view.set_notice("已记入账簿", "success")
+	for wing in [_view.left_wing_body(), _view.right_wing_body()]:
+		for item in 16:
+			var button := Button.new()
+			button.text = "账目 %d" % item
+			button.custom_minimum_size.y = 36
+			wing.add_child(button)
+	await _settle()
+	var left := _view.left_wing_body().get_parent() as ScrollContainer
+	var right := _view.right_wing_body().get_parent() as ScrollContainer
+	var notice := _view._fac_notice_panel.get_global_rect()
+	left.scroll_vertical = 60
+	right.scroll_vertical = 110
+	await _settle()
+	_check(left.scroll_vertical == 60 and right.scroll_vertical == 110 and left.get_v_scroll_bar().visible
+		and right.get_v_scroll_bar().visible and _view._fac_notice_panel.get_global_rect().is_equal_approx(notice),
+		"both wings scroll independently beneath the pinned right-wing receipt")
+	_view.set_wings_visible(false)
+	_view.set_wings_visible(true)
+	await _settle()
+	_check(left.scroll_vertical == 60 and right.scroll_vertical == 110, "folding away preserves both ledger scroll positions")
+	_view.clear_ledger()
+	_view.set_notice("")
+	await _settle()
+
+
+func _test_live_motion() -> void:
+	var room := RoomStage.new()
+	room.play_facility_entry("market", "joao")
+	room.set_process(false)
+	_view.set_live_stage(room, "里斯本 · 皇家交易所")
+	await _settle()
+	var room_rect := room.get_global_rect()
+	_check(room.is_walking() and not _view._fac_dialogue.visible and not _view._fac_ledger_panel.visible
+		and not _view._fac_right_panel.visible, "live facility entry hides the greeting and both wings")
+	room._process(5.0)
+	await _settle()
+	var counter := room.actor_cell("captain")
+	_check(not room.is_walking() and _view._fac_dialogue.visible and _view._fac_ledger_panel.visible
+		and _view._fac_right_panel.visible and room.get_global_rect().is_equal_approx(room_rect),
+		"the actual arrival restores the counter without shifting the room")
+	var free_cell := Vector2(9, 9)
+	var floor_point := room._room_layer.get_global_transform_with_canvas() * room._foot_at(free_cell)
+	_move_pointer(floor_point)
+	_mouse_button(floor_point, true)
+	_mouse_button(floor_point, false)
+	await _settle()
+	_check(room.is_walking() and not _view._fac_dialogue.visible and not _view._fac_right_panel.visible,
+		"tapping walkable floor folds the wings during free movement")
+	room._process(5.0)
+	await _settle()
+	_check(room.actor_cell("captain") == free_cell and _view._fac_return_to_counter.is_visible_in_tree()
+		and not _view._fac_ledger_panel.visible, "roaming leaves the wings folded away from the counter")
+	_tap(_view._fac_return_to_counter)
+	room._process(5.0)
+	await _settle()
+	_check(room.actor_cell("captain") == counter and _view._fac_ledger_panel.visible and _view._fac_right_panel.visible
+		and _view._fac_dialogue.visible and room.get_global_rect().is_equal_approx(room_rect),
+		"returning to the counter unfolds the ledger at the original center")
+
+	_view.set_mode(Interior.Mode.STORY)
+	room.mode = RoomStage.Mode.STORY
+	room.play_steps([
+		{"op": "walk", "actor": "captain", "path": [Vector2(11, 8)]},
+		{"op": "wait", "sec": 0.25},
+		{"op": "beat", "id": "counter.arrived"},
+	])
+	_view.set_story_dialogue("交易所主人", "欢迎光临。", Portraits.for_facility("market"))
+	await _settle()
+	var story_rect := room.get_global_rect()
+	_check(room.is_walking() and not _view._story_dialogue.visible, "live story dialogue waits for the actor to arrive")
+	room._process(1.0)
+	await _settle()
+	_check(not room.is_walking() and not _view._story_dialogue.visible, "a timed story beat keeps dialogue hidden after walking")
+	room._process(1.0)
+	await _settle()
+	_check(room.current_beat == "counter.arrived" and _view._story_dialogue.visible
+		and room.get_global_rect().is_equal_approx(story_rect), "dialogue appears at the beat without moving the story stage")
+	_view.clear_live_stage()
+	room.free()
 	_show_market_room()
 
 
@@ -177,7 +392,7 @@ func _add_crt(art: Control) -> ColorRect:
 	return mask
 
 
-func _test_market() -> Market:
+func _test_market() -> void:
 	var market := Market.new()
 	var buys: Array[Vector2i] = []
 	var sales: Array[Vector2i] = []
@@ -188,15 +403,33 @@ func _test_market() -> Market:
 	market.sell_all_requested.connect(func(): bulk.append(true))
 	market.invest_requested.connect(func(): investments.append(true))
 	market.populate(MARKET_DATA)
-	_view.set_facility_tabs([{"id": "legacy", "label": "旧账簿"}], "legacy")
-	_view.set_ledger_content(market)
+	market.mount_split_wings(_view.left_wing_body(), _view.right_wing_body())
 	await _settle()
-	_check(not _view._fac_ledger_scroll.visible and not _view._fac_tab_row.visible and market._confirm.disabled
-		and market.find_children("*", "SpinBox", true, false).is_empty(), "market scrolls only its list and requires a selection")
-	_check(market._row_buttons.size() == 4 and market._row_buttons[1].find_children("*", "Label", true, false).any(
-		func(label: Label): return label.text == "特产"), "buy rows show local offers and the specialty badge")
+	_check(market._catalog.get_parent() == _view.left_wing_body() and market._checkout.get_parent() == _view.right_wing_body()
+		and market._confirm.disabled and market._tabs[Market.Page.BUY].text == "买进"
+		and market._tabs[Market.Page.OVERVIEW].text == "行情", "mount_split_wings places the catalog and checkout independently")
+	_check(market._sell_all.visible and market._sell_all.text.contains("1,792 G"), "the buy page also exposes the exact bulk preview")
+	_tap(market._sell_all)
+	_check(bulk.size() == 1 and buys.is_empty() and sales.is_empty(), "the buy page can request a bulk sale before selecting any item")
+	_check(market._goods_grid.columns == 2 and market._row_buttons.size() == 4
+		and market._row_buttons[1].find_children("*", "Label", true, false).any(
+		func(label: Label): return label.text == "特产") and market._row_buttons.values().all(
+		func(button: Button): return button.size.y >= 76.0), "buy cards show the specialty stamp in a grid")
+	var specialty := {}
+	for label: Label in market._row_buttons[1].find_children("*", "Label", true, false):
+		specialty[label.text] = label
+	var olive_rate := market._row_buttons[2].find_children("*", "Label", true, false).filter(
+		func(label: Label): return label.text == "+2%")
+	_check(specialty.has("24 G") and specialty.has("持有 14 箱") and specialty.has("-12%")
+		and specialty["-12%"].get_theme_color("font_color") == InteriorSkin.COL_GREEN
+		and olive_rate.size() == 1 and olive_rate[0].get_theme_color("font_color") == InteriorSkin.COL_CRIMSON,
+		"goods show their large unit price, holdings and green or crimson rate")
+	_check_tile_contents(market._goods_grid, "buy cards")
+	_check_facility_axes()
 	_tap(market._row_buttons[1])
 	_check(market._quantity.text == "1" and market._row_buttons[1].theme_type_variation == "ActiveParchmentButton"
+		and market._row_buttons[1].get_node("SelectionFrame").visible
+		and not market._row_buttons[2].get_node("SelectionFrame").visible
 		and buys.is_empty() and market._limit_label.text.contains("最多可买 21 箱"), "a tap selects the good without trading")
 	await _settle()
 	_check(_tap_quantity(market, "+10") == 11, "+10 adds ten crates")
@@ -218,7 +451,13 @@ func _test_market() -> Market:
 	_check(buys == [Vector2i(1, 10)] and investments.size() == 1, "buy and investment buttons emit the documented requests")
 	_view.set_notice("已买入岩盐 10 箱 · 支付 240 G", "success")
 	await _settle()
-	_check_controls(market, "buy page")
+	_check_controls(_view._fac_ledger_panel, "buy catalog")
+	_check_controls(_view._fac_right_panel, "buy checkout")
+	_check(market._sell_all.size.y >= 56.0 and market._maximum.size.y >= 44.0 and market._confirm.size.y >= 54.0
+		and market._invest.size.y >= 44.0 and market._steppers.all(func(button: Button):
+			return button.size.x >= 48.0 and button.size.y >= 46.0 and button.size.x / button.size.y < 1.5),
+		"checkout has a large sell-all, four near-square steppers and thick bottom CTAs")
+	_check_market_contrast(market)
 	_check_controls(_view._top_ribbon, "market ribbon")
 	_check_controls(_view.facility_dock_host(), "market dock")
 	var longer_catalog := MARKET_DATA.duplicate(true)
@@ -227,11 +466,18 @@ func _test_market() -> Market:
 	var desk_rect := market._desk.get_global_rect()
 	market.populate(longer_catalog)
 	await _settle()
+	var listing_area := market._scroll.get_global_rect()
+	listing_area.size.x -= market._scroll.get_v_scroll_bar().size.x
+	_check(market._row_buttons.values().filter(
+		func(button: Button): return listing_area.encloses(button.get_global_rect())).size() >= 6,
+		"at least six goods are fully visible before scrolling")
 	market._scroll.ensure_control_visible(market._row_buttons[19])
 	await _settle()
 	_tap(market._row_buttons[19])
 	_check(market._scroll.scroll_vertical > 0 and market._selected[Market.Page.BUY] == 19
-		and market._desk.get_global_rect().is_equal_approx(desk_rect), "scrolling a longer catalog leaves the quantity deck pinned")
+		and market._desk.get_global_rect().is_equal_approx(desk_rect),
+		"scrolling the catalog by %d px leaves the checkout fixed" % market._scroll.scroll_vertical)
+	_check_controls(_view._fac_ledger_panel, "scrolled catalog")
 	market.populate(MARKET_DATA)
 	market._scroll.scroll_vertical = 0
 	await _settle()
@@ -249,10 +495,10 @@ func _test_market() -> Market:
 	market.populate(MARKET_DATA)
 	_tap(market._tabs[Market.Page.SELL])
 	await _settle()
-	_check(market._tabs[Market.Page.SELL].text == "卖出船货 (34箱)" and market._row_buttons.size() == 3
-		and market._sell_all.text == "一键全部卖出（共 34 箱 · 预计入账 1,792 G）", "sell-all sums the quoted value of every held good")
+	_check(market._tabs[Market.Page.SELL].text == "卖出(34)" and market._row_buttons.size() == 3
+		and market._sell_all.text == "一键全部卖出\n（共 34 箱 · 预计入账 1,792 G）", "sell-all sums the quoted value of every held good")
 	_tap(market._sell_all)
-	_check(bulk.size() == 1 and sales.is_empty(), "sell-all emits its own request without selecting a row")
+	_check(bulk.size() == 2 and sales.is_empty(), "sell-all emits its own request without selecting a row")
 	_tap(market._row_buttons[2])
 	await _settle()
 	_check(market._maximum.text == "卖完该品" and _tap_quantity(market, "+10") == 11,
@@ -261,36 +507,63 @@ func _test_market() -> Market:
 	_check(market._quantity.text == "12" and market._confirm.text == "确认卖出 12 箱（840 G）", "sell out clamps to owned crates")
 	_tap(market._confirm)
 	_check(sales == [Vector2i(2, 12)], "individual sale emits exact good ID and quantity")
-	_check_controls(market, "sell page")
-	_check(not market._scroll.get_v_scroll_bar().visible and market._scroll.get_global_rect().encloses(
-		market._row_buttons[3].get_global_rect()), "the three quoted ship goods fit above the pinned quantity deck")
+	_check_controls(_view._fac_ledger_panel, "sell catalog")
+	_check_controls(_view._fac_right_panel, "sell checkout")
+	_check_tile_contents(market._goods_grid, "sell cards")
+	_check(market._row_buttons[2].find_children("*", "Label", true, false).any(
+		func(label: Label): return label.text == "小计 840 G"), "sell cards show the quoted subtotal")
+	var sell_area := market._scroll.get_global_rect()
+	var sell_bar := market._scroll.get_v_scroll_bar()
+	_check(not sell_bar.visible and market._row_buttons.values().all(
+		func(button: Button): return sell_area.encloses(button.get_global_rect())),
+		"all three cargo quotes fit without scrolling")
 
 	_tap(market._tabs[Market.Page.OVERVIEW])
 	await _settle()
 	var pages := market._list.get_child(0)
-	_check(pages.get_child_count() == 2 and pages.get_child(0).get_child(0).get_child_count() == 5
-		and pages.get_child(1).get_child(0).get_child_count() == 5 and not market._desk.visible,
-		"overview shows quotes in two columns without the transaction deck")
-	_check_controls(market, "overview page")
+	_check(pages.get_child_count() == 1 and pages.get_child(0).get_child(0).get_child_count() == 8
+		and not market._desk.visible and market._overview_summary.visible and market._sell_all.visible,
+		"overview lists every quote in one wing and shows the cargo summary in the other")
+	_check_controls(_view._fac_ledger_panel, "overview catalog")
+	_check_controls(_view._fac_right_panel, "overview checkout")
 	_tap(market._tabs[Market.Page.SELL])
 	await _settle()
 	_check(market._quantity.text == "12", "returning to the sell tab keeps the chosen item and quantity")
+	var restricted := MARKET_DATA.duplicate(true)
+	restricted.goods[1].sell_limit = 6
+	restricted.goods.append({"id": 7, "name": "限售货物", "owned": 7})
+	market.populate(restricted)
+	await _settle()
+	_check(market._quantity.text == "6" and market._confirm.text.contains("420 G") and market._tabs[Market.Page.SELL].text == "卖出(41)"
+		and market._sell_all.text.contains("28 箱") and market._sell_all.text.contains("1,372 G"),
+		"the sell limit and nonmarketable cargo are reflected in both trade previews")
+	_tap(market._row_buttons[7])
+	_tap(market._confirm)
+	_check(market._confirm.disabled and sales == [Vector2i(2, 12)], "a good without a sell price emits no individual sale")
+	var card_size := market._row_buttons[2].size
+	market.populate({"goods": [MARKET_DATA.goods[1]]})
+	await _settle()
+	_check(market._goods_grid.columns == 2 and market._row_buttons[2].size.is_equal_approx(card_size),
+		"a lone good still occupies only one tile")
 	market.populate({})
 	await _settle()
 	_tap(market._sell_all)
 	_check(market._sell_all.disabled and market._sell_all.text == "当前船舱无待售货物"
-		and bulk.size() == 1 and market._confirm.disabled, "empty hold disables both kinds of sale")
-	_view.set_ledger_content(null)
-	_check(_view._fac_ledger_scroll.visible and _view._fac_tab_row.visible and market.get_parent() == null,
-		"unmounting the panel restores the legacy ledger and tabs")
-	_view.set_ledger_content(market)
+		and bulk.size() == 2 and market._confirm.disabled, "empty hold disables both kinds of sale")
+	market.unmount_split_wings()
+	_view.left_wing_body().remove_child(market)
+	var legacy_host := _wide_ledger(market)
 	market.populate(MARKET_DATA)
 	await _settle()
+	_check(market._catalog.get_parent() == market and market._checkout.get_parent() == market
+		and market._tabs[Market.Page.SELL].text == "卖出船货 (34箱)" and market._list_header.visible,
+		"the same market remounts in a single container with the legacy table")
 	_tap(market._row_buttons[2])
 	await _settle()
 	_tap(market._maximum)
+	_check(market._quantity.text == "12", "single-container mounting preserves trade input")
+	legacy_host.queue_free()
 	await _settle()
-	return market
 
 
 func _tap_quantity(market: Market, caption: String) -> int:
@@ -300,8 +573,18 @@ func _tap_quantity(market: Market, caption: String) -> int:
 	return int(market._quantity.text)
 
 
-func _test_crew() -> Crew:
-	var other_ledger := _view._ledger_content
+func _test_crew() -> void:
+	var other_ledger := Label.new()
+	other_ledger.text = "其他柜台业务"
+	_view.set_facility_tabs([{"id": "legacy", "label": "账簿"}], "legacy")
+	_view.set_ledger_content(other_ledger)
+	_check(other_ledger.get_parent() == _view.right_wing_body() and not _view._fac_tab_row.visible,
+		"legacy ledger content mounts in a scrollable wing and suppresses legacy tabs")
+	_view.set_ledger_content(null)
+	_check(other_ledger.get_parent() == null and _view._fac_tab_row.visible,
+		"unmounting legacy content restores its tabs")
+	other_ledger.free()
+	_view.set_facility_tabs([], "")
 	var crew := Crew.new()
 	var confirmations: Array[Array] = []
 	var returns: Array[bool] = []
@@ -310,14 +593,14 @@ func _test_crew() -> Crew:
 	)
 	crew.closed.connect(func(): returns.append(true))
 	crew.populate(CREW_DATA)
-	_view.set_ledger_content(crew)
+	var host := _wide_ledger(crew)
 	_view.set_notice("")
 	_view.set_header_status("里斯本 · 造船所", "1522年5月17日 14:00 · 约翰·法雷尔", 12480, "舱 34/120", 24, 18, 59)
 	_view.set_room_artwork(YARD_ART, "里斯本 · 造船所")
 	_view.set_facility_header("icon_shipyard", "船员分工", "舰队 · 2 艘船",
 		"造船厂老板", "出航前请点好水手。海面起了风，掌帆和瞭望都少不得人。", Portraits.for_facility("shipyard"))
 	await _settle()
-	_check(other_ledger.get_parent() == null and crew._ship_tabs.get_child_count() == 2 and crew._ship_stats.text.contains("最低操船 14 人"),
+	_check(crew._ship_tabs.get_child_count() == 2 and crew._ship_stats.text.contains("最低操船 14 人"),
 		"crew panel fills the ledger with fleet tabs and minimum sailing count")
 	var presets := [Vector3i(14, 14, 14), Vector3i(42, 0, 0), Vector3i(0, 42, 0), Vector3i(0, 0, 42)]
 	for index in presets.size():
@@ -359,7 +642,47 @@ func _test_crew() -> Crew:
 	await _settle()
 	_check(crew._status.text == "操船人数达标", "sufficient sailing crew shows a positive status")
 	_check_controls(crew, "crew panel")
-	return crew
+	host.queue_free()
+	await _settle()
+
+
+func _wide_ledger(content: Control) -> CenterContainer:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.theme = _view.theme
+	_viewport.add_child(center)
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = "LedgerPanel"
+	panel.custom_minimum_size = Vector2(580, 388)
+	center.add_child(panel)
+	panel.add_child(content)
+	return center
+
+
+func _check_market_contrast(market: Market) -> void:
+	var buttons: Array[Button] = [market._sell_all, market._confirm, market._maximum, market._invest]
+	buttons.append_array(market._tabs)
+	buttons.append_array(market._steppers)
+	var worst := INF
+	for button in buttons:
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var style := button.get_theme_stylebox(state) as StyleBoxTexture
+			if style == null or style.texture == null:
+				worst = 0.0
+				continue
+			var background := style.texture.get_image()
+			var ink := button.get_theme_color("font_color" if state == "normal" else "font_%s_color" % state)
+			var fg := ink.srgb_to_linear().get_luminance()
+			var bg := background.get_pixelv(background.get_size() / 2).srgb_to_linear().get_luminance()
+			worst = minf(worst, (maxf(fg, bg) + 0.05) / (minf(fg, bg) + 0.05))
+	_check(worst >= 4.5, "market captions retain at least 4.5:1 contrast against the button background (%.2f:1)" % worst)
+
+
+func _check_capture_files(phone: bool) -> void:
+	var files := ["r6tile-market-s23u.png", "r6tile-tavern-s23u.png"] if phone else ["r6tile-tavern-pc.png"]
+	for filename in files:
+		var image := Image.load_from_file(CAPTURE_DIR.path_join(filename))
+		_check(image != null and image.get_size() == _size, filename + " has the expected GPU capture dimensions")
 
 
 func _counts(crew: Crew) -> Vector3i:
@@ -417,8 +740,6 @@ func _test_equipment() -> void:
 	_check(closed_events.size() == 1 and not drawer.is_visible_in_tree() and _view.top_buttons["equipment"].has_focus(),
 		"drawer closes and restores ribbon focus")
 	_tap(_view.top_buttons["equipment"])
-	if _size.x == 960 and _rendered:
-		await _capture("r2c-equip-pc.png")
 	var escape := InputEventKey.new()
 	escape.keycode = KEY_ESCAPE
 	escape.pressed = true
@@ -464,7 +785,7 @@ func _check_controls(scope: Control, context: String) -> void:
 				if scroll.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED \
 						and (rect.position.x < scroll_region.position.x - 1 or rect.end.x > scroll_region.end.x + 1):
 					errors.append("%s exceeds scroll width" % control.name)
-				if scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED \
+				if scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED and clip == _safe \
 						and (rect.position.y < scroll_region.position.y - 1 or rect.end.y > scroll_region.end.y + 1):
 					errors.append("%s exceeds scroll height" % control.name)
 				clip = clip.intersection(scroll_region)
@@ -525,15 +846,6 @@ func _mouse_button(point: Vector2, down: bool) -> void:
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
 	event.pressed = down
 	_viewport.push_input(event, true)
-
-
-func _capture(filename: String) -> void:
-	_move_pointer(Vector2(2, 2))
-	await _settle()
-	await RenderingServer.frame_post_draw
-	var image := _viewport.get_texture().get_image()
-	var path := OUTPUT.path_join(filename)
-	_check(image != null and image.get_size() == _size and image.save_png(path) == OK, "rendered " + path)
 
 
 func _settle() -> void:

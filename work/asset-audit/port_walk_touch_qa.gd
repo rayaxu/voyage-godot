@@ -4,11 +4,18 @@ const Game := preload("res://joao_opening.gd")
 const View := preload("res://opening.tscn")
 const Bridge := preload("res://port_ui_bridge.gd")
 const Layout := preload("res://port_ui/scripts/responsive_layout.gd")
+const PortScene := preload("res://port_ui/scenes/port_ui.tscn")
+const SpriteBank := preload("res://rpg_stage/actor_sprite_bank.gd")
 const TALK := "qa_opening_conversation"
 const NPC_TILE := Vector2i(24, 13)
 const NPC_STAND := Vector2i(23, 13)
 const WALK_START := Vector2i(20, 13)
 const PREFS := "user://preferences.cfg"
+const ROCCO_LOOK := Vector2i(26, 14)
+const SUMMONS_CELL := Vector2i(23, 13)
+const TAVERN_STEP := Vector2i(27, 19)
+const CUTSCENE_FRAME := 1.0 / 120.0
+const CAPTURE_PATH := "F:/dsh/tools/godot-appdata/r6c-rocco-lookaround-pc.png"
 
 
 class OpeningConversation extends Game:
@@ -46,6 +53,11 @@ func _run() -> void:
 		push_error("Port walk and touch QA timed out")
 		quit(1)
 	)
+	if "--capture-town-cutscene" in OS.get_cmdline_user_args():
+		await _capture_town_cutscene()
+		print("FAILURES: ", failures)
+		quit(1 if failures else 0)
+		return
 	root.size = Vector2i(3088, 1440)
 	view = View.instantiate()
 	root.add_child(view)
@@ -56,15 +68,17 @@ func _run() -> void:
 	view.page = "play"
 	view._render()
 	await _settle_layout()
-	var old_interior: Control = view._interior
+	var old_town: PortUI = view.port_ui
+	var retired := [false, false]
+	old_town.tree_exiting.connect(func(): retired[0] = not old_town.is_visible_in_tree() and not old_town.can_process())
 	await _finish_story_page(game, "summons")
-	_check(game.location == "inn_intro" and old_interior.is_inside_tree()
-		and not old_interior.is_visible_in_tree() and not old_interior.can_process(),
-		"a story button disables the old interior while it is still in the input dispatch tree")
-	await _settle_layout()
-	_check(not is_instance_valid(old_interior), "the retired interior is freed at the end of the frame")
+	_check(game.location == "inn_intro" and retired[0] and not is_instance_valid(old_town),
+		"the Lisbon replay disables and frees the town input when the captain enters the tavern")
+	var old_interior: Control = view._interior
+	old_interior.tree_exiting.connect(func(): retired[1] = not old_interior.is_visible_in_tree() and not old_interior.can_process())
 	await _finish_story_page(game, "inn_intro")
 	await _settle_layout()
+	_check(retired[1] and not is_instance_valid(old_interior), "the finished tavern scene disables and frees its first dialogue page")
 	var ui: PortUI = view.port_ui
 	_check(game.location == "street" and is_instance_valid(ui) and view._body.is_ancestor_of(ui),
 		"Joao's actual opening sequence mounts PortUI on street")
@@ -82,6 +96,7 @@ func _run() -> void:
 	await _test_pc_mouse(ui)
 	_test_animation(ui)
 	await _test_dpad(ui)
+	_test_town_cutscene(ui)
 	await _test_opening_actions(ui, game)
 	await _test_live_conversation()
 	print("FAILURES: ", failures)
@@ -94,16 +109,24 @@ func _settle_layout() -> void:
 
 
 func _advance_story() -> void:
-	var advance: Button = view._interior.story_actions().get_child(0)
-	_tap(advance.get_global_rect().get_center())
+	var advance: Button
+	if is_instance_valid(view._town_dialogue):
+		advance = view._town_next
+	elif is_instance_valid(view._interior):
+		advance = view._interior.story_actions().get_child(0)
+	if is_instance_valid(advance) and advance.is_visible_in_tree():
+		_tap(advance.get_global_rect().get_center())
+	else:
+		_confirm(true)
+		_confirm(false)
 
 
 func _finish_story_page(game: Game, location: String) -> void:
-	for press in 20:
+	for press in 35:
 		_advance_story()
+		await _settle_layout()
 		if game.location != location:
 			return
-		await _settle_layout()
 
 
 func _place_player(ui: PortUI, cell: Vector2i) -> void:
@@ -157,6 +180,14 @@ func _tap(point: Vector2) -> void:
 	_mouse_button(point, true)
 	_touch(point, false)
 	_mouse_button(point, false)
+
+
+func _confirm(pressed: bool, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_ENTER
+	event.pressed = pressed
+	event.echo = echo
+	root.push_input(event, true)
 
 
 func _test_touch_walk(ui: PortUI) -> void:
@@ -278,6 +309,7 @@ func _test_animation(ui: PortUI) -> void:
 	_check(idle.resource_path.begins_with(imported.resource_path) and down["walk"].size() == 1
 		and idle == Bridge.sheet_animation(imported, imported_metadata)["directions"]["down"]["idle"],
 		"atlas frames keep their source path, skip out-of-bounds columns, and share cached slices")
+	var live_animations := {"walk_animation": ui._walk_animation, "npc_animation": ui._npc_animation}
 	ui.bind_live_state({"walk_animation": animation, "npc_animation": animation})
 	ui.player_dir = "right"
 	_place_player(ui, WALK_START)
@@ -317,6 +349,7 @@ func _test_animation(ui: PortUI) -> void:
 	ui.player_pos += fraction
 	ui._update_player_sprite()
 	_check((ui._player_sprite.position - sprite_start).is_equal_approx(fraction), "the captain sprite retains fractional movement")
+	ui.bind_live_state(live_animations)
 
 
 func _sample_camera(ui: PortUI, start: Vector2, fps: int) -> Vector2:
@@ -388,6 +421,171 @@ func _finish_walk(ui: PortUI) -> void:
 		if ui.walk_path.is_empty() or not ui.is_visible_in_tree():
 			return
 		ui._process(1.0 / 60.0)
+
+
+func _test_town_cutscene(ui: PortUI) -> void:
+	var streets: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/lisbon_streets.json"))
+	var base_actor_count := ui._actor_layer.get_child_count()
+	var beats: Array[String] = []
+	var poses_at_beat: Array[Dictionary] = []
+	var finished: Array[bool] = []
+	var on_beat := func(id: String) -> void:
+		beats.append(id)
+		poses_at_beat.append({"pos": ui.player_pos, "face": ui.player_dir,
+			"moving": ui.is_cutscene_motion_busy()})
+	var on_finished := func() -> void:
+		finished.append(not ui.is_cutscene_active() and ui._actor_layer.get_child_count() == base_actor_count)
+	ui.cutscene_beat_reached.connect(on_beat)
+	ui.cutscene_finished.connect(on_finished)
+
+	_place_player(ui, Vector2i(20, 11))
+	ui._set_walk_destination(Vector2i(17, 11))
+	var camera_start := ui._world_root.position
+	ui.play_town_cutscene(Bridge.joao_summons_cutscene_steps(false))
+	ui.resume_cutscene_beat()
+	_check(ui.is_cutscene_active() and ui.is_cutscene_motion_busy() and beats.is_empty()
+		and ui.walk_path.is_empty() and not ui._safe_root.visible and not ui._door_prompt_pill.visible,
+		"starting a cutscene cancels free walking and hides town prompts before the first beat")
+	ui._process(CUTSCENE_FRAME)
+	_check(ui._world_root.position.y < camera_start.y and ui._world_root.position.y > camera_start.y - 64.0,
+		"the director eases the street camera toward a tile")
+
+	var rocco := ui._cutscene_actors.get("rocco") as PortUI.CutsceneActor
+	if rocco == null:
+		_check(false, "Rocco spawns on the shared actor layer")
+		ui.stop_town_cutscene()
+		ui.cutscene_beat_reached.disconnect(on_beat)
+		ui.cutscene_finished.disconnect(on_finished)
+		return
+	var looks: Array[String] = []
+	var look_frames := {}
+	var rocco_walk_frames := {}
+	var clear_streets := true
+	var simultaneous_walk := false
+	var foot_order := true
+	for frame in 480:
+		var rocco_before := rocco.position
+		var player_before := ui.player_pos
+		ui._process(CUTSCENE_FRAME)
+		if not beats.is_empty() or not ui.is_cutscene_active():
+			break
+		clear_streets = clear_streets and _on_lisbon_street(ui, streets, rocco.position)
+		clear_streets = clear_streets and _on_lisbon_street(ui, streets, ui.player_pos)
+		if rocco.position != rocco_before:
+			rocco_walk_frames[_frame_offset(rocco.node).x] = true
+			simultaneous_walk = simultaneous_walk or ui.player_pos != player_before
+			foot_order = foot_order and rocco.node.get_index() > ui._player_sprite.get_index()
+		if rocco.position == ui._cell_center(ROCCO_LOOK) and rocco.node.texture == SpriteBank.get_frame("rocco", rocco.facing, -1):
+			if looks.is_empty() or looks.back() != rocco.facing:
+				looks.append(rocco.facing)
+			look_frames[rocco.facing] = int(look_frames.get(rocco.facing, 0)) + 1
+	_check(simultaneous_walk and rocco_walk_frames.size() == 2 and foot_order,
+		"Rocco and João walk in parallel with both Rocco sheet frames and shared foot-Y sorting")
+	_check(clear_streets, "every sampled patrol and avoidance position lies on a Lisbon street")
+	_check(looks == ["down", "left", "right", "up", "left"]
+		and look_frames.get("left", 0) >= 41 and look_frames.get("right", 0) >= 41 and look_frames.get("up", 0) >= 41,
+		"Rocco idles at the patrol mark and completes held left, right, and up looks before any beat")
+	_check(beats == ["summons_call"] and poses_at_beat[0]["pos"] == ui._cell_center(SUMMONS_CELL)
+		and not poses_at_beat[0]["moving"] and ui.is_cutscene_active(),
+		"summons_call fires once with both actors settled and waits for the host dialogue")
+	ui._process(2.0)
+	ui.skip_cutscene_motion()
+	_check(beats == ["summons_call"] and ui.player_cell() == SUMMONS_CELL,
+		"elapsed time and motion skipping leave summons dialogue pending")
+
+	ui.resume_cutscene_beat()
+	var player_walk_frames := {}
+	var smooth_walk := false
+	for frame in 540:
+		var before := ui.player_pos
+		ui._process(CUTSCENE_FRAME)
+		clear_streets = clear_streets and _on_lisbon_street(ui, streets, ui.player_pos)
+		clear_streets = clear_streets and _on_lisbon_street(ui, streets, rocco.position)
+		if ui.player_pos != before and ui.is_cutscene_motion_busy():
+			player_walk_frames[_frame_offset(ui._player_sprite).x] = true
+			smooth_walk = smooth_walk or absf(ui.player_pos.distance_to(before) - 96.0 * CUTSCENE_FRAME) < 0.001
+		if beats.size() >= 2 or not ui.is_cutscene_active():
+			break
+	_check(smooth_walk and player_walk_frames.has(0.0) and player_walk_frames.has(16.0) and clear_streets,
+		"resuming summons walks João around the buildings at sub-tile speed using both leg frames")
+	_check(beats == ["summons_call", "arrive_tavern"] and poses_at_beat[1]["pos"] == ui._cell_center(TAVERN_STEP)
+		and poses_at_beat[1]["face"] == "up" and not poses_at_beat[1]["moving"],
+		"arrive_tavern fires centered on the tavern approach with João already facing up")
+	ui.resume_cutscene_beat()
+	_check(finished == [true] and ui._safe_root.visible and ui._dpad_toggle.visible
+		and rocco.node.get_parent() == null, "finishing removes the temporary actor and restores the town HUD")
+
+	var point := _at_cell(ui, TAVERN_STEP)
+	var before_drag := ui.player_pos
+	_touch(point, true)
+	_drag(point + Vector2(-36, 0))
+	ui._process(1.0 / 60.0)
+	_check(ui._drag_moved and ui.player_pos.x < before_drag.x, "a fresh touch drag steers immediately after the cutscene")
+	_touch(point + Vector2(-36, 0), false)
+	var walk_goal := Vector2i(25, 19)
+	_tap(_at_cell(ui, walk_goal))
+	var queued_walk := not ui.walk_path.is_empty()
+	_finish_walk(ui)
+	_check(queued_walk and ui.player_pos == ui._cell_center(walk_goal), "tap-to-walk pathfinding runs again after the cutscene")
+
+	beats.clear()
+	poses_at_beat.clear()
+	ui.play_town_cutscene(Bridge.joao_summons_cutscene_steps(false))
+	_tap(point)
+	_check(beats == ["summons_call"] and ui.player_cell() == SUMMONS_CELL and not ui.is_cutscene_motion_busy(),
+		"touch and its emulated mouse events fast-forward only to summons_call")
+	_tap(point)
+	_check(beats == ["summons_call"] and ui.walk_path.is_empty() and not ui._drag_active,
+		"another tap during dialogue cannot advance the cutscene or start free walking")
+	ui.resume_cutscene_beat()
+	_confirm(true)
+	_confirm(true, true)
+	_confirm(false)
+	_check(beats == ["summons_call", "arrive_tavern"] and ui.player_cell() == TAVERN_STEP
+		and ui.player_dir == "up" and finished == [true],
+		"confirm fast-forwards the second walk while release and echo leave its dialogue paused")
+	ui.stop_town_cutscene()
+	_check(not ui.is_cutscene_active() and ui._cutscene_actors.is_empty() and finished == [true],
+		"explicit stop releases actors at a paused beat without signaling story completion")
+	ui.cutscene_beat_reached.disconnect(on_beat)
+	ui.cutscene_finished.disconnect(on_finished)
+
+
+func _on_lisbon_street(ui: PortUI, streets: Array, point: Vector2) -> bool:
+	var cell := ui._cell_at(point)
+	return Rect2i(0, 0, 32, streets.size()).has_point(cell) and streets[cell.y][cell.x] == "." \
+		and ui._md_tiles[cell.y * ui.map_w + cell.x] < 0x50 and not ui._door_cells.has(cell)
+
+
+func _capture_town_cutscene() -> void:
+	if DisplayServer.get_name() == "headless":
+		_check(false, "capture requires a rendered PC window")
+		return
+	root.size = Vector2i(960, 540)
+	var game := Game.new()
+	game.location = "square"
+	game.seville_tick = 28
+	var ui := PortScene.instantiate() as PortUI
+	ui.layout_profile = Layout.ProfileMode.PC_16_9
+	root.add_child(ui)
+	ui.bind_live_state(Bridge.live_state(game))
+	await _settle_layout()
+	ui.play_town_cutscene(Bridge.joao_summons_cutscene_steps(false))
+	while ui.is_cutscene_motion_busy():
+		await process_frame
+		var rocco := ui._cutscene_actors.get("rocco") as PortUI.CutsceneActor
+		if rocco == null or rocco.position != ui._cell_center(ROCCO_LOOK) or rocco.facing != "left":
+			continue
+		if rocco.node.texture != SpriteBank.get_frame("rocco", "left", -1) or ui.player_cell() != SUMMONS_CELL:
+			continue
+		await RenderingServer.frame_post_draw
+		var image := root.get_texture().get_image()
+		var captured := image != null and image.get_size() == Vector2i(960, 540) and image.save_png(CAPTURE_PATH) == OK
+		_check(captured, "Godot PC viewport captures the left look at 960x540")
+		if captured:
+			print("SHOT ", CAPTURE_PATH)
+		return
+	_check(false, "the cutscene exposes a rendered left look before dialogue")
 
 
 func _test_opening_actions(ui: PortUI, game: OpeningConversation) -> void:

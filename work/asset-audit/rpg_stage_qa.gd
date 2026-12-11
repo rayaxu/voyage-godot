@@ -5,8 +5,6 @@ const Stage := preload("res://rpg_stage/rpg_stage.gd")
 const Choreography := preload("res://rpg_stage/opening_choreography.gd")
 const Bridge := preload("res://port_ui_bridge.gd")
 const Game := preload("res://joao_opening.gd")
-const Opening := preload("res://opening.tscn")
-const Interior := preload("res://interior_ui/scripts/interior_view.gd")
 const PortScene := preload("res://port_ui/scenes/port_ui.tscn")
 const Layout := preload("res://port_ui/scripts/responsive_layout.gd")
 const SHOT_DIR := "F:/dsh/tools/godot-appdata"
@@ -50,14 +48,20 @@ func _run() -> void:
 	_test_joao(stage)
 	_test_opening_library(stage)
 	_test_parallel_and_wait(stage)
+	_test_motion_gate(stage)
+	_test_door_choreography(stage)
+	_test_tavern_free_walk(stage)
+	_test_guild_free_walk(stage)
 	stage.queue_free()
-	await _test_interior_slots()
-	await _test_port()
-	await _test_host_slots()
-	if DisplayServer.get_name() != "headless":
-		await _render_shots()
-	else:
-		print("PC captures require the Godot GL renderer.")
+	if "--stage-only" not in OS.get_cmdline_user_args():
+		await _test_interior_slots()
+		await _test_port()
+		await _test_host_slots()
+	if "--r6a-shots" in OS.get_cmdline_user_args():
+		if DisplayServer.get_name() == "headless":
+			_check(false, "stage captures require the Godot GL renderer")
+		else:
+			await _render_shots()
 	print("ASSERTIONS PASSED: %d/%d" % [_passed, _passed + _failed])
 	print("FAILURES: ", _failed)
 	quit(1 if _failed else 0)
@@ -95,14 +99,21 @@ func _test_facilities(stage: Stage) -> void:
 		var loaded := stage.load_room(room)
 		_check(loaded and stage._backdrop.texture.get_size() == Vector2(info["width_px"], info["height_px"])
 			and stage.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
-			and stage._room_layer.scale.x == floorf(stage._room_layer.scale.x),
-			"%s loads the original room with nearest-neighbor integer scaling" % room)
+			and stage._room_layer.scale.x == stage._room_layer.scale.y,
+			"%s loads its catalog room with nearest-neighbor aspect-fit scaling" % room)
 		var cast: Array = Choreography.facility_setup(room)["npc_spots"]
-		var landing: Array = info.get("interaction_walk_path", info["entry_walk_path"]).back()
 		arrivals[0] = 0
 		stage.play_facility_entry(room, "joao")
 		_check(stage.actor_cell("captain") == _point(info["door_cell"])
 			and _cast_present(stage, cast), "%s starts on the door tile with its room cast" % room)
+		if room == "guild":
+			_check(not stage.is_motion_busy() and not stage.is_walking() and arrivals[0] == 0,
+				"guild hands over control on the door tile")
+			stage.skip_active_walk()
+			_check(stage.actor_cell("captain") == _point(info["interaction_walk_path"].back()) and arrivals[0] == 1,
+				"guild retains the optional counter shortcut")
+			continue
+		var landing: Array = info["entry_walk_path"].back()
 		stage._process(0.09)
 		var foot := stage.actor_cell("captain")
 		_check(foot != _point(info["door_cell"]) and foot != foot.round()
@@ -147,7 +158,7 @@ func _cast_present(stage: Stage, cast: Array) -> bool:
 func _advance(stage: Stage) -> void:
 	for frame in 500:
 		stage._process(FRAME)
-		if not stage.is_walking():
+		if not stage.is_motion_busy() and not stage.is_walking():
 			return
 
 
@@ -226,7 +237,7 @@ func _test_opening_library(stage: Stage) -> void:
 			_play_scene(stage, scene["id"])
 			var reached: Array[String] = []
 			for i in scene["steps"].size():
-				if stage.is_walking():
+				if stage.is_motion_busy():
 					stage.skip_active_walk()
 				elif not stage.current_beat.is_empty():
 					reached.append(stage.current_beat)
@@ -296,10 +307,10 @@ func _test_parallel_and_wait(stage: Stage) -> void:
 	stage._process(0.25)
 	_check(stage.actor_cell("a") == Vector2(7, 9) and stage.actor_cell("b") == Vector2(8, 8.25),
 		"parallel tracks advance independently and wait for the slower walker")
-	_key(KEY_SPACE, true)
+	stage._process(0.75)
 	stage._process(0.1)
-	_check(stage.actor_cell("b") == Vector2(8, 9) and stage.current_beat.is_empty(),
-		"confirmation completes the walks and preserves the scripted wait")
+	_check(stage.actor_cell("b") == Vector2(8, 9) and stage.current_beat.is_empty() and stage.is_motion_busy(),
+		"the scripted wait holds the beat after both walks are complete")
 	stage._process(0.25)
 	_key(KEY_SPACE, true, true)
 	_key(KEY_SPACE, false)
@@ -316,8 +327,277 @@ func _test_parallel_and_wait(stage: Stage) -> void:
 	_check(not stage.has_actor("a"), "resume runs the next command after the beat")
 
 
+func _test_motion_gate(stage: Stage) -> void:
+	stage.load_room("market")
+	var events: Array[String] = []
+	var on_start := func(): events.append("start" if stage.is_motion_busy() else "invalid-start")
+	var on_finish := func(): events.append("finish" if not stage.is_motion_busy() else "invalid-finish")
+	var on_beat := func(id: String): events.append(id if not stage.is_motion_busy() else "early-" + id)
+	stage.motion_started.connect(on_start)
+	stage.motion_finished.connect(on_finish)
+	stage.beat_reached.connect(on_beat)
+	stage.play_steps([
+		{"op": "place", "actor": "lookout", "sprite": "rocco", "cell": [9, 8]},
+		{"op": "walk", "actor": "lookout", "path": [[8, 8], [7, 8]], "speed": 2.0},
+		{"op": "look_around", "actor": "lookout", "dirs": ["left", "right", "down"], "hold": 0.25},
+		{"op": "beat", "id": "lookout-ready"},
+		{"op": "walk", "actor": "lookout", "path": [[7, 9], [8, 9]]},
+		{"op": "wait", "sec": 0.4},
+		{"op": "look_around", "actor": "lookout", "dirs": ["right", "left"], "hold": 0.2},
+		{"op": "beat", "id": "lookout-repositioned"},
+		{"op": "remove", "actor": "lookout"},
+	])
+	stage._process(0.3)
+	_check(stage.actor_cell("lookout").x > 7.0 and stage.is_motion_busy() and events == ["start"],
+		"no beat fires while a walking actor is still in transit")
+	stage._process(0.7)
+	var pose := stage._actors["lookout"].sprite
+	var left := pose.texture
+	_check(stage.actor_cell("lookout") == Vector2(7, 8) and not stage.is_walking() and stage.is_motion_busy()
+		and left == Bank.get_frame("rocco", "left", -1) and events == ["start"],
+		"the left-facing standing frame holds the same busy window after walking")
+	stage._process(0.26)
+	_check(pose.texture != left and pose.texture == Bank.get_frame("rocco", "right", -1)
+		and stage.actor_facing("lookout") == "right" and events == ["start"],
+		"the existing lookout sprite really switches from left to right during the scan")
+	stage._process(0.26)
+	stage._process(0.24)
+	_check(stage.actor_facing("lookout") == "down" and stage.is_motion_busy() and stage.current_beat.is_empty(),
+		"the last pose must finish its hold before the dialogue beat")
+	stage._process(0.02)
+	_check(events == ["start", "finish", "lookout-ready"] and stage.current_beat == "lookout-ready",
+		"motion signals bracket the entire segment and finish before the beat")
+	stage.resume_beat()
+	_key(KEY_SPACE, true)
+	_key(KEY_SPACE, true, true)
+	_key(KEY_SPACE, false)
+	stage.skip_active_walk()
+	_check(events == ["start", "finish", "lookout-ready", "start", "finish", "lookout-repositioned"]
+		and stage.actor_cell("lookout") == Vector2(8, 9) and stage.actor_facing("lookout") == "left"
+		and stage.current_beat == "lookout-repositioned" and not stage.is_motion_busy(),
+		"one skip completes the next walk, wait and scan and leaves its beat pending")
+	stage.resume_beat()
+	_check(not stage.has_actor("lookout") and stage.current_beat.is_empty(), "only explicit resume can cross a beat")
+	stage.motion_started.disconnect(on_start)
+	stage.motion_finished.disconnect(on_finish)
+	stage.beat_reached.disconnect(on_beat)
+	stage.play_steps([
+		{"op": "place", "actor": "visitor_player", "sprite": "otto", "cell": [7, 8], "player": true},
+		{"op": "beat", "id": "input-locked"},
+	])
+	stage.set_free_walk_enabled(true)
+	_send_key(KEY_D, true)
+	stage._process(0.12)
+	_send_key(KEY_D, false)
+	_check(stage.actor_cell("visitor_player") == Vector2(7, 8), "free input cannot move the marked player through a beat")
+	stage.resume_beat()
+	_send_key(KEY_D, true)
+	stage._process(0.12)
+	_send_key(KEY_D, false)
+	_check(stage.actor_cell("visitor_player").x > 7.0 and not stage.is_motion_busy(),
+		"free walk can take over a named story actor once its beat resumes")
+
+
+func _test_door_choreography(stage: Stage) -> void:
+	_fixture_room(stage, "tavern")
+	var beats: Array[String] = []
+	var on_beat := func(id: String): beats.append(id)
+	stage.beat_reached.connect(on_beat)
+	stage.play_steps(_barmaid_steps())
+	var waypoint := Vector2(8, 3)
+	var reached_waypoint := false
+	var door := _point(stage._room["door_cell"])
+	var sprite := stage._actors["barmaid"].sprite
+	for frame in 480:
+		stage._process(FRAME)
+		reached_waypoint = reached_waypoint or stage.actor_cell("barmaid").is_equal_approx(waypoint)
+		if stage.actor_cell("barmaid") == door:
+			break
+	_check(reached_waypoint and stage.actor_cell("barmaid") == door and stage.actor_facing("barmaid") == "down"
+		and sprite.visible and stage.is_motion_busy() and beats.is_empty(),
+		"the barmaid rounds the counter and faces down on the door before disappearing")
+	stage._process(0.08)
+	_check(sprite.modulate.a > 0.0 and sprite.modulate.a < 1.0 and stage.is_motion_busy(),
+		"exit fades on the door tile while continuing to hold the beat")
+	stage._process(0.12)
+	stage._process(0.18)
+	_check(not sprite.visible and stage.actor_cell("barmaid") == door and beats.is_empty(),
+		"the barmaid remains offstage for the scripted pause")
+	stage._process(0.15)
+	_check(sprite.visible and is_zero_approx(sprite.modulate.a) and stage.actor_cell("barmaid") == door
+		and stage.actor_facing("barmaid") == "up" and stage.is_motion_busy(),
+		"re-entry starts transparent on the same door tile, facing inside")
+	stage._process(0.09)
+	_check(sprite.modulate.a > 0.0 and sprite.modulate.a < 1.0 and stage.actor_cell("barmaid").y < door.y
+		and beats.is_empty(), "the return walk and fade run together before dialogue")
+	_advance(stage)
+	_check(stage.actor_cell("barmaid") == Vector2(3, 4) and stage.actor_facing("barmaid") == "down"
+		and sprite.visible and is_equal_approx(sprite.modulate.a, 1.0) and beats == ["barmaid-returned"],
+		"the return beat fires once the barmaid is back in position")
+	stage.play_steps(_barmaid_steps())
+	stage.skip_active_walk()
+	_check(stage.current_beat == "barmaid-returned" and not stage.is_motion_busy()
+		and stage.actor_cell("barmaid") == Vector2(3, 4) and beats.size() == 2,
+		"skip settles the complete door round trip up to its beat")
+	stage.beat_reached.disconnect(on_beat)
+
+
+func _test_tavern_free_walk(stage: Stage) -> void:
+	stage.play_facility_entry("tavern", "joao")
+	var interactions: Array[String] = []
+	var exits: Array[Vector2] = []
+	var details: Array[Dictionary] = []
+	var on_npc := func(id: String, info: Dictionary):
+		interactions.append(id)
+		details.append(info)
+	var on_exit := func(): exits.append(stage.actor_cell("captain"))
+	stage.npc_interacted.connect(on_npc)
+	stage.door_exited.connect(on_exit)
+	_advance(stage)
+	var start := stage.actor_cell("captain")
+	_send_key(KEY_W, true)
+	_tick_stage(stage, 90)
+	_key(KEY_W, false)
+	_check(stage.actor_cell("captain") == start and interactions == ["carlota"]
+		and stage.actor_facing("captain") == "up" and not stage.is_motion_busy(),
+		"holding W against the tavern counter respects the floor and talks once")
+	_click(_npc_point(stage, "lucia"))
+	_check(interactions.size() == 1, "tapping the server waits for the route to finish")
+	_advance(stage)
+	_check(stage.actor_cell("captain") == Vector2(3, 6) and interactions.back() == "lucia"
+		and stage.actor_facing("captain") == "up" and details.back().get("sprite_id") == "lucia",
+		"NPC tap walks to the server's side of the counter and emits her own metadata")
+	_key(KEY_E)
+	_check(interactions.size() == 3 and interactions.back() == "lucia", "confirm talks to the faced server")
+	_click(_npc_point(stage, "bartender"))
+	_advance(stage)
+	_check(stage.actor_cell("captain") == Vector2(4, 6) and interactions.back() == "bartender",
+		"the bartender has a distinct interaction point across the bar")
+	_click(_cell_point(stage, Vector2(1, 2)))
+	_tick_stage(stage, 30)
+	_check(stage.actor_cell("captain") == Vector2(4, 6), "tapping blocked tavern floor leaves the captain in place")
+	_click(_npc_point(stage, "patron"))
+	var stayed_on_floor := _tick_on_floor(stage)
+	_check(stayed_on_floor and interactions.back() == "patron" and interactions.size() == 5,
+		"BFS takes the player around tavern obstacles to the patron's own interaction")
+	var door := _point(stage._room["door_cell"])
+	_click(_cell_point(stage, door + Vector2.UP))
+	_advance(stage)
+	_send_key(KEY_DOWN, true)
+	_tick_stage(stage, 90)
+	_key(KEY_DOWN, false)
+	_check(exits == [door], "walking down onto the tavern door emits one exit")
+	_send_key(KEY_DOWN, true)
+	_tick_stage(stage, 10)
+	_key(KEY_DOWN, false)
+	_check(exits == [door, door], "down on the existing door tile emits one exit per press")
+	stage.npc_interacted.disconnect(on_npc)
+	stage.door_exited.disconnect(on_exit)
+
+
+func _test_guild_free_walk(stage: Stage) -> void:
+	stage.play_facility_entry("guild", "otto", [
+		{"id": "visitor", "sprite_id": "merchant", "cell": [8, 8], "face": "down", "service": "visitor"},
+	])
+	var interactions: Array[Dictionary] = []
+	var exits: Array[Vector2] = []
+	var on_npc := func(_id: String, info: Dictionary): interactions.append(info)
+	var on_exit := func(): exits.append(stage.actor_cell("captain"))
+	stage.npc_interacted.connect(on_npc)
+	stage.door_exited.connect(on_exit)
+	var door := _point(stage._room["door_cell"])
+	var origin := _cell_point(stage, door)
+	_touch(origin, true, 7)
+	_drag(origin + Vector2(9, 0), 7)
+	_touch(origin, true, 8)
+	_drag(origin + Vector2(0, -45), 8)
+	_mouse(origin + Vector2(80, 0), InputEvent.DEVICE_ID_EMULATION)
+	_tick_stage(stage, 20)
+	_check(not stage._walk_input._drag_moved and stage.actor_cell("captain") == door and not stage.is_motion_busy(),
+		"sub-threshold drag, another finger and emulated mouse leave the guild idle")
+	_drag(origin + Vector2(10, 0), 7)
+	_touch(origin, false, 8)
+	_tick_stage(stage, 19)
+	var partial := stage.actor_cell("captain")
+	_check(stage._walk_input._drag_moved and partial.x > door.x and partial.x < door.x + 1.0
+		and partial.y == door.y and stage.is_walking() and not stage.is_motion_busy(),
+		"the first finger drives fractional walking at 10 pixels while the brass ring is active")
+	_touch(origin + Vector2(10, 0), false, 7)
+	_tick_stage(stage, 30)
+	_check(not stage._walk_input._drag_moved and stage.actor_cell("captain") == partial and not stage.is_walking(),
+		"releasing the first finger hides the ring and stops without drift")
+	_send_key(KEY_RIGHT, true)
+	_tick_stage(stage, 300)
+	_key(KEY_RIGHT, false)
+	var wall := stage.actor_cell("captain") + Vector2.RIGHT
+	_check(stage._navigation.has_floor(Vector2i(stage.actor_cell("captain")))
+		and not stage._navigation.has_floor(Vector2i(wall)), "arrow-key walking stops exactly at the guild's blocked tile")
+	_touch_tap(_npc_point(stage, "visitor"), 7)
+	_check(_tick_on_floor(stage) and interactions.size() == 1 and interactions.back().get("service") == "visitor"
+		and stage.actor_cell("captain").distance_to(stage.actor_cell("visitor")) == 1.0,
+		"guild touch tap routes to an adjacent tile and preserves extra NPC metadata")
+	var adjacent := stage.actor_cell("captain")
+	var push := KEY_UP if stage.actor_facing("captain") == "up" else KEY_LEFT if stage.actor_facing("captain") == "left" \
+		else KEY_DOWN if stage.actor_facing("captain") == "down" else KEY_RIGHT
+	_send_key(push, true)
+	_tick_stage(stage, 80)
+	_key(push, false)
+	_check(stage.actor_cell("captain") == adjacent and interactions.size() == 2,
+		"an adjacent NPC blocks movement and pushing only speaks once")
+	_touch_tap(_npc_point(stage, "guild_clerk"), 7)
+	_check(_tick_on_floor(stage) and stage.actor_cell("captain") == Vector2(10, 6)
+		and interactions.back().get("id") == "guild_clerk", "the guild clerk can be reached across the counter")
+	_touch_tap(_cell_point(stage, door), 7)
+	_advance(stage)
+	_check(exits == [door] and not stage.is_motion_busy(), "tapping the guild exit walks back to the door before exiting")
+	stage.npc_interacted.disconnect(on_npc)
+	stage.door_exited.disconnect(on_exit)
+	stage.play_facility_entry("market", "otto")
+	stage._process(0.15)
+	_send_key(KEY_D, true)
+	stage._process(0.12)
+	_key(KEY_D, false)
+	_check(not stage.is_motion_busy() and stage.actor_cell("captain").x > 11.0,
+		"a movement key can take over a facility entry before it reaches the counter")
+	stage.set_free_walk_enabled(false)
+	var stopped := stage.actor_cell("captain")
+	_send_key(KEY_A, true)
+	_tick_stage(stage, 30)
+	_key(KEY_A, false)
+	_check(stage.actor_cell("captain") == stopped, "disabling free walk hands control back to the host")
+
+
+func _tick_stage(stage: Stage, frames: int) -> void:
+	for frame in frames:
+		stage._process(FRAME)
+
+
+func _tick_on_floor(stage: Stage) -> bool:
+	var stayed_on_floor := true
+	for frame in 800:
+		stage._process(FRAME)
+		var cell := Vector2i(stage.actor_cell("captain").round())
+		stayed_on_floor = stayed_on_floor and stage._navigation.has_floor(cell)
+		if not stage.is_walking():
+			return stayed_on_floor
+	return false
+
+
+func _cell_point(stage: Stage, cell: Vector2) -> Vector2:
+	return stage._room_layer.get_global_transform_with_canvas() * stage._foot_at(cell)
+
+
+func _npc_point(stage: Stage, id: String) -> Vector2:
+	var sprite := stage._actors[id].sprite
+	return stage._room_layer.get_global_transform_with_canvas() * (sprite.position + sprite.offset + sprite.texture.get_size() * 0.5)
+
+
 func _test_interior_slots() -> void:
-	var interior := Interior.new()
+	var script := load("res://interior_ui/scripts/interior_view.gd") as GDScript
+	if script == null or not script.can_instantiate():
+		_check(false, "InteriorView compiles for stage mounting")
+		return
+	var interior: Control = script.new()
 	root.add_child(interior)
 	var stage := Stage.new()
 	stage.play_facility_entry("market", "joao")
@@ -326,12 +606,27 @@ func _test_interior_slots() -> void:
 	_check(stage.mode == Stage.Mode.FACILITY and stage.get_parent() == interior.active_art()
 		and stage.size.is_equal_approx(interior.active_art().size) and stage.size.x > 0,
 		"the facility stage fills InteriorView's room pane")
-	interior.set_mode(Interior.Mode.STORY)
+	interior.set_mode(Stage.Mode.STORY)
 	_play_scene(stage, "otto_palace")
 	await _settle()
 	_check(stage.mode == Stage.Mode.STORY and stage.get_parent() == interior.active_art()
 		and stage.size.is_equal_approx(interior.active_art().size) and stage.size.x > 0,
 		"the same stage mounts and scales in InteriorView's central story pane")
+	if interior.has_method("set_dialogue_visible"):
+		stage.set_process(false)
+		stage.play_steps([
+			{"op": "look_around", "actor": "otto", "dirs": ["left", "right"], "hold": 0.25},
+			{"op": "beat", "id": "story-panel-ready"},
+		])
+		var choices: Array[Dictionary] = []
+		interior.set_story_dialogue("Guard", "The room is ready.", null, choices, false)
+		await _settle()
+		_check(stage.is_motion_busy() and not interior._story_dialogue.is_visible_in_tree(),
+			"the mounted dialogue stays hidden during a stationary look-around")
+		stage.skip_active_walk()
+		await _settle()
+		_check(stage.current_beat == "story-panel-ready" and interior._story_dialogue.is_visible_in_tree(),
+			"the mounted dialogue is visible when the actor reaches the beat")
 	interior.queue_free()
 	await _settle()
 
@@ -486,9 +781,17 @@ func _inside_facade(ui: PortUI, cell: Vector2i) -> bool:
 
 
 func _test_host_slots() -> void:
+	var scene := load("res://opening.tscn") as PackedScene
+	if scene == null:
+		_check(false, "opening scene loads for the host slot checks")
+		return
 	var game := Game.new()
 	game.seville_tick = 32
-	var view := Opening.instantiate()
+	var view := scene.instantiate()
+	if not view.has_method("_render"):
+		view.free()
+		_check(false, "opening view compiles for the host slot checks")
+		return
 	root.add_child(view)
 	view.game = game
 	view.page = "play"
@@ -528,8 +831,13 @@ func _settle() -> void:
 
 
 func _click(point: Vector2) -> void:
+	_mouse(point, 0)
+
+
+func _mouse(point: Vector2, device: int) -> void:
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
+		event.device = device
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.position = point
 		event.global_position = point
@@ -538,33 +846,144 @@ func _click(point: Vector2) -> void:
 
 
 func _key(code: Key, pressed := true, echo := false) -> void:
+	_send_key(code, pressed, echo)
+	if pressed and not echo and code not in [KEY_SPACE, KEY_UP]:
+		_send_key(code, false)
+
+
+func _send_key(code: Key, pressed: bool, echo := false) -> void:
 	var event := InputEventKey.new()
 	event.keycode = code
 	event.pressed = pressed
 	event.echo = echo
 	root.push_input(event, true)
-	if pressed and not echo and code not in [KEY_SPACE, KEY_UP]:
-		_key(code, false)
 
 
-func _touch(point: Vector2, down: bool) -> void:
+func _touch(point: Vector2, down: bool, finger := 0) -> void:
 	var event := InputEventScreenTouch.new()
+	event.index = finger
 	event.position = point
 	event.pressed = down
 	root.push_input(event, true)
 
 
-func _drag(point: Vector2) -> void:
+func _touch_tap(point: Vector2, finger: int) -> void:
+	_touch(point, true, finger)
+	_touch(point, false, finger)
+
+
+func _drag(point: Vector2, finger := 0) -> void:
 	var event := InputEventScreenDrag.new()
+	event.index = finger
 	event.position = point
 	root.push_input(event, true)
 
 
+func _barmaid_steps() -> Array:
+	return [
+		{"op": "place", "actor": "barmaid", "sprite": "qa_barmaid", "cell": [4, 2]},
+		{"op": "place", "actor": "guest", "sprite": "qa_captain", "cell": [2, 6], "face": "right"},
+		{"op": "exit_door", "actor": "barmaid", "speed": 5.0, "fade": 0.18,
+			"path": [[5, 2], [6, 2], [7, 2], [8, 2], [8, 3], [8, 4], [8, 5], [8, 6],
+				[8, 7], [7, 7], [6, 7], [5, 7], [5, 8]]},
+		{"op": "wait", "sec": 0.3},
+		{"op": "enter_door", "actor": "barmaid", "speed": 5.0, "fade": 0.18,
+			"path": [[5, 8], [5, 7], [4, 7], [3, 7], [3, 6], [3, 5], [3, 4]]},
+		{"op": "face", "actor": "barmaid", "face": "down"},
+		{"op": "beat", "id": "barmaid-returned"},
+	]
+
+
+func _fixture_room(stage: Stage, room: String) -> void:
+	var tavern := room == "tavern"
+	var rows := ["############", "#..........#", "#..........#", "#.######...#", "#..........#",
+		"#...###....#", "#...###....#", "#..........#", "#..........#", "#####.######"] if tavern else \
+		["############", "#..........#", "#..........#", "#......#...#", "#.####.....#",
+			"#..........#", "#..........#", "#.......#..#", "#..........#", "########.###"]
+	var door := Vector2i(5, 9) if tavern else Vector2i(8, 9)
+	var tile := 24
+	var origin := Vector2i(9, 9)
+	var dimension := Vector2i(rows[0].length(), rows.size()) * tile + origin * 2
+	var image := Image.create(dimension.x, dimension.y, false, Image.FORMAT_RGBA8)
+	image.fill(Color("#221e24"))
+	image.fill_rect(Rect2i(Vector2i(4, 4), dimension - Vector2i(8, 8)), Color("#614c40"))
+	image.fill_rect(Rect2i(Vector2i(6, 6), dimension - Vector2i(12, 12)), Color("#33272a"))
+	for y in rows.size():
+		for x in rows[y].length():
+			var p := origin + Vector2i(x, y) * tile
+			if rows[y][x] == ".":
+				_paint_floor_tile(image, p, x, y, tavern)
+			elif x == 0 or x == rows[y].length() - 1 or y in [0, rows.size() - 1]:
+				image.fill_rect(Rect2i(p, Vector2i(tile, tile)), Color("#393037"))
+				image.fill_rect(Rect2i(p + Vector2i(1, 2), Vector2i(tile - 2, 7)), Color("#59484b"))
+				image.fill_rect(Rect2i(p + Vector2i(3, 11), Vector2i(tile - 6, 2)), Color("#81625a"))
+			else:
+				_paint_counter_tile(image, p, x, y, tavern)
+	var threshold := origin + door * tile
+	image.fill_rect(Rect2i(threshold + Vector2i(1, 15), Vector2i(22, 6)), Color("#5c4231"))
+	image.fill_rect(Rect2i(threshold + Vector2i(1, 14), Vector2i(22, 2)), Color("#d9b46f"))
+	_fixture_actor("qa_barmaid", Color("#d95745"), Color("#ffd79f"))
+	_fixture_actor("qa_captain", Color("#3d92ae"), Color("#d5e8dc"))
+	_fixture_actor("qa_clerk", Color("#5c8c62"), Color("#e2ba77"))
+	stage._set_room({"door_cell": [door.x, door.y], "entry_walk_path": [], "tile_size": tile,
+		"grid_origin_px": Vector2(origin), "walkable_bounds": {"rows": rows}}, ImageTexture.create_from_image(image))
+
+
+func _paint_floor_tile(image: Image, p: Vector2i, x: int, y: int, tavern: bool) -> void:
+	var rugs := not tavern and y in [6, 7, 8] and x in [3, 4, 5, 6, 7]
+	if rugs:
+		image.fill_rect(Rect2i(p, Vector2i(24, 24)), Color("#4c6150"))
+		image.fill_rect(Rect2i(p + Vector2i(3, 3), Vector2i(18, 18)), Color("#405545"))
+		image.fill_rect(Rect2i(p + Vector2i(10, 10), Vector2i(4, 4)), Color("#c2a566"))
+		return
+	var base := (Color("#8a5744") if tavern else Color("#696069")).lightened(float((x * 7 + y * 13) % 5) * 0.019)
+	image.fill_rect(Rect2i(p, Vector2i(24, 24)), base)
+	for row in [0, 8, 16]:
+		image.fill_rect(Rect2i(p + Vector2i(0, row), Vector2i(24, 1)), base.darkened(0.23))
+		image.fill_rect(Rect2i(p + Vector2i((x * 5 + y * 3 + row) % 12, row + 3), Vector2i(11, 1)), base.lightened(0.13))
+
+
+func _paint_counter_tile(image: Image, p: Vector2i, x: int, y: int, tavern: bool) -> void:
+	image.fill_rect(Rect2i(p, Vector2i(24, 24)), Color("#492f2c"))
+	image.fill_rect(Rect2i(p + Vector2i(0, 2), Vector2i(24, 12)), Color("#ad7850"))
+	image.fill_rect(Rect2i(p + Vector2i(0, 3), Vector2i(24, 1)), Color("#d3a269"))
+	image.fill_rect(Rect2i(p + Vector2i(2, 16), Vector2i(20, 4)), Color("#734936"))
+	if (x + y) % 2 == 0:
+		var item := Color("#bd934d") if tavern else Color("#e9cf9f")
+		image.fill_rect(Rect2i(p + Vector2i(8, 5), Vector2i(8, 6)), item)
+		image.fill_rect(Rect2i(p + Vector2i(9, 6), Vector2i(5, 1)), item.lightened(0.25))
+
+
+func _fixture_actor(id: String, coat: Color, trim: Color) -> void:
+	if Bank.has_actor(id):
+		return
+	var image := Image.create(48, 96, false, Image.FORMAT_RGBA8)
+	for row in 4:
+		for frame in 2:
+			var p := Vector2i(frame * 24, row * 24)
+			var ink := Color("#2b2428")
+			image.fill_rect(Rect2i(p + Vector2i(5, 21), Vector2i(14, 2)), Color("#29232a90"))
+			image.fill_rect(Rect2i(p + Vector2i(7, 10), Vector2i(10, 11)), ink)
+			image.fill_rect(Rect2i(p + Vector2i(5, 12), Vector2i(14, 5)), ink)
+			image.fill_rect(Rect2i(p + Vector2i(8, 11), Vector2i(8, 8)), coat)
+			image.fill_rect(Rect2i(p + Vector2i(6, 13), Vector2i(12, 3)), coat)
+			image.fill_rect(Rect2i(p + Vector2i(8, 16), Vector2i(8, 1)), trim)
+			image.fill_rect(Rect2i(p + Vector2i(8, 20 + frame), Vector2i(3, 2)), ink)
+			image.fill_rect(Rect2i(p + Vector2i(13, 21 - frame), Vector2i(3, 2)), ink)
+			image.fill_rect(Rect2i(p + Vector2i(8, 3), Vector2i(8, 8)), ink)
+			image.fill_rect(Rect2i(p + Vector2i(9, 5), Vector2i(6, 5)), Color("#dfaa80") if row != 1 else coat.darkened(0.16))
+			image.fill_rect(Rect2i(p + Vector2i(7, 4), Vector2i(10, 2)), trim)
+			var eye_x := 10 if row < 3 else 13
+			if row != 1:
+				image.fill_rect(Rect2i(p + Vector2i(eye_x, 7), Vector2i(2, 1)), ink)
+	Bank._animations[id] = Bank.slice_sheet(ImageTexture.create_from_image(image),
+		{"frame_w": 24, "frame_h": 24, "idle_col": 0, "walk_cols": [0, 1], "dirs": Bank.DIRECTIONS, "fps": 10.0})
+
+
 func _render_shots() -> void:
-	for room: String in ["manor", "palace", "tavern", "market"]:
-		var info := Choreography.room_definition(room)
+	for room: String in ["tavern", "guild"]:
 		var viewport := SubViewport.new()
-		viewport.size = Vector2i(info["width_px"], info["height_px"]) * 3
+		viewport.size = Vector2i(942, 798)
 		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		root.add_child(viewport)
 		var matte := ColorRect.new()
@@ -575,27 +994,38 @@ func _render_shots() -> void:
 		stage.size = Vector2(viewport.size)
 		viewport.add_child(stage)
 		stage.set_process(false)
+		_fixture_room(stage, room)
+		var filename := ""
 		match room:
-			"manor":
-				_play_scene(stage, "joao_manor")
-				stage.skip_active_walk()
-				stage.resume_beat()
-				stage.skip_active_walk()
-			"palace":
-				_play_scene(stage, "otto_palace")
-				stage.skip_active_walk()
 			"tavern":
-				_play_scene(stage, "joao_tavern")
-				stage.skip_active_walk()
-				stage.resume_beat()
-				stage.skip_active_walk()
-			"market":
-				stage.play_facility_entry("market", "joao")
-				_advance(stage)
+				stage.play_steps(_barmaid_steps())
+				stage._process(1.35)
+				_check(stage.is_motion_busy() and stage.actor_cell("barmaid").x == 8.0
+					and stage.actor_cell("barmaid").y > 4.0 and stage.actor_cell("barmaid").y < 5.0,
+					"tavern capture samples the real animation in the counter aisle")
+				filename = "r6a-tavern-barmaid-walk.png"
+			"guild":
+				stage.spawn_actor("captain", "qa_captain", Vector2(4, 6), "up")
+				stage.spawn_actor("clerk", "qa_clerk", Vector2(4, 3), "down")
+				stage.set_free_walk_enabled(true)
+				var point := _cell_point(stage, Vector2(7, 7))
+				var touch := InputEventScreenTouch.new()
+				touch.index = 3
+				touch.pressed = true
+				touch.position = point
+				stage._input(touch)
+				var drag := InputEventScreenDrag.new()
+				drag.index = touch.index
+				drag.position = point + Vector2(0, -42)
+				stage._input(drag)
+				stage._process(0.15)
+				_check(not stage.is_motion_busy() and stage.is_walking() and stage._walk_input._drag_moved
+					and stage.actor_cell("captain").y < 6.0, "guild capture samples active free walking and its brass direction ring")
+				filename = "r6a-guild-freewalk.png"
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var image := viewport.get_texture().get_image()
-		var path := SHOT_DIR.path_join("r2b-stage-%s.png" % room)
+		var path := SHOT_DIR.path_join(filename)
 		var written := image != null and image.get_size() == viewport.size and image.save_png(path) == OK
 		_check(written, "Godot rendered %s at %s" % [room, path])
 		viewport.queue_free()

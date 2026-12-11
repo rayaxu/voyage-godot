@@ -14,6 +14,7 @@ const Outfitter := preload("res://outfitter.gd")
 const Court := preload("res://court.gd")
 const LisbonDoors := preload("res://data/lisbon_doors.json")
 const SpriteBank := preload("res://rpg_stage/actor_sprite_bank.gd")
+const Choreography := preload("res://rpg_stage/opening_choreography.gd")
 const PORT_NAMES := {
 	"lisbon": "里斯本", "seville": "塞维利亚", "bordeaux": "波尔多", "madeira": "马德拉",
 	"massawa": "马萨瓦", "basra": "巴士拉", "istanbul": "伊斯坦布尔", "nagasaki": "长崎",
@@ -125,6 +126,39 @@ static func town_doors(game) -> Dictionary:
 			"approach_cell": approach, "action_id": action,
 			"label": "红鲸亭" if port_id(game) == "lisbon" and slot == 1 else game.facility_name(slot)}
 	return out
+
+
+## Stage the Lisbon summons and leave the captain at the tavern's approach tile.
+static func joao_summons_cutscene_steps(use_recording := true) -> Array:
+	var recorded := town_cutscene_steps("joao_lisbon_estate_exterior") if use_recording else []
+	if not recorded.is_empty():
+		return recorded
+	return [
+		{"op": "move_player", "cell": [21, 12], "face": "down"},
+		{"op": "spawn", "actor": "rocco", "sprite": "rocco", "cell": [22, 14], "face": "right"},
+		{"op": "camera", "target": [24, 13]},
+		{"op": "parallel", "walks": [
+			{"actor": "rocco", "path": [[23, 14], [24, 14], [25, 14], [26, 14]], "speed": 96.0},
+			{"actor": "player", "path": [[21, 13], [22, 13], [23, 13]], "speed": 72.0},
+		]},
+		{"op": "look_around", "actor": "rocco", "dirs": ["down", "left", "right", "up"], "hold": 0.35},
+		{"op": "face", "actor": "rocco", "face": "left"},
+		{"op": "wait", "sec": 0.20},
+		{"op": "beat", "id": "summons_call"},
+		{"op": "camera", "target": "player"},
+		{"op": "parallel", "walks": [
+			{"actor": "rocco", "path": [[27, 14], [28, 14]], "speed": 72.0},
+			{"actor": "player", "path": [[23, 14], [24, 14], [25, 14], [25, 15], [25, 16],
+				[25, 17], [25, 18], [25, 19], [26, 19], [27, 19]], "speed": 96.0},
+		]},
+		{"op": "face", "actor": "player", "face": "up"},
+		{"op": "beat", "id": "arrive_tavern"},
+	]
+
+
+static func town_cutscene_steps(scene_id: String) -> Array:
+	var clip := Choreography.recording(scene_id)
+	return clip.steps() if clip != null and clip.source.stage_kind == "town" else []
 
 
 ## MD 原版行走图：art/actors/<captain>_{up,down,left,right}.png（16×16，四向）。

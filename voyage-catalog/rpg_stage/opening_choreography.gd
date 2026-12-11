@@ -2,6 +2,8 @@ extends RefCounted
 class_name OpeningChoreography
 
 const ROOMS := preload("res://data/md_rooms.json")
+const MDReplay := preload("res://rpg_stage/md_replay.gd")
+const MD_PATH := "res://data/md_choreography.json"
 const SLOT_ROOMS := ["market", "tavern", "shipyard", "pier", "", "palace",
 	"guild", "manor", "bank", "shop", "church", ""]
 const ROOM_ALIASES := {
@@ -53,6 +55,40 @@ const SCENES := {
 			{"op": "beat", "id": "ernst.amsterdam.staten"},
 		]},
 }
+
+static var _recordings: Dictionary[String, MDReplay] = {}
+static var _recordings_loaded := false
+
+
+static func recording(scene_id: String) -> MDReplay:
+	if not _recordings_loaded:
+		_recordings_loaded = true
+		if FileAccess.file_exists(MD_PATH):
+			var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(MD_PATH))
+			if data is Dictionary and data.get("version") == 1.0:
+				var fps := float(data.get("source", {}).get("ntsc_hz", 0.0))
+				for scene: Dictionary in data.get("scenes", []):
+					var replay := MDReplay.new(scene, fps)
+					if replay.is_valid():
+						_recordings[str(scene.scene_id)] = replay
+	return _recordings.get(scene_id)
+
+
+## Each capture segment retains its own cast and clock. A room can span several
+## captures, such as the hall before an audience and the walk out afterwards.
+static func recorded_room(scene_ids: Array) -> Dictionary:
+	var steps: Array = []
+	var room := ""
+	for id: String in scene_ids:
+		var clip := recording(id)
+		if clip == null or clip.source.stage_kind != "room":
+			return {}
+		room = str(clip.source.room_id)
+		steps.append_array(clip.steps())
+	if steps.is_empty():
+		return {}
+	steps.append({"op": "beat", "id": MDReplay.END_BEAT})
+	return {"id": scene_ids[0], "room_id": room, "steps": steps, "recorded": true}
 
 
 static func room_definition(room_id: String) -> Dictionary:
@@ -126,10 +162,7 @@ static func get_scene(scene_id: String) -> Dictionary:
 		var place := guest.duplicate(true)
 		place["op"] = "place"
 		steps.append(place)
-	steps.append({"op": "place", "actor": captain, "sprite": captain,
-		"cell": room["door_cell"].duplicate(), "face": "up"})
-	steps.append({"op": "walk", "actor": captain, "path": room["entry_walk_path"].duplicate(true)})
-	steps.append({"op": "face", "actor": captain, "face": spec.get("face", room["interact_face"])})
+	steps.append_array(room_entry_steps(room, captain, captain, spec.get("face", room["interact_face"])))
 
 	var dialogue := {}
 	match scene_id:
@@ -145,6 +178,15 @@ static func get_scene(scene_id: String) -> Dictionary:
 			steps.append_array(spec.get("after", []).duplicate(true))
 	return {"id": scene_id, "port_id": port_id, "room_id": room_id, "captain_id": captain,
 		"steps": steps, "dialogue": dialogue}
+
+
+static func room_entry_steps(room: Dictionary, actor_id: String, sprite_id: String, face: String) -> Array:
+	return [
+		{"op": "place", "actor": actor_id, "sprite": sprite_id, "cell": room["door_cell"].duplicate(),
+			"face": "up", "player": true},
+		{"op": "walk", "actor": actor_id, "path": room["entry_walk_path"].duplicate(true)},
+		{"op": "face", "actor": actor_id, "face": face},
+	]
 
 
 static func npc_place_step(npc: Dictionary) -> Dictionary:

@@ -9,12 +9,18 @@ const Player := preload("res://story_player.gd")
 const Portraits := preload("res://character_portraits.gd")
 const Duel := preload("res://joao_yard_duel.gd")
 const Battle := preload("res://naval_battle.gd")
+const RoomStage := preload("res://rpg_stage/rpg_stage.gd")
+const MarketPanelScript := preload("res://interior_ui/scripts/market_panel.gd")
+const TILE_CAPTURE_DIR := "F:/dsh/tools/godot-appdata"
 const OLD_MENU_COLORS := [Color("#102a35"), Color("#24434d")]
 
 var failures := 0
+var assertions := 0
 var profile := ""
 var safe := Rect2()
 var view: Control
+var _capture_tiles := false
+var _max_stage_offset := 0.0
 
 
 func _initialize() -> void:
@@ -32,11 +38,13 @@ func _run() -> void:
 	var capture_dir := ""
 	var crt_capture_dir := ""
 	for arg in OS.get_cmdline_user_args():
+		if arg == "--r6tile-capture":
+			_capture_tiles = true
 		if arg.begins_with("--opening-capture-dir="):
 			capture_dir = arg.trim_prefix("--opening-capture-dir=")
 		if arg.begins_with("--crt-capture-dir="):
 			crt_capture_dir = arg.trim_prefix("--crt-capture-dir=")
-	if not rendered and (not capture_dir.is_empty() or not crt_capture_dir.is_empty()):
+	if not rendered and (_capture_tiles or not capture_dir.is_empty() or not crt_capture_dir.is_empty()):
 		push_error("Opening screenshots require a rendering driver")
 		quit(1)
 		return
@@ -46,6 +54,7 @@ func _run() -> void:
 	]
 	for layout: Array in profiles:
 		profile = "%dx%d" % [layout[1].x, layout[1].y]
+		_max_stage_offset = 0.0
 		root.size = Vector2i(layout[1]) if rendered else layout[0]
 		await settle_layout()
 		var viewport := root.get_visible_rect().size
@@ -61,19 +70,23 @@ func _run() -> void:
 		DirAccess.make_dir_recursive_absolute(view.slots.directory)
 		await test_opening_pages(capture_dir, crt_capture_dir)
 		view.page = "play"
-		await test_audience()
+		await _test_audience_layout()
 		await test_story_input()
-		await test_market(crt_capture_dir)
-		await test_facilities()
+		await test_story_choices()
+		await _test_market_layout(crt_capture_dir)
+		await _test_facility_layouts()
 		await test_regional_hosts()
 		await test_other_play_views(margins.x > 0)
+		print("MAX FACILITY CENTER OFFSET ", profile, " = %.2f px" % _max_stage_offset)
 		view.queue_free()
 		await settle_layout()
+	print("ASSERTIONS: ", assertions)
 	print("FAILURES: ", failures)
 	quit(1 if failures else 0)
 
 
 func check(ok: bool, description: String) -> void:
+	assertions += 1
 	if not ok:
 		failures += 1
 	print("PASS  " if ok else "FAIL  ", profile, " ", description)
@@ -285,9 +298,7 @@ func crt_target_rect(control: Control) -> Rect2:
 
 func check_crt_pixels(stage: String, masks: Array[ColorRect], buffers: Array[BackBufferCopy],
 		text_panels: Array[Node], capture_dir: String) -> void:
-	# A room transition changes the whole screen until the fade settles.
-	while not is_zero_approx(view._fade.modulate.a):
-		await process_frame
+	await wait_for_room_fade()
 	var combined := await capture_crt_frame()
 	if combined == null or combined.is_empty():
 		check(false, stage + " has a GPU readback")
@@ -330,6 +341,13 @@ func capture_crt_frame() -> Image:
 	return root.get_texture().get_image()
 
 
+func wait_for_room_fade() -> void:
+	var interior := view._interior as Interior
+	while not is_zero_approx(view._fade.modulate.a) or (is_instance_valid(interior)
+			and interior._wing_fade and interior._wing_fade.is_running()):
+		await process_frame
+
+
 func crt_regions_match(result: PackedByteArray, reference: PackedByteArray) -> bool:
 	# Regional and full-screen copies may round to adjacent byte values.
 	for offset in result.size():
@@ -347,14 +365,15 @@ func sampled_luminance(image: Image) -> float:
 
 
 func check_quantity_action(interior: Interior, quantity: SpinBox, action: Button, label: String) -> void:
-	var ledger := interior._fac_ledger_scroll.get_global_rect().grow(1)
+	var ledger := (interior.right_wing_body().get_parent() as Control).get_global_rect().grow(1)
+	var content := action.get_node_or_null("ActionTileContent") if is_instance_valid(action) else null
 	check(within(quantity) and within(action)
 		and ledger.encloses(quantity.get_global_rect()) and ledger.encloses(action.get_global_rect())
 		and quantity.get_parent() == action.get_parent() and separated(quantity, action)
 		and quantity.size.y <= 52 and quantity.get_line_edit().size.y <= 52
-		and action.size.x >= 120 and action.size.y <= 56
-		and action.autowrap_mode == TextServer.AUTOWRAP_OFF and not action.clip_text,
-		label + " keeps its quantity field and full button label on one row")
+		and is_tile_size(action.size) and content != null
+		and content.get_global_rect().end.y <= action.get_global_rect().end.y,
+		label + " keeps its quantity field and large action tile on one row")
 
 
 func test_portrait_sources() -> void:
@@ -380,7 +399,7 @@ func check_interior_textures(interior: Interior, label: String) -> void:
 	check(not has_legacy, label + " has no legacy port portrait textures")
 
 
-func test_audience() -> void:
+func _test_audience_layout() -> void:
 	var game := Game.new()
 	game.start_otto()
 	view.game = game
@@ -397,6 +416,12 @@ func test_audience() -> void:
 	var interior: Interior = view._interior
 	check(is_instance_valid(interior) and interior.view_mode == Interior.Mode.STORY, "audience mounts story mode")
 	if not is_instance_valid(interior): return
+	var room := view._live_stage as RoomStage
+	check(room != null and room.is_motion_busy() and not interior._story_dialogue.is_visible_in_tree(),
+		"the royal audience hides its scroll during approach")
+	if room == null: return
+	room.skip_active_walk()
+	await settle_layout()
 	check(not is_instance_valid(view._facility_dock) and not interior._facility_stage.is_visible_in_tree()
 		and not view._header.is_visible_in_tree() and not view._body.is_visible_in_tree(), "story clears the dock and legacy panels")
 	var expected := Player.narrative("otto", "0005").split("　", true, 1)
@@ -407,9 +432,11 @@ func test_audience() -> void:
 	check_portrait(interior._story_portrait, 2, "audience")
 	check_interior_textures(interior, "audience")
 	var art := interior.active_art()
-	check(art.texture != null and art.texture.resource_path.ends_with("lisbon_trial.png")
-		and art.texture.get_size() == Vector2(240, 157)
-		and art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED, "240x157 audience artwork stays fully visible")
+	check(art.texture == null and room.get_parent() == art
+		and room._backdrop.texture.resource_path.ends_with("/palace.png")
+		and room.get_global_rect().is_equal_approx(art.get_global_rect())
+		and is_equal_approx(art.get_global_rect().get_center().x, root.get_visible_rect().size.x * 0.5),
+		"the live palace fits its centered story frame")
 	var backdrop := art.get_parent().get_node_or_null("StoryStageBackdrop") as TextureRect
 	check(backdrop != null and backdrop.texture != null and backdrop.texture.resource_path.ends_with("stage_curtain.png")
 		and backdrop.get_global_rect().is_equal_approx(art.get_global_rect())
@@ -422,6 +449,7 @@ func test_audience() -> void:
 		and separated(art, interior._story_words) and separated(interior._story_words, advance)
 		and advance.theme_type_variation == "CrimsonButton", "art, scroll and Continue fit independently")
 	advance.pressed.emit()
+	await settle_layout()
 	check(game.otto.page == 6, "Continue advances the campaign page")
 
 
@@ -433,6 +461,8 @@ func test_story_input() -> void:
 	game.campaign.page = Game.Catalina.FLAGSHIP_NAMING_PAGE
 	view.game = game
 	view._render()
+	if is_instance_valid(view._live_stage):
+		view._live_stage.skip_active_walk()
 	await settle_layout()
 	var interior: Interior = view._interior
 	var fields := interior.story_actions().find_children("*", "LineEdit", true, false)
@@ -441,74 +471,135 @@ func test_story_input() -> void:
 	var field: LineEdit = fields[0]
 	field.text = "远星号"
 	field.text_submitted.emit(field.text)
+	await settle_layout()
 	check(game.campaign.chosen_ship == "远星号" and game.campaign.page == Game.Catalina.FLAGSHIP_NAMING_PAGE + 1,
 		"submitting the flagship name advances the scenario")
 
 
-func test_market(crt_capture_dir: String) -> void:
+func test_story_choices() -> void:
+	var game := Game.new()
+	game.start_otto()
+	game.balance = 12000
+	game.otto.scene = "offer_intro"
+	game.otto.page = Game.Otto.LINES.data.offer_intro.size() - 1
+	view.game = game
+	view._render()
+	if is_instance_valid(view._live_stage):
+		view._live_stage.skip_active_walk()
+	await settle_layout()
+	var interior := view._interior as Interior
+	check(interior != null and interior.view_mode == Interior.Mode.STORY, "Otto's offer uses the story dialogue")
+	if interior == null or interior.view_mode != Interior.Mode.STORY:
+		return
+	var actions := interior.story_actions()
+	var grid := actions.get_node_or_null("ActionTileGrid") as GridContainer
+	check(check_tile_grid(grid, actions.get_parent() as ScrollContainer, "Otto story choices") == 2,
+		"the two branching dialogue options are fully visible")
+	var decline := find_button(actions, "不听消息")
+	var talk := find_button(actions, "听听消息")
+	var axis := interior.active_art().get_global_rect().get_center().x
+	check(absf(axis - root.get_visible_rect().size.x * 0.5) <= 24.0
+		and talk != null and talk.theme_type_variation == "CrimsonButton" and decline != null,
+		"the first story choice is crimson and the room keeps its axis")
+	if decline != null:
+		decline.pressed.emit()
+		await settle_layout()
+	check(game.otto.scene == "declined_intro", "declining the offer advances the actual story branch")
+
+
+func _test_market_layout(crt_capture_dir: String) -> void:
 	var game := Game.new()
 	game.location = "market"
 	game.seville_tick = 28
 	view.game = game
 	view._render()
 	await settle_layout()
+	var entry := view._interior as Interior
+	check(view._live_stage.is_walking() and not entry._fac_dialogue.is_visible_in_tree()
+		and not entry._fac_ledger_panel.is_visible_in_tree() and not entry._fac_right_panel.is_visible_in_tree(),
+		"market entry keeps both wings and the proprietor scroll folded")
+	view._live_stage.skip_active_walk()
+	await settle_layout()
 	var interior := check_facility("market")
 	if interior == null: return
 	check(interior._fac_npc_portrait.texture == Portraits.for_facility("market"), "Lisbon market uses its own proprietor")
-	var local := interior.find_child("LocalGoods", true, false) as GridContainer
-	var imports := interior.find_child("ImportGoods", true, false) as GridContainer
-	check(local != null and local.get_child_count() >= 8
-		and local.get_child(6).text.to_int() > 0
-		and local.get_child(4).text.contains("特产"), "read-only market starts with a local specialty and a real buy price")
-	check(imports != null and imports.get_child_count() == 20 and imports.get_child(6).text == "—"
-		and imports.get_child(7).text.to_int() >= imports.get_child(11).text.to_int(),
-		"four highest-priced imports follow the local offers")
-	check(interior.find_child("FleetStamp", true, false) != null, "market includes a fleet stamp")
-	await check_crt_stack("market", 2, [interior._fac_ledger_panel], crt_capture_dir if profile == "960x540" else "")
+	var market := view._market_panel as MarketPanelScript
+	check(market != null and market._split and interior._fac_ledger_panel.is_ancestor_of(market._catalog)
+		and interior._fac_right_panel.is_ancestor_of(market._checkout), "the live market uses a catalog and checkout on opposite wings")
+	if market == null or market._goods.is_empty(): return
+	check(check_tile_grid(market._goods_grid, market._scroll, "market buy", 76.0) >= 6,
+		"at least six real Lisbon goods are fully visible")
+	var first: Dictionary = market._goods.values()[0]
+	check(first.special and int(first.buy) > 0 and int(first.buy_limit) == 0 and market._confirm.disabled,
+		"the uncommissioned ledger starts with the specialty and its real quote")
+	check(market._goods.values().any(func(good: Dictionary): return int(good.buy) == 0 and int(good.sell) > 0),
+		"the market snapshot includes import bids")
+	await check_crt_stack("market", 2, [interior._fac_ledger_panel, interior._fac_right_panel],
+		crt_capture_dir if profile == "960x540" else "")
 
-	game.balance = 5000
+	game.balance = 12480
 	game._sailors = 20
 	game.configure_campaign_flagship("coastal_caravel")
 	game._ship = true
+	var id := int(first.id)
+	game.cargo[str(id)] = 14
+	for good: Dictionary in market._goods.values():
+		if good.id != id and int(good.sell) > 0:
+			game.cargo[str(good.id)] = 12
+			break
 	view._render()
+	view._live_stage.skip_active_walk()
 	await settle_layout()
 	interior = check_facility("trade counter")
 	if interior == null: return
-	var counter = interior.find_child("TradeCounter", true, false)
-	check(counter != null and within(counter.cargo_meter) and within(counter.quantity)
-		and within(counter.buy) and within(counter.sell), "trade prices, cargo gauge and both operations fit")
-	if counter == null: return
-	var arrows: Texture2D = counter.quantity.get_theme_icon("updown")
-	check(arrows != null and arrows.resource_path == "res://interior_ui/assets/ui/spin_updown.png"
-		and counter.quantity.size.y <= 52, "market quantity uses the brass spinner within a compact field")
+	market = view._market_panel
+	check(within(market._quantity) and within(market._confirm) and within(market._sell_all)
+		and market._row_buttons.has(id), "market quantity, trade and bulk-sale controls fit")
+	check_market_checkout(interior, market)
+	if not market._row_buttons.has(id): return
 	check(interior.top_buttons.has("crew") and interior.top_buttons.has("officers")
 		and interior.top_buttons.has("save") and interior.top_buttons.has("crt")
-		and interior.top_buttons.has("title"), "ribbon exposes all facility commands")
-	var initial := int(counter.cargo_meter.value)
-	var id: int = counter.chooser.get_selected_id()
+		and interior.top_buttons.has("title") and interior.top_buttons.has("equipment"), "ribbon exposes all facility commands")
+	var greeting := interior._fac_npc_quote.text
 	var stock_before := game.merchant_stock(id)
-	var quick := find_button(counter, "×5")
-	var full := find_button(counter, "满仓")
-	check(quick != null and full != null and find_button(counter, "×1") != null
-		and find_button(counter, "×10") != null, "trade mounts all quantity presets")
-	if quick == null or full == null: return
-	full.pressed.emit()
-	check(int(counter.quantity.value) == game.trade_limit(id, true), "full cargo uses the atomic buy limit")
-	quick.pressed.emit()
+	market._row_buttons[id].pressed.emit()
+	market._maximum.pressed.emit()
+	check(int(market._quantity.text) == game.trade_limit(id, true), "full cargo uses the atomic buy limit")
+	market._quantity.text = "5"
+	market._quantity.text_submitted.emit("5")
 	var buy_quote := game.trade_quote(id, true, 5)
-	check(int(counter.quantity.value) == 5 and not counter.buy.disabled, "×5 prepares a five-unit buy")
-	counter.buy.pressed.emit()
+	check(int(market._quantity.text) == int(buy_quote.units) and not market._confirm.disabled
+		and market._confirm.text.contains(market._gold(game.balance - int(buy_quote.cash_after))),
+		"the five-unit purchase displays the exact model quote")
+	market._confirm.pressed.emit()
 	check(game.balance == buy_quote.cash_after and game.merchant_stock(id) == stock_before + 5
-		and int(counter.cargo_meter.value) == initial + 5
-		and interior._fac_npc_quote.text.contains("已买入"), "buy settles and updates the gauge and receipt")
+		and interior._fac_notice_label.text.contains("已买入") and interior._fac_npc_quote.text == greeting,
+		"buy settles the model quote and updates the independent receipt")
+	if _capture_tiles and profile == "1158x540":
+		await capture_tile_scene("r6tile-market-s23u.png")
+	market._tabs[MarketPanelScript.Page.SELL].pressed.emit()
+	await settle_layout()
+	check(check_tile_grid(market._goods_grid, market._scroll, "market sell", 76.0) == 2,
+		"both ship cargo quotes are fully visible")
+	market._row_buttons[id].pressed.emit()
+	market._quantity.text = "5"
+	market._quantity.text_submitted.emit("5")
 	var sell_quote := game.trade_quote(id, false, 5)
-	counter.sell.pressed.emit()
+	market._confirm.pressed.emit()
 	check(game.balance == sell_quote.cash_after and game.merchant_stock(id) == stock_before
-		and int(counter.cargo_meter.value) == initial
-		and interior._fac_npc_quote.text.contains("已卖出"), "sell settles and updates the gauge and receipt")
+		and interior._fac_notice_label.text.contains("已卖出") and interior._fac_npc_quote.text == greeting,
+		"sell settles the exact model credit and leaves the proprietor scroll intact")
+	var bulk_quote := game.sell_all_cargo_preview()
+	var cash := game.balance
+	check(int(bulk_quote.total_boxes) == 26 and market._sell_all.text.contains(market._gold(int(bulk_quote.total_gold))),
+		"bulk sale displays the exact model preview for both goods")
+	market._sell_all.pressed.emit()
+	check(game.balance == cash + int(bulk_quote.total_gold) and int(game.sell_all_cargo_preview().total_boxes) == 0
+		and market._sell_all.disabled and interior._fac_notice_label.text.contains("已卖出"),
+		"bulk sale credits the preview and refreshes the empty hold")
 
 
-func test_facilities() -> void:
+func _test_facility_layouts() -> void:
 	var game := Game.new()
 	game.balance = 80000
 	game._sailors = 20
@@ -524,9 +615,14 @@ func test_facilities() -> void:
 		["seville_room", 28, 0], ["seville_room", 28, 4], ["seville_room", 4, 9], ["port_37_room", 28, 7]]:
 		game.location = state[0]
 		game.seville_tick = state[1]
+		if game.location == "inn":
+			game.location = "square"
+			check(game.act("inn") and game.location == "inn", "João enters the actual Red Whale Tavern")
 		if state.size() > 2: game.seville_slot = state[2]
 		if game.location == "church": game._enrico = true
 		view._render()
+		if is_instance_valid(view._live_stage):
+			view._live_stage.skip_active_walk()
 		await settle_layout()
 		var interior := check_facility("%s at %s" % [state[0], Game.Seville.clock_text(state[1])])
 		if interior == null: continue
@@ -535,15 +631,28 @@ func test_facilities() -> void:
 				var recruitment := interior.find_child("SailorQuantity", true, false) as SpinBox
 				var hire := interior.find_child("RecruitSailors", true, false) as Button
 				check_quantity_action(interior, recruitment, hire, "Red Whale Tavern recruitment")
+				var price_tag = hire.get_node("ActionTileContent")._subtitle
+				recruitment.value = 2
+				await settle_layout()
+				check(price_tag.text == "%d 金币" % (2 * game.hire_price()), "the recruit tile updates its price with the quantity")
+				recruitment.value = 1
 				var vessel := interior.find_child("SailorDestination", true, false) as OptionButton
 				check(within(vessel) and vessel.disabled and vessel.get_theme_color("font_disabled_color") == InteriorTheme.COL_SEPIA,
 					"the disabled flagship selector uses the sepia text color")
+				var greeting := game.visit_greeting()
 				var prefix := interior._fac_npc_name.text + "　"
-				var greeting := game.daily_greeting()
 				var quote := interior._fac_npc_quote.text
-				check(greeting.begins_with(prefix) and not quote.begins_with(prefix)
-					and quote == InteriorTheme.clean_dialogue_text(greeting.trim_prefix(prefix)),
+				check(not greeting.is_empty() and interior._fac_npc_name.text == greeting.get("speaker")
+					and not quote.begins_with(prefix)
+					and quote == InteriorTheme.clean_dialogue_text(str(greeting.get("text", ""))).trim_prefix(prefix),
 					"the tavern greeting displays only the dialogue after the speaker heading")
+				var tavern_grid := interior.left_wing_body().get_node_or_null("ActionTileGrid") as GridContainer
+				var services := game.actions().filter(func(action: Dictionary) -> bool: return action.id != "back")
+				var tile_count := services.size() + int(not game.officer_offers().is_empty())
+				check(check_tile_grid(tavern_grid, interior._fac_ledger_scroll, "tavern actions") == tile_count,
+					"the live tavern business options fit together")
+				if _capture_tiles:
+					await capture_tile_scene("r6tile-tavern-%s.png" % ("pc" if profile == "960x540" else "s23u"))
 				interior.top_buttons["officers"].pressed.emit()
 				await settle_layout()
 				var roster := interior.find_child("OfficerRoster", true, false) as Control
@@ -566,11 +675,14 @@ func test_facilities() -> void:
 					and within(supplies.water_button) and within(supplies.food_button)
 					and supplies.quantity.size.y <= 52 and separated(supplies.quantity, supplies.operation),
 					"departure office quantity, operation and provision buttons fit")
+				if supplies != null:
+					check_tile_grid(supplies.water_button.get_parent(), interior.right_wing_body().get_parent(), "provision actions")
 			"bank":
 				var bank = interior.find_child("BankCounter", true, false)
 				check(bank != null and within(bank.quantity) and within(bank.operation) and within(bank.submit)
 					and bank.quantity.size.y <= 52 and separated(bank.quantity, bank.operation),
 					"bank quantity, account selector and submit button fit")
+				check(bank != null and is_tile_size(bank.submit.size), "the bank submit uses a tile")
 			"church":
 				var donation := interior.find_child("ChurchDonation", true, false) as SpinBox
 				check_quantity_action(interior, donation, find_button(interior, "捐款"), "church donation")
@@ -613,19 +725,30 @@ func test_regional_hosts() -> void:
 func check_facility(name: String) -> Interior:
 	var interior: Interior = view._interior
 	check(is_instance_valid(interior) and interior.view_mode == Interior.Mode.FACILITY, name + " mounts facility mode")
-	if not is_instance_valid(interior): return null
+	if not is_instance_valid(interior) or interior.view_mode != Interior.Mode.FACILITY: return null
 	check_portrait(interior._fac_npc_portrait, 1, name)
 	check_interior_textures(interior, name)
 	var dock: Control = view._facility_dock
-	var ledger := interior._fac_ledger_panel
+	var left := interior._fac_ledger_panel
+	var right := interior._fac_right_panel
 	var frame := interior.active_art().get_parent().get_parent() as Control
+	var center := frame.get_global_rect().get_center().x
+	var viewport_center := root.get_visible_rect().size.x * 0.5
+	var offset := absf(center - viewport_center)
+	_max_stage_offset = maxf(_max_stage_offset, offset)
+	check(offset <= 24.0, "%s center %.2f px, viewport %.2f px, offset %.2f px" % [name, center, viewport_center, offset])
 	check(interior.size.is_equal_approx(root.get_visible_rect().size)
-		and ledger.get_global_rect().end.x > safe.end.x - 12.0 and ledger.size.y > 410.0
-		and is_equal_approx(frame.size.x / frame.size.y, 1.5)
-		and within(frame) and within(ledger) and within(dock) and within(interior._fac_quote_scroll)
-		and separated(frame, dock) and separated(ledger, dock)
-		and separated(interior._fac_quote_scroll, dock)
-		and dock.button_count() == 5, name + " keeps room, quote, ledger and five-button dock inside the safe area")
+		and within(frame) and within(left) and within(right) and within(dock) and within(interior._fac_dialogue)
+		and left.get_global_rect().end.x <= frame.get_global_rect().position.x
+		and frame.get_global_rect().end.x <= right.get_global_rect().position.x
+		and separated(left, right) and separated(frame, interior._fac_dialogue)
+		and separated(left, dock) and separated(right, dock) and separated(interior._fac_dialogue, dock)
+		and dock.button_count() == 5, name + " keeps both wings, the room, dialogue and dock disjoint and in bounds")
+	check(interior.get_ledger_body() == interior.left_wing_body() and interior.ledger_body() == interior.left_wing_body()
+		and interior.left_wing_body().get_parent() is ScrollContainer
+		and interior.right_wing_body().get_parent() is ScrollContainer
+		and interior.left_wing_body().get_parent() != interior.right_wing_body().get_parent()
+		and interior.right_wing_body().get_child_count() > 0, name + " provides independent, populated wing hosts")
 	var buttons_fit := true
 	for button: Button in interior.top_buttons.values():
 		buttons_fit = buttons_fit and within(button)
@@ -634,11 +757,97 @@ func check_facility(name: String) -> Interior:
 		var style: StyleBox = panel.get_theme_stylebox("panel")
 		if panel.is_visible_in_tree() and style is StyleBoxFlat:
 			cold = cold or style.bg_color in [Color("#102a35"), Color("#24434d")]
-	var ledger_style := ledger.get_theme_stylebox("panel") as StyleBoxTexture
+	var ledger_style := left.get_theme_stylebox("panel") as StyleBoxTexture
+	var right_style := right.get_theme_stylebox("panel") as StyleBoxTexture
 	check(buttons_fit and not cold and not view._header.is_visible_in_tree() and not view._body.is_visible_in_tree()
-		and ledger_style != null and ledger_style.texture.resource_path.ends_with("panel_ledger_page.png"),
-		name + " uses the parchment ribbon and leather ledger")
+		and ledger_style != null and ledger_style.texture.resource_path.ends_with("panel_ledger_page.png")
+		and right_style != null and right_style.texture == ledger_style.texture,
+		name + " uses the parchment ribbon and matching leather wings")
+	check_facility_buttons(interior, dock, name)
 	return interior
+
+
+func check_facility_buttons(interior: Interior, dock: Control, name: String) -> void:
+	var errors := PackedStringArray()
+	for button: Button in interior.find_children("*", "Button", true, false):
+		if not button.is_visible_in_tree():
+			continue
+		var minimum := 38.0 if dock.is_ancestor_of(button) else 34.0
+		if button.size.y < minimum:
+			errors.append("%s at %.0f px" % [button.text, button.size.y])
+		if button.has_node("ActionTileContent") and not is_tile_size(button.size):
+			errors.append("%s has an irregular tile size %s" % [button.text, button.size])
+		var ancestor := button.get_parent()
+		while ancestor is Control:
+			if ancestor is ScrollContainer:
+				var end_x: float = ancestor.get_global_rect().end.x
+				if ancestor.get_v_scroll_bar().visible:
+					end_x -= ancestor.get_v_scroll_bar().size.x
+				if button.get_global_rect().end.x > end_x + 1.0:
+					errors.append("%s ends at %.1f px past %s at %.1f px" % [button.name, button.get_global_rect().end.x, ancestor.name, end_x])
+			ancestor = ancestor.get_parent()
+	check(errors.is_empty(), name + " buttons meet touch height and stay within wing widths " + str(errors))
+
+
+func is_tile_size(tile_size: Vector2) -> bool:
+	return tile_size.y >= 64.0 and tile_size.x / tile_size.y >= 0.95 and tile_size.x / tile_size.y <= 1.85
+
+
+func check_tile_grid(grid: GridContainer, scroll: ScrollContainer, label: String, minimum_height := 64.0) -> int:
+	if not is_instance_valid(grid):
+		check(false, label + " mounts a tile grid")
+		return 0
+	var area := scroll.get_global_rect()
+	if scroll.get_v_scroll_bar().visible:
+		area.size.x -= scroll.get_v_scroll_bar().size.x
+	var preceding: Array[Rect2] = []
+	var sizes := PackedStringArray()
+	var fully_visible := 0
+	var fits := grid.columns == 2 and not scroll.get_h_scroll_bar().visible
+	for tile in grid.get_children():
+		if not tile is Button:
+			continue
+		var rect: Rect2 = tile.get_global_rect()
+		var ratio := rect.size.x / maxf(1.0, rect.size.y)
+		fits = (fits and is_tile_size(rect.size) and rect.size.y >= minimum_height
+			and rect.position.x >= area.position.x and rect.end.x <= area.end.x
+			and grid.get_global_rect().encloses(rect)
+			and not preceding.any(func(previous: Rect2): return previous.intersects(rect)))
+		if area.encloses(rect):
+			fully_visible += 1
+		preceding.append(rect)
+		var dimensions := "%d×%d px (%.2f:1)" % [rect.size.x, rect.size.y, ratio]
+		if not sizes.has(dimensions):
+			sizes.append(dimensions)
+	check(fits and not preceding.is_empty(), "%s uses two columns of disjoint tiles %s" % [label, ", ".join(sizes)])
+	return fully_visible
+
+
+func check_market_checkout(interior: Interior, market: MarketPanelScript) -> void:
+	var items: Array[Control] = [market._sell_all, market._quantity, market._maximum, market._confirm, market._invest]
+	items.append_array(market._steppers)
+	var area := (interior.right_wing_body().get_parent() as ScrollContainer).get_global_rect()
+	var seen: Array[Rect2] = []
+	var fits := true
+	for item in items:
+		var rect := item.get_global_rect()
+		fits = fits and area.encloses(rect) and not seen.any(func(previous: Rect2): return previous.intersects(rect))
+		seen.append(rect)
+	var steppers_fit := market._steppers.all(func(button: Button):
+		return button.size.x >= 48.0 and button.size.y >= 46.0 and button.size.x / button.size.y < 1.5)
+	check(fits and steppers_fit and market._sell_all.size.y >= 56.0 and market._maximum.size.y >= 44.0
+		and market._confirm.size.y >= 54.0 and market._invest.size.y >= 44.0,
+		"checkout fits without overlap, steppers %s, sell-all %.0f px, max %.0f px, confirm %.0f px, invest %.0f px" % [
+			market._steppers[0].size, market._sell_all.size.y, market._maximum.size.y,
+			market._confirm.size.y, market._invest.size.y])
+
+
+func capture_tile_scene(filename: String) -> void:
+	await wait_for_room_fade()
+	var image := await capture_crt_frame()
+	var path := TILE_CAPTURE_DIR.path_join(filename)
+	check(image != null and image.get_size() == Vector2i(root.get_visible_rect().size)
+		and image.save_png(path) == OK, "captured " + path)
 
 
 func test_other_play_views(touch: bool) -> void:

@@ -6,6 +6,7 @@ const Bridge := preload("res://port_ui_bridge.gd")
 const Market := preload("res://interior_ui/scripts/market_panel.gd")
 const Crew := preload("res://interior_ui/scripts/crew_allocation_panel.gd")
 const Equipment := preload("res://interior_ui/scripts/equipment_drawer.gd")
+const Choreography := preload("res://rpg_stage/opening_choreography.gd")
 const CAPTURES := "F:/dsh/tools/godot-appdata"
 const PC := Vector2i(960, 540)
 const S23U := Vector2i(1158, 540)
@@ -74,18 +75,23 @@ func _run_capture_suite(spec: Array) -> void:
 func test_joao_voyage() -> void:
 	view._start_game("joao")
 	await settle_layout()
-	await continue_out_of("summons")
+	await test_summons()
 	var tavern := assert_room("tavern", ["joao", "carlota", "lucia"])
 	if tavern == null:
 		return
-	check(tavern.is_walking(), "João enters the Red Whale Tavern on foot")
+	check(tavern.is_motion_busy() and not view._interior._story_dialogue.visible,
+		"João enters the Red Whale Tavern with its first scroll closed")
 	click_at(tavern.get_global_rect().get_center())
-	check(tavern.current_beat == "joao.tavern.carlota", "a stage click advances the walk to Carlota")
+	check(tavern.current_beat == "0061" and tavern.actor_cell("joao") == Vector2(5, 6),
+		"one click fast-forwards to the settled 0061 beat without advancing its message")
 	check_speaker("卡洛塔")
+	await reach_story_beat("0064")
 	await press_story_button()
-	check_speaker("露琪亚")
-	click_at(tavern.get_global_rect().get_center())
-	check(tavern.current_beat == "joao.tavern.lucia", "the secondary tavern walk reaches Lucia's beat")
+	check(tavern.is_motion_busy() and not view._interior._story_dialogue.visible, "the scroll folds for the walk to Lucia")
+	await settle_story_motion()
+	check(tavern.current_beat == "0065" and tavern.actor_cell("joao") == Vector2(3, 6)
+		and tavern.actor_facing("joao") == "up" and view._interior._story_dialogue.visible,
+		"0065 appears after João reaches (3,6) and faces up")
 	await continue_out_of("inn_intro")
 
 	var town: PortUI = view.port_ui
@@ -112,26 +118,33 @@ func test_joao_voyage() -> void:
 	var home := find_button(view._town_shortcuts, "回家见父亲")
 	check(shortcuts != null and shortcuts.texture == InteriorTheme.get_tex("panel_parchment_chart")
 		and uses_parchment(home) and uses_parchment(view._mode), "the Lisbon shortcuts and host ribbon share parchment styling")
-	await capture("r4-e2e-lisbon-walk-up-pc.png", PC)
 
 	root.size = S23U
 	await settle_layout()
 	await enter_facade("home")
-	var manor := assert_room("manor", ["joao", "duke_ferreiro"])
+	var manor := assert_room("manor", ["joao", "marco"])
 	if manor == null:
 		return
-	click_at(manor.get_global_rect().get_center())
-	check(manor.current_beat == "joao.manor.duke", "the red carpet walk reaches the duke")
-	check_speaker("莱昂")
-	for turn in 15:
-		if view._interior._story_speaker_lbl.text == "洛克":
-			break
-		await press_story_button()
-	click_at(manor.get_global_rect().get_center())
-	check(manor.current_beat == "joao.manor.rocco" and manor.has_actor("rocco"),
-		"the red-carpet production brings Rocco in on his dialogue cue")
+	await reach_story_beat("0025")
+	check(manor.actor_cell("joao") == Vector2(5, 8) and manor.actor_facing("joao") == "up"
+		and manor.actor_cell("leon") == Vector2(5, 3), "João reaches the duke on the red carpet before 0025")
+	await reach_story_beat("0053")
+	manor.set_process(false)
+	await press_story_button()
+	check(manor.is_motion_busy() and not view._interior._story_dialogue.visible, "0054 remains hidden during Rocco's entrance")
+	var clip := Choreography.recording("joao_ferreiro_audience")
+	manor._process(17.5 / clip.fps)
+	check(manor.actor_cell("rocco").y < 13.0 and manor.actor_cell("rocco").y > 12.0
+		and manor.actor_cell("joao").x < 5.0 and manor.actor_cell("joao").x > 4.0,
+		"Rocco steps from the doorway while João moves left in the same frames")
+	await settle_story_motion()
+	check(manor.current_beat == "0054" and manor.actor_cell("rocco") == Vector2(5, 4)
+		and manor.actor_facing("rocco") == "up" and manor.actor_cell("joao") == Vector2(4, 8)
+		and view._interior._story_dialogue.visible, "0054 opens only after both red-carpet positions settle")
 	check_speaker("洛克")
-	await capture("r4-e2e-joao-manor-live-s23u.png", S23U)
+	check(view._interior._story_text_lbl.text == Player.record("joao", "0054").text, "the Rocco scroll displays exact message 0054")
+	await capture("r6wire-manor-s23u.png", S23U)
+	manor.set_process(true)
 	await continue_out_of("manor")
 
 	await enter_facade("yard")
@@ -144,12 +157,14 @@ func test_joao_voyage() -> void:
 	await press_and_settle(find_button(view._interior.story_actions(), "邀请神父同行"))
 	await leave_room()
 	await enter_facade("church")
+	await settle_facility_entry()
 	var gift := find_button(view._interior, "收下 1,000 金币")
 	await press_and_settle(gift)
 	await leave_room()
 	check(view.game._enrico and view.game.balance == 1000, "the church's voyage grant funds real purchases")
 
 	await enter_facade("shop")
+	await settle_facility_entry()
 	var rapier: Button
 	for action: Button in view._interior.get_ledger_body().find_children("*", "Button", true, false):
 		if action.text.contains("刺剑") and not action.text.contains("卸下"):
@@ -162,11 +177,59 @@ func test_joao_voyage() -> void:
 	await press_and_settle(equipment_action(shop_drawer, "equip_刺剑"))
 	await press_and_settle(shop_drawer._close_button)
 	await leave_room()
+	await test_tavern_message()
+	await test_tavern_and_guild()
 	await test_market_visit()
 	await test_closed_door()
 	await test_counter_receipts()
 	await test_sailing_hud()
 	await test_foreign_investment()
+
+
+func test_summons() -> void:
+	var town: PortUI = view.port_ui
+	check(is_instance_valid(town) and town._md_mode and town.port_id == "lisbon"
+		and view._body.is_ancestor_of(town), "summons runs on the live MD Lisbon town")
+	if not is_instance_valid(town):
+		return
+	town.set_process(false)
+	var clip := Choreography.recording("joao_lisbon_estate_exterior")
+	var marks := [Vector2i(22, 13), Vector2i(28, 13), Vector2i(25, 13)]
+	var looks := [{}, {}, {}]
+	var all_hidden := true
+	var captured := false
+	for frame in 700:
+		if not town.is_cutscene_motion_busy():
+			break
+		all_hidden = all_hidden and not view._town_dialogue.visible
+		town._process(1.0 / clip.fps)
+		var rocco := town._cutscene_actors.get("rocco") as PortUI.CutsceneActor
+		if rocco == null or town._cutscene_frame < 2586.0:
+			continue
+		for index in marks.size():
+			if rocco.position == town._cell_center(marks[index]):
+				looks[index][rocco.facing] = true
+		if not captured and rocco.position == town._cell_center(marks[0]) and rocco.facing == "left":
+			captured = true
+			await capture("r6wire-rocco-street-pc.png", PC)
+	check(captured and looks.all(func(faces: Dictionary): return faces.has_all(["left", "right", "down"])),
+		"Rocco patrols row 13 and performs measured left and right looks at all three stops")
+	check(all_hidden and view._town_dialogue.visible and town._cutscene_waiting_for_beat,
+		"the outdoor scroll stays hidden throughout the patrol and opens on its settled beat")
+	await press_and_settle(find_button(view._town_dialogue, "继续"))
+	check(town.is_cutscene_motion_busy() and not view._town_dialogue.visible, "the outdoor scroll closes between recorded beats")
+	key_press(KEY_ENTER)
+	check(town._cutscene_waiting_for_beat and view._town_dialogue.visible and view.game.location == "summons",
+		"one confirm skips just the outdoor motion and leaves its dialogue pending")
+	await press_and_settle(find_button(view._town_dialogue, "继续"))
+	click_at(town.get_global_rect().get_center())
+	await settle_layout()
+	await press_and_settle(find_button(view._town_dialogue, "继续"))
+	check(not view._town_dialogue.visible and town.is_cutscene_motion_busy(), "the final approach keeps the scroll closed")
+	click_at(town.get_global_rect().get_center())
+	check(town.player_cell() == Vector2i(27, 19) and town.player_dir == "up", "João reaches the actual Red Whale door approach facing up")
+	await settle_layout()
+	check(view.game.location == "inn_intro", "reaching the prologue's door dispatches the real tavern entry")
 
 
 func assert_room(room: String, actors: Array) -> Stage:
@@ -196,7 +259,7 @@ func assert_room(room: String, actors: Array) -> Stage:
 
 func check_speaker(speaker: String) -> void:
 	var interior: Interior = view._interior
-	check(interior._story_speaker_lbl.text == speaker
+	check(interior._story_dialogue.is_visible_in_tree() and interior._story_speaker_lbl.text == speaker
 		and interior._story_portrait.texture == Portraits.for_person(speaker, view.game.captain_id)
 		and Portraits.is_portrait(interior._story_portrait.texture), "the scroll displays %s and the matching 40x48 portrait" % speaker)
 
@@ -254,6 +317,9 @@ func has_sprite_color(texture: Texture2D) -> bool:
 
 func test_market_visit() -> void:
 	var game: Game = view.game
+	game.seville_tick = 28
+	view._render()
+	await settle_layout()
 	var tick := game.seville_tick
 	var day := game._bank_elapsed_days
 	await enter_facade("market")
@@ -268,12 +334,17 @@ func test_market_visit() -> void:
 	var approach: Vector2i = game._active_visit.return_cell
 	var greeting := game.visit_greeting()
 	var quote: String = view._interior._fac_npc_quote.text
-	check(not quote.strip_edges().is_empty() and view._interior._fac_npc_quote.is_visible_in_tree(),
-		"the market proprietor scroll shows a greeting on the first visit")
-	check(room.is_walking() and game.seville_tick == tick, "the market entrance walks while its clock stays frozen")
-	click_at(room.get_global_rect().get_center())
+	check(not quote.strip_edges().is_empty() and room.is_motion_busy() and game.seville_tick == tick
+		and not view._interior._fac_dialogue.visible and not view._interior._fac_ledger_panel.visible
+		and not view._interior._fac_right_panel.visible, "the market walks in with both wings and the greeting closed")
+	await settle_facility_entry()
 	var arrived := room.actor_cell("captain")
-	check(not room.is_walking() and arrived != Vector2(11, 12), "the stage accepts a tap to reach the service counter")
+	check(not room.is_motion_busy() and arrived == Vector2(11, 7) and view._interior._fac_dialogue.visible,
+		"entry_arrived opens the market greeting at the counter")
+	for resolution in [PC, S23U]:
+		root.size = resolution
+		await settle_layout()
+		check_three_columns("market", resolution, market._goods_grid)
 	var no_equipment := true
 	for button: Button in view._interior.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree():
@@ -303,6 +374,12 @@ func test_market_visit() -> void:
 		"the model's buy receipt is consumed into the ledger strip")
 	check(view._interior._fac_npc_quote.text == quote and game.visit_greeting() == greeting,
 		"buying preserves the visit's proprietor scroll")
+	if DisplayServer.get_name() != "headless":
+		root.size = PC
+		await settle_layout()
+		await capture("r6wire-market-pc.png", PC)
+		root.size = S23U
+		await settle_layout()
 
 	await press_and_settle(market._tabs[Market.Page.OVERVIEW])
 	await press_and_settle(market._tabs[Market.Page.SELL])
@@ -313,7 +390,6 @@ func test_market_visit() -> void:
 		"sell-all advertises the actual model's credit")
 	check(view._live_stage == room and room.actor_cell("captain") == arrived and not room.is_walking(),
 		"buying and changing tabs preserve the captain's arrived live stage")
-	await capture("r4-e2e-market-live-s23u.png", S23U)
 	balance = game.balance
 	await press_and_settle(market._sell_all)
 	check(game.balance == balance + int(preview.total_gold) and game.merchant_stock(chosen) == 0
@@ -326,7 +402,8 @@ func test_market_visit() -> void:
 	await settle_layout()
 	check(view._live_stage == room and room.actor_cell("captain") == arrived and not room.is_walking()
 		and int(game._active_visit.visit_id) == visit and game.seville_tick == tick
-		and view._interior._fac_npc_quote.text == quote,
+		and view._interior._fac_npc_quote.text == quote and view._interior._fac_ledger_panel.visible
+		and view._interior._fac_right_panel.visible,
 		"a same-visit host rebuild preserves the walk, greeting, visit ID and frozen time")
 	await test_equipment_drawer()
 	await test_crew_drawer()
@@ -339,6 +416,131 @@ func test_market_visit() -> void:
 	check(view._live_stage != room and view._live_stage.is_walking() and int(game._active_visit.visit_id) != visit,
 		"a fresh market visit starts a new entry walk")
 	await leave_room()
+
+
+func test_tavern_and_guild() -> void:
+	view.game.seville_tick = 36
+	view._render()
+	await settle_layout()
+	await enter_facade("tavern")
+	var room := assert_room("tavern", ["captain", "lucia", "patron"])
+	if room == null:
+		return
+	check(room.is_motion_busy() and not view._interior._fac_dialogue.visible and not view._interior._fac_ledger_panel.visible,
+		"the ordinary tavern entry gates its greeting and service tiles")
+	await settle_facility_entry()
+	for resolution in [PC, S23U]:
+		root.size = resolution
+		await settle_layout()
+		check_three_columns("tavern", resolution, view._interior.left_wing_body().get_node_or_null("ActionTileGrid") as GridContainer)
+		if resolution == S23U:
+			await capture("r6wire-tavern-s23u.png", S23U)
+	room.set_process(false)
+	var before := room.actor_cell("captain")
+	send_key(KEY_D, true)
+	room._process(0.24)
+	send_key(KEY_D, false)
+	room._process(0.01)
+	await settle_layout()
+	check(room.actor_cell("captain").x > before.x and not view._interior._fac_ledger_panel.visible,
+		"WASD moves João away from the counter and folds both wings")
+	click_at(npc_point(room, "lucia"))
+	finish_room_walk(room)
+	await settle_layout()
+	check(view._facility_npc_id == "lucia" and view._interior._fac_npc_name.text == "露琪亚"
+		and view._interior._fac_dialogue.visible and view._interior._fac_right_panel.visible,
+		"tapping Lucia walks to her and restores both business wings with her greeting")
+	await walk_out_of_room(room, Vector2i(5, 12))
+	check(view.game.location == "square" and view.port_ui != null, "walking down into the tavern door returns to Lisbon")
+	view.game.seville_tick = 28
+	view._render()
+	await settle_layout()
+	await enter_facade("guild")
+	room = assert_room("guild", ["captain", "guild_clerk"])
+	if room == null:
+		return
+	check(not room.is_motion_busy() and room._free_walk_enabled and room.actor_cell("captain") == Vector2(7, 10),
+		"the guild hands control to the player on the door tile")
+	room.set_process(false)
+	click_at(npc_point(room, "guild_clerk"))
+	finish_room_walk(room)
+	await settle_layout()
+	check(view._facility_npc_id == "guild_clerk" and room.actor_cell("captain") != Vector2(7, 10)
+		and view._interior._fac_dialogue.visible and view._interior._fac_ledger_panel.visible,
+		"the guild clerk is reachable across the counter and opens the guild business")
+	await walk_out_of_room(room, Vector2i(7, 10))
+	check(view.game.location == "square" and view.port_ui != null, "walking down into the guild door returns to Lisbon")
+	await enter_facade("guild")
+	await press_and_settle(view._facility_dock._buttons[1])
+	check(view.game.location == "square" and view.port_ui.active_modal == "_quicknav", "the dock's directory works directly from a room")
+	view.port_ui.close_drawer()
+
+
+func check_three_columns(name: String, resolution: Vector2i, grid: GridContainer) -> void:
+	var interior: Interior = view._interior
+	var left := interior._fac_ledger_panel.get_global_rect()
+	var right := interior._fac_right_panel.get_global_rect()
+	var stage := interior.active_art().get_global_rect()
+	var axis := root.get_visible_rect().size.x * 0.5
+	check(interior._fac_ledger_panel.visible and interior._fac_right_panel.visible and interior._fac_dialogue.visible
+		and is_equal_approx(left.size.x, right.size.x) and left.end.x <= stage.position.x and stage.end.x <= right.position.x
+		and absf(stage.get_center().x - axis) <= 24.0, "%s %s stage offset %.2f px and equal service wings" % [name, resolution, stage.get_center().x - axis])
+	var tiles := 0
+	var proportion := true
+	if is_instance_valid(grid):
+		for tile: Node in grid.get_children():
+			if tile is Button:
+				tiles += 1
+				proportion = proportion and tile.size.y >= 64.0 and absf(tile.size.x / tile.size.y - 4.0 / 3.0) <= 0.035
+	check(is_instance_valid(grid) and grid.columns == 2 and tiles >= 2 and proportion,
+		"%s %s has %d touch targets in a two-column 4:3 grid" % [name, resolution, tiles])
+
+
+func test_tavern_message() -> void:
+	view.game.seville_tick = 36
+	view._render()
+	await settle_layout()
+	await enter_facade("tavern")
+	await settle_facility_entry()
+	await press_and_settle(find_button(view._interior.left_wing_body(), "向酒馆的朋友道别"))
+	await reach_story_beat("0087")
+	var room: Stage = view._live_stage
+	var clip := Choreography.recording("joao_red_whale_message")
+	room.set_process(false)
+	await press_story_button()
+	var left_at := -1
+	var returned_at := -1
+	var at_door := false
+	var hidden := true
+	for frame in 560:
+		if not room.is_motion_busy():
+			break
+		hidden = hidden and not view._interior._story_dialogue.visible
+		room._process(1.0 / clip.fps)
+		var present: bool = room._actors["lucia"].sprite.visible
+		var replay_frame := floori(room._replay_frame)
+		if not present and left_at < 0:
+			left_at = replay_frame
+			at_door = room.actor_cell("lucia") == Vector2(5, 12)
+		elif present and left_at >= 0 and returned_at < 0:
+			returned_at = replay_frame
+			at_door = at_door and room.actor_cell("lucia") == Vector2(5, 12)
+	check(at_door and returned_at - left_at == 177 and hidden,
+		"Lucia walks out through (5,12), stays offstage for 177 frames, and returns with the scroll hidden")
+	check(room.current_beat == "0088" and room.actor_cell("lucia") == Vector2(3, 4)
+		and view._interior._story_text_lbl.text == Player.record("joao", "0088").text
+		and view._interior._story_dialogue.visible, "0088 opens after Lucia returns behind the bar at (3,4)")
+	room.set_process(true)
+	await continue_out_of("inn")
+	check(view.game._tavern_gift, "the farewell completes through the original voyage model")
+	view.game.seville_tick = Game.MOTHER_VISIT_TICK
+	view._render()
+	await settle_layout()
+	await enter_facade("home")
+	await settle_facility_entry()
+	await press_and_settle(find_button(view._interior.left_wing_body(), "拜别母亲"))
+	await continue_out_of("home")
+	check(view.game._visited_mother, "the return visit unlocks the Red Whale's regular business through the model")
 
 
 func test_equipment_drawer() -> void:
@@ -382,7 +584,6 @@ func test_crew_drawer() -> void:
 	await press_and_settle(panel._presets[Crew.Preset.SAILING])
 	check(panel._drafts[0] == Vector3i(vessel.crew, 0, 0) and panel._sliders[0].size.y >= 32.0,
 		"the large preset and sliders show the full-sailing draft")
-	await capture("r4-e2e-crew-live-s23u.png", S23U)
 	await press_and_settle(panel._apply)
 	check(game.crew_watch("flagship") == [100, 0, 0] and view._interior._fac_notice_label.text.contains("已登记"),
 		"applying the preset commits the real flagship watch and shows a receipt")
@@ -417,7 +618,11 @@ func test_counter_receipts() -> void:
 	view._render()
 	await settle_layout()
 	await enter_facade("bank")
+	await settle_facility_entry()
 	var bank = view._interior.find_child("BankCounter", true, false)
+	await press_and_settle(find_button(view._interior.left_wing_body(), "取款"))
+	check(bank.operation.selected == 1, "the bank's left tile selects the service on its right counter")
+	await press_and_settle(find_button(view._interior.left_wing_body(), "存款"))
 	bank.quantity.value = 50
 	var cash := game.balance
 	await press_and_settle(bank.submit)
@@ -430,7 +635,7 @@ func test_counter_receipts() -> void:
 	var greeting := game.visit_greeting()
 	var quote: String = view._interior._fac_npc_quote.text
 	var stage: Stage = view._live_stage
-	stage.skip_active_walk()
+	await settle_facility_entry()
 	var water := game.ship_supply(0, "water")
 	var price := game.supply_price("water")
 	cash = game.balance
@@ -446,6 +651,7 @@ func test_counter_receipts() -> void:
 
 func test_sailing_hud() -> void:
 	await enter_facade("pier")
+	await settle_facility_entry()
 	await press_and_settle(view._facility_dock._buttons.back())
 	var ledger: VBoxContainer = view._interior.get_ledger_body()
 	var confirm := find_button(ledger, "确认出港")
@@ -476,7 +682,6 @@ func test_sailing_hud() -> void:
 			clear_of_hud = clear_of_hud and not shortcut.get_global_rect().intersects(button.get_global_rect())
 	check(clear_of_hud, "both parchment shortcuts remain visible and clear of the touch command buttons")
 	await press_and_settle(view._mode)
-	await capture("r4-e2e-sea-live-s23u.png", S23U)
 	await press_and_settle(view._mode)
 	var wind_report: SceneTreeTimer = hud._log_timer
 	if wind_report != null and wind_report.time_left > 0.0:
@@ -505,6 +710,7 @@ func test_foreign_investment() -> void:
 	view._render()
 	await settle_layout()
 	await enter_facade("market")
+	await settle_facility_entry()
 	var market: Market = view._market_panel
 	check(market != null and view._interior._fac_ledger_panel.is_ancestor_of(market), "foreign slot 0 uses the same ledger")
 	if market == null:
@@ -526,41 +732,63 @@ func test_other_captains() -> void:
 	await settle_layout()
 	view._start_game("otto")
 	await settle_layout()
+	await enter_facade("tavern")
+	await reach_story_beat("0036")
+	assert_room("tavern", ["otto", "proprietor", "hostess"])
+	await continue_out_of("port_29_room")
 	await enter_facade("palace")
-	var palace := assert_room("palace", ["otto", "king_henry_viii", "royal_escort", "royal_escort_right"])
-	if palace != null:
-		click_at(palace.get_global_rect().get_center())
-		for turn in 10:
-			if view._interior._story_speaker_lbl.text == "亨利八世":
-				break
-			await press_story_button()
-		check_speaker("亨利八世")
-		check(palace.current_beat == "otto.london.audience", "Otto reaches the royal audience beat")
-		await capture("r4-e2e-otto-palace-live-pc.png", PC)
-		await continue_out_of("port_29_room")
-		await enter_facade("yard")
-		assert_room("shipyard", ["otto", "matthew"])
+	await finish_town_replay()
+	await reach_story_beat("0005")
+	assert_room("palace", ["otto", "henry_viii", "royal_escort", "throne_attendant"])
+	check_speaker("亨利八世")
+	await continue_out_of("port_29_room")
+	await enter_facade("yard")
+	assert_room("shipyard", ["otto", "matthew"])
 
 	view._start_game("catalina")
 	await settle_layout()
-	assert_room("shipyard", ["catalina", "franco"])
+	await finish_town_replay()
+	await reach_story_beat("0073")
+	assert_room("shipyard", ["catalina", "shipwright"])
+	await continue_out_of("seville_room")
+	await enter_facade("home")
+	await reach_story_beat("0051")
+	assert_room("manor", ["catalina", "franco", "ezequiel"])
 	view._start_game("ali")
 	await settle_layout()
+	await finish_town_replay()
+	await enter_facade("tavern")
+	await reach_story_beat("0000")
+	assert_room("tavern", ["ali", "proprietor", "hostess"])
+	await continue_out_of("istanbul_room")
+	await enter_facade("pier")
+	await reach_story_beat("0007")
+	assert_room("pier", ["ali", "port_officer"])
+	await continue_out_of("istanbul_room")
 	await enter_facade("yard")
+	await reach_story_beat("0016")
 	assert_room("shipyard", ["ali", "salim"])
 	check_speaker("萨利姆")
 	view._start_game("pietro")
 	await settle_layout()
-	await enter_facade("tavern")
+	await finish_town_replay()
+	await enter_facade("pier")
+	await reach_story_beat("0025")
+	assert_room("pier", ["pietro", "port_officer"])
 	await continue_out_of("port_08_room")
 	await enter_facade("tavern")
-	assert_room("manor", ["pietro", "camillo"])
+	await reach_story_beat("0002")
+	assert_room("tavern", ["pietro", "camillo"])
 	check_speaker("卡米洛")
 	view._start_game("ernst")
 	await settle_layout()
+	await finish_town_replay()
 	await enter_facade("home")
-	assert_room("manor", ["ernst", "mercator", "staten"])
+	await reach_story_beat("0000")
+	assert_room("manor", ["ernst", "mercator"])
 	check_speaker("墨卡托")
+	await reach_story_beat("0030")
+	assert_room("manor", ["ernst", "mercator", "staten"])
 
 
 func equipment_action(drawer: Equipment, id: String) -> Button:
@@ -610,26 +838,116 @@ func continue_out_of(location: String) -> void:
 
 func press_until(label: String) -> void:
 	for turn in 40:
-		if find_button(view._interior.story_actions(), label) != null:
+		await settle_story_motion()
+		if is_instance_valid(view._interior) and find_button(view._interior.story_actions(), label) != null:
 			return
 		await press_story_button()
 	check(false, "the dialogue reaches " + label)
 
 
 func press_story_button() -> void:
+	await settle_story_motion()
+	if not is_instance_valid(view._interior) or view._interior.view_mode != Interior.Mode.STORY:
+		return
 	var actions: VBoxContainer = view._interior.story_actions()
 	var button: Button
-	for child in actions.get_children():
-		if child is Button:
+	for child: Button in actions.find_children("*", "Button", true, false):
+		if not child.disabled:
 			button = child
 			break
 	await press_and_settle(button)
 
 
+func reach_story_beat(id: String) -> void:
+	for turn in 45:
+		await settle_story_motion()
+		if is_instance_valid(view._live_stage) and view._live_stage.current_beat == id \
+				and is_instance_valid(view._interior) and view._interior._story_dialogue.visible:
+			return
+		if not is_instance_valid(view._interior) or view._interior.view_mode != Interior.Mode.STORY:
+			break
+		await press_story_button()
+	check(false, "story reaches replay beat " + id)
+
+
+func settle_story_motion() -> void:
+	for step in 4:
+		var room: Stage = view._live_stage
+		if not is_instance_valid(room) or room.mode != Stage.Mode.STORY or not room.is_motion_busy():
+			return
+		check(not view._interior._story_dialogue.visible, "the story scroll is closed during scripted motion")
+		click_at(room.get_global_rect().get_center())
+		await settle_layout()
+
+
+func settle_facility_entry() -> void:
+	if is_instance_valid(view._live_stage) and view._live_stage.is_motion_busy():
+		click_at(view._live_stage.get_global_rect().get_center())
+		await settle_layout()
+
+
+func finish_town_replay() -> void:
+	for step in 12:
+		var town: PortUI = view.port_ui
+		if not is_instance_valid(town) or not town.is_cutscene_active():
+			return
+		if town.is_cutscene_motion_busy():
+			check(not view._town_dialogue.visible, "town motion hides the outdoor scroll")
+			click_at(town.get_global_rect().get_center())
+			await settle_layout()
+		elif is_instance_valid(view._town_dialogue):
+			await press_and_settle(find_button(view._town_dialogue, "继续"))
+	check(false, "town replay completes")
+
+
+func npc_point(room: Stage, id: String) -> Vector2:
+	var sprite: Sprite2D = room._actors[id].sprite
+	return sprite.to_global(sprite.offset + sprite.texture.get_size() * 0.5)
+
+
+func finish_room_walk(room: Stage) -> void:
+	for frame in 240:
+		if not is_instance_valid(room) or not room.is_walking():
+			return
+		room._process(1.0 / 60.0)
+
+
+func walk_out_of_room(room: Stage, door: Vector2i) -> void:
+	var tile := room._room_layer.to_global(room._foot_at(Vector2(door + Vector2i.UP)))
+	click_at(tile)
+	finish_room_walk(room)
+	send_key(KEY_DOWN, true)
+	for step in 30:
+		if room != view._live_stage:
+			break
+		room._process(1.0 / 60.0)
+	send_key(KEY_DOWN, false)
+	await settle_layout()
+
+
+func send_key(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = pressed
+	root.push_input(event, true)
+
+
+func key_press(key: Key) -> void:
+	send_key(key, true)
+	send_key(key, false)
+
+
 func press_and_settle(button: Button) -> void:
 	if not is_instance_valid(button) or not button.is_visible_in_tree() or button.disabled:
-		check(false, "expected an enabled on-screen action")
+		check(false, "expected an enabled on-screen action in %s (%s)" % [view.game.location,
+			button.text if is_instance_valid(button) else "missing button"])
 		return
+	var ancestor := button.get_parent()
+	while ancestor is Control:
+		if ancestor is ScrollContainer and not ancestor.get_global_rect().encloses(button.get_global_rect()):
+			ancestor.ensure_control_visible(button)
+			await settle_layout()
+		ancestor = ancestor.get_parent()
 	click_at(button.get_global_rect().get_center())
 	await settle_layout()
 
@@ -661,17 +979,18 @@ func test_audience() -> void:
 	view._start_game("otto")
 	await settle_layout()
 	await enter_facade("palace")
+	await finish_town_replay()
 	var game: Game = view.game
 	check(game.location.ends_with("_room") and game.seville_slot == 5 and game.otto.scene == "commission",
 		"Otto enters the actual royal audience")
 	game.otto.page = 5
 	view._render()
 	await settle_layout()
+	await settle_story_motion()
 	var interior: Interior = view._interior
-	var stage := assert_room("palace", ["otto", "king_henry_viii", "royal_escort", "royal_escort_right"])
+	var stage := assert_room("palace", ["otto", "henry_viii", "royal_escort", "throne_attendant"])
 	if stage == null:
 		return
-	stage.skip_active_walk()
 	check(interior.view_mode == Interior.Mode.STORY and not is_instance_valid(view._facility_dock)
 		and not interior._facility_stage.is_visible_in_tree() and not view._header.is_visible_in_tree()
 		and not view._body.is_visible_in_tree(), "the audience owns the story layout")
@@ -693,6 +1012,7 @@ func test_audience() -> void:
 		and separated(art, interior._story_words) and separated(interior._story_words, advance)
 		and advance.theme_type_variation == "CrimsonButton", "art, scroll and Continue fit independently")
 	advance.pressed.emit()
+	await settle_layout()
 	check(game.otto.page == 6 and view._live_stage == stage, "Continue advances the campaign with the same live stage")
 
 
@@ -703,6 +1023,7 @@ func test_market(crt_capture_dir: String) -> void:
 	view.game = game
 	view._render()
 	await settle_layout()
+	await settle_facility_entry()
 	var interior := check_facility("market")
 	if interior == null:
 		return
@@ -713,7 +1034,6 @@ func test_market(crt_capture_dir: String) -> void:
 		"the read-only ledger shows the local specialty and its actual offer")
 	check(market._goods.values().any(func(good: Dictionary): return int(good.buy) == 0 and int(good.sell) > 0),
 		"the overview includes the port's import bids")
-	view._live_stage.skip_active_walk()
 	await check_crt_stack("market", 2, [interior._fac_ledger_panel], crt_capture_dir if profile == "960x540" else "")
 
 	game.balance = 5000
@@ -773,6 +1093,10 @@ func test_facilities() -> void:
 		game._begin_facility_visit(slot, "square", 0)
 		view._render()
 		await settle_layout()
+		await settle_facility_entry()
+		if game.location == "guild":
+			view._live_stage.skip_active_walk()
+			await settle_layout()
 		var interior := check_facility("%s at %s" % [state[0], Game.Seville.clock_text(state[1])])
 		if interior == null:
 			continue

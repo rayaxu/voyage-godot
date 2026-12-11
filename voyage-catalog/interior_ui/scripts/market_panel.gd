@@ -9,6 +9,9 @@ signal invest_requested()
 const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
 const TRADE_WIDTHS := [0, 76, 72, 90]
 const OVERVIEW_WIDTHS := [0, 60, 60]
+const CARD_GAP := 8
+const CARD_MINIMUM := Vector2(92, 76)
+const CARD_MAX_WIDTH := 120.0
 
 enum Page { BUY, SELL, OVERVIEW }
 
@@ -23,13 +26,27 @@ var _page := Page.BUY
 var _selected: Array[int] = [-1, -1]
 var _amounts: Array[int] = [0, 0]
 
+var _left_host: Control
+var _right_host: Control
+var _outer_catalog_scroll: ScrollContainer
+var _outer_catalog_scroll_mode: ScrollContainer.ScrollMode
+var _card_width_host: Control
+var _split := false
+var _catalog: VBoxContainer
+var _checkout: VBoxContainer
 var _tabs: Array[Button] = []
 var _row_buttons: Dictionary[int, Button] = {}
 var _list_header: MarginContainer
 var _scroll: ScrollContainer
 var _list: VBoxContainer
+var _goods_grid: GridContainer
 var _sell_all: Button
 var _desk: PanelContainer
+var _console: VBoxContainer
+var _quantity_row: HBoxContainer
+var _quantity_limit_row: HBoxContainer
+var _actions: HBoxContainer
+var _overview_summary: Label
 var _good_label: Label
 var _price: Label
 var _limit_label: Label
@@ -46,12 +63,110 @@ func _ready() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 5)
 	_build()
-	_rebuild_page()
+	if is_instance_valid(_left_host) and is_instance_valid(_right_host):
+		_apply_mount.call_deferred()
+	else:
+		_apply_mount()
+
+
+## Keep one trade state and signal source while placing the catalog and checkout in separate hosts.
+func mount_split_wings(left_host: Control, right_host: Control) -> void:
+	if not is_instance_valid(left_host) or not is_instance_valid(right_host) or left_host == right_host:
+		return
+	if left_host == self or right_host == self or is_ancestor_of(left_host) or is_ancestor_of(right_host):
+		return
+	if _left_host == left_host and _right_host == right_host:
+		return
+	_left_host = left_host
+	_right_host = right_host
+	if get_parent() == null:
+		left_host.add_child(self)
+	elif _catalog:
+		_apply_mount()
+
+
+func unmount_split_wings() -> void:
+	_left_host = null
+	_right_host = null
+	if _catalog:
+		_apply_mount()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for section in [_catalog, _checkout]:
+			if is_instance_valid(section) and section.get_parent() != self:
+				section.queue_free()
+
+
+func _apply_mount() -> void:
+	if is_instance_valid(_card_width_host):
+		_card_width_host.resized.disconnect(_resize_trade_cards)
+	_card_width_host = null
+	if is_instance_valid(_outer_catalog_scroll):
+		_outer_catalog_scroll.vertical_scroll_mode = _outer_catalog_scroll_mode
+	_outer_catalog_scroll = null
+	_split = is_instance_valid(_left_host) and is_instance_valid(_right_host)
+	var catalog_host := _left_host if _split else self
+	var checkout_host := _right_host if _split else self
+	if _split and catalog_host.get_parent() is ScrollContainer:
+		_outer_catalog_scroll = catalog_host.get_parent()
+		_outer_catalog_scroll_mode = _outer_catalog_scroll.vertical_scroll_mode
+		_outer_catalog_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	if _split:
+		_card_width_host = _outer_catalog_scroll if _outer_catalog_scroll != null else catalog_host
+		_card_width_host.resized.connect(_resize_trade_cards)
+	if _catalog.get_parent() != catalog_host:
+		_catalog.reparent(catalog_host, false)
+	if _checkout.get_parent() != checkout_host:
+		_checkout.reparent(checkout_host, false)
+	var section_theme := theme
+	if _split and section_theme == null and (not catalog_host.has_theme_stylebox("panel", "LedgerPanel")
+			or not checkout_host.has_theme_stylebox("panel", "LedgerPanel")):
+		section_theme = InteriorSkin.build_theme()
+	_catalog.theme = section_theme
+	_checkout.theme = section_theme
+	_sell_all.reparent(_checkout if _split else _catalog, false)
+	_sell_all.get_parent().move_child(_sell_all, 0 if _split else 1)
+	var quantity_host := _quantity_limit_row if _split else _quantity_row
+	for control: Control in [_quantity, _maximum]:
+		if control.get_parent() != quantity_host:
+			control.reparent(quantity_host, false)
+	quantity_host.move_child(_quantity, 0 if _split else 2)
+	_quantity_limit_row.visible = _split
+	_invest.reparent(_checkout if _split else _actions, false)
+	var wrap := TextServer.AUTOWRAP_WORD_SMART if _split else TextServer.AUTOWRAP_OFF
+	_sell_all.autowrap_mode = wrap
+	_sell_all.custom_minimum_size.y = 60 if _split else 44
+	_confirm.autowrap_mode = wrap
+	_confirm.custom_minimum_size.y = 54 if _split else 42
+	_maximum.custom_minimum_size.y = 46 if _split else 38
+	_invest.custom_minimum_size.y = 48 if _split else 42
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE if _split else ScrollContainer.SCROLL_MODE_AUTO
+	for tab: Button in _tabs:
+		tab.clip_text = _split
+		tab.custom_minimum_size.x = 54.0 if _split else 0.0
+	_quantity_row.add_theme_constant_override("separation", 4 if _split else 5)
+	_quantity.custom_minimum_size = Vector2(56, 46) if _split else Vector2(64, 36)
+	_quantity.size_flags_stretch_ratio = 0.64 if _split else 1.2
+	_quantity.add_theme_constant_override("minimum_character_width", 2 if _split else 4)
+	for stepper in _steppers:
+		stepper.custom_minimum_size = Vector2(48, 48) if _split else Vector2(44, 36)
+		stepper.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER if _split else Control.SIZE_EXPAND_FILL
+		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+			stepper.remove_theme_stylebox_override(state)
+			if _split:
+				var compact := stepper.get_theme_stylebox(state).duplicate() as StyleBox
+				compact.content_margin_left = 4
+				compact.content_margin_right = 4
+				stepper.add_theme_stylebox_override(state, compact)
+	visible = not _split
+	_refresh_page()
 
 
 ## A port snapshot with cargo_free, optional balance and can_invest, and goods in display order.
 ## Each good: id, name, buy, sell, owned, special, rate (100 = usual price).
-## A good may override cargo_free and supply a buy_limit for additional port rules.
+## A good may override cargo_free and supply buy_limit or sell_limit for additional port rules.
 ## Prices of zero mark an unavailable trade. The host settles requests and supplies fresh data.
 func populate(data: Dictionary) -> void:
 	_goods.clear()
@@ -66,24 +181,34 @@ func populate(data: Dictionary) -> void:
 	_sale_units = 0
 	_sale_total = 0
 	for good in _goods.values():
-		var owned := _owned(good)
 		var price := _unit_price(good, Page.SELL)
-		_cargo_units += owned
+		_cargo_units += _owned(good)
 		if price > 0:
-			_sale_units += owned
-			_sale_total += owned * price
+			var sellable := _sell_limit(good)
+			_sale_units += sellable
+			_sale_total += sellable * price
 	for page in [Page.BUY, Page.SELL]:
 		if not _listed(_goods.get(_selected[page], {}), page):
 			_selected[page] = -1
 			_amounts[page] = 0
-	if is_node_ready():
-		_rebuild_page()
+	if _catalog:
+		_refresh_page()
 
 
 func _build() -> void:
+	_catalog = VBoxContainer.new()
+	_catalog.name = "MarketCatalog"
+	_catalog.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_catalog.add_theme_constant_override("separation", 5)
+	add_child(_catalog)
+	_checkout = VBoxContainer.new()
+	_checkout.name = "MarketCheckout"
+	_checkout.add_theme_constant_override("separation", 8)
+	add_child(_checkout)
+
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 5)
-	add_child(tabs)
+	_catalog.add_child(tabs)
 	for caption: String in ["买进特产", "卖出船货", "行情总览"]:
 		var page := _tabs.size()
 		var tab := _button(caption, 38)
@@ -96,21 +221,26 @@ func _build() -> void:
 	_sell_all = _button("", 44, true)
 	_sell_all.name = "SellAllCargo"
 	_sell_all.pressed.connect(func():
-		if _page == Page.SELL and _sale_units > 0:
+		if (_split or _page == Page.SELL) and _sale_units > 0:
 			sell_all_requested.emit()
 	)
-	add_child(_sell_all)
+	_catalog.add_child(_sell_all)
 
 	_list_header = MarginContainer.new()
 	_list_header.add_theme_constant_override("margin_left", 12)
-	add_child(_list_header)
+	_catalog.add_child(_list_header)
 	_scroll = ScrollContainer.new()
+	_scroll.name = "MarketGoodsScroll"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.custom_minimum_size.y = 76
 	_scroll.follow_focus = true
-	_scroll.get_v_scroll_bar().custom_minimum_size.x = 8
-	add_child(_scroll)
+	_catalog.add_child(_scroll)
+	_scroll.resized.connect(_resize_trade_cards)
+	# Refresh the child minimum cached by Godot before it sizes the scrollbars.
+	_scroll.pre_sort_children.connect(_scroll.get_minimum_size)
+	var vbar := _scroll.get_v_scroll_bar()
+	vbar.add_theme_stylebox_override("scroll", InteriorSkin.make_9slice("scroll_track_walnut", 3, 4, 3, 4, 4, 0, 4, 0))
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 3)
@@ -119,13 +249,15 @@ func _build() -> void:
 
 	_desk = PanelContainer.new()
 	_desk.add_theme_stylebox_override("panel", InteriorSkin.make_9slice("panel_parchment_inset", 8, 8, 8, 8, 8, 4, 8, 4))
-	add_child(_desk)
-	var console := VBoxContainer.new()
-	console.add_theme_constant_override("separation", 4)
-	_desk.add_child(console)
+	_checkout.add_child(_desk)
+	_overview_summary = _label("", 14, InteriorSkin.COL_SEPIA)
+	_checkout.add_child(_overview_summary)
+	_console = VBoxContainer.new()
+	_console.add_theme_constant_override("separation", 6)
+	_desk.add_child(_console)
 	var summary := HBoxContainer.new()
 	summary.add_theme_constant_override("separation", 8)
-	console.add_child(summary)
+	_console.add_child(summary)
 	_good_label = _label("", 16, InteriorSkin.COL_INK)
 	_good_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_good_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -133,11 +265,14 @@ func _build() -> void:
 	_price = _label("", 13, InteriorSkin.COL_SEPIA)
 	summary.add_child(_price)
 	_limit_label = _label("", 12, InteriorSkin.COL_SEPIA)
-	console.add_child(_limit_label)
+	_limit_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_console.add_child(_limit_label)
 
-	var quantity_row := HBoxContainer.new()
-	quantity_row.add_theme_constant_override("separation", 5)
-	console.add_child(quantity_row)
+	_quantity_limit_row = HBoxContainer.new()
+	_quantity_limit_row.add_theme_constant_override("separation", 6)
+	_console.add_child(_quantity_limit_row)
+	_quantity_row = HBoxContainer.new()
+	_console.add_child(_quantity_row)
 	for delta: int in [-10, -1, 1, 10]:
 		var caption := "%+d" % delta
 		var stepper := _button(caption, 36)
@@ -145,7 +280,7 @@ func _build() -> void:
 		stepper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		stepper.pressed.connect(_step.bind(delta))
 		_steppers.append(stepper)
-		quantity_row.add_child(stepper)
+		_quantity_row.add_child(stepper)
 	_quantity = LineEdit.new()
 	_quantity.name = "TradeQuantity"
 	_quantity.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -165,30 +300,31 @@ func _build() -> void:
 		_quantity.release_focus()
 	)
 	_quantity.focus_exited.connect(_read_quantity)
-	quantity_row.add_child(_quantity)
-	quantity_row.move_child(_quantity, 2)
-	_maximum = _button("满仓", 36)
+	_quantity_row.add_child(_quantity)
+	_quantity_row.move_child(_quantity, 2)
+	_maximum = _button("满仓", 38)
 	_maximum.name = "MaxQuantity"
 	_maximum.custom_minimum_size.x = 64
 	_maximum.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_maximum.pressed.connect(func(): _set_quantity(_maximum_quantity()))
-	quantity_row.add_child(_maximum)
+	_quantity_row.add_child(_maximum)
 
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 6)
-	console.add_child(actions)
+	_actions = HBoxContainer.new()
+	_actions.add_theme_constant_override("separation", 6)
+	_console.add_child(_actions)
 	_confirm = _button("", 42, true)
 	_confirm.name = "ConfirmTrade"
 	_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_confirm.pressed.connect(_submit_trade)
-	actions.add_child(_confirm)
+	_actions.add_child(_confirm)
 	_invest = _button("商业投资", 42)
+	_invest.name = "CommerceInvestment"
 	_invest.custom_minimum_size.x = 92
 	_invest.pressed.connect(func():
-		if _page == Page.BUY and _can_invest:
+		if (_split or _page == Page.BUY) and _can_invest:
 			invest_requested.emit()
 	)
-	actions.add_child(_invest)
+	_actions.add_child(_invest)
 
 
 func _select_page(page: Page) -> void:
@@ -196,57 +332,88 @@ func _select_page(page: Page) -> void:
 		return
 	_read_quantity()
 	_page = page
-	_rebuild_page()
+	_refresh_page()
 	_scroll.set_deferred("scroll_vertical", 0)
 
 
+func _refresh_page() -> void:
+	_rebuild_page()
+	if _split:
+		# Apply the line break after the live model may have supplied a fleet-wide quote.
+		_sell_all.text = _sell_all.text.replace("（共", "\n（共")
+
+
 func _rebuild_page() -> void:
-	_tabs[Page.SELL].text = "卖出船货 (%d箱)" % _cargo_units
+	_tabs[Page.BUY].text = "买进" if _split else "买进特产"
+	_tabs[Page.SELL].text = ("卖出(%d)" if _split else "卖出船货 (%d箱)") % _cargo_units
+	_tabs[Page.OVERVIEW].text = "行情" if _split else "行情总览"
 	for tab in _tabs.size():
 		_tabs[tab].theme_type_variation = "ActiveParchmentButton" if tab == _page else ""
-	_sell_all.visible = _page == Page.SELL
+	_sell_all.visible = _split or _page == Page.SELL
 	_sell_all.disabled = _sale_units == 0
 	_sell_all.text = "当前船舱无待售货物" if _sale_units == 0 else \
 		"一键全部卖出（共 %d 箱 · 预计入账 %s）" % [_sale_units, _gold(_sale_total)]
 	_desk.visible = _page != Page.OVERVIEW
+	_overview_summary.visible = _split and _page == Page.OVERVIEW
+	_overview_summary.text = "船上持有 %d 箱\n货舱余量 %d 箱" % [_cargo_units, _cargo_free]
+	_invest.visible = _split or _page == Page.BUY
+	_invest.disabled = not _can_invest
 	_wipe(_list)
 	_wipe(_list_header)
 	_row_buttons.clear()
-	_list_header.visible = _page != Page.OVERVIEW
+	_goods_grid = null
+	_list_header.visible = not _split and _page != Page.OVERVIEW
 	if _page == Page.OVERVIEW:
 		_build_overview()
 		return
-	var captions: Array[String] = ["船货", "持有箱数", "卖价 / 箱", "小计"]
-	if _page == Page.BUY:
-		captions.assign(["货物", "买价 / 箱", "较常价", "已持有"])
-	_list_header.add_child(_table_line(captions, TRADE_WIDTHS, true))
-	_align_header()
+	if _split:
+		_build_goods_grid()
+	else:
+		var captions: Array[String] = ["船货", "持有箱数", "卖价 / 箱", "小计"]
+		if _page == Page.BUY:
+			captions.assign(["货物", "买价 / 箱", "较常价", "已持有"])
+		_list_header.add_child(_table_line(captions, TRADE_WIDTHS, true))
+		_align_header()
 	for good in _goods.values():
 		if _listed(good, _page):
 			_add_trade_row(good)
 	if _row_buttons.is_empty():
+		if _goods_grid:
+			_goods_grid.get_parent().hide()
 		_list.add_child(_label("本港暂无可买货物" if _page == Page.BUY else "船舱暂无船货", 14, InteriorSkin.COL_SEPIA))
+	elif _split and _row_buttons.size() == 1:
+		var empty_cell := Control.new()
+		empty_cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		empty_cell.custom_minimum_size.x = CARD_MINIMUM.x
+		empty_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_goods_grid.add_child(empty_cell)
 	_highlight_row()
 	_set_quantity(_amounts[_page])
 
 
 func _add_trade_row(good: Dictionary) -> void:
 	var id := int(good.id)
-	var button := _button("", 36)
+	var button := _button("", int(CARD_MINIMUM.y) if _split else 36)
 	button.name = "Good_%d" % id
 	button.tooltip_text = str(good.name)
 	button.pressed.connect(_select_good.bind(id))
-	_list.add_child(button)
 	_row_buttons[id] = button
 	var price := _unit_price(good, _page)
 	var owned := _owned(good)
 	var rate := int(good.get("rate", 100)) - 100
+	if _split:
+		button.custom_minimum_size.x = CARD_MINIMUM.x
+		button.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+		_goods_grid.add_child(button)
+		_add_trade_card_details(button, good, price, owned, rate)
+		return
+	_list.add_child(button)
 	var values: Array[String] = [str(good.name)]
 	if _page == Page.BUY:
 		values.append_array([_gold(price), "%+d%%" % rate if rate != 0 else "0%", "%d 箱" % owned])
 	else:
 		values.append_array(["%d 箱" % owned, _gold(price) if price > 0 else "—",
-			_gold(owned * price) if price > 0 else "—"])
+			_gold(_sell_limit(good) * price) if price > 0 else "—"])
 	var line := _table_line(values, TRADE_WIDTHS, false, _page == Page.BUY and bool(good.get("special", false)))
 	if _page == Page.BUY and rate != 0:
 		(line.get_child(2) as Label).add_theme_color_override("font_color", InteriorSkin.COL_CRIMSON if rate > 0 else InteriorSkin.COL_GREEN)
@@ -256,13 +423,122 @@ func _add_trade_row(good: Dictionary) -> void:
 	button.add_child(line)
 
 
+func _build_goods_grid() -> void:
+	var inset := MarginContainer.new()
+	inset.add_theme_constant_override("margin_left", 5)
+	inset.add_theme_constant_override("margin_right", 5)
+	_list.add_child(inset)
+	_goods_grid = GridContainer.new()
+	_goods_grid.name = "MarketGoodsGrid"
+	_goods_grid.columns = 2
+	_goods_grid.add_theme_constant_override("h_separation", CARD_GAP)
+	_goods_grid.add_theme_constant_override("v_separation", CARD_GAP)
+	inset.add_child(_goods_grid)
+	_resize_trade_cards.call_deferred()
+
+
+func _resize_trade_cards() -> void:
+	if not is_instance_valid(_goods_grid) or not is_instance_valid(_card_width_host):
+		return
+	var scrollbar := _scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	var available := _card_width_host.size.x - scrollbar - 10.0 - CARD_GAP
+	var max_width := CARD_MAX_WIDTH
+	if _scroll.size.y > 0.0:
+		var three_rows := floorf((_scroll.size.y - 2.0 * CARD_GAP) / 3.0)
+		max_width = clampf(floorf(three_rows * 4.0 / 3.0), 102.0, CARD_MAX_WIDTH)
+	var width := clampf(floorf(available / _goods_grid.columns), CARD_MINIMUM.x, max_width)
+	var height := roundf(width * 0.75)
+	for button in _row_buttons.values():
+		button.custom_minimum_size = Vector2(width, height)
+
+
+func _add_trade_card_details(button: Button, good: Dictionary, price: int, owned: int, rate: int) -> void:
+	var frame := Panel.new()
+	frame.name = "SelectionFrame"
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rim := StyleBoxFlat.new()
+	rim.draw_center = false
+	rim.border_color = InteriorSkin.COL_CRIMSON_B
+	rim.set_border_width_all(2)
+	frame.add_theme_stylebox_override("panel", rim)
+	button.add_child(frame)
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.offset_left = 3
+	frame.offset_top = 3
+	frame.offset_right = -3
+	frame.offset_bottom = -3
+
+	var details := VBoxContainer.new()
+	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	details.add_theme_constant_override("separation", 1)
+	button.add_child(details)
+	details.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	details.offset_left = 8
+	details.offset_top = 7
+	details.offset_right = -8
+	details.offset_bottom = -7
+
+	var heading := HBoxContainer.new()
+	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.add_theme_constant_override("separation", 4)
+	details.add_child(heading)
+	var good_name := _label(str(good.name), 15, InteriorSkin.COL_INK)
+	good_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	good_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	heading.add_child(good_name)
+	if bool(good.get("special", false)):
+		heading.add_child(_special_stamp())
+
+	var quote := HBoxContainer.new()
+	quote.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	quote.alignment = BoxContainer.ALIGNMENT_CENTER
+	quote.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	quote.add_theme_constant_override("separation", 6)
+	details.add_child(quote)
+	var price_text := _gold(price) if price > 0 else "—"
+	quote.add_child(_label(price_text, 20, InteriorSkin.COL_INK))
+	var value := "%+d%%" % rate if rate != 0 else "0%"
+	var change_color := InteriorSkin.COL_SEPIA
+	if price == 0:
+		value = "本港不收购"
+	elif rate > 0:
+		change_color = InteriorSkin.COL_CRIMSON
+	elif rate < 0:
+		change_color = InteriorSkin.COL_GREEN
+	quote.add_child(_label(value, 12, change_color))
+	var context := "持有 %d 箱" % owned
+	if _page == Page.SELL and price > 0:
+		context = "小计 %s" % _gold(price * _sell_limit(good))
+	var footer := _label(context, 12, InteriorSkin.COL_SEPIA)
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	details.add_child(footer)
+	button.accessibility_name = "%s · %s · %s · %s" % [good.name, price_text, value, context]
+	button.tooltip_text = button.accessibility_name
+
+
+func _special_stamp() -> PanelContainer:
+	var badge := PanelContainer.new()
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var stamp := StyleBoxFlat.new()
+	stamp.bg_color = InteriorSkin.COL_PAPER_MD
+	stamp.border_color = InteriorSkin.COL_CRIMSON_B
+	stamp.set_border_width_all(1)
+	stamp.set_content_margin(SIDE_LEFT, 3)
+	stamp.set_content_margin(SIDE_RIGHT, 3)
+	badge.add_theme_stylebox_override("panel", stamp)
+	badge.add_child(_label("特产", 11, InteriorSkin.COL_CRIMSON))
+	return badge
+
+
 func _build_overview() -> void:
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 9)
 	_list.add_child(columns)
 	var rows := _goods.values()
-	var page_size := ceili(rows.size() / 2.0)
-	for index in 2:
+	var column_count := 1 if _split else 2
+	var page_size := ceili(float(rows.size()) / column_count)
+	for index in column_count:
 		var well := PanelContainer.new()
 		well.theme_type_variation = "InsetPanel"
 		well.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -301,19 +577,7 @@ func _table_line(values: Array[String], widths: Array, heading := false, special
 			var font := get_theme_default_font()
 			cell.custom_minimum_size.x = minf(142.0, ceilf(font.get_string_size(cell.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x))
 			name_cell.add_child(cell)
-			var tag := _label("特产", 11, InteriorSkin.COL_CRIMSON)
-			var badge := PanelContainer.new()
-			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			var badge_style := StyleBoxFlat.new()
-			badge_style.bg_color = InteriorSkin.COL_PAPER_MD
-			badge_style.border_color = InteriorSkin.COL_BRASS
-			badge_style.set_border_width_all(1)
-			badge_style.set_content_margin(SIDE_LEFT, 4)
-			badge_style.set_content_margin(SIDE_RIGHT, 4)
-			badge.add_theme_stylebox_override("panel", badge_style)
-			name_cell.add_child(badge)
-			badge.add_child(tag)
+			name_cell.add_child(_special_stamp())
 		else:
 			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			line.add_child(cell)
@@ -336,7 +600,11 @@ func _select_good(id: int) -> void:
 
 func _highlight_row() -> void:
 	for id in _row_buttons:
-		_row_buttons[id].theme_type_variation = "ActiveParchmentButton" if id == _selected[_page] else ""
+		var button := _row_buttons[id]
+		var selected := id == _selected[_page]
+		button.theme_type_variation = "ActiveParchmentButton" if selected else ""
+		if _split:
+			button.get_node("SelectionFrame").visible = selected
 
 
 func _read_quantity() -> void:
@@ -370,8 +638,6 @@ func _set_quantity(value: int, sync_entry := true) -> void:
 	_confirm.disabled = amount == 0
 	var action := "确认买入" if buying else "确认卖出"
 	_confirm.text = "%s %d 箱（%s）" % [action, amount, _gold(price * amount)] if amount > 0 else action
-	_invest.visible = buying
-	_invest.disabled = not _can_invest
 
 
 func _submit_trade() -> void:
@@ -390,7 +656,7 @@ func _maximum_quantity() -> int:
 	if price == 0:
 		return 0
 	if _page == Page.SELL:
-		return _owned(good)
+		return _sell_limit(good)
 	var space := _free_space(good)
 	var limit := clampi(int(good.get("buy_limit", space)), 0, space)
 	if _balance < 0:
@@ -415,6 +681,11 @@ func _owned(good: Dictionary) -> int:
 	return maxi(0, int(good.get("owned", 0)))
 
 
+func _sell_limit(good: Dictionary) -> int:
+	var owned := _owned(good)
+	return clampi(int(good.get("sell_limit", owned)), 0, owned)
+
+
 func _wipe(container: Container) -> void:
 	for child in container.get_children():
 		container.remove_child(child)
@@ -426,7 +697,10 @@ func _button(caption: String, height: int, primary := false) -> Button:
 	button.text = caption
 	button.custom_minimum_size.y = height
 	button.add_theme_font_size_override("font_size", 14)
-	button.add_theme_color_override("font_focus_color", InteriorSkin.COL_PAPER_HI if primary else InteriorSkin.COL_INK)
+	var ink := InteriorSkin.COL_PAPER_HI if primary else InteriorSkin.COL_INK
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(state, ink)
+	button.add_theme_color_override("font_disabled_color", InteriorSkin.COL_INK)
 	if primary:
 		button.theme_type_variation = "CrimsonButton"
 	return button

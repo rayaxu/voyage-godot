@@ -14,10 +14,13 @@ signal closed_door_requested(action_id: String)
 signal street_action_requested(action_id: String)
 signal dpad_visibility_changed(shown: bool)
 signal state_changed(live_state: Dictionary)
+signal cutscene_beat_reached(beat_id: String)
+signal cutscene_finished()
 
 ## The standalone preview still uses the original ten demo facilities.
 const Street := preload("res://lisbon_street.gd")
 const SpriteBank := preload("res://rpg_stage/actor_sprite_bank.gd")
+const MDReplay := preload("res://rpg_stage/md_replay.gd")
 const MD_UI_SOURCE := {"shop": "itemshop", "yard": "shipyard", "home": "tavern",
 	"fortune_teller": "guild"}
 
@@ -40,6 +43,21 @@ const FOOT_HALF_WIDTH := 7.0
 const STREET_STEPS := [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]
 const DRAG_THRESHOLD := 10.0
 const TOUCH_MOUSE_GUARD_MS := 250
+const CUTSCENE_WALK_SPEED := 96.0
+const CUTSCENE_CAMERA_HOLD := 0.35
+
+
+class CutsceneActor:
+	var node: TextureRect
+	var sprite_id: String
+	var position: Vector2
+	var facing: String
+
+
+class CutsceneWalk:
+	var path: Array[Vector2] = []
+	var speed: float
+	var elapsed := 0.0
 
 var state: Dictionary = {}
 var map_data: Dictionary = {}
@@ -254,6 +272,20 @@ var _npc_timers: Array[float] = []
 var _npc_positions: Array[Vector2] = []
 var _npc_anim_times: Array[float] = []
 
+var _cutscene_steps: Array = []
+var _cutscene_index := 0
+var _cutscene_waiting_for_beat := false
+var _cutscene_hold := 0.0
+var _cutscene_actors: Dictionary[String, CutsceneActor] = {}
+var _cutscene_walks: Dictionary[String, CutsceneWalk] = {}
+var _cutscene_camera_target: Variant = "player"
+var _cutscene_replay: MDReplay
+var _cutscene_frame := 0.0
+var _cutscene_end_frame := 0
+var _cutscene_scroll := Vector2.INF
+var _cutscene_captured_presses: Dictionary[String, bool] = {}
+var _cutscene_touch_emulation := false
+
 
 func _realign_buildings_to_md() -> void:
 	var source := {}
@@ -357,10 +389,12 @@ func _is_npc_street_cell(cell: Vector2i) -> bool:
 
 
 func _is_npc_walkable_cell(tx: int, ty: int) -> bool:
-	if not _is_tile_walkable(tx, ty) or _npc_blocked_cells.has(Vector2i(tx, ty)):
-		return false
+	return _is_street_terrain(tx, ty) and not _npc_blocked_cells.has(Vector2i(tx, ty))
+
+
+func _is_street_terrain(tx: int, ty: int) -> bool:
 	# The MD street mask allows some architecture tiles. Roof edges start at 0x50.
-	return _md_tiles.is_empty() or _md_tiles[ty * map_w + tx] < 0x50
+	return _is_tile_walkable(tx, ty) and (_md_tiles.is_empty() or _md_tiles[ty * map_w + tx] < 0x50)
 
 
 func _ready() -> void:
@@ -415,6 +449,7 @@ func _ready() -> void:
 	visibility_changed.connect(func():
 		if not is_visible_in_tree():
 			_cancel_pointer()
+			stop_town_cutscene()
 	)
 
 
@@ -428,6 +463,7 @@ func bind_live_state(external_state: Dictionary) -> void:
 	if external_state.has("doors"):
 		var bound_port := str(state.get("port", {}).get("id", port_id))
 		if bound_port != port_id and _load_md_town(bound_port):
+			stop_town_cutscene()
 			port_id = bound_port
 			map_w = 32
 			map_h = 32
@@ -442,7 +478,7 @@ func bind_live_state(external_state: Dictionary) -> void:
 		_realign_npcs_to_streets()
 		_sync_npc_nodes()
 		_rebuild_roof_tags()
-	if external_state.has("spawn_cell"):
+	if external_state.has("spawn_cell") and not is_cutscene_active():
 		var cell: Vector2i = state["spawn_cell"]
 		if _door_cells.has(cell):
 			cell = _approach_cell(_door_cells[cell])
@@ -490,6 +526,17 @@ func _sync_npc_nodes() -> void:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
+	if is_cutscene_active():
+		if not _cutscene_waiting_for_beat:
+			_advance_cutscene_replay(delta)
+			_advance_cutscene_walks(delta)
+			_cutscene_hold = maxf(0.0, _cutscene_hold - delta)
+			if is_cutscene_motion_busy():
+				_sort_actors()
+			else:
+				_run_cutscene_steps()
+		_update_world_camera(_cutscene_scroll.is_finite(), delta)
+		return
 	# Blink player dot on Top-Right Live Town Minimap
 	_minimap_blink_t += delta * 4.5
 	if _minimap_player_dot:
@@ -529,6 +576,337 @@ func _process(delta: float) -> void:
 		elif not auto_enter_target.is_empty():
 			auto_enter_target = ""
 			_push_door_once()
+
+
+# ---------------------------------------------------------------------------
+# Town Cutscene Director
+# ---------------------------------------------------------------------------
+## Start a script on the mounted town. A beat pauses until the host resumes it.
+func play_town_cutscene(steps: Array) -> void:
+	stop_town_cutscene()
+	if steps.is_empty() or not is_node_ready():
+		return
+	if not active_modal.is_empty():
+		close_drawer()
+	_cancel_pointer()
+	_cancel_walk_path()
+	_close_speech()
+	_closed_hint_timer = 0.0
+	walk_anim_t = 0.0
+	_update_player_sprite()
+	_safe_root.hide()
+	_conversation_markers.hide()
+	_building_overlay.hide()
+	_door_prompt_pill.hide()
+	_cutscene_steps = steps.duplicate(true)
+	_run_cutscene_steps()
+
+
+func is_cutscene_active() -> bool:
+	return not _cutscene_steps.is_empty()
+
+
+func is_cutscene_motion_busy() -> bool:
+	return _cutscene_replay != null or _cutscene_hold > 0.0 or not _cutscene_walks.is_empty()
+
+
+func resume_cutscene_beat() -> void:
+	if _cutscene_waiting_for_beat:
+		_cutscene_waiting_for_beat = false
+		_run_cutscene_steps()
+
+
+## Apply the rest of the current beat's stage directions and stop at its dialogue.
+func skip_cutscene_motion() -> void:
+	if is_cutscene_motion_busy():
+		_advance_cutscene_replay(INF)
+		_advance_cutscene_walks(0.0, true)
+		_cutscene_hold = 0.0
+		_run_cutscene_steps(true)
+
+
+## Cancel playback and release the town controls. cutscene_finished is for completion.
+func stop_town_cutscene() -> void:
+	if not is_cutscene_active():
+		return
+	_cutscene_steps.clear()
+	_cutscene_index = 0
+	_cutscene_waiting_for_beat = false
+	_cutscene_hold = 0.0
+	_cutscene_walks.clear()
+	_cutscene_replay = null
+	_cutscene_scroll = Vector2.INF
+	_cutscene_camera_target = "player"
+	for actor: CutsceneActor in _cutscene_actors.values():
+		_actor_layer.remove_child(actor.node)
+		actor.node.queue_free()
+	_cutscene_actors.clear()
+	_player_sprite.show()
+	for npc: TextureRect in _npc_nodes:
+		npc.show()
+	_cancel_pointer()
+	_door_press_latched = _door_input_held()
+	walk_anim_t = 0.0
+	_update_player_sprite()
+	_sort_actors()
+	_safe_root.show()
+	_conversation_markers.show()
+	_building_overlay.show()
+	_update_proximity()
+	_update_minimap_dot()
+
+
+func _run_cutscene_steps(skip_motion := false) -> void:
+	while _cutscene_index < _cutscene_steps.size():
+		var step: Variant = _cutscene_steps[_cutscene_index]
+		_cutscene_index += 1
+		if step is Dictionary and step.get("op") == "beat" and not str(step.get("id", "")).is_empty():
+			_cutscene_waiting_for_beat = true
+			_sort_actors()
+			if skip_motion:
+				_update_world_camera(true)
+			cutscene_beat_reached.emit(str(step["id"]))
+			return
+		if not step is Dictionary or not _start_cutscene_step(step):
+			push_warning("Invalid town cutscene step %d: %s" % [_cutscene_index, str(step)])
+			stop_town_cutscene()
+			return
+		if skip_motion:
+			_advance_cutscene_replay(INF)
+			_advance_cutscene_walks(0.0, true)
+			_cutscene_hold = 0.0
+		elif is_cutscene_motion_busy():
+			_sort_actors()
+			return
+	stop_town_cutscene()
+	cutscene_finished.emit()
+
+
+func _start_cutscene_step(step: Dictionary) -> bool:
+	var id := str(step.get("actor", ""))
+	var facing := str(step.get("face", "down"))
+	match step.get("op", ""):
+		"replay":
+			_cutscene_replay = step.clip
+			_cutscene_frame = float(step.first)
+			_cutscene_end_frame = int(step.last)
+			_advance_cutscene_replay(0.0)
+		"spawn":
+			return _spawn_cutscene_actor(id, str(step.get("sprite", "")), _cutscene_cell(step.get("cell")), facing)
+		"move_player":
+			var cell := _cutscene_cell(step.get("cell"))
+			if not _is_cutscene_street_cell(cell) or not facing in SpriteBank.DIRECTIONS:
+				return false
+			_pose_cutscene_actor("player", _cell_center(cell), facing)
+		"walk":
+			return _start_cutscene_walks([step])
+		"parallel":
+			return _start_cutscene_walks(step.get("walks"))
+		"face":
+			if not _has_cutscene_actor(id) or not facing in SpriteBank.DIRECTIONS:
+				return false
+			_pose_cutscene_actor(id, _cutscene_actor_position(id), facing)
+		"look_around":
+			return _queue_cutscene_looks(id, step.get("dirs"), step.get("hold", 0.35))
+		"wait":
+			_cutscene_hold = _cutscene_number(step.get("sec"))
+			return _cutscene_hold >= 0.0
+		"camera":
+			var target: Variant = step.get("target")
+			if target is String:
+				if not _has_cutscene_actor(target):
+					return false
+			else:
+				target = _cutscene_cell(target)
+				if target == Vector2i(-1, -1):
+					return false
+			_cutscene_camera_target = target
+			_cutscene_hold = CUTSCENE_CAMERA_HOLD
+		"remove":
+			if not _cutscene_actors.has(id):
+				return false
+			var actor := _cutscene_actors[id]
+			_actor_layer.remove_child(actor.node)
+			actor.node.queue_free()
+			_cutscene_actors.erase(id)
+			if _cutscene_camera_target is String and _cutscene_camera_target == id:
+				_cutscene_camera_target = "player"
+		_:
+			return false
+	return true
+
+
+func _advance_cutscene_replay(delta: float) -> void:
+	if _cutscene_replay == null:
+		return
+	_cutscene_frame = minf(_cutscene_frame + delta * _cutscene_replay.fps, _cutscene_end_frame)
+	var frame := floori(_cutscene_frame)
+	var poses := _cutscene_replay.poses_at(frame)
+	var captain := str(_cutscene_replay.source.captain)
+	var scale_to_town := float(tile_size) / MDReplay.TILE
+	_cutscene_scroll = _cutscene_replay.scroll_at(frame) * scale_to_town
+	_player_sprite.visible = poses.has(captain)
+	for npc: TextureRect in _npc_nodes:
+		npc.hide()
+	for id: String in _cutscene_actors:
+		_cutscene_actors[id].node.visible = poses.has(id)
+	for id: String in poses:
+		var pose: Dictionary = poses[id]
+		var point: Vector2 = pose.pixel * scale_to_town + Vector2.ONE * tile_size * 0.5
+		var node := _player_sprite
+		if id == captain:
+			player_pos = point
+			player_dir = pose.face
+		else:
+			if not _cutscene_actors.has(id):
+				_create_cutscene_actor(id, pose.sprite)
+			var actor := _cutscene_actors[id]
+			actor.position = point
+			actor.facing = pose.face
+			node = actor.node
+		node.texture = SpriteBank.get_frame(pose.sprite, pose.face, pose.animation)
+		_position_actor(node, point)
+	_sort_actors()
+	if _cutscene_frame >= _cutscene_end_frame:
+		_cutscene_replay = null
+
+
+func _cutscene_number(value: Variant) -> float:
+	if (value is int or value is float) and is_finite(float(value)):
+		return float(value)
+	return -1.0
+
+
+func _cutscene_cell(value: Variant) -> Vector2i:
+	var cell := Vector2i(-1, -1)
+	if value is Vector2i:
+		cell = value
+	elif value is Array and value.size() == 2:
+		var x := _cutscene_number(value[0])
+		var y := _cutscene_number(value[1])
+		if x >= 0.0 and x < map_w and y >= 0.0 and y < map_h and x == floorf(x) and y == floorf(y):
+			cell = Vector2i(int(x), int(y))
+	return cell if Rect2i(0, 0, map_w, map_h).has_point(cell) else Vector2i(-1, -1)
+
+
+func _is_cutscene_street_cell(cell: Vector2i) -> bool:
+	return _is_street_terrain(cell.x, cell.y) and not _door_cells.has(cell)
+
+
+func _has_cutscene_actor(id: String) -> bool:
+	return id == "player" or _cutscene_actors.has(id)
+
+
+func _cutscene_actor_position(id: String) -> Vector2:
+	return player_pos if id == "player" else _cutscene_actors[id].position
+
+
+func _spawn_cutscene_actor(id: String, sprite_id: String, cell: Vector2i, facing: String) -> bool:
+	if id.is_empty() or _has_cutscene_actor(id) or not _is_cutscene_street_cell(cell) or not facing in SpriteBank.DIRECTIONS:
+		return false
+	if not SpriteBank.has_actor(sprite_id):
+		return false
+	_create_cutscene_actor(id, sprite_id)
+	_pose_cutscene_actor(id, _cell_center(cell), facing)
+	return true
+
+
+func _create_cutscene_actor(id: String, sprite_id: String) -> void:
+	var actor := CutsceneActor.new()
+	actor.node = TextureRect.new()
+	actor.node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	actor.node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	actor.sprite_id = sprite_id
+	_actor_layer.add_child(actor.node)
+	_cutscene_actors[id] = actor
+
+
+func _pose_cutscene_actor(id: String, point: Vector2, facing: String, elapsed := 0.0) -> void:
+	if id == "player":
+		player_pos = point
+		player_dir = facing
+		walk_anim_t = elapsed
+		_update_player_sprite()
+		return
+	var actor := _cutscene_actors[id]
+	actor.position = point
+	actor.facing = facing
+	var frame := floori(elapsed * SpriteBank.get_fps(actor.sprite_id)) if elapsed > 0.0 else -1
+	actor.node.texture = SpriteBank.get_frame(actor.sprite_id, facing, frame)
+	_position_actor(actor.node, point)
+
+
+func _queue_cutscene_looks(id: String, dirs: Variant, hold: Variant) -> bool:
+	var seconds := _cutscene_number(hold)
+	if not _has_cutscene_actor(id) or not dirs is Array or dirs.is_empty() or seconds < 0.0:
+		return false
+	for direction: Variant in dirs:
+		if not direction in SpriteBank.DIRECTIONS:
+			return false
+	for index in range(dirs.size() - 1, -1, -1):
+		_cutscene_steps.insert(_cutscene_index, {"op": "wait", "sec": seconds})
+		_cutscene_steps.insert(_cutscene_index, {"op": "face", "actor": id, "face": dirs[index]})
+	return true
+
+
+## Waypoints are connected by straight street segments. Validate every crossed tile.
+func _start_cutscene_walks(walks: Variant) -> bool:
+	if not walks is Array or walks.is_empty():
+		return false
+	for spec: Variant in walks:
+		if not spec is Dictionary:
+			return false
+		var id := str(spec.get("actor", ""))
+		var path: Variant = spec.get("path")
+		var speed := _cutscene_number(spec.get("speed", CUTSCENE_WALK_SPEED))
+		if not _has_cutscene_actor(id) or _cutscene_walks.has(id) or not path is Array or path.is_empty() or speed <= 0.0:
+			return false
+		var point := _cutscene_actor_position(id)
+		var cell := _cell_at(point)
+		if not _is_cutscene_street_cell(cell):
+			return false
+		var walk := CutsceneWalk.new()
+		walk.speed = speed
+		if not point.is_equal_approx(_cell_center(cell)):
+			walk.path.append(_cell_center(cell))
+		for waypoint: Variant in path:
+			var goal := _cutscene_cell(waypoint)
+			if not _is_cutscene_street_cell(goal) or (cell.x != goal.x and cell.y != goal.y):
+				return false
+			var step := (goal - cell).sign()
+			while cell != goal:
+				cell += step
+				if not _is_cutscene_street_cell(cell):
+					return false
+			walk.path.append(_cell_center(goal))
+		_cutscene_walks[id] = walk
+	return true
+
+
+func _advance_cutscene_walks(delta: float, skip_motion := false) -> void:
+	for id: String in _cutscene_walks.keys():
+		var walk := _cutscene_walks[id]
+		var point := _cutscene_actor_position(id)
+		var facing := player_dir if id == "player" else _cutscene_actors[id].facing
+		var budget := INF if skip_motion else walk.speed * delta
+		while not walk.path.is_empty() and budget > 0.0:
+			var target := walk.path[0]
+			var offset := target - point
+			var distance := offset.length()
+			if not offset.is_zero_approx():
+				facing = _movement_facing(offset)
+			if distance > budget:
+				point = point.move_toward(target, budget)
+				break
+			point = target
+			walk.path.pop_front()
+			budget -= distance
+		if walk.path.is_empty():
+			_cutscene_walks.erase(id)
+			walk.elapsed = 0.0
+		else:
+			walk.elapsed += delta
+		_pose_cutscene_actor(id, point, facing, walk.elapsed)
 
 
 func _follow_walk_path(distance: float) -> void:
@@ -578,6 +956,8 @@ func _building_at_door(cell: Vector2i) -> Dictionary:
 ## Walking up into a door enters the building, like the Mega Drive original.
 ## Returns true when the press was consumed by a door.
 func try_enter_ahead(direction: Vector2) -> bool:
+	if is_cutscene_active():
+		return false
 	if direction.y > -0.1 or absf(direction.x) > absf(direction.y):
 		if not _door_input_held():
 			_door_press_latched = false
@@ -637,10 +1017,14 @@ func _move_player_by(delta_pos: Vector2) -> void:
 
 
 func _update_facing(v: Vector2) -> void:
+	if absf(v.x) > absf(v.y) or absf(v.y) > 0.01:
+		player_dir = _movement_facing(v)
+
+
+func _movement_facing(v: Vector2) -> String:
 	if absf(v.x) > absf(v.y):
-		player_dir = "right" if v.x > 0 else "left"
-	elif absf(v.y) > 0.01:
-		player_dir = "down" if v.y > 0 else "up"
+		return "right" if v.x > 0 else "left"
+	return "down" if v.y > 0 else "up"
 
 
 func _cell_center(cell: Vector2i) -> Vector2:
@@ -723,7 +1107,7 @@ func _compute_bfs_path(goal_tile: Vector2i) -> Array[Vector2]:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or is_cutscene_active():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kev := event as InputEventKey
@@ -1356,6 +1740,9 @@ func _build_facility_drawer() -> PanelContainer:
 func _input(event: InputEvent) -> void:
 	if _world_clip == null or not is_visible_in_tree():
 		return
+	if is_cutscene_active() or not _cutscene_captured_presses.is_empty() or _cutscene_touch_emulation:
+		if _consume_cutscene_input(event) or is_cutscene_active():
+			return
 	if event is InputEventKey:
 		if active_modal.is_empty() and event.keycode in [KEY_UP, KEY_W]:
 			if not event.pressed:
@@ -1397,8 +1784,7 @@ func _input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton or event is InputEventMouseMotion:
 		# HUD buttons can still receive Godot's emulated clicks through GUI input.
-		if event.device == InputEvent.DEVICE_ID_EMULATION or (
-				_touch_input_seen and Time.get_ticks_msec() - _last_touch_ms < TOUCH_MOUSE_GUARD_MS):
+		if event.device == InputEvent.DEVICE_ID_EMULATION or _recent_touch_input():
 			return
 		if event is InputEventMouseMotion:
 			if _mouse_drag_active:
@@ -1414,9 +1800,61 @@ func _input(event: InputEvent) -> void:
 				_finish_pointer(event.position)
 
 
+func _recent_touch_input() -> bool:
+	return _touch_input_seen and Time.get_ticks_msec() - _last_touch_ms < TOUCH_MOUSE_GUARD_MS
+
+
+func _consume_cutscene_input(event: InputEvent) -> bool:
+	var moving := is_cutscene_motion_busy()
+	var binding := ""
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		if event.device == InputEvent.DEVICE_ID_EMULATION:
+			if moving or _cutscene_captured_presses.has("mouse"):
+				get_viewport().set_input_as_handled()
+				return true
+			return false
+		_touch_input_seen = true
+		_last_touch_ms = Time.get_ticks_msec()
+		binding = "touch:%d" % event.index
+		if event is InputEventScreenDrag:
+			var captured := moving or _cutscene_captured_presses.has(binding)
+			if captured:
+				get_viewport().set_input_as_handled()
+			return captured
+		if event.pressed and not event.canceled:
+			_cutscene_touch_emulation = moving
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.device == InputEvent.DEVICE_ID_EMULATION or _recent_touch_input():
+			if moving or _cutscene_touch_emulation:
+				get_viewport().set_input_as_handled()
+				return true
+			return false
+		binding = "mouse"
+	elif event.is_action("ui_accept") or (event is InputEventKey and event.keycode == KEY_E):
+		if event is InputEventKey:
+			binding = "key:%d" % (event.keycode if event.keycode else event.physical_keycode)
+		elif event is InputEventJoypadButton:
+			binding = "pad:%d:%d" % [event.device, event.button_index]
+	if binding.is_empty():
+		return false
+	var captured := _cutscene_captured_presses.has(binding)
+	if not moving and not captured:
+		return false
+	# Capture the release and any key echo, even when the press has opened a dialogue.
+	get_viewport().set_input_as_handled()
+	if not event.is_pressed() or event.is_canceled():
+		_cutscene_captured_presses.erase(binding)
+	elif moving and not captured and not event.is_echo():
+		_cutscene_captured_presses[binding] = true
+		skip_cutscene_motion()
+	return true
+
+
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		_cancel_pointer()
+		_cutscene_captured_presses.clear()
+		_cutscene_touch_emulation = false
 
 
 ## Keeps callers of the standalone preview's original input hook working.
@@ -1536,6 +1974,8 @@ func _tap_walk(at: Vector2) -> void:
 
 
 func _set_walk_destination(cell: Vector2i, facility_id := "", action_id := "") -> void:
+	if is_cutscene_active():
+		return
 	var path := _compute_bfs_path(cell)
 	if not path.is_empty():
 		walk_path = path
@@ -1765,7 +2205,15 @@ func _rebuild_closed_marks() -> void:
 func _update_world_camera(instant: bool, delta := 0.0) -> void:
 	var vp := _world_clip.size
 	var world_sz := Vector2(map_w * tile_size, map_h * tile_size)
-	var target := vp * 0.5 - player_pos
+	var focus := player_pos
+	if is_cutscene_active():
+		if _cutscene_scroll.is_finite():
+			focus = _cutscene_scroll + Vector2(160, 112) * (float(tile_size) / MDReplay.TILE)
+		elif _cutscene_camera_target is Vector2i:
+			focus = _cell_center(_cutscene_camera_target)
+		else:
+			focus = _cutscene_actor_position(_cutscene_camera_target)
+	var target := vp * 0.5 - focus
 	target.x = clampf(target.x, minf(0.0, vp.x - world_sz.x), 0.0)
 	target.y = clampf(target.y, minf(0.0, vp.y - world_sz.y), 0.0)
 	_world_root.position = target if instant else _world_root.position.lerp(target, 1.0 - exp(-12.0 * delta))
@@ -1819,6 +2267,8 @@ func _update_minimap_dot() -> void:
 
 ## Keep the model's refusal visible independently of the ordinary proximity prompt.
 func show_door_notice(message: String) -> void:
+	if is_cutscene_active():
+		return
 	_close_speech()
 	_door_prompt_pill.visible = true
 	_door_prompt_lbl.text = message
@@ -1828,7 +2278,7 @@ func show_door_notice(message: String) -> void:
 
 
 func _update_proximity() -> void:
-	if _closed_hint_timer > 0.0:
+	if is_cutscene_active() or _closed_hint_timer > 0.0:
 		return
 	nearby_building = {}
 	nearby_npc = {}
@@ -2067,6 +2517,8 @@ func cycle_time_phase() -> void:
 
 
 func open_quick_directory() -> void:
+	if is_cutscene_active():
+		return
 	_cancel_pointer()
 	active_modal = "_quicknav"
 	_close_speech()
@@ -2145,7 +2597,7 @@ func _is_facility_closed(building: Dictionary) -> bool:
 
 
 func open_facility(fid: String) -> void:
-	if not _can_enter_facility(fid):
+	if is_cutscene_active() or not _can_enter_facility(fid):
 		return
 	if _host_bound:
 		if not active_modal.is_empty():
@@ -2416,6 +2868,8 @@ func _populate_facility_body(fid: String) -> void:
 
 
 func open_sail_confirm() -> void:
+	if is_cutscene_active():
+		return
 	_cancel_pointer()
 	active_modal = "_sail"
 	_close_speech()
