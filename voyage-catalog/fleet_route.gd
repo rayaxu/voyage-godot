@@ -138,11 +138,9 @@ static func group_at_limit(slot: int, records: Array) -> bool:
 func issue_order(order: Dictionary, slot: int, home: int, ports: Array, records: Array, window: Rect2i, blocked: Callable, lookup := Callable()) -> Dictionary:
 	if in_port and port_timer > 0:
 		return {}
-	var flags := int(records[slot].flags)
+	# Retain the ROM quota helper for comparison only. Departure still
+	# requires a clear exit and a valid order.
 	var wait_order := {"mode":0, "port":home}
-	if (flags & 0x40) == 0 and group_at_limit(slot, records):
-		port_timer = 5
-		return wait_order
 	var result := order.duplicate()
 	var destination: Vector2i
 	if order.has("fleet"):

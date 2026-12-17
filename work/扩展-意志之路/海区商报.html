@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>海区商报 · 西地中海</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-width:1000px;color:#f5ead3;background:radial-gradient(ellipse at 28% 0,#215657,#0b282f 63%);font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{margin:auto;max-width:1510px;padding:22px 3vw}header,footer,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:10px}header{border-bottom:1px solid #ba955d;margin-bottom:16px;padding-bottom:12px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:STSong,SimSun,serif}h1{font-size:32px;letter-spacing:3px}h2{font-size:22px;margin-bottom:9px}h3{font-size:19px}small,a,footer,summary{color:#ebca8f}small{letter-spacing:2px}a{text-decoration:none}summary,button{cursor:pointer}
+section{display:grid;grid-template-columns:1fr 1.05fr 1.1fr;gap:13px}article,aside{border:1px solid #c4a571;padding:18px;background:#10363ad9;min-width:0}article:nth-child(2){color:#35281b;background:#f5e9ce;box-shadow:inset 0 0 0 4px #f5e9ce,inset 0 0 0 5px #b49c73}
+p{margin:6px 0;font-size:14px}hr{border:0;border-top:1px solid #b18f605c;margin:14px 0}strong{color:#f2cd82}b{color:#8bedcd}button,select{font:inherit;padding:7px 11px;border:1px solid #bc9b64;color:#fff3d7;background:#174f50;border-radius:3px}button:disabled{opacity:.48;cursor:default}button:hover:not(:disabled),button:focus-visible,button.on{background:#916235;color:#fff;outline:1px solid #f2bb59}button.wide{width:100%;margin-top:7px;text-align:left}button.wide span{float:right;font-size:13px;line-height:24px}.dim{color:#aec9c5;font-size:13px}.bar{height:10px;display:flex;margin:8px 0;gap:0}.bar i:nth-child(1){background:#72dabc}.bar i:nth-child(2){background:#f2c574}.bar i:nth-child(3){background:#ce8365}.bar i:nth-child(4){background:#91adca}.fig{display:grid;grid-template-columns:repeat(4,1fr);color:#c6dedc;font-size:13px}.fig span{font-variant-numeric:tabular-nums}.quote{border-left:3px solid #eabf79;padding:6px 11px;margin:12px 0;background:#ffffff08;min-height:106px}nav button{flex:1}#letter{margin-top:12px}#letter button,#letter select{margin:6px 5px 0 0}footer{font-size:13px;margin-top:10px}aside{margin-top:13px;padding:10px 18px}.log{max-height:126px;overflow:auto}.unit{display:inline-block;width:95px;color:#e8c485}.alert{font-weight:bold;color:#ffce7c}
+</style>
+<main><header><div><small>商会试演　／　西地中海　 •　 06</small><h1>海区商报</h1></div><div id="head"></div><button id="reset">重新试航　R</button></header>
+<section><article><h2>三地商会份额</h2><p class="dim">按新增合同统计。各港原有国旗、税率照旧。</p><div id="markets"></div>
+<details><summary>梅洛什么时候考虑转会？</summary><p>伊比利亚首位且至少 35%，星盘至多 15%，领先至少 20 个百分点。近 90 天在该区赢下两条不同航线。本例预设星盘缩编且梅洛合约将满。</p></details></article>
+<article><h2>下一站</h2><p>选择目的地即模拟完成一单原属星盘的运输。每程 12 日，只为比较计分。右侧数字为获得的份额点数。</p><div id="route"></div><hr><p>推荐途经休达、热那亚、瓦伦西亚。收到来信后，自选下一站见面。无需返回里斯本。</p><p>同一对港口往返共用额度，90 日内依次计 8、4、0 点。跨区两端分摊。</p></article>
+<article><div class="row"><h2>靠岸打听</h2><span class="dim">不消耗航日</span></div><nav><button id="road">街头搬运工</button><button id="bar">酒馆老板</button></nav>
+<div class="quote" id="speech"></div><hr><div class="row"><h3>航海士来信</h3><span id="fund" class="dim"></span></div><div id="letter" aria-live="polite"></div></article></section>
+<aside><div class="row"><strong>航海日志</strong><span class="dim">最近的交割在最上方</span></div><div id="history" class="log"></div></aside>
+<footer><span>数字键 1–6 选港　·　鼠标切换消息来源　·　独立样稿，未读写游戏存档</span><a href="远洋商会年鉴.html">八国商会年鉴 ↗</a><a href="海上传闻.html">海上传闻 ↗</a></footer></main>
+<script>
+const ports=['里斯本','休达','热那亚','瓦伦西亚','突尼斯','那不勒斯']
+const regions=['伊比利亚','北非','意大利']
+const houses=['法雷尔','星盘','金穗','南十字']
+const pilot='努诺·梅洛'
+function start(){
+ return {at:0,day:0,shares:[[30,19,26,25],[22,22,31,25],[23,21,26,30]],visits:[],status:'active',meet:-1,where:-1,notice:'',slots:29,money:340,paid:0}
+}
+function route(a,b){return [a,b].sort().join('-')}
+function quote(s,to){
+ const a=s.at,b=to,x=a%3,y=b%3
+ if(!Number.isInteger(to)||to<0||to>=ports.length||a===b)return null
+ const count=s.visits.filter(v=>v.key===route(a,b)&&s.day+12-v.day<90).length
+ const points=[0,0,0],budget=count===0?8:count===1?4:0
+ points[x]+=Math.floor(budget*3/8)
+ points[y]+=budget-Math.floor(budget*3/8)
+ return points.map((n,i)=>Math.min(n,s.shares[i][1]))
+}
+function eligible(s){
+ const [own,rival,...others]=s.shares[0]
+ const routes=new Set(s.visits.filter(v=>v.gain[0]>0&&s.day-v.day<90).map(v=>v.key))
+ return own>=35&&own>Math.max(rival,...others)&&rival<=15&&own-rival>=20&&routes.size>=2
+}
+function sail(s,to){
+ const gain=quote(s,to)
+ if(!gain)return s
+ const t=JSON.parse(JSON.stringify(s))
+ t.day+=12;t.at=to
+ t.visits.push({a:s.at,b:to,key:route(s.at,to),gain,day:t.day})
+ gain.forEach((n,i)=>{t.shares[i][0]+=n;t.shares[i][1]-=n})
+ if(t.status==='active'&&eligible(t)){t.status='open';t.notice='星盘缩减伊比利亚邮船班次。领港员'+pilot+'将在本航次结束后离任，愿与你面谈。'}
+ else if(t.status==='travel'&&to===t.meet){t.status='waiting';t.where=to;t.notice=pilot+'已在'+ports[to]+'酒馆等你。'}
+ return t
+}
+function invite(s,to){
+ if(s.status!=='open'||!quote(s,to))return s
+ return {...s,meet:to,status:'travel',notice:'回信已寄出。'+pilot+'交班后将到'+ports[to]+'酒馆等你。可先去其他港，不必赶日期。'}
+}
+function block(s){
+ if(s.status!=='waiting'||s.at!==s.where)return '尚未在同港会面'
+ if(s.slots>=30)return '舰队已满，先留名片'
+ if(s.money<120)return '首月薪金不足'
+ return ''
+}
+function hire(s){
+ if(block(s))return s
+ return {...s,status:'hired',money:s.money-120,slots:s.slots+1,paid:s.paid+120,notice:pilot+'已加入，月薪 120 金。星盘保留自己的船、货物和合同。'}
+}
+function news(s,who){
+ const last=s.visits.at(-1)
+ const date='第 '+s.day+' 日　·　'+ports[s.at]+'　'
+ if(who==='酒馆'){
+  if(s.status==='hired')return date+'“梅洛今天跟着你的船走啦。星盘另找了人接班。”'
+  if(s.status==='open')return date+'“星盘把伊比利亚的邮船撤了一班。领港员'+pilot+'想换船东。你下个港往哪儿走？我替你捎个信。”'
+  if(s.status==='travel')return date+'“梅洛已经交接好差事了。你们约在'+ports[s.meet]+'见，这事我可记得。”'
+  if(s.status==='waiting')return date+(s.at===s.where?'“靠窗那位就是梅洛。船长，您自己和他谈吧。”':'“梅洛在'+ports[s.where]+'等你呢。有空再去也成。”')
+  return date+(last?.gain[0]>0?'“星盘在伊比利亚让出了一批货。领港员梅洛还在船上，要是能在别的港口也跑出名堂，兴许能和他谈谈。”':'“星盘做惯了西边的邮船生意。你听说过他们的领港员梅洛吗？”')
+ }
+ if(!last)return date+'“穿蓝衣的刚搬了两箱信，星盘的邮船今天还照常开。”'
+ if(!last.gain.some(Boolean))return date+'“又见面了，船长。还是那批老主顾，今天没换新东家。”'
+ return date+'“从'+ports[last.a]+'运来的那一批，原本归星盘。你瞧，收货单上现在盖的是你家的章。”'
+}
+const el=id=>document.getElementById(id)
+let state=start(),source='街头'
+function selectSource(key){
+ source=key;el('road').className=key==='街头'?'on':'';el('bar').className=key==='酒馆'?'on':''
+ el('speech').textContent=news(state,key)
+}
+function fmt(gain){return gain.map((n,k)=>n?regions[k]+' +'+n:'').filter(Boolean).join(' / ')||'份额不变'}
+function draw(s){
+ el('head').innerHTML='<small>第 '+s.day+' 日　／　'+regions[s.at%3]+'</small><h3>'+ports[s.at]+' · 法雷尔商会</h3>'
+ el('fund').textContent=s.slots+'/30 人　'+s.money+' 金'
+ el('markets').innerHTML=s.shares.map((row,i)=>'<hr><div class="row"><h3>'+regions[i]+'</h3><strong>'+houses[row.indexOf(Math.max(...row))]+' 领跑</strong></div><div class="bar">'+row.map(n=>'<i style="width:'+n+'%"></i>').join('')+'</div><div class="fig">'+row.map((n,j)=>'<span>'+houses[j]+'<br>'+(j===0?'<b>'+n+'%</b>':n+'%')+'</span>').join('')+'</div>').join('')+'<hr>'
+ const box=el('route');box.replaceChildren()
+ ports.forEach((p,i)=>{
+  const b=document.createElement('button'),gain=quote(s,i);b.className='wide';b.disabled=!gain
+  b.innerHTML='<span>'+(gain?fmt(gain):'已靠岸')+'</span>'+(i+1)+'　'+p+(s.meet===i&&['travel','waiting'].includes(s.status)?' ✉':'')
+  b.onclick=()=>{state=sail(s,i);draw(state)};box.append(b)
+ })
+ selectSource(source)
+ const pane=el('letter')
+ pane.innerHTML='<p class="alert">'+(s.notice||'暂无新信')+'</p>'
+ if(s.status==='active')pane.innerHTML+='<p class="dim">梅洛曾替星盘领航。对方若有人员变动，消息会自动记在这里。</p>'
+ if(s.status==='open'){
+  pane.innerHTML+='<p>领港员 · 擅长操舵　月薪 120 金</p><select aria-label="约见港口" id="meet">'+ports.map((p,i)=>i===s.at?'':'<option value="'+i+'">'+p+'</option>').join('')+'</select><button id="invite">约在此港</button>'
+  el('meet').value=String((s.at+1)%6)
+  el('invite').onclick=()=>{state=invite(s,+el('meet').value);source='酒馆';draw(state)}
+ }
+ if(s.status==='waiting'&&s.at===s.where){
+  pane.innerHTML+='<p>“船长，我只带自己的航海日志。老东家的买卖，就留给老东家吧。”</p><button id="hire">聘任 · 首月 120 金</button>'
+  el('hire').disabled=!!block(s);el('hire').onclick=()=>{state=hire(s);draw(state)}
+ }
+ if(s.status==='hired')pane.innerHTML+='<p><b>候补航海士　'+pilot+'</b></p>'
+ el('history').innerHTML=s.visits.slice().reverse().map(v=>'<p><span class="unit">第 '+v.day+' 日</span>'+ports[v.a]+' → '+ports[v.b]+'　·　'+fmt(v.gain)+'</p>').join('')||'<p>里斯本出航。星盘占伊比利亚 19%，法雷尔占 30%。</p>'
+}
+el('road').onclick=()=>selectSource('街头');el('bar').onclick=()=>selectSource('酒馆')
+el('reset').onclick=()=>{state=start();source='街头';draw(state)}
+document.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return
+ if(e.key.toLowerCase()==='r')el('reset').click()
+ if(/^[1-6]$/.test(e.key)){state=sail(state,+e.key-1);draw(state)}
+})
+draw(state)
+</script></html>

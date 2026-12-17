@@ -1,0 +1,47 @@
+FROM_TITLE ming 李光缙
+PLAY ming_m0 一　空船回泉州
+FIGHT ming1 4 moves win pad inputs 34
+PLAY ming_m1 一　空船回泉州
+PLAY ming_m2 二　两本账
+PLAY ming_m3 二　两本账
+PLAY ming_m4 三　长崎夜雨
+FIGHT ming5 10 moves win pad inputs 79
+PLAY ming_m5 三　长崎夜雨
+PLAY ming_b6 过西兴借一盏灯
+PLAY ming_m6 四　奉命观海
+PLAY ming_b7 灯又回到她手里
+PLAY ming_m7 四　奉命观海
+ming 24.19 port_86 86 port [191, 191, 20, 92] 6512 8.2 LOG E05_first 海上传闻与行情　马六甲商会等你回话 · 码头最后六个泊位
+ming 24.19 port_86 86 port [191, 191, 20, 92] 6512 8.2 MAIL E05_first 码头最后六个泊位 请香料船先照约卸货
+ming 24.19 port_86 86 port [191, 191, 20, 92] 6512 8.2 ANSWER E05_first 商会已按你的决定登记，约 13 日后可查回信。
+PLAY ming_m8 四　奉命观海
+PLAY ming_b9 酒筹夹在信里
+PLAY ming_m9 四　奉命观海
+ming 32.27 port_85_room 85 port [191, 191, 20, 84] 6669 10.3 PURCHASE grain 20 cost 260
+ming 40.38 port_86 86 port [112, 112, 20, 84] 6460 10.3 LOG E05_reply 海上传闻与行情　马六甲回信已到 · 从来没有过的返程货
+ming 40.38 port_86 86 port [112, 112, 20, 84] 6460 10.3 MAIL E05_reply 从来没有过的返程货 请粮仓先定十八箱
+ming 40.38 port_86 86 port [112, 112, 20, 84] 6460 10.3 MARKET { "shift": 10, "end": 56, "title": "粮船到港前加购" }
+ming 40.38 port_86 86 port [112, 112, 20, 84] 6460 10.3 ANSWER E05_reply 马六甲粮仓收十八箱谷物，每箱 30 金，连水脚在内。十六日内送到。
+ming 40.38 port_86 86 port [112, 112, 20, 84] 6460 10.3 LOG grain 海上传闻与行情　可交谷物 18 箱 · 余 16 日
+ming 40.38 port_86 86 port [112, 112, 20, 84] 7000 10.3 DELIVER 18 grain at 30 paid 540 surplus 2
+ming 40.38 port_86_room 86 port [112, 112, 20, 84] 7008 10.3 CASH grain change 79
+PLAY ming_m10 五　里斯本的旧纸
+PLAY ming_b11 一场唱席
+PLAY ming_m11 五　里斯本的旧纸
+ming 159.02 port_85 85 port [198, 198, 20, 64] 4091 12.4 LOG E11_first 海上传闻与行情　果阿商会等你回话 · 甲板上的婚礼
+ming 159.02 port_85 85 port [198, 198, 20, 64] 4091 12.4 MAIL E11_first 甲板上的婚礼 把小艇借给他
+ming 159.02 port_85 85 port [198, 198, 20, 64] 4091 12.4 ANSWER E11_first 小艇过河去接家人，天黑前就回来了。旗舰上的人正精神着，士气已满。
+PLAY ming_m12 六　两份通行证
+PLAY ming_b13 撤下来的招牌
+PLAY ming_m13 六　两份通行证
+FIGHT ming14 8 moves win pad inputs 58
+PLAY ming_m14 七　归帆
+PLAY ming_b15 桥下说完的话
+PLAY ming_m15 七　归帆
+PLAY ming_b16 一拍给归人
+PLAY ming_m16 七　归帆
+ming 190.25 port_94 94 port [132, 132, 20, 59] 342 17.7 END 35 calls 70609 frames 8851 ticks 8516 cost elapsed 162.9s
+TITLE_OK ming 493 pages, 3 fights, 0 review
+STREETS ming doors 70 waits 14 strides 930 cancel true deferred 0
+INPUT pad button pairs 2395 stick changes 1125
+CROSS_TEST_OK

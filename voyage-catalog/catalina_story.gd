@@ -42,6 +42,8 @@ var manor_reward_received := false
 var battle
 var duel
 var captured: Array = []
+const StoryFleet := preload("res://jp_story_fleet.gd")
+var approach: Array = []
 var target := Vector2(-1,-1)
 var pursuit_ticks := 0
 var pursuit_course
@@ -173,7 +175,6 @@ func enter(port: int, slot: int, g) -> void:
 func departure(port: int) -> void:
 	if not scene.is_empty(): return
 	match stage:
-		BRIEFING: _open()
 		CHASE_ONE, CHASE_TWO:
 			mission_berth = port
 			target = Harbors.berth(port)
@@ -188,6 +189,8 @@ func departure(port: int) -> void:
 func sea_day(continuous: int, fame: int) -> void:
 	if not scene.is_empty(): return
 	match stage:
+		BRIEFING:
+			if continuous == 1: _open()
 		FIRST_PASSAGE,SECOND_PASSAGE: stage += 1
 		THIRTY_THOUSAND:
 			if continuous >= 5 and fame >= 30000: stage = FOREIGN_INN
@@ -310,12 +313,13 @@ func mission_name() -> String:
 		MARTINEZ: return "马丁内斯舰队"
 	return ""
 
-func engage(g,position: Vector2) -> bool:
+func engage(g,position: Vector2, course:=8) -> bool:
 	if scene != "" or battle != null or target.x < 0 or position.distance_to(target) > 2.5: return false
 	if stage == ALLIES:
 		_open()
 		return true
 	if stage not in [CHASE_ONE,CHASE_TWO,PEROT_FIGHT,OTTOMANS,MARTINEZ]:return false
+	approach=StoryFleet.approach(position,target,course)
 	_open()
 	scene={CHASE_ONE:"first_intercept",CHASE_TWO:"second_intercept",PEROT_FIGHT:"perot_intercept",OTTOMANS:"ottoman_intercept",MARTINEZ:"martinez_intercept"}[stage]
 	return true
@@ -323,27 +327,19 @@ func engage(g,position: Vector2) -> bool:
 func _start_battle(g) -> void:
 	var flag: Dictionary=g.campaign_flagship_profile()
 	var escorts: Array=g.campaign_escort_profiles()
-	var enemy_escorts: Array = []
-	if stage == MARTINEZ:
-		for i in 6:
-			enemy_escorts.append({"id":"martinez-prize-%d"%i,"name":"威尼斯桨帆船","hull":60,"crew":160,"guns":40,"ammo":15})
-	var enemy := {"id":"catalina-story-flagship","name":mission_name(),"crew":320 if stage == MARTINEZ else 120,"guns":50,"ammo":50,"hull":100}
-	if stage == PEROT_FIGHT:
-		# Ten active ship records from fleet 60 at the start of the Japanese encounter.
-		var crews := [100,100,100,100,180,180,80,180,180,180]
-		for index in crews.size():
-			var guns := 70 if crews[index] == 180 else 30
-			var ship := {"id":"perot-%d"%index,"name":"佩罗旗舰" if index==0 else "佩罗舰队%d号船"%(index+1),
-				"crew":crews[index],"hull":80 if crews[index]==180 else 50,"guns":guns,"ammo":guns}
-			if index == 0: enemy = ship
-			else: enemy_escorts.append(ship)
+	var enemy := {"id":"catalina-story-flagship","name":mission_name(),"crew":120,"guns":50,"ammo":50,"hull":100}
 	var rival := "hayreddin" if stage == MARTINEZ else "generic"
 	var experience := {"duel_combat_level": 32, "settlement_power": 610} if stage == MARTINEZ else \
 		{"duel_combat_level": 18, "settlement_power": 650} if stage == PEROT_FIGHT else {}
-	battle = preload("res://naval_battle.gd").new({"mode":"fleet","player":flag,"player_escorts":escorts,"enemy":enemy,"enemy_escorts":enemy_escorts,
-		"objective":"flagship","gold":3600 if stage == MARTINEZ else 0,"start_clock":g.seville_tick,"sunset_enabled":true,
+	var profile := {"mode":"fleet","player":flag,"player_escorts":escorts,"enemy":enemy,
+		"objective":"flagship","start_clock":g.seville_tick,"sunset_enabled":true,
 		"sunset_clock":43,"clock_per_turn":1,"duel_variant":rival,"equipped_weapon":g.equipped_weapon,
-		"duel_attributes":{"strength":92,"fencing":10,"armor":g.duel_armor()}}.merged(experience))
+		"duel_attributes":{"strength":92,"fencing":10,"armor":g.duel_armor()}}.merged(experience)
+	# FF:D430 points to the player's officer in pursuit 1, to slot 16 in pursuit 2.
+	var contacts := {CHASE_ONE:15,CHASE_TWO:16,PEROT_FIGHT:60,OTTOMANS:25,MARTINEZ:65}
+	if stage in contacts:
+		StoryFleet.prepare(profile,contacts[stage],approach,stage==CHASE_TWO)
+	battle=preload("res://naval_battle.gd").new(profile)
 
 func finish_battle(g) -> bool:
 	if battle == null:return false
@@ -369,17 +365,18 @@ func ordinary_win() -> void:
 func save_state() -> Dictionary:
 	return {"stage":stage,"scene":scene,"page":page,"scene_port":scene_port,"slot":scene_slot,
 		"berth":mission_berth,"tip":tip_port,"clue":clue_port,"ship":chosen_ship,"seed":seed,"inherited_saber":inherited_saber,
-		"pursuit_ticks":pursuit_ticks,"manor_reward_received":manor_reward_received,"duel":duel.save_state() if duel != null else {}, "captured":captured.duplicate(true),"step":investigation_step,"due":due_tick,"target":[target.x,target.y],"battle":battle.save_state() if battle != null else {}}
+		"pursuit_ticks":pursuit_ticks,"manor_reward_received":manor_reward_received,"duel":duel.save_state() if duel != null else {}, "captured":captured.duplicate(true),"step":investigation_step,"due":due_tick,"approach":approach.duplicate(),"target":[target.x,target.y],"battle":battle.save_state() if battle != null else {}}
 
 func restore(data: Variant) -> bool:
-	if not data is Dictionary:return false
+	if not data is Dictionary or not StoryFleet.valid(data.get("approach",[])):return false
 	for key: String in ["stage","page","scene_port","slot","berth","tip","clue","seed","due"]:
 		var value: Variant = data.get(key)
 		if not (value is float or value is int) or not is_finite(value) or value != floor(value):return false
 	if data.stage < 0 or data.stage > COMPLETE or data.seed < 0 or data.seed > 0xffffffff:return false
 	if not data.get("scene") is String or not data.get("ship") is String or data.ship.strip_edges().is_empty() or data.ship.length()>24:return false
-	for key: String in ["scene_port","berth","tip","clue"]:
-		if data[key] < -1 or data[key] >= 100:return false
+	if data.tip < -1 or data.tip >= 100:return false
+	for key: String in ["scene_port","berth","clue"]:
+		if not Harbors.valid_story_port(data[key]):return false
 	if data.slot < -1 or data.slot > 12:return false
 	var step: Variant = data.get("step",0)
 	if not (step is int or step is float) or not is_finite(step) or step != floor(step):return false
@@ -454,6 +451,7 @@ func restore(data: Variant) -> bool:
 			if restored.is_empty():return false
 			restored_prizes.append(restored)
 	captured=restored_prizes
+	approach=data.get("approach",[]).map(func(n): return int(n))
 	stage=int(data.stage)
 	scene=data.scene
 	page=int(data.page)

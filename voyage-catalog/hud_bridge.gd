@@ -29,6 +29,7 @@ var hud: SailingHUD
 var sea: Control
 var game
 var minimap_zoom := true         # true = near view, false = whole world
+var _canal_mask := -1
 var _seamap: ImageTexture
 var _nearmap: ImageTexture
 var _nearmap_center := Vector2(-1e9, -1e9)
@@ -101,7 +102,7 @@ func _on_command(cmd_id: String) -> void:
 func push_status() -> void:
 	if hud == null or game == null:
 		return
-	var days := maxi(0, int(game._sea_days) - int(game._departure_day))
+	var days := maxi(1, int(game._sea_days) - int(game._departure_day) + 1)
 	hud.update_voyage_status(game.calendar_text(), days, _barrels("food"), _barrels("water"),
 		int(game._fleet_crew_count()), _hull_percent())
 	var heading: Vector2 = sea.ship_heading() if sea.has_method("ship_heading") else Vector2.UP
@@ -119,8 +120,8 @@ func push_status() -> void:
 			hud.show_wind_report(force)
 
 
-func _barrels(kind: String) -> int:
-	return int(round(float(game.fleet_supply(kind)) / SUPPLY_SCALE))
+func _barrels(kind: String) -> float:
+	return float(game.fleet_supply(kind)) / SUPPLY_SCALE
 
 
 @warning_ignore("integer_division")
@@ -190,7 +191,18 @@ func captain_portrait() -> Texture2D:
 ## World seamap used by the HUD mini-map: one pixel per MINIMAP_SAMPLES cell,
 ## sampled from the same terrain the sea view renders, so the coast on the
 ## parchment matches the coast under the ship.
+func _refresh_canal_maps() -> void:
+	if game == null:
+		return
+	var mask: int = game.canal_mask()
+	if _canal_mask != mask:
+		_canal_mask = mask
+		_seamap = null
+		canvas_invalidate()
+
+
 func minimap_texture() -> ImageTexture:
+	_refresh_canal_maps()
 	if _seamap != null:
 		return _seamap
 	if not is_instance_valid(sea) or not sea.has_method("terrain_is_water"):
@@ -205,6 +217,11 @@ func minimap_texture() -> ImageTexture:
 			var cell := Vector2i(int(float(x) * world.x / MINIMAP_SAMPLES.x),
 				int(float(y) * world.y / MINIMAP_SAMPLES.y))
 			image.set_pixel(x, y, SEAMAP_SEA if sea.terrain_is_water(cell) else SEAMAP_LAND)
+	if sea.has_method("terrain_canal_lines"):
+		for line: Array in sea.terrain_canal_lines():
+			for point: Vector2i in line:
+				var pixel := Vector2i(Vector2(point) * Vector2(MINIMAP_SAMPLES) / Vector2(world))
+				image.set_pixelv(pixel, SEAMAP_SEA)
 	_seamap = ImageTexture.create_from_image(image)
 	return _seamap
 
@@ -213,6 +230,7 @@ func minimap_texture() -> ImageTexture:
 ## ship moves more than NEAR_REFRESH cells. At world scale a cell is a quarter of
 ## a pixel, so steering needs this view; tapping the mini-map swaps back.
 func nearmap_texture() -> ImageTexture:
+	_refresh_canal_maps()
 	if not is_instance_valid(sea) or not sea.has_method("terrain_is_water"):
 		return null
 	var ship: Vector2 = sea.ship_position()

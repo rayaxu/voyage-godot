@@ -129,7 +129,10 @@ func _opening() -> bool:
 		return false
 	story_scenes["pietro_genoa_opening_street"] = true
 	_mark("Title → New Game → Pietro Conti → confirm name → Genoa")
-	if not await _speed_up() or not await _chapter(GENOA, 3, "debt", Pietro.CAMILO):
+	if not _expect(view.game.pietro.scene=="debt","Opening must reach the Genoa creditors.") or not await _drain_story():
+		return false
+	if not await _speed_up():return false
+	if not _expect(view.game.pietro.stage==Pietro.CAMILO,"The creditors must release Pietro to find Camilo."):
 		return false
 	if not _expect(view.game.bank_account == -1000, "The creditors must post the debt."):
 		return false
@@ -501,7 +504,11 @@ func _guild_reference() -> bool:
 
 
 func _guild_action(id: String) -> bool:
-	return await _press_named(view._interior, "GuildJobsTile") and await _press_action(id, view._port_popup)
+	if not await _press_named(view._interior, "GuildJobsTile") or not await _press_action(id, view._port_popup):
+		return false
+	if id.begins_with("guild_job_list_") or id == "guild_job_start":
+		return await _press_named(view._port_popup, "GuildJobAccept")
+	return true
 
 
 func _stock_storm_oil() -> bool:
@@ -630,7 +637,7 @@ func _start_nearby_debt() -> bool:
 		if port >= 0 and _has_action("guild_job_start"):
 			var distance := route_finder._find_route(berth, Vector2i(Game.Harbors.berth(port))).size()
 			if port == VENICE or (distance > 0 and distance <= (180 if visit < 12 else 260)):
-				return await _press_action("guild_job_start")
+				return await _press_action("guild_job_start") and await _press_named(view._port_popup, "GuildJobAccept")
 		if not await _leave() or not await _sleep(8):
 			return false
 	return _expect(false, "The bank offered no debt collection within a practical round trip.")

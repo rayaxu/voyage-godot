@@ -1,0 +1,650 @@
+[
+ {
+  "frame": 4062,
+  "port": 0,
+  "xy": [
+   23,
+   8
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   0,
+   0
+  ],
+  "cash": 0,
+  "label": "name",
+  "messages": 0,
+  "sha256": "fb27e8e19f870283a91b430594429b3704683ea12afe5a069c3b61c80810df1e"
+ },
+ {
+  "frame": 11790,
+  "port": 0,
+  "xy": [
+   27,
+   19
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   0,
+   16
+  ],
+  "cash": 0,
+  "label": "first-stop",
+  "messages": 7,
+  "sha256": "36120b8f1ec5b0b53747df12f094ddaa1a475296253802e09c5affdc874fda04"
+ },
+ {
+  "frame": 18646,
+  "port": 0,
+  "xy": [
+   25,
+   13
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   0,
+   17
+  ],
+  "cash": 0,
+  "label": "stop",
+  "messages": 45,
+  "sha256": "33220233cc08fe6c2a448bd25d7ae02b0412cef9ef75b651e3239d87fe947706"
+ },
+ {
+  "frame": 24376,
+  "port": 0,
+  "xy": [
+   27,
+   25
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   0,
+   25
+  ],
+  "cash": 0,
+  "label": "stop",
+  "messages": 49,
+  "sha256": "ca55993916212cab6088c773ff1f89c9f832264ba6bf09a900cb6f54625d1a44"
+ },
+ {
+  "frame": 29972,
+  "port": 0,
+  "xy": [
+   7,
+   5
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   29
+  ],
+  "cash": 0,
+  "label": "stop",
+  "messages": 66,
+  "sha256": "5ff32e7452bd03a03b489d0d39326e282cbc317173a424879d44a8aec4c4ba99"
+ },
+ {
+  "frame": 30146,
+  "port": 0,
+  "xy": [
+   7,
+   5
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   29
+  ],
+  "cash": 0,
+  "label": "stop",
+  "messages": 66,
+  "sha256": "c6bc4e6c52ab047750f7e4bedbc2ec25f8060a9084fc8ebd3c19e034ef772b71"
+ },
+ {
+  "frame": 30545,
+  "port": 0,
+  "xy": [
+   3,
+   22
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   0,
+   29
+  ],
+  "cash": 0,
+  "label": "stop",
+  "messages": 66,
+  "sha256": "6981c67030546f6af9f565aa00b749250543558f3b5d95d161876ab458727c76"
+ },
+ {
+  "frame": 32929,
+  "port": 0,
+  "xy": [
+   7,
+   5
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   29
+  ],
+  "cash": 1000,
+  "label": "stop",
+  "messages": 69,
+  "sha256": "198ae8610d5feb4619bf7c993178ba24f20e6847ea7b2117e2cae399a27295ee"
+ },
+ {
+  "frame": 33635,
+  "port": 0,
+  "xy": [
+   3,
+   22
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   0,
+   29
+  ],
+  "cash": 1000,
+  "label": "street",
+  "messages": 69,
+  "sha256": "646d9fee03faf010844cd629e17de93b12fed934bd4446dec23efd46043ad754"
+ },
+ {
+  "frame": 39304,
+  "port": 0,
+  "xy": [
+   3,
+   6
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   61
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 94,
+  "sha256": "07b592f19ab3eb817813ede6544d298920d7f845d6627697de2a33e07d1b3fbf"
+ },
+ {
+  "frame": 40138,
+  "port": 0,
+  "xy": [
+   27,
+   19
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   0,
+   61
+  ],
+  "cash": 2000,
+  "label": "exit",
+  "messages": 94,
+  "sha256": "d21326e44cebdc320218ba43b398d14df9129679e65db256a7902451be7b98b8"
+ },
+ {
+  "frame": 43661,
+  "port": 0,
+  "xy": [
+   11,
+   16
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   0,
+   61
+  ],
+  "cash": 2000,
+  "label": "night",
+  "messages": 95,
+  "sha256": "ac50048d311a4ed1eb1c98efd50c6cb7a8bf7b2c8bf53a44825b969125001243"
+ },
+ {
+  "frame": 48590,
+  "port": 0,
+  "xy": [
+   25,
+   13
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 112,
+  "sha256": "df3f17ac586ae437bcf6c4b0cb970dc456380202976abc6d52ebe00692e919db"
+ },
+ {
+  "frame": 49627,
+  "port": 0,
+  "xy": [
+   4,
+   10
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 113,
+  "sha256": "4e187ff79124a8012c4a352d683d6e0fdfc8fc0588feddb37553c78b208da23a"
+ },
+ {
+  "frame": 50296,
+  "port": 0,
+  "xy": [
+   4,
+   10
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 113,
+  "sha256": "652c304fc3e94eb19a38e58d3f3c84a9c734ed0012b12117b49d3ae8ddf9d59e"
+ },
+ {
+  "frame": 50630,
+  "port": 0,
+  "xy": [
+   4,
+   10
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 113,
+  "sha256": "a275a885e5226bab95d2f4930c0cbb4700d02c723761376641c394952b13f938"
+ },
+ {
+  "frame": 51105,
+  "port": 0,
+  "xy": [
+   4,
+   10
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 113,
+  "sha256": "33493186d755b2e1306591548d337145277aa6f415057478d60ba8cf3bd441b5"
+ },
+ {
+  "frame": 51794,
+  "port": 0,
+  "xy": [
+   11,
+   16
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 113,
+  "sha256": "65882d2efc8e6d23917cbaef9ffb9a0e26c4348450a22455d89e47e73f03db3f"
+ },
+ {
+  "frame": 52805,
+  "port": 0,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 116,
+  "sha256": "a2a18a15c550105a88f8947b52183558e981aefd72c9847213fd7cc3966895b8"
+ },
+ {
+  "frame": 53700,
+  "port": 0,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 118,
+  "sha256": "35003b6f81171b97849663dffa35cdbfa7cbfaa8c45a63aafd9d4c039d3afcf4"
+ },
+ {
+  "frame": 54262,
+  "port": 0,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 118,
+  "sha256": "e3ba9eb9d0c8496d1bc4c2ea415e8fa9e0160281639b5000ece324f85c542cba"
+ },
+ {
+  "frame": 56158,
+  "port": 0,
+  "xy": [
+   7,
+   8
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 119,
+  "sha256": "11ef9b54a254bab90fd39ae0d9842d8ed63410889609e3766647e1d6d1aab017"
+ },
+ {
+  "frame": 56682,
+  "port": 0,
+  "xy": [
+   7,
+   8
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 121,
+  "sha256": "9dd4efc98021e0e0782965bab58f49ef09652a408474dbc351a86d228b1d980c"
+ },
+ {
+  "frame": 57736,
+  "port": 0,
+  "xy": [
+   7,
+   8
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 127,
+  "sha256": "4195bd1b1928eecb2bc362dfe44cf89284bb96e707ca4476ccf7627a65025dc2"
+ },
+ {
+  "frame": 59356,
+  "port": 0,
+  "xy": [
+   7,
+   8
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 137,
+  "sha256": "3143e9b24047807198e7f3319ed8e0d2a6952f7d5cfb28937239550086eb22c8"
+ },
+ {
+  "frame": 61109,
+  "port": 0,
+  "xy": [
+   7,
+   8
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 145,
+  "sha256": "5b60c42ee551da2e01ff9fe3e60e5a0631d519b6344a2efcc354e9c5cce80447"
+ },
+ {
+  "frame": 61387,
+  "port": 0,
+  "xy": [
+   7,
+   8
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 145,
+  "sha256": "0afb687578103e7c1a1305e96c755ea13efe63da8edde43b1a0d99097447e8db"
+ },
+ {
+  "frame": 61991,
+  "port": 255,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   1,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 145,
+  "sha256": "9e33e0d20044dd798b2c64e0126ca5bb5fcf737746e961515daf9c3c2d34ac62"
+ },
+ {
+  "frame": 63141,
+  "port": 255,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   1,
+   63
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 146,
+  "sha256": "f7be99057e674c91fcf0cca77b0abe3d8627c2d109f4e8efbe63139b831c73f4"
+ },
+ {
+  "frame": 66199,
+  "port": 255,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   1,
+   0,
+   0
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 162,
+  "sha256": "97048b91f77d8eefd60ff65f56ed56035018c266bca140ca26ba4abb331803de"
+ },
+ {
+  "frame": 66231,
+  "port": 255,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   1,
+   0,
+   0
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 162,
+  "sha256": "c2b6f16a30da5bb1d6fe3fd7f9c21f61737d49b377f6362e2225779897060dbc"
+ },
+ {
+  "frame": 66305,
+  "port": 255,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   1,
+   0,
+   0
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 162,
+  "sha256": "faf024dd8d3118bcae5e173aa93e61b4eef21a7fd849b2624ba4f54483a65ab8"
+ },
+ {
+  "frame": 66575,
+  "port": 255,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   1,
+   0,
+   0
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 162,
+  "sha256": "14f16363be7fb358ca930409a7646c8c2fd655cf8e1233f3b8cc0b1eed7a1d27"
+ },
+ {
+  "frame": 66979,
+  "port": 0,
+  "xy": [
+   19,
+   25
+  ],
+  "inside": 0,
+  "phase": [
+   1,
+   0,
+   0
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 162,
+  "sha256": "7ec3d72c2609a1de44c04980885e50e5ca94b391dac4a55950a4575d969a5bb3"
+ },
+ {
+  "frame": 67349,
+  "port": 0,
+  "xy": [
+   19,
+   25
+  ],
+  "inside": 0,
+  "phase": [
+   1,
+   0,
+   0
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 162,
+  "sha256": "ea6002365104e785714b676d5903cf393c7b8c8a672f138fca4bf63065e3d0d6"
+ },
+ {
+  "frame": 68279,
+  "port": 0,
+  "xy": [
+   5,
+   12
+  ],
+  "inside": 1,
+  "phase": [
+   1,
+   0,
+   0
+  ],
+  "cash": 2000,
+  "label": "stop",
+  "messages": 162,
+  "sha256": "28ef8d2cb0792e5be159c0d5444fc9ad968a4e41fe6fc87d512be1a89f128e2f"
+ }
+]

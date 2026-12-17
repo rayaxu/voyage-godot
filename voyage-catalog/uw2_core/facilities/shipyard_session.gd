@@ -85,7 +85,7 @@ func quote_construction(model_id: String, material := "teak") -> Dictionary:
 func order_ship(model_id: String, material := "teak", ship_name := "") -> Dictionary:
 	if not _active([SLOT]):
 		return _inactive()
-	if _state.next_ship_id >= State.MAX_DAYS:
+	if _state.next_ship_id >= State.MAX_SEQUENCE:
 		return _error("ship_id_limit", "船籍编号已用尽。")
 	return _reply(Fleet.order_ship(_state, port_id, model_id, material, ship_name), MESSAGES)
 
@@ -111,7 +111,7 @@ func used_ships() -> Dictionary:
 func buy_used_ship(lot: int, ship_name := "") -> Dictionary:
 	if not _active([SLOT]):
 		return _inactive()
-	if _state.next_ship_id >= State.MAX_DAYS:
+	if _state.next_ship_id >= State.MAX_SEQUENCE:
 		return _error("ship_id_limit", "船籍编号已用尽。")
 	return _reply(Fleet.buy_used_ship(_state, port_id, lot, ship_name), MESSAGES)
 

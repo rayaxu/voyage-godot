@@ -4,6 +4,10 @@ extends AudioStreamPlayer
 ## The audio catalogue records the Japanese MD driver commands, ROM pointers,
 ## and lengths for the Genesis Plus GX captures.
 
+const PortRegistry = preload("res://overseas_registry.gd")
+# There are six recorded sea themes. Reuse the explorer and trader themes
+# for the new campaigns until separate recordings exist.
+const EAST_THEMES := {"ming":"sea_ernst","urano":"sea_ali"}
 const TOWNS = preload("res://data/md_town_music.json")
 const SFX_TABLE = preload("res://data/sfx.json")
 const InteriorTheme = preload("res://interior_ui/scripts/interior_ui_theme.gd")
@@ -68,18 +72,19 @@ static func sfx(id: String) -> void:
 func set_context(page: String, game, negotiated_battle := false) -> void:
 	_context_game = weakref(game) if page == "play" and game != null else null
 	var key: String
+	var port:int=PortRegistry.model(game.current_port_id()) if game!=null and page=="play" else -1
 	if page in ["title","select","catalog"] or game==null:
 		key="title"
 	elif game.voyage_lost:
 		key=""
-	elif game.ali.is_complete() or game.otto.is_complete() or game.campaign.is_complete() or game.pietro.is_complete() or game.ernst.is_complete() or game.finale.is_complete():
+	elif game.has_reached_ending():
 		key="ending"
 	elif negotiated_battle or game.fleet_battle!=null or game.campaign.battle!=null or game.otto.battle!=null or game.otto.duel!=null or game.campaign.duel!=null or game.finale.is_battle() or game.finale.is_duel() or game.crown.in_duel() or game.massawa.is_battle():
 		key="battle"
-	elif game.is_at_sea() or game.current_port_id() >= TOWNS.data.size():
-		key="sea_"+game.captain_id
+	elif game.is_at_sea() or port<0 or port>=TOWNS.data.size():
+		key=EAST_THEMES.get(game.captain_id,"sea_"+game.captain_id)
 	else:
-		key=TOWNS.data[game.current_port_id()]
+		key=TOWNS.data[port]
 		if game.location in ["inn", "inn_intro", "tavern"] or (game.location.ends_with("_room") and game.seville_slot == 1):
 			_tavern_fallback = key
 			key = TAVERN_TRACK

@@ -44,6 +44,7 @@ func _run() -> void:
 		return
 	output = args[0].replace("\\", "/")
 	DirAccess.make_dir_recursive_absolute(output)
+	preload("res://tests/replay_input.gd").isolate_helm()
 	seed(903)
 	viewport = SubViewport.new()
 	viewport.size = PC
@@ -598,8 +599,8 @@ func _town_menu() -> void:
 		return
 	town.set_process(false)
 	var before: Vector2i = town.player_cell()
-	await _press_key(KEY_A)
-	_require(_popup("TownInfoPanel"), "A opens the town information ledger")
+	await _press_key(KEY_I)
+	_require(_popup("TownInfoPanel"), "I opens the town information ledger")
 	await _snapshot("info")
 	await _close_popups()
 	await _press_key(KEY_B)
@@ -956,9 +957,9 @@ func _pier() -> void:
 	if not await _activate(_action_button("sail"), "Port Office Sail action"):
 		return
 	await _snapshot("sail_prompt")
-	await _press_key(KEY_A)
+	await _press_key(KEY_I)
 	var keyboard := _popup("SailShipInfoPanel")
-	if _require(keyboard, "A opens Ship Info from Sail confirmation"):
+	if _require(keyboard, "I opens Ship Info from Sail confirmation"):
 		await _snapshot("ship_info")
 	await _close_popups()
 	if await _activate(_named("SailFleetInfoTile"), "open Ship Info from the touch tile"):
@@ -1092,10 +1093,18 @@ func _at_sea() -> Game:
 	if await _enter("pier"):
 		await _finish_motion()
 		if await _activate(_action_button("sail"), "open first departure confirmation"):
-			await _activate(_action_button("confirm_sail"), "confirm the first departure")
+			var confirm := _action_button("confirm_sail")
+			if not _require(is_instance_valid(confirm) and confirm.is_visible_in_tree() and not confirm.disabled, "confirm the first departure"):
+				return null
+			confirm.pressed.emit()
 	if not _require(game.is_at_sea() and is_instance_valid(view.sea), "actual first departure from the Lisbon office"):
 		return null
 	view.sea.set_physics_process(false)
+	view.sea._step_helm(Vector2.ZERO, 1.0 / 60.0)
+	await _settle()
+	if not _require(not view.sea.dialogue_paused and not _popup("PortDockConfirm"), "departure leaves a free helm"):
+		return null
+	view._refresh_sailing_status()
 	return game
 
 
@@ -1177,7 +1186,7 @@ func _capture_sea_contact(game: Game) -> void:
 			_observe({"contact_fixture": target, "attack_started_battle": is_instance_valid(view._negotiated_battle)})
 			await _snapshot("attack_engaged")
 	await _settle()
-	_observe({"cancel_unpauses_chart": not view.sea.dialogue_paused})
+	_observe({"battle_pauses_chart": view.sea.dialogue_paused})
 
 
 func _point_sea(at: Vector2, direction: Vector2) -> bool:
@@ -1216,10 +1225,10 @@ func _seville() -> void:
 			if frame % 12 == 0:
 				trace.append(sea.ship_position())
 	var berth := sea.ship_position()
-	var used_berth := not berth.is_equal_approx(Sea.SEVILLE_ANCHORAGE)
-	if used_berth:
-		sea.depart_from("seville")
-	_observe({"river_trace": trace, "position_after_manual_route": berth, "reset_to_berth": used_berth})
+	var used_berth := not sea._within_berth(1, Sea.SEVILLE_ANCHORAGE)
+	_observe({"river_trace": trace, "position_after_manual_route": berth, "reset_to_berth": false})
+	if not _require(not used_berth and not is_instance_valid(view._port_popup), "reach the Seville berth without teleporting"):
+		return
 	if not _require(is_instance_valid(await _bump_seville()), "Up at Seville opens the live bump prompt"):
 		return
 	await _snapshot("dock_prompt", true)

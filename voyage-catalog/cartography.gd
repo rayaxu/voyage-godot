@@ -54,19 +54,24 @@ func sign(port: int) -> bool:
 	pending = 0
 	return true
 
-func report(port: int) -> Dictionary:
+func report_quote(port: int) -> Dictionary:
 	if client != port or not MASTERS.has(port) or pending == 0: return {}
 	var units := pending
 	if surveyed >= 3300:
 		units += WORLD_CELLS - surveyed + 4000
-		if surveyed < WORLD_CELLS:
-			for y in HEIGHT:
-				for x in WIDTH: _mark(x, y)
-	pending = 0
-	var reward_fame := mini(50000 - fame, units * 5)
-	fame += reward_fame
 	# All five initial masters have low two commission bits 01.
-	return {"cells": units, "gold": units * 80, "fame": reward_fame}
+	return {"cells": units, "gold": units * 80, "fame": mini(50000 - fame, units * 5)}
+
+
+func report(port: int) -> Dictionary:
+	var receipt := report_quote(port)
+	if receipt.is_empty(): return {}
+	if surveyed >= 3300 and surveyed < WORLD_CELLS:
+		for y in HEIGHT:
+			for x in WIDTH: _mark(x, y)
+	pending = 0
+	fame += int(receipt.fame)
+	return receipt
 
 func save_state() -> Dictionary:
 	return {"cells": _bits.hex_encode(), "surveyed": surveyed, "client": client, "trained": trained, "pending": pending, "fame": fame}

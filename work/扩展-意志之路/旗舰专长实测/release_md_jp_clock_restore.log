@@ -1,0 +1,12 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+profile [true, 2, true, false, 0, false] max 16.0 invalid 0
+profile [false, 0, true, false, 0, true] max 15.0 invalid 0
+profile [true, 4, false, false, 2, false] max 18.0 invalid 0
+profile [true, 3, false, false, 1, true] max 18.0 invalid 0
+profile [true, 3, false, true, 0, false] max 20.0 invalid 0
+profile [false, 4, false, true, 0, false, true] max 19.0 invalid 0
+profile [false, 4, false, false, 0, false, true] max 13.0 invalid 0
+profile [false, 3, false, false, 0, false, false, false, false, false, true] max 16.0 invalid 0
+profile [false, 1, true, false, 0, false, false, false, false, false, true] max 15.0 invalid 0
+Scroll restore checks 769 failures 0

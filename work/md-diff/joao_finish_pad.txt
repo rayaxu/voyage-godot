@@ -1,0 +1,151 @@
+# checkpoint    input   frames of rest after release
+boot - 180
+intro - 1510
+title - 990
+start start 96
+selectResume right 62
+readGame j 332
+am378R right 118 7
+am378D down 290 7
+am379L left 207 7
+am380D down 113 7
+am380L left 45 7
+am380S down 72 7
+am380W left 44 7
+v535p1 j 105
+v535p2 j 105
+v535p3 j 105
+v535p4 j 105
+v535p5 j 105
+v535R right 51
+v535D down 51
+v535J j 87
+v535End down 49
+v535Ok j 202
+dv540r0 right 33
+dv540r1 right 33
+dv540card j 83
+dv541r0 right 33
+dv541r1 right 33
+dv541r2 right 33
+dv541r3 right 33
+dv541r4 right 33
+dv541r5 right 33
+dv541card j 83
+dv542r0 right 33
+dv542r1 right 33
+dv542r2 right 33
+dv542r3 right 33
+dv542r4 right 33
+dv542r5 right 33
+dv542card j 83
+dv543r0 right 36
+dv543r1 right 36
+dv543r2 right 36
+dv543r3 right 36
+dv543card j 90
+dv545r0 right 36
+dv545r1 right 36
+dv545r2 right 36
+dv545r3 right 36
+dv545r4 right 36
+dv545r5 right 36
+dv545card j 90
+dv546r0 right 36
+dv546r1 right 36
+dv546r2 right 36
+dv546r3 right 36
+dv546r4 right 36
+dv546r5 right 36
+dv546card j 90
+v547Go j 192
+v548p1 j 90
+v548p2 j 90
+v548p3 j 90
+v548p4 j 90
+v548p5 j 90
+v548p6 j 90
+v548p7 j 90
+v548p8 j 90
+v548p9 j 90
+v548p10 j 90
+v548p11 j 90
+v548p12 j 90
+v548p13 j 90
+v548p14 j 90
+v548p15 j 90
+v548p16 j 90
+h549R right 145 7
+h549U up 135 7
+h550R right 103 7
+h550U up 826 7
+h551R right 108 7
+h551U up 857 7
+h552U - 898
+h553R right 1223 7
+h554U up 972 7
+h555U - 408
+h556U - 175
+h557U - 40
+h557R right 1245 7
+h558U up 26 7
+h558R right 782 7
+h559R - 363
+h559U up 33 7
+h559E right 113 7
+h560R - 84
+h560Dock right 217 8
+h561U up 117 7
+h561Ask up 115 7
+h561Entry j 356
+h562K k 35
+h562D down 219 7
+h563D - 33
+h563R right 77 8
+h563Enter j 301
+h564Back k 49
+h564R right 201 41
+h564J j 349
+h565Enter j 386
+h542R right 50 40
+h542U up 51 48
+h542E right 50 8
+h542N up 51 48
+h542Home up 611 8
+en572p1 j 172
+en572p2 j 172
+en572p3 j 172
+en572p4 j 172
+en572p5 j 172
+en572p6 j 172
+en572p7 j 172
+en572p8 j 172
+en572p9 j 172
+en572p10 j 172
+en572p11 j 172
+en572p12 j 172
+en572p13 j 172
+en572p14 j 172
+en572p15 j 172
+en572p16 j 172
+en572p17 j 172
+en572p18 j 172
+epOne - 513
+epTwo - 1080
+epTwoB - 132
+epTwoC - 346
+epTwoD - 124
+epThree - 353
+epFour - 1116
+epFourB - 122
+epFive - 452
+epSix - 842
+epSeven - 568
+epEight - 827
+epEightB - 132
+epNine - 501
+epDone - 1101
+credit579A - 2361
+credit579B - 2388
+credit579C - 1235
+credit579D - 690

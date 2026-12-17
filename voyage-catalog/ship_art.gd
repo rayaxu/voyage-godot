@@ -1,4 +1,5 @@
 extends RefCounted
+const Regional = preload("res://regional_ships.gd")
 ## Ship plates for the 25 hull types.
 ##
 ## Files live in art/ships/<model id>.png and come from the DOS remake's HD
@@ -24,7 +25,7 @@ static func plate(model: String) -> Texture2D:
 		return null
 	if _cache.has(model):
 		return _cache[model]
-	var path := DIR + model + ".png"
+	var path := DIR + Regional.art_id(model) + ".png"
 	var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	_cache[model] = texture
 	return texture
@@ -43,7 +44,7 @@ static func battle_plate(model: String) -> Texture2D:
 	var key := "b:" + model
 	if _cache.has(key):
 		return _cache[key]
-	var path := BATTLE_DIR + model + ".png"
+	var path := BATTLE_DIR + Regional.art_id(model) + ".png"
 	var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	_cache[key] = texture
 	return texture

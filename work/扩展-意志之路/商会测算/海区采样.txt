@@ -1,0 +1,47 @@
+Godot 4.5.2 · 泊位48格内至少一队在海的采样日占比 · 非实际遭遇率。
+原样本总计数、满足天数与占比 → 叠加航线后的满足天数与占比。
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+[94, 99] 7/7
+[99, 98] 5/5
+[95, 94] 4/5
+[98, 94] 10/10
+[95, 86] 9/9
+[99, 96] 9/9
+[85, 92] 2/2
+[81, 85] 8/8
+[82, 92] 3/3
+[44, 48] 6/6
+[49, 44] 5/5
+[44, 50] 6/6
+[122, 120] 10/10
+[122, 51] 8/8
+slots 70 commanders 63
+added 14 mean 5.73148148148148
+days 1080 samples 26320 mean sea 24.3703703703704
+0 里斯本 1129 718 66.5% -> 718 66.5%
+1 塞维利亚 1587 867 80.3% -> 867 80.3%
+2 伊斯坦布尔 1293 753 69.7% -> 753 69.7%
+16 雅典 1781 874 80.9% -> 874 80.9%
+29 伦敦 1547 807 74.7% -> 807 74.7%
+42 加拉加斯 1030 695 64.4% -> 728 67.4%
+44 哈瓦那 293 241 22.3% -> 642 59.4%
+69 蒙巴萨 719 554 51.3% -> 554 51.3%
+85 果阿 590 376 34.8% -> 760 70.4%
+92 卡利卡特 564 381 35.3% -> 717 66.4%
+86 马六甲 1064 733 67.9% -> 837 77.5%
+94 泉州 25 25 2.3% -> 826 76.5%
+98 堺 0 0 0.0% -> 557 51.6%
+99 长崎 4 4 0.4% -> 791 73.2%
+122 圣巴巴拉 0 0 0.0% -> 287 26.6%
+0 tax 45 / 38 industry 770 models ["barcha", "light_galley", "caravela_latina", "brigantine", "flanders_galley", "nao", "carrack"]
+carrack 32000 42
+2 tax 243 / 203 industry 720 models ["light_galley", "caravela_latina", "flanders_galley", "nao", "md_ship_11", "md_ship_20", "carrack"]
+carrack 32000 43
+16 tax 363 / 303 industry 540 models ["light_galley", "md_ship_04", "caravela_latina", "flanders_galley", "nao", "md_ship_20"]
+md_ship_20 51200 81
+94 tax 30 / 25 industry 570 models ["md_ship_17"]
+md_ship_17 12800 71
+99 tax 42 / 35 industry 220 models ["md_ship_24"]
+md_ship_24 1600 28
+permits: 70000 110000

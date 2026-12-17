@@ -22,6 +22,7 @@ const CAPTURE_SUITES := {
 
 
 func _run() -> void:
+	preload("res://tests/replay_input.gd").isolate_helm()
 	_capture_r7wire = "--capture-r7wire" in OS.get_cmdline_user_args()
 	if _capture_r7wire and DisplayServer.get_name() == "headless":
 		push_error("R7 host captures require a window rendering driver")

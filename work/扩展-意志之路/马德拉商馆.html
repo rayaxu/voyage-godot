@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>马德拉商馆 · 葡萄牙商会季报</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b272e;color:#f6ebd3;font:15px/1.6 'Microsoft YaHei',sans-serif;min-width:1070px}
+main{max-width:1520px;margin:auto;padding:24px 3vw}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}header{margin-bottom:18px}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:'STSong','SimSun',serif}h1{font-size:32px;letter-spacing:2px}h2{font-size:23px;margin-bottom:10px}h3{font-size:19px}small,a,footer{color:#e8c682}small{letter-spacing:2px}a{text-decoration:none}a:hover{text-decoration:underline}
+section{display:grid;grid-template-columns:1fr 1.05fr 1fr;gap:14px}article{border:1px solid #bd995c;background:#f2e7cf;color:#322c26;padding:18px;box-shadow:inset 0 0 0 4px #f2e7cf,inset 0 0 0 5px #bfa882}article:first-child{background:#163d43;color:#fff2d9;box-shadow:none}button{font:inherit;font-size:14px;font-weight:bold;background:#185653;color:white;border:1px solid #31615e;padding:8px 11px;cursor:pointer;border-radius:3px}button:hover:not(:disabled),button:focus-visible{outline:2px solid #c49336;outline-offset:1px;background:#986225}button:disabled{opacity:.42;cursor:default}header button,footer button{border-color:#a99066;background:transparent;color:#f8deb1}button.wide{display:block;width:100%;text-align:left;margin-top:9px}button.light{background:transparent;color:#215351}button.light:hover,button.light:focus-visible{color:white}hr{border:0;border-bottom:1px solid #a68d6066;margin:12px 0}
+p{font-size:14px;margin:5px 0}b{color:#92462e}article:first-child b{color:#ffdc87}i{font-style:normal;color:#22645b;font-weight:700}progress{width:100%;height:10px;appearance:none;border:0;background:#31545a}progress::-webkit-progress-bar{background:#31545a}progress::-webkit-progress-value{background:#d8b76e}progress::-moz-progress-bar{background:#d8b76e}.mine::-webkit-progress-value{background:#6ad4be}.muted{color:#bdd1cc;font-size:13px}.log{margin-top:15px;border-block:1px solid #ae976d88;padding:9px 0}.log p{margin:3px 0}footer{margin-top:10px;font-size:13px}em{font-style:normal;display:inline-block;min-width:70px;color:#ecc37d}details{font-size:14px;margin-top:12px}summary{cursor:pointer;color:#ecd49a}.ribbon{border-block:1px solid #bda478;margin:8px 0;padding:7px 0}.row span{font-variant-numeric:tabular-nums}#choices{min-height:300px}
+</style>
+<main><header><div><small>葡萄牙　 /　海外商馆　 /　旧版逐港试案 05</small><h1>马德拉 · 同行账簿</h1></div><div id="top"></div><button id="reset">重新试演　R</button></header>
+<div class="row" style="margin-bottom:14px"><label>本季局势　<select id="demand" style="font:inherit;padding:4px;background:#f2e7cf;color:#163d43"><option value="0">风平浪静</option><option value="2">第二月 · 岛上缺粮</option><option value="3">第二月 · 风暴余波</option></select></label><span id="hint" class="muted"></span></div><section><article><h2>本港商约份额</h2><div id="shares"></div><details><summary>首席如何选出？</summary><p>每季按四家经营分之和折算。第一名占至少 27%，且领先第二名至少 1.5 个百分点才能交接，否则上届星盘续任。按未舍入值判定。葡萄牙的国家支持率另算。</p></details></article>
+<article><h2 id="heading"></h2><div id="choices"></div></article>
+<article><h2>里斯本 · 船匠手记</h2><p>工业 770　／　只显示本次可研究的衍生型</p><div id="yard"></div><p>联运或接办对应战时委托可建立合作。首席只免第二项要求。多项可同时获准，造船仍按厂位付费排期。</p></article></section>
+<div class="log" id="log" aria-live="polite"></div>
+<footer><a href="海区商报.html">新版海区经营 ↗</a><span>数字键选行动　·　Tab 切换，回车确认　·　模拟数据，刷新重置</span><a href="自治港议事厅.html">议事厅旧案 ↗</a><a href="海上传闻.html">海上传闻 ↗</a></footer>
+</main><script>
+const names=['法雷尔','星盘','金穗','南十字']
+const builds=[
+ ['信天翁号','三角帆卡拉维尔船','复查旧海图时，分舰队可带回一处备选泊位。货舱 60 → 50。','联测一回，另有一回独营或成为首席。'],
+ ['丰年号','卡拉克帆船','可将两份不同收货人的委托分舱封存。货舱 390 → 365。','联合运粮，且资助过栈桥或成为首席。'],
+ ['守望号','纳奥帆船','护送时可临时收容一支失联船组。货舱 290 → 260。','与南十字同行，另与一家同行或成为首席。']
+]
+const jobs=['接应失联领港船','运粮救济被封港口','交换被扣船员']
+const pts=[[20,10],[15,10],[10,20]]
+function fresh(demand=0){return {demand,t:0,p:[19,31,27,23],cash:[30000,16000,20000,24000],paid:[false,false,false,false],ties:[false,false,false],solo:0,chief:1,phase:'port',log:[],war:null}}
+function pct(s,i){return s.p[i]*100/s.p.reduce((a,b)=>a+b)}
+function month(prev,choice){
+ if(prev.phase!=='port'||!['build','sail','skip',1,2,3].includes(choice)||choice==='build'&&(prev.paid[0]||prev.cash[0]<12000))return prev
+ const s=JSON.parse(JSON.stringify(prev)),lines=[]
+ s.t++
+ if(choice==='build'){s.paid[0]=true;s.cash[0]-=12000;s.p[0]+=12;lines.push('资助栈桥，支出 12,000 金，经营分 +12')}
+ else if(choice==='sail'){s.p[0]+=10;s.solo++;s.cash[0]+=2000;lines.push('独营货船，净收 2,000 金，经营分 +10')}
+ else if(choice==='skip')lines.push('主队远航，本月未签新单')
+ else {s.p[0]+=7;s.cash[0]+=1400;s.ties[choice-1]=true;lines.push('和'+names[choice]+'联运，净收 1,400 金，经营分 +7')}
+ for(let i=1;i<=3;i++){
+  if(i===choice){s.p[i]+=i+5;s.cash[i]+=1400;lines.push(names[i]+'分担货单 +'+(i+5))}
+  else if(Math.max(...prev.p)-prev.p[i]>=8&&!prev.paid[i]&&prev.cash[i]>=12000){s.paid[i]=true;s.cash[i]-=12000;s.p[i]+=7;lines.push(names[i]+'出资修仓 +7')}
+  else {s.p[i]+=i+2;s.cash[i]+=1000;lines.push(names[i]+['','交海图','卸粮','护航'][i]+' +'+(i+2))}
+ }
+ if(s.t===2&&s.demand){
+  const i=s.demand,shared=choice===i
+  s.p[i]+=shared?2:6
+  if(shared)s.p[0]+=4
+  lines.push(['','','粮食告急','风暴后缺护船'][i]+(shared?'，法雷尔承运得 4 分，同行得 2 分':'，'+names[i]+'独得 6 分'))
+ }
+ if(s.t===3){
+  const rank=[0,1,2,3].sort((a,b)=>s.p[b]-s.p[a])
+  if(pct(s,rank[0])>=27&&pct(s,rank[0])-pct(s,rank[1])>=1.5)s.chief=rank[0]
+  s.phase='offer';lines.push('季末首席为'+names[s.chief]+'，葡萄牙支持率仍为 100%')
+ }
+ s.log.unshift(lines.join('。')+'。')
+ return s
+}
+function license(s,i){
+ if(s.t<3)return false
+ const acted=s.war?.job===i
+ return (s.ties[i]||acted)&&(s.chief===0||[s.solo>0,s.paid[0],s.ties.some((yes,j)=>yes&&j!==i)][i])
+}
+function respond(prev,job,side){
+ if(prev.phase!=='offer'||!Number.isInteger(job)||job<0||job>2||!['war','aid','pass'].includes(side))return prev
+ const s=JSON.parse(JSON.stringify(prev)),pass=side==='pass'
+ s.phase='end'
+ s.war={job:pass?-1:job,side,score:pass?0:pts[job][0],trust:pass?0:pts[job][1]}
+ const note=jobs.map((x,i)=>i===s.war.job?'你替'+names[i]+'完成「'+x+'」':names[i]+(s.cash[i+1]>=10000?'自费派船':'与同行拼船')+'处理「'+x+'」').join('。')
+ s.log.unshift(note+'。其他商会的行动不重复计入你的战果。')
+ return s
+}
+let state=fresh(),actions=[]
+const el=id=>document.getElementById(id)
+function paint(s){
+ actions=[]
+ el('demand').disabled=s.t!==0
+ el('demand').value=s.demand
+ el('hint').textContent=s.demand?'第二月'+names[s.demand]+'有额外需求，联运你得 4 分，对方得 2 分，否则对方独得 6 分。':'首月行动前可以切换行情。其余三家按资金与排名自行经营。'
+ const box=el('choices')
+ const add=(label,go,light=false,disabled=false)=>{
+  const n=actions.length+1,b=document.createElement('button')
+  b.textContent=n+'　'+label;b.className='wide'+(light?' light':'');b.disabled=disabled;b.onclick=()=>{if(!disabled){state=go();paint(state)}}
+  actions.push(b);box.append(b)
+ }
+ el('top').innerHTML='<small>葡萄牙支持率 100%　·　商会独立核算</small><h3>第 '+s.t*30+' 日　 /　首席　'+names[s.chief]+'商会</h3>'
+ el('shares').innerHTML=names.map((n,i)=>'<hr><div class="row"><strong>'+n+(i?'':' · 你')+(s.chief===i?'　♛':'')+'</strong><b>'+pct(s,i).toFixed(1)+' %</b></div><progress class="'+(i?'':'mine')+'" value="'+pct(s,i)+'" max="100"></progress><div class="row muted"><span>'+s.p[i]+' 分　'+s.cash[i].toLocaleString()+' 金</span><span>'+['自营','测绘','粮运','护航'][i]+(s.ties[i-1]?' · 已联运':'')+'</span></div>').join('')
+ el('yard').innerHTML=builds.map(([n,m,t,r],i)=>'<hr><div class="row"><h3>'+n+'</h3>'+(license(s,i)?'<i>准予订造</i>':'<b>'+names[i+1]+'商会</b>')+'</div><p>'+m+' · '+t+'</p><p>'+(license(s,i)?'工法已登记，失去首席也保留。':r)+'</p>').join('')
+ el('log').innerHTML=(s.log.length?s.log.map((x,i)=>'<p><em>'+(s.war&&i===0?'战时来函':'第 '+(s.log.length-i)+' 月')+'</em>'+x+'</p>').join(''):'<p><em>开局</em>上季星盘商会取得首席。你可以投资争取下一季，也可以只同它们做生意。平静局试按 1、4、2，看看会有哪些变化。</p>')
+ box.replaceChildren()
+ if(s.phase==='port'){
+  el('heading').textContent='第 '+(s.t+1)+' 月 · 一支空闲分队'
+  box.innerHTML='<p>每月演示一次调度。同行会自行经营。栈桥为商会专案，不改变国家支持率。</p>'
+  add(s.paid[0]?'栈桥已出资':'资助栈桥　−12,000 金　+12 分',()=>month(s,'build'),false,s.paid[0])
+  add('独营货船　+2,000 金　+10 分',()=>month(s,'sail'))
+  names.slice(1).forEach((n,k)=>add(n+' · '+['联测海图','联合运粮','共同护航'][k]+'　+1,400 金　+7 分',()=>month(s,k+1),true))
+  add('继续远航，让同行自己经营',()=>month(s,'skip'),true)
+  const d=Math.max(...s.p.slice(1))
+  const need=Math.ceil(Math.max((.27*s.p.slice(1).reduce((a,b)=>a+b,0))/.73,(d+.015*s.p.slice(1).reduce((a,b)=>a+b,0))/.985)-s.p[0]-1e-8)
+  const missing=Math.max(0,need)
+  const foot=document.createElement('p');foot.textContent=(missing?'按当前对手分数，距首席还差 '+missing+' 分。':'当前已达首席线。')+'月末同行也会行动。联运让对方多得 3 分。';box.append(foot)
+ }else if(s.phase==='offer'){
+  el('heading').textContent='葡西开战 · 三家联署'
+  box.innerHTML='<p class="ribbon">'+(s.chief===0?'你获首席。下季可让一家同行接续一单运输。':'首席由'+names[s.chief]+'担任，仍可合作取得工法。')+'</p><p>各选项演示一次履约。只挑一件，其余交还同行。正式签约使西班牙全境临时敌对，主队和分队均受影响，敌港普通订单冻结。</p>'
+  jobs.forEach((j,i)=>add(names[i+1]+' · '+j+'　+'+pts[i][0]+' / +'+pts[i][1],()=>respond(s,i,'war')))
+  add('民间支援 · 为金穗运粮，不参战',()=>respond(s,1,'aid'),true)
+  add('不介入 · 由三家自行安排',()=>respond(s,0,'pass'),true)
+  const note=document.createElement('p');note.textContent='上方三单为正式参战，数字为战果 / 互信。此处固定演示开战，正式设计只在局势满足时出现。';box.append(note)
+ }else{
+  el('heading').textContent='商会回函 · 首轮结算'
+  box.innerHTML='<h3 class="ribbon">'+({war:'西班牙临时敌对',aid:'民间救济 · 保持通商',pass:'照常经营 · 未参战'})[s.war.side]+'</h3><p>本轮战果 '+s.war.score+'　／　互信 '+s.war.trust+'</p><p>正常议和要求战果 70、互信 30，至少两类行动。这一页只演示第一轮分工。</p><hr><p>首席商会　'+names[s.chief]+'</p><p>可订衍生船　'+(builds.filter((_,i)=>license(s,i)).map(x=>x[0]).join('、')||'尚无')+'</p><p>工法可通过和平合作取得。忽略战争不会失去已有资格。</p>'
+  add('换一种经营策略',fresh)
+ }
+}
+el('demand').onchange=()=>{if(!state.t){state=fresh(+el('demand').value);paint(state)}}
+el('reset').onclick=()=>{state=fresh();paint(state)}
+document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='r')el('reset').click();else if(/^[1-6]$/.test(e.key))actions[+e.key-1]?.click()})
+paint(state)
+</script></html>

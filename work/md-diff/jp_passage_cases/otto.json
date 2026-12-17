@@ -1,0 +1,333 @@
+{
+  "hero": "otto",
+  "crc32": "e040f0da",
+  "frames": 87057,
+  "messages": 133,
+  "legs": [
+    {
+      "before": {
+        "frame": 38365,
+        "port": 29,
+        "tick": 27,
+        "crew": 20,
+        "water": 200,
+        "food": 200,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 300,
+        "days": 0,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      },
+      "issued": {
+        "frame": 45013,
+        "port": 29,
+        "tick": 27,
+        "crew": 20,
+        "water": 179,
+        "food": 179,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 300,
+        "days": 0,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      },
+      "sea": {
+        "frame": 45014,
+        "port": 255,
+        "tick": 27,
+        "crew": 20,
+        "water": 179,
+        "food": 179,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 300,
+        "days": 0,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      },
+      "door": {
+        "frame": 44148,
+        "draw_frame": 44148,
+        "tick": 27,
+        "seed": 2707342529,
+        "after": 3281175654,
+        "cost": 1,
+        "slot": 3,
+        "port": 29,
+        "valid": true
+      },
+      "arrived": {
+        "frame": 51092,
+        "port": 1,
+        "tick": 33,
+        "crew": 20,
+        "water": 53,
+        "food": 53,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 300,
+        "days": 6,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      },
+      "docked": {
+        "frame": 51252,
+        "port": 1,
+        "tick": 34,
+        "crew": 20,
+        "water": 53,
+        "food": 53,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 300,
+        "days": 6,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      }
+    },
+    {
+      "before": {
+        "frame": 64349,
+        "port": 1,
+        "tick": 36,
+        "crew": 150,
+        "water": 2000,
+        "food": 2000,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 300,
+        "days": 6,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      },
+      "issued": {
+        "frame": 68162,
+        "port": 1,
+        "tick": 36,
+        "crew": 150,
+        "water": 1849,
+        "food": 1849,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 300,
+        "days": 0,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      },
+      "sea": {
+        "frame": 68163,
+        "port": 255,
+        "tick": 36,
+        "crew": 150,
+        "water": 1849,
+        "food": 1849,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 300,
+        "days": 0,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      },
+      "door": {
+        "frame": 62348,
+        "draw_frame": 62300,
+        "tick": 36,
+        "seed": 2048932294,
+        "after": 3329695111,
+        "cost": 1,
+        "slot": 3,
+        "port": 1,
+        "valid": true
+      },
+      "arrived": {
+        "frame": 75007,
+        "port": 1,
+        "tick": 6,
+        "crew": 150,
+        "water": 1396,
+        "food": 1396,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 10300,
+        "days": 3,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      },
+      "docked": {
+        "frame": 75167,
+        "port": 1,
+        "tick": 7,
+        "crew": 150,
+        "water": 1396,
+        "food": 1396,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 10300,
+        "days": 3,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      }
+    },
+    {
+      "before": {
+        "frame": 83045,
+        "port": 1,
+        "tick": 9,
+        "crew": 150,
+        "water": 1396,
+        "food": 1396,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 10300,
+        "days": 3,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      },
+      "issued": {
+        "frame": 84758,
+        "port": 1,
+        "tick": 9,
+        "crew": 150,
+        "water": 1245,
+        "food": 1245,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 10300,
+        "days": 0,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      },
+      "sea": {
+        "frame": 84759,
+        "port": 255,
+        "tick": 9,
+        "crew": 150,
+        "water": 1245,
+        "food": 1245,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 10300,
+        "days": 0,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      },
+      "door": {
+        "frame": 83556,
+        "draw_frame": 83556,
+        "tick": 9,
+        "seed": 140910202,
+        "after": 1025529387,
+        "cost": 1,
+        "slot": 3,
+        "port": 1,
+        "valid": true
+      },
+      "underway": {
+        "frame": 85093,
+        "port": 255,
+        "tick": 12,
+        "crew": 150,
+        "water": 1245,
+        "food": 1245,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 10300,
+        "days": 0,
+        "roster": [
+          [
+            75,
+            20
+          ]
+        ]
+      }
+    }
+  ],
+  "roster": [
+    [
+      75,
+      20
+    ]
+  ]
+}

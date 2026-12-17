@@ -9,8 +9,24 @@ const PORT_REGIONS := [
 	4,5,5,5,6,5,6,6,6,6,6,6,5,6,7,7,7,7,7,7,
 ]
 
+const OVERSEAS=preload("res://data/overseas.json")
+static func fiscal_region(port:int) -> int:
+	return PORT_REGIONS[int(OVERSEAS.data.ports[port-130].model) if port>=130 else port]
+
+func open_overseas() -> void:
+	for row in OVERSEAS.data.ports:
+		var id := int(row.id)
+		configure_port(id,int(EASTERN_PORTS.get(id,NEUTRAL)),int(row.commerce),int(row.industry),Court.CAPITALS.has(id))
+
+const Court := preload("res://court.gd")
 const NEUTRAL := 6
 const NATION_COUNT := 6
+const SHARE_SLOTS := Court.JAPAN + 1
+const EASTERN_PORTS := {
+	94:Court.MING, 95:Court.MING, 97:Court.MING,
+	98:Court.JAPAN, 99:Court.JAPAN, 130:Court.MING, 131:Court.JAPAN,
+	135:Court.MING, 136:Court.MING, 137:Court.MING, 140:Court.MING,
+}
 const MAX_COMMITMENT := 50000
 const MAX_FAME := 50000
 const MAJORITY := 75
@@ -42,7 +58,11 @@ func _init() -> void:
 		if not row is Dictionary or not _valid_port_config(row):
 			push_error("Invalid entry in economy port configuration")
 			continue
-		configure_port(int(row.id), int(row.owner), int(row.commerce), int(row.industry), row.protected, row.shares)
+		var id := int(row.id)
+		if EASTERN_PORTS.has(id):
+			configure_port(id, EASTERN_PORTS[id], int(row.commerce), int(row.industry), Court.CAPITALS.has(id))
+		else:
+			configure_port(id, int(row.owner), int(row.commerce), int(row.industry), row.protected, row.shares)
 
 
 func _valid_port_config(port: Dictionary) -> bool:
@@ -55,13 +75,13 @@ func _valid_port_config(port: Dictionary) -> bool:
 
 
 func configure_port(port_id: int, owner_id: int, commerce: int, industry: int, protected: bool = false, shares: Array = []) -> void:
-	if port_id < 0 or port_id >= PORT_REGIONS.size() or owner_id < 0 or owner_id > NEUTRAL or _ports.has(port_id):
+	if port_id < 0 or (port_id >= PORT_REGIONS.size() and (port_id<130 or port_id>=146)) or not (owner_id == NEUTRAL or Court._nation_valid(owner_id)) or _ports.has(port_id):
 		return
 	var starting_shares := _shares_from_data(shares)
 	if starting_shares.is_empty():
-		starting_shares.resize(NATION_COUNT)
+		starting_shares.resize(SHARE_SLOTS)
 		starting_shares.fill(0)
-		if owner_id < NATION_COUNT:
+		if Court._nation_valid(owner_id):
 			starting_shares[owner_id] = 100
 	_ports[port_id] = {
 		"owner": owner_id, "commerce": clampi(commerce, 1, MAX_DEVELOPMENT),
@@ -77,7 +97,7 @@ func port_state(port_id: int) -> Dictionary:
 
 
 func allied_port_count(nation_id: int) -> int:
-	if nation_id < 0 or nation_id >= NATION_COUNT:
+	if not Court._nation_valid(nation_id):
 		return 0
 	var count := 0
 	for port: Dictionary in _ports.values():
@@ -90,7 +110,7 @@ func regional_alliances(nation_id: int) -> Array[int]:
 	var result: Array[int] = [0,0,0,0,0,0,0,0]
 	for port_id: int in _ports:
 		if _ports[port_id].owner == nation_id:
-			result[PORT_REGIONS[port_id]] += 1
+			result[fiscal_region(port_id)] += 1
 	return result
 
 
@@ -101,12 +121,25 @@ func regional_revenues(nation_id: int) -> Array[int]:
 	for port_id: int in _ports:
 		var port: Dictionary = _ports[port_id]
 		if port.owner != nation_id: continue
-		var region: int = PORT_REGIONS[port_id]
+		var region: int = fiscal_region(port_id)
 		commerce[region] += port.commerce
 		industry[region] += port.industry
 	var revenues: Array[int] = []
 	for region in 8:
 		revenues.append(commerce[region] / int(REGIONAL_DIVISORS[region]))
+	# The six MD courts trace their trade network east from Europe.
+	# The new capitals start in East Asia, at the same home rate.
+	if nation_id in [Court.MING,Court.JAPAN]:
+		var eastern:Array[int]=[0,0,0,0,0,0,0,commerce[7]/int(REGIONAL_DIVISORS[0])]
+		for region in [6,5,4]:
+			if industry[region]<300:break
+			eastern[region]=revenues[region]
+		if eastern[5]>0 and industry[3]>=300:
+			eastern[3]=revenues[3]
+			if industry[2]>=300:eastern[2]=revenues[2]
+		if industry[1]>=300:eastern[1]=revenues[1]
+		if (eastern[2]>0 or eastern[4]>0) and industry[0]>=300:eastern[0]=revenues[0]
+		return eastern
 	var result: Array[int] = [revenues[0],0,0,0,0,0,0,0]
 	for region in [4,5,6,7]:
 		if industry[region]<300: break
@@ -118,11 +151,15 @@ func regional_revenues(nation_id: int) -> Array[int]:
 	return result
 
 
+static func allows_protected_investment(port_id: int, sector: String) -> bool:
+	return port_id == 136 and sector == "industry"
+
+
 func investment_limit(port_id: int, sector: String, available: int) -> int:
 	if sector != "commerce" and sector != "industry":
 		return 0
 	var port: Dictionary = _ports.get(port_id, {})
-	if port.is_empty() or port.protected:
+	if port.is_empty() or (port.protected and not allows_protected_investment(port_id, sector)):
 		return 0
 	return clampi(available, 0, MAX_COMMITMENT - int(port[sector + "_pending"]))
 
@@ -130,24 +167,28 @@ func investment_limit(port_id: int, sector: String, available: int) -> int:
 func quote_investment(port_id: int, nation_id: int, sector: String, amount: int, available: int) -> Dictionary:
 	var port := port_state(port_id)
 	var limit := investment_limit(port_id, sector, available)
-	if amount <= 0 or amount > limit or nation_id < 0 or nation_id > NEUTRAL:
+	if amount <= 0 or amount > limit or not (nation_id == NEUTRAL or Court._nation_valid(nation_id)):
 		return {"ok": false, "cost": 0, "limit": limit, "owner": port.get("owner", NEUTRAL), "trade_fame_gain": 0}
 	var previous_owner: int = port.owner
+	if port.protected:
+		# Workshop funding at the capital does not buy political influence.
+		port.industry_pending += amount
+		return {"ok": true, "cost": amount, "limit": limit, "owner": previous_owner, "trade_fame_gain": 0, "port": port}
 	var shares: Array = port.shares
 	@warning_ignore("integer_division")
 	var influence := amount / int(port[sector])
-	if nation_id < NATION_COUNT:
+	if Court._nation_valid(nation_id):
 		influence = mini(influence, 100 - int(shares[nation_id]))
 		shares[nation_id] += influence
 	_reduce_rivals(shares, nation_id, mini(100, influence))
 	port.owner = NEUTRAL
-	for claimant in NATION_COUNT:
+	for claimant in Court.COUNTRY_IDS:
 		if int(shares[claimant]) >= MAJORITY:
 			port.owner = claimant
 			break
 	port[sector + "_pending"] += amount
 	var reward := 0
-	if nation_id < NATION_COUNT and port.owner == nation_id and previous_owner != nation_id:
+	if Court._nation_valid(nation_id) and port.owner == nation_id and previous_owner != nation_id:
 		reward = mini(int(port.commerce) + int(port.industry), MAX_FAME - trade_fame)
 	return {"ok": true, "cost": amount, "limit": limit, "owner": port.owner, "trade_fame_gain": reward, "port": port}
 
@@ -162,7 +203,7 @@ func invest(port_id: int, nation_id: int, sector: String, amount: int, available
 
 func _reduce_rivals(shares: Array, nation_id: int, influence: int) -> void:
 	var rivals: Array[int] = []
-	for candidate in NATION_COUNT:
+	for candidate in Court.COUNTRY_IDS:
 		if candidate != nation_id and int(shares[candidate]) > 0:
 			rivals.append(candidate)
 	if rivals.is_empty():
@@ -184,6 +225,17 @@ func _reduce_rivals(shares: Array, nation_id: int, influence: int) -> void:
 		if influence == remaining:
 			return
 
+
+# A change of flag does not create a player investment, development or fame.
+func wartime_transfer(port_id:int, nation:int) -> bool:
+	var port:Dictionary=_ports.get(port_id,{})
+	if port.is_empty() or port.protected or not Court._nation_valid(nation) or port.owner==nation:return false
+	var shares:Array=port.shares
+	var gain:=maxi(0,MAJORITY-int(shares[nation]))
+	shares[nation]+=gain
+	_reduce_rivals(shares,nation,gain)
+	port.owner=nation
+	return true
 
 func settle_month() -> void:
 	for port: Dictionary in _ports.values():
@@ -224,20 +276,31 @@ func restore(data: Dictionary) -> bool:
 			return false
 		seen_ids[id] = true
 		var port: Dictionary = ports[key]
-		if not _int_in(port.get("owner"), 0, NEUTRAL) or not port.get("protected") is bool or port.protected != _baseline[id].protected:
+		var owner = port.get("owner")
+		if not _int_in(owner, 0, Court.JAPAN) or not port.get("protected") is bool:
+			return false
+		var new_capital := id in [98,136]
+		var legacy_capital: bool = new_capital and port.get("shares") is Array and port.shares.size() == NATION_COUNT
+		if port.protected != _baseline[id].protected and not legacy_capital:
+			return false
+		if new_capital and not legacy_capital and owner != Court.CAPITALS[id]:
 			return false
 		for sector: String in ["commerce", "industry"]:
 			if not _int_in(port.get(sector), 1, MAX_DEVELOPMENT) or not _int_in(port.get(sector + "_pending"), 0, MAX_COMMITMENT):
 				return false
-			if port.protected and int(port[sector + "_pending"]) != 0:
+			if port.protected and not allows_protected_investment(id, sector) and int(port[sector + "_pending"]) != 0:
 				return false
 		var shares := _shares_from_data(port.get("shares"))
 		if shares.is_empty():
 			return false
+		if legacy_capital:
+			owner = int(Court.CAPITALS[id])
+			shares = _baseline[id].shares.duplicate()
 		restored_ports[id] = {
-			"owner": int(port.owner), "protected": port.protected, "shares": shares,
+			"owner": int(owner), "protected": _baseline[id].protected, "shares": shares,
 			"commerce": int(port.commerce), "industry": int(port.industry),
-			"commerce_pending": int(port.commerce_pending), "industry_pending": int(port.industry_pending),
+			"commerce_pending": 0 if legacy_capital else int(port.commerce_pending),
+			"industry_pending": 0 if legacy_capital else int(port.industry_pending),
 		}
 	_ports = restored_ports
 	trade_fame = int(fame)
@@ -246,7 +309,7 @@ func restore(data: Dictionary) -> bool:
 
 func _shares_from_data(source: Variant) -> Array[int]:
 	var shares: Array[int] = []
-	if not source is Array or source.size() != NATION_COUNT:
+	if not source is Array or source.size() not in [NATION_COUNT,SHARE_SLOTS]:
 		return shares
 	var total := 0
 	for value in source:
@@ -254,7 +317,11 @@ func _shares_from_data(source: Variant) -> Array[int]:
 			return []
 		shares.append(int(value))
 		total += int(value)
-	return shares if total <= 100 else []
+	if total > 100:
+		return []
+	if shares.size() == NATION_COUNT:
+		shares.append_array([0,0,0])
+	return shares if shares[NEUTRAL] == 0 else []
 
 
 func _int_in(value: Variant, lower: int, upper: int) -> bool:

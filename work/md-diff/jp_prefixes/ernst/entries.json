@@ -1,0 +1,46 @@
+[
+ {
+  "frame": 5639,
+  "draw_frame": 5639,
+  "tick": 16,
+  "seed": 87539274,
+  "after": 737329595,
+  "cost": 1,
+  "slot": 12,
+  "port": 33,
+  "valid": true
+ },
+ {
+  "frame": 19193,
+  "draw_frame": 19193,
+  "tick": 17,
+  "seed": 2506481337,
+  "after": 3797050110,
+  "cost": 1,
+  "slot": 12,
+  "port": 33,
+  "valid": true
+ },
+ {
+  "frame": 21827,
+  "draw_frame": 21827,
+  "tick": 18,
+  "seed": 1964047415,
+  "after": 245257636,
+  "cost": 2,
+  "slot": 3,
+  "port": 33,
+  "valid": true
+ },
+ {
+  "frame": 29034,
+  "draw_frame": 29034,
+  "tick": 4,
+  "seed": 3755023820,
+  "after": 3672508437,
+  "cost": 3,
+  "slot": 12,
+  "port": 33,
+  "valid": true
+ }
+]

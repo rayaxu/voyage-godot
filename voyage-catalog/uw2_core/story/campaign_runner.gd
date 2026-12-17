@@ -306,7 +306,7 @@ static func _common_route(context: Dictionary, request: Variant) -> Dictionary:
 
 
 func _activate(state: State, progress: Dictionary, route: Dictionary, context: Dictionary, modifiers: Dictionary = {}) -> bool:
-	if int(progress.sequence) >= State.MAX_DAYS:
+	if int(progress.sequence) >= State.MAX_SEQUENCE:
 		last_error = "story_limit"
 		return false
 	var token := int(progress.sequence) + 1
@@ -443,10 +443,10 @@ static func _valid_progress(captain: String, raw: Variant) -> bool:
 		if not raw.get(key) is Dictionary:
 			return false
 	for key in ["sequence", "sea_days", "passage_days", "last_sea_day"]:
-		if not Catalog.integer(raw.get(key), -1 if key == "last_sea_day" else 0, State.MAX_DAYS):
+		if not Catalog.integer(raw.get(key), -1 if key == "last_sea_day" else 0, State.MAX_SEQUENCE if key=="sequence" else State.MAX_DAYS):
 			return false
 	for value: Variant in raw.completed.values():
-		if not value is Dictionary or not Catalog.integer(value.get("visit_id"), 0, State.MAX_DAYS):
+		if not value is Dictionary or not Catalog.integer(value.get("visit_id"), 0, State.MAX_SEQUENCE):
 			return false
 	if not _valid_pending(raw.pending):
 		return false
@@ -465,7 +465,7 @@ static func _valid_progress(captain: String, raw: Variant) -> bool:
 	if not Catalog.integer(directive.get("port_id"), -1, Catalog.HARBOR_COUNT - 1) \
 		or not Catalog.integer(directive.get("slot"), -1, SLOT_COUNT - 1) \
 		or not Catalog.integer(directive.get("stage_slot"), -1, SLOT_COUNT - 1) \
-		or not Catalog.integer(directive.get("visit_id"), 0, State.MAX_DAYS):
+		or not Catalog.integer(directive.get("visit_id"), 0, State.MAX_SEQUENCE):
 		return false
 	if not _dictionary_list(directive.get("cast")) or not directive.get("map") is Dictionary \
 		or not active.get("route") is String or not _valid_context(active.context):
@@ -495,7 +495,7 @@ static func _valid_pending(pending: Dictionary) -> bool:
 static func _valid_context(context: Dictionary) -> bool:
 	return Catalog.integer(context.get("port"), -1, Catalog.HARBOR_COUNT - 1) \
 		and Catalog.integer(context.get("slot"), -1, SLOT_COUNT - 1) \
-		and Catalog.integer(context.get("visit_id"), 0, State.MAX_DAYS) \
+		and Catalog.integer(context.get("visit_id"), 0, State.MAX_SEQUENCE) \
 		and context.get("given") is String and context.get("family") is String \
 		and context.get("names") is Dictionary and context.get("numbers") is Dictionary
 

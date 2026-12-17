@@ -1,0 +1,31 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+ERROR: sea_0004_135_0001946.json trace mismatch, lengths [240, 240]
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/campaign_banks_qa.gd:20)
+       [1] verify (res://tests/passage_reload_qa.gd:63)
+       [2] run (res://tests/campaign_banks_qa.gd:148)
+TIME_DIFFERENCE sea_0004_135_0001946.json frame 4 day/tick [6, 33] resumed [6, 34]
+FRAME_DIFFERENCE sea_0004_135_0001946.json 3 ["{\"chart\":3,\"dx\":0.0,\"dy\":1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":2,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":1.0,\"tick\":33},\"under_way\":true,\"x\":954.0,\"y\":414.350006103516}", 6, 33, 2768, "sea", 92, true] ["{\"chart\":3,\"clock_remainder\":0.133333333333333,\"dx\":0.0,\"dy\":1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":2,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":1.0,\"tick\":33},\"under_way\":true,\"x\":954.0,\"y\":414.350006103516}", 6, 33, 2768, "sea", 92, true]
+ERROR: sea_0004_135_0001946.json changed game.fleet_contacts.navigation.tick 14.0 -> 15.0
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/campaign_banks_qa.gd:20)
+       [1] compare (res://tests/campaign_banks_qa.gd:51)
+       [2] compare (res://tests/campaign_banks_qa.gd:35)
+       [3] compare (res://tests/campaign_banks_qa.gd:35)
+       [4] compare (res://tests/campaign_banks_qa.gd:35)
+       [5] verify (res://tests/passage_reload_qa.gd:73)
+       [6] run (res://tests/campaign_banks_qa.gd:148)
+ERROR: sea_0004_135_0001946.json changed game.seville_tick 14.0 -> 15.0
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/campaign_banks_qa.gd:20)
+       [1] compare (res://tests/campaign_banks_qa.gd:51)
+       [2] compare (res://tests/campaign_banks_qa.gd:35)
+       [3] verify (res://tests/passage_reload_qa.gd:73)
+       [4] run (res://tests/campaign_banks_qa.gd:148)
+PASSAGE_CUT sea_0004_135_0001946.json offset 38 frames 240 moved false days 1 clean false
+FULL_SAVE_REVIEW 1 rounded 0 defaults 0 legacy yards 0
+SLOT_REVIEW 1 sea 1 endings 0 bytes 152778 faults 3

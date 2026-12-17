@@ -7,6 +7,7 @@ const Layout := preload("res://port_ui/scripts/responsive_layout.gd")
 const Portraits := preload("res://character_portraits.gd")
 const Equipment := preload("res://interior_ui/scripts/equipment_drawer.gd")
 const Market := preload("res://interior_ui/scripts/market_panel.gd")
+const Parchment := preload("res://interior_ui/scripts/md_parchment.gd")
 const RoomStage := preload("res://rpg_stage/rpg_stage.gd")
 const Music := preload("res://voyage_music.gd")
 const STORY_ROOM_TITLE := "伦敦王宫 · 谒见厅"
@@ -66,6 +67,13 @@ var _live_stage: Control
 var _live_room_title: String
 var _dialogue_visible := true
 var _wings_visible := true
+var md_interface := false
+var md_detail := false
+var _md_sheet: HBoxContainer
+var _room_columns: HBoxContainer
+var _counter_row: HBoxContainer
+var md_counter_slot: Control
+var _facility_footer: Control
 var _wing_fade: Tween
 var _interaction_cell := Vector2.INF
 var _fac_room_backdrop: TextureRect
@@ -521,6 +529,8 @@ func set_facility_quote(text: String) -> void:
 	var quote := text.strip_edges()
 	if not _fac_npc_name.text.is_empty():
 		quote = quote.trim_prefix(_fac_npc_name.text + "　")
+		if _fac_npc_name.text == "港务官":
+			quote = quote.trim_prefix("出港所职员　")
 	_fac_pages.set_text(quote)
 	_refresh_facility_pages()
 
@@ -638,6 +648,52 @@ func _on_live_stage_exited() -> void:
 		clear_live_stage()
 
 
+func set_md_interface(active: bool) -> void:
+	if md_interface == active:
+		return
+	md_interface = active
+	md_detail = false
+	# Move the original live ledgers into one centered sheet. Signal connections,
+	# current quantities, item selection and the floor stage survive hot-plugging.
+	if active:
+		_md_sheet = HBoxContainer.new()
+		_md_sheet.name = "MDLedger"
+		_md_sheet.add_theme_constant_override("separation", 0)
+		_room_columns.get_parent().add_child(_md_sheet)
+		_md_sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_md_sheet.alignment = BoxContainer.ALIGNMENT_CENTER
+		_fac_left_slot.reparent(_md_sheet, false)
+		_fac_right_slot.reparent(_md_sheet, false)
+	elif is_instance_valid(_md_sheet):
+		_fac_left_slot.reparent(_room_columns, false)
+		_room_columns.move_child(_fac_left_slot, 0)
+		_fac_right_slot.reparent(_room_columns, false)
+		_md_sheet.queue_free()
+		_md_sheet = null
+	for background in [_fac_room_backdrop,find_child("StoryStageBackdrop",true,false),find_child("FacilityWallpaper",true,false)]:
+		if is_instance_valid(background):
+			background.self_modulate = Color.BLACK if active else Color.WHITE
+	for panel in [_fac_ledger_panel,_fac_right_panel,_fac_dialogue,_story_dialogue]:
+		if active:
+			panel.set_meta("normal_paper",panel.get_theme_stylebox("panel"))
+			var paper := StyleBoxFlat.new()
+			paper.bg_color = Color("#f6efb2")
+			paper.border_color = Color("#9c572b")
+			paper.set_border_width_all(2)
+			paper.set_content_margin_all(9)
+			panel.add_theme_stylebox_override("panel", Parchment.paper() if panel in [_fac_dialogue, _story_dialogue] else paper)
+		elif panel.has_meta("normal_paper"):
+			panel.add_theme_stylebox_override("panel",panel.get_meta("normal_paper"))
+			panel.remove_meta("normal_paper")
+	show_md_counter(false)
+	_fac_dialogue.get_parent().custom_minimum_size.y = 94 if active else FACILITY_DIALOGUE_HEIGHT
+	_fac_npc_name.add_theme_font_size_override("font_size", 16 if active else 14)
+	_fac_npc_quote.add_theme_font_size_override("font_size", 15 if active else 13)
+	_refresh_facility_pages.call_deferred()
+	_top_ribbon.get_parent().visible = not active
+	_refresh_stage_chrome()
+
+
 func _refresh_stage_chrome() -> void:
 	if not _fac_dialogue:
 		return
@@ -654,7 +710,20 @@ func _refresh_stage_chrome() -> void:
 		_focus_story_actions.call_deferred()
 	_story_dialogue.visible = story_dialogue
 	_fac_dialogue.visible = _dialogue_visible and (view_mode != Mode.FACILITY or (not moving and not away))
-	_fac_walk_hint.visible = walkable and not moving and not away
+	_fac_walk_hint.visible = not md_interface and walkable and not moving and not away
+	var at_counter := _wings_visible and not moving and not away
+	var explore := md_interface and walkable and not (md_detail and at_counter)
+	_fac_left_slot.visible = not explore
+	_fac_right_slot.visible = not explore
+	_facility_footer.visible = not md_interface or not walkable
+	if is_instance_valid(_md_sheet):
+		_md_sheet.visible = not explore
+		var reserved := float(_fac_dialogue.get_parent().custom_minimum_size.y + 8) if _fac_dialogue.visible else 0.0
+		if _md_sheet.offset_bottom != -reserved:
+			_md_sheet.offset_bottom = -reserved
+	_fac_plaque_lbl.get_parent().visible = not md_interface
+	_story_plaque_lbl.get_parent().visible = not md_interface
+	_fac_dialogue.get_parent().visible = not md_interface or _fac_dialogue.visible
 	_fac_return_to_counter.visible = away and not moving
 	_update_wings(_wings_visible and (view_mode != Mode.FACILITY or (not moving and not away)))
 
@@ -1120,6 +1189,10 @@ func _build_story_stage() -> VBoxContainer:
 	name_row.add_child(seal)
 
 	_story_speaker_lbl = _lbl("亨利八世", 14, InteriorUITheme.COL_CRIMSON)
+	# Keep speaker changes from resizing the entire story column during
+	# pagination (Godot 4.5.2 headless, Bordeaux challenge 0446 → 0447).
+	_story_speaker_lbl.clip_text = true
+	_story_speaker_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_row.add_child(_story_speaker_lbl)
 
 	_story_notice = _lbl("", 13, InteriorUITheme.COL_CRIMSON)
@@ -1202,6 +1275,7 @@ func _build_facility_stage() -> VBoxContainer:
 	columns.add_theme_constant_override("separation", WING_GAP)
 	columns.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hall.add_child(columns)
+	_room_columns = columns
 
 	_fac_left_slot = _build_wing_slot(columns)
 	var center := VBoxContainer.new()
@@ -1211,7 +1285,8 @@ func _build_facility_stage() -> VBoxContainer:
 	_fac_right_slot = _build_wing_slot(columns)
 	_build_facility_room(center)
 	_build_facility_wings()
-	facility.add_child(_build_facility_dock())
+	_facility_footer = _build_facility_dock()
+	facility.add_child(_facility_footer)
 	return facility
 
 
@@ -1223,13 +1298,36 @@ func _build_wing_slot(columns: HBoxContainer) -> Control:
 	return slot
 
 
+func _fit_md_counter() -> void:
+	if md_counter_slot.visible:
+		md_counter_slot.custom_minimum_size.x = clampf(_counter_row.size.x * 0.24, 216, 256)
+
+
+func show_md_counter(active: bool) -> void:
+	md_counter_slot.visible = active and md_interface
+	_fit_md_counter()
+
+
 func _build_facility_room(center: VBoxContainer) -> void:
 	var rframe := PanelContainer.new()
 	rframe.name = "FacilityRoomFrame"
 	rframe.theme_type_variation = "WoodFramePanel"
 	rframe.add_theme_stylebox_override("panel", _room_frame_style())
 	rframe.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	center.add_child(rframe)
+	_counter_row = HBoxContainer.new()
+	_counter_row.name = "RoomAndServices"
+	_counter_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_counter_row.add_theme_constant_override("separation", 10)
+	center.add_child(_counter_row)
+	rframe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_counter_row.add_child(rframe)
+	md_counter_slot = Control.new()
+	md_counter_slot.name = "MDServiceColumn"
+	md_counter_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	md_counter_slot.clip_contents = true
+	md_counter_slot.hide()
+	_counter_row.add_child(md_counter_slot)
+	_counter_row.resized.connect(_fit_md_counter)
 
 	var rhost := Control.new()
 	rhost.clip_contents = true

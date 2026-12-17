@@ -1,0 +1,14 @@
+urano 200.00 sea 0 (1672.367, 504.45) [262, 262, 20, 51] 5711 12.2 SAIL 122 left 112
+urano 201.00 sea 0 (1647.333, 500.1167) [241, 241, 20, 51] 5711 12.2 SAIL 122 left 83
+urano 202.00 sea 0 (1638.817, 488.7833) [220, 220, 20, 51] 5711 12.2 SAIL 122 left 63
+urano 203.00 sea 0 (1625.967, 480.1167) [199, 199, 20, 51] 5711 12.2 SAIL 122 left 41
+urano 204.00 sea 0 (1619.4, 466.55) [178, 178, 20, 51] 5711 12.2 SAIL 122 left 21
+urano 204.41 sea 0 (1619.4, 453.2) [178, 178, 20, 51] 5711 12.2 NOTICE SightingReport 继续
+urano 205.00 sea 0 (1616.4, 451.95) [157, 157, 20, 51] 5711 12.2 SAIL 122 left 4
+urano 205.07 sea 0 (1614.7, 450.75) [157, 157, 20, 51] 5711 12.2 NOTICE PortDockConfirm 停靠
+urano 205.08 regional_pier 122 port [157, 157, 20, 51] 5711 12.2 DOCK 122 frames 4147 ticks 519
+urano 205.08 regional_pier 122 port [157, 157, 20, 51] 5711 12.2 DECIDE b12 1 把自己的扣带递给她
+urano 205.08 regional_pier 122 port [157, 157, 20, 51] 5711 12.3 STAGE b12
+urano 205.08 regional_pier 122 port [157, 157, 20, 51] 5711 13.3 STAGE m12
+urano 205.08 regional_pier 122 port [157, 157, 20, 51] 5711 13.3 STOP no path [{ "id": "enter_harbor_town", "label": "沿小径进入聚落" }, { "id": "sail", "label": "出港" }]
+urano 205.08 regional_pier 122 port [157, 157, 20, 51] 5711 13.3 STOP settlement path [{ "id": "enter_harbor_town", "label": "沿小径进入聚落" }, { "id": "sail", "label": "出港" }]

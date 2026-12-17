@@ -211,6 +211,19 @@ func _test_facilities(game: Game) -> void:
 	_check(game.location == "pier" and _view._interior != null, "town leads to the real pier facility")
 	if _view._interior == null:
 		return
+	# Wait for the first-departure tutorial to release the command counter.
+	await _finish_entry()
+	for page in 72:
+		if not game.offers_trade_lesson():break
+		var next:Button
+		for b:Button in _view._interior.find_children("*","Button",true,false):
+			if b.is_visible_in_tree() and b.text in ["暂不任命","继续"]:
+				next=b
+				break
+		if next==null:break
+		_tap(next)
+		await _finish_entry()
+	_check(game.trade_lesson_seen,"first-departure lesson complete before using the pier menu")
 	_check(_view._interior.right_wing_body().find_child("FleetStamp", true, false) == null
 		and _view._interior.top_buttons.is_empty(), "pier wing has no fleet stamp and the menu owns global controls")
 	_check(_safe.encloses(_view._command_triggers.get_global_rect()), "interior command buttons respect the safe area")
@@ -276,6 +289,29 @@ func _test_tavern(game: Game) -> void:
 	await _settle()
 
 
+func _sail_list()->void:
+	_tap(_view._command_menu_button)
+	await _settle()
+	var ring:=_view._command_overlay
+	var items:=["sail","helm","anchor","fight","talk"]
+	var ok:bool=is_instance_valid(ring) and ring.get_meta("classic",false)
+	for key in items:
+		var btn:=ring.find_child(key,true,false) as Button if is_instance_valid(ring) else null
+		ok=ok and is_instance_valid(btn) and _safe.encloses(btn.get_global_rect()) and btn.size.x>=44
+	if not _check(ok,"live PC sea cross has five accessible commands"):return
+	_tap(ring.find_child("sail",true,false))
+	await _settle()
+	var grid:=_view._command_grid
+	_check(grid!=null and grid.columns==2 and _safe.encloses(grid.get_global_rect()),"MD sailing list fits")
+	for title in ["瞭望","测量","航海图","船队概览","舰队情报","水粮配给","系统"]:
+		_check(_named_order(title)!=null,title+" available through the sailing list")
+
+func _named_order(title:String)->Button:
+	if is_instance_valid(_view._command_grid):
+		for b in _view._command_grid.get_children():
+			if b.text==title and b.is_visible_in_tree():return b
+	return null
+
 func _test_sea(game: Game) -> void:
 	game.location = "sea"
 	game._departed = true
@@ -290,18 +326,28 @@ func _test_sea(game: Game) -> void:
 	var group := _view._command_triggers.get_global_rect()
 	_check(_safe.encloses(group) and group.end.x <= instruments.get_global_rect().position.x,
 		"sea command buttons stay clear of chart instruments (%s)" % str(group))
-	_tap(_view._command_menu_button)
+	await _sail_list()
+	_tap(_named_order("舰队情报"))
 	await _settle()
-	_check_menu(false, true)
-	_tap(_tile("CommandSeaTile"))
+	_check(is_instance_valid(_view._port_popup) and _view._port_popup.name==&"SailShipInfoPanel" and not _view.sea.can_process(),"fleet details disable the helm")
+	var cell:=_view.sea.ship_position()
+	var tick:=game.seville_tick
+	var day:=game._bank_elapsed_days
+	for i in 65:await process_frame
+	_check(cell==_view.sea.ship_position() and tick==game.seville_tick and day==game._bank_elapsed_days,"clock and position frozen while reading")
+	_check(_right_click() and _view.sea.can_process() and not _view.sea.dialogue_paused,"leave the logbook and resume")
+	await _settle()
+	await _sail_list()
+	_tap(_named_order("瞭望"))
 	await _settle()
 	_check(_view._sea_commands_panel != null and _view.sea.dialogue_paused, "sea tile opens the live sea orders")
 	_check(_right_click() and _view._sea_commands_panel == null and not _view.sea.dialogue_paused,
 		"right-click closes sea orders and releases the helm")
 	_view.set_speed_multiplier(2.0)
-	_tap(_view._command_menu_button)
+	await _sail_list()
+	_tap(_named_order("系统"))
 	await _settle()
-	_tap(_tile("CommandTitleTile"))
+	_tap(_named_order("返回标题"))
 	await _settle()
 	_check(_view.page == "title" and Engine.time_scale == 1.0 and not _view.fast_speed,
 		"returning to title from the menu restores 1×")

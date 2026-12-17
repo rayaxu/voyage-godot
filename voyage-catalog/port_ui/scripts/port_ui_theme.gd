@@ -28,7 +28,7 @@ static func get_tex(filename: String) -> Texture2D:
 	if _tex_cache.has(filename):
 		return _tex_cache[filename]
 	var path := UI_TEX_DIR + filename
-	if not path.ends_with(".png"):
+	if not path.ends_with(".png") and not path.ends_with(".svg"):
 		path += ".png"
 	var tex: Texture2D = load(path)
 	_tex_cache[filename] = tex

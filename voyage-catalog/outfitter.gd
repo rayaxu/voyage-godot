@@ -1,6 +1,13 @@
 extends RefCounted
 
+const Expedition := preload("res://expedition_catalog.gd")
 const DATA := preload("res://data/native_outfitter.json")
+const EASTERN_PERMITS := {
+	100:["大明私掠证", "允许悬挂大明旗的舰队截击敌国商船。"],
+	101:["日本私掠证", "允许悬挂日本旗的舰队截击敌国商船。"],
+	102:["大明免税许可证", "免除在大明港口购入货物的税金。"],
+	103:["日本免税许可证", "免除在日本港口购入货物的税金。"],
+}
 const ICON_ATLAS := preload("res://art/shop_items.png")
 const ICON_SIZE := 32
 const ICON_COLUMNS := 10
@@ -28,9 +35,12 @@ static var _icon_cache: Dictionary[Rect2i, AtlasTexture] = {}
 
 @warning_ignore("integer_division")
 static func icon_region(item_id: int) -> Rect2i:
-	if item_id < 0 or item_id >= DATA.data.items.size():
+	if Expedition.EQUIPMENT_ROWS.has(item_id):
+		var icon: int = Expedition.EQUIPMENT_ROWS[item_id][4]
+		return Rect2i(icon % ICON_COLUMNS * ICON_SIZE, icon / ICON_COLUMNS * ICON_SIZE, ICON_SIZE, ICON_SIZE)
+	if (item_id < 0 or item_id >= DATA.data.items.size()) and not EASTERN_PERMITS.has(item_id):
 		return Rect2i()
-	var tile: int = 35 if item_id >= 80 and item_id < 90 else SHARED_ICON_TILES.get(item_id, item_id)
+	var tile: int = 35 if (item_id >= 80 and item_id < 90) or EASTERN_PERMITS.has(item_id) else SHARED_ICON_TILES.get(item_id, item_id)
 	return Rect2i(tile % ICON_COLUMNS * ICON_SIZE, tile / ICON_COLUMNS * ICON_SIZE, ICON_SIZE, ICON_SIZE)
 
 
@@ -39,9 +49,7 @@ static func icon_texture(item_id_or_name: Variant) -> Texture2D:
 	if item_id_or_name is int:
 		id = item_id_or_name
 	elif item_id_or_name is String or item_id_or_name is StringName:
-		var item_name := str(item_id_or_name)
-		# Older equipment snapshots use the short name for the leather armor.
-		id = int(identify("硬皮甲" if item_name == "皮甲" else item_name).get("id", -1))
+		id = int(identify(str(item_id_or_name)).get("id", -1))
 	var region := icon_region(id)
 	if not region.has_area():
 		return null
@@ -54,7 +62,20 @@ static func icon_texture(item_id_or_name: Variant) -> Texture2D:
 	return _icon_cache[region]
 
 
+static func permit(issuer: int, tax: bool) -> Dictionary:
+	if issuer in [7,8]:
+		return item(100 + int(tax)*2 + issuer - 7)
+	if issuer in range(6):
+		return item((35 if tax else 29) + issuer)
+	return {}
+
+
 static func item(id: int) -> Dictionary:
+	if Expedition.equipment.has(id):
+		return Expedition.equipment[id].duplicate()
+	if EASTERN_PERMITS.has(id):
+		var permit_row: Array = EASTERN_PERMITS[id]
+		return {"id":id,"name":permit_row[0],"price":0,"kind":10,"detail":0,"summary":permit_row[1]}
 	if id < 0 or id >= DATA.data.items.size():
 		return {}
 	var row: Array = DATA.data.items[id]
@@ -63,6 +84,15 @@ static func item(id: int) -> Dictionary:
 
 
 static func identify(name: String) -> Dictionary:
+	# Older equipment snapshots use the short name for the leather armor.
+	if name == "皮甲":
+		name = "硬皮甲"
+	for id in EASTERN_PERMITS:
+		if EASTERN_PERMITS[id][0] == name:
+			return item(id)
+	for id: int in Expedition.equipment:
+		if Expedition.equipment[id].name == name:
+			return item(id)
 	for id in DATA.data.items.size():
 		if DATA.data.items[id][0] == name:
 			return item(id)
@@ -87,13 +117,15 @@ static func is_night(tick: int) -> bool:
 
 static func stock(port: int, tick: int) -> Array[int]:
 	var result: Array[int] = []
-	if port < 0 or port >= DATA.data.towns.size() or not is_open(tick):
+	if port < 0 or not is_open(tick):
 		return result
-	var slots: Array = DATA.data.towns[port]
-	for index in (4 if is_night(tick) else 3):
-		var id := int(slots[index])
-		if id >= 0 and id not in result:
-			result.append(id)
+	if port < DATA.data.towns.size():
+		var slots: Array = DATA.data.towns[port]
+		for index in (4 if is_night(tick) else 3):
+			var id := int(slots[index])
+			if id >= 0 and id not in result:
+				result.append(id)
+	result.append_array(Expedition.EQUIPMENT_STOCK.get(port, []))
 	return result
 
 

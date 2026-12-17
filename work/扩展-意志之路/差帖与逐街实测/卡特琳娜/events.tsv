@@ -1,0 +1,686 @@
+yard_00	0073	1522年5月17日	1	campaign_next	造船厂老板　哟，艾兰茨中尉， 下落不明的令兄后来有消息了吗？
+yard_01	0074	1522年5月17日	1	campaign_next	造船厂老板　别担心啦！ 像米凯尔那样的人物，哪会轻易丢了性命啊！
+yard_02	0075	1522年5月17日	1	campaign_next	造船厂老板　对了，刚才萨努德来找过你， 让你去司令室报到呢。
+yard_03	0076	1522年5月17日	1	campaign_next	造船厂老板　方才刚有船从新大陆回来， 不知是不是与此有关。看萨努德那神色，八成是件要紧事。
+yard_04	0077	1522年5月17日	1	campaign_next	卡特琳娜　是吗，谢谢你。 我这就赶去司令室看看。
+orders_00	0047	1522年5月17日	1	campaign_next	萨努德　卡特琳娜，找你半天了。 埃泽基尔司令传你过去。
+orders_01	0048	1522年5月17日	1	campaign_next	卡特琳娜　司令？ 难道是关于下落不明的兄长……
+orders_02	0049	1522年5月17日	1	campaign_next	萨努德　这个…… 还是由司令亲口告诉你吧。
+orders_03	0050	1522年5月17日	1	campaign_next	卡特琳娜　艾兰茨中尉， 奉命报到！
+orders_04	0051	1522年5月17日	1	campaign_next	埃泽基尔司令　嗯，中尉， 不必拘礼。
+orders_05	0052	1522年5月17日	1	campaign_next	埃泽基尔司令　其实，是关于你兄长米凯尔的事。
+orders_06	0053	1522年5月17日	1	campaign_next	埃泽基尔司令　他的舰队于 1522年4月10日在圣多明各外海音讯全无。
+orders_07	0054	1522年5月17日	1	campaign_next	卡特琳娜　不可能，凭兄长的本事…… 他绝不是会被区区海盗害死的人！
+orders_08	0055	1522年5月17日	1	campaign_next	卡特琳娜　况且，兄长的舰队里 还有埃尔南同行！
+orders_09	0056	1522年5月17日	1	campaign_next	埃泽基尔司令　米凯尔确是不可多得的良将， 副官埃尔南——你的好友——亦是英勇过人。
+orders_10	0057	1522年5月17日	1	campaign_next	埃泽基尔司令　然而，今晨收到了急报， 是派往新大陆的调查队传回来的。
+orders_11	0058	1522年5月17日	1	campaign_next	埃泽基尔司令　他们在加勒比海发现了遇难船的残骸。 船上空无一人，船体损毁惨重，恐怕当时连舵都已失灵。
+orders_12	0059	1522年5月17日	1	campaign_next	埃泽基尔司令　失事的原因尚不明了， 究竟是卷入了暴风雨，还是遭到了某种袭击……
+orders_13	0060	1522年5月17日	1	campaign_next	埃泽基尔司令　但是，在现场寻获了 这面将官旗…………正是米凯尔之物。
+orders_14	0061	1522年5月17日	1	campaign_next	埃泽基尔司令　这话或许残酷了些， 他们恐怕已不在人世了。
+orders_15	0062	1522年5月17日	1	campaign_next	卡特琳娜　………………
+orders_16	0063	1522年5月17日	1	campaign_next	埃泽基尔司令　你的才干丝毫不逊于他们。 纵使此刻难以释怀，你也定能重新振作，我坚信如此。
+orders_17	0064	1522年5月17日	1	campaign_next	埃泽基尔司令　萨努德中尉， 你护送艾兰茨中尉回去吧。
+orders_18	0065	1522年5月17日	1	campaign_next	萨努德　是，遵命！
+orders_19	0066	1522年5月17日	1	campaign_next	萨努德　卡特琳娜， 打起精神来。你兄长曾是我的上司，我定会查明他们遇难的真相给你看。
+orders_20	0067	1522年5月17日	1	campaign_next	萨努德　对了， 要不咱去酒馆坐坐吧？我想请你喝杯葡萄酒……
+saber_00	0045	1522年5月17日	1	campaign_next	埃泽基尔司令　卡特琳娜，莫要就此消沉。
+saber_01	0046	1522年5月17日	1	campaign_next	埃泽基尔司令　另外，这柄军刀是米凯尔准将的遗物， 你收下吧。
+rumor_00	0008	1522年5月17日	1	campaign_next	萨努德　嗨，老板， 还是老样子这么忙活啊。
+rumor_01	0009	1522年5月17日	1	campaign_next	酒馆老板　哎呀，萨努德先生， 好久不见了啊。
+rumor_02	0010	1522年5月17日	1	campaign_next	萨努德　来两杯马德拉葡萄酒。
+rumor_03	0011	1522年5月17日	1	campaign_next	卡特琳娜　萨努德，我绝不相信兄长是遇上暴风雨才失事的。
+rumor_04	0012	1522年5月17日	1	campaign_next	萨努德　是啊，我也这么觉得。
+rumor_05	0013	1522年5月17日	1	campaign_next	卡特琳娜　可堂堂西班牙舰队竟会遭人袭击……
+rumor_06	0014	1522年5月17日	1	campaign_next	萨努德　敌人八成是加勒比海盗。 只要还留在海军，迟早会碰上他们。
+rumor_07	0015	1522年5月17日	1	campaign_next	卡特琳娜　那我们今后该怎么办？
+rumor_08	0016	1522年5月17日	1	campaign_next	萨努德　咱们是海军军官， 出海远航的机会多的是。  每次靠港都留心打探消息， 迟早能查个水落石出。
+rumor_09	0017	1522年5月17日	1	campaign_next	萨努德　嗯？卡特琳娜，那几个男人 好像在议论什么传闻。
+rumor_10	0018	1522年5月17日	1	campaign_next	水手　喂，乔瓦尼， 你听说那件事了吗？
+rumor_11	0019	1522年5月17日	1	campaign_next	乔瓦尼　嗯，是说王立舰队在加勒比海 凭空消失的那件事吧？
+rumor_12	0020	1522年5月17日	1	campaign_next	乔瓦尼　风传是海盗「黑胡子」干的好事呢。
+rumor_13	0021	1522年5月17日	1	campaign_next	水手　不，这话可不敢大声张扬， 其实根本不是那么回事。
+rumor_14	0022	1522年5月17日	1	campaign_next	水手　这是我从相熟的船长那儿听来的—— 听说葡萄牙那帮家伙在里头插了一脚。
+rumor_15	0023	1522年5月17日	1	campaign_next	水手　照他所说，舰队是在圣多明各港 补给的时候，遭人放火偷袭的。
+rumor_16	0024	1522年5月17日	1	campaign_next	水手　听说当时敌舰的主桅帆上， 赫然印着马耳他骑士团的红十字徽记。
+rumor_17	0025	1522年5月17日	1	campaign_next	乔瓦尼　什么？！ 那不就是法雷尔公爵家的私设战舰队吗！
+rumor_18	0026	1522年5月17日	1	campaign_next	水手　是啊，葡萄牙那帮家伙向来信不过。
+rumor_19	0027	1522年5月17日	1	campaign_next	卡特琳娜　喂，你们几位，能不能把刚才的话再说一遍？
+rumor_20	0028	1522年5月17日	1	campaign_next	水手　………… 你是什么人？
+rumor_21	0029	1522年5月17日	1	campaign_next	萨努德　我们是西班牙海军的人。 刚才那番话，可是真的？
+rumor_22	0030	1522年5月17日	1	campaign_next	水手　究竟是真是假，我哪能拍胸脯保证啊。  不过这消息在附近水手圈子里 早就传得沸沸扬扬了。
+rumor_23	0031	1522年5月17日	1	campaign_next	卡特琳娜　萨努德中尉，我要把刚才听到的事禀报司令， 然后……
+rumor_24	0032	1522年5月17日	1	campaign_next	萨努德　然后？
+rumor_25	0033	1522年5月17日	1	campaign_next	卡特琳娜　我要请命讨伐法雷尔家！
+refusal_00	0034	1522年5月17日	1	campaign_next	卡特琳娜　司令，下官有一事相求。
+refusal_01	0035	1522年5月17日	1	campaign_next	埃泽基尔司令　何事，中尉？
+refusal_02	0036	1522年5月17日	1	campaign_next	卡特琳娜　暗算兄长舰队的幕后黑手 已经查明了。
+refusal_03	0037	1522年5月17日	1	campaign_next	埃泽基尔司令　嗯……
+refusal_04	0038	1522年5月17日	1	campaign_next	卡特琳娜　正是葡萄牙法雷尔公爵家的 私设舰队所为。
+refusal_05	0039	1522年5月17日	1	campaign_next	卡特琳娜　请赐予下官一艘战舰与 几名士卒！下官誓要为兄长和埃尔南报仇雪恨！恳请恩准，司令！
+refusal_06	0040	1522年5月17日	1	campaign_next	埃泽基尔司令　艾兰茨中尉！ 你可清楚自己方才在说些什么吗？
+refusal_07	0041	1522年5月17日	1	campaign_next	卡特琳娜　这、这个……
+refusal_08	0042	1522年5月17日	1	campaign_next	埃泽基尔司令　你的依据从何而来，我不得而知， 但有一点却昭然若揭——
+refusal_09	0043	1522年5月17日	1	campaign_next	埃泽基尔司令　你的提议，势必会引发西班牙与葡萄牙的全面开战！
+refusal_10	0044	1522年5月17日	1	campaign_next	埃泽基尔司令　休要胡思乱想，立刻回归本职！
+defection_00	0114	1522年5月17日	1	campaign_next	萨努德　卡特琳娜，你接下来打算怎么办？
+defection_01	0115	1522年5月17日	1	campaign_next	卡特琳娜　我打算退出海军。
+defection_02	0116	1522年5月17日	1	campaign_next	萨努德　什么？！
+defection_03	0117	1522年5月17日	1	campaign_next	卡特琳娜　只要还待在海军，这笔血仇就永远报不了。
+defection_04	0118	1522年5月17日	1	campaign_next	萨努德　可法雷尔公爵家权势滔天， 凭一介平民之力，根本不可能扳倒一国宰相啊！
+defection_05	0119	1522年5月17日	1	campaign_next	醉汉　呸，净说些屁话！
+defection_06	0120	1522年5月17日	1	campaign_next	萨努德　你这家伙是什么人？！
+defection_07	0121	1522年5月17日	1	campaign_next	醉汉　老子不过是个醉鬼罢了。 只不过啊，你们俩这番话实在叫老子听着刺耳！
+defection_08	0122	1522年5月17日	1	campaign_next	醉汉　连试都没试过就打退堂鼓， 料定赢不了便夹着尾巴逃跑——  这就是大名鼎鼎的 西班牙海军军官吗？
+defection_09	0123	1522年5月17日	1	campaign_next	萨努德　切，什么都不懂就在那儿胡扯…… 卡特琳娜，咱们走！
+defection_10	0124	1522年5月17日	1	campaign_next	卡特琳娜　等一下，萨努德， 我刚才总算下定决心了。
+defection_11	0125	1522年5月17日	1	campaign_next	萨努德　嗯？你说什么？
+defection_12	0126	1522年5月17日	1	campaign_next	卡特琳娜　萨努德，求你帮我一把。
+defection_13	0127	1522年5月17日	1	campaign_next	萨努德　好，只要我能帮得上忙。
+defection_14	0128	1522年5月17日	1	campaign_next	卡特琳娜　那我们赶紧去港口！
+seizure_00	0135	1522年5月17日	1	campaign_next	萨努德　你到底打算干什么？
+seizure_01	0136	1522年5月17日	1	campaign_next	卡特琳娜　我要夺一艘船——从西班牙海军手里。
+seizure_02	0137	1522年5月17日	1	campaign_next	萨努德　卡特琳娜，你疯了吗！
+seizure_03	0138	1522年5月17日	1	campaign_next	卡特琳娜　我清醒得很。 没记错的话，有一艘船正归你指挥吧？就是那艘从新大陆运金回来的运输船。
+seizure_04	0139	1522年5月17日	1	campaign_next	萨努德　这可是叛国重罪啊！ 埃泽基尔司令绝不会善罢甘休！
+seizure_05	0140	1522年5月17日	1	campaign_next	卡特琳娜　你怕了？ 那就算了。
+seizure_06	0141	1522年5月17日	1	campaign_next	萨努德　卡特琳娜，你要干什么！
+seizure_07	0142	1522年5月17日	1	campaign_next	卡特琳娜　别动！ 否则我可真得痛下杀手了。
+seizure_08	0143	1522年5月17日	1	campaign_next	卡特琳娜　放心，我不会伤你分毫， 只是请你配合我演一出人质的戏码罢了。
+seizure_09	0144	1522年5月17日	1	campaign_next	卡特琳娜　等到了某个中立港，我就放你下船。 在那之前，先委屈你一下吧。
+seizure_10	0145	1522年5月17日	1	campaign_next	卡特琳娜　萨努德， 我知道这么做实在对不住你，可是…………
+seizure_11	0146	1522年5月17日	1	campaign_next	萨努德　我明白了，卡特琳娜。
+seizure_12	0147	1522年5月17日	1	campaign_next	卡特琳娜　咦？
+seizure_13	0148	1522年5月17日	1	campaign_next	萨努德　我入你的伙。 不过，从今往后由你来指挥这艘船。
+seizure_14	0149	1522年5月17日	1	campaign_next	萨努德　叛国罪的主谋铁定要上绞刑架，可若只是从犯，兴许判个监禁就完了。
+seizure_15	0150	1522年5月17日	1	campaign_next	卡特琳娜　谢谢你，这份情我记下了。
+seizure_16	0151	1522年5月17日	1	campaign_next	萨努德　来吧，现在你就是提督了， 给你的旗舰起个新名字吧。
+seizure_17	0152	1522年5月17日	1	campaign_next	卡特琳娜　我想想，舰名就叫「反叛号」， 你看如何？
+seizure_18	0153	1522年5月17日	1	campaign_next	萨努德　反叛号…… 倒真配得上女海盗的旗舰呢。
+seizure_19	0154	1522年5月17日	1	campaign_next	卡特琳娜　既然定好了， 咱们这就赶紧启航吧！
+seizure_20	0155	1522年5月17日	1	campaign_next	萨努德　请稍等一下。 这艘船上应该还留着未卸完的「黄金」。
+seizure_21	0156	1522年5月17日	1	campaign_next	萨努德　我以为，还是先将这批黄金出手 换成军资为好。
+seizure_22	0157	1522年5月17日	1	campaign_next	卡特琳娜　明白了， 一有机会我会记得把它卖掉的。
+briefing_00	0171	1522年5月18日	0	campaign_next	萨努德　虽说已经出海了， 可接下来您打算怎么办呢？
+briefing_01	0172	1522年5月18日	0	campaign_next	卡特琳娜　当然是找法雷尔家那帮家伙复仇！
+briefing_02	0173	1522年5月18日	0	campaign_next	萨努德　如今贸然与法雷尔家硬碰硬， 实力悬殊一目了然。当务之急是积蓄实力。
+briefing_03	0174	1522年5月18日	0	campaign_next	卡特琳娜　那究竟该怎么做才好？
+briefing_04	0175	1522年5月18日	0	campaign_next	萨努德　先拿商船队练手积累战历， 顺带整备武备。
+briefing_05	0176	1522年5月18日	0	campaign_next	萨努德　对付战力薄弱的商船队，纵使以我们现在的实力 也大有胜算。
+briefing_06	0177	1522年5月18日	0	campaign_next	卡特琳娜　话虽如此，商船队战力再弱， 对方也是结成船团行动的。
+briefing_07	0178	1522年5月18日	0	campaign_next	卡特琳娜　想要轻松取胜， 恐怕也没那么容易吧……
+briefing_08	0179	1522年5月18日	0	campaign_next	萨努德　无论对方有多少艘船， 只要击溃敌军旗舰，胜利便归我们所有。
+briefing_09	0180	1522年5月18日	0	campaign_next	萨努德　因此，只需集中火力 猛攻敌方旗舰即可。
+briefing_10	0181	1522年5月18日	0	campaign_next	萨努德　此外，也可以选择与敌方提督单挑， 一举决出胜负，
+briefing_11	0182	1522年5月18日	0	campaign_next	萨努德　不过以提督目前的装备来看， 还是有些冒险。
+briefing_12	0183	1522年5月18日	0	campaign_next	卡特琳娜　原来如此，用从敌人手里劫来的钱财 添置装备，对吧？
+briefing_13	0184	1522年5月18日	0	campaign_next	卡特琳娜　既然如此，我就专挑葡萄牙船， 见一艘劫一艘！
+briefing_14	0185	1522年5月18日	0	campaign_next	萨努德　正是如此。我们既已与 西班牙反目成仇，
+briefing_15	0186	1522年5月18日	0	campaign_next	萨努德　与其胡乱出击， 树敌于天下各国，
+briefing_16	0187	1522年5月18日	0	campaign_next	萨努德　倒不如锁定一个目标国家集中打击， 更为明智。
+briefing_17	0188	1522年5月18日	0	campaign_next	卡特琳娜　…………
+briefing_18	0189	1522年5月18日	0	campaign_next	萨努德　怎么了吗？
+briefing_19	0190	1522年5月18日	0	campaign_next	卡特琳娜　没什么，只是觉得你该不会 天生就是当海盗的料吧？
+briefing_20	0191	1522年5月18日	0	campaign_next	卡特琳娜　待在海军的时候，可没见你这么神采飞扬过呢。
+briefing_21	0192	1522年5月18日	0	campaign_next	萨努德　您、您说什么呢！ 我在海军服役时，曾屡次与海盗交锋，
+briefing_22	0193	1522年5月18日	0	campaign_next	萨努德　不过是对他们的伎俩 了如指掌罢了！真失礼啊。
+briefing_23	0194	1522年5月18日	0	campaign_next	卡特琳娜　呵呵，抱歉啦。 总之，咱们先去搜寻商船队吧！
+warrant_00	0196	1522年9月11日	1	campaign_next	萨努德　卡特琳娜提督， 我在港里听到了一个不妙的风声。
+warrant_01	0197	1522年9月11日	1	campaign_next	卡特琳娜　什么风声？
+warrant_02	0198	1522年9月11日	1	campaign_next	萨努德　听说埃泽基尔司令 已正式奉陛下敕命——命他将您缉拿归案。
+warrant_03	0199	1522年9月11日	1	campaign_next	卡特琳娜　是吗…… 真是个不太想与之交手的劲敌啊。
+warrant_04	0200	1522年9月11日	1	campaign_next	萨努德　您打算怎么办？
+warrant_05	0201	1522年9月11日	1	campaign_next	卡特琳娜　如果是叫我去自首的话， 我的回答只有一个字——「不」。
+warrant_06	0202	1522年9月11日	1	campaign_next	萨努德　明白了。 您是铁了心要战到底了。
+warrant_07	0203	1522年9月11日	1	campaign_next	卡特琳娜　若你不愿趟这浑水，现在离开也无妨。 我并无意强求你陪我一起背叛祖国。
+warrant_08	0204	1522年9月11日	1	campaign_next	萨努德　不，军人既已立誓效忠， 便绝不因私情另投他主。
+warrant_09	0205	1522年9月11日	1	campaign_next	卡特琳娜　是啊， 你向来就是这么个死心眼的人呢。
+first_intercept_00	0209	1522年9月11日	0	campaign_next	萨努德　看来埃泽基尔司令是亲自 率军出马了。
+first_intercept_01	0210	1522年9月11日	0	campaign_next	卡特琳娜　好大的阵仗， 西班牙无敌舰队竟倾巢而出了啊。
+first_intercept_02	0211	1522年9月11日	0	campaign_next	萨努德　也就是说，这一战还只是 前哨战罢了。
+chase_one_00	0213	1522年9月11日	0	campaign_next	萨努德　提督，又有别的舰影正在逼近！ 那、那是……
+chase_one_01	0214	1522年9月11日	0	campaign_next	萨努德　是埃泽基尔司令的旗舰「圣克鲁斯号」！ 发现对方升起信号旗，容我为您宣读——
+chase_one_02	0215	1522年9月11日	0	campaign_next	萨努德　「前番交战虽称骁勇， 终不过贼军作乱。  速速归降，此刻尚有 宽赦之机。」
+chase_one_03	0216	1522年9月11日	0	campaign_next	萨努德　「倘若执迷顽抗到底， 尔等贼军既无前途，亦无荣光，连性命亦将荡然无存。」
+chase_one_04	0217	1522年9月11日	0	campaign_next	卡特琳娜　贼军……
+chase_one_05	0218	1522年9月11日	0	campaign_next	萨努德　右满舵！ 提督，眼下唯有突围撤退一途！
+second_intercept_00	0220	1522年9月11日	0	campaign_next	萨努德　我舰再度与西班牙无敌舰队 接战！
+second_intercept_01	0221	1522年9月11日	0	campaign_next	卡特琳娜　我还不能死在这里！ 在替米凯尔兄长和埃尔南报仇雪恨之前！
+chase_two_00	0223	1522年9月11日	0	campaign_next	萨努德　提督，四周已被敌舰队 重重包围，已无法脱身！
+chase_two_01	0224	1522年9月11日	0	campaign_next	卡特琳娜　这里恐怕就是咱们的 葬身之地了啊。
+chase_two_02	0225	1522年9月11日	0	campaign_next	卡特琳娜　萨努德，对不起， 为了我自己的私仇，连累你走到这一步。
+chase_two_03	0226	1522年9月11日	0	campaign_next	萨努德　您不必介怀， 我也是认同您的志向，才一路追随至今的。那么，就让我们堂堂正正地迎来这最后一战吧！
+chase_two_04	0227	1522年9月11日	0	campaign_next	卡特琳娜　全员进入战斗部署！ 准备迎击敌军接舷！
+chase_two_05	0228	1522年9月11日	0	campaign_next	萨努德　提督，敌舰队的动向 有些古怪，似乎阵脚大乱了……
+chase_two_06	0229	1522年9月11日	0	campaign_next	萨努德　敌军战列中腾起了火光！  看来他们在密集阵形中 遭到了火攻！
+chase_two_07	0230	1522年9月11日	0	campaign_next	卡特琳娜　敌舰退走了……
+chase_two_08	0231	1522年9月11日	0	campaign_next	萨努德　呼，总算逃过一劫。 嗯？那边漂浮着的是……
+chase_two_09	0232	1522年9月11日	0	campaign_next	萨努德　有敌军军官正抱着浮木 在海面上漂流！
+chase_two_10	0233	1522年9月11日	0	campaign_next	卡特琳娜　火速将他打捞上来！
+chase_two_11	0234	1522年9月11日	0	campaign_next	落水军官　嘿，总算捡回一条命！
+chase_two_12	0235	1522年9月11日	0	campaign_next	萨努德　现以俘虏之身将贵官 予以拘押！报上姓名与官衔！
+chase_two_13	0236	1522年9月11日	0	campaign_next	吉吉　呸，一群海盗装什么腔啊！ 老子名叫安德烈亚·吉吉，西班牙海军上尉！
+chase_two_14	0237	1522年9月11日	0	campaign_next	吉吉　再说了，老子可是你们的救命 恩人哪！  刚才烧了自己的船 救你们脱险的，就是老子我！
+chase_two_15	0238	1522年9月11日	0	campaign_next	萨努德　休要满口胡言！ 你我素昧平生，怎会承你搭救！
+chase_two_16	0239	1522年9月11日	0	campaign_next	吉吉　嘿，这就把老子忘啦？ 不过也难怪，那回在酒馆里我喝得醉醺醺的嘛。
+chase_two_17	0240	1522年9月11日	0	campaign_next	萨努德　你……是那时候的醉汉！
+chase_two_18	0241	1522年9月11日	0	campaign_next	吉吉　想知道老子为啥救你们吗？ 我和您那位恋人——埃尔南·奥布雷贡，曾是同期同袍。
+chase_two_19	0242	1522年9月11日	0	campaign_next	吉吉　埃尔南虽出身贵族，人却极仗义， 连我这热那亚贫民窟爬出来的粗人，他都以礼相待。
+chase_two_20	0243	1522年9月11日	0	campaign_next	吉吉　所以我才动了救你们的念头。  再说，你们眼下干的这桩大事， 也算老子一份吧！
+chase_two_21	0244	1522年9月11日	0	campaign_next	吉吉　怎么样，让我入伙吧！ 别看我这样，老子可是能派上大用场的！
+chase_two_22	0245	1522年9月11日	0	campaign_next	萨努德　提督，您看如何？
+chase_two_23	0246	1522年9月11日	0	campaign_next	卡特琳娜　好吧， 准你入伙。
+chase_two_24	0247	1522年9月11日	0	campaign_next	吉吉　吁——太痛快了，多谢啦！
+chase_two_25	0248	1522年9月11日	0	campaign_next	卡特琳娜　不过你可别会错意了， 我并非信任你，只是看你多少还能派上些用场罢了。
+chase_two_26	0249	1522年9月11日	0	campaign_next	卡特琳娜　倘若你敢背叛我们，我绝不留情，定取你性命！
+joao_rumor_00	0253	1528年3月22日	1	campaign_next	萨努德　提督， 我方才打听到一个古怪的传闻。
+joao_rumor_01	0254	1528年3月22日	1	campaign_next	卡特琳娜　什么传闻？ 又是关于埃泽基尔司令的事？
+joao_rumor_02	0255	1528年3月22日	1	campaign_next	吉吉　不是，是关于咱们仇人的消息！
+joao_rumor_03	0256	1528年3月22日	1	campaign_next	萨努德　听说，法雷尔家的公子被逐出家门， 如今成了航海家。据说名字叫作约翰·法雷尔。
+joao_rumor_04	0257	1528年3月22日	1	campaign_next	吉吉　呵，这话若是当真，对咱们而言 可真是天赐良机啊！
+joao_rumor_05	0258	1528年3月22日	1	campaign_next	吉吉　缩在里斯本的老狐狸咱们动不了他，  可他那宝贝儿子要是在外头四处航海， 咱们随时都能找到机会一刀宰了他！
+joao_rumor_06	0259	1528年3月22日	1	campaign_next	卡特琳娜　安德烈亚·吉吉！
+joao_rumor_07	0260	1528年3月22日	1	campaign_next	吉吉　嘿，有何吩咐？
+joao_rumor_08	0261	1528年3月22日	1	campaign_next	卡特琳娜　法雷尔家的人由我亲手解决！ 若敢擅自出手，我绝不轻饶！
+joao_rumor_09	0262	1528年3月22日	1	campaign_next	吉吉　晓得啦，提督！
+joao_tavern_00	0267	1528年3月22日	1	campaign_next	吉吉　喂，老头！ 有个叫约翰的水手来过你这儿没有？
+joao_tavern_01	0268	1528年3月22日	1	campaign_next	酒馆老板　没、没来过啊！
+joao_tavern_02	0269	1528年3月22日	1	campaign_next	吉吉　你可别撒谎啊！
+joao_tavern_03	0270	1528年3月22日	1	campaign_next	酒馆老板　哎哟疼疼疼！我哪敢撒谎啊！
+joao_tavern_04	0271	1528年3月22日	1	campaign_next	卡特琳娜　住手，吉吉！ 走吧。打扰了。
+first_lead_00	0280	1528年3月22日	1	campaign_next	吉吉　提督，叫约翰那小子还真不好找啊。
+first_lead_01	0281	1528年3月22日	1	campaign_next	萨努德　毕竟这简直如同 大海捞针一般啊。
+first_lead_02	0282	1528年3月22日	1	campaign_next	卡特琳娜　不过，他必定就藏在某座港口里， 总有一天，我定会将他揪出来！
+second_lead_00	0284	1528年3月23日	1	campaign_next	萨努德　提督，我方才耳闻了一桩颇有意思的消息。
+second_lead_01	0285	1528年3月23日	1	campaign_next	卡特琳娜　是法雷尔家的事， 还是埃泽基尔司令那边？
+second_lead_02	0286	1528年3月23日	1	campaign_next	萨努德　正是法雷尔家的事。 如今葡萄牙王太子下落不明，
+second_lead_03	0287	1528年3月23日	1	campaign_next	萨努德　坊间盛传，正是法雷尔公爵 在暗中操纵此事。
+second_lead_04	0288	1528年3月23日	1	campaign_next	卡特琳娜　倒是有趣， 可消息就只有这些吗？
+second_lead_05	0289	1528年3月23日	1	campaign_next	萨努德　不，还有下文。 传言说，法雷尔公爵为了让其子约翰继承王位，竟暗中谋害了王太子。
+second_lead_06	0290	1528年3月23日	1	campaign_next	卡特琳娜　如果此事属实， 法雷尔家那帮人果然是群十恶不赦的歹徒！
+second_lead_07	0291	1528年3月23日	1	campaign_next	吉吉　没错，简直是连海盗都不如的畜生！
+third_lead_00	0293	1528年3月26日	1	campaign_next	萨努德　咦，提督， 有个人神色慌张地跑过去了。
+third_lead_01	0294	1528年3月26日	1	campaign_next	吉吉　八成又是斗殴什么的吧。
+third_lead_02	0295	1528年3月26日	1	campaign_next	吉吉　嘿，那家伙居然钻进造船厂里去了。
+shipyard_00	0296	1528年3月26日	1	campaign_next	吉吉　哟呵，居然在这种地方决斗呢！
+shipyard_01	0297	1528年3月26日	1	campaign_next	萨努德　不对，是一大群人把两个人 团团围住了！
+shipyard_02	0298	1528年3月26日	1	campaign_next	卡特琳娜　吉吉、萨努德，我们去救他们！
+shipyard_03	0299	1528年3月26日	1	campaign_next	海盗头目　呸，这家伙倒还有两下子！ 弟兄们！那小鬼应该已经结果了吧？
+shipyard_04	0300	1528年3月26日	1	campaign_next	卡特琳娜　那可由不得你！
+shipyard_05	0301	1528年3月26日	1	campaign_next	海盗头目　你是什么人？！
+shipyard_06	0302	1528年3月26日	1	campaign_next	卡特琳娜　算是你们的同行。 不过，我可还没卑鄙到一群人围攻两个人的地步。
+shipyard_07	0303	1528年3月26日	1	campaign_next	海盗头目　你……是个女人？ 哦，你就是那个背叛西班牙的女海盗吧！
+shipyard_08	0304	1528年3月26日	1	campaign_next	卡特琳娜　你的手下已无一人生还。 拔剑吧，你的对手是我！
+shipyard_09	0305	1528年3月26日	1	campaign_next	海盗头目　该死，给我记住！
+shipyard_10	0306	1528年3月26日	1	campaign_next	卡特琳娜　真搞不懂，那种人的狠话 怎么翻来覆去全都一个腔调呢？
+shipyard_11	0307	1528年3月26日	1	campaign_next	约翰　真是太谢谢你们了， 多亏诸位出手相救！
+shipyard_12	0308	1528年3月26日	1	campaign_next	卡特琳娜　道谢就不必了。 嗯？你们是葡萄牙人吧。
+shipyard_13	0309	1528年3月26日	1	campaign_next	约翰　我叫约翰·法雷尔。 作为答谢，请容我弹奏一曲 鲁特琴聊表谢意吧。
+shipyard_14	0310	1528年3月26日	1	campaign_next	卡特琳娜　………… 我怕不是昏了头吧，竟然救了法雷尔家的人。
+shipyard_15	0311	1528年3月26日	1	campaign_next	约翰　咦，你怎么了？ 脸色怎么突然大变？
+shipyard_16	0312	1528年3月26日	1	campaign_next	卡特琳娜　我是西班牙提督米凯尔·艾兰茨的妹妹卡特琳娜！ 今日便要你偿还我兄长的血仇！
+shipyard_17	0313	1528年3月26日	1	campaign_next	约翰　等一下！我根本不明白 为什么要和你动手！
+shipyard_18	0314	1528年3月26日	1	campaign_next	卡特琳娜　拔剑吧！ 快点！
+shipyard_19	0315	1528年3月26日	1	campaign_next	萨努德　提督，请等一下！ 外面似乎有什么动静……
+shipyard_20	0316	1528年3月26日	1	campaign_next	捕缚队队长　海盗卡特琳娜！ 我们知道你就在里面，  吾等捕缚队奉西班牙国王卡洛斯一世之命， 特来将你缉拿归案！
+shipyard_21	0317	1528年3月26日	1	campaign_next	卡特琳娜　可恶，仇人明明就在眼前…… 听好了，法雷尔家的人，总有一天我定要将你打入地狱！
+perot_intro_00	0346	1528年4月5日	0	campaign_next	吉吉　提督，我撞见个家伙， 说知道约翰那小子的下落呢！
+perot_intro_01	0347	1528年4月5日	0	campaign_next	萨努德　真的吗？ 吉吉打听来的消息可一向靠不住啊。
+perot_intro_02	0348	1528年4月5日	0	campaign_next	吉吉　你小子胡扯什么！ 你自己才是一点儿用处都没有的家伙吧！
+perot_intro_03	0349	1528年4月5日	0	campaign_next	萨努德　你是想羞辱我吗？ 好，随时放马过来，我奉陪到底！
+perot_intro_04	0350	1528年4月5日	0	campaign_next	卡特琳娜　少在这儿内讧了！
+perot_intro_05	0351	1528年4月5日	0	campaign_next	卡特琳娜　吉吉，是谁说知道他的下落？
+perot_intro_06	0352	1528年4月5日	0	campaign_next	吉吉　回提督，是个叫普雷特·佩罗的小海盗。  他说只肯告诉提督您本人，我这会儿正让他在酒馆候着呢。
+perot_intro_07	0353	1528年4月5日	0	campaign_next	卡特琳娜　明白了，咱们去见见他。
+perot_tavern_00	0355	1528年4月5日	0	campaign_next	吉吉　喂，佩罗！ 我把提督请来了。
+perot_tavern_01	0356	1528年4月5日	0	campaign_next	吉吉　丑话说在前头，想必你心里也有数——这消息要是假的， 我定让你尝尝苦头。
+perot_tavern_02	0357	1528年4月5日	0	campaign_next	吉吉　脑袋和身子分家，那可真是桩绝妙的体验啊！
+perot_tavern_03	0358	1528年4月5日	0	campaign_next	佩罗　我知道了啦，吉吉大哥！ 我哪敢糊弄各位呀。
+perot_tavern_04	0359	1528年4月5日	0	campaign_next	佩罗　约莫两天前，在这座港口外海， 我们撞见了一支葡萄牙船队，您听我说完啊。
+perot_tavern_05	0360	1528年4月5日	0	campaign_next	佩罗　当时嘛，咱们的船正伪装成 葡萄牙商船，乍一看根本瞧不出破绽。
+perot_tavern_06	0361	1528年4月5日	0	campaign_next	佩罗　原本盘算着趁对方放松警惕， 一口咬断他们咽喉的。
+perot_tavern_07	0362	1528年4月5日	0	campaign_next	吉吉　少扯那些没用的废话！ 赶紧把你知道的都吐出来！
+perot_tavern_08	0363	1528年4月5日	0	campaign_next	佩罗　好好好，您别这么火大嘛！ 于是呢，我壮着胆子上前，试着跟那支舰队搭上了话。
+perot_tavern_09	0364	1528年4月5日	0	campaign_next	佩罗　我就问他们打算驶往哪儿去。
+perot_tavern_10	0365	1528年4月5日	0	campaign_next	佩罗　结果站出来回话的航海士， 正是约翰那小子的老跟班——名叫洛克的老头子。
+perot_tavern_11	0366	1528年4月5日	0	campaign_next	佩罗　那老头倒是痛快告诉了我， 说他们正要去亚历山大港。
+perot_tavern_12	0367	1528年4月5日	0	campaign_next	吉吉　我倒真想谢你一句， 可你这番话实在啰唆得叫人受不了！
+perot_tavern_13	0368	1528年4月5日	0	campaign_next	卡特琳娜　你说的都是实话吧？
+perot_tavern_14	0369	1528年4月5日	0	campaign_next	佩罗　各位可真多疑啊！ 我拿我的船起誓，句句属实！
+perot_tavern_15	0370	1528年4月5日	0	campaign_next	卡特琳娜　萨努德、吉吉，我们走！ 你叫佩罗是吧？姑且谢过你了。
+manor_reward_00	0377	1528年4月5日	0	campaign_next	管家马尔科　诸位莫非是约翰少爷的 熟人吗？
+manor_reward_01	0378	1528年4月5日	0	campaign_next	萨努德　呃，倒也谈不上有多熟识……
+manor_reward_02	0379	1528年4月5日	0	campaign_next	管家马尔科　原来如此。那么，不知诸位可晓得 少爷如今的消息？
+manor_reward_03	0380	1528年4月5日	0	campaign_next	萨努德　哦，说起来，他似乎正往 亚历山大港的方向航行呢。
+manor_reward_04	0381	1528年4月5日	0	campaign_next	管家马尔科　哦，多谢告知如此要紧的消息！ 一点薄礼，聊表谢意，还请收下这些金币。
+manor_reward_05	0382	1528年4月5日	0	campaign_next	萨努德　这怎么好意思， 足足一千枚金币呢！那在下就恭敬不如从命了。
+manor_reward_06	0383	1528年4月5日	0	campaign_next	萨努德　提督，可喜可贺呀！ 咱们白得了一笔赏钱呢！
+manor_reward_07	0384	1528年4月5日	0	campaign_next	吉吉　唉…… 真叫人无言以对啊。
+perot_tip_00	0385	1528年5月3日	18	campaign_next	吉吉　喂，老头！ 有没有一个叫约翰的水手来过这儿？
+perot_tip_01	0386	1528年5月3日	18	campaign_next	酒馆老板　没有，没来过呀！
+perot_tip_02	0387	1528年5月3日	18	campaign_next	吉吉　你没撒谎吧？
+perot_tip_03	0388	1528年5月3日	18	campaign_next	酒馆老板　哎哟疼疼疼！我哪敢撒谎呀！
+perot_tip_04	0389	1528年5月3日	18	campaign_next	卡特琳娜　住手，吉吉。
+perot_tip_05	0390	1528年5月3日	18	campaign_next	吉吉　果然让那小子 给耍了！
+perot_tip_06	0391	1528年5月3日	18	campaign_next	卡特琳娜　我们走，打扰了。
+perot_after_00	0394	1528年5月3日	18	campaign_next	吉吉　可恶，那混账小子！ 下回再撞见他，老子绝饶不了他！
+perot_after_01	0395	1528年5月3日	18	campaign_next	萨努德　提督，约翰的舰队莫非还没 抵达这座港口？
+perot_after_02	0396	1528年5月3日	18	campaign_next	萨努德　又或者，他只是还没到 酒馆里露过面吧。
+perot_after_03	0397	1528年5月3日	18	campaign_next	卡特琳娜　明白了，咱们在这座港 再等上一阵子吧。
+perot_after_00	0399	1528年5月3日	18	campaign_next	吉吉　喂，老头！ 约翰真的没来过这儿吗？
+perot_after_01	0400	1528年5月3日	18	campaign_next	酒馆老板　呃，怎么又来了！
+perot_after_02	0401	1528年5月3日	18	campaign_next	吉吉　什么叫「又来了」，你这老东西！
+perot_after_03	0402	1528年5月3日	18	campaign_next	酒馆老板　哎哟疼疼疼！我说，我说！快把你的手松开！
+perot_after_04	0403	1528年5月3日	18	campaign_next	卡特琳娜　吉吉，松手。
+perot_after_05	0404	1528年5月3日	18	campaign_next	酒馆老板　咳咳、咳咳……
+perot_after_06	0405	1528年5月3日	18	campaign_next	卡特琳娜　说吧， 把约翰的事交代清楚。
+perot_after_07	0406	1528年5月3日	18	campaign_next	酒馆老板　我可不是有意骗你们的呀！
+perot_after_08	0407	1528年5月3日	18	campaign_next	酒馆老板　就在刚才，你们找的那个人来到店里，我就顺嘴把你们在找他的事告诉他了！
+perot_after_09	0408	1528年5月3日	18	campaign_next	卡特琳娜　你说什么？！
+perot_after_10	0409	1528年5月3日	18	campaign_next	吉吉　你这老混蛋，我宰了你！
+perot_after_11	0410	1528年5月3日	18	campaign_next	卡特琳娜　既已如此，多说无益。 他们想必还没走远，咱们分头搜寻！
+perot_after_00	0411	1528年5月3日	18	campaign_next	卡特琳娜　看来不在这里。
+perot_after_00	0414	1528年5月4日	18	campaign_next	卡特琳娜　这里似乎也不见踪影…… 嗯？刚才那是什么声响？
+perot_after_01	0415	1528年5月4日	18	campaign_next	卡特琳娜　藏在那边的人， 赶紧给我出来！
+perot_after_02	0416	1528年5月4日	18	campaign_next	萨努德　提督——救命啊！
+perot_after_03	0417	1528年5月4日	18	campaign_next	卡特琳娜　萨努德，是你啊！ 天哪，这是怎么搞的，竟被绳子捆成了这样？
+perot_after_04	0418	1528年5月4日	18	campaign_next	萨努德　啊，总算得救了……
+perot_after_05	0419	1528年5月4日	18	campaign_next	吉吉　提督，实在丢尽您的脸了……
+perot_after_06	0420	1528年5月4日	18	campaign_next	卡特琳娜　是谁把你们弄成这副模样的…… 是约翰，是约翰干的好事吧！
+perot_after_07	0421	1528年5月4日	18	campaign_next	萨努德　准确来说并不是约翰， 我们是栽在了航海士洛克手里。
+perot_after_08	0422	1528年5月4日	18	campaign_next	吉吉　咱们好不容易把那帮家伙 堵进了这屋里，谁料那老头子横插一脚……
+perot_after_09	0423	1528年5月4日	18	campaign_next	萨努德　他身手实在厉害得惊人， 我们压根儿不是对手。
+perot_after_10	0424	1528年5月4日	18	campaign_next	吉吉　说起来，我倒听过些风声， 那老头子当年可是号称「豪杰洛克」的狠角色呢！
+perot_after_11	0425	1528年5月4日	18	campaign_next	萨努德　你这家伙，那种事怎么不早说！
+perot_after_12	0426	1528年5月4日	18	campaign_next	吉吉　这哪怪得着我呀！ 我也没料到他竟真有那么强啊！
+perot_after_13	0427	1528年5月4日	18	campaign_next	卡特琳娜　真是拿你们没办法，快起来吧。 那约翰往哪儿去了？
+perot_after_14	0428	1528年5月4日	18	campaign_next	萨努德　是， 听他们说要在港口会合。
+perot_after_00	0431	1528年5月4日	18	campaign_next	卡特琳娜　劳驾，刚才有没有船出海？
+perot_after_01	0432	1528年5月4日	18	campaign_next	港口官员　有的，约翰提督的舰队 刚刚扬帆出港了。
+perot_after_02	0433	1528年5月4日	18	campaign_next	吉吉　可恶，约翰那小子， 给我等着瞧！
+perot_after_03	0434	1528年5月4日	18	campaign_next	萨努德　他们临走时是什么模样？
+perot_after_04	0435	1528年5月4日	18	campaign_next	港口官员　我也不清楚是怎么回事， 瞧着倒是开怀大笑呢。
+perot_after_05	0436	1528年5月4日	18	campaign_next	吉吉　混账东西！下回撞见你们， 老子非宰了你们不可！
+perot_after_00	0438	1528年5月4日	18	campaign_next	佩罗　哟，卡特琳娜， 可让我好找啊！
+perot_after_01	0439	1528年5月4日	18	campaign_next	吉吉　什么嘛，原来是你小子。
+perot_after_02	0440	1528年5月4日	18	campaign_next	佩罗　怎么样，约翰果然在那座港里吧？ 就像小的说的一模一样！
+perot_after_03	0441	1528年5月4日	18	campaign_next	萨努德　可接下来的事就不妙了。
+perot_after_04	0442	1528年5月4日	18	campaign_next	佩罗　那可怪不着小的呀， 放跑了约翰也好，被人五花大绑也罢，哪能赖我呢。
+perot_after_05	0443	1528年5月4日	18	campaign_next	吉吉　你说什么，臭小子！
+perot_after_06	0444	1528年5月4日	18	campaign_next	佩罗　如今大伙儿可都在津津乐道呢—— 凶神恶煞的硬汉大哥，被个老头子轻易放倒的笑话呀！
+perot_after_07	0445	1528年5月4日	18	campaign_next	吉吉　混账东西！老子今儿就教训教你这野狗， 让你知道自己是在冲谁狂吠！
+perot_after_08	0446	1528年5月4日	18	campaign_next	佩罗　哎哟疼疼疼！快住手！ 要、要出人命啦！
+perot_after_09	0447	1528年5月4日	18	campaign_next	卡特琳娜　如果你大老远找来只为拿我们取笑， 我可不会拦着，尽管让吉吉勒死你好了。
+perot_after_10	0448	1528年5月4日	18	campaign_next	佩罗　不是、不是的！ 小的只是一时失言，其实是给各位送好消息来的！
+perot_after_11	0449	1528年5月4日	18	campaign_next	卡特琳娜　好消息？ 是关于约翰的吧？
+perot_after_12	0450	1528年5月4日	18	campaign_next	佩罗　喘、喘不过气了…… 快、快松手啊——
+perot_after_13	0451	1528年5月4日	18	campaign_next	卡特琳娜　吉吉，住手。
+perot_after_14	0452	1528年5月4日	18	campaign_next	佩罗　呼、呼…… 哎呀，差点真丢了小命！
+perot_after_15	0453	1528年5月4日	18	campaign_next	卡特琳娜　现在可以说了吧。
+perot_after_16	0454	1528年5月4日	18	campaign_next	佩罗　说倒是可以说， 不过小的有个条件。
+perot_after_17	0455	1528年5月4日	18	campaign_next	卡特琳娜　吉吉，动手。
+perot_after_18	0456	1528年5月4日	18	campaign_next	佩罗　我、我服了！ 我说就是了！  其实呢，有位大人物正掌握着约翰舰队的行踪。
+perot_after_19	0457	1528年5月4日	18	campaign_next	卡特琳娜　是什么人？
+perot_after_20	0458	1528年5月4日	18	campaign_next	佩罗　是位爵位显赫的葡萄牙大贵族， 了不得的大人物呢。  不过对方交代了要守口如瓶， 恕我不能透露姓名。
+perot_after_21	0459	1528年5月4日	18	campaign_next	萨努德　听着着实可疑啊。 既是有头有脸的贵人，堂堂正正报上名来便是。
+perot_after_22	0460	1528年5月4日	18	campaign_next	佩罗　别急呀，先听我把话说完。 那位大人与法雷尔家素有旧怨，说白了就是死对头。
+perot_after_23	0461	1528年5月4日	18	campaign_next	佩罗　因此他一直在私下暗中追查 法雷尔家公子的动向呢。
+perot_after_24	0462	1528年5月4日	18	campaign_next	佩罗　只要您肯点头，他倒乐意 替您撑腰助力。
+perot_after_25	0463	1528年5月4日	18	campaign_next	卡特琳娜　世上哪有这等好事？ 背后定藏着什么算盘吧。
+perot_after_26	0464	1528年5月4日	18	campaign_next	佩罗　哎，也算不上什么算盘啦， 只是对方有件事想拜托您帮个忙。
+perot_after_27	0465	1528年5月4日	18	campaign_next	佩罗　实不相瞒，那位大人的公子， 迷上了里斯本酒馆里一位名叫露琪亚的姑娘。
+perot_after_28	0466	1528年5月4日	18	campaign_next	佩罗　公子一心想着，无论如何也要 与那姑娘单独见上一面。
+perot_after_29	0467	1528年5月4日	18	campaign_next	佩罗　可人家终究身份尊贵，总不好在城里 招摇过市、明目张胆地幽会吧？
+perot_after_30	0468	1528年5月4日	18	campaign_next	佩罗　所以呢，想请您把那姑娘 带到别的港口去。
+perot_after_31	0469	1528年5月4日	18	campaign_next	佩罗　只要您办妥这桩差事，约翰的 行踪便会一五一十地通报给您。
+perot_after_32	0470	1528年5月4日	18	campaign_next	吉吉　切，我还当是什么大事呢！ 劫一个小丫头，还不是手到擒来！
+perot_after_33	0471	1528年5月4日	18	campaign_next	萨努德　不是劫走， 是暗中把人带出来！
+perot_after_34	0472	1528年5月4日	18	campaign_next	卡特琳娜　虽说我心里不大情愿，但能随时掌握约翰的行踪，确实令人心动。
+perot_after_35	0473	1528年5月4日	18	campaign_next	佩罗　嘿嘿，可不是嘛！ 这等天大的便宜哪儿找去？您自然是答应下来了吧？
+perot_after_36	0474	1528年5月4日	18	campaign_next	卡特琳娜　嗯，我接下了。 说吧，要把那姑娘送到哪里去？
+perot_after_37	0475	1528年5月4日	18	campaign_next	佩罗　地中海入口处有座名叫休达的 港口，从里斯本略往南航行便到。
+perot_after_38	0476	1528年5月4日	18	campaign_next	佩罗　劳驾把她带到那里的旅馆去。
+perot_after_39	0477	1528年5月4日	18	campaign_next	佩罗　那我就先去向那位贵族大人复命了，祝您马到成功！
+perot_after_40	0478	1528年5月4日	18	campaign_next	吉吉　嘿嘿，这下总算能让约翰那小子 吃不了兜着走了！
+perot_after_41	0479	1528年5月4日	18	campaign_next	萨努德　嗯，听起来倒不是桩坏买卖， 无论如何，背后有靠山撑腰总归不是坏事。
+lisbon_tavern_00	0481	1528年6月9日	0	campaign_next	萨努德　好，咱们把这家店的姑娘带出来 就行了吧。
+lisbon_tavern_01	0482	1528年6月9日	0	campaign_next	吉吉　哟，那边有个女人呢！
+lisbon_tavern_02	0483	1528年6月9日	0	campaign_next	露琪亚的母亲　哎呀，客官， 要不要来杯酒？
+lisbon_tavern_03	0484	1528年6月9日	0	campaign_next	萨努德　确实是个美人， 就是年纪稍长了些啊。
+lisbon_tavern_04	0485	1528年6月9日	0	campaign_next	吉吉　没错，绝不是这种老太婆。
+lisbon_tavern_05	0486	1528年6月9日	0	campaign_next	露琪亚的母亲　你说谁是老太婆？！
+lisbon_tavern_06	0487	1528年6月9日	0	campaign_next	吉吉　糟了，好像被她听见了！
+lisbon_tavern_07	0488	1528年6月9日	0	campaign_next	萨努德　你像个傻瓜似的扯着嗓门嚷嚷，人家当然听得见！
+lisbon_tavern_08	0489	1528年6月9日	0	campaign_next	露琪亚的母亲　赶紧给我滚出这间店去， 你这臭小子！
+lisbon_tavern_09	0490	1528年6月9日	0	campaign_next	萨努德　不妙，快逃！
+lisbon_tavern_10	0491	1528年6月9日	0	campaign_next	吉吉　唉，老头子和老太婆真是惹不起啊！
+lisbon_tavern_11	0492	1528年6月9日	0	campaign_next	卡特琳娜　请问，你就是露琪亚小姐吗？
+lisbon_tavern_12	0493	1528年6月9日	0	campaign_next	露琪亚的母亲　哎呀真讨厌，才不是我呢！ 露琪亚是我女儿呀。
+lisbon_tavern_13	0494	1528年6月9日	0	campaign_next	卡特琳娜　我有话想同露琪亚小姐谈谈， 不知是否方便？
+lisbon_tavern_14	0495	1528年6月9日	0	campaign_next	露琪亚的母亲　瞧你也是位远行的旅人呢。 当然可以，你多给她讲些外头的新奇见闻吧，露琪亚一定会很开心的。
+lisbon_tavern_15	0496	1528年6月9日	0	campaign_next	露琪亚的母亲　露琪亚，有客人找你呢！ 露琪亚！
+lisbon_tavern_16	0497	1528年6月9日	0	campaign_next	露琪亚　来啦，妈妈！
+lisbon_tavern_17	0498	1528年6月9日	0	campaign_next	露琪亚的母亲　这位客人说有话要同你谈呢。
+lisbon_tavern_18	0499	1528年6月9日	0	campaign_next	露琪亚　哇，你也是位航海家呢！ 真叫人羡慕，我也好想出门远航啊。
+lisbon_tavern_19	0500	1528年6月9日	0	campaign_next	卡特琳娜　远航这事，任谁都能办到呀， 只要有船和勇气就行了。
+lisbon_tavern_20	0501	1528年6月9日	0	campaign_next	露琪亚　可是，我得留在店里帮忙， 走不开身呢。
+lisbon_tavern_21	0502	1528年6月9日	0	campaign_next	卡特琳娜　倒也是啊。 对了，你可认识本国某位显赫贵族的公子？
+lisbon_tavern_22	0503	1528年6月9日	0	campaign_next	露琪亚　嗯，认识呀！ 他总爱微服来我们店里，待人既和善又诚恳，还生得格外英俊呢。
+lisbon_tavern_23	0504	1528年6月9日	0	campaign_next	卡特琳娜　其实呢，我是受那位公子所托， 想请你随我出去走一趟。
+lisbon_tavern_24	0505	1528年6月9日	0	campaign_next	露琪亚　诶？！真的吗！
+lisbon_tavern_25	0506	1528年6月9日	0	campaign_next	卡特琳娜　怎么样，想去看看吗？ 是里斯本稍往南边的一座港口，叫做休达。
+lisbon_tavern_26	0507	1528年6月9日	0	campaign_next	露琪亚　休达呀…… 听说那里的街景漂亮极了呢！
+lisbon_tavern_27	0508	1528年6月9日	0	campaign_next	露琪亚　我去！ 既能乘船远游，又能见到那个人，我怎么会不去呢！
+lisbon_tavern_28	0509	1528年6月9日	0	campaign_next	卡特琳娜　那我在别处等你， 你快去收拾行装吧。
+lisbon_tavern_29	0510	1528年6月9日	0	campaign_next	露琪亚　嗯，好！ 那麻烦你在旅馆等我，大约两小时后我就过去。
+lisbon_tavern_30	0511	1528年6月9日	0	campaign_next	卡特琳娜　免得你母亲担心， 记得先好好打声招呼再出来哦。
+lisbon_tavern_31	0512	1528年6月9日	0	campaign_next	露琪亚　嗯，我知道啦！
+lisbon_inn_00	0533	1528年6月9日	0	campaign_next	萨努德　提督，事情办得如何？
+lisbon_inn_01	0534	1528年6月9日	0	campaign_next	卡特琳娜　嗯，那姑娘高兴得很呢。 她说两小时后就到这儿来。
+lisbon_inn_00	0524	1528年6月9日	0	campaign_next	萨努德　差不多到约定的时间了呢。
+lisbon_inn_01	0525	1528年6月9日	0	campaign_next	卡特琳娜　嗯。
+lisbon_inn_02	0526	1528年6月9日	0	campaign_next	露琪亚　对不起，没让你们久等吧？
+lisbon_inn_03	0527	1528年6月9日	0	campaign_next	卡特琳娜　哪里，我们也是刚到呢。
+lisbon_inn_04	0531	1528年6月9日	0	campaign_next	卡特琳娜　那咱们这就上我的船去吧。
+lisbon_inn_05	0532	1528年6月9日	0	campaign_next	露琪亚　真叫人期待呀！
+ceuta_00	0554	1528年6月12日	26	campaign_next	卡特琳娜　劳驾，这里是不是住着一位 葡萄牙贵族？
+ceuta_01	0555	1528年6月12日	26	campaign_next	旅馆老板　是的，早已收到吩咐了。 贵客正在房里望眼欲穿地候着呢。
+ceuta_02	0556	1528年6月12日	26	campaign_next	旅馆老板　另外，有位名叫佩罗的先生留了口信， 说您把露琪亚小姐送到之后，请移步酒馆一见。
+ceuta_03	0557	1528年6月12日	26	campaign_next	卡特琳娜　知道了。
+ceuta_04	0558	1528年6月12日	26	campaign_next	露琪亚　卡特琳娜小姐，真是太谢谢你了！ 这份恩情我永世难忘！
+ceuta_05	0559	1528年6月12日	26	campaign_next	卡特琳娜　嗯，祝你和那位贵族公子相处愉快。 我还有约在身，这就告辞了。
+ceuta_00	0564	1528年6月12日	26	campaign_next	萨努德　提督，瞧那姑娘开心极了呢。 做了件好事，心里也舒坦呀。
+ceuta_01	0565	1528年6月12日	26	campaign_next	吉吉　再说那姑娘， 生得还真是标致呢！  难怪能让贵族老爷看上眼呀！
+ceuta_02	0566	1528年6月12日	26	campaign_next	卡特琳娜　那位贵族想必也是位堂堂正正的绅士吧， 跟法雷尔家那群人渣可大不一样。
+ceuta_03	0567	1528年6月12日	26	campaign_next	卡特琳娜　听说他既和善又诚恳， 还生得十分英俊呢。  像约翰那样狡猾卑劣的软骨头， 竟与他是同一国的贵族，真叫人难以置信！
+ceuta_04	0568	1528年6月12日	26	campaign_next	佩罗　哟，卡特琳娜小姐， 看来您已平安把露琪亚姑娘送到位了呀。
+ceuta_05	0569	1528年6月12日	26	campaign_next	卡特琳娜　佩罗，依约把约翰的 下落告诉我吧。
+ceuta_06	0570	1528年6月12日	26	campaign_next	佩罗　那是自然。 约翰如今就在亚历山大港。
+ceuta_07	0571	1528年6月12日	26	campaign_next	卡特琳娜　吉吉、萨努德， 我们走！
+ceuta_08	0572	1528年6月12日	26	campaign_next	佩罗　那祝您一路好运喽， 这回可别再出什么洋相呀！
+alexandria_00	0576	1528年7月16日	18	campaign_next	萨努德　那么提督，咱们该从何处着手呢？
+alexandria_01	0577	1528年7月16日	18	campaign_next	卡特琳娜　今日定要与他做个了断！ 为此，咱们更须谨慎行事。
+alexandria_02	0578	1528年7月16日	18	campaign_next	奥托　喂，你们几个！
+alexandria_03	0579	1528年7月16日	18	campaign_next	卡特琳娜　你是……
+alexandria_04	0580	1528年7月16日	18	campaign_next	奥托　我乃奥托·斯宾诺拉， 执掌英格兰私掠舰队之人。
+alexandria_05	0581	1528年7月16日	18	campaign_next	卡特琳娜　英格兰的提督找我不知有何贵干？
+alexandria_06	0582	1528年7月16日	18	campaign_next	奥托　自从在休达撞见你们，我便一路追踪至此。  你们在酒馆里接头的， 正是海盗普雷特·佩罗吧。
+alexandria_07	0583	1528年7月16日	18	campaign_next	卡特琳娜　那又怎样？
+alexandria_08	0584	1528年7月16日	18	campaign_next	奥托　那家伙是马丁内斯侯爵暗中豢养的 海盗。  你们明知如此，还要与他勾结吗？
+alexandria_09	0585	1528年7月16日	18	campaign_next	卡特琳娜　哦，那位贵族叫做马丁内斯 侯爵啊。可这又有什么问题？
+alexandria_10	0586	1528年7月16日	18	campaign_next	奥托　那么，你们便是掳人的元凶了！ 露琪亚在哪儿？乖乖交出人来，姑且饶你们不死。
+alexandria_11	0587	1528年7月16日	18	campaign_next	吉吉　你在胡说八道什么，混账东西！ 再敢乱扣帽子，老子拧断你的脖子拿去喂鲨鱼！
+alexandria_12	0588	1528年7月16日	18	campaign_next	马修　你小子敢对我们提督 口出狂言！
+alexandria_13	0589	1528年7月16日	18	campaign_next	吉吉　你说什么，你这迟钝的混账！
+alexandria_14	0590	1528年7月16日	18	campaign_next	萨努德　好了，住手，吉吉！ 冷静点！
+alexandria_15	0591	1528年7月16日	18	campaign_next	卡特琳娜　你叫奥托是吧？ 怎么凭空说我们掳人了？
+alexandria_16	0592	1528年7月16日	18	campaign_next	卡特琳娜　我只是受马丁内斯侯爵所托， 将那姑娘送到休达去罢了。
+alexandria_17	0593	1528年7月16日	18	campaign_next	奥托　这么说，你们竟是在毫不知情下 替他办事的？
+alexandria_18	0594	1528年7月16日	18	campaign_next	奥托　我得知这桩勾当也纯属偶然。马修， 你来向他们说清楚。
+alexandria_19	0595	1528年7月16日	18	campaign_next	马修　是，提督！
+alexandria_20	0596	1528年7月16日	18	campaign_next	马修　前些日子，我独自在阿尔及尔的酒馆喝酒。
+alexandria_21	0597	1528年7月16日	18	campaign_next	马修　正好撞见马丁内斯侯爵和佩罗在暗中密谋。
+alexandria_22	0598	1528年7月16日	18	campaign_next	马修　听起来，那姑娘无意间撞破了他们 什么了不得的秘密，所以他们才设局要掳走她。
+alexandria_23	0599	1528年7月16日	18	campaign_next	马修　不过这帮家伙算盘打得倒精。  换作身为女子的你出面，那对母女自然会放松戒心。
+alexandria_24	0600	1528年7月16日	18	campaign_next	卡特琳娜　你说的可都是实话？
+alexandria_25	0601	1528年7月16日	18	campaign_next	马修　我骗你们能讨着什么好？
+alexandria_26	0602	1528年7月16日	18	campaign_next	吉吉　可恶，佩罗那混账， 竟把咱们当猴儿耍！
+alexandria_27	0603	1528年7月16日	18	campaign_next	卡特琳娜　糟了，这样下去露琪亚会有危险！
+alexandria_28	0604	1528年7月16日	18	campaign_next	卡特琳娜　奥托先生，这是我一手酿成的失职， 便由我自己来收拾残局吧。
+alexandria_29	0605	1528年7月16日	18	campaign_next	奥托　好吧，既然如此，便随你去处置。
+alexandria_30	0606	1528年7月16日	18	campaign_next	奥托　对了，据说海盗佩罗正往黑海 一带逃窜。这是我在酒馆里打听来的消息。
+alexandria_31	0607	1528年7月16日	18	campaign_next	卡特琳娜　明白了。 多谢你特意向我告知。
+perot_intercept_00	0610	1528年7月26日	0	campaign_next	佩罗　桀桀桀，今天就让我来料理你们！
+perot_intercept_01	0611	1528年7月26日	0	campaign_next	卡特琳娜　佩罗， 休想把我一直蒙在鼓里！
+perot_intercept_02	0612	1528年7月26日	0	campaign_next	佩罗　切，你们识破得未免也太快了点吧？
+perot_intercept_03	0613	1528年7月26日	0	campaign_next	佩罗　罢了罢了，横竖本来就没打算留你们活口！
+perot_fight_00	0614	1528年7月26日	0	campaign_next	萨努德　提督，敌舰已全部搜查完毕，可哪里都不见露琪亚小姐的踪影。
+perot_fight_01	0615	1528年7月26日	0	campaign_next	卡特琳娜　普雷特·佩罗，你把那姑娘弄到哪儿去了？！
+perot_fight_02	0616	1528年7月26日	0	campaign_next	佩罗　哈哈哈哈哈哈！那丫头正待在世上最美妙的世界里呢。 你猜是哪儿？是神的国度啊！
+perot_fight_03	0617	1528年7月26日	0	campaign_next	吉吉　怎么会这样…… 这混蛋把那姑娘给杀害了！
+perot_fight_04	0618	1528年7月26日	0	campaign_next	佩罗　我虽将死去， 可我的灵魂将在神的国度永世长存！
+perot_fight_05	0619	1528年7月26日	0	campaign_next	卡特琳娜　休想！你的灵魂只会被打入地狱， 永世受业火煎熬！
+perot_fight_06	0620	1528年7月26日	0	campaign_next	萨努德　话虽如此，这家伙倒还真是 出奇地虔诚呢。
+captive_00	0626	1528年9月8日	0	campaign_next	吉吉　切，真不经打！ 半点嚼头都没有！
+captive_01	0627	1528年9月8日	0	campaign_next	萨努德　少说大话， 当心被他们绊上一跤。
+captive_02	0628	1528年9月8日	0	campaign_next	吉吉　就凭那帮家伙，哪有胆量来绊咱们一跤！
+captive_03	0629	1528年9月8日	0	campaign_next	萨努德　说得倒也是啊。
+captive_04	0630	1528年9月8日	0	campaign_next	卡特琳娜　少闲扯了，战利品都 装船了吗？
+captive_05	0631	1528年9月8日	0	campaign_next	吉吉　这档子事儿哪能出半点纰漏呀！
+captive_06	0632	1528年9月8日	0	campaign_next	萨努德　对了，提督。 我们在敌舰的船舱里，搜出一名藏匿的航海士。
+captive_07	0633	1528年9月8日	0	campaign_next	卡特琳娜　交给你处置便是。
+captive_08	0634	1528年9月8日	0	campaign_next	萨努德　只是，那人声称自己掌握着 对提督大有用处的情报……
+captive_09	0635	1528年9月8日	0	campaign_next	卡特琳娜　哦？倒是有趣。 把他带上来吧。
+captive_10	0636	1528年9月8日	0	campaign_next	萨努德　便是此人。
+captive_11	0637	1528年9月8日	0	campaign_next	被俘航海士　你、你就是女海盗卡特琳娜吗！？
+captive_12	0638	1528年9月8日	0	campaign_next	卡特琳娜　那又如何？
+captive_13	0639	1528年9月8日	0	campaign_next	被俘航海士　我手里握着对你有用的情报， 不如咱们来做笔交易如何？
+captive_14	0640	1528年9月8日	0	campaign_next	卡特琳娜　免谈， 我不跟人做交易。
+captive_15	0641	1528年9月8日	0	campaign_next	卡特琳娜　吉吉，把这家伙处理掉。
+captive_16	0642	1528年9月8日	0	campaign_next	吉吉　得嘞，乐意效劳！
+captive_17	0643	1528年9月8日	0	campaign_next	被俘航海士　且、且慢！ 求你饶我一条狗命吧！
+captive_18	0644	1528年9月8日	0	campaign_next	卡特琳娜　那就说说看吧。 若是我心情好，兴许会饶你一命。
+captive_19	0645	1528年9月8日	0	campaign_next	被俘航海士　我知道你一直在追查的那个 叫约翰的家伙的下落。
+captive_20	0646	1528年9月8日	0	campaign_next	被俘航海士　他如今就在中近东的马萨瓦港。  而伊斯兰势力正准备大举 进犯那座港口。
+captive_21	0647	1528年9月8日	0	campaign_next	被俘航海士　他打算凭一己之力，与伊斯兰势力 决一死战。  旁人都嗤笑他愚不可及， 我倒觉得他颇有胆魄。
+captive_22	0648	1528年9月8日	0	campaign_next	被俘航海士　我知道的全都告诉你了。
+captive_23	0649	1528年9月8日	0	campaign_next	卡特琳娜　吉吉，这家伙……
+captive_24	0650	1528年9月8日	0	campaign_next	吉吉　得嘞，这就宰了他？
+captive_25	0651	1528年9月8日	0	campaign_next	卡特琳娜　望见陆地时便放他下去。 运气好的话，总能保住性命吧。
+captive_26	0652	1528年9月8日	0	campaign_next	吉吉　切，真是个走了大运的小子！ 咱家提督肯放俘虏一条生路，俺还是头一回见呢！
+captive_27	0653	1528年9月8日	0	campaign_next	卡特琳娜　萨努德， 调转船首，驶向中近东。
+captive_28	0654	1528年9月8日	0	campaign_next	萨努德　是！
+captive_29	0655	1528年9月8日	0	campaign_next	卡特琳娜　我倒不是轻信了那俘虏的话， 不过还是去马萨瓦港瞧瞧吧。
+massawa_00	0704	1529年2月13日	74	campaign_next	卡特琳娜　劳驾，你可知道一个名叫约翰的葡萄牙人？
+massawa_01	0705	1529年2月13日	74	campaign_next	居民　那当然知道啦！ 那位大人可是咱们的救世主啊！
+massawa_02	0706	1529年2月13日	74	campaign_next	卡特琳娜　那个男人竟是什么救世主！？
+massawa_03	0707	1529年2月13日	74	campaign_next	居民　正是！凭一己之力，欲从数万 伊斯兰大军手中守卫这座港口的豪杰，不尊称一声救世主，还能叫他什么呢？
+massawa_04	0708	1529年2月13日	74	campaign_next	卡特琳娜　哼，真是荒唐得令人难以置信。
+massawa_office_00	0674	1529年2月13日	74	campaign_next	萨努德　提督，您快看！ 约翰就在那边！
+massawa_office_01	0675	1529年2月13日	74	campaign_next	吉吉　该死的，那帮家伙打算开溜了！
+massawa_office_02	0676	1529年2月13日	74	campaign_next	卡特琳娜　可算让我找到你了，约翰。
+massawa_office_03	0677	1529年2月13日	74	campaign_next	洛克　呜哇，这女人又阴魂不散地冒出来了！ 偏偏挑在这种节骨眼上！
+massawa_office_04	0678	1529年2月13日	74	campaign_next	恩里科　比起这个，眼下难道不该先打听 露琪亚小姐的下落吗？
+massawa_office_05	0679	1529年2月13日	74	campaign_next	卡特琳娜　露琪亚……哦，里斯本酒馆里那姑娘啊。 对那姑娘，我确实觉得有些对不住她。
+massawa_office_06	0680	1529年2月13日	74	campaign_next	约翰　这么说，果然是你掳走了她？
+massawa_office_07	0681	1529年2月13日	74	campaign_next	卡特琳娜　是啊，究其结果确是如此。 我被你当年击溃的那伙海盗残党给算计了。
+massawa_office_08	0682	1529年2月13日	74	campaign_next	卡特琳娜　不过，比起你们一族所犯下的罪孽， 这点事根本微不足道。
+massawa_office_09	0683	1529年2月13日	74	campaign_next	洛克　真是个混账女人！
+massawa_office_10	0684	1529年2月13日	74	campaign_next	约翰　先别说这些，露琪亚平安无事吗？
+massawa_office_11	0685	1529年2月13日	74	campaign_next	卡特琳娜　我不知道。 我虽把那伙海盗杀了个精光，可搜遍船舱也没见到她的踪影。
+massawa_office_12	0686	1529年2月13日	74	campaign_next	卡特琳娜　闲话到此为止， 拔剑吧！
+massawa_office_13	0687	1529年2月13日	74	campaign_next	约翰　卡特琳娜，抱歉，眼下我实在没有闲工夫奉陪。  我马上就要迎战伊斯兰的舰队了。
+massawa_office_14	0688	1529年2月13日	74	campaign_next	约翰　能否请你让开一条路？  我虽不明白你为何屡屡针对我， 但待此战落幕之后，我定会与你做个了断。
+massawa_office_15	0689	1529年2月13日	74	campaign_next	卡特琳娜　好吧， 今日暂且放你一马。
+massawa_office_16	0690	1529年2月13日	74	campaign_next	吉吉　提督，您真信这小子 说的话呀？
+massawa_office_17	0691	1529年2月13日	74	campaign_next	卡特琳娜　这男人如今被人奉作救世主呢。  我倒要亲眼瞧瞧，他是怎么被撕下画皮的。
+massawa_office_18	0692	1529年2月13日	74	campaign_next	卡特琳娜　就看看他究竟能不能救下这座港口吧。
+massawa_office_19	0693	1529年2月13日	74	campaign_next	卡特琳娜　待你凯旋归来之日，便由我亲手为你的一生画上句点。
+massawa_office_20	0694	1529年2月13日	74	campaign_next	卡特琳娜　当然，那种事怕是万中无一， 绝无可能吧。
+massawa_office_21	0695	1529年2月13日	74	campaign_next	洛克　可恶，这女人嘴里净说些什么浑话！
+massawa_office_22	0696	1529年2月13日	74	campaign_next	恩里科　请息怒，洛克，眼下同这位姑娘说什么都是徒劳。
+massawa_office_23	0697	1529年2月13日	74	campaign_next	恩里科　复仇的烈焰，只怕早已将她心中的温柔 焚作灰烬了吧。
+massawa_office_24	0698	1529年2月13日	74	campaign_next	洛克　走吧，约翰提督！ 别理会这婆娘，咱们出海！
+massawa_office_25	0699	1529年2月13日	74	campaign_next	洛克　俺们定会活着回来！ 到那时后悔莫及的，臭女人，准是你自己！
+massawa_city_00	0711	1529年2月13日	74	campaign_next	萨努德　可说到底，提督最终还是 相信了他的话吧？
+massawa_city_01	0712	1529年2月13日	74	campaign_next	卡特琳娜　不，并非如此。 我相信的人，是露琪亚。
+massawa_city_02	0713	1529年2月13日	74	campaign_next	萨努德　……
+massawa_city_03	0714	1529年2月13日	74	campaign_next	卡特琳娜　那姑娘曾对我说过， 约翰是个善良又诚实的人。
+massawa_city_04	0715	1529年2月13日	74	campaign_next	卡特琳娜　我只是想亲眼印证一番罢了。
+massawa_city_05	0716	1529年2月13日	74	campaign_next	萨努德　提督，咱们虽晚了一步， 但此刻启航，应当还来得及。
+massawa_city_06	0717	1529年2月13日	74	campaign_next	卡特琳娜　咦？
+massawa_city_07	0718	1529年2月13日	74	campaign_next	吉吉　俺可不愿在这种地方干等着、白白受人冷落！
+massawa_city_08	0719	1529年2月13日	74	campaign_next	吉吉　听说敌船多得满海都是！ 来吧，咱们也去放一记震天响的大烟花如何！
+ottoman_intercept_00	0722	1529年2月17日	0	campaign_next	萨努德　提督，除伊斯兰舰队外， 亦发现其他舰影！
+ottoman_intercept_01	0723	1529年2月17日	0	campaign_next	萨努德　是葡萄牙战舰！ 应是约翰的旗舰，正朝我方驶来！
+ottoman_intercept_02	0724	1529年2月17日	0	campaign_next	约翰　卡特琳娜，是你吗！
+ottoman_intercept_03	0725	1529年2月17日	0	campaign_next	卡特琳娜　见你迟迟不归，我便出来 迎你一程。
+ottoman_intercept_04	0726	1529年2月17日	0	campaign_next	卡特琳娜　可别误会了，我并没有原谅你。  只是在我亲手杀你之前， 可不能让你先死在旁人手里。
+ottoman_intercept_05	0727	1529年2月17日	0	campaign_next	卡特琳娜　这支舰队交给我来挡住， 你只管去击溃敌方的旗舰！
+aksum_00	0730	1529年2月20日	74	campaign_next	卡特琳娜　萨努德，吉吉， 这笔账由我独自了结，你们留在船上候着便是。
+aksum_01	0731	1529年2月20日	74	campaign_next	吉吉　那怎么成啊！ 况且深陷敌营之中，实在太凶险了！
+aksum_02	0732	1529年2月20日	74	campaign_next	萨努德　慢着，吉吉。 就照提督的心意去做吧。
+aksum_03	0733	1529年2月20日	74	campaign_next	萨努德　提督心里定是在煎熬着呢。
+aksum_04	0734	1529年2月20日	74	campaign_next	卡特琳娜　约翰，看来你运气不错，竟打赢了。 方才那番话，我收回。
+aksum_05	0735	1529年2月20日	74	campaign_next	约翰　卡特琳娜，海上援手之恩， 我铭记于心。依约行事吧，也是时候做个了断了。
+aksum_06	0736	1529年2月20日	74	campaign_next	恩里科　卡特琳娜小姐， 恕我冒昧，能请教您一件事吗？
+aksum_07	0737	1529年2月20日	74	campaign_next	卡特琳娜　何事？
+aksum_08	0738	1529年2月20日	74	campaign_next	恩里科　您为何会认定约翰先生便是您的仇人呢？
+aksum_09	0739	1529年2月20日	74	campaign_next	卡特琳娜　因为有人亲眼目睹了一切—— 目睹了你们一族卑劣无耻的行径。
+aksum_10	0740	1529年2月20日	74	campaign_next	卡特琳娜　1522年4月10日，  西班牙王室舰队在圣多明各港补给之际， 遭到了葡萄牙舰队的火攻偷袭。
+aksum_11	0741	1529年2月20日	74	campaign_next	卡特琳娜　而指挥那场火攻的， 便是法雷尔一族。
+aksum_12	0742	1529年2月20日	74	campaign_next	卡特琳娜　据说指挥舰的主桅上，高悬着染有法雷尔家纹章——马耳他骑士团红十字的旗帜。
+aksum_13	0743	1529年2月20日	74	campaign_next	皮耶特罗　这可就蹊跷了。
+aksum_14	0744	1529年2月20日	74	campaign_next	卡特琳娜　你是什么人？
+aksum_15	0745	1529年2月20日	74	campaign_next	皮耶特罗　哎呀，险些忘了自我介绍。 在下皮耶特罗·康迪，生于热那亚的冒险家。
+aksum_16	0746	1529年2月20日	74	campaign_next	皮耶特罗　所谓蹊跷，指的便是法雷尔家 私设舰队一事。
+aksum_17	0747	1529年2月20日	74	campaign_next	皮耶特罗　约翰，不妨由你来向她说明白吧。
+aksum_18	0748	1529年2月20日	74	campaign_next	约翰　你或许难以置信， 但在1522年4月之时，法雷尔家根本没有私设舰队。
+aksum_19	0749	1529年2月20日	74	campaign_next	约翰　诚然，家父莱昂·法雷尔昔日确曾拥有一支所向披靡的舰队。
+aksum_20	0750	1529年2月20日	74	campaign_next	约翰　但自与母亲成婚以后， 他便再未踏足远海。  彼时，舰队早已尽数归属葡萄牙王室所有。
+aksum_21	0751	1529年2月20日	74	campaign_next	约翰　因此，在我亲手组建之前，法雷尔家 根本就不存在什么舰队。
+aksum_22	0752	1529年2月20日	74	campaign_next	卡特琳娜　那你倒是说说，我兄长与副官埃尔南， 究竟是谁杀害的！？
+aksum_23	0753	1529年2月20日	74	campaign_next	约翰　这一点我也无从得知， 凶手或许真是葡萄牙人也未可知。
+aksum_24	0754	1529年2月20日	74	campaign_next	约翰　但至少有一点确凿无疑——此事与法雷尔家并无直接干系。
+aksum_25	0755	1529年2月20日	74	campaign_next	卡特琳娜　无从得知…… 是啊，连仇人是谁都不清楚了呢。
+aksum_26	0756	1529年2月20日	74	campaign_next	卡特琳娜　你走吧。
+aksum_27	0757	1529年2月20日	74	campaign_next	约翰　我若有空也会替你留心追查的。 毕竟你的仇人，也是冒充我法雷尔家名号的恶徒。
+aksum_28	0758	1529年2月20日	74	campaign_next	卡特琳娜　快从我眼前消失！ 身为女海盗，我可不稀罕葡萄牙人的施舍！
+foreign_inn_00	0765	1529年2月25日	74	campaign_next	阿里　你莫非就是卡特琳娜·艾兰茨？
+foreign_inn_01	0766	1529年2月25日	74	campaign_next	卡特琳娜　那又怎样？
+foreign_inn_02	0767	1529年2月25日	74	campaign_next	阿里　我叫阿里·维赞， 是个伊斯兰行商。
+foreign_inn_03	0768	1529年2月25日	74	campaign_next	卡特琳娜　找我有什么事？
+foreign_inn_04	0769	1529年2月25日	74	campaign_next	阿里　哦，我是受一位相熟的冒险家所托。你也认识他吧， 就是皮耶特罗·康迪那家伙。
+foreign_inn_05	0770	1529年2月25日	74	campaign_next	卡特琳娜　嗯，曾有过一面之缘。
+foreign_inn_06	0771	1529年2月25日	74	campaign_next	阿里　他好像有十万火急的事找你， 可自己实在脱不开身，托我请你务必前去一趟。
+foreign_inn_07	0772	1529年2月25日	74	campaign_next	卡特琳娜　知道了，若是有兴致，我会去瞧瞧。
+foreign_inn_08	0773	1529年2月25日	74	campaign_next	阿里　地点在里斯本。 话我可原原本本给你带到了啊，见着那小子记得替我知会一声！
+foreign_inn_09	0774	1529年2月25日	74	campaign_next	卡特琳娜　里斯本……真是座让人回忆起不快往事的港口啊。
+lisbon_manor_00	0783	1529年5月24日	0	campaign_next	约翰的母亲　请问是哪一位？
+lisbon_manor_01	0784	1529年5月24日	0	campaign_next	卡特琳娜　在下卡特琳娜·艾兰茨， 应皮耶特罗·康迪之邀特来拜访。
+lisbon_manor_02	0785	1529年5月24日	0	campaign_next	约翰的母亲　哎呀，您就是卡特琳娜小姐呀。 早先常听犬子约翰提起您的大名呢。
+lisbon_manor_03	0786	1529年5月24日	0	campaign_next	约翰的母亲　听说前些日子承蒙您出手救了犬子，实在感激不尽，不知该如何报答才好。
+lisbon_manor_04	0787	1529年5月24日	0	campaign_next	卡特琳娜　皮耶特罗眼下在这座宅邸里吗？
+lisbon_manor_05	0788	1529年5月24日	0	campaign_next	约翰的母亲　在的，请稍候片刻。
+lisbon_manor_06	0789	1529年5月24日	0	campaign_next	皮耶特罗　哟，卡特琳娜， 等你多时啦。
+lisbon_manor_07	0790	1529年5月24日	0	campaign_next	卡特琳娜　特意把我叫来，有何贵干？
+lisbon_manor_08	0791	1529年5月24日	0	campaign_next	皮耶特罗　别这么冷淡嘛，我可是打算告诉你 这世上你最想知道的秘密呢。
+lisbon_manor_09	0792	1529年5月24日	0	campaign_next	卡特琳娜　我早已没什么想知道的事了。
+lisbon_manor_10	0793	1529年5月24日	0	campaign_next	皮耶特罗　怎么着， 打算金盆洗手、不再报仇雪恨了吗？
+lisbon_manor_11	0794	1529年5月24日	0	campaign_next	卡特琳娜　我一刻也不曾忘怀！ 只是我无从知晓，真正的仇人究竟是谁。
+lisbon_manor_12	0795	1529年5月24日	0	campaign_next	皮耶特罗　要不要我来告诉你？
+lisbon_manor_13	0796	1529年5月24日	0	campaign_next	卡特琳娜　莫非……你知道真凶是谁！？
+lisbon_manor_14	0797	1529年5月24日	0	campaign_next	皮耶特罗　便是马丁内斯——此国的侯爵。
+lisbon_manor_15	0798	1529年5月24日	0	campaign_next	卡特琳娜　你该不会是在信口雌黄吧？
+lisbon_manor_16	0799	1529年5月24日	0	campaign_next	皮耶特罗　我手握铁证——而且还是位活生生的证人。
+lisbon_manor_17	0800	1529年5月24日	0	campaign_next	法布里斯　不错，老夫便是证人。
+lisbon_manor_18	0801	1529年5月24日	0	campaign_next	卡特琳娜　您是……？
+lisbon_manor_19	0802	1529年5月24日	0	campaign_next	法布里斯　老夫名叫法布里斯·法雷尔。 说了你或许也不认得，老夫乃是莱昂的生父， 亦是你昔日视作仇敌的约翰的祖父。
+lisbon_manor_20	0803	1529年5月24日	0	campaign_next	卡特琳娜　我听闻您早在二十多年前 就已经去世了。
+lisbon_manor_21	0804	1529年5月24日	0	campaign_next	法布里斯　老夫是被囚禁起来了， 关在神圣王国的地牢里。
+lisbon_manor_22	0805	1529年5月24日	0	campaign_next	卡特琳娜　神圣王国？
+lisbon_manor_23	0806	1529年5月24日	0	campaign_next	法布里斯　不错，神圣王国。
+lisbon_manor_24	0807	1529年5月24日	0	campaign_next	法布里斯　这世上竟有狂徒敢生出这般骇人听闻的念头。  话说回来，你可曾听闻过祭司王约翰 王国？
+lisbon_manor_25	0808	1529年5月24日	0	campaign_next	卡特琳娜　知道，传说中的基督教圣王之国 罢了，那不过是虚无缥缈的梦呓。
+lisbon_manor_26	0809	1529年5月24日	0	campaign_next	法布里斯　正因如此，老夫才说骇人听闻。 竟有一群疯子，企图在现实中筑起那座梦中的国度！
+lisbon_manor_27	0810	1529年5月24日	0	campaign_next	法布里斯　那当然是个彻头彻尾的赝品。  那个秘密结社名为 「普雷斯蒂亚」，而他们伪造的国度便唤作「神圣王国」。
+lisbon_manor_28	0811	1529年5月24日	0	campaign_next	法布里斯　而在幕后主宰神圣王国的，正是马丁内斯！
+lisbon_manor_29	0812	1529年5月24日	0	campaign_next	法布里斯　他们奴役无辜的原住民，在南美密林深处筑起要塞， 妄图假借圣地之名，将天下基督教徒尽数纳于麾下。
+lisbon_manor_30	0813	1529年5月24日	0	campaign_next	法布里斯　那帮狂徒的野心简直丧心病狂。  他们意图组建大军，莫说伊斯兰教徒， 竟妄想将整个世界统统收入囊中！
+lisbon_manor_31	0814	1529年5月24日	0	campaign_next	皮耶特罗　真是群丧心病狂的家伙吧？
+lisbon_manor_32	0815	1529年5月24日	0	campaign_next	卡特琳娜　一群疯魔的狂信徒。
+lisbon_manor_33	0816	1529年5月24日	0	campaign_next	皮耶特罗　说起来，你兄长米凯尔实在时运 不济啊。  他在探险途中，偏偏撞破了神圣王国的要塞。
+lisbon_manor_34	0817	1529年5月24日	0	campaign_next	皮耶特罗　那分明公然违背了《托尔德西里亚斯条约》。  就在米凯尔赶回禀报的途中，遭到了他们的火攻伏击。
+lisbon_manor_35	0818	1529年5月24日	0	campaign_next	卡特琳娜　一切都水落石出了。 那么，马丁内斯此刻身在何处？
+lisbon_manor_36	0819	1529年5月24日	0	campaign_next	法布里斯　多半便藏身于神圣王国的要塞之中。  切记多加小心， 那可是一座固若金汤的要塞。
+lisbon_manor_37	0820	1529年5月24日	0	campaign_next	皮耶特罗　况且风闻西班牙的埃泽基尔 司令至今仍在四处追捕你不是吗？
+lisbon_manor_38	0821	1529年5月24日	0	campaign_next	卡特琳娜　无妨， 埃泽基尔司令那边我自会设法周旋。
+lisbon_manor_39	0822	1529年5月24日	0	campaign_next	卡特琳娜　多谢二位相告。 我这就得即刻启航赶往南美了。
+lisbon_manor_40	0823	1529年5月24日	0	campaign_next	法布里斯　务必珍重，奋力一搏吧。
+lisbon_manor_41	0824	1529年5月24日	0	campaign_next	皮耶特罗　祝你好运啊！
+south_no_lead_00	0835	1529年9月22日	56	campaign_next	吉吉　话又说回来，南美这鬼地方 未免也太广袤无边了，这叫咱们上哪儿找去呀！
+south_no_lead_01	0836	1529年9月22日	56	campaign_next	萨努德　确实毫无头绪啊， 咱们还是四下多转转吧。
+south_no_lead_00	0835	1529年9月22日	56	campaign_next	吉吉　话又说回来，南美这鬼地方 未免也太广袤无边了，这叫咱们上哪儿找去呀！
+south_no_lead_01	0836	1529年9月22日	56	campaign_next	萨努德　确实毫无头绪啊， 咱们还是四下多转转吧。
+south_search_00	0837	1529年9月22日	56	campaign_next	吉吉　嗯？有人正被追着跑呢！ 是打群架吗？
+south_search_01	0838	1529年9月22日	56	campaign_next	卡特琳娜　往酒馆那边跑去了。 你们俩，快跟上！
+rudolf_00	0839	1529年9月22日	56	campaign_next	吉吉　喂，那个姑娘不正是露琪亚吗！
+rudolf_01	0840	1529年9月22日	56	campaign_next	吉吉　在那边同海盗厮杀的， 是约翰和洛克啊！
+rudolf_02	0841	1529年9月22日	56	campaign_next	萨努德　若是他们二人，倒无需担忧了。
+rudolf_03	0842	1529年9月22日	56	campaign_next	卡特琳娜　说得也是，咱们先藏身暗处， 若有凶险再出手相助。
+rudolf_04	0843	1529年9月22日	56	campaign_next	洛克　可恶！ 到底要砍翻多少个才算完！这帮杂碎简直越杀越多！
+rudolf_05	0844	1529年9月22日	56	campaign_next	洛克　唔！ 糟、糟了！
+rudolf_06	0845	1529年9月22日	56	campaign_next	约翰　洛克，怎么了！？
+rudolf_07	0846	1529年9月22日	56	campaign_next	洛克　对不住了，露琪亚被他们的一个喽啰挟作人质了！
+rudolf_08	0847	1529年9月22日	56	campaign_next	露琪亚　约翰大人，别管我， 您快逃吧！
+rudolf_09	0848	1529年9月22日	56	campaign_next	鲁道夫　来吧，乖乖丢下佩剑， 站到那边排好队！
+rudolf_10	0849	1529年9月22日	56	campaign_next	约翰　无可奈何了…… 悉听尊便。
+rudolf_11	0850	1529年9月22日	56	campaign_next	鲁道夫　嘿嘿嘿，真是个蠢货！
+rudolf_12	0851	1529年9月22日	56	campaign_next	卡特琳娜　休想得逞！
+rudolf_13	0852	1529年9月22日	56	campaign_next	卡特琳娜　约翰，这里由我挡着， 趁这空当，快带那姑娘突围！
+rudolf_14	0853	1529年9月22日	56	campaign_next	约翰　卡特琳娜，大恩不言谢！
+rudolf_won_00	0854	1529年9月22日	56	campaign_next	卡特琳娜　哼，不过是群虚张声势的草包。
+rudolf_won_01	0858	1529年9月22日	56	campaign_next	卡特琳娜　走吧，去与约翰他们会合。
+rudolf_won_02	0859	1529年9月22日	56	campaign_next	萨努德　他们方才往港口方向去了。
+council_00	0861	1529年9月22日	56	campaign_next	萨努德　提督，约翰他们就在那里！
+council_01	0862	1529年9月22日	56	campaign_next	约翰　马丁内斯定要由我亲手 讨伐！
+council_02	0863	1529年9月22日	56	campaign_next	卡特琳娜　不，那是我的使命。
+council_03	0864	1529年9月22日	56	campaign_next	约翰　卡特琳娜，你平安无事太好了！ 不过，你怎么会来到此地？
+council_04	0865	1529年9月22日	56	campaign_next	卡特琳娜　因为我查明了杀兄真凶—— 是马丁内斯侯爵派人害死了我哥哥。
+council_05	0866	1529年9月22日	56	campaign_next	约翰　什么！？
+council_06	0867	1529年9月22日	56	campaign_next	卡特琳娜　兄长当年奉命探察新大陆，  却在探索途中，洞悉了葡萄牙人暗设「神圣王国」的阴谋。
+council_07	0868	1529年9月22日	56	campaign_next	卡特琳娜　按照《托尔德西里亚斯条约》， 西经46度以西皆属我西班牙的领地。神圣王国乃是对条约的公然践踏。
+council_08	0869	1529年9月22日	56	campaign_next	约翰　为了防止他回去禀报， 便派火攻船突袭，企图杀人灭口么……
+council_09	0870	1529年9月22日	56	campaign_next	卡特琳娜　马丁内斯的藏身之处， 我已然知晓。  可那里是座重兵把守的要塞， 寻常手段根本无计可施。
+council_10	0871	1529年9月22日	56	campaign_next	卡特琳娜　更何况，我身边还缠着另一位棘手的劲敌。
+council_11	0872	1529年9月22日	56	campaign_next	约翰　你是说埃泽基尔司令与无敌舰队吧？
+council_12	0873	1529年9月22日	56	campaign_next	卡特琳娜　正是。 眼下他定还在这一带四处搜捕我的踪迹。
+council_13	0874	1529年9月22日	56	campaign_next	约翰　正面强攻的确毫无胜算， 不过，倒还剩下一条破局之策。
+council_14	0875	1529年9月22日	56	campaign_next	卡特琳娜　什么法子？
+council_15	0876	1529年9月22日	56	campaign_next	约翰　把神圣王国的阴谋告知埃泽基尔司令， 请他借兵相助。
+council_16	0877	1529年9月22日	56	campaign_next	卡特琳娜　呵呵，我当你要说出什么高见，那绝无可能。  我是遭西班牙海军通缉的海盗，而你则是敌国之人，不是吗？
+council_17	0878	1529年9月22日	56	campaign_next	约翰　不试一试怎会知道结果？ 无论如何，咱们已别无他法了。
+council_18	0879	1529年9月22日	56	campaign_next	卡特琳娜　说得也是……与祖国海军周旋厮杀， 我也早已疲惫不堪了。便去投降吧。
+allies_00	0880	1529年9月22日	0	campaign_next	埃泽基尔司令　前方舰队，立刻停船受检！ 否则本舰队即刻开火！
+allies_01	0881	1529年9月22日	0	campaign_next	约翰　且慢！我有要事，欲与 埃泽基尔司令一谈！
+allies_02	0882	1529年9月22日	0	campaign_next	埃泽基尔司令　本官便是司令官埃泽基尔。
+allies_03	0883	1529年9月22日	0	campaign_next	约翰　在下乃葡萄牙的约翰·法雷尔， 出身法雷尔公爵家。
+allies_04	0884	1529年9月22日	0	campaign_next	约翰　我方绝无交战之意， 只因有要事相托，特此前来寻访阁下。
+allies_05	0885	1529年9月22日	0	campaign_next	埃泽基尔司令　我方亦无意与贵舰队交锋。  然本官身负火急军令—— 须得先将那女海盗缉拿剿灭。
+allies_06	0886	1529年9月22日	0	campaign_next	埃泽基尔司令　阁下之言，容本官完成军务后 再行聆听。
+allies_07	0887	1529年9月22日	0	campaign_next	卡特琳娜　请留步，司令！ 我现在便向您投降！
+allies_08	0888	1529年9月22日	0	campaign_next	埃泽基尔司令　你说什么！？
+allies_09	0889	1529年9月22日	0	campaign_next	卡特琳娜　所以，请您听一听那位葡萄牙人的 呈辞吧！恳请您了，司令！
+allies_10	0890	1529年9月22日	0	campaign_next	埃泽基尔司令　既如此， 本官便以骑士之礼洗耳恭听。讲吧。
+allies_11	0891	1529年9月22日	0	campaign_next	约翰　说来实乃家丑，但我不得不向阁下道出葡萄牙的内情。
+allies_12	0892	1529年9月22日	0	campaign_next	约翰　如今葡萄牙国内已分裂为两派： 一派是主张开明革新的法雷尔家，  另一派则是以门阀贵族为首的 马丁内斯侯爵一党。
+allies_13	0893	1529年9月22日	0	campaign_next	约翰　法雷尔家虽出身寒微贵族，  却深蒙国王陛下信赖，亦颇得国民拥戴。
+allies_14	0894	1529年9月22日	0	campaign_next	约翰　马丁内斯一党对此极为愤懑， 竟暗中谋划了一桩惊天阴谋。
+allies_15	0895	1529年9月22日	0	campaign_next	约翰　他们企图在南美密林深处 伪造一座祭司王约翰王国，  借此蛊惑笼络基督教徒， 妄图向世界发动第二次十字军东征。
+allies_16	0896	1529年9月22日	0	campaign_next	约翰　他们将那处巢穴称作「神圣王国」。  其真正野心，乃是将整个世界 统统置于自己的掌控之下。
+allies_17	0897	1529年9月22日	0	campaign_next	卡特琳娜　神圣王国在亚马逊河 上游修筑了一座要塞。
+allies_18	0898	1529年9月22日	0	campaign_next	卡特琳娜　我兄长米凯尔无意间发现了它， 却在返航禀报途中，惨遭马丁内斯一党暗害。
+allies_19	0899	1529年9月22日	0	campaign_next	埃泽基尔司令　嗯，实不相瞒，本官麾下的侦察队亦曾来报，称亚马逊河上游确有一座形迹可疑的要塞。
+allies_20	0900	1529年9月22日	0	campaign_next	埃泽基尔司令　想来那便是你们所说的 神圣王国了。
+allies_21	0901	1529年9月22日	0	campaign_next	埃泽基尔司令　既如此，本官断不能 坐视不理。  此番便助你们一臂之力！ 同为伊比利亚子民，正该并肩共赴此战！
+allies_22	0902	1529年9月22日	0	campaign_next	卡特琳娜　多谢司令成全！ 便由我舰队在前引路，请随我们前来！
+martinez_intercept_00	0928	1529年9月26日	0	campaign_next	埃泽基尔司令　马丁内斯，你的阴谋已经 彻底败露了！
+martinez_intercept_01	0929	1529年9月26日	0	campaign_next	马丁内斯　哼，那又如何？ 只要在此将尔等尽数葬送，便一切照旧！
+martinez_intercept_02	0930	1529年9月26日	0	campaign_next	埃泽基尔司令　我方舰队负责突袭敌军 要塞！这里便交给你们了！
+martinez_intercept_03	0931	1529年9月26日	0	campaign_next	卡特琳娜　约翰，答应我一件事。 马丁内斯留给我。
+martinez_intercept_04	0932	1529年9月26日	0	campaign_next	约翰　好，你去找他。 其余的船，我来引开。
+martinez_00	0933	1529年9月26日	0	campaign_next	马丁内斯　我的舰队…… 我苦心经营了这么多年，竟叫个女海盗……咳……
+martinez_01	0934	1529年9月26日	0	campaign_next	卡特琳娜　米凯尔哥哥，埃尔南…… 你们瞧见了吗？我给你们报仇了。
+martinez_02	0935	1529年9月26日	0	campaign_next	约翰　卡特琳娜，你总算等到这一天了。
+martinez_03	0936	1529年9月26日	0	campaign_next	吉吉　嘿，埃泽基尔那老头， 连要塞也给轰平了！难怪人家叫他们无敌舰队。
+martinez_04	0937	1529年9月26日	0	campaign_next	萨努德　提督，瞧那边！ 是埃泽基尔司令的船。升旗了！
+martinez_05	0938	1529年9月26日	0	campaign_next	卡特琳娜　他说什么？
+martinez_06	0939	1529年9月26日	0	campaign_next	萨努德　「恭贺贵舰队得胜。 后会有期，容再一战。」提督，就这些。
+martinez_07	0940	1529年9月26日	0	campaign_next	卡特琳娜　后会有期，容再一战…… 下回碰面，咱们又是敌人了。
+martinez_08	0941	1529年9月26日	0	campaign_next	萨努德　提督，咱们回什么旗？
+martinez_09	0942	1529年9月26日	0	campaign_next	吉吉　我倒想了一句，包管他没见过。 这么回，成不成？
+martinez_10	0943	1529年9月26日	0	campaign_next	吉吉　「眼下要收拾你们， 一个也跑不了。看在老交情上，今儿饶你们一回。」
+martinez_11	0944	1529年9月26日	0	campaign_next	吉吉　「要命的，留下金子和货！」 提督，怎么样？
+martinez_12	0945	1529年9月26日	0	campaign_next	卡特琳娜　好啊，吉吉。 不过……咱们再驶远些，你再把旗升起来，好不好？
+martinez_13	0946	1529年9月26日	0	campaign_next	吉吉　哈哈！那倒是！
+martinez_14	0947	1529年9月26日	0	campaign_next	旁白　卡特琳娜·艾兰茨除掉了马丁内斯侯爵， 为兄长米凯尔和恋人埃尔南报了仇。

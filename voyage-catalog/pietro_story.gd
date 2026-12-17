@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Harbors = preload("res://md_harbors.gd")
+
 # The harbor and price boundaries are checked in pietro-research/README.md.
 enum { CREDITORS, CAMILO, SPONSOR, LISBON_OFFICE, MEDAL_OFFER, FIND_MEDAL,
 	STAFF_COMMISSION, STAFF_DEPARTURE, ARABIAN_RUMOR, FORTUNE_TELLER, GUARDIAN,
@@ -16,7 +18,7 @@ const MEDAL_SITE := Vector2i(1068,860)
 const STAFF_SITE := Vector2i(876,760)
 const SCENES := {
 	"debt_bank": CAMILO, "debt_church": CAMILO, "debt_inn": CAMILO,
-	"debt": CREDITORS, "camilo": CAMILO, "sponsor": SPONSOR, "first_departure": LISBON_OFFICE,
+	"debt": CREDITORS, "camilo": CAMILO, "sponsor": SPONSOR, "sponsor_reminder": SPONSOR, "first_departure": LISBON_OFFICE,
 	"sale": MEDAL_OFFER, "price": MEDAL_OFFER, "discount": MEDAL_OFFER, "full_price": MEDAL_OFFER,
 	"full_price_origin": FIND_MEDAL, "discount_origin": FIND_MEDAL, "medal": FIND_MEDAL, "commission": STAFF_COMMISSION, "staff_departure": STAFF_DEPARTURE,
 	"rumor": ARABIAN_RUMOR, "fortune": FORTUNE_TELLER, "guardian": GUARDIAN,
@@ -32,6 +34,7 @@ var first_tavern := -1
 var guardian_port := -1
 var rescue_port := -1
 var japan_flags := 0
+var sponsor_reminded := false
 var seed := randi()
 var player_names := ["皮耶特罗", "康迪"]
 
@@ -54,6 +57,7 @@ func enter(port: int, slot: int, game) -> void:
 		CAMILO:
 			if port == 8: cue = {1:"camilo", 4:"debt_inn", 8:"debt_bank", 10:"debt_church"}.get(slot,"")
 		SPONSOR:
+			if port == 8 and slot == 3 and not sponsor_reminded: cue = "sponsor_reminder"
 			if port == 0 and slot == 7: cue = "sponsor"
 		LISBON_OFFICE:
 			if port == 0 and slot == 3: cue = "first_departure"
@@ -172,6 +176,7 @@ func advance(id: String) -> String:
 	scene_slot = -1
 	match done:
 		"full_bag": return ""
+		"sponsor_reminder": sponsor_reminded = true
 		"sale": _open("price",port,slot)
 		"discount","full_price":
 			stage = FIND_MEDAL
@@ -191,7 +196,7 @@ func advance(id: String) -> String:
 func save_state() -> Dictionary:
 	return {"stage":stage,"scene":scene,"page":page,"port":scene_port,"slot":scene_slot,
 		"fortune":fortune_port,"tavern":first_tavern,"guardian":guardian_port,"rescue":rescue_port,
-		"japan":japan_flags,"seed":seed}
+		"japan":japan_flags,"seed":seed,"sponsor_split":true,"sponsor_reminded":sponsor_reminded}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary: return false
@@ -206,18 +211,23 @@ func restore(data: Variant) -> bool:
 	if data.fortune != -1 and (data.fortune < 18 or data.fortune > 20): return false
 	if data.guardian != -1 and (data.guardian < 75 or data.guardian > 80 or data.guardian == data.tavern): return false
 	if data.tavern != -1 and (data.tavern < 72 or data.tavern > 80): return false
+	var saved_page:=int(data.page)
+	if s=="sponsor" and not data.has("sponsor_split") and saved_page>13:saved_page+=1
 	if s.is_empty():
 		if data.page != 0 or data.port != -1 or data.slot != -1: return false
 	else:
-		if not TEXT.data.has(s) or data.page < 0 or int(data.page) >= TEXT.data[s].size() or data.port < 0 or data.port >= 100 or data.slot < 0 or data.slot > 11: return false
+		if not TEXT.data.has(s) or data.page < 0 or saved_page >= TEXT.data[s].size() or data.port < 0 or not Harbors.valid_story_port(data.port) or data.slot < 0 or data.slot > 11: return false
 		if s in ["renew_sponsor","sponsor_question","sponsor_explain"]:
 			if data.stage < MEDAL_OFFER or data.stage > RESCUE or int(data.port)!=0 or int(data.slot)!=7:return false
 		elif s == "full_bag":
 			if data.stage not in [MEDAL_OFFER,GUARDIAN]: return false
 		elif SCENES.get(s,-1) != int(data.stage): return false
+	if not data.get("sponsor_reminded",false) is bool: return false
+	if s == "sponsor_reminder" and (data.port != 8 or data.slot != 3 or data.get("sponsor_reminded",false)): return false
+	sponsor_reminded = data.get("sponsor_reminded",false)
 	stage = int(data.stage)
 	scene = s
-	page = int(data.page)
+	page = saved_page
 	scene_port = int(data.port)
 	scene_slot = int(data.slot)
 	fortune_port = int(data.fortune)

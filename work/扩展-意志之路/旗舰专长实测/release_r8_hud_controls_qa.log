@@ -1,0 +1,181 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PASS [PC 16:9] live Lisbon mounts PortUI
+PASS [PC 16:9] live town has no ribbon or shortcuts and uses the full content height
+PASS [PC 16:9] captain card is compact ((206.0, 46.0))
+PASS [PC 16:9] 24-hour badge reads 14:30 ((68.0, 32.0))
+PASS [PC 16:9] live tick 0 updates the clock
+PASS [PC 16:9] live tick 5 updates the clock
+PASS [PC 16:9] live tick 47 updates the clock
+PASS [PC 16:9] live tick 29 updates the clock
+PASS [PC 16:9] the Lisbon plaque stays static from street row 6 through 24
+PASS [PC 16:9] live streets leave both lower corners clear apart from the touch quick-travel pill
+PASS [PC 16:9] town command buttons fit beside the clock inside the safe area
+PASS [PC 16:9] new view starts at 1×
+PASS [PC 16:9] corner speed button enables crimson 2× without moving the captain
+PASS [PC 16:9] corner speed button restores 1×
+PASS [PC 16:9] CommandOverlay opens
+PASS [PC 16:9] menu exposes the right commands for this location
+PASS [PC 16:9] centered parchment has 4:3 tiles at least 44 px high ((366.0, 494.0))
+PASS [PC 16:9] menu speed tile and corner agree
+PASS [PC 16:9] display tile applies and shows the current mode
+PASS [PC 16:9] music tile updates the mixer and label
+PASS [PC 16:9] right-click closes just the command overlay
+PASS [PC 16:9] ESC opens the menu
+PASS [PC 16:9] equipment tile opens the real equipment drawer
+PASS [PC 16:9] Tab leaves equipment in front
+PASS [PC 16:9] right-click closes equipment
+PASS [PC 16:9] Tab opens the menu with no popup present
+PASS [PC 16:9] officer tile opens the real roster
+PASS [PC 16:9] right-click closes the roster popup
+PASS [PC 16:9] crew tile opens the real allocation panel
+PASS [PC 16:9] right-click closes crew allocation
+PASS [PC 16:9] quick travel opens the live drawer
+PASS [PC 16:9] Tab keeps the town drawer in front
+PASS [PC 16:9] right-click dismisses the top popup before the underlying drawer
+PASS [PC 16:9] right-click closes the PortUI drawer
+PASS [PC 16:9] manual save reports success without shrinking the town viewport
+PASS [PC 16:9] town leads to the real pier facility
+PASS [PC 16:9] first-departure lesson complete before using the pier menu
+PASS [PC 16:9] pier wing has no fleet stamp and the menu owns global controls
+PASS [PC 16:9] interior command buttons respect the safe area
+PASS [PC 16:9] CommandOverlay opens
+PASS [PC 16:9] menu exposes the right commands for this location
+PASS [PC 16:9] centered parchment has 4:3 tiles at least 44 px high ((366.0, 494.0))
+PASS [PC 16:9] the fleet tile still opens the explicit fleet overview
+PASS [PC 16:9] right-click closes the fleet popup before leaving the room
+PASS [PC 16:9] right-click exits a non-story pier to the street
+PASS [PC 16:9] the shipyard opens its two-level menu
+PASS [PC 16:9] one right-click backs out of the shipyard submenu
+PASS [PC 16:9] a second right-click leaves the shipyard
+PASS [PC 16:9] market opens its trade ledger
+PASS [PC 16:9] right-click backs out of trade to the market overview
+PASS [PC 16:9] a second right-click leaves the market
+PASS [PC 16:9] tavern opens the card table
+PASS [PC 16:9] right-click closes gambling with one settled forfeit
+PASS [PC 16:9] the next right-click leaves the tavern
+PASS [PC 16:9] sea presents the appropriate command layout
+PASS [PC 16:9] sea command buttons stay clear of chart instruments ([P: (641.0, 36.0), S: (104.0, 34.0)])
+PASS [PC 16:9] live PC sea cross has five accessible commands
+PASS [PC 16:9] MD sailing list fits
+PASS [PC 16:9] 瞭望 available through the sailing list
+PASS [PC 16:9] 测量 available through the sailing list
+PASS [PC 16:9] 航海图 available through the sailing list
+PASS [PC 16:9] 船队概览 available through the sailing list
+PASS [PC 16:9] 舰队情报 available through the sailing list
+PASS [PC 16:9] 水粮配给 available through the sailing list
+PASS [PC 16:9] 系统 available through the sailing list
+PASS [PC 16:9] fleet details disable the helm
+PASS [PC 16:9] clock and position frozen while reading
+PASS [PC 16:9] leave the logbook and resume
+PASS [PC 16:9] live PC sea cross has five accessible commands
+PASS [PC 16:9] MD sailing list fits
+PASS [PC 16:9] 瞭望 available through the sailing list
+PASS [PC 16:9] 测量 available through the sailing list
+PASS [PC 16:9] 航海图 available through the sailing list
+PASS [PC 16:9] 船队概览 available through the sailing list
+PASS [PC 16:9] 舰队情报 available through the sailing list
+PASS [PC 16:9] 水粮配给 available through the sailing list
+PASS [PC 16:9] 系统 available through the sailing list
+PASS [PC 16:9] sea tile opens the live sea orders
+PASS [PC 16:9] right-click closes sea orders and releases the helm
+PASS [PC 16:9] live PC sea cross has five accessible commands
+PASS [PC 16:9] MD sailing list fits
+PASS [PC 16:9] 瞭望 available through the sailing list
+PASS [PC 16:9] 测量 available through the sailing list
+PASS [PC 16:9] 航海图 available through the sailing list
+PASS [PC 16:9] 船队概览 available through the sailing list
+PASS [PC 16:9] 舰队情报 available through the sailing list
+PASS [PC 16:9] 水粮配给 available through the sailing list
+PASS [PC 16:9] 系统 available through the sailing list
+PASS [PC 16:9] returning to title from the menu restores 1×
+PASS [PC 16:9] manor fixture has mandatory story dialogue
+PASS [PC 16:9] manor fixture is in scripted motion
+PASS [PC 16:9] right-click does not skip scripted motion
+PASS [PC 16:9] right-click leaves a mandatory story choice intact
+PASS [PC 16:9] window close restores 1×
+PASS [PC 16:9] leaving the scene tree restores 1×
+PASS [S23 Ultra 19.3:9] live Lisbon mounts PortUI
+PASS [S23 Ultra 19.3:9] live town has no ribbon or shortcuts and uses the full content height
+PASS [S23 Ultra 19.3:9] captain card is compact ((206.0, 46.0))
+PASS [S23 Ultra 19.3:9] 24-hour badge reads 14:30 ((68.0, 32.0))
+PASS [S23 Ultra 19.3:9] live tick 0 updates the clock
+PASS [S23 Ultra 19.3:9] live tick 5 updates the clock
+PASS [S23 Ultra 19.3:9] live tick 47 updates the clock
+PASS [S23 Ultra 19.3:9] live tick 29 updates the clock
+PASS [S23 Ultra 19.3:9] the Lisbon plaque stays static from street row 6 through 24
+PASS [S23 Ultra 19.3:9] live streets leave both lower corners clear apart from the touch quick-travel pill
+PASS [S23 Ultra 19.3:9] town command buttons fit beside the clock inside the safe area
+PASS [S23 Ultra 19.3:9] new view starts at 1×
+PASS [S23 Ultra 19.3:9] corner speed button enables crimson 2× without moving the captain
+PASS [S23 Ultra 19.3:9] corner speed button restores 1×
+PASS [S23 Ultra 19.3:9] CommandOverlay opens
+PASS [S23 Ultra 19.3:9] menu exposes the right commands for this location
+PASS [S23 Ultra 19.3:9] centered parchment has 4:3 tiles at least 44 px high ((366.0, 494.0))
+PASS [S23 Ultra 19.3:9] menu speed tile and corner agree
+PASS [S23 Ultra 19.3:9] display tile applies and shows the current mode
+PASS [S23 Ultra 19.3:9] music tile updates the mixer and label
+PASS [S23 Ultra 19.3:9] touch menu changes the live D-pad
+PASS [S23 Ultra 19.3:9] right-click closes just the command overlay
+PASS [S23 Ultra 19.3:9] ESC opens the menu
+PASS [S23 Ultra 19.3:9] equipment tile opens the real equipment drawer
+PASS [S23 Ultra 19.3:9] Tab leaves equipment in front
+PASS [S23 Ultra 19.3:9] right-click closes equipment
+PASS [S23 Ultra 19.3:9] Tab opens the menu with no popup present
+PASS [S23 Ultra 19.3:9] officer tile opens the real roster
+PASS [S23 Ultra 19.3:9] right-click closes the roster popup
+PASS [S23 Ultra 19.3:9] crew tile opens the real allocation panel
+PASS [S23 Ultra 19.3:9] right-click closes crew allocation
+PASS [S23 Ultra 19.3:9] quick travel opens the live drawer
+PASS [S23 Ultra 19.3:9] Tab keeps the town drawer in front
+PASS [S23 Ultra 19.3:9] right-click dismisses the top popup before the underlying drawer
+PASS [S23 Ultra 19.3:9] right-click closes the PortUI drawer
+PASS [S23 Ultra 19.3:9] manual save reports success without shrinking the town viewport
+PASS [S23 Ultra 19.3:9] town leads to the real pier facility
+PASS [S23 Ultra 19.3:9] first-departure lesson complete before using the pier menu
+PASS [S23 Ultra 19.3:9] pier wing has no fleet stamp and the menu owns global controls
+PASS [S23 Ultra 19.3:9] interior command buttons respect the safe area
+PASS [S23 Ultra 19.3:9] CommandOverlay opens
+PASS [S23 Ultra 19.3:9] menu exposes the right commands for this location
+PASS [S23 Ultra 19.3:9] centered parchment has 4:3 tiles at least 44 px high ((366.0, 494.0))
+PASS [S23 Ultra 19.3:9] the fleet tile still opens the explicit fleet overview
+PASS [S23 Ultra 19.3:9] right-click closes the fleet popup before leaving the room
+PASS [S23 Ultra 19.3:9] right-click exits a non-story pier to the street
+PASS [S23 Ultra 19.3:9] sea presents the appropriate command layout
+PASS [S23 Ultra 19.3:9] sea command buttons stay clear of chart instruments ([P: (830.0, 34.0), S: (110.0, 42.0)])
+PASS [S23 Ultra 19.3:9] live PC sea cross has five accessible commands
+PASS [S23 Ultra 19.3:9] MD sailing list fits
+PASS [S23 Ultra 19.3:9] 瞭望 available through the sailing list
+PASS [S23 Ultra 19.3:9] 测量 available through the sailing list
+PASS [S23 Ultra 19.3:9] 航海图 available through the sailing list
+PASS [S23 Ultra 19.3:9] 船队概览 available through the sailing list
+PASS [S23 Ultra 19.3:9] 舰队情报 available through the sailing list
+PASS [S23 Ultra 19.3:9] 水粮配给 available through the sailing list
+PASS [S23 Ultra 19.3:9] 系统 available through the sailing list
+PASS [S23 Ultra 19.3:9] fleet details disable the helm
+PASS [S23 Ultra 19.3:9] clock and position frozen while reading
+PASS [S23 Ultra 19.3:9] leave the logbook and resume
+PASS [S23 Ultra 19.3:9] live PC sea cross has five accessible commands
+PASS [S23 Ultra 19.3:9] MD sailing list fits
+PASS [S23 Ultra 19.3:9] 瞭望 available through the sailing list
+PASS [S23 Ultra 19.3:9] 测量 available through the sailing list
+PASS [S23 Ultra 19.3:9] 航海图 available through the sailing list
+PASS [S23 Ultra 19.3:9] 船队概览 available through the sailing list
+PASS [S23 Ultra 19.3:9] 舰队情报 available through the sailing list
+PASS [S23 Ultra 19.3:9] 水粮配给 available through the sailing list
+PASS [S23 Ultra 19.3:9] 系统 available through the sailing list
+PASS [S23 Ultra 19.3:9] sea tile opens the live sea orders
+PASS [S23 Ultra 19.3:9] right-click closes sea orders and releases the helm
+PASS [S23 Ultra 19.3:9] live PC sea cross has five accessible commands
+PASS [S23 Ultra 19.3:9] MD sailing list fits
+PASS [S23 Ultra 19.3:9] 瞭望 available through the sailing list
+PASS [S23 Ultra 19.3:9] 测量 available through the sailing list
+PASS [S23 Ultra 19.3:9] 航海图 available through the sailing list
+PASS [S23 Ultra 19.3:9] 船队概览 available through the sailing list
+PASS [S23 Ultra 19.3:9] 舰队情报 available through the sailing list
+PASS [S23 Ultra 19.3:9] 水粮配给 available through the sailing list
+PASS [S23 Ultra 19.3:9] 系统 available through the sailing list
+PASS [S23 Ultra 19.3:9] returning to title from the menu restores 1×
+PASS [S23 Ultra 19.3:9] window close restores 1×
+PASS [S23 Ultra 19.3:9] leaving the scene tree restores 1×
+R8 HUD controls: 178/178 passed

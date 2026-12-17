@@ -1,0 +1,9181 @@
+# checkpoint    input   frames of rest after release
+boot - 180
+intro - 1510
+title - 990
+start start 96
+select start 210
+right right 45
+down down 45
+left left 45
+up up 45
+profile j 90
+cancel k 80
+reselect j 90
+rename j 180
+keep k 120
+arrival j 340
+rocco - 945
+street_j j 490
+street_return - 110
+appear j 910
+monologue - 340
+whale j 320
+walk j 870
+tavern - 740
+lucia j 240
+scold j 240
+accept j 240
+music j 120
+news - 660
+duke j 240
+reply j 245
+answer j 265
+exit j 610
+outside j 350
+return1 left 24 8
+return2 left 24 8
+return3 up 24 8
+return4 up 24 8
+return5 up 24 8
+return6 up 24 8
+return7 up 24 8
+return8 up 24 8
+return9 up 24 8
+return10 up 24 8
+return11 up 400 8
+home1 j 230
+home2 j 230
+home3 j 580
+home4 j 230
+home5 j 230
+home6 j 230
+home7 j 230
+home8 j 230
+home9 j 230
+home10 j 230
+home11 j 230
+home12 j 230
+home13 j 240
+home14 j 240
+home15 j 240
+home16 j 240
+home17 j 240
+home18 j 240
+home19 j 240
+home20 j 240
+home21 j 240
+home22 j 240
+home23 j 240
+home24 j 240
+home25 j 240
+home26 j 240
+home27 j 240
+home28 j 240
+home29 j 480
+home30 j 250
+home31 j 250
+home32 j 480
+home33 j 250
+home34 j 250
+home35 j 250
+home36 j 250
+home37 j 480
+home38 j 250
+home39 j 620
+visit1 down 24 8
+visit2 down 24 8
+visit3 down 24 8
+visit4 down 24 8
+visit5 down 24 8
+visit6 down 24 8
+visit7 right 24 8
+visit8 right 24 8
+visit9 up 650 8
+gift1 j 240
+gift2 j 390
+gift3 j 240
+gift4 j 240
+gift5 j 390
+gift6 j 240
+gift7 j 240
+gift8 j 240
+gift9 j 240
+gift10 j 390
+gift11 j 240
+gift12 j 240
+gift13 j 240
+gift14 j 240
+gift15 j 240
+payout - 350
+gift16 j 390
+gift17 j 240
+gift18 j 240
+gift19 j 240
+gift20 j 560
+gift21 j 390
+gift22 j 240
+gift23 j 240
+gift24 j 390
+gift25 j 240
+gift26 j 240
+gift27 j 240
+gift28 j 800
+avenue left 35 104
+corner up 35 24
+lodging left 35 24
+hotel up 550 8
+desk j 250
+request j 300
+stay down 72
+quote j 210
+wakecustom k 180
+ten up 48
+twenty up 48
+ones right 48
+one up 48
+two up 48
+sethour j 180
+agree j 1450
+east right 32 24
+south down 32 24
+homeward right 32 88
+north up 35 48
+mother up 660 8
+night1 j 290
+night2 j 290
+night3 j 290
+night4 j 290
+night5 j 290
+night6 j 290
+night7 j 290
+night8 j 290
+night9 j 290
+night10 j 290
+night11 j 290
+night12 j 290
+night13 j 290
+night14 j 290
+night15 j 290
+night16 j 290
+night17 j 290
+night18 j 650
+backstreet down 30 48
+backwest left 32 88
+backnorth up 32 24
+backhotel left 32 24
+overnight up 590 8
+inn1 j 210
+inn2 j 240
+inn3 j 260
+inn4 j 1600
+inn5 j 420
+chooseNight down 56
+default8 j 180
+yes8 j 180
+wake8 j 1620
+yardSouth down 35 16
+yardEast right 35 160
+yardLane down 35 8
+yardTurn right 32 16
+yardRoad down 35 48
+yardDoor right 35 48
+shipyard up 650 8
+dock1 j 240
+dock2 j 240
+dock3 j 240
+dock4 j 540
+churchWest left 40 104
+churchLane left 36 88
+churchDoor up 42 24
+church up 680 8
+priest1 j 245
+priest2 j 245
+priest3 j 245
+priest4 j 245
+priest5 j 245
+priest6 j 245
+priest7 j 245
+priest8 j 245
+priest9 j 245
+priest10 j 245
+priest11 j 245
+priest12 j 245
+priest13 j 245
+priest14 j 245
+priest15 j 245
+priest16 j 245
+priest17 j 245
+priest18 j 245
+priest19 j 245
+priest20 j 620
+exitPew down 60 80
+leavePew - 556
+church2 up 530 8
+grant1 j 180
+grant2 j 180
+grant3 j 180
+grant4 j 180
+grant5 j 210
+finishmenu k 140
+amen j 200
+churchOut down 500 80
+pierLane down 35 24
+pierDoor right 40 128
+pier up 620 8
+pierInfo j 390
+pierNext j 300
+plan1 j 250
+plan2 j 250
+plan3 j 250
+plan4 j 250
+plan5 j 250
+plan6 j 250
+plan7 j 250
+plan8 j 250
+plan9 j 250
+plan10 j 250
+plan11 j 250
+plan12 j 250
+plan13 j 250
+plan14 j 250
+plan15 j 250
+plan16 j 250
+plan17 j 250
+plan18 j 245
+plan19 j 245
+plan20 j 245
+plan21 j 245
+plan22 j 245
+plan23 j 245
+plan24 j 245
+plan25 j 245
+plan26 j 245
+plan27 j 245
+plan28 j 245
+plan29 j 245
+plan30 j 245
+sea1 - 120
+sea2 - 120
+sea3 - 120
+sea4 - 240
+sea5 - 420
+southtest down 16 8
+southCoast - 96
+southStop k 90
+stow1 j 145
+stow2 j 145
+stow3 j 145
+stow4 j 145
+stow5 j 145
+stow6 j 145
+stow7 j 145
+stow8 j 145
+stow9 j 145
+stow10 j 145
+stow11 j 145
+stow12 j 145
+stow13 j 145
+stow14 j 145
+stow15 j 145
+stow16 j 145
+stow17 j 145
+stow18 j 145
+stow19 j 145
+stow20 j 9
+reverse up 12 8
+backsea - 18
+bookSea k 90
+resumeSea k 60
+navSea j 80
+destination j 80
+toLisbon j 190
+confirmLisbon j 220
+enterLisbon j 555
+shopWest left 32 88
+shopNorth up 32 120
+shopDoor left 32 24
+outfit up 620 8
+shopEmpty j 155
+toCounter up 40 26
+speak j 215
+wares j 180
+wares2 j 180
+listItems j 180
+cancelItems k 180
+chooseSell down 60
+sellstart j 200
+sellList j 200
+askPrice j 210
+sold j 190
+cash j 190
+done j 200
+shopBack k 140
+shopExit down 470 32
+alley right 30 24
+marketSouth down 42 96
+marketRight right 32 24
+market up 610 8
+counterUp up 40 32
+talk j 210
+business j 200
+pick j 180
+offer j 180
+bid j 180
+approach up 48 8
+tradeGreetings j 210
+tradeMenu j 200
+buyGoods j 180
+seeGoods j 180
+firstGood j 180
+cost j 180
+noDeal k 180
+replyNo j 210
+goodsRight right 45
+goodsUp up 45
+goodsSalt j 200
+saltOffer j 200
+qty k 180
+forty1 up 34
+forty2 up 34
+forty3 up 34
+forty4 up 34
+offer40 j 180
+merchant j 180
+qtyanswer j 180
+agreed j 180
+amount j 160
+buyTen up 45
+placeOrder j 210
+leaveList k 150
+leaveCounter k 160
+outMarket down 480 48
+downPier down 40 24
+rightPier right 42 64
+pier2 up 620 8
+toOfficer up 30 32
+officer j 170
+portMenu j 180
+supplyChoice down 42
+askSupply j 180
+supplyNext j 180
+supplyPay j 180
+supplyReceipt j 180
+castOff j 230
+sailCheck j 180
+atSea2 - 147
+nav2 j 90
+navPorts j 90
+nextPort down 40
+goSeville j 182
+sevilleWind - 200
+cape - 400
+bay - 400
+roads - 400
+sevConfirm j 230
+enterSeville j 540
+sevPier up 540 8
+sevWalk up 48 32
+sevSpeak j 170
+sevMenu j 180
+helmLesson1 j 190
+helmLesson2 j 190
+helmLesson3 j 190
+helmLesson4 j 190
+helmLesson5 j 190
+helmLesson6 j 190
+helmLesson7 j 190
+helmLesson8 j 190
+helmLesson9 j 190
+helmLesson10 j 190
+helmLesson11 j 192
+helmLesson12 j 190
+sevCast j 195
+sevSea - 147
+sevCompass j 100
+sevResume k 8
+southCeuta down 115 12
+holdSouth - 120
+westMouth left 117 10
+southStrait down 204 12
+westStrait left 64 8
+crossChannel down 99 8
+towardCeuta right 132 10
+atStrait - 96
+ceutaSeen j 39
+ceutaNext - 84
+ceutaDock down 195 8
+ceutaWest left 170 8
+ceutaHarbor j 130
+ceutaList j 130
+ceutaPage right 50
+ceutaPage3 right 50
+ceutaChoiceB down 34
+ceutaChoiceC down 34
+ceutaChoiceD down 34
+ceutaCourse j 240
+ceutaApproach - 530
+ceutaWait - 570
+ceutaConfirm j 220
+enterCeuta j 560
+ceutaOfficer j 202
+ceutaLevels j 202
+ceutaEntry j 530
+portCeuta up 540 8
+ceutaClerk up 36 24
+ceutaAsk j 190
+ceutaReply j 195
+ceutaFood down 35
+ceutaSup j 170
+ceutaQuote j 200
+ceutaPaid j 190
+ceutaReady j 180
+ceutaDepart j 195
+ceutaEmbark j 192
+ceutaOutbound - 160
+westAtlantic left 518 12
+westMadeira - 438
+payJune j 34
+islandSouth down 345 10
+madeiraSight j 35
+madeiraClose - 46
+approachMadeira left 175 8
+westFlag left 24 8
+selectFlag j 160
+madeiraArrive j 530
+madeiraPier up 500 8
+madeiraWalk up 40 24
+madeiraAsk j 180
+madeiraMenu j 185
+madeiraDown down 40
+madeiraSupply j 172
+madeiraPrice j 164
+madeiraPaid j 180
+madeiraReady j 172
+madeiraVoyage j 180
+madeiraLeave j 190
+leavingMadeira - 171
+southSanta down 564 8
+santaLook - 107
+santaDiscovery j 26
+santaCoast - 40
+santaWest left 66 8
+santaMoor left 100 8
+santaCard j 215
+santaArrive j 520
+santaPier up 515 8
+santaWalk up 37 24
+santaAsk j 160
+santaMenu j 160
+santaDepart j 175
+santaCast j 190
+santaOcean - 172
+arguinSouth down 396 8
+arguinWest left 86 8
+arguinRun down 301 8
+arguinNews j 37
+arguinBay - 33
+arguinNorth up 38 8
+arguinEast right 88 8
+arguinMoor right 100 8
+arguinCard j 200
+arguinEntry j 530
+arguinPier up 500 8
+arguinWalk up 41 24
+arguinAsk j 180
+arguinMenu j 172
+arguinDown down 40
+arguinSupply j 179
+arguinPrice j 170
+arguinPaid j 171
+arguinReady j 166
+arguinDepart j 181
+arguinCast j 190
+arguinOcean - 167
+bathurstSouth down 607 10
+bathurstNorth up 68 8
+bathurstEast right 153 8
+bathurstSeen j 53
+bathurstDock right 129 8
+clouds j 4 5
+rushPort right 112 8
+stormReply j 16
+stormDock right 128 10
+bathurstCard j 184
+bathurstEntry j 550
+bathurstPier up 525 8
+bathurstWalk up 42 24
+bathurstAsk j 180
+bathurstMenu j 172
+bathurstDown down 40
+bathurstSupply j 179
+bathurstPrice j 170
+bathurstPaid j 171
+bathurstReady j 166
+bathurstDepart j 181
+bathurstCast j 190
+bathurstOcean - 167
+bissauSouth down 113 10
+bissauEast right 108 8
+bissauSeen j 68
+bissauWest - 47
+bissauNorth up 48 8
+bissauDock up 112 8
+bissauCard j 184
+bissauEntry j 550
+bissauPier up 525 8
+bissauWalk up 42 24
+bissauAsk j 180
+bissauMenu j 172
+bissauDown down 40
+bissauSupply j 179
+bissauPrice j 170
+bissauPaid j 171
+bissauReady j 166
+bissauDepart j 181
+bissauCast j 190
+bissauOcean - 167
+guineaSouth down 405 10
+guineaEast right 289 8
+guineaWarn j 3 5
+guineaCmd j 56
+guineaMenu - 87
+guineaAnchor right+j 183 12
+guineaShelter - 500
+guineaRest j 145
+guineaReturn j 70
+guineaDueEast right 120 10
+guineaStorm j 41
+guineaBank j 148
+guineaLand right+j 98 12
+guineaOnLand j 185
+guineaTry j 1 4
+guineaTryMenu j 145 6
+guineaShore right+j 101 11
+guineaFlag right 45 6
+guineaSet j 222
+guineaAccept j 349
+guineaWait up 39
+guineaCamp j 191
+guineaMorning - 238
+guineaNight - 591
+guineaSafe j 155
+guineaStop k 184
+guineaBack k 77
+guineaReturnCamp j 130
+guineaLaunch j 102
+guineaPass down 202 8
+guineaSail j 36
+guineaDown down 225 10
+abidjanEast right 521 8
+abidjanBelow - 43
+abidjanNorth up 93 8
+abidjanLook - 112
+abidjanSearch up 74 8
+abidjanWarn up 120 8
+abidjanClouds j 3 5
+abidjanHarbor up 106 10
+abidjanHit j 1 5
+abidjanMoor up 94 10
+abidjanCard j 185
+abidjanLevel j 172
+abidjanEntry j 514
+abidjanPier up 530 8
+abidjanWalk up 40 24
+abidjanAsk j 180
+abidjanMenu j 172
+abidjanDown down 40
+abidjanSupply j 179
+abidjanPrice j 170
+abidjanPaid j 171
+abidjanReady j 166
+abidjanDepart j 181
+abidjanCast j 190
+abidjanOcean - 88
+jorgeSouth down 41 8
+jorgeEast right 195 8
+jorgeSeen j 55
+jorgeBelow - 12
+jorgeNorth up 32 8
+jorgeDock up 131 8
+jorgeCard j 172
+jorgeEntry j 521
+jorgePier up 524 8
+jorgeWalk up 39 24
+jorgeExit down 421 39
+jorgeYardWest left 39 104
+jorgeQuay down 21 8
+jorgeWharf left 33 104
+jorgeDoor up 92 8
+jorgeYard up 519 8
+jorgeWork up 41 16
+jorgeMaster j 157
+jorgeService j 157
+jorgeCounter up 31 8
+jorgeWelcome j 180
+jorgeOptions j 180
+shipLesson1 j 178
+shipLesson2 j 178
+shipLesson3 j 178
+shipLesson4 j 178
+shipLesson5 j 178
+shipLesson6 j 178
+shipLesson7 j 180
+shipLesson8 j 180
+shipLesson9 j 180
+shipLesson10 j 180
+yardSecond down 24
+yardThird down 26
+yardRepair j 174
+yardWhich j 168
+yardRepairPay j 246
+yardDone j 170
+yardMore j 140
+yardClose k 166
+yardFinish k 157
+jorgeLeaveYard down 420 41
+jorgeStreet down 20 8
+jorgeRoad right 17 32
+jorgeAvenue up 36 48
+jorgeMarketRoad left 27 72
+jorgeShopFront up 33 24
+jorgeMarket up 511 8
+jorgeMerchant up 44 8
+jorgeTrade j 168
+jorgeOffers j 168
+saleLesson1 j 180
+saleLesson2 j 180
+saleLesson3 j 180
+saleLesson4 j 180
+saleLesson5 j 180
+saleLesson6 j 180
+saleLesson7 j 180
+saleLesson8 j 180
+saleLesson9 j 180
+saleLesson10 j 180
+saleLesson11 j 180
+saleLesson12 j 180
+jorgeSell down 38
+jorgeGoods j 151
+jorgeSalt j 162
+jorgeQuote j 146
+jorgeTen up 38
+jorgeAskPrice j 164
+jorgeSold j 160
+jorgeLeaveSale k 111
+jorgeTradeExit down 433 24
+jorgeToPlaza down 32 24
+jorgeToQuay right 31 80
+jorgeToPier down 32 32
+jorgeToOffice right 28 64
+jorgeSquare up 34 8
+jorgeRow right 57 32
+jorgeSouthWalk down 33 40
+jorgeQuayEast right 52 24
+jorgeSide down 39 32
+jorgeMole right 30 64
+jorgeThreshold up 30 8
+jorgePort up 518 8
+jorgePortWalk up 41 24
+jorgeAsk j 180
+jorgeMenu j 172
+jorgeDown down 40
+jorgeSupply j 179
+jorgePrice j 170
+jorgePaid j 171
+jorgeReady j 166
+jorgeDepart j 181
+jorgeCast j 190
+jorgeOcean - 134
+gulfEast right 775 10
+gulfWarning j 1 4
+gulfNW up 17 8
+gulfMenu j 139
+gulfFlag right+j 101 10
+gulfWestFlag left 31 6
+gulfNWChoice j 135
+gulfBack j 1 5
+gulfCloser up 17 8
+gulfNew j 144
+gulfPlant right+j 107 10
+gulfLanding j 164
+gulfCamp j 151
+gulfWait up 24
+gulfAwait j 989
+gulfEnd j 1210
+gulfClear j 39
+gulfStop j 123
+gulfAsk j 135
+gulfSail j 50
+gulfDown down 68 8
+gulfCross right 699 8
+congoWest left 62 8
+congoSouth down 332 10
+congoSeen j 58
+congoEast right 84 8
+congoVillage right 161 8
+congoCmd j 128
+congoFlag right+j 142 12
+congoNE right 31 6
+congoE right 32 6
+congoLand j 142
+congoDismiss j 1 5
+congoMenu j 127
+congoAim right+j 147 12
+congoRight right 42 8
+congoLower down 39 8
+congoVisit j 199
+congoYes j 417
+congoFind down 35
+congoTreat down 38
+congoFood j 185
+congoOffer j 187
+congoFeast j 160
+congoExplore down 29
+congoQuestion j 169
+congoRelic j 238
+congoReport j 188
+congoLeave j 180
+congoSail j 74
+southAfrica down 463 10
+angolaSouth - 141
+angolaEast right 344 8
+angolaSeen j 55
+angolaShore down 14 8
+angolaMenu j 131
+angolaFlag right+j 136 10
+angolaAim right 43 8
+angolaVisit j 155
+angolaEnter j 169
+angolaFind down 31
+angolaSearch j 166
+angolaRelic j 190
+angolaBack j 162
+angolaAsk j 154
+angolaSail j 53
+luandaSouth down 196 8
+luandaSeen j 51
+luandaEast right 110 8
+luandaDock down 159 8
+luandaMoor down 150 8
+luandaFirst j 199
+luandaSecond j 208
+luandaThird j 197
+luandaEntry j 550
+luandaPier up 520 8
+luandaWalk up 42 24
+luandaAsk j 184
+luandaMenu j 159
+luandaDown down 39
+luandaSupply j 171
+luandaPrice j 161
+luandaPaid j 182
+luandaReady j 164
+luandaDepart j 179
+luandaCast j 167
+luandaOcean - 168
+namibiaWest left 111 8
+namibiaSouth down 326 8
+namibiaSeen j 32
+namibiaCmd j 143
+namibiaFlag right+j 115 10
+namibiaNE right 27 8
+namibiaE right 33 8
+namibiaSE right 35 8
+namibiaS right 28 8
+namibiaVisit j 152
+namibiaEnter j 154
+namibiaExplore down 38
+namibiaFind j 155
+namibiaResult j 196
+namibiaBack j 172
+namibiaLeave j 166
+namibiaSail j 87
+namibiaWestward left 118 10
+namibiaCoast down 907 10
+julyPay j 774
+capeSouth - 296
+capeEastward right 704 8
+capeDiscovered j 99
+capeTurn left 34 8
+capeApproach up 79 8
+capeDock up 158 8
+capeConfirm j 188
+capeArrival j 394
+capeHouse - 571
+capeOffice up 540 8
+capeDesk up 37 24
+capeHello j 164
+capeMenu j 159
+capeFood down 37
+capeStores j 179
+capePrice j 170
+capePaid j 161
+capeReady j 162
+capeDepart j 177
+capeCast j 176
+capeOcean - 169
+capePassage down 80 10
+diasEast right 139 8
+diasWest left 51 8
+diasNorth up 100 8
+diasSeen j 23
+diasCmd j 125
+diasFlag right+j 129 10
+diasVisit j 171
+diasEnter j 151
+diasFind down 27
+diasSearch j 170
+diasRelic j 191
+diasDone j 160
+diasAsk j 161
+diasSail j 61
+diasTurn down 55 10
+khoiEast right 281 10
+khoiCoast up 215 8
+khoiSeen j 89
+khoiCmd j 145
+khoiFlag right+j 135 10
+khoiNE right 31 8
+khoiVisit j 159
+khoiEnter j 163
+khoiFind down 27
+khoiSearch j 160
+khoiRelic j 210
+khoiDone j 170
+khoiLeave j 164
+khoiSail j 57
+khoiSouth down 126 8
+capeReturn left 661 10
+returnWest left 8 6
+returnNorth up 109 8
+returnDock up 140 8
+returnEntry j 550
+returnPier up 530 8
+returnWalk up 41 24
+returnAsk j 180
+returnMenu j 172
+returnDown down 40
+returnSupply j 179
+returnPrice j 170
+returnPaid j 171
+returnReady j 166
+returnDepart j 181
+returnCast j 190
+returnOcean - 167
+homeCape down 87 10
+homeWest left 859 8
+homeNorth up 2587 8
+homeCapeNorth up 118 8
+homeCoast left 1855 10
+homeWeather j 1 4
+homeShore up 141 10
+homeHit j 124
+homeAnchor j 135
+homeCursor right+j 125 10
+homeLand j 160
+homeCamp j 170
+homePick up 30
+homeWait j 2140
+homeSafe j 31
+homeStop j 135
+homeLeave j 156
+homeSail j 39
+homeWestbound left 162 10
+homeCove up 475 10
+homeSecondWarn j 86 5
+homeRefuge j 130
+homeBayFlag right+j 109 10
+homeBayNE right 32 8
+homeBayLand j 146
+homeBayCamp j 170
+homeBayUp up 30
+homeBayWait j 2400
+homeBayStorm j 2011
+homeBaySafe j 31
+homeBayStop j 135
+homeBayExit j 156
+homeBaySail j 39
+homeCoastWest left 91 8
+homeCoastNorth up 611 10
+homeThird j 64 5
+homeThirdCmd j 121
+homeThirdFlag right+j 133 10
+homeThirdNE - 31
+homeThirdChoice j 152
+homeThirdCamp j 170
+homeThirdUp up 30
+homeThirdWait j 2400
+homeThirdStorm j 2280
+homeThirdSafe j 31
+homeThirdStop j 135
+homeThirdLeave j 156
+homeThirdSail j 39
+rMenu k 135
+rCrew left+j 156 10
+rMove up 39 8
+rAmount j 152
+waterTens right 32 8
+waterDial0 down 32 8
+waterDial1 down 32 8
+waterDial2 down 32 8
+waterDial3 down 32 8
+waterReceipt j 117
+foodTens right 32 8
+foodDial0 down 32 8
+foodDial1 down 32 8
+foodDial2 down 32 8
+foodDial3 down 32 8
+foodReceipt j 117
+rationLeave j 112
+rationClose k 100
+rationBack k 1 5
+homeWestAfrica left 187 10
+homeCoastRun up 609 10
+homeWages j 324
+homeTurn right 61 10
+homeCanaries up 780 10
+bankSouth down 167 10
+bankEast right 113 8
+bankDock right 157 8
+bankEnter j 212
+bankOfficer j 207
+bankSecond j 235
+bankEntry j 545
+bankSouthWalk down 29 24
+bankRoad right 28 32
+bankYard down 31 64
+bankPlaza right 28 32
+bankDoor up 50 8
+bankNight up 471 8
+bankNightBack j 251
+bankClock k 153
+bankClose k 51
+bankLeft left 40 32
+bankNorth up 41 32
+bankLane right 41 88
+bankInn up 40 8
+bankHotel up 589 8
+bankClear j 112
+bankDrop down 24 8
+bankTurn left 33 32
+bankCenter up 30 32
+bankEastWalk right 28 88
+bankStep up 35 16
+bankVisit up 568 8
+bankBeds up 45 32
+bankInnkeeper j 171
+bankLodge j 162
+bankRequest j 180
+bankInfo j 166
+bankSelect down 36 8
+bankRoom j 155
+bankRest j 212
+bankSleep j 791
+bankYardAgain down 38 16
+bankMain left 35 88
+bankByTheYard down 36 32
+bankRight right 36 32
+bankMainDoor up 39 8
+bankGo up 549 8
+bankBypass down 41 56
+bankFloor left 40 32
+bankMat up 41 16
+bankInside up 561 8
+loanDesk up 39 24
+loanAsk j 180
+loanMenu j 177
+loanWithdraw down 37
+loanBorrow down 37
+loanCheck j 147
+loanLimit j 144
+loanThousand up 37
+loanQuote j 170
+loanGold j 156
+loanOk j 177
+bankThanks k 190
+bankExit down 570 32
+bankChair left 28 8
+bankDoorway down 31 24
+bankCenterDoor right 28 8
+bankLeave down 541 8
+backLane down 37 8
+backAlley left 36 32
+backNorth up 36 72
+backHarbor left 36 32
+backPier up 35 16
+backOffice up 561 8
+backEdge down 31 8
+backStreet left 32 16
+backMarket up 36 80
+backWarehouse left 36 32
+backSteps up 35 16
+backGate up 543 8
+backDesk up 40 24
+backSupplyAsk j 180
+backSupplyMenu j 172
+backSupplyDown down 40
+backSupplySupply j 179
+backSupplyPrice j 170
+backSupplyPaid j 171
+backSupplyReady j 166
+backSupplyDepart j 181
+backSupplyCast j 190
+backSupplyOcean - 167
+fullrMenu k 135
+fullrCrew left+j 156 10
+fullrMove up 39 8
+fullrAmount j 152
+fullwaterTens up 32 8
+fullwaterReceipt j 117
+fullfoodTens up 32 8
+fullfoodReceipt j 117
+fullrationLeave j 112
+fullrationClose k 100
+fullrationBack k 1 5
+azoresWest left 126 10
+azoresNorth up 2376 10
+iberiaNorth up 2550 10
+bordeauxNorth up 386 10
+bordeauxAtlantic right 1795 10
+bordeauxOuter left 186 10
+bordeauxBay down 430 10
+bordeauxCape up 86 8
+bordeauxCoast right 352 10
+bordeauxSouth down 14 8
+bordeauxRiver right 106 8
+bordeauxPier down 137 8
+bordeauxAdjust left 23 8
+bordeauxDock down 168 8
+bordeauxMoor down 177 8
+bordeauxAccept j 213
+bordeauxCard j 529
+bordeauxMate j 221
+bordeauxSailor j 217
+bordeauxEntry j 527
+bordeauxQuay right 48 96
+bordeauxMansion up 122 104
+bordeauxDoor up 536 8
+patronRequest j 184
+patronSecond j 197
+patronNext j 192
+patronLine1 j 189
+patronLine2 j 189
+patronLine3 j 189
+patronLine4 j 189
+patronLine5 j 189
+patronContract1 j 189
+patronContract2 j 189
+patronContract3 j 189
+patronContract4 j 189
+patronReports j 233
+patronReportChoice down 33
+patronReport j 203
+patronList j 212
+patronItem j 223
+patronStory j 203
+patronPay j 226
+patronDeal j 167
+patronPayment j 198
+patronPraise j 205
+armadilloChoice down 36
+armadilloReport j 160
+armadilloList j 200
+armadilloItem j 200
+armadilloStory j 167
+armadilloPay j 196
+armadilloDeal j 179
+sanChoice down 36
+sanReport j 160
+sanList j 200
+sanItem j 200
+sanStory j 167
+sanPay j 196
+sanDeal j 179
+diasMemoChoice down 36
+diasMemoReport j 160
+diasMemoList j 200
+diasMemoItem j 200
+diasMemoStory j 167
+diasMemoPay j 196
+diasMemoDeal j 179
+khoiMemoChoice down 36
+khoiMemoReport j 160
+khoiMemoList j 200
+khoiMemoItem j 200
+khoiMemoStory j 167
+khoiMemoPay j 196
+khoiMemoDeal j 179
+patronRumor down 35
+patronGossip down 35
+patronNews j 182
+patronClue j 192
+patronMore j 186
+patronExit k 509
+identitySouth down 29 104
+identityQuay left 34 96
+identityPier up 593 8
+identityWalk up 39 16
+identityAsk j 171
+identityDesk up 42 8
+identityGreet j 170
+identityMessage j 174
+identityReply j 168
+identityQuestion j 170
+identityBack k 162
+identityStreet down 521 32
+identityWest left 39 24
+identityNorth up 37 64
+identityEast right 36 16
+identityTavern up 692 8
+identityMarket up 39 32
+identityStep right 36 8
+identityInside up 741 8
+missing1 j 211
+missing2 j 211
+missing3 j 211
+missing4 j 211
+missing5 j 211
+missing6 j 228
+missing7 j 228
+missing8 j 228
+missing9 j 228
+missing10 j 228
+missing11 j 228
+missing12 j 228
+missing13 j 228
+missing14 j 228
+missing15 j 228
+crownCorner left 31 8
+crownStreet down 36 32
+crownInn left 38 32
+crownInside up 749 8
+crownWest left 38 8
+crownLane down 38 32
+crownLodge left 38 32
+crownDoor up 794 8
+crownInnTalk j 214
+crownInnNoise j 218
+crownInnDanger j 218
+crownTurn right 40 32
+crownAvenue up 36 32
+crownSquare right 36 48
+crownRoad down 37 48
+crownSteps right 36 24
+crownYard up 790 8
+crownSide down 28 32
+crownPath right 38 104
+crownYardStep up 36 16
+crownRescue up 665 8
+yardPlot - 490
+yardVoice j 212
+yardThreat j 220
+yardRun j 225
+yardMeet j 208
+yardCall j 216
+yardResponse j 213
+duelFirst right 34
+duelStart j 345
+duelMove j 311
+duel2a j 365
+duel2d j 332
+duel3a j 361
+duel3d j 322
+duel4a j 363
+duel4d j 345
+duel5a j 363
+duel5d j 415
+duelResult j 248
+duel6d j 482
+duelEnd j 254
+duelAfter j 249
+yardFall - 669
+yardHelp j 227
+yardRecover j 232
+rescue1 j 261
+rescue2 j 261
+rescue3 j 261
+rescue4 j 261
+rescue5 j 261
+rescue6 j 261
+rescue7 j 261
+rescue8 j 261
+rescue9 j 261
+rescue10 j 268
+rescue11 j 268
+rescue12 j 268
+rescue13 j 268
+rescue14 j 268
+rescue15 j 268
+rescue16 j 268
+rescue17 j 268
+rescue18 j 268
+rescue19 j 255
+rescue20 j 255
+rescue21 j 255
+rescue22 j 255
+rescue23 j 255
+rescue24 j 255
+rescue25 j 255
+revealStreet down 33 16
+revealQuay left 33 56
+revealDoor up 727 8
+revealLine1 j 227
+revealLine2 j 227
+revealLine3 j 227
+revealLine4 j 227
+revealLine5 j 227
+revealLine6 j 227
+revealLine7 j 227
+revealLine8 j 227
+revealLine9 j 227
+revealLine10 j 227
+revealLine11 j 227
+revealLine12 j 227
+revealLine13 j 227
+revealLine14 j 227
+revealLine15 j 227
+revealLine16 j 227
+revealLine17 j 227
+revealLine18 j 227
+revealLine19 j 227
+revealLine20 j 227
+revealLine21 j 227
+revealLine22 j 227
+revealLine23 j 227
+revealAsk j 187
+revealMenu j 165
+revealRefillDown down 40
+revealRefillSupply j 179
+revealRefillPrice j 170
+revealRefillPaid j 171
+revealRefillReady j 166
+revealRefillDepart j 181
+revealRefillCast j 190
+revealRefillOcean - 167
+royalExit up 20 8
+royalWest left 825 10
+royalSouth down 721 10
+royalWage j 268
+royalEast right 132 10
+royalApproach up 49 8
+royalInlet up 58 8
+royalDock right 122 8
+royalMoor right 164 8
+royalArrive j 191
+royalOfficer j 212
+royalCard j 214
+royalEntry j 579
+royalRoad left 44 24
+royalAvenue up 41 160
+royalPalace up 629 8
+royalAvenue2 up 46 88
+royalPalaceDoor up 685 8
+guardNo j 211
+guardHint j 703
+guardExit j 636
+guardWalk down 43 64
+guardHome right 51 72
+guardEnter up 680 8
+guardHome1 j 227
+guardHome2 j 227
+guardHome3 j 227
+guardHome4 j 227
+guardHome5 j 227
+guardHome6 j 227
+guardHome7 j 227
+guardHome8 j 227
+guardHome9 j 227
+guardHome10 j 227
+guardHome11 j 227
+guardHome12 j 227
+guardHome13 j 227
+guardHome14 j 227
+homeDuel1 j 391
+homeDuel2 j 391
+homeDuel3 j 391
+homeDuel4 j 391
+homeDuel5 j 391
+homeDuel6 j 391
+homeDuel7 j 391
+homeDuel8 j 391
+homeDuel9 j 391
+homeDuel10 j 391
+homeDuel11 j 391
+homeDuel12 j 391
+homeDuel13 j 391
+trialWalk j 812
+trialTurn left 36 72
+trialStep up 34 64
+trialPalace up 740 8
+trialRoad left 35 72
+trialFront up 34 64
+trialCourt up 766 8
+trial1 j 235
+trial2 j 235
+trial3 j 235
+trial4 j 235
+trial5 j 235
+trial6 j 235
+trial7 j 235
+trial8 j 235
+trial9 j 235
+trial10 j 235
+trial11 j 235
+trial12 j 235
+trial13 j 235
+trial14 j 235
+trial15 j 235
+trial16 j 235
+trial17 j 235
+trial18 j 235
+trial19 j 235
+trial20 j 235
+trial21 j 265
+trial22 j 265
+trial23 j 265
+trial24 j 265
+rewardRoad down 41 64
+rewardWalk right 41 72
+rewardDoor up 712 8
+reward1 j 263
+reward2 j 263
+reward3 j 263
+reward4 j 263
+rewardNo right 36 8
+rewardContinue j 242
+rewardSail j 245
+rewardLine1 j 256
+rewardLine2 j 256
+rewardLine3 j 256
+rewardLine4 j 256
+rewardLine5 j 256
+rewardLine6 j 256
+rewardLine7 j 256
+rewardLine8 j 256
+rewardLine9 j 256
+rewardLine10 j 256
+princeLane left 40 64
+princeSouth down 40 96
+princePier right 38 16
+princeFarewell up 650 8
+princeRow down 44 8
+princeCross left 39 80
+princeWalk down 38 96
+princeGate right 43 16
+princeMeet up 776 8
+princeGoodbye j 222
+princeReturn j 596
+princeWalkOut down 559 32
+princeTurn left 38 16
+princeAvenue up 37 56
+princeNorth up 33 16
+princeHotel left 36 48
+princeNight up 559 8
+princeDesk up 34 16
+princeGreet j 179
+princeMenu j 165
+princeBed down 36
+princeSleep j 164
+princeAgree j 175
+princeWake j 962
+refitAlley right 36 48
+refitQuay down 35 72
+refitCorner right 35 80
+refitYard up 593 8
+refitSide left 37 16
+refitPath down 35 64
+refitRoad right 38 80
+refitDoor up 567 8
+refitEnd right 33 56
+refitInside up 621 8
+refitDrop down 35 8
+refitFinal right 36 40
+refitEntry up 572 8
+refitDesk up 32 16
+refitAsk j 181
+refitMenu j 167
+refitOne up 43 8
+refitHello j 178
+refitSelect j 168
+refitUsed down 36
+refitRepair down 36
+refitQuote j 171
+refitWhich j 182
+refitPay j 204
+refitCancel k 144
+refitClose k 181
+refitStreet down 595 32
+postYard left 39 64
+postPier up 530 8
+postDesk up 46 24
+postAsk j 163
+postMenu j 152
+postDown down 40
+postSupply j 179
+postPrice j 170
+postPaid j 171
+postReady j 166
+postDepart j 181
+postCast j 190
+postOcean - 167
+codWest left 3617 10
+codSouth down 144 8
+codLook left 941 10
+codBay down 97 8
+codCoast left 533 10
+codWait - 1187
+codApproach up 168 8
+codAim left 295 8
+codEntrance down 47 8
+codPort left 182 8
+codNews j 1 4
+codDrift down 15 8
+codWharf left 127 8
+codDock left 141 8
+codEntry j 396
+codHouse - 540
+codOffice up 518 8
+codDesk up 45 24
+codAsk j 168
+codStep up 30 24
+codGreet j 172
+codMenu j 168
+codChair right 41 8
+codFace up 35 8
+codTalk j 165
+codList j 177
+codDown down 40
+codSupply j 179
+codPrice j 170
+codPaid j 171
+codReady j 166
+codDepart j 181
+codCast j 190
+codOcean - 167
+codRoster k 131
+codCrew right+j 187 10
+codMembers j 169
+codRosterBack k 120
+codCrewBack k 100
+codBookBack k 1 5
+codSoutheast right 195 10
+codSouthward down 723 10
+naDown down 454 6
+naWest left 955 6
+naBeach left 960 7
+naSlide down 274 6
+naPay j 100 4
+naGulf left 356 8
+andSee j 1 4
+andNear up 18 8
+andMenu j 135
+andFlag right+j 120 10
+andWalk j 168
+andEnter j 173
+andDown down 36
+andExplore j 171
+andCard j 181
+andReturn j 154
+andWait up 39 6
+andCamp j 490 6
+northWeather0 j 1240 6
+northWeather1 j 1240 6
+northWeather2 - 1240 6
+bayClear j 12 4
+bayStop j 142 6
+bayLaunch j 167 6
+bayGo j 148 6
+havDown down 890 8
+havNW up 42 7
+havWest left 263 7
+havSouth down 418 8
+havWarn j 1 4
+havStrait left 75 8
+havImpact left 104 8
+havRide j 1 4
+havLook j 140 6
+havFlag right+j 157 10
+havTurn1 left 42 8
+havTurn2 left 42 8
+havTurn3 left 42 8
+havSet j 173
+havShelter j 169
+havWait up 41 7
+havCamp j 1420
+havSafe j 57
+havStop j 142
+havLeave j 138
+havLift j 107
+cubaWarn j 1 4
+cubaMenu j 147
+cubaFlag right+j 124 10
+cubaSet j 171
+cubaShore j 167
+cubaWait up 43 7
+cubaCamp j 510
+cubaHit j 1244
+cubaClear j 15 5
+cubaStop j 153
+cubaLaunch j 175
+cubaForward j 102
+havToPort up 77 7
+havQuay left 171 7
+havForecast j 1 4
+havStraitUp up 65 7
+keysRush left 10 7
+keysMenu j 145
+keysFlag right+j 126 10
+keysTurn1 right 41 8
+keysTurn2 right 42 8
+keysTurn3 right 42 8
+keysSet j 173
+keysShore j 184
+keysWait up 41
+keysCamp j 346
+keysHit j 1369
+keysClear j 627 4
+keysStop j 149
+keysGo j 165
+keysExit j 112
+keysSouth down 75 8
+havPier left 119 7
+havBerth down 111 7
+havNews j 77 4
+havClose down 141 8
+havEntry j 476
+havPromotion j 181
+havRegion j 521
+havOffice up 465 8
+havDesk up 45 40
+havAsk j 165
+havMenu j 172
+havanaDown down 40
+havanaSupply j 179
+havanaPrice j 170
+havanaPaid j 171
+havanaReady j 166
+havanaDepart j 181
+havanaCast j 190
+havanaOcean - 167
+mexicoWest left 419 8
+mexicoWarn j 1 4
+mexicoMenu j 146 6
+mexicoFlag right+j 136 10
+mexicoTurn1 right 41 7
+mexicoTurn2 right 41 7
+mexicoTurn3 right 41 7
+mexicoTurn4 right 41 7
+mexicoSet j 169 6
+mexicoEnter j 187 6
+mexicoWait up 41 6
+mexicoCamp j 261 6
+mexicoBlow j 1402 6
+mexicoWeather0 - 1240 6
+mexicoClear j 122 4
+mexicoStop j 142 6
+mexicoLaunch j 167 6
+mexicoGo j 106 6
+mexicoSail left 789 8
+jadeCoast left 521 8
+jadeSouth down 48 7
+jadeWest left 134 7
+jadeNews j 1 4
+jadeMenu j 145
+jadeFlag right+j 137 10
+jadeSW right 39 8
+jadeW right 39 8
+jadeWalk j 168
+jadeEnter j 173
+jadeDown down 36
+jadeExplore j 171
+jadeCard j 181
+jadeReturn j 154
+jadeDone j 169
+jadeSail j 168
+jadeLaunch j 89
+jadeEast right 126 7
+jadeSouthBay down 216 7
+veraEast right 38 7
+veraSouth down 152 6
+veraNews j 14 4
+veraEastBay right 407 8
+yucatanUp up 242 8
+yucatanRight right 353 8
+yucatanSouth down 756 8
+lakePin right 63 8
+lakeNews j 1 4
+lakeNear right 21 7
+lakeStep down 32 6
+lakeMenu j 144
+lakeFlag right+j 130 10
+lakeSW left 41 7
+lakeSouth left 41 7
+lakeWalk j 168
+lakeEnter j 173
+lakeDown down 36
+lakeExplore j 171
+lakeCard j 181
+lakeReturn j 154
+lakeSail j 168
+lakeLaunch j 56
+lakeExit up 59 7
+lakePass right 131 8
+lakeWage j 129 5
+portobeloSouth down 569 8
+panamaUp up 91 8
+panamaEast right 273 8
+cartEast right 116 8
+cartSignal down 117 8
+cartUp up 73 8
+cartTurn right 114 8
+cartNews j 1 4
+cartNear up 13 7
+cartMoor right 147 7
+cartClose right 137 8
+cartLanding j 326
+cartEntry j 506
+cartRoad right 37 56
+cartCorner up 36 8
+cartYardRoad right 34 40
+cartYard up 405 8
+morningDoor right 33 8
+morningYard up 419 8
+morningClerk up 44 32
+morningTalk j 173
+morningMenu j 170
+morningNext down 32
+morningRepair down 35
+morningQuote j 158
+morningWhich j 167
+morningPay j 203
+morningBack k 141
+morningClose k 145
+morningExit down 411 49
+cartLeaveRoad left 32 40
+cartSouth down 27 8
+cartWest left 31 56
+cartOffice up 459 8
+cartDesk up 37 40
+cartAsk j 168
+cartMenu j 171
+cartDown down 40
+cartSupply j 179
+cartPrice j 170
+cartPaid j 171
+cartReady j 166
+cartDepart j 181
+cartCast j 190
+cartOcean - 167
+cartNorth up 137 8
+cartShore up 28 7
+cartAtlantic right 1187 8
+cactusWest left 365 8
+cactusEast right 122 7
+cactusSouth down 214 8
+cactusNotice j 1 4
+cactusAlign right 13 6
+cactusMenu j 143
+cactusFlag right+j 134 10
+cactus1 right 41 7
+cactus2 right 41 7
+cactus3 right 41 7
+cactus4 right 41 7
+cactusWalk j 168
+cactusEnter j 173
+cactusDown down 36
+cactusExplore j 171
+cactusCard j 181
+cactusReturn j 154
+cactusSail j 165
+cactusLeave j 27
+cactusOut up 98 8
+cactusExit right 822 8
+margUp up 96 7
+margSeen j 2 5
+margWide right 943 8
+cayenneCape right 178 8
+cayenneSouth down 674 8
+cayenneNorth up 51 8
+cayenneWest left 161 8
+cayenneNews j 39 4
+cayenneMoor left 142 8
+cayenneDock j 255
+cayenneOfficer j 255
+cayenneOffice up 457 8
+cayenneWalk up 41 24
+cayenneAsk j 159
+cayenneMenu j 172
+cayenneCounter up 51 16
+cayenneWelcome j 166
+cayenneList j 175
+cayenneDown down 40
+cayenneSupply j 179
+cayennePrice j 170
+cayennePaid j 171
+cayenneReady j 166
+cayenneDepart j 181
+cayenneCast j 190
+cayenneOcean - 167
+amazonEast right 114 8
+amazonMouth down 339 8
+amazonInto left 206 8
+amazonDeltaDown down 162 8
+amazonRiver left 677 8
+amazonFork left 145 8
+amazonRise up 219 8
+amazonUpper left 95 8
+amazonHead up 464 8
+turtleNews j 1 4
+turtleNear up 12 6
+turtleMenu j 147
+turtleFlag right+j 127 10
+turtleNW left 38 7
+turtleW left 38 7
+turtleWalk j 173
+turtleEnter j 174
+turtleTreat0Find down 33
+turtleTreat0Treat down 33
+turtleTreat0Food j 161
+turtleTreat0Pay j 174
+turtleTreat0Back j 170
+turtleTreat1Find down 33
+turtleTreat1Treat down 33
+turtleTreat1Food j 161
+turtleTreat1Pay j 174
+turtleTreat1Back j 170
+turtleTreat2Find down 33
+turtleTreat2Treat down 33
+turtleTreat2Food j 161
+turtleTreat2Pay j 174
+turtleTreat2Back j 170
+turtleTreat3Find down 33
+turtleTreat3Treat down 33
+turtleTreat3Food j 161
+turtleTreat3Pay j 174
+turtleTreat3Back j 170
+turtleTreat4Find down 33
+turtleTreat4Treat down 33
+turtleTreat4Food j 161
+turtleTreat4Pay j 174
+turtleTreat4Back j 170
+turtleDown down 33
+turtleExplore j 168
+turtleCard j 167
+turtleReturn j 164
+turtleSail j 159
+turtleLaunch j 61
+turtleBack down 590 8
+turtleDownstream down 117 8
+amazonWest left 409 8
+upperBack right 413 8
+upperSouth down 175 8
+upperEast right 82 8
+upperTurn down 83 8
+upperInto left 325 8
+amazonBend down 65 7
+amazonMeander left 93 8
+amazonJungle down 345 8
+spiderEast right 58 7
+spiderDown down 401 8
+spiderNews j 1 4
+spiderStep down 7 6
+spiderMenu j 141
+spiderFlag right+j 121 10
+spiderA right 36 7
+spiderB right 36 7
+spiderC right 36 7
+spiderD right 36 7
+tarantulaWalk j 168
+tarantulaEnter j 173
+tarantulaDown down 36
+tarantulaExplore j 171
+tarantulaCard j 181
+tarantulaReturn j 154
+tarantulaWait up 36
+tarantulaTake up 36
+tarantulaRaid j 169
+tarantulaYes j 177
+tarantulaLoad j 169
+tarantulaShip j 168
+tarantulaFood down 39
+tarantulaPick j 140
+tarantulaTens down 34 7
+barrel0 up 33
+barrel1 up 33
+barrel2 up 33
+barrel3 up 33
+barrel4 up 33
+barrel5 right 33
+barrel6 down 33
+barrel7 down 33
+barrel8 down 33
+barrel9 down 33
+barrelLoad j 163
+barrelCancel k 130
+barrelReverse right 37 7
+barrelBoard j 137
+haul1 up 33
+haul2 up 33
+haul3 up 33
+haul4 up 33
+haul5 right 33
+haul6 down 33
+haul7 down 33
+haul8 down 33
+haul9 down 33
+haulLoad j 163
+haulBack k 134
+haulDone k 145
+haulCancel k 156
+haulYes j 166
+haulSail j 162
+haulLaunch j 55
+spiderBack up 443 8
+jungleWest right 297 8
+amazonPool down 265 8
+amazonAngle right 55 7
+amazonThin down 239 8
+amazonSlip left 51 6
+amazonDeep down 252 8
+peyoteNews j 1 4
+peyoteNear down 9 7
+peyoteMenu j 143
+peyoteFlag right+j 119 10
+peyoteWalk j 169
+peyoteMiss j 1 4
+peyoteCall j 141
+peyoteAim right+j 127 10
+peyoteNE right 37 7
+peyoteE right 37 7
+cactusTwoWalk j 168
+cactusTwoEnter j 173
+cactusTwoDown down 36
+cactusTwoExplore j 171
+cactusTwoCard j 181
+cactusTwoReturn j 154
+peyoteSail j 168
+peyoteLeave j 58
+jungleReturn up 265 8
+jungleEast right 57 8
+jungleUp up 109 8
+jungleOut right 1371 8
+riverNorth up 92 7
+riverEast right 75 7
+riverBend up 78 8
+riverWide right 152 8
+cayenneReturn up 298 8
+cayenneApproach left 197 7
+cayenneRedock left 151 8
+cayenneArrival j 377
+cayenneReturnA j 193
+cayenneReturnB j 194
+cayenneReturnC j 451
+againDoor up 539 8
+againDesk up 34 18
+againAsk j 169
+againMenu j 166
+againDown down 40
+againSupply j 179
+againPrice j 170
+againPaid j 171
+againReady j 166
+againDepart j 181
+againCast j 190
+againOcean - 167
+lilyCape right 122 8
+lilyDelta down 348 8
+lilyBack up 49 8
+lilyEnter left 204 8
+lilyMouth down 230 8
+lilyEstuary down 158 8
+lilyBay right 29 6
+lilyLine down 52 6
+lilyInlet left 213 8
+lilyRun down 144 8
+lilyForest left 289 7
+lilyNorth up 140 7
+lilyFork right 37 6
+lilyUp up 78 8
+lilyStep right 21 6
+lilyRapid up 75 7
+lilyBend left 30 6
+lilyBendUp up 59 6
+lilyNear up 10 6
+lilyMatch up 15 7
+lilyFlag right+j 129 10
+lilyTry j 168
+lilyBackSea k 5 4
+lilyPoint up 11 7
+lilyMenu j 137
+lilyLeaveMenu k 36 5
+lilyReach up 30 7
+lilyCloser left 19 6
+lilyFinal up 25 7
+lilyOpen j 140
+lilyRaise right+j 120 10
+lilyCancel k 1 4
+lilyEdge right 10 6
+lilySelect j 123
+lilyAim right+j 120 10
+lilyNE right 38 7
+lilyE right 38 7
+lilyWalk j 171
+lilyLand j 173
+lilyDown down 36
+lilyExplore j 171
+lilyCard j 181
+lilyReturn j 154
+lilySail j 168
+lilyLeave j 58
+lilyExit right 62 7
+lilySlide down 134 7
+lilyRiver right 341 8
+lilyOutlet up 147 8
+lilyBlue right 213 8
+lilyEstuaryUp up 57 7
+lilyOut right 243 7
+brazilOpen right 643 8
+brazilEast right 114 7
+brazilDown down 567 8
+brazilClose down 260 8
+brazilClear right 221 8
+brazilSouth down 328 8
+brazilWest left 406 8
+brazilRound down 295 8
+brazilBay left 284 8
+rioWest left 579 8
+rioSouth down 555 8
+rioLine left 308 7
+rioNorth up 322 8
+rioClose right 95 7
+rioN up 92 8
+rioNews j 39 5
+rioDock up 104 8
+rioEntry j 294
+rioGreet - 258
+rioWelcome j 214
+rioMaster j 173
+rioDoor up 362 12
+rioDesk up 52 30
+rioAsk j 165
+rioMenu j 177
+rioDown down 40
+rioSupply j 179
+rioPrice j 170
+rioPaid j 171
+rioReady j 166
+rioDepart j 181
+rioCast j 190
+rioOcean - 167
+plataRun down 1089 8
+plataEast left 789 8
+plataToNorth up 593 8
+plataLine down 16 7
+plataLeft left 123 8
+plataFocus right 45 6
+plataSight up 105 8
+plataAnnounce j 38 5
+plataDock up 118 8
+plataTown j 423
+plataClose k 2 4
+paranaWest left 202 7
+paranaRise right 38 7
+paranaUp up 102 8
+paranaReach up 62 7
+paranaNudge right 8 6
+paranaSpring up 47 8
+toucanRight right 21 7
+toucanMenu j 145
+toucanFlag right+j 128 10
+toucanList j 145
+toucanAim right+j 128 10
+toucanNE right 33 7
+toucanE right 32 7
+toucanWalk j 168
+toucanEnter j 173
+toucanDown down 36
+toucanExplore j 171
+toucanCard j 181
+toucanReturn j 154
+toucanStay k 143
+tcTreat0Find down 33
+tcTreat0Treat down 33
+tcTreat0Food j 161
+tcTreat0Pay j 174
+tcTreat0Back j 170
+tcOneDown down 36
+tcOneExplore j 172
+tcOneCard j 174
+tcNext0Find down 33
+tcNext0Treat down 33
+tcNext0Food j 161
+tcNext0Pay j 174
+tcNext0Back j 170
+tcNext1Find down 33
+tcNext1Treat down 33
+tcNext1Food j 161
+tcNext1Pay j 174
+tcNext1Back j 170
+
+tcThirdDown down 36
+tcThirdExplore j 172
+tcThirdCard j 174
+tcReturn j 168
+tcSail j 175
+tcLeave j 65
+tcTurn down 110 7
+tcFork down 77 8
+tcEast right 163 8
+montevideoLine right 13 7
+montevideoBump up 103 8
+montevideoMoor up 78 7
+montevideoEntry j 559
+montevideoLevel j 329
+montevideoUpdate j 329
+montevideoWait - 240
+montevideoWalk up 63 31
+montevideoAsk j 163
+montevideoMenu j 177
+montevideoToward up 45 48
+montevideoFace j 161
+montevideoList j 169
+montevideoDown down 40
+montevideoSupply j 179
+montevideoPrice j 170
+montevideoPaid j 171
+montevideoReady j 166
+montevideoDepart j 181
+montevideoCast j 190
+montevideoOcean - 167
+hornDeparture down 1298 8
+hornTurnWest left 875 8
+hornTurnNorth up 43 7
+hornBend left 126 7
+hornStrait down 32 7
+hornMid left 134 8
+hornMiddle down 60 7
+hornLow left 163 8
+pacificExit left 363 8
+pacificUp up 1423 8
+valparaisoNorth up 366 7
+valparaisoEast right 699 8
+valparaisoWage j 42 4
+valparaisoTo up 254 8
+valparaisoToward right 114 8
+valparaisoClose down 53 7
+valparaisoBump right 71 7
+valparaisoReport j 9 4
+valparaisoMoor right 93 8
+valparaisoCenter down 11 6
+valparaisoDock right 71 7
+valparaisoSet up 6 4
+valparaisoGate right 85 8
+valparaisoAt right 82 7
+valparaisoSecond right 115 8
+valEntry j 599
+valDoor up 486 10
+valWalk up 51 48
+valTalk j 168
+valList j 166
+valDown down 40
+valSupply j 179
+valPrice j 170
+valPaid j 171
+valReady j 166
+valDepart j 181
+valCast j 190
+valOcean - 167
+pacificWide left 520 7
+pacificEquator up 1644 8
+tortoiseWest left 595 8
+isleNorth up 314 8
+isleEast right 158 8
+isleNews j 1 4
+isleOpen j 143
+isleFlag right+j 118 10
+isleNE right 33 7
+isleE right 35 7
+isleSE right 35 7
+isleWalk j 173
+isleEnter j 172
+isleDown down 36
+isleExplore j 172
+isleCard j 174
+giant0Find down 33
+giant0Treat down 33
+giant0Food j 161
+giant0Pay j 174
+giant0Back j 170
+giant1Find down 33
+giant1Treat down 33
+giant1Food j 161
+giant1Pay j 174
+giant1Back j 170
+giant2Find down 33
+giant2Treat down 33
+giant2Food j 161
+giant2Pay j 174
+giant2Back j 170
+giant3Find down 33
+giant3Treat down 33
+giant3Food j 161
+giant3Pay j 174
+giant3Back j 170
+
+galapagosDown down 36
+galapagosExplore j 172
+galapagosCard j 174
+galNext0Find down 33
+galNext0Treat down 33
+galNext0Food j 161
+galNext0Pay j 174
+galNext0Back j 170
+galNext1Find down 33
+galNext1Treat down 33
+galNext1Food j 161
+galNext1Pay j 174
+galNext1Back j 170
+
+tortoiseDown down 36
+tortoiseExplore j 172
+tortoiseCard j 174
+galMore0Find down 33
+galMore0Treat down 33
+galMore0Food j 161
+galMore0Pay j 174
+galMore0Back j 170
+galMore1Find down 33
+galMore1Treat down 33
+galMore1Food j 161
+galMore1Pay j 174
+galMore1Back j 170
+
+galFindDown down 36
+galFindExplore j 172
+galFindCard j 174
+galReturn j 163
+galSail j 166
+galExit j 33
+callaoSouth down 493 8
+callaoEast right 638 8
+callaoSouthern down 598 8
+callaoBay right 229 7
+callaoNorth up 84 8
+callaoNotice j 7 4
+callaoPoint up 27 7
+callaoDock right 74 8
+callaoToward down 31 6
+callaoAnchor right 85 7
+callaoTune down 10 6
+callaoAgain right 81 7
+callaoBerth right 86 7
+callaoEnter right 138 9
+callaoEntry j 605
+callaoDoor up 518 8
+callaoPier up 535 9
+callaoFace up 42 48
+callaoGreet j 172
+callaoMenu j 172
+callaoDown down 40
+callaoSupply j 179
+callaoPrice j 170
+callaoPaid j 171
+callaoReady j 166
+callaoDepart j 181
+callaoCast j 190
+callaoOcean - 167
+panamaWest left 677 8
+panamaNorth up 1248 7
+aztecNorth up 498 8
+aztecReport j 1 4
+aztecMenu j 139
+aztecFlag right+j 132 10
+aztecNE right 34 7
+aztecWalk j 168
+aztecEnter j 173
+aztecDown down 36
+aztecExplore j 171
+aztecCard j 181
+aztecReturn j 154
+aztecStay k 149
+azFeast0Find down 33
+azFeast0Treat down 33
+azFeast0Food j 161
+azFeast0Pay j 174
+azFeast0Back j 170
+azFeast1Find down 33
+azFeast1Treat down 33
+azFeast1Food j 161
+azFeast1Pay j 174
+azFeast1Back j 170
+azFeast2Find down 33
+azFeast2Treat down 33
+azFeast2Food j 161
+azFeast2Pay j 174
+azFeast2Back j 170
+azFeast3Find down 33
+azFeast3Treat down 33
+azFeast3Food j 161
+azFeast3Pay j 174
+azFeast3Back j 170
+azFeast4Find down 33
+azFeast4Treat down 33
+azFeast4Food j 161
+azFeast4Pay j 174
+azFeast4Back j 170
+azFeast5Find down 33
+azFeast5Treat down 33
+azFeast5Food j 161
+azFeast5Pay j 174
+azFeast5Back j 170
+azFeast6Find down 33
+azFeast6Treat down 33
+azFeast6Food j 161
+azFeast6Pay j 174
+azFeast6Back j 170
+
+azRelicDown down 36
+azRelicExplore j 172
+azRelicCard j 174
+azFind j 181
+azReturn j 151
+azSail j 154
+azLeave j 24
+guatemalaDown down 124 7
+guatemalaEast right 218 7
+guatemalaOut left 146 8
+guatemalaOff down 236 8
+guatemalaTo right 359 7
+guatemalaNear up 172 7
+guatemalaAlign left 16 6
+guatemalaBump up 71 8
+guatemalaNews j 11 5
+guatemalaDock up 138 8
+guatemalaEntry j 532
+guatemalaDoor up 471 8
+guatemalaDesk up 43 21
+guatemalaAsk j 160
+guatemalaList j 168
+guatDown down 40
+guatSupply j 179
+guatPrice j 170
+guatPaid j 171
+guatReady j 166
+guatDepart j 181
+guatCast j 190
+guatOcean - 167
+guatAway left 637 8
+guatPay j 7 4
+mexWest left 245 7
+mexUp up 259 8
+mexShift left 35 6
+mexApproach up 83 7
+mexRead j 1 4
+mexMenu j 133
+mexFlag right+j 129 10
+mexNE right 32 7
+mexWalk j 163
+mexEnter j 177
+stone0Find down 33
+stone0Treat down 33
+stone0Food j 161
+stone0Pay j 174
+stone0Back j 170
+stone1Find down 33
+stone1Treat down 33
+stone1Food j 161
+stone1Pay j 174
+stone1Back j 170
+stone2Find down 33
+stone2Treat down 33
+stone2Food j 161
+stone2Pay j 174
+stone2Back j 170
+stone3Find down 33
+stone3Treat down 33
+stone3Food j 161
+stone3Pay j 174
+stone3Back j 170
+stone4Find down 33
+stone4Treat down 33
+stone4Food j 161
+stone4Pay j 174
+stone4Back j 170
+stone5Find down 33
+stone5Treat down 33
+stone5Food j 161
+stone5Pay j 174
+stone5Back j 170
+stone6Find down 33
+stone6Treat down 33
+stone6Food j 161
+stone6Pay j 174
+stone6Back j 170
+stone7Find down 33
+stone7Treat down 33
+stone7Food j 161
+stone7Pay j 174
+stone7Back j 170
+stone8Find down 33
+stone8Treat down 33
+stone8Food j 161
+stone8Pay j 174
+stone8Back j 170
+
+mexRelicDown down 36
+mexRelicExplore j 172
+mexRelicCard j 174
+stoneMore0Find down 33
+stoneMore0Treat down 33
+stoneMore0Food j 161
+stoneMore0Pay j 174
+stoneMore0Back j 170
+
+mayanDown down 36
+mayanExplore j 172
+mayanCard j 174
+mayanFind j 178
+mayanReturn j 172
+mexLeave j 164
+mexSail j 65
+mexDeep down 336 7
+mexReturn right 663 7
+guatLine right 52 7
+guatNorth up 226 8
+guatRedock up 117 8
+gtEntry j 542
+gtDoor up 475 8
+gtDesk up 39 23
+gtAsk j 171
+gtMenu j 174
+gtDown down 40
+gtSupply j 179
+gtPrice j 170
+gtPaid j 171
+gtReady j 166
+gtDepart j 181
+gtCast j 190
+gtOcean - 167
+southAmerica down 1444 8
+southPeru right 662 8
+ChileSouth down 1682 8
+chileApproach down 108 7
+chileMoor right 353 8
+chileLine down 23 7
+chilePress right 84 8
+chileFine down 7 4
+chileFace right 111 8
+chileEntry j 639
+chileDoor up 490 8
+chileWalk up 47 49
+chileAsk j 174
+chileMenu j 170
+chileDown down 40
+chileSupply j 179
+chilePrice j 170
+chilePaid j 171
+chileReady j 166
+chileDepart j 181
+chileCast j 190
+chileOcean - 167
+chileWest left 365 8
+chileSouthward down 1376 8
+hornSecond down 748 8
+hornStem up 116 7
+hornEnter right 262 8
+hornOpen down 26 6
+hornPassage right 184 7
+hornNarrow up 76 7
+hornFar right 888 8
+hornShelf right 217 7
+hornAtlantic up 1306 7
+plataPay j 9 4
+plataWest left 121 7
+plataNorth up 155 7
+plataTouch right 103 7
+plataMoor right 81 7
+plataAim left 131 7
+plataTurn right 30 7
+plataPress up 107 8
+plataLand up 96 8
+plataVisit j 540
+plataDoor up 476 8
+plataWalk up 43 48
+plataAsk j 168
+plataOptions j 172
+riverHomeDown down 40
+riverHomeSupply j 179
+riverHomePrice j 170
+riverHomePaid j 171
+riverHomeReady j 166
+riverHomeDepart j 181
+riverHomeCast j 190
+riverHomeOcean - 167
+
+jpEast right 1962 8
+jpBrazil up 2126 8
+jpLatitude up 2181 8
+jpCanaries up 319 8
+jpSanta right 951 8
+jpSantaTo right 357 7
+jpSantaTurn up 53 7
+jpSantaUp up 7 6
+jpSantaWest left 113 8
+jpSantaDock left 123 8
+jpSantaEnter j 354
+jpSantaReport j 214
+jpSantaClerk j 297
+jpSantaDoor up 475 8
+jpSantaDesk up 46 48
+jpSantaAsk j 163
+jpSantaMenu j 164
+jpSupplyDown down 40
+jpSupplySupply j 179
+jpSupplyPrice j 170
+jpSupplyPaid j 171
+jpSupplyReady j 166
+jpSupplyDepart j 181
+jpSupplyCast j 190
+jpSupplyOcean - 167
+jpReturnNorth up 1427 8
+jpReturnUp up 419 8
+jpReturnBay right 935 8
+jpReturnSalary j 10 4
+jpFrench right 230 7
+jpEstuary down 74 7
+jpGironde right 48 7
+jpBordeaux down 141 8
+jpReturnDock down 119 8
+jpReturnEntry j 379
+jpReturnNotice j 242
+jpCollectorQuay right 48 96
+jpCollectorMansion up 122 104
+jpCollectorDoor up 536 8
+jpWelcome j 199
+jpFirstChoice down 36
+jpFirstReport j 160
+jpFirstList j 200
+jpFirstItem j 200
+jpFirstStory j 167
+jpFirstPay j 196
+jpFirstDeal j 179
+jpJadeChoice down 36
+jpJadeReport j 160
+jpJadeList j 200
+jpJadeItem j 200
+jpJadeStory j 167
+jpJadePay j 196
+jpJadeDeal j 179
+jpLakeChoice down 36
+jpLakeReport j 160
+jpLakeList j 200
+jpLakeItem j 200
+jpLakeStory j 167
+jpLakePay j 196
+jpLakeDeal j 179
+jpCactusChoice down 36
+jpCactusReport j 160
+jpCactusList j 200
+jpCactusItem j 200
+jpCactusStory j 167
+jpCactusPay j 196
+jpCactusDeal j 179
+jpLilyChoice down 36
+jpLilyReport j 160
+jpLilyList j 200
+jpLilyItem j 200
+jpLilyStory j 167
+jpLilyPay j 196
+jpLilyDeal j 179
+jpTurtleChoice down 36
+jpTurtleReport j 160
+jpTurtleList j 200
+jpTurtleItem j 200
+jpTurtleStory j 167
+jpTurtlePay j 196
+jpTurtleDeal j 179
+jpPeyoteChoice down 36
+jpPeyoteReport j 160
+jpPeyoteList j 200
+jpPeyoteItem j 200
+jpPeyoteStory j 167
+jpPeyotePay j 196
+jpPeyoteDeal j 179
+jpSpiderChoice down 36
+jpSpiderReport j 160
+jpSpiderList j 200
+jpSpiderItem j 200
+jpSpiderStory j 167
+jpSpiderPay j 196
+jpSpiderDeal j 179
+jpToucanChoice down 36
+jpToucanReport j 160
+jpToucanList j 200
+jpToucanItem j 200
+jpToucanStory j 167
+jpToucanPay j 196
+jpToucanDeal j 179
+jpCodexChoice down 36
+jpCodexReport j 160
+jpCodexList j 200
+jpCodexItem j 200
+jpCodexStory j 167
+jpCodexPay j 196
+jpCodexDeal j 179
+jpSkullChoice down 36
+jpSkullReport j 160
+jpSkullList j 200
+jpSkullItem j 200
+jpSkullStory j 167
+jpSkullPay j 196
+jpSkullDeal j 179
+jpGiantChoice down 36
+jpGiantReport j 160
+jpGiantList j 200
+jpGiantItem j 200
+jpGiantStory j 167
+jpGiantPay j 196
+jpGiantDeal j 179
+jpCollectExit k 539
+jpPursuitSouth down 29 104
+jpPursuitQuay left 34 96
+jpPursuitWest left 39 24
+jpPursuitNorth up 37 64
+jpPursuitEast right 36 16
+jpPursuitTavern up 692 8
+jpPursuitCorner down 28 8
+jpPursuitLane right 39 16
+jpPursuitFirst up 658 8
+jpTavernLeave down 480 9
+jpPursuitAgain up 776 8
+jpRumor1 j 189
+jpRumor2 j 189
+jpRumor3 j 189
+jpRumor4 j 189
+jpRumor5 j 189
+jpWait - 261
+jpAmbushDoor up 784 8
+jpCornered1 j 207
+jpCornered2 j 207
+jpCornered3 j 207
+jpCornered4 j 207
+jpCornered5 j 207
+jpCornered6 j 207
+jpCornered7 j 354
+jpCornered8 j 313
+jpCornered9 j 278
+jpBoarding1 j 170
+jpBoarding2 j 170
+jpBoarding3 j 170
+jpBoarding4 j 170
+jpBoarding5 j 170
+jpBoarding6 j 170
+jpNoWine k 230
+jpNoWine2 k 241
+jpTavernExit down 364 52
+jpExitRight right 105 24
+jpBordeauxStreet down 431 10
+jpQuayDown down 75 64
+jpQuayFind left 72 40
+jpQuayBack right 45 24
+jpQuayGate down 532 41
+jpPierGo right 36 24
+jpReunionDoor up 665 16
+jpPierWait - 461
+jpPierApproach up 307 46
+jpPierSpeak j 343
+jpPierRumor j 204
+jpPierBack k 173
+jpPierExit down 481 36
+jpRoadEast right 58 32
+jpRoadNorth up 34 64
+jpRoadWest left 28 40
+jpAgainDoor up 721 8
+jpAgain2 j 241
+jpAgain3 j 234
+jpAgainTalk1 j 242
+jpAgainTalk2 j 242
+jpAgainTalk3 j 242
+jpAgainTalk4 j 242
+jpFootwork - 425
+jpClear - 434
+jpGateEast right 31 40
+jpGateSouth down 38 64
+jpGateWest left 27 32
+jpGateEvent up 772 8
+jpReunion1 j 245
+jpReunion2 j 245
+jpReunion3 j 245
+jpReunion4 j 245
+jpReunion5 j 245
+jpReunion6 j 245
+jpReunion7 j 245
+jpReunion8 j 245
+jpReunion9 j 245
+jpPierOrder j 212
+jpPierList j 207
+jpDepartDown down 40
+jpDepartSupply j 179
+jpDepartPrice j 170
+jpDepartPaid j 171
+jpDepartReady j 166
+jpDepartDepart j 181
+jpDepartCast j 190
+jpDepartOcean - 167
+jpSailUp up 345 8
+jpSailWest left 1158 8
+jpSailSouth down 438 8
+jpSailDown down 61 8
+jpSailEast right 601 8
+jpLNorth up 12 7
+jpLReach right 95 7
+jpLPort right 69 8
+jpLEnter j 525
+jpLStreet right 39 32
+jpLLane up 38 48
+jpLDoor right 32 32
+jpLTavern up 665 8
+jpLStep right 36 8
+jpLToInn up 678 8
+jpLRumor1 j 234
+jpLRumor2 j 234
+jpLRumor3 j 234
+jpLRumor4 j 234
+jpLRumor5 j 234
+jpLRumor6 j 234
+jpLStreet2 - 371
+jpLAmbushDoor up 701 9
+jpLAmbush1 j 182
+jpLAmbush2 j 195
+jpLAmbushReply1 j 272
+jpLAmbushReply2 j 272
+jpLAmbushReply3 j 272
+jpLAmbushReply4 j 272
+jpLAfter - 661
+jpLWest left 31 32
+jpLSouth down 35 48
+jpLQuay left 34 32
+jpLReunion up 747 8
+jpLSafe1 j 239
+jpLSafe2 j 239
+jpLSafe3 j 239
+jpLSafe4 j 239
+jpLSafe5 j 239
+jpLSafe6 j 239
+jpLSafe7 j 239
+jpLSafe8 j 239
+jpLSafe9 j 239
+jpLClerk j 160
+jpLPortMenu j 191
+jpLCast j 226
+jpLOcean j 297
+jpLOpen - 177
+jpGear k 130
+jpGearOpen j 156
+jpGearNext down 35
+jpGearItem j 149
+jpGearChoice j 154
+jpGearYes left 32 7
+jpGearEquipped j 168
+jpGearEnd k 190
+jpGearExit k 7 5
+jpThirdWest left 389 8
+jpThirdEast right 732 8
+jpCloseBook k 112
+jpCloseMenu k 5 5
+jpTWest left 318 8
+jpTEast right 658 8
+jpTPier right 98 8
+jpTEntry j 777
+jpTTown - 528
+jpTDoor up 690 9
+jpThirdPort1 j 206
+jpThirdPort2 j 206
+jpThirdPort3 j 206
+jpThirdPort4 j 206
+jpThirdPort5 j 206
+jpThirdPort6 j 206
+jpThirdClerk j 176
+jpThirdMenu j 190
+jpThirdSet j 176
+jpThirdCast j 748
+jpCatalina1 j 245
+jpCatalina2 j 245
+jpCatalina3 j 245
+jpCatalina4 j 245
+jpCatalina5 j 245
+jpDuelIntro j 387
+duel0act j 338
+duel1go0 right 25 6
+duel1go1 right 25 6
+duel1go2 right 25 6
+duel1act j 338
+duel2go0 right 25 6
+duel2go1 right 25 6
+duel2act j 338
+duel3go0 right 25 6
+duel3act j 338
+duel4go0 right 25 6
+duel4act j 338
+duel5go0 right 25 6
+duel5go1 right 25 6
+duel5act j 338
+duel6go0 right 25 6
+duel6go1 right 25 6
+duel6go2 right 25 6
+duel6go3 right 25 6
+duel6act j 338
+duel7go0 right 25 6
+duel7go1 right 25 6
+duel7go2 right 25 6
+duel7act j 338
+duel8go0 right 25 6
+duel8go1 right 25 6
+duel8go2 right 25 6
+duel8act j 338
+duel9go0 right 25 6
+duel9go1 right 25 6
+duel9act j 338
+duel10go0 right 25 6
+duel10act j 338
+duel11go0 right 25 6
+duel11go1 right 25 6
+duel11go2 right 25 6
+duel11go3 right 25 6
+duel11act j 338
+duel12go0 right 25 6
+duel12go1 right 25 6
+duel12go2 right 25 6
+duel12act j 338
+duel13go0 right 25 6
+duel13go1 right 25 6
+duel13go2 right 25 6
+duel13go3 right 25 6
+duel13go4 right 25 6
+duel13act j 338
+duel14go0 right 25 6
+duel14act j 338
+duel15go0 right 25 6
+duel15go1 right 25 6
+duel15go2 right 25 6
+duel15act j 338
+jpVictory - 951
+jpLog j 271
+jpGold j 271
+jpPrize j 271
+jpLootChoice j 271
+jpLootend k 216
+jpLootfinish j 269
+jpLootdiscard k 253
+jpLootyes j 236
+jpLootpost j 231
+jpLootpost2 j 261
+jpLootpost3 j 184
+jpLootcoast - 513
+jpLootwest left 116 8
+jpLootsouth down 214 8
+jpLooteast right 313 8
+jpBay up 144 8
+alWest left 16 7
+alNorth up 101 8
+alAlong right 56 7
+alIn up 88 8
+alEast right 25 8
+alUp up 58 7
+alPort up 113 8
+alEntry j 527
+alLane left 39 56
+alRoad up 36 32
+alAsk up 730 8
+jpAl1 j 218
+jpAl2 j 218
+jpAl3 j 218
+jpAl4 j 218
+jpAl5 j 218
+jpAl6 j 218
+jpAl7 j 218
+jpAl8 j 218
+jpAl9 j 218
+jpAl10 j 218
+jpAl11 j 218
+jpAl12 j 218
+jpAl13 j 218
+jpAl14 j 218
+jpAl15 j 218
+jpAl16 j 218
+jpAl17 j 218
+jpAl18 j 218
+jpAl19 j 218
+jpAl20 j 218
+jpAl21 j 218
+jpAl22 j 218
+jpAl23 j 218
+jpAl24 j 218
+jpAl25 j 218
+jpAl26 j 218
+jpAl27 j 218
+jpAl28 j 218
+jpAl29 j 218
+jpAl30 j 218
+alFinal j 278
+jpPlan1 j 216
+jpPlan2 j 216
+jpPlan3 j 216
+jpPlan4 j 216
+jpPlan5 j 216
+jpPlan6 j 216
+jpPlan7 j 216
+jpAlDown down 35 48
+jpAlExit down 419 9
+jpAlSide right 43 24
+jpAlStreet down 473 9
+jpAlRoad down 37 32
+jpAlPier right 42 56
+jpAlHouse up 587 8
+jpAlWalk up 34 25
+jpAlClerk j 169
+jpAlMenu j 171
+jpAlDepart j 184
+jpAlCast j 193
+jpAlOcean - 161
+jpMadrid left 75 8
+jpMadridS down 58 7
+jpMadridW left 247 8
+jpHomeTurn up 186 8
+jpHomeNear right 126 8
+jpHomeAim down 4 5
+jpHomePort right 82 8
+jpHomeStay j 633
+jpLuciaEast right 33 32
+jpLuciaLane up 34 48
+jpLuciaCorner right 36 32
+jpLuciaDoor up 731 8
+jpCarl1 j 218
+jpCarl2 j 218
+jpCarl3 j 218
+jpCarl4 j 218
+jpCarl5 j 218
+jpCarl6 j 218
+jpCarl7 j 218
+jpCarl8 j 218
+jpCarl9 j 218
+jpCarlCounter j 211
+jpCarlBack k 150
+jpCarlLeft left 39 16
+jpCarlSpeak up 34 7
+jpCarlCheck j 231
+jpCarlStep right 46 32
+jpCarlOut down 468 56
+jpCarlPath left 34 8
+jpCarlPath2 down 42 32
+jpCarlPath3 right 36 8
+jpCarlLeave down 460 10
+jpCarlStreet down 521 9
+jpExitAcross right 43 32
+jpOutGate down 512 9
+jpCenter left 42 16
+jpCenterOut down 521 8
+jpToLuciaExit left 43 32
+jpLuciaStreet down 536 8
+jpHarborLeft left 39 32
+jpHarborDown down 38 48
+jpHarborWest left 36 32
+jpHarborDoor up 564 8
+jpHarborWalk up 38 24
+jpHarborClerk j 161
+jpHarborList j 182
+jpAfricaDown down 40
+jpAfricaSupply j 179
+jpAfricaPrice j 170
+jpAfricaPaid j 171
+jpAfricaReady j 166
+jpAfricaDepart j 181
+jpAfricaCast j 190
+jpAfricaOcean - 167
+
+jpAfricaWest left 421 8
+jpAfricaRun down 902 8
+jpAfricaWide left 134 8
+jpAfricaSouth down 895 8
+jpGulf down 314 7
+jpGulfEast right 1317 8
+jpStormReply j 382 5
+jpOceanTurn right 1133 8
+jpAfricaGulf right 684 8
+jpGulfPay j 15 4
+jpCongoGo right 351 8
+jpLuandaSouth down 383 8
+jpLuandaRight right 159 8
+jpLuandaPier right 90 8
+jpLuandaUp up 22 6
+jpLuandaToward right 96 8
+jpLuandaRise up 24 8
+jpLuandaEast right 101 7
+jpLuandaFacing down 53 7
+jpLuandaGate down 103 8
+jpLuandaDock j 581
+jpLuandaTown j 602
+jpLuPier up 520 8
+jpLuWalk up 42 24
+jpLuAsk j 184
+jpLuMenu j 159
+jpLuDown down 40
+jpLuSupply j 179
+jpLuPrice j 170
+jpLuPaid j 171
+jpLuReady j 166
+jpLuDepart j 181
+jpLuCast j 190
+jpLuOcean - 167
+jpAngola left 176 8
+jpCapeSouth down 1245 8
+jpCapeDrop down 384 8
+jpCapeToEast right 353 8
+jpCapeMove right 128 8
+jpCapeLine up 22 7
+jpCapeVisit right 94 8
+jpDiasUp up 102 8
+jpDiasCmd j 144
+jpDiasFlag right+j 128 10
+jpDiasWalk j 168
+jpDiasEnter j 173
+jpDiasDown down 36
+jpDiasExplore j 171
+jpDiasCard j 181
+jpDiasReturn j 154
+jpDiasCancel k 128
+jpDiasNext down 34
+jpDiasAgain j 195
+jpDiasResult j 202
+jpDiasSail j 167
+jpDiasSea j 177
+jpDiasWest left 78 8
+jpDiasOff down 57 8
+jpCapeBack left 82 8
+jpCapeRealign left 11 7
+jpCapeToPort up 119 8
+jpCapeInto up 149 8
+jpCapeConfirm j 174
+jpCapeArrive j 415
+jpCapeStation - 557
+jpCapeOffice up 544 8
+jpCapeDesk up 37 24
+jpCapeHello j 164
+jpCapeMenu j 159
+jpCapeDown down 40
+jpCapeSupply j 179
+jpCapePrice j 170
+jpCapePaid j 171
+jpCapeReady j 166
+jpCapeDepart j 181
+jpCapeCast j 190
+jpCapeOcean - 167
+jpEastLine down 104 8
+jpEastBound right 1201 8
+jpEastRun right 559 8
+jpDodoTurn up 679 8
+jpDodoWest left 33 8
+jpDodoNorth up 43 8
+jpDodoCmd j 144
+jpDodoFlag right+j 128 10
+jpDodoWalk j 168
+jpDodoEnter j 173
+jpDodoSet down 37
+jpDodoSearch down 37
+jpDodoSite j 148
+jpDodoTest j 162
+jpDodoNo k 162
+jpDodoPass j 164
+jpDodoLeave j 172
+jpRodrigues right 187 8
+jpIslandNorth up 685 8
+jpChameleon left 254 8
+jpMalindi up 490 8
+jpFace left 369 8
+jpFaceAim up 40 8
+jpFaceCmd j 149
+jpFaceFlag right+j 121 10
+jpFaceW left 37 7
+jpFaceWalk j 174
+jpFaceLand j 155
+jpFaceSail j 169
+jpFaceSea j 146
+jpFaceUp up 115 8
+jpFaceFree right 345 8
+jpAdenNorth up 1314 8
+jpArabSea right 521 8
+jpHormuz up 657 8
+jpHormuzTurn up 654 8
+jpToOman left 397 8
+jpGulfNorth up 72 8
+jpGulfWest left 215 8
+jpGulfPass up 35 8
+jpStrait left 153 8
+jpHormuzGap up 39 8
+jpHormuzGapWest left 122 8
+jpGambroonNews j 23 5
+jpGambroonWest left 157 8
+jpQatar left 108 8
+jpPersia up 245 8
+jpFars left 99 8
+jpShatt up 116 8
+jpBasraArm left 106 8
+jpBasraUp up 87 8
+jpBasraShore left 71 8
+jpBasraShallows up 57 8
+jpBasraTurn down 11 7
+jpBasraPause - 69
+jpBasraNews j 17 5
+jpBasraDown down 32 7
+jpOilNews j 14 5
+jpOilPos up 12 6
+jpBasraSouth down 37 7
+jpBasraPier left 128 8
+jpBasraRiver right 31 7
+jpBasraBank down 47 7
+jpBasraDock left 152 8
+jpBasraEnter j 201
+jpBasraInto j 180
+jpBasraStop k 102
+jpBasraBack k 30
+jpBasraPort left 145 8
+jpBasraYes j 182
+jpBasraTown j 469
+jpBasraEntry - 289
+safaStreet down 38 48
+safaSide left 38 16
+safaLane down 36 32
+safaFront down 33 8
+safaRight right 40 16
+safaTavern up 737 8
+safaWait j 372
+safaInnWay left 40 48
+safaInnUp up 35 24
+safaInnDoor up 654 8
+safaInnBack down 497 8
+safaInnAgain up 551 8
+safaInnOut down 524 8
+safaInnReturn up 551 8
+safaInnDone down 524 8
+safaInnRow down 38 24
+safaInnEast right 39 48
+safaOpen up 802 8
+safaInnNext up 564 40
+safaInnStay down 510 8
+safaInnFinal up 570 8
+safaInnLeft down 520 8
+safaSouth down 39 24
+safaAcross right 39 48
+safaBegin up 836 8
+jpSafa1 j 220
+jpSafa2 j 220
+jpSafa3 j 220
+jpSafa4 j 220
+jpSafa5 j 220
+jpSafa6 j 220
+jpSafa7 j 220
+jpSafa8 j 220
+jpSafa9 j 230
+jpSafa10 j 230
+jpSafa11 j 230
+jpSafa12 j 230
+jpSafa13 j 230
+jpSafa14 j 230
+jpSafa15 j 230
+jpSafa16 j 230
+jpSafa17 j 230
+jpBasraOutside - 393
+jpBasraLane left 40 16
+jpBasraStreet up 44 80
+jpBasraEast right 40 16
+jpBasraOffice up 593 8
+jpBasraDesk up 49 16
+jpBasraClerk left 42 8
+jpBasraAsk j 164
+jpBasraMenu j 172
+jpBasraFace up 34 7
+jpBasraHello j 172
+jpBasraChoices j 163
+jpBasraOfficer right 33 7
+jpBasraFront up 35 7
+jpBasraWelcome j 162
+jpBasraOption j 167
+jpIraqDown down 40
+jpIraqSupply j 179
+jpIraqPrice j 170
+jpIraqPaid j 171
+jpIraqReady j 166
+jpIraqDepart j 181
+jpIraqCast j 190
+jpIraqOcean - 167
+jpOilReach up 28 8
+jpOilNorth up 13 6
+jpOilCmd j 133
+jpOilFlag right+j 140 9
+jpOilReset k 29
+jpOilExit k 14
+jpOilAgain up 7 5
+jpOilAction j 157
+jpOilCancel k 9 4
+jpOilSea j 140
+jpOilLand right+j 121 9
+jpOilNE right 33 7
+jpOilE right 33 7
+jpOilSE right 33 7
+jpOilWalk j 161
+jpOilVillage j 170
+jpOilParty0Find down 33
+jpOilParty0Treat down 33
+jpOilParty0Food j 161
+jpOilParty0Pay j 174
+jpOilParty0Back j 170
+jpOilParty1Find down 33
+jpOilParty1Treat down 33
+jpOilParty1Food j 161
+jpOilParty1Pay j 174
+jpOilParty1Back j 170
+jpOilParty2Find down 33
+jpOilParty2Treat down 33
+jpOilParty2Food j 161
+jpOilParty2Pay j 174
+jpOilParty2Back j 170
+jpOilParty3Find down 33
+jpOilParty3Treat down 33
+jpOilParty3Food j 161
+jpOilParty3Pay j 174
+jpOilParty3Back j 170
+
+jpOilSeek down 34
+jpOilExplore j 167
+jpOilCard j 185
+jpOilFinish j 177
+jpOilSail j 146
+jpOilReady j 16 6
+jpOilSouth down 62 8
+jpIraqTurn down 67 8
+jpIraqEast right 108 8
+jpIraqExit down 55 8
+jpIraqGulf right 70 8
+jpIraqGulfS down 118 8
+jpIraqGulfE right 116 8
+jpIraqFars down 136 8
+jpIraqQatar down 212 8
+jpIraqDubai right 259 8
+jpIraqRun down 98 8
+jpIraqPass right 229 8
+jpGulfSw down 41 8
+jpGulfSe right 246 8
+jpShirafSouth down 87 8
+jpShirafEast right 190 8
+jpShirafSouthEast right 65 8
+jpShirafUp up 53 8
+jpShirafOut right 140 8
+jpGulfOut right 331 8
+jpOmanSouth down 689 8
+jpArabOut right 296 8
+jpArabReturn down 967 8
+jpReturnWest left 768 8
+jpReturnSouth down 573 8
+jpReturnAden left 105 8
+jpReturnAdenN up 94 8
+jpAdenNews - 163
+jpAdenSight j 81 5
+jpAdenAsk up 155 8
+jpAdenDock j 186
+jpAdenEntry j 400
+jpAdenTown - 365
+jpAdenPier up 542 8
+jpAdenDesk up 38 16
+jpAdenHello j 166
+jpAdenMenu j 178
+jpAdenDown down 40
+jpAdenSupply j 179
+jpAdenPrice j 170
+jpAdenPaid j 171
+jpAdenReady j 166
+jpAdenDepart j 181
+jpAdenCast j 190
+jpAdenOcean - 167
+jpAdenExit right 303 8
+jpEastAfrica down 1302 8
+jpAugPay j 35 6
+jpAfricaTropic down 1507 8
+jpMadagascar down 836 8
+jpAfricaClear right 137 8
+jpAfricaCape down 922 8
+jpOutWest left 1751 8
+jpOutLine left 348 8
+jpOutCape up 64 8
+jpOutReach left 71 8
+jpOutDock up 113 8
+jpOutLand up 146 8
+jpOutYes j 175
+jpOutPort j 728
+jpOutOffice up 533 8
+jpOutDesk up 42 24
+jpOutTalk j 175
+jpOutMenu j 174
+jpOutDown down 40
+jpOutSupply j 179
+jpOutPrice j 170
+jpOutPaid j 171
+jpOutReady j 166
+jpOutDepart j 181
+jpOutCast j 190
+jpOutOcean - 167
+jpOutOfCape down 90 8
+jpAltWest left 1143 8
+jpWideCape left 1464 8
+jpAtlanticNorth up 1428 8
+jpOffNorth up 898 8
+jpWideWarn j 383 6
+jpWideHit j 712 6
+jpWideSafe j 17 4
+jpWideToNorth up 910 8
+jpWidePay j 41 6
+jpWideBiscay up 1538 8
+jpWideBordeaux up 504 8
+jpWideFrance right 869 8
+jpFranceTurn down 131 8
+jpFranceTowards right 153 8
+jpFranceDown down 18 7
+jpFranceBerth right 52 8
+jpFranceDock down 172 8
+jpFranceCorrect left 6 4
+jpFranceLand down 158 7
+jpFranceMoor down 172 8
+jpFranceYes j 279
+jpFranceEnter j 483
+jpFranceQuay right 48 96
+jpFranceDoorStep up 111 104
+jpFranceCollector up 581 8
+jpOilWelcome j 199
+jpOilChoice down 36
+jpOilReport j 160
+jpOilList j 200
+jpOilItem j 200
+jpOilStory j 167
+jpOilPay j 196
+jpOilDeal j 179
+jpOilClose k 340
+jpFranceToYard down 47 88
+jpFranceYardLeft left 35 40
+jpFranceYard up 507 8
+jpFranceYardStep left 42 7
+jpFranceYardDoor up 590 8
+jpFranceCounter up 37 32
+jpFranceShipAsk j 162
+jpFranceShipMenu j 179
+jpFranceNew j 159
+jpFranceNewList j 172
+jpFranceNextPage right 46 8
+jpFrancePinnace j 202
+jpFranceTimber j 204
+jpFranceWood j 189
+jpTeak j 184
+jpTeakQuote j 189
+jpFranceName j 182
+jpNameStart j 117
+jpNameFirst j 126
+jpNameEnd start 102
+jpNameCursor right 40 7
+jpNameGlyph j 86
+jpNameColumn left 35 7
+jpNameKana down 38 7
+jpNameKanji down 38 7
+jpNameEnglish down 38 7
+jpNameDecide down 38 7
+jpNameFinal down 33 7
+jpNameFinish j 191
+jpNameConfirm j 213
+jpPinnaceCrew j 198
+jpPinnaceGuns j 180
+jpPinnaceDays j 195
+jpPinnaceOk j 191
+jpPinnaceExit k 174
+jpFranceYardOut down 498 8
+jpFranceRoute down 36 16
+jpFranceInnRoad left 42 104
+jpFranceInnWalk up 38 32
+jpFranceInn up 576 8
+jpFRBench right 35 32
+jpFRExit down 525 48
+jpFRRoad down 35 16
+jpFRInn left 41 104
+jpFRWake up 32 32
+jpFRLodge up 531 8
+jpFRDesk up 46 32
+jpFRAsk j 172
+jpFRBed j 181
+jpFRKeeper right 36 8
+jpFRUp up 34 7
+jpFRHello j 167
+jpFRMenu j 183
+jpFRRoom down 35 7
+jpFRSelect j 173
+jpFRPay j 185
+jpFRNight j 808
+room2Door up 523 8
+room2Desk up 36 8
+room2Right right 32 8
+room2Face up 35 7
+room2Hello j 167
+room2Menu j 166
+room2Select down 35 7
+room2Bed j 181
+room2Pay j 191
+room2Day j 737
+room3Door up 523 8
+room3Desk up 36 8
+room3Right right 32 8
+room3Face up 35 7
+room3Hello j 167
+room3Menu j 166
+room3Select down 35 7
+room3Bed j 181
+room3Pay j 191
+room3Day j 737
+room4Door up 523 8
+room4Desk up 36 8
+room4Right right 32 8
+room4Face up 35 7
+room4Hello j 167
+room4Menu j 166
+room4Select down 35 7
+room4Bed j 181
+room4Pay j 191
+room4Day j 737
+room5Door up 523 8
+room5Desk up 36 8
+room5Right right 32 8
+room5Face up 35 7
+room5Hello j 167
+room5Menu j 166
+room5Select down 35 7
+room5Bed j 181
+room5Pay j 191
+room5Day j 737
+room6Door up 523 8
+room6Desk up 36 8
+room6Right right 32 8
+room6Face up 35 7
+room6Hello j 167
+room6Menu j 166
+room6Select down 35 7
+room6Bed j 181
+room6Pay j 191
+room6Day j 737
+room7Door up 523 8
+room7Desk up 36 8
+room7Right right 32 8
+room7Face up 35 7
+room7Hello j 167
+room7Menu j 166
+room7Select down 35 7
+room7Bed j 181
+room7Pay j 191
+room7Day j 737
+room8Door up 523 8
+room8Desk up 36 8
+room8Right right 32 8
+room8Face up 35 7
+room8Hello j 167
+room8Menu j 166
+room8Select down 35 7
+room8Bed j 181
+room8Pay j 191
+room8Day j 737
+room9Door up 523 8
+room9Desk up 36 8
+room9Right right 32 8
+room9Face up 35 7
+room9Hello j 167
+room9Menu j 166
+room9Select down 35 7
+room9Bed j 181
+room9Pay j 191
+room9Day j 737
+room10Door up 523 8
+room10Desk up 36 8
+room10Right right 32 8
+room10Face up 35 7
+room10Hello j 167
+room10Menu j 166
+room10Select down 35 7
+room10Bed j 181
+room10Pay j 191
+room10Day j 737
+room11Door up 523 8
+room11Desk up 36 8
+room11Right right 32 8
+room11Face up 35 7
+room11Hello j 167
+room11Menu j 166
+room11Select down 35 7
+room11Bed j 181
+room11Pay j 191
+room11Day j 737
+room12Door up 523 8
+room12Desk up 36 8
+room12Right right 32 8
+room12Face up 35 7
+room12Hello j 167
+room12Menu j 166
+room12Select down 35 7
+room12Bed j 181
+room12Pay j 191
+room12Day j 737
+room13Door up 523 8
+room13Desk up 36 8
+room13Right right 32 8
+room13Face up 35 7
+room13Hello j 167
+room13Menu j 166
+room13Select down 35 7
+room13Bed j 181
+room13Pay j 191
+room13Day j 737
+room14Door up 523 8
+room14Desk up 36 8
+room14Right right 32 8
+room14Face up 35 7
+room14Hello j 167
+room14Menu j 166
+room14Select down 35 7
+room14Bed j 181
+room14Pay j 191
+room14Day j 737
+room15Door up 523 8
+room15Desk up 36 8
+room15Right right 32 8
+room15Face up 35 7
+room15Hello j 167
+room15Menu j 166
+room15Select down 35 7
+room15Bed j 181
+room15Pay j 191
+room15Day j 737
+room16Door up 523 8
+room16Desk up 36 8
+room16Right right 32 8
+room16Face up 35 7
+room16Hello j 167
+room16Menu j 166
+room16Select down 35 7
+room16Bed j 181
+room16Pay j 191
+room16Day j 737
+room17Door up 523 8
+room17Desk up 36 8
+room17Right right 32 8
+room17Face up 35 7
+room17Hello j 167
+room17Menu j 166
+room17Select down 35 7
+room17Bed j 181
+room17Pay j 191
+room17Day j 737
+room18Door up 523 8
+room18Desk up 36 8
+room18Right right 32 8
+room18Face up 35 7
+room18Hello j 167
+room18Menu j 166
+room18Select down 35 7
+room18Bed j 181
+room18Pay j 191
+room18Day j 737
+room19Door up 523 8
+room19Desk up 36 8
+room19Right right 32 8
+room19Face up 35 7
+room19Hello j 167
+room19Menu j 166
+room19Select down 35 7
+room19Bed j 181
+room19Pay j 191
+room19Day j 737
+room20Door up 523 8
+room20Desk up 36 8
+room20Right right 32 8
+room20Face up 35 7
+room20Hello j 167
+room20Menu j 166
+room20Select down 35 7
+room20Bed j 181
+room20Pay j 191
+room20Day j 737
+room21Door up 523 8
+room21Desk up 36 8
+room21Right right 32 8
+room21Face up 35 7
+room21Hello j 167
+room21Menu j 166
+room21Select down 35 7
+room21Bed j 181
+room21Pay j 191
+room21Day j 737
+room22Door up 523 8
+room22Desk up 36 8
+room22Right right 32 8
+room22Face up 35 7
+room22Hello j 167
+room22Menu j 166
+room22Select down 35 7
+room22Bed j 181
+room22Pay j 191
+room22Day j 737
+room23Door up 523 8
+room23Desk up 36 8
+room23Right right 32 8
+room23Face up 35 7
+room23Hello j 167
+room23Menu j 166
+room23Select down 35 7
+room23Bed j 181
+room23Pay j 191
+room23Day j 737
+room24Door up 523 8
+room24Desk up 36 8
+room24Right right 32 8
+room24Face up 35 7
+room24Hello j 167
+room24Menu j 166
+room24Select down 35 7
+room24Bed j 181
+room24Pay j 191
+room24Day j 737
+room25Door up 523 8
+room25Desk up 36 8
+room25Right right 32 8
+room25Face up 35 7
+room25Hello j 167
+room25Menu j 166
+room25Select down 35 7
+room25Bed j 181
+room25Pay j 191
+room25Day j 737
+room26Door up 523 8
+room26Desk up 36 8
+room26Right right 32 8
+room26Face up 35 7
+room26Hello j 167
+room26Menu j 166
+room26Select down 35 7
+room26Bed j 181
+room26Pay j 191
+room26Day j 737
+room27Door up 523 8
+room27Desk up 36 8
+room27Right right 32 8
+room27Face up 35 7
+room27Hello j 167
+room27Menu j 166
+room27Select down 35 7
+room27Bed j 181
+room27Pay j 191
+room27Day j 737
+room28Door up 523 8
+room28Desk up 36 8
+room28Right right 32 8
+room28Face up 35 7
+room28Hello j 167
+room28Menu j 166
+room28Select down 35 7
+room28Bed j 181
+room28Pay j 191
+room28Day j 737
+room29Door up 523 8
+room29Desk up 36 8
+room29Right right 32 8
+room29Face up 35 7
+room29Hello j 167
+room29Menu j 166
+room29Select down 35 7
+room29Bed j 181
+room29Pay j 191
+room29Day j 737
+room30Door up 523 8
+room30Desk up 36 8
+room30Right right 32 8
+room30Face up 35 7
+room30Hello j 167
+room30Menu j 166
+room30Select down 35 7
+room30Bed j 181
+room30Pay j 191
+room30Day j 737
+room31Door up 523 8
+room31Desk up 36 8
+room31Right right 32 8
+room31Face up 35 7
+room31Hello j 167
+room31Menu j 166
+room31Select down 35 7
+room31Bed j 181
+room31Pay j 191
+room31Day j 737
+room32Door up 523 8
+room32Desk up 36 8
+room32Right right 32 8
+room32Face up 35 7
+room32Hello j 167
+room32Menu j 166
+room32Select down 35 7
+room32Bed j 181
+room32Pay j 191
+room32Day j 737
+room33Door up 523 8
+room33Desk up 36 8
+room33Right right 32 8
+room33Face up 35 7
+room33Hello j 167
+room33Menu j 166
+room33Select down 35 7
+room33Bed j 181
+room33Pay j 191
+room33Day j 737
+room34Door up 523 8
+room34Desk up 36 8
+room34Right right 32 8
+room34Face up 35 7
+room34Hello j 167
+room34Menu j 166
+room34Select down 35 7
+room34Bed j 181
+room34Pay j 191
+room34Day j 737
+jpGetRoad down 38 32
+jpGetWharf right 40 104
+jpGetStep up 43 16
+jpGetYard up 582 8
+jpGetDesk up 41 32
+jpGetShip j 201
+jpGetOrder j 217
+jpGetTake j 202
+jpGetApprove j 208
+jpGetYes j 201
+jpGetDone j 205
+jpBroker up 36
+jpBroker2 up 36
+jpBroker3 up 36
+jpBrokerAsk j 188
+jpBrokerList j 197
+jpBrokerHermes j 207
+jpBrokerOk j 180
+jpBrokerOffer j 181
+jpTransferList j 183
+jpTransferShip j 177
+jpTransferYes j 178
+jpDismissCrew j 194
+jpDismissPrice j 178
+jpSold j 188
+jpSoldBack k 165
+jpSoldExit down 435 45
+boRoad left 35 32
+boTurn up 35 48
+boEast left 35 32
+boTavern up 632 8
+boTavStep down 32 8
+boTavPath left 37 24
+boTavDoor up 721 8
+boCounter left 39 24
+boKeeper up 44 40
+boHi j 190
+boMenu j 179
+boCrew down 38
+boTalk j 182
+boHire j 191
+boCrewYes j 188
+boCrewTry j 183
+boCrewAmount j 179
+boCrewMax down 38 8
+boCrew8 down 33
+boCrew7 down 33
+boCrew6 down 33
+boCrew5 down 33
+boCrewPay j 181
+boCrewAye j 183
+boCrewAdd1 up 34
+boCrewAdd2 up 34
+boCrewAdd3 up 34
+boCrewAdd4 up 34
+boCrewAdd5 up 34
+boCrewPaid j 186
+boCrewFinish j 173
+boCrewClose j 175
+boCrewMenu j 177
+boCrewAgain j 180
+boCrewNum j 181
+boCrewN1 up 34
+boCrewN2 up 34
+boCrewN3 up 34
+boCrewN4 up 34
+boCrewN5 up 34
+boCrewNYes j 231
+boConfirmYes left 40
+boConfirmPick j 263
+boAllDone k 174
+boAllReturn k 140
+boAllExit down 523 53
+boDoorNear right 35 24
+boDoorExit down 535 8
+boWharf right 40 32
+boQuay down 43 64
+boPierStep left 37 24
+boPier up 562 8
+boPierDesk up 48 32
+boPierAsk j 176
+boPierMenu j 168
+boDown down 40
+boSupply j 179
+boPrice j 170
+boPaid j 171
+boReady j 166
+boDepart j 181
+boCast j 190
+boOcean - 167
+boN up 48 7
+boSea left 454 8
+boWest left 481 7
+boSouth down 780 8
+boStrait right 713 8
+boTurnS down 23 7
+boPass right 518 8
+boStraitPass right 116 7
+boBalearic up 229 8
+boSpain right 283 8
+boCatalan up 229 8
+boOffshore left 78 7
+boBcnUp up 274 8
+boBcnTurn right 26 7
+boBcnDock up 58 7
+bcnDock up 100 7
+boBcnEntry j 447
+boBcnTown j 476
+bWest left 37 24
+bNorth up 46 48
+bCross left 44 88
+bLong up 41 88
+bMaster up 593 8
+bLearn down 36
+bTuition j 185
+bQuote j 187
+bAsk j 185
+bPay j 190
+bDone j 229
+bContract j 184
+bSign j 196
+bConfirm j 181
+bLearned j 184
+bSigned j 224
+bDismiss k 186
+bExit down 489 61
+bRevisit up 601 8
+bReport j 185
+bChoose down 38
+bPick down 37
+bRpt1 j 177
+bRpt2 j 177
+bRpt3 j 177
+bLeave k 488
+bSouth down 43 88
+bEast right 35 88
+bDock down 38 48
+bWalk right 36 24
+bPier up 536 8
+bCounter up 41 32
+bAct j 161
+bMenu j 177
+bcnDown down 40
+bcnSupply j 179
+bcnPrice j 170
+bcnPaid j 171
+bcnReady j 166
+bcnDepart j 181
+bcnCast j 190
+bcnOcean - 167
+medSouth down 461 8
+medEast right 880 7
+medOpen right 739 8
+medClear j 139
+medCross right 1178 7
+medSalary j 152
+medFurther down 386 7
+medEastRun right 521 7
+medToCrete right 786 7
+medGreece up 312 7
+medCrete left 211 7
+medAegean up 327 7
+medAegEast right 296 7
+medRise up 374 7
+medHelmS down 128 8
+medHelmE right 287 7
+medIsleUp up 444 7
+medIsleE right 22 7
+medNorthSea up 43 7
+medChannel right 189 7
+medBend down 24 7
+medMarmara right 213 7
+medBosphorusN up 138 7
+medMorning - 136
+medBosphorus left 46 7
+medChannelN up 111 7
+medNearTown right 22 7
+medKnock up 79 7
+jpIstanbul up 87 7
+istYes j 433
+istArrival j 495
+istRoad right 38 8
+istSouth down 39 64
+istWest left 39 16
+istDoor up 37 8
+istTavern up 658 8
+istSalim1 j 215
+istSalim2 j 215
+istSalim3 j 215
+istRumor j 184
+istRoad2 right 34 32
+istSouth2 down 37 56
+istWest2 left 36 24
+istDoor2 up 37 8
+istTavern2 up 671 8
+jpSalim1 j 216
+jpSalim2 j 216
+jpSalim3 j 216
+jpSalim4 j 225
+jpSalim5 j 652
+istOut down 545 69
+istInnRoad left 36 32
+istInn up 641 8
+istMid right 38 40
+istOutside down 554 71
+istInnWalk left 36 32
+istLodge up 645 8
+jpAliInn1 j 205
+jpAliInn2 j 205
+jpAliInn3 j 205
+jpAliInn4 j 209
+jpAliInn5 j 209
+jpAliInn6 j 209
+jpAliInn7 j 209
+jpAliInn8 j 209
+jpAliInn9 j 209
+jpAliInn10 j 701
+istLodgeExit down 526 32
+istLodgeStep down 42 8
+istWharf right 41 48
+istPierRoad up 36 64
+istPierTurn left 39 8
+istPier up 593 8
+istDesk up 39 24
+istClerk j 169
+istMenu j 184
+istDown down 40
+istSupply j 179
+istPrice j 170
+istPaid j 171
+istReady j 166
+istDepart j 181
+istCast j 190
+istOcean - 167
+istWestSea left 157 7
+istSouthSea down 48 7
+istChannel left 176 7
+istBend left 87 8
+istAegean down 295 7
+istEastIsle down 246 7
+istDownNile down 611 7
+istAround right 130 8
+istEgypt down 504 7
+nileEast right 183 7
+nileSouth down 103 7
+nileCloser down 52 7
+nileReach down 53 7
+nileHello j 177
+nileAsk down 123 7
+rsWest left 75 7
+rsLanding left 92 7
+rsMenu j 143
+rsFlag right+j 137 10
+rsWalk j 168
+rsEnter j 173
+rsCmd j 147
+rsLand right+j 128 9
+rsNW left 38 7
+rsW left 39 8
+rsShore j 171
+rsStart j 172
+rs0Find down 33
+rs0Treat down 33
+rs0Food j 161
+rs0Pay j 174
+rs0Back j 170
+
+rsDown down 36
+rsExplore j 171
+rsCard j 181
+rsReturn j 154
+rsDone j 169
+rsSail j 168
+egyptMouth up 64 7
+egyptDelta right 87 7
+egyptToRiver right 14 7
+egyptRiver down 459 7
+egyptFalls down 535 7
+egyptBend right 114 7
+egyptNext down 425 7
+egyptTurn left 76 7
+egyptS down 456 7
+egyptInner right 286 7
+egyptTurnN up 132 7
+egyptTurnRight right 96 7
+crocNews j 1 4
+crocMenu j 140
+crocFlag right+j 139 9
+crocNE right 36 7
+crocE right 37 7
+crocWalk j 178
+crocNo k 124
+crocBack j 139
+crocCmd j 148
+crocAim right+j 131 9
+crocAimNE right 35 7
+crocAshore j 167
+crocEnter j 165
+croc0Find down 33
+croc0Treat down 33
+croc0Food j 161
+croc0Pay j 174
+croc0Back j 170
+croc1Find down 33
+croc1Treat down 33
+croc1Food j 161
+croc1Pay j 174
+croc1Back j 170
+croc2Find down 33
+croc2Treat down 33
+croc2Food j 161
+croc2Pay j 174
+croc2Back j 170
+
+crocDown down 36
+crocExplore j 171
+crocCard j 181
+crocReturn j 154
+crocDone j 169
+crocSail j 168
+nubiaHead down 284 7
+nubiaTurn left 180 7
+nubiaSouth down 232 7
+nubiaNews j 1 4
+nubiaMenu j 145
+nubiaFlag right+j 137 10
+nubiaE right 39 8
+nubiaSE right 39 8
+nubiaS right 39 8
+nubiaWalk j 168
+nubiaEnter j 165
+nubia0Find down 33
+nubia0Treat down 33
+nubia0Food j 161
+nubia0Pay j 174
+nubia0Back j 170
+nubia1Find down 33
+nubia1Treat down 33
+nubia1Food j 161
+nubia1Pay j 174
+nubia1Back j 170
+nubia2Find down 33
+nubia2Treat down 33
+nubia2Food j 161
+nubia2Pay j 174
+nubia2Back j 170
+
+nubiaDown down 36
+nubiaExplore j 171
+nubiaCard j 181
+nubiaReturn j 154
+nubiaDone j 169
+nubiaSail j 165
+nileLong down 665 7
+nileSplit left 56 7
+nileDown down 655 7
+nileHead down 526 7
+victoriaEast right 65 7
+victoriaSouth down 264 7
+victoriaTurn right 89 7
+victoriaDown down 216 7
+victoriaSlide right 57 7
+victoriaPool down 106 7
+victoriaReach left 122 7
+vicMenu j 156
+vicFlag right+j 134 10
+vicSW right 36 7
+vicW right 36 7
+vicNW right 36 7
+vicWalk j 168
+vicBack k 5 4
+vicReach left 138 7
+vicOpen j 152
+vicLand right+j 130 9
+vicTurn1 right 36 7
+vicTurn2 right 36 7
+vicTurn3 right 36 7
+vicConfirm j 178
+vicEnter j 167
+vic0Find down 33
+vic0Treat down 33
+vic0Food j 161
+vic0Pay j 174
+vic0Back j 170
+vic1Find down 33
+vic1Treat down 33
+vic1Food j 161
+vic1Pay j 174
+vic1Back j 170
+
+vicDown down 36
+vicExplore j 171
+vicCard j 181
+vicReturn j 154
+vicDone j 169
+vicSail j 168
+vicEast right 101 7
+vicNorth up 224 7
+vicExit left 129 7
+nileReturn up 625 7
+vicExit2 left 152 7
+nileReturn2 up 710 7
+vicWestFork left 92 7
+nileReturn3 up 724 7
+riverRetreat up 678 7
+riverNileN up 529 7
+riverNileTurn right 56 7
+riverUpper up 548 7
+riverNorthbound up 209 7
+riverSun right 168 7
+riverAbyss up 360 7
+riverCrocs left 260 7
+riverCrocsDown down 166 7
+riverCrocsWest left 187 7
+riverUpstream up 472 7
+riverDelta up 357 7
+riverDeltaW left 151 7
+riverDeltaRise up 640 7
+riverSalary j 7 4
+riverDeltaE right 55 7
+riverNorthDelta up 335 7
+riverWestDelta left 146 7
+riverNorthDelta2 up 579 7
+alexWest left 63 7
+alexSouth down 329 7
+alexDock down 123 7
+alexEnter j 474
+alexTown j 461
+alexPier up 541 7
+alexSecond j 481
+alexThird j 478
+alexOffice up 567 8
+alexDesk up 46 24
+alexHello j 174
+alexMenu j 181
+alexDown down 40
+alexSupply j 179
+alexPrice j 170
+alexPaid j 171
+alexReady j 166
+alexDepart j 181
+alexCast j 190
+alexOcean - 167
+alexOff up 161 7
+alexWestSea left 1085 8
+libyaOff up 241 7
+libyaWest left 1349 7
+libyaStrait up 616 7
+sicilyWest left 1162 7
+iberiaE right 152 7
+iberiaN up 511 7
+iberiaTurn right 32 7
+iberiaDock up 106 7
+iberiaKnock up 87 7
+ibYes j 433
+ibTown j 479
+ibWest left 37 24
+ibNorth up 46 48
+ibCross left 44 88
+ibLong up 41 88
+ibMaster up 593 8
+ibSelect down 38
+ibPick down 37
+ibReport1 j 177
+ibReport2 j 177
+ibReport3 j 177
+ibReport4 j 177
+ibLeave k 488
+ibSouth down 43 88
+ibEast right 35 88
+ibDock down 38 48
+ibWalk right 36 24
+ibPier up 536 8
+ibCounter up 41 32
+ibAct j 161
+ibMenu j 177
+ibDown down 40
+ibSupply j 179
+ibPrice j 170
+ibPaid j 171
+ibReady j 166
+ibDepart j 181
+ibCast j 190
+ibOcean - 167
+ibGo down 550 7
+vlWest left 163 7
+vlNear - 80
+vlNorth up 137 7
+vlAim - 76
+vlTurn left 68 7
+vlKnock left 87 7
+vlUp up 37 7
+vlTouch left 83 7
+vlYes j 477
+vlTown j 466
+vlMsg j 110
+vlBack k 110
+vlAt left 117 8
+vlEnter j 480
+vlArrival j 491
+vlPath left 39 32
+vlRoad down 41 48
+vlWalk left 38 40
+vlShop up 486 8
+vlDesk up 42 32
+vlAct j 175
+vlMenu j 157
+vlBuy j 168
+vlItem j 174
+vlJuice j 171
+vlAsk j 166
+vlConfirm j 169
+vlPaid j 171
+vlAgain j 166
+vlCost j 162
+vlSecond j 169
+vlList j 166
+vlOut k 175
+vlClose k 211
+vlDoor down 478 40
+vlTavernWay down 43 40
+vlTavern up 516 8
+vlAside left 38 16
+vlSide down 38 40
+vlBar right 39 16
+vlIn up 529 8
+vlUpBar up 41 48
+vlTalk j 165
+vlChoice j 162
+vlHire down 39
+vlAskMen j 168
+vlMen j 190
+vlYesMen j 184
+vlAmount j 177
+vlPick j 166
+vlOne up 42
+vlPay j 174
+vlAdd up 43
+vlHired j 178
+vlEnd j 170
+vlDone k 173
+vlFive down 43
+vlKeep j 185
+vlSet j 184
+vlSet2 j 174
+vlChoose j 181
+vlNum1 up 42
+vlNum2 up 42
+vlNum3 up 42
+vlNum4 up 42
+vlNum5 up 42
+vlOK5 j 187
+vlOK6 j 184
+vlLeaveHire k 189
+vlExitHire j 179
+vlEndHire k 170
+vlWalkOut down 507 64
+vlBye k 184
+vlExit down 533 68
+vlLeft left 40 16
+vlAbove up 44 40
+vlRight right 41 56
+vlTop up 40 48
+vlReturn right 42 32
+vlPier up 517 8
+vlCounter up 43 40
+vlHello j 167
+vlOptions j 172
+vlSupDown down 40
+vlSupSupply j 179
+vlSupPrice j 170
+vlSupPaid j 171
+vlSupReady j 166
+vlSupDepart j 181
+vlSupCast j 190
+vlSupOcean - 167
+vlSouth down 411 7
+vlDepth - 58
+vlCape left 471 7
+vlBend down 35 7
+vlStrait left 894 7
+vlAtlantic up 1174 7
+vlFrance right 794 7
+vlWage j 571
+vlBay down 424 7
+vlBayN up 52 7
+vlBayW left 292 7
+vlBayS down 317 7
+vlBayFix up 42 7
+vlBiscay right 483 7
+vlFloat - 50
+vlToDock down 57 7
+vlStop down 99 7
+nvYes j 391
+nvTown j 483
+nvRoad right 48 96
+nvPath up 131 104
+nvCollector up 562 8
+nvWelcome j 173
+nvChoice down 43
+nvFirstReport j 195
+nvFirstList j 195
+nvFirstItem j 195
+nvFirstStory j 195
+nvFirstPay j 195
+nvFirstDeal j 195
+nvPick2 down 43
+nvNextReport j 195
+nvNextList j 195
+nvNextItem j 195
+nvNextStory j 195
+nvNextPay j 195
+nvNextDeal j 195
+nvPick3 down 43
+nvThirdReport j 195
+nvThirdList j 195
+nvThirdItem j 195
+nvThirdStory j 195
+nvThirdPay j 195
+nvThirdDeal j 195
+nvPick4 down 43
+nvVicReport j 195
+nvVicList j 195
+nvVicItem j 195
+nvVicStory j 195
+nvVicPay j 195
+nvVicDeal j 195
+nvClose k 404
+nvToPort down 45 104
+nvWay left 38 96
+nvPier up 529 8
+nvDesk up 47 40
+nvHi j 184
+nvMenu j 170
+nvDown down 40
+nvSupply j 179
+nvPrice j 170
+nvPaid j 171
+nvReady j 166
+nvDepart j 181
+nvCast j 190
+nvOcean - 167
+nvWest left 831 7
+nvNW left 542 7
+nvNorth up 1364 7
+iceS down 167 7
+iceE right 813 7
+iceClear j 2 5
+iceFar right 551 7
+iceN up 1455 7
+iceNE right 2817 7
+icePole up 421 7
+icePayroll j 318
+iceRun right 2981 7
+iceHead up 630 7
+iceSlide - 152
+iceEast right 1817 7
+iceDelta - 1033
+iceAim - 179
+iceDock down 731 7
+iceNotice j 72
+iceMoor down 118 7
+iceEnter j 427
+iceLevel j 590
+icePort j 201
+iceOffice up 557 8
+iceDesk up 41 40
+iceHello j 176
+iceMenu j 182
+iceDown down 40
+iceSupply j 179
+icePrice j 170
+icePaid j 171
+iceReady j 166
+iceDepart j 181
+iceCast j 190
+iceOcean - 167
+polarRun up 786 7
+polarHead - 289
+polarEast right 441 7
+polarAim - 343
+polarSlide - 75
+polarShore up 267 7
+polarCheck right 23 7
+polarAway down 188 7
+polarChannel - 87
+polarDrift - 39
+polarSail right 1713 7
+polarWage j 785
+polarUp up 60 7
+polarLong right 2498 7
+polarLonger - 917
+polarTiksi - 209
+tkSouth down 1738 7
+tkTurn up 41 7
+tkBack - 17
+tkLeft left 47 7
+tkDrift - 157
+tkMoor left 137 7
+tkDock left 137 7
+tkEnter j 537
+tkOffice up 555 8
+tkDesk up 41 40
+tkHello j 176
+tkMenu j 182
+tkDown down 40
+tkSupply j 179
+tkPrice j 170
+tkPaid j 171
+tkReady j 166
+tkDepart j 181
+tkCast j 190
+tkOcean - 167
+tkAcross right 433 7
+tkNorth up 307 7
+tkLane down 43 7
+tkEast right 3482 7
+tkFar - 1871
+tkWage j 1457
+cowAim - 133
+cowSouth down 461 7
+cowGo - 261
+cowSee right 151 7
+cowDip down 49 7
+cowReach right 59 7
+cowNews j 27 4
+cowMenu j 156
+cowFlag right+j 142 10
+cowConfirm j 167
+cowEnter j 170
+cow0Find down 33
+cow0Treat down 33
+cow0Food j 161
+cow0Pay j 174
+cow0Back j 170
+cow1Find down 33
+cow1Treat down 33
+cow1Food j 161
+cow1Pay j 174
+cow1Back j 170
+cow2Find down 33
+cow2Treat down 33
+cow2Food j 161
+cow2Pay j 174
+cow2Back j 170
+cow3Find down 33
+cow3Treat down 33
+cow3Food j 161
+cow3Pay j 174
+cow3Back j 170
+cow4Find down 33
+cow4Treat down 33
+cow4Food j 161
+cow4Pay j 174
+cow4Back j 170
+
+cowDown down 36
+cowExplore j 171
+cowCard j 181
+cowReturn j 154
+cowDone j 169
+cowSail j 168
+nmEast right 1179 7
+nmLane left 107 7
+nmSouth down 905 7
+nmDown - 101
+nmSeek right 301 7
+nmNews j 24 4
+nmTouch up 87 7
+nmDock up 143 7
+nmEnter j 602
+nmOffice up 561 8
+nmGain j 474
+nmLanding j 466
+nmPier up 567 8
+nmDesk up 45 32
+nmRight right 39 8
+nmFace up 32 8
+nmHello j 172
+nmMenu j 178
+nomeDown down 40
+nomeSupply j 179
+nomePrice j 170
+nomePaid j 171
+nomeReady j 166
+nomeDepart j 181
+nomeCast j 190
+nomeOcean - 167
+pacLeft left 246 7
+pacLane right 64 7
+pacFix left 18 7
+pacSouth down 3229 7
+pacMore - 459
+pacAim up 142 7
+pacTurn down 26 7
+pacReach right 1043 7
+pacStorm j 61
+pacStormGo - 66
+pacGo - 7
+pacUp up 57 7
+pacNews j 43
+pacDock up 129 7
+pacEnter j 522
+pacQuit k 32
+pacTie up 133 7
+pacGoIn j 514
+pacRelief j 81
+pacMoor up 156 7
+pacArrival j 556
+pacOffice up 532 8
+pacOff k 58
+pacFace right 121 7
+pacConfirm right 110 7
+pacNorth up 41 7
+pacWest left 399 7
+pacAgain left 139 7
+pacYes j 522
+pacRoom up 513 8
+pacEscape k 107
+pacLeft2 left 141 8
+pacLeft3 left 135 8
+pacSet j 549
+pacHall up 516 8
+nrDesk up 45 32
+nrRight right 39 8
+nrFace up 32 8
+nrHello j 172
+nrMenu j 178
+nrDown down 40
+nrSupply j 179
+nrPrice j 170
+nrPaid j 171
+nrReady j 166
+nrDepart j 181
+nrCast j 190
+nrOcean - 167
+thSouth down 2867 7
+thSail j 2703
+thNear - 435
+thAlign - 200
+thAim right 149 7
+thFix left 76 7
+thUp up 212 7
+thRight right 35 7
+thTouch down 249 7
+thNews j 123
+thDock down 142 7
+thEnter j 507
+thQuay - 139
+thOffice up 529 8
+tahDesk up 45 32
+tahRight right 39 8
+tahFace up 32 8
+tahHello j 172
+tahMenu j 178
+tahDown down 40
+tahSupply j 179
+tahPrice j 170
+tahPaid j 171
+tahReady j 166
+tahDepart j 181
+tahCast j 190
+tahOcean - 167
+moaE right 112 7
+moaS down 1968 7
+moaW left 2032 7
+moaAim - 121
+moaEdge - 32
+moaNorth up 686 7
+moaNews j 14 4
+moaMenu j 158
+moaFlag right+j 144 10
+moaTurn1 left 48 7
+moaTurn2 left 47 7
+moaConfirm j 179
+moaEnter j 169
+moa0Find down 33
+moa0Treat down 33
+moa0Food j 161
+moa0Pay j 174
+moa0Back j 170
+moa1Find down 33
+moa1Treat down 33
+moa1Food j 161
+moa1Pay j 174
+moa1Back j 170
+moa2Find down 33
+moa2Treat down 33
+moa2Food j 161
+moa2Pay j 174
+moa2Back j 170
+moa3Find down 33
+moa3Treat down 33
+moa3Food j 161
+moa3Pay j 174
+moa3Back j 170
+moa4Find down 33
+moa4Treat down 33
+moa4Food j 161
+moa4Pay j 174
+moa4Back j 170
+moa5Find down 33
+moa5Treat down 33
+moa5Food j 161
+moa5Pay j 174
+moa5Back j 170
+moa6Find down 33
+moa6Treat down 33
+moa6Food j 161
+moa6Pay j 174
+moa6Back j 170
+moa7Find down 33
+moa7Treat down 33
+moa7Food j 161
+moa7Pay j 174
+moa7Back j 170
+moa8Find down 33
+moa8Treat down 33
+moa8Food j 161
+moa8Pay j 174
+moa8Back j 170
+moa9Find down 33
+moa9Treat down 33
+moa9Food j 161
+moa9Pay j 174
+moa9Back j 170
+moa10Find down 33
+moa10Treat down 33
+moa10Food j 161
+moa10Pay j 174
+moa10Back j 170
+moa11Find down 33
+moa11Treat down 33
+moa11Food j 161
+moa11Pay j 174
+moa11Back j 170
+moa12Find down 33
+moa12Treat down 33
+moa12Food j 161
+moa12Pay j 174
+moa12Back j 170
+
+moaDown down 36
+moaExplore j 171
+moaCard j 181
+moaReturn j 154
+moaDone j 169
+moaSail j 148
+waSouth down 389 7
+waWest left 253 7
+waAim right 31 7
+waNorth up 322 7
+waNews j 90
+waDock up 131 7
+waEnter j 580
+waClose k 121
+waMoor up 126 7
+waTown j 528
+waOffice up 532 8
+wangaDesk up 45 32
+wangaRight right 39 8
+wangaFace up 32 8
+wangaHello j 172
+wangaMenu j 178
+wangaDown down 40
+wangaSupply j 179
+wangaPrice j 170
+wangaPaid j 171
+wangaReady j 166
+wangaDepart j 181
+wangaCast j 190
+wangaOcean - 167
+glWest left 1551 7
+glPay j 653
+glAim right 63 7
+ glNorth up 282 7
+glNews j 128
+glMoor left 158 7
+glEnter j 526
+glQuit k 134
+glDock left 156 7
+glTown j 593
+glOffice up 533 8
+glDesk up 45 32
+glRight right 39 8
+glFace up 32 8
+glHello j 172
+glMenu j 178
+glDown down 40
+glSupply j 179
+glPrice j 170
+glPaid j 171
+glReady j 166
+glDepart j 181
+glCast j 190
+glOcean - 167
+aySouth down 191 7
+ayWest left 779 7
+ayAim - 10
+ayNorth up 773 7
+ayNews j 74
+ayMenu j 156
+ayFlag right+j 142 10
+ayTurn left 46 7
+ayConfirm j 165
+ayEnter j 173
+ay0Find down 33
+ay0Treat down 33
+ay0Food j 161
+ay0Pay j 174
+ay0Back j 170
+ay1Find down 33
+ay1Treat down 33
+ay1Food j 161
+ay1Pay j 174
+ay1Back j 170
+ay2Find down 33
+ay2Treat down 33
+ay2Food j 161
+ay2Pay j 174
+ay2Back j 170
+
+ayDown down 36
+ayExplore j 171
+ayCard j 181
+ayReturn j 154
+ayDone j 169
+aySail j 147
+auDown down 516 7
+auFurther - 157
+auEast right 1350 7
+auBend up 24 7
+auTasman right 584 7
+auNorth up 2167 7
+mpS down 73 7
+mpW left 478 7
+mpDip down 46 7
+mpWest left 274 7
+mpAim - 70
+mpUp up 151 7
+mpBend left 46 7
+mpNear up 108 7
+mpNews j 122
+mpDock up 141 7
+mpEnter j 579
+mpOff k 47
+mpDown down 83 7
+mpFace right 122 7
+mpMoor right 137 7
+mpTown j 579
+mpPier up 549 8
+mpClose k 134
+mpTie right 163 7
+mpIn j 651
+mpOffice up 519 8
+moresDesk up 45 32
+moresRight right 39 8
+moresFace up 32 8
+moresHello j 172
+moresMenu j 178
+moresDown down 40
+moresSupply j 179
+moresPrice j 170
+moresPaid j 171
+moresReady j 166
+moresDepart j 181
+moresCast j 190
+moresOcean - 167
+birdS down 91 7
+birdW left 555 7
+birdGo - 583
+birdFar - 293
+birdNorth up 325 7
+birdWage j 111
+birdIn right 222 7
+birdNews j 1 4
+birdMenu j 156
+birdFlag right+j 156 10
+birdDir0 right 41 7
+birdDir1 right 41 7
+birdConfirm j 171
+birdEnter j 178
+bird0Find down 33
+bird0Treat down 33
+bird0Food j 161
+bird0Pay j 174
+bird0Back j 170
+bird1Find down 33
+bird1Treat down 33
+bird1Food j 161
+bird1Pay j 174
+bird1Back j 170
+bird2Find down 33
+bird2Treat down 33
+bird2Food j 161
+bird2Pay j 174
+bird2Back j 170
+bird3Find down 33
+bird3Treat down 33
+bird3Food j 161
+bird3Pay j 174
+bird3Back j 170
+bird4Find down 33
+bird4Treat down 33
+bird4Food j 161
+bird4Pay j 174
+bird4Back j 170
+bird5Find down 33
+bird5Treat down 33
+bird5Food j 161
+bird5Pay j 174
+bird5Back j 170
+bird6Find down 33
+bird6Treat down 33
+bird6Food j 161
+bird6Pay j 174
+bird6Back j 170
+bird7Find down 33
+bird7Treat down 33
+bird7Food j 161
+bird7Pay j 174
+bird7Back j 170
+bird8Find down 33
+bird8Treat down 33
+bird8Food j 161
+bird8Pay j 174
+bird8Back j 170
+
+birdDown down 36
+birdExplore j 171
+birdCard j 181
+birdReturn j 154
+birdDone j 169
+birdSail j 35
+birdDip down 52 7
+birdSea left 913 7
+stoneBend right 22 7
+stoneSouth down 57 7
+stoneW left 956 7
+stoneWay - 409
+stoneDrift - 346
+stoneNorth up 698 7
+stoneNews j 24 4
+stoneMenu j 156
+stoneFlag right+j 141 10
+stoneConfirm j 165
+stoneEnter j 170
+sula0Find down 33
+sula0Treat down 33
+sula0Food j 161
+sula0Pay j 174
+sula0Back j 170
+sula1Find down 33
+sula1Treat down 33
+sula1Food j 161
+sula1Pay j 174
+sula1Back j 170
+sula2Find down 33
+sula2Treat down 33
+sula2Food j 161
+sula2Pay j 174
+sula2Back j 170
+sula3Find down 33
+sula3Treat down 33
+sula3Food j 161
+sula3Pay j 174
+sula3Back j 170
+sula4Find down 33
+sula4Treat down 33
+sula4Food j 161
+sula4Pay j 174
+sula4Back j 170
+
+sulaDown down 36
+sulaExplore j 171
+sulaCard j 181
+sulaReturn j 154
+sulaDone j 169
+sulaSail j 35
+sundaDown down 346 7
+sundaS down 611 7
+sundaTurn up 148 7
+sundaW left 721 7
+sundaReach - 233
+sundaDrift - 241
+sundaFix - 43
+sundaDock down 182 7
+sundaNews j 129
+sundaMoor down 160 7
+sundaEnter j 577
+sundaWalk down 39 8
+sundaEast right 48 104
+sundaRise up 42 8
+sundaYard up 566 8
+suLine left 37 16
+suDesk up 43 64
+suHello j 167
+suMenu j 175
+suStep right 42 8
+suFace up 42 8
+suTalk j 164
+suOpts j 181
+suFirst down 38
+suSecond down 42
+suRepair j 177
+suShip j 166
+suPrice j 182
+suPay j 184
+suDone k 174
+suOut k 144
+suBye k 166
+suRight right 44 8
+suWalkExit down 573 64
+suYardBack down 41 8
+suWest left 48 104
+suPierFront up 42 8
+suPier up 574 8
+suPortDesk up 45 32
+suPortRight right 39 8
+suPortFace up 32 8
+suPortHello j 172
+suPortMenu j 178
+suPortDown down 40
+suPortSupply j 179
+suPortPrice j 170
+suPortPaid j 171
+suPortReady j 166
+suPortDepart j 181
+suPortCast j 190
+suPortOcean - 167
+indianLeft left 1693 7
+indianW - 3267
+malNews j 126
+malDock left 152 7
+malEnter j 575
+malTown j 440
+malClear j 104
+malOff k 76
+malNorth up 173 7
+malMoor up 139 7
+malYes j 540
+malArrival j 524
+malPier up 559 8
+malWalk up 39 32
+malR right 42 8
+malFace up 46 8
+malHi j 171
+malMenu j 171
+malBack left 37 8
+malForward up 42 8
+malAsk j 171
+malChoice j 184
+malDown down 40
+malSupply j 179
+malPrice j 170
+malPaid j 171
+malReady j 166
+malDepart j 181
+malCast j 190
+malOcean - 167
+
+malEast right 193 7
+zaSouth down 2127 7
+zaWage j 54
+zaTurn left 129 7
+zaMore down 2189 7
+zaWest left 1914 7
+zaFix right 473 7
+zaNorth up 1181 7
+zaLeft left 71 7
+zaIn up 158 7
+zaDock up 169 7
+zaEnter j 585
+zaOffice up 564 8
+zaWalk up 39 32
+zaAsk j 171
+zaChoice j 184
+zaDown down 40
+zaSupply j 179
+zaPrice j 170
+zaPaid j 171
+zaReady j 166
+zaDepart j 181
+zaCast j 190
+zaOcean - 167
+capeWestRun left 2575 7
+atlanticRise up 2556 7
+atlanticHigh - 2242
+atlanticPay j 2449
+atlanticEast right 1272 7
+atS down 341 7
+atE right 729 7
+atN up 48 7
+atWay right 58 7
+atTurn down 91 7
+atDock down 163 7
+atTurnN up 119 7
+atTurnE right 79 7
+atSlide left 13 7
+atD down 142 7
+atMoor down 155 7
+atYes j 539
+atTown - 125
+atRoad right 48 96
+atPath up 131 104
+atCollector up 562 8
+atHiCol j 163
+atOneSel down 42
+atOneReport j 195
+atOneList j 195
+atOneItem j 195
+atOneStory j 195
+atOnePay j 195
+atOneDeal j 195
+atBirdSel down 42
+atBirdReport j 195
+atBirdList j 195
+atBirdItem j 195
+atBirdStory j 195
+atBirdPay j 195
+atBirdDeal j 195
+atStoneSel down 42
+atStoneReport j 195
+atStoneList j 195
+atStoneItem j 195
+atStoneStory j 195
+atStonePay j 195
+atStoneDeal j 195
+atMoaSel down 42
+atMoaReport j 195
+atMoaList j 195
+atMoaItem j 195
+atMoaStory j 195
+atMoaPay j 195
+atMoaDeal j 195
+atCowSel down 42
+atCowReport j 195
+atCowList j 195
+atCowItem j 195
+atCowStory j 195
+atCowPay j 195
+atCowDeal j 195
+atClose k 404
+atPort down 45 104
+atStreet left 38 96
+atPier up 529 8
+atDesk up 47 40
+atHi j 184
+atMenu j 170
+atDown down 40
+atSupply j 179
+atPrice j 170
+atPaid j 171
+atReady j 166
+atDepart j 181
+atCast j 190
+atOcean - 167
+
+atOut left 787 7
+atSouth down 669 7
+atCalm - 32
+atGib - 26
+atEast right 895 7
+atEastB - 233
+atEastC - 58
+atNorth up 303 7
+atIbBay right 181 7
+atIbSea - 24
+atIbClose up 370 7
+atIbKnock up 87 7
+atIbYes j 433
+atIbTown j 479
+atIbWest left 37 24
+atIbNorth up 46 48
+atIbCross left 44 88
+atIbLong up 41 88
+atIbMaster up 593 8
+atIbSelect down 38
+atIbPick down 37
+atIbReport1 j 177
+atIbReport2 j 177
+atIbReport3 j 177
+atIbReport4 j 177
+atIbLeave k 488
+atIbSouth down 43 88
+atIbEast right 35 88
+atIbDock down 38 48
+atIbWalk right 36 24
+atIbPier up 536 8
+atIbCounter up 41 32
+atIbAct j 161
+atIbMenu j 177
+atIbDown down 40
+atIbSupply j 179
+atIbPrice j 170
+atIbPaid j 171
+atIbReady j 166
+atIbDepart j 181
+atIbCast j 190
+atIbOcean - 167
+toAliSouth down 420 7
+toAliWest left 258 7
+toAliGib down 146 7
+toAliLine - 86
+toAliTrue - 15
+toAliOut left 1101 7
+toAliWestA - 180
+toAliAim - 24
+toAliCoast down 370 7
+toAliWage j 232
+toAliKnock down 109 7
+toAliYes j 370
+toAliTown j 475
+toAliQuit k 128
+toAliBack k 75
+toAliBump down 234 9
+toAliMoor down 111 8
+toAliDock j 372
+toAliStreet j 471
+toAliFirst up 591 8
+aliNav1 j 144
+aliNav2 j 144
+aliNav3 j 144
+aliNav4 j 144
+aliNav5 j 144
+aliNav6 j 144
+aliNav7 j 144
+aliNav8 j 144
+aliNav9 j 144
+aliNav10 j 144
+aliNav11 j 144
+aliNav12 j 144
+aliNav13 j 144
+aliNav14 j 144
+aliNav15 j 144
+aliNav16 j 144
+aliNav17 j 144
+aliNav18 j 144
+aliNav19 j 144
+aliNav20 j 144
+aliNav21 j 144
+aliNav22 j 144
+aliTail1 j 165
+aliTail2 j 165
+aliTail3 j 165
+aliTail4 j 165
+aliTail5 j 165
+aliTail6 j 165
+aliTail7 j 165
+aliTail8 j 165
+aliTail9 j 165
+toAliWalk up 39 32
+toAliAsk j 171
+toAliChoice j 184
+toAliDown down 40
+toAliSupply j 179
+toAliPrice j 170
+toAliPaid j 171
+toAliReady j 166
+toAliDepart j 181
+toAliCast j 190
+toAliOcean - 167
+msWest left 555 7
+msSouth down 3061 7
+msGale j 398
+msGaleNext j 412
+msStormEnd j 159
+msDeep down 2446 7
+msGaleTwo j 701
+msRecover j 409
+msEquator down 504 7
+msSouthC - 858
+msSouthD - 278
+msAtlantic right 3265 7
+msChannel up 1773 7
+msAfrica - 394
+msAshore - 231
+msTurn down 39 7
+msToMal left 355 7
+msPayroll j 314
+msMalNorth up 123 7
+msMalMoor up 119 7
+msMalYes j 460
+msMalLand j 535
+msMalClear k 132
+msMalOff k 72
+msMalBump up 154 7
+msMalTie up 114 7
+msMalDock j 503
+msMalTown j 550
+msStreetW left 55 32
+msStreetN up 52 80
+msStreetE right 43 24
+msYard up 520 8
+msOutPier down 593 24
+msLane right 43 16
+msRoad up 48 80
+msLaneW left 45 24
+msYardDoor up 553 8
+msOutAgain down 524 24
+msLaneD down 43 8
+msLaneL left 43 24
+msLaneN up 45 88
+msLaneR right 36 16
+msTryDoor up 541 8
+msKnock up 523 8
+msAtWall up 95 76
+msShop j 182
+msOpts j 170
+msDownA down 45
+msDownB down 44
+msRepair j 174
+msHull j 176
+msHullYes j 161
+msHullDone j 170
+msHullExit k 150
+msHullClose k 129
+msYardBye k 238
+msExitYard down 581 32
+msYL down 45 8
+msYW left 42 16
+msYS down 66 80
+msYE right 46 24
+msYN up 42 8
+msPier up 561 8
+msPWalk up 40 32
+msPR right 37 8
+msPF up 43 8
+msPL left 38 8
+msPT up 40 8
+msPAsk j 182
+msPMenu j 180
+msDown down 40
+msSupply j 179
+msPrice j 170
+msPaid j 171
+msReady j 166
+msDepart j 181
+msCast j 190
+msOcean - 167
+redEast right 710 7
+redEastB - 581
+redNorth up 1046 7
+redAden - 65
+redLine - 22
+redWest left 779 7
+redBend up 152 7
+redBendW left 52 7
+redReach up 126 7
+redReachW left 159 7
+redNews j 170
+redMoor left 163 7
+redDock left 112 7
+redYes j 557
+msTown j 512
+msBarS down 59 56
+msBarE right 47 40
+msBarN up 40 8
+msBar up 658 8
+msBar1 j 183
+msBar2 j 183
+msBar3 j 183
+msBar4 j 183
+msBar5 j 183
+msBar6 j 183
+msBarLeave k 206
+msBarCancel k 179
+msBarExit down 591 72
+msBarRight right 62 16
+msBarOut down 553 48
+msBarStreet down 562 8
+msBarEast right 44 8
+msBarGone down 514 16
+msBarDoor left 36 16
+msSquare down 512 8
+msTempleS down 43 8
+msTempleW left 44 40
+msTempleD down 68 64
+msTempleL left 56 48
+msTempleN up 50 8
+msTemple up 611 8
+msTempleWay down 51 48
+msTempleRoad left 41 40
+msTempleDoor up 46 8
+msPray up 552 8
+msPray1 j 171
+msPray2 j 171
+msPray3 j 171
+msPray4 j 171
+msPray5 j 171
+msPray6 j 171
+msPray7 j 171
+msPray8 j 171
+msPray9 j 171
+msPray10 j 171
+msPray11 j 171
+msPray12 j 171
+msPray13 j 171
+msPray14 j 171
+msMeetD down 43 24
+msMeetL left 76 96
+msMeetN up 42 8
+msAudience up 591 8
+msKing1 j 196
+msKing2 j 196
+msKing3 j 196
+msKing4 j 196
+msKing5 j 196
+msKing6 j 196
+msKing7 j 196
+msKing8 j 196
+msKing9 j 196
+msKing10 j 196
+msKing11 j 196
+msKing12 j 196
+msKing13 j 196
+msKing14 j 196
+msKing15 j 196
+msKing16 j 196
+msKing17 j 196
+msKing18 j 196
+msKing19 j 196
+msKing20 j 196
+msKing21 j 196
+msKing22 j 196
+msKing23 j 196
+msKing24 j 196
+msKing25 j 196
+msKing26 j 196
+msKing27 j 196
+msKing28 j 196
+msKing29 j 196
+msKing30 j 196
+msKing31 j 196
+msKing32 j 196
+msKing33 j 196
+msKing34 j 196
+msKing35 j 196
+msKing36 j 196
+msKing37 j 196
+msKing38 j 196
+msKing39 j 196
+msKing40 j 196
+msKing41 j 196
+msKing42 j 196
+msKing43 j 196
+msKing44 j 196
+msPlan up 630 8
+msPlan1 j 185
+msPlan2 j 185
+msPlan3 j 185
+msPlan4 j 185
+msPlan5 j 185
+msPlan6 j 185
+msPlan7 j 185
+msPlan8 j 185
+msThink up 652 8
+msThink1 j 188
+msThink2 j 188
+msThink3 j 188
+msThink4 j 188
+msThink5 j 188
+msThink6 j 188
+msThink7 j 188
+msThink8 j 188
+msThink9 j 188
+msPlanWait - 398
+msReturnD down 51 8
+msReturnE right 58 136
+msReturnN up 51 80
+msReturnR right 40 8
+msReturnU up 43 56
+msOffice up 588 8
+msHomeDesk up 63 24
+msHomeAsk j 172
+msHomeChoice j 155
+msHomeDown down 40
+msHomeSupply j 179
+msHomePrice j 170
+msHomePaid j 171
+msHomeReady j 166
+msHomeDepart j 181
+msHomeCast j 190
+msHomeOcean - 167
+msRedE right 191 7
+msRedS down 187 7
+msArabia right 791 7
+msIndian down 3248 7
+msSouthWest left 3976 7
+msPay j 2414
+msFarN up 3942 7
+msFarN2 - 693
+msEurope - 33
+msLisbon right 1755 7
+msLisMoor right 111 7
+msLisYes j 474
+msLisLand j 523
+msLisQuit k 149
+msLisBack k 47
+msLisKnock right 174 7
+msLisTie right 93 7
+msLisDock j 494
+msLisTown j 471
+msLisOff k 45
+msLisEast right 63 8
+msLisGo right 75 8
+msLisAgree j 612
+msLisNew right 79 8
+msLisStep right 74 7
+msLisCheck j 114
+msLisBounce right 89 8
+msLisArrive j 568
+msLisUp j 534
+msLisPromote j 544
+msLisFinish j 514
+msMotherLane right 41 32
+msMotherRoad up 44 48
+msMotherTurn right 39 16
+msMotherWalk up 42 48
+msMother up 693 8
+msReq1 j 199
+msReq2 j 199
+msReq3 j 199
+msReq4 j 199
+msReq5 j 199
+msReq6 j 199
+msReq7 j 199
+msReq8 j 199
+msReq9 j 199
+msReq10 j 199
+msReq11 j 199
+msReq12 j 199
+msReq13 j 199
+msReq14 j 199
+msReq15 j 199
+msReq16 j 199
+msReq17 j 199
+msReq18 j 199
+msReq19 j 199
+msReq20 j 199
+msReq21 j 199
+msReq22 j 199
+msReq23 j 199
+msReq24 j 199
+msReq25 j 199
+msReq26 j 199
+msReq27 j 199
+msReq28 j 611
+msLeaveD down 47 48
+msLeaveL left 48 16
+msLeaveS down 47 48
+msLeaveW left 53 32
+msLisPier up 535 8
+msLisDesk up 43 32
+msLisAsk j 184
+msLisChoice j 182
+msLisPortDown down 40
+msLisPortSupply j 179
+msLisPortPrice j 170
+msLisPortPaid j 171
+msLisPortReady j 166
+msLisPortDepart j 181
+msLisPortCast j 190
+msLisPortOcean - 167
+reWest left 2259 7
+reWage j 212
+reSouth down 3744 7
+reDrop - 1564
+reAtlantic right 3894 7
+reRoll - 755
+rePass up 2988 7
+rePay j 2816
+reBend down 238 7
+reWestGulf left 961 7
+reBay up 161 7
+reBayW left 83 7
+reWay up 176 7
+reWayW left 179 7
+reDock left 93 7
+reTie left 117 7
+reArrival j 507
+reTown j 535
+reManorS down 47 56
+reManorL left 49 8
+reManorD down 57 80
+reManorW left 53 136
+reManorN up 46 8
+reManor up 648 8
+reKing1 j 219
+reKing2 j 219
+reKing3 j 219
+reKing4 j 219
+reKingEnd - 284
+reKingBack up 602 8
+reTalk1 j 251
+reTalk2 j 251
+reTalk3 j 251
+reTalk4 j 251
+reInnE right 50 136
+reInnN up 60 88
+reInnS down 45 16
+reInnLane right 64 96
+reInnDoor up 48 16
+reInn up 611 8
+reInnGo down 42 8
+reInnMove right 55 48
+reInnTurn up 42 8
+reInnEntry up 541 8
+reInnLine j 182
+reInnEnd j 277
+reInnAct j 180
+reInnMenu j 179
+reInnBye k 196
+reInnOut down 574 41
+reAleS down 48 16
+reAleE right 52 56
+reAleN up 45 8
+reRumor up 612 8
+reWaitA j 191
+reWaitB j 271
+reAleRight right 42 8
+reAleDown down 586 65
+reInnTurnW left 46 56
+reInnBack up 36 8
+reWait up 592 8
+reInnWalk up 624 8
+reInnWord j 173
+reInnFree j 185
+reInnTalk j 183
+reInnSelect j 175
+reInnDown down 49
+reRest j 183
+reNight j 495
+reMorning j 1250
+reDay j 239
+rep0A up 491 8
+rep0B j 120
+rep0C j 134
+rep0D j 100
+rep0E j 121
+rep0F down 35
+rep0G j 116
+rep0H j 103
+rep0I j 1061
+rep1A up 491 8
+rep1B j 120
+rep1C j 134
+rep1D j 100
+rep1E j 121
+rep1F down 35
+rep1G j 116
+rep1H j 103
+rep1I j 1061
+mar0A up 491 8
+mar0B j 120
+mar0C j 134
+mar0D j 100
+mar0E j 121
+mar0F down 35
+mar0G j 116
+mar0H j 103
+mar0I j 1061
+mar1A up 491 8
+mar1B j 120
+mar1C j 134
+mar1D j 100
+mar1E j 121
+mar1F down 35
+mar1G j 116
+mar1H j 103
+mar1I j 1061
+mar2A up 491 8
+mar2B j 120
+mar2C j 134
+mar2D j 100
+mar2E j 121
+mar2F down 35
+mar2G j 116
+mar2H j 103
+mar2I j 1061
+mar3A up 491 8
+mar3B j 120
+mar3C j 134
+mar3D j 100
+mar3E j 121
+mar3F down 35
+mar3G j 116
+mar3H j 103
+mar3I j 1061
+mar4A up 491 8
+mar4B j 120
+mar4C j 134
+mar4D j 100
+mar4E j 121
+mar4F down 35
+mar4G j 116
+mar4H j 103
+mar4I j 1061
+mar5A up 491 8
+mar5B j 120
+mar5C j 134
+mar5D j 100
+mar5E j 121
+mar5F down 35
+mar5G j 116
+mar5H j 103
+mar5I j 1061
+mar6A up 491 8
+mar6B j 120
+mar6C j 134
+mar6D j 100
+mar6E j 121
+mar6F down 35
+mar6G j 116
+mar6H j 103
+mar6I j 1061
+mar7A up 491 8
+mar7B j 120
+mar7C j 134
+mar7D j 100
+mar7E j 121
+mar7F down 35
+mar7G j 116
+mar7H j 103
+mar7I j 1061
+mar8A up 491 8
+mar8B j 120
+mar8C j 134
+mar8D j 100
+mar8E j 121
+mar8F down 35
+mar8G j 116
+mar8H j 103
+mar8I j 1061
+mar9A up 491 8
+mar9B j 120
+mar9C j 134
+mar9D j 100
+mar9E j 121
+mar9F down 35
+mar9G j 116
+mar9H j 103
+mar9I j 1061
+mar10A up 491 8
+mar10B j 120
+mar10C j 134
+mar10D j 100
+mar10E j 121
+mar10F down 35
+mar10G j 116
+mar10H j 103
+mar10I j 1061
+mar11A up 491 8
+mar11B j 120
+mar11C j 134
+mar11D j 100
+mar11E j 121
+mar11F down 35
+mar11G j 116
+mar11H j 103
+mar11I j 1061
+mar12A up 491 8
+mar12B j 120
+mar12C j 134
+mar12D j 100
+mar12E j 121
+mar12F down 35
+mar12G j 116
+mar12H j 103
+mar12I j 1061
+mar13A up 491 8
+mar13B j 120
+mar13C j 134
+mar13D j 100
+mar13E j 121
+mar13F down 35
+mar13G j 116
+mar13H j 103
+mar13I j 1061
+mar14A up 491 8
+mar14B j 120
+mar14C j 134
+mar14D j 100
+mar14E j 121
+mar14F down 35
+mar14G j 116
+mar14H j 103
+mar14I j 1061
+newMonth0A up 491 8
+newMonth0B j 120
+newMonth0C j 134
+newMonth0D j 100
+newMonth0E j 121
+newMonth0F down 35
+newMonth0G j 116
+newMonth0H j 103
+newMonth0I j 1061
+apr0A up 491 8
+apr0B j 120
+apr0C j 134
+apr0D j 100
+apr0E j 121
+apr0F down 35
+apr0G j 116
+apr0H j 103
+apr0I j 1061
+apr1A up 491 8
+apr1B j 120
+apr1C j 134
+apr1D j 100
+apr1E j 121
+apr1F down 35
+apr1G j 116
+apr1H j 103
+apr1I j 1061
+apr2A up 491 8
+apr2B j 120
+apr2C j 134
+apr2D j 100
+apr2E j 121
+apr2F down 35
+apr2G j 116
+apr2H j 103
+apr2I j 1061
+apr3A up 491 8
+apr3B j 120
+apr3C j 134
+apr3D j 100
+apr3E j 121
+apr3F down 35
+apr3G j 116
+apr3H j 103
+apr3I j 1061
+apr4A up 491 8
+apr4B j 120
+apr4C j 134
+apr4D j 100
+apr4E j 121
+apr4F down 35
+apr4G j 116
+apr4H j 103
+apr4I j 1061
+apr5A up 491 8
+apr5B j 120
+apr5C j 134
+apr5D j 100
+apr5E j 121
+apr5F down 35
+apr5G j 116
+apr5H j 103
+apr5I j 1061
+apr6A up 491 8
+apr6B j 120
+apr6C j 134
+apr6D j 100
+apr6E j 121
+apr6F down 35
+apr6G j 116
+apr6H j 103
+apr6I j 1061
+apr7A up 491 8
+apr7B j 120
+apr7C j 134
+apr7D j 100
+apr7E j 121
+apr7F down 35
+apr7G j 116
+apr7H j 103
+apr7I j 1061
+apr8A up 491 8
+apr8B j 120
+apr8C j 134
+apr8D j 100
+apr8E j 121
+apr8F down 35
+apr8G j 116
+apr8H j 103
+apr8I j 1061
+apr9A up 491 8
+apr9B j 120
+apr9C j 134
+apr9D j 100
+apr9E j 121
+apr9F down 35
+apr9G j 116
+apr9H j 103
+apr9I j 1061
+reEleven up 583 8
+reElevenB j 177
+reElevenC j 180
+reElevenOut down 555 40
+reSiegeS down 45 16
+reSiegeE right 42 8
+reSiegeD down 50 80
+reSiegeW left 62 136
+reSiegeN up 43 8
+reSiege up 547 8
+reSiege1 j 286
+reSiege2 j 286
+reSiege3 j 286
+reSiege4 j 286
+reSiegeEnd j 602
+reTriggerD down 47 8
+reTriggerE right 54 136
+reTriggerN up 54 88
+reTriggerW left 46 8
+reTriggerU up 46 8
+reTrigger up 681 8
+reGoN up 54 24
+reGoW left 42 8
+reGoU up 41 8
+reGate up 611 8
+reGate1 j 169
+reGate2 j 165
+reGate3 j 187
+reGate4 j 191
+reBack1 k 216
+reBack2 k 155
+reBack3 down 529 47
+reAttackS down 45 16
+reAttackE right 42 8
+reAttackD down 50 80
+reAttackW left 62 136
+reAttackN up 43 8
+reAttack up 547 8
+reDef1 j 184
+reDef2 j 184
+reDef3 j 184
+reDef4 j 184
+reDef5 j 184
+reDef6 j 184
+reDef7 j 184
+reDef8 j 184
+reDef9 j 184
+reDef10 j 184
+reDef11 j 184
+reDef12 j 184
+reOfficeD down 51 8
+reOfficeE right 58 136
+reOfficeN up 51 80
+reOfficeR right 40 8
+reOfficeU up 43 56
+reOffice up 588 8
+reFleet up 706 8
+reTruce1 j 172
+reTruce2 j 172
+reTruce3 j 172
+reTruce4 j 172
+reTruce5 j 172
+reTruce6 j 172
+reTruce7 j 172
+reTruce8 j 172
+reTruce9 j 172
+reTruce10 j 172
+reTruce11 j 172
+reTruce12 j 172
+reTruce13 j 172
+reTruce14 j 172
+reTruce15 j 172
+reTruce16 j 172
+reTruce17 j 172
+reTruce18 j 172
+reTruce19 j 172
+reTruce20 j 172
+reTruce21 j 172
+reTruce22 j 172
+reClerk up 43 24
+reClerkHi j 173
+reClerkMenu j 182
+reDown down 40
+reSupply j 179
+rePrice j 170
+rePaid j 171
+reReady j 166
+reDepart j 181
+reCast j 190
+reOcean - 167
+reSailE right 181 7
+reSailS down 166 7
+reLook j 142
+reAttackCmd left+j 145 10
+reBattle j 271
+reSortie1 j 190
+reSortie2 j 259
+reFight j 682
+reSortie3 j 321
+reFightStart j 918
+reMove j 178
+reMoveS down 176 8
+reDir down 61 8
+reDirB down 49 8
+reDirC down 47 8
+reDirD down 42 8
+reDirE down 75 8
+reDirOk j 993
+reSecondStart j 166
+reSecondFace down 186 8
+reSecond0 down 63 8
+reSecond1 down 63 8
+reSecond2 down 63 8
+reSecond3 down 63 8
+reSecond4 down 63 8
+reSecondOk j 975
+reThirdBegin j 152
+reThirdFace down 167 7
+reRetCancel k 197
+reRetR right 41
+reRetD down 44
+reRetD2 down 61
+reRetBack k 218
+reRetTurn right 55
+reRetDown down 56
+reRetExit down 67
+reRetAsk j 274
+reRetYes j 615
+reRetCross j 346
+reRetDone j 124
+reSky - 52
+reLook2 j 133
+reStrike left+j 150 10
+reStrikeEnd k 113
+reWaitShip - 758
+reSailN up 44 7
+reSailW left 73 7
+reHail j 133
+reHailSelect left+j 151 10
+rePick j 179
+reCatch j 253
+reHelp j 241
+reHelp1 j 213
+reHelp2 j 182
+reHelp3 j 182
+reHelp4 j 182
+reHelp5 j 182
+reHelp6 j 182
+reHelp7 j 182
+reHelp8 j 182
+reHelp9 j 182
+reHelp10 j 182
+reFight2 - 883
+reFirstStart j 178
+reFirstFace j 184
+reFirstW left 53 8
+reFirstW2 left 48 8
+reFirstN up 56 8
+reFirstL left 58 8
+reFirstD down 58 8
+reFirstNW up 56 8
+reFirstSW down 56 8
+reFirstNW2 up 56 8
+reFirstOk j 1534
+reWNext j 148
+reWFace j 174
+reWCancel k 179
+reWBack k 182
+reWR right 47
+reWD down 45
+reWE down 46
+reWAsk j 173
+reWYes j 364
+reEdge - 1058
+reEdgeR right 49
+reEdgeD down 41
+reEdgeD2 down 43
+reEdgeAsk j 175
+reEdgeYes j 262
+reVictor j 582
+reWin - 135
+reAfter up 197 7
+reAfterW left 124 7
+reAfterN up 172 7
+reAfterL left 139 7
+reBackDock left 103 7
+reReturn j 556
+reEntry j 441
+reReceipt up 675 8
+reStaff1 j 181
+reStaff2 j 181
+reStaff3 j 181
+reStaff4 j 181
+reStaff5 j 181
+reStaff6 j 181
+reStaff7 j 181
+reStaff8 j 181
+reStaff9 j 181
+reStaff10 j 181
+reStaff11 j 181
+reGetWalk down 57 48
+reGetEast right 64 40
+reGetOut down 474 8
+reCrownS down 47 56
+reCrownL left 49 8
+reCrownD down 57 80
+reCrownW left 53 136
+reCrownN up 46 8
+reCrown up 648 8
+reCrown1 j 184
+reCrown2 j 184
+reCrown3 j 184
+reCrown4 j 184
+reCrown5 j 184
+reCrown6 j 184
+reCrown7 j 184
+reCrown8 j 184
+reCrown9 j 184
+reCrown10 j 184
+reCrown11 j 184
+reCrown12 j 184
+reCrown13 j 184
+reCrown14 j 184
+reCrown15 j 184
+reCrown16 j 184
+reCrown17 j 184
+reCrown18 j 184
+reCrown19 j 184
+reCrown20 j 184
+reCrown21 j 184
+reFinalD down 51 8
+reFinalE right 58 136
+reFinalN up 51 80
+reFinalR right 40 8
+reFinalU up 43 56
+reFinalPier up 588 8
+reFare1 j 187
+reFare2 j 187
+reFare3 j 187
+reFare4 j 187
+reFare5 j 187
+reFare6 j 187
+reFare7 j 187
+reFare8 j 187
+reFare9 j 187
+reFare10 j 187
+reFare11 j 187
+reFare12 j 187
+reFare13 j 187
+reFare14 j 187
+reFare15 j 187
+reFare16 j 187
+reFare17 j 187
+reFare18 j 187
+reFare19 j 187
+reFare20 j 187
+reFare21 j 187
+reFare22 j 187
+reFare23 j 187
+reFare24 j 187
+reFare25 j 187
+reFare26 j 187
+reFareMore1 j 185
+reFareMore2 j 185
+reFareMore3 j 185
+reFareMore4 j 185
+reFareMore5 j 185
+reLastD down 64 16
+reLastR right 54 24
+reLastU up 51 8
+reLastTalk j 160
+reLastHomeChoice j 155
+reLastHomeDown down 40
+reLastHomeSupply j 179
+reLastHomePrice j 170
+reLastHomePaid j 171
+reLastHomeReady j 166
+reLastHomeDepart j 181
+reLastHomeCast j 190
+reLastHomeOcean - 167
+eastExit right 182 7
+eastGate down 176 7
+eastBay right 1759 7
+eastSouth down 36 7
+eastIndia right 82 7
+eastPort right 75 7
+eastTie right 107 7
+eastArr j 536
+eastInn j 515
+eastRoad j 492
+eastD down 52 8
+eastLodgeE right 52 160
+eastLodgeD down 48 72
+eastLodgeR right 53 16
+eastLodgeN up 61 8
+eastLodge up 553 8
+eastClosed j 114
+eastWleft left 52 16
+eastWnorth up 51 64
+eastWhotel left 62 40
+eastWentrance up 41 8
+eastHotel up 581 8
+eastHD down 45 8
+eastHW left 48 16
+eastHN up 52 72
+eastHLeft left 46 144
+eastHUp up 46 56
+eastHdoor left 52 24
+eastHstep up 42 8
+eastHEnter up 685 8
+eastDeskN up 77 32
+eastDeskL left 66 16
+eastDeskU up 56 8
+eastGood j 185
+eastMenu j 157
+eastDeskWest left 47 16
+eastDeskDown down 48 8
+eastAsk j 176
+eastRoom j 163
+eastBack right 47 8
+eastDown down 48 24
+eastClerk left 46 16
+eastFace up 52 8
+eastMeet j 167
+eastRest j 166
+eastSleep down 37
+eastChoose j 154
+eastYes j 198
+eastMorn j 1044
+eastWait0A up 533 8
+eastWait0B up 48 16
+eastWait0C left 42 16
+eastWait0D up 53 8
+eastWait0E j 168
+eastWait0F j 165
+eastWait0G down 36
+eastWait0H j 170
+eastWait0I j 189
+eastWait0J j 1057
+eastWait1A up 533 8
+eastWait1B up 48 16
+eastWait1C left 42 16
+eastWait1D up 53 8
+eastWait1E j 168
+eastWait1F j 165
+eastWait1G down 36
+eastWait1H j 170
+eastWait1I j 189
+eastWait1J j 1057
+eastWait2A up 533 8
+eastWait2B up 48 16
+eastWait2C left 42 16
+eastWait2D up 53 8
+eastWait2E j 168
+eastWait2F j 165
+eastWait2G down 36
+eastWait2H j 170
+eastWait2I j 189
+eastWait2J j 1057
+eastWait3A up 533 8
+eastWait3B up 48 16
+eastWait3C left 42 16
+eastWait3D up 53 8
+eastWait3E j 168
+eastWait3F j 165
+eastWait3G down 36
+eastWait3H j 170
+eastWait3I j 189
+eastWait3J j 1057
+eastWait4A up 533 8
+eastWait4B up 48 16
+eastWait4C left 42 16
+eastWait4D up 53 8
+eastWait4E j 168
+eastWait4F j 165
+eastWait4G down 36
+eastWait4H j 170
+eastWait4I j 189
+eastWait4J j 1057
+eastWait5A up 533 8
+eastWait5B up 48 16
+eastWait5C left 42 16
+eastWait5D up 53 8
+eastWait5E j 168
+eastWait5F j 165
+eastWait5G down 36
+eastWait5H j 170
+eastWait5I j 189
+eastWait5J j 1057
+eastWait6A up 533 8
+eastWait6B up 48 16
+eastWait6C left 42 16
+eastWait6D up 53 8
+eastWait6E j 168
+eastWait6F j 165
+eastWait6G down 36
+eastWait6H j 170
+eastWait6I j 189
+eastWait6J j 1057
+eastYD down 48 8
+eastYE right 53 24
+eastYS down 47 56
+eastYLong right 52 144
+eastYS2 down 49 72
+eastYR right 52 16
+eastYU up 41 8
+eastYard up 605 8
+eastYLong2 right 51 104
+eastYS3 down 49 56
+eastYR2 right 52 16
+eastYU2 up 41 8
+eastShip up 605 8
+eastBackW left 49 16
+eastBackS down 54 64
+eastBackE right 46 16
+eastBackU up 49 8
+eastYardOpen up 615 8
+eastYLine left 37 8
+eastYDesk up 43 64
+eastYTalk j 164
+eastYOpts j 181
+eastYFirst down 38
+eastYSecond down 42
+eastYRepair j 177
+eastYShip j 166
+eastYPrice j 182
+eastYPay j 184
+eastYDone k 174
+eastYOut k 144
+eastYBye k 166
+eastYSale j 156
+eastYST j 162
+eastYSDown down 40
+eastOffer j 166
+eastChoices j 198
+eastNo k 170
+eastNo2 k 156
+eastNo3 k 147
+eastYr right 52 8
+eastYrExit down 528 64
+eastYRet down 41 8
+eastYRetW left 42 16
+eastYRetN up 55 72
+eastYRetL left 52 160
+eastYRetU up 52 8
+eastDock up 563 8
+calXBack k 162
+calXYRight right 48 8
+calXYWalk down 538 64
+calXYDown down 43 8
+calXYLeft left 49 16
+calXYUp up 56 72
+calXYWest left 52 160
+calXYFace up 50 8
+calXYPier up 593 8
+calD down 51 16
+calW left 46 64
+calU up 48 16
+calEntry up 582 8
+calDesk up 71 40
+calRight right 47 8
+calFace up 42 8
+calAsk j 167
+calMenu j 168
+calDown down 40
+calSupply j 179
+calPrice j 170
+calPaid j 171
+calReady j 166
+calDepart j 181
+calCast j 190
+calOcean - 167
+calBLeft left 54 24
+calBDown down 48 40
+calBWest left 53 16
+calBFace up 43 8
+calBPier up 561 8
+calOpen up 567 8
+calSeaDesk up 71 40
+calSeaRight right 47 8
+calSeaFace up 42 8
+calSeaAsk j 167
+calSeaMenu j 168
+calSeaDown down 40
+calSeaSupply j 179
+calSeaPrice j 170
+calSeaPaid j 171
+calSeaReady j 166
+calSeaDepart j 181
+calSeaCast j 190
+calSeaOcean - 167
+eastSea down 144 7
+eastCeylon right 260 7
+eastChannel up 181 7
+eastBengal right 978 7
+eastBreak left 22 7
+eastNeck up 182 7
+eastAlign down 12 7
+eastPassage right 783 7
+eastSL left 35 7
+eastSN up 107 7
+eastPoint down 5 4
+eastRun right 646 7
+eastReach - 53
+eastFish up 228 7
+eastAF - 62
+eastAE right 135 7
+eastIslandUp up 127 7
+eastAIright right 166 7
+eastAIN down 131 7
+eastAIW left 123 7
+eastAINews j 8 4
+eastAIMenu j 153
+eastAIFlag right+j 119 10
+eastAIConfirm j 162
+eastVillage j 169
+eastAIChoice down 42
+eastAIExplore j 163
+eastAICard j 181
+eastAIReturn j 152
+eastAIDone j 173
+eastAISail j 22
+eastAEast right 238 7
+eastASouth down 241 7
+eastAReach right 634 7
+eastAisle - 196
+eastATurn down 29 7
+eastAY right 202 7
+eastAYNews j 9 4
+eastAYMenu j 121
+eastAYFlag right+j 152 10
+eastAYPick1 right 42
+eastAYPick2 right 42
+eastAYPick3 right 42
+eastAYYes j 156
+eastAYTribe j 155
+eastAYStep down 35
+eastAYExplore j 183
+eastAYCard j 171
+eastAYBack j 148
+eastAYExit j 148
+eastAYSail j 165
+eastHornW left 113 7
+eastHornS down 394 7
+eastHornWest left 93 7
+eastHornSouth down 227 7
+eastHornSee j 14 4
+eastHornLeft left 11 7
+eastHornMenu j 135
+eastHornFlag right+j 129 10
+eastHornBack k 9 5
+eastHornInfo j 131
+eastHornF right+j 126 10
+eastHF1 right 42
+eastHF2 right 42
+eastHF3 right 42
+eastHFback left 43
+eastHConfirm j 141
+eastHTribe j 153
+eastHSearch down 41
+eastHFind j 177
+eastHCard j 175
+hornStart up 38
+horn0Find down 33
+horn0Treat down 33
+horn0Food j 158
+horn0Pay j 168
+horn0Back j 157
+horn1Find down 33
+horn1Treat down 33
+horn1Food j 158
+horn1Pay j 168
+horn1Back j 157
+horn2Find down 33
+horn2Treat down 33
+horn2Food j 158
+horn2Pay j 168
+horn2Back j 157
+hornD down 38
+hornFind j 157
+hornCard j 178
+hornAck j 103
+hornOut k 58
+hornSailR right 269 7
+hornSailL left 44 7
+hornSailD down 26 7
+hornPause j 119
+hornFlag right+j 125 10
+hornTurn right 41
+birdXChoose j 156
+birdXEnter j 162
+birdX0Find down 33
+birdX0Treat down 33
+birdX0Food j 158
+birdX0Pay j 168
+birdX0Back j 157
+birdX1Find down 33
+birdX1Treat down 33
+birdX1Food j 158
+birdX1Pay j 168
+birdX1Back j 157
+birdX2Find down 33
+birdX2Treat down 33
+birdX2Food j 158
+birdX2Pay j 168
+birdX2Back j 157
+birdXD down 38
+birdXFind j 157
+birdXCard j 178
+birdXOK j 97
+birdXK k 8 5
+birdXJ j 111
+birdXFlag right+j 133 10
+birdXSW left 41
+birdXTalk j 161
+birdXC j 162
+birdZ0Find down 33
+birdZ0Treat down 33
+birdZ0Food j 158
+birdZ0Pay j 168
+birdZ0Back j 157
+birdZ1Find down 33
+birdZ1Treat down 33
+birdZ1Food j 158
+birdZ1Pay j 168
+birdZ1Back j 157
+birdZ2Find down 33
+birdZ2Treat down 33
+birdZ2Food j 158
+birdZ2Pay j 168
+birdZ2Back j 157
+birdZD down 38
+birdZFind j 157
+birdZCard j 178
+birdZBack j 158
+birdZDone j 174
+birdZSail j 144
+indSea right 561 7
+indDown down 329 7
+indSide right 167 7
+indD down 16 7
+indR right 168 7
+indMalacca j 162
+indPass down 151 7
+indPassR right 182 7
+indTurn up 41 7
+indEast right 356 7
+indJava down 1149 7
+indTurnE right 49 7
+indSunda down 786 7
+indPay j 52
+indWest left 184 7
+indSouth down 116 7
+indWest2 left 179 7
+indSouth2 down 118 7
+indAim up 35 7
+indAimS down 215 7
+indDepartW left 173 7
+indApproach right 293 7
+indSouthTry down 88 7
+indMenu j 128
+indFlag right+j 152 10
+indFlagS left 38
+indLand j 175
+indVillageYes j 168
+indCampLeave j 179
+indCampYes j 189
+indUp up 274 7
+indTurnR right 525 7
+indWide right 1098 7
+indRats j 219
+indRun - 538
+indDrop down 192 7
+indEast2 right 832 7
+indMore - 172
+indNorth up 279 7
+indBay - 354
+indANews j 151
+indADock up 179 7
+indArrival j 575
+indLevel j 367
+indLevel2 j 375
+indPort j 534
+indPier up 611 8
+indDesk up 45 32
+indRight right 42 8
+indFace up 49 8
+indClerk j 156
+indProvision j 146
+indAbDown down 40
+indAbSupply j 179
+indAbPrice j 170
+indAbPaid j 171
+indAbReady j 166
+indAbDepart j 181
+indAbCast j 190
+indAbOcean - 167
+indToBanda right 196 7
+indTobS down 131 7
+indBanda right 166 7
+indBandaS down 172 7
+indBandaR right 183 7
+indBandaNews j 32
+indBandaN up 185 7
+indBandaE right 241 7
+indOpenN up 1445 7
+indHigh - 667
+indOcean right 599 7
+indLL - 123
+indLad up 229 7
+indLNews j 16 4
+indLMenu j 112
+indLFlag right+j 134 10
+indLNE right 37
+indLCheck j 162
+indLVisit j 169
+islanderX0Find down 33
+islanderX0Treat down 33
+islanderX0Food j 158
+islanderX0Pay j 168
+islanderX0Back j 157
+islanderX1Find down 33
+islanderX1Treat down 33
+islanderX1Food j 158
+islanderX1Pay j 168
+islanderX1Back j 157
+islanderX2Find down 33
+islanderX2Treat down 33
+islanderX2Food j 158
+islanderX2Pay j 168
+islanderX2Back j 157
+islanderX3Find down 33
+islanderX3Treat down 33
+islanderX3Food j 158
+islanderX3Pay j 168
+islanderX3Back j 157
+islanderX4Find down 33
+islanderX4Treat down 33
+islanderX4Food j 158
+islanderX4Pay j 168
+islanderX4Back j 157
+islanderX5Find down 33
+islanderX5Treat down 33
+islanderX5Food j 158
+islanderX5Pay j 168
+islanderX5Back j 157
+islanderX6Find down 33
+islanderX6Treat down 33
+islanderX6Food j 158
+islanderX6Pay j 168
+islanderX6Back j 157
+islanderXD down 38
+islanderXFind j 157
+islanderXCard j 178
+islanderXReturn j 159
+islanderXLeave j 168
+islanderXOk j 159
+islanderXS down 302 7
+indPearl right 989 7
+pearlPay j 1327
+pearlWay - 448
+pearlS down 208 7
+pearlE right 216 7
+pearlNews j 24 4
+pearlMenu j 121
+pearlFlag right+j 152 10
+pearlYes j 153
+pearlVisit j 152
+pearls0Find down 33
+pearls0Treat down 33
+pearls0Food j 158
+pearls0Pay j 168
+pearls0Back j 157
+pearls1Find down 33
+pearls1Treat down 33
+pearls1Food j 158
+pearls1Pay j 168
+pearls1Back j 157
+pearls2Find down 33
+pearls2Treat down 33
+pearls2Food j 158
+pearls2Pay j 168
+pearls2Back j 157
+pearls3Find down 33
+pearls3Treat down 33
+pearls3Food j 158
+pearls3Pay j 168
+pearls3Back j 157
+pearls4Find down 33
+pearls4Treat down 33
+pearls4Food j 158
+pearls4Pay j 168
+pearls4Back j 157
+pearls5Find down 33
+pearls5Treat down 33
+pearls5Food j 158
+pearls5Pay j 168
+pearls5Back j 157
+pearls6Find down 33
+pearls6Treat down 33
+pearls6Food j 158
+pearls6Pay j 168
+pearls6Back j 157
+pearls7Find down 33
+pearls7Treat down 33
+pearls7Food j 158
+pearls7Pay j 168
+pearls7Back j 157
+pearls8Find down 33
+pearls8Treat down 33
+pearls8Food j 158
+pearls8Pay j 168
+pearls8Back j 157
+pearls9Find down 33
+pearls9Treat down 33
+pearls9Food j 158
+pearls9Pay j 168
+pearls9Back j 157
+pearlsD down 38
+pearlsFind j 157
+pearlsCard j 178
+pearlsShow j 223
+pearlsRead j 223
+pearlsDepart j 151
+pearlsSail j 138
+pacW left 2197 7
+pacWay - 1042
+pacXNW up 179 7
+pacXW2 left 139 7
+pacXNorth up 803 7
+pacTree - 233
+pacTNews j 11 4
+pacTMenu j 144
+pacTFlag right+j 126 10
+pacTN left 41
+pacTNW left 43
+pacTY j 148
+pacVillage j 152
+treesX0Find down 33
+treesX0Treat down 33
+treesX0Food j 158
+treesX0Pay j 168
+treesX0Back j 157
+treesX1Find down 33
+treesX1Treat down 33
+treesX1Food j 158
+treesX1Pay j 168
+treesX1Back j 157
+treesXD down 38
+treesXFind j 157
+treesXCard j 178
+treesXBack j 154
+treesXLeave j 149
+treesXOk j 155
+treesXS down 172 7
+treesXW left 195 7
+treesXS2 down 79 7
+treesXW2 left 134 7
+treesXS3 down 47 7
+treesXW3 left 139 7
+pacXXL - 129
+pacCoast up 1649 7
+qzSee j 96
+qzTurn right 69 7
+qzUp up 127 7
+qzW left 121 7
+qzDock left 95 7
+qzEnter j 534
+qz1 j 285
+qz2 j 297
+qz3 j 460
+qz4 up 566 8
+qzStep up 63 40
+qzSide right 47 8
+qzCounter up 52 8
+qzTalk j 161
+qzOpt j 180
+qzDown down 40
+qzSupply j 179
+qzPrice j 170
+qzPaid j 171
+qzReady j 166
+qzDepart j 181
+qzCast j 190
+qzOcean - 167
+macauS down 538 7
+macauMore - 615
+macauWest left 610 7
+macauL - 148
+macauNorth up 100 7
+macauRight right 67 7
+macauReach up 82 7
+macauWage j 263
+macauTop up 137 7
+macauSight left 79 7
+macauNote j 20
+hanS down 305 7
+hanW left 785 7
+hanE right 121 7
+hanDown down 525 7
+hanDeeper - 369
+hanWest left 305 7
+hanW2 - 204
+hanUp up 413 7
+hanUp2 - 242
+hanVillage j 13 4
+hanMap j 124
+hanFlag right+j 142 10
+hanFocus right 56
+hanConfirm j 153
+hanVisit j 160
+hanK k 12
+hanCmd j 149
+hanFlag2 right+j 138 10
+hanAim right 52
+hanAim2 right 49
+hanEnter j 157
+hanAt j 168
+hanCancel k 35
+hanLeave k 24
+hanNo k 106
+hanYes j 176
+hanClear j 29
+hanJob j 127
+hanFlag3 right+j 132 10
+hanR1 right 48
+hanR2 right 48
+hanDeal j 157
+hanGuest j 168
+hanWait - 156
+hanMenu j 139
+hanF right+j 143 10
+hanDir1 right 43
+hanDir2 right 42
+hanDir3 right 44
+hanDir4 left 45
+hanDir5 left 43
+hanDir6 left 45
+hanQ j 158
+hanWelcome j 161
+hanAway down 45 7
+hanEast right 57 7
+hanLook j 105
+hanUndo k 12
+hanSlide left 32 7
+hanAimN up 32 7
+hanWatch j 119
+hanFlag4 right+j 129 10
+hanNW1 left 46
+hanNW2 left 51
+hanNW3 left 45
+hanLand j 156
+hanLocal j 164
+hanDepart j 161
+hanSail j 17
+hanGoto j 139
+hanVista right+j 146 10
+hanTarget left 46
+hanTalk j 164
+hanStart j 155
+hanAdjust left 43 7
+hanUp5 up 67 7
+hanView j 122
+hanQuest right+j 129 10
+hanNorth right 48
+hanGreet j 153
+hanHere j 166
+hanFeast0Find down 33
+hanFeast0Treat down 33
+hanFeast0Food j 158
+hanFeast0Pay j 168
+hanFeast0Back j 157
+hanFeast1Find down 33
+hanFeast1Treat down 33
+hanFeast1Food j 158
+hanFeast1Pay j 168
+hanFeast1Back j 157
+hanFeast2Find down 33
+hanFeast2Treat down 33
+hanFeast2Food j 158
+hanFeast2Pay j 168
+hanFeast2Back j 157
+hanFeast3Find down 33
+hanFeast3Treat down 33
+hanFeast3Food j 158
+hanFeast3Pay j 168
+hanFeast3Back j 157
+hanFeast4Find down 33
+hanFeast4Treat down 33
+hanFeast4Food j 158
+hanFeast4Pay j 168
+hanFeast4Back j 157
+hanFeast5Find down 33
+hanFeast5Treat down 33
+hanFeast5Food j 158
+hanFeast5Pay j 168
+hanFeast5Back j 157
+hanFeast6Find down 33
+hanFeast6Treat down 33
+hanFeast6Food j 158
+hanFeast6Pay j 168
+hanFeast6Back j 157
+hanFeastD down 38
+hanFeastFind j 157
+hanFeastCard j 178
+hanBack j 162
+hanLeaveV j 158
+hanSailV j 23
+hanWay down 296 7
+hanWest3 left 395 7
+hanDip down 69 7
+hanEdge left 194 7
+hanSight up 98 7
+hanViewTown j 43
+hanBackSea right 270 7
+hanPast down 931 7
+hanCut right 191 7
+hanPass down 1623 7
+angkorN up 814 7
+angkorWest left 812 7
+angkorE right 187 7
+angkorUp up 344 7
+angkorEast right 54 7
+angkorU up 75 7
+angkorNotice - 121
+angkorOK j 12
+angkorMenu j 131
+angkorMark right+j 145 10
+angkorLand j 157
+angkorGuest j 164
+angk0Find down 33
+angk0Treat down 33
+angk0Food j 158
+angk0Pay j 168
+angk0Back j 157
+angk1Find down 33
+angk1Treat down 33
+angk1Food j 158
+angk1Pay j 168
+angk1Back j 157
+angk2Find down 33
+angk2Treat down 33
+angk2Food j 158
+angk2Pay j 168
+angk2Back j 157
+angk3Find down 33
+angk3Treat down 33
+angk3Food j 158
+angk3Pay j 168
+angk3Back j 157
+angkD down 38
+angkFind j 157
+angkCard j 178
+angkBack j 175
+angkDone j 178
+angkSail j 156
+angkS down 915 7
+angkWage j 211
+angkEast right 258 7
+bangSouth down 766 7
+bangNote j 23
+bangBelow down 43 7
+bangLeft left 75 7
+bangUp up 31 7
+bangDock left 111 7
+bangEnter j 527
+bangCancel k 13
+bangAsk left 117 7
+bangIn j 544
+bangA j 297
+bangB j 312
+bangC j 457
+bangPier up 574 8
+bangPortDesk up 45 32
+bangPortRight right 39 8
+bangPortFace up 32 8
+bangPortHello j 172
+bangPortMenu j 178
+bangPortDown down 40
+bangPortSupply j 179
+bangPortPrice j 170
+bangPortPaid j 171
+bangPortReady j 166
+bangPortDepart j 181
+bangPortCast j 190
+bangPortOcean - 167
+pasaiEast right 267 7
+pasaiD down 651 7
+pasaiS - 289
+pasaiWest left 1283 7
+pasaiDrop down 70 7
+pasaiL left 1038 7
+pasaiW - 582
+pasaiN up 1123 7
+pasaiTurn right 51 7
+pasaiTo up 333 7
+pasaiUp - 103
+pasaiSee j 64
+pasaiAway down 1189 7
+pasaiQuit k 28
+pasaiCloser left 36 7
+pasaiU up 104 7
+pasaiView j 61
+pasaiDown down 1490 7
+crossSouth2 down 1570 7
+crossGap left 238 7
+crossD down 1572 7
+crossWage j 363
+crossClear down 2230 7
+indianWest left 3284 7
+indianCalm j 463
+indianResume - 2944
+indianWind j 1413
+indianRide - 2144
+indianSW - 882
+mozD down 599 7
+mozW left 95 7
+mozN up 327 7
+mozSee j 24
+mozDock left 124 7
+mozConfirm j 524
+mozK k 15
+mozBerth left 127 7
+mozTown j 570
+mozGreet j 404
+mozA j 305
+mozB j 413
+mozPier up 537 8
+mozStep up 52 32
+mozHi j 171
+mozMenu j 183
+mozDown down 40
+mozSupply j 179
+mozPrice j 170
+mozPaid j 171
+mozReady j 166
+mozDepart j 181
+mozCast j 190
+mozOcean - 167
+
+mozDepartS down 207 7
+mozDepartW left 513 7
+quelimaneSee j 42
+sofalaS down 221 7
+sofalaWest left 426 7
+sofalaN up 145 7
+sofalaL left 133 7
+sofalaReport j 64
+sofalaEast right 214 7
+capeBlue down 3166 7
+capeWage j 1857
+capeBand - 1654
+capeOut up 365 7
+capeAbyss left 2104 7
+capeBend up 2229 7
+capeNorth - 1783
+luaSouth2 down 674 7
+luaEast2 right 271 7
+luaRise up 196 7
+luaCloser right 251 7
+luaMoor down 114 7
+luaAccept j 556
+luaHi j 389
+luaStep up 531 8
+luaClose k 17
+luaDock down 145 7
+luaIn j 538
+luaTown j 411
+luaPier up 549 8
+luaDesk up 41 24
+luaTalk j 163
+luaChoose j 166
+luaDown down 40
+luaSupply j 179
+luaPrice j 170
+luaPaid j 171
+luaReady j 166
+luaDepart j 181
+luaCast j 190
+luaOcean - 167
+luaDoor up 523 8
+luaGo up 55 24
+luaMeet j 159
+luaMenu2 j 172
+luaRefillDown down 40
+luaRefillSupply j 179
+luaRefillPrice j 170
+luaRefillPaid j 171
+luaRefillReady j 166
+luaRefillDepart j 181
+luaRefillCast j 190
+luaRefillOcean - 167
+
+westTurn left 1267 7
+westWild - 1954
+wildNorth up 2893 7
+wildMore - 1218
+wildMoreN - 2109
+wildBordeaux right 2008 7
+wildEast - 2784
+wildPay j 1844
+wildGo - 1243
+wildRats j 583
+wildCoast - 319
+biscayL left 230 7
+biscayD down 491 7
+biscayN up 147 7
+biscayEast right 647 7
+biscayS down 130 7
+biscayR right 103 7
+biscayDock down 139 7
+biscayMoor down 133 7
+biscayYes j 546
+wineRoad right 48 96
+winePath up 131 104
+wineManor up 562 8
+wineHello j 169
+wineStep right 48 8
+wineDoor up 557 8
+wineGreet j 162
+wineASel down 42
+wineAReport j 195
+wineAList j 195
+wineAItem j 195
+wineAStory j 195
+wineAPay j 195
+wineADeal j 195
+wineBSel down 42
+wineBReport j 195
+wineBList j 195
+wineBItem j 195
+wineBStory j 195
+wineBPay j 195
+wineBDeal j 195
+wineCSel down 42
+wineCReport j 195
+wineCList j 195
+wineCItem j 195
+wineCStory j 195
+wineCPay j 195
+wineCDeal j 195
+wineDSel down 42
+wineDReport j 195
+wineDList j 195
+wineDItem j 195
+wineDStory j 195
+wineDPay j 195
+wineDDeal j 195
+wineESel down 42
+wineEReport j 195
+wineEList j 195
+wineEItem j 195
+wineEStory j 195
+wineEPay j 195
+wineEDeal j 195
+wineFSel down 42
+wineFReport j 195
+wineFList j 195
+wineFItem j 195
+wineFStory j 195
+wineFPay j 195
+wineFDeal j 195
+wineGSel down 42
+wineGReport j 195
+wineGList j 195
+wineGItem j 195
+wineGStory j 195
+wineGPay j 195
+wineGDeal j 195
+wineHSel down 42
+wineHReport j 195
+wineHList j 195
+wineHItem j 195
+wineHStory j 195
+wineHPay j 195
+wineHDeal j 195
+wineClose k 404
+winePort down 45 104
+wineStreet left 38 96
+winePier up 529 8
+wineDesk up 47 40
+wineHi j 184
+wineMenu j 170
+wineDown down 40
+wineSupply j 179
+winePrice j 170
+winePaid j 171
+wineReady j 166
+wineDepart j 181
+wineCast j 190
+wineOcean - 167
+sabreN up 21 7
+sabreAtlantic left 2698 7
+sabreSea - 2124
+sabreW - 541
+sabreUp up 2739 7
+sabrePay - 431
+sabreWage j 1841
+sabreHead - 1722
+sabreArctic - 2759
+sabrePolar - 1820
+sabreRats j 361
+sabreIceland right 1167 7
+sabreBerg down 677 7
+sabreFjord right 1516 7
+sabreShift left 116 7
+sabreOcean down 378 7
+sabreCross right 1222 7
+sabreTravel - 532
+sabreCoast up 1218 7
+sabreSalary j 965
+sabreClose right 361 7
+sabreRush up 381 7
+sabreSee j 33
+sabreMove right 22 7
+sabreDock up 127 7
+sabreEnter j 548
+sabreK k 12
+sabreD down 24 7
+sabreEast right 82 7
+sabreMoor right 113 7
+sabreMoveBack left 115 7
+sabreUp2 up 52 7
+sabreUp3 up 103 7
+sabreArrival j 577
+sabrePort j 372
+sabrePier up 548 8
+sabreDoor up 567 8
+sabreWalk up 48 32
+sabreCounter right 44 8
+sabreFace up 54 8
+sabreHi j 181
+sabreMenu j 182
+sabrePortDown down 40
+sabrePortSupply j 179
+sabrePortPrice j 170
+sabrePortPaid j 171
+sabrePortReady j 166
+sabrePortDepart j 181
+sabrePortCast j 190
+sabrePortOcean - 167
+iceSouth2 down 1079 7
+iceCross2 left 1872 7
+iceWest2 - 1267
+iceClimb2 up 2418 7
+iceSlope - 2412
+iceNext - 1238
+iceApr j 129
+iceWest3 left 1452 7
+iceNorth3 up 1259 7
+iceBend - 580
+iceE3 right 385 7
+iceU3 up 360 7
+iceD3 down 113 7
+iceCave right 847 7
+tigerNotice j 19
+tigerCmd j 132
+tigerFlag right+j 139 10
+tigerR right 41
+tigerR2 right 43
+tigerConfirm j 164
+tigerWelcome j 166
+tgr0Find down 33
+tgr0Treat down 33
+tgr0Food j 158
+tgr0Pay j 168
+tgr0Back j 157
+tgr1Find down 33
+tgr1Treat down 33
+tgr1Food j 158
+tgr1Pay j 168
+tgr1Back j 157
+tgr2Find down 33
+tgr2Treat down 33
+tgr2Food j 158
+tgr2Pay j 168
+tgr2Back j 157
+tgr3Find down 33
+tgr3Treat down 33
+tgr3Food j 158
+tgr3Pay j 168
+tgr3Back j 157
+tgr4Find down 33
+tgr4Treat down 33
+tgr4Food j 158
+tgr4Pay j 168
+tgr4Back j 157
+tgr5Find down 33
+tgr5Treat down 33
+tgr5Food j 158
+tgr5Pay j 168
+tgr5Back j 157
+tgr6Find down 33
+tgr6Treat down 33
+tgr6Food j 158
+tgr6Pay j 168
+tgr6Back j 157
+tgr7Find down 33
+tgr7Treat down 33
+tgr7Food j 158
+tgr7Pay j 168
+tgr7Back j 157
+tgr8Find down 33
+tgr8Treat down 33
+tgr8Food j 158
+tgr8Pay j 168
+tgr8Back j 157
+tgr9Find down 33
+tgr9Treat down 33
+tgr9Food j 158
+tgr9Pay j 168
+tgr9Back j 157
+tgr10Find down 33
+tgr10Treat down 33
+tgr10Food j 158
+tgr10Pay j 168
+tgr10Back j 157
+tgr11Find down 33
+tgr11Treat down 33
+tgr11Food j 158
+tgr11Pay j 168
+tgr11Back j 157
+tgr12Find down 33
+tgr12Treat down 33
+tgr12Food j 158
+tgr12Pay j 168
+tgr12Back j 157
+tgrD down 38
+tgrFind j 157
+tgrCard j 178
+tgrBack j 167
+tgrHome j 161
+tgrSail j 31
+tgrWest left 751 7
+tgrRats j 71
+tgrL left 731 7
+tgrSouth down 1106 7
+tgrDrop - 576
+tgrEast right 1259 7
+tgrAlign left 48 7
+tgrSouth2 down 1314 7
+tgrRun right 1248 7
+tgrBackW left 276 7
+tgrIceN up 655 7
+tgrBurst right 560 7
+tgrDash up 575 7
+tgrShort down 12 7
+tgrEast2 right 60 7
+tgrBump right 108 7
+tgrReturn j 554
+tgrTown j 309
+tgrPier up 526 8
+tgrDoor up 537 8
+tgrWalk up 46 29
+tgrSide right 48 8
+tgrFace up 54 8
+tgrHi j 181
+tgrMenu j 176
+tgrPortDown down 40
+tgrPortSupply j 179
+tgrPortPrice j 170
+tgrPortPaid j 171
+tgrPortReady j 166
+tgrPortDepart j 181
+tgrPortCast j 190
+tgrPortOcean - 167
+
+tgrGulf down 738 7
+tgrSouth3 - 1098
+tgrHomeE right 2337 7
+tgrBiscayN up 33 7
+tgrBiscayE right 145 7
+tgrBiscayU up 46 7
+tgrBiscayR right 126 7
+tgrBiscayD down 106 7
+tgrBiscayDock down 141 7
+tgrBiscayN2 up 162 7
+tgrBiscayE2 right 102 7
+tgrMouth up 113 7
+tgrRiver right 106 7
+tgrSlide left 23 7
+tgrDown down 91 7
+tgrMoored down 123 7
+tgrIn j 564
+tgrRoad right 48 96
+tgrPath up 131 104
+tgrManor up 562 8
+tgrGreet j 165
+sabreLastSel down 42
+sabreLastReport j 195
+sabreLastList j 195
+sabreLastItem j 195
+sabreLastStory j 195
+sabreLastPay j 195
+sabreLastDeal j 195
+preNagExit k 497
+preNagS down 42 48
+preNagWest left 45 104
+preNagFront up 42 8
+preNagTavern up 563 8
+preNagBack down 53 8
+preNagLeft left 54 16
+preNagTest up 596 8
+preNagShut j 158
+preNagWait - 2248
+preNagRetry up 558 8
+preNagReturn j 162
+preNagE right 54 32
+preNagEast right 51 72
+preNagUp up 53 40
+preNagVisit up 518 8
+preNagGreet j 167
+preNagClose k 446
+preNagWalk down 48 40
+preNagW left 45 104
+preNagBar up 619 8
+preNagOut down 533 8
+preNagS2 down 41 32
+preNagW2 left 37 24
+preNagD down 40 32
+preNagR right 37 32
+preNagPier up 538 8
+preNagDesk up 47 40
+preNagHi j 184
+preNagMenu j 170
+preNagDown down 40
+preNagSupply j 179
+preNagPrice j 170
+preNagPaid j 171
+preNagReady j 166
+preNagDepart j 181
+preNagCast j 190
+preNagOcean - 167
+
+preNagSea left 812 7
+preNagSouth down 857 7
+preNagStrait - 62
+preNagEast2 right 912 7
+preNagEast3 - 288
+preNagNorth up 383 7
+preNagBay right 142 7
+preNagE3 - 608
+preNagN3 up 816 7
+preNagWage j 902
+preNagW3 left 119 7
+preNagDock left 129 7
+preNagYes j 558
+preNagIn j 417
+beforeRequestL left 46 24
+beforeRequestN up 46 48
+beforeRequestW left 44 64
+beforeRequestDoor up 49 8
+beforeRequestBar up 571 8
+beforeRequestExit down 544 16
+beforeRequestWest left 49 24
+beforeRequestUp up 47 48
+beforeRequestRoad left 44 64
+beforeReqLeft left 39 8
+beforeReqFront up 41 8
+beforeReqTavern up 621 8
+beforeReqOut down 513 8
+beforeReqS down 48 8
+beforeReqL left 41 24
+beforeReqN up 41 88
+beforeReqMaster up 601 8
+beforeReqSel down 44
+beforeReqPick down 38
+beforeReqReport1 j 177
+beforeReqReport2 j 177
+beforeReqReport3 j 177
+beforeReqReport4 j 177
+beforeReqLeave k 536
+afterReqDown down 43 88
+afterReqRight right 39 24
+afterReqFront up 42 8
+afterReqTavern up 576 8
+nagAsk1 j 177
+nagAsk2 j 177
+nagAsk3 j 177
+nagAsk4 j 177
+nagAsk5 j 177
+nagAsk6 j 177
+nagAsk7 j 177
+nagAsk8 j 177
+nagAsk9 j 177
+nagAsk10 j 177
+nagAsk11 j 177
+nagExit down 578 8
+nagSouth down 46 8
+nagEast right 44 64
+nagWalk down 46 48
+nagQuay right 42 24
+nagPier up 564 8
+reBarExit down 570 8
+reBarS down 47 8
+reBarE right 47 64
+reBarD down 44 48
+reBarR right 49 24
+reBarPier up 546 8
+reBarCounter up 41 32
+reBarHi j 161
+reBarMenu j 177
+reBarDown down 40
+reBarSupply j 179
+reBarPrice j 170
+reBarPaid j 171
+reBarReady j 166
+reBarDepart j 181
+reBarCast j 190
+reBarOcean - 167
+nagSeaS down 516 7
+nagSeaW left 406 7
+nagSeaDown down 652 7
+nagSeaWest left 572 7
+nagGulf down 422 7
+nagGate left 541 7
+nagDeep down 239 7
+nagRock left 878 7
+nagSouthDeep down 551 7
+nagWestGate left 801 7
+nagGibUp up 83 7
+nagGibL left 828 7
+nagHarborN up 471 7
+nagHarborE right 688 7
+nagLisDock right 141 7
+nagLisIn j 563
+nagLane right 41 32
+nagRoad up 44 48
+nagTurn right 39 16
+nagWalkN up 42 48
+nagMother up 693 8
+nagTurn2 right 39 16
+nagHomeN up 42 48
+nagHome up 688 8
+nagFamily1 j 177
+nagFamily2 j 177
+nagFamily3 j 177
+nagFamily4 j 177
+nagKingW left 41 72
+nagKingN up 46 64
+nagKing up 659 8
+nagAgain1 j 342
+nagAgain2 j 342
+nagAgain3 j 342
+nagAgain4 j 342
+nagPalaceW left 41 72
+nagPalaceN up 46 64
+nagPalace up 659 8
+nagPrince1 j 290
+nagPrince2 j 290
+nagPrince3 j 290
+nagPrince4 j 290
+nagPrince5 j 290
+nagPrince6 j 290
+nagPrince7 j 290
+nagPrinceRest - 612
+nagPalExit k 538
+nagPalSouth down 46 64
+nagPalEast right 46 72
+nagBarS down 44 48
+nagBarRight right 43 16
+nagBar up 635 8
+nagGirl1 j 223
+nagGirl2 j 223
+nagGirl3 j 223
+nagGirl4 j 223
+nagGirl5 j 223
+nagGirl6 j 223
+nagGirl7 j 433
+nagGirlWait - 445
+nagGirlDoor down 48 48
+nagGirlExit down 597 8
+nagLisW left 48 32
+nagLisD down 48 48
+nagLisL left 49 32
+nagLisPier up 567 8
+nagLisDesk up 47 32
+nagLisAsk j 163
+nagLisMenu j 178
+nagLisDown down 40
+nagLisSupply j 179
+nagLisPrice j 170
+nagLisPaid j 171
+nagLisReady j 166
+nagLisDepart j 181
+nagLisCast j 190
+nagLisOcean - 167
+jpIceOut left 309 7
+jpIceNorth up 1926 7
+jpIceR right 339 7
+jpIceN up 1749 7
+jpIceHead up 1453 7
+jpIceUp - 427
+jpIceFar right 2942 7
+jpNordN up 544 7
+jpNordE right 2455 7
+jpNordR - 1047
+jpNordTop up 608 7
+jpNordTop2 - 609
+jpNordSail right 2469 7
+jpNordPay j 334
+jpNordHead up 273 7
+jpNordRun right 1983 7
+jpNordMore - 1531
+jpDixL left 138 7
+jpDixD down 857 7
+jpDixMove - 119
+jpDixDock down 132 7
+jpDixEnter j 540
+jpDixQuit k 5
+jpDixUp up 73 7
+jpDixE right 85 7
+jpDixBump right 113 7
+jpDixYes j 527
+jpDixA j 385
+jpDixB j 451
+jpDixOffice up 557 8
+jpDixDesk up 41 40
+jpDixHello j 176
+jpDixMenu j 182
+jpDixDown down 40
+jpDixSupply j 179
+jpDixPrice j 170
+jpDixPaid j 171
+jpDixReady j 166
+jpDixDepart j 181
+jpDixCast j 190
+jpDixOcean - 167
+jpTkN up 842 7
+jpTkUp - 1453
+jpTkU - 336
+jpTkR right 1273 7
+jpTkR2 - 1245
+jpTkShift up 101 7
+jpTkStream right 1612 7
+jpTkSalary j 88
+jpTkHead up 173 7
+jpTkFlow right 1757 7
+jpTkFlow2 - 2396
+jpTkFlow3 - 1197
+jpTkDrop down 1567 7
+jpTkRaise up 64 7
+jpTkLeft left 82 7
+jpTkDock left 126 7
+jpTkEnter j 553
+jpTkOffice up 572 8
+jpTkDesk up 41 40
+jpTkHello j 176
+jpTkMenu j 182
+jpTkDown down 40
+jpTkSupply j 179
+jpTkPrice j 170
+jpTkPaid j 171
+jpTkReady j 166
+jpTkDepart j 181
+jpTkCast j 190
+jpTkOcean - 167
+jpTkDoor up 548 8
+jpTiksiDesk up 41 40
+jpTiksiHello j 176
+jpTiksiMenu j 182
+jpTiksiDown down 40
+jpTiksiSupply j 179
+jpTiksiPrice j 170
+jpTiksiPaid j 171
+jpTiksiReady j 166
+jpTiksiDepart j 181
+jpTiksiCast j 190
+jpTiksiOcean - 167
+jpBeringE right 441 7
+jpBeringN up 382 7
+jpBeringEast right 3784 7
+jpBeringPay j 2687
+jpBeringLane - 1517
+jpBeringLong - 1897
+jpBeringBay - 906
+jpNomeD down 1357 7
+jpNomeS - 1486
+jpNomeDown - 151
+jpNomeSeek right 302 7
+jpNomeN up 117 7
+jpNomeDock up 137 7
+jpNomeEnter j 569
+jpNomeGain j 552
+jpNomeLanding j 512
+jpNomePier up 574 8
+jpNomePortDesk up 45 32
+jpNomePortRight right 39 8
+jpNomePortFace up 32 8
+jpNomePortHello j 172
+jpNomePortMenu j 178
+jpNomePortDown down 40
+jpNomePortSupply j 179
+jpNomePortPrice j 170
+jpNomePortPaid j 171
+jpNomePortReady j 166
+jpNomePortDepart j 181
+jpNomePortCast j 190
+jpNomePortOcean - 167
+jpNorthPacific left 409 7
+jpPacS down 2557 7
+jpMist j 1574
+jpMist2 - 1358
+jpMistClear j 1082
+jpPacFine - 914
+jpPacTurn left 491 7
+jpPacDown down 1378 7
+jpPacWest left 3265 7
+jpPacMore - 3182
+jpPacWest2 - 2189
+jpPacWest3 - 1360
+jpWinter j 613
+jpEzoUp up 146 7
+jpEzoWest left 1364 7
+ezoD down 112 7
+ezoW left 177 7
+ezoN up 76 7
+ezoLeft left 85 7
+ezoSight up 183 7
+ezoAck j 173
+ezoDock left 133 7
+ezoS down 15 7
+ezoWest left 40 7
+jpSeaWest - 553
+jpHold - 1056
+jpSouth down 490 7
+jpWestGate left 52 7
+jpKyushu down 131 7
+jpKyushuN up 9 7
+jpPortR right 177 7
+jpPortAck j 185
+jpPortBump right 177 7
+jpPortUp up 185 7
+jpGateS down 159 7
+jpNear - 32
+jpIn right 75 7
+jpInto right 179 7
+jpArr j 486
+jpArrTown - 451
+jpArrRoad right 48 56
+jpArrMarket up 598 8
+jpArrEnter up 531 8
+jpIntro1 j 177
+jpIntro2 j 177
+jpIntro3 j 177
+jpIntro4 j 177
+jpIntroDown down 49 24
+jpIntroR right 49 32
+jpIntroExit down 437 8
+jpBack down 44 16
+jpBackL left 48 56
+jpPierRoad up 44 8
+jpPierEvent up 679 8
+jpFare1 j 241
+jpFare2 j 241
+jpFare3 j 241
+jpFare4 j 241
+jpEnd j 337
+jpPierDown down 40 32
+jpPierOut down 421 8
+jpPierAgain up 517 8
+jpPierDoor left 43 8
+jpPierRoad2 down 412 16
+jpPierReenter up 503 8
+jpPierU up 46 24
+jpPierR right 46 8
+jpPierFace up 38 8
+jpPierHello j 187
+jpPierMenu j 169
+jpNagaDown down 40
+jpNagaSupply j 179
+jpNagaPrice j 170
+jpNagaPaid j 171
+jpNagaReady j 166
+jpNagaDepart j 181
+jpNagaCast j 190
+jpNagaOcean - 167
+krWest left 29 7
+krNorth up 53 7
+krRun left 184 7
+krUp up 228 7
+krNorth2 - 228
+krAim - 54
+krE right 79 7
+krTry up 64 7
+krAck j 111
+krStop j 8 4
+krWheel j 128
+krLand right+j 122 10
+krWalk j 156
+krMenu j 170
+krLook - 162
+krCmd j 122
+krFlag right+j 110 10
+krFlag2 right 48
+krEnter j 179
+krVillage j 178
+krD down 38
+krFind j 171
+krCard j 183
+krReturn1 j 128
+krReturn2 j 128
+krReturn3 j 128
+krAway left 62 7
+krSouthW down 227 7
+krFurther - 180
+krBack right 327 7
+krDown down 19 7
+krRange right 88 7
+krStrait up 185 7
+krSafe - 159
+namEast right 629 7
+namDown down 17 7
+namSeek right 158 7
+namAck j 133
+namWheel j 128
+namLand right+j 119 10
+namEast2 right 48
+namWalk j 158
+namMenu j 168
+nam0Find down 33
+nam0Treat down 33
+nam0Food j 158
+nam0Pay j 168
+nam0Back j 157
+nam1Find down 33
+nam1Treat down 33
+nam1Food j 158
+nam1Pay j 168
+nam1Back j 157
+nam2Find down 33
+nam2Treat down 33
+nam2Food j 158
+nam2Pay j 168
+nam2Back j 157
+nam3Find down 33
+nam3Treat down 33
+nam3Food j 158
+nam3Pay j 168
+nam3Back j 157
+nam4Find down 33
+nam4Treat down 33
+nam4Food j 158
+nam4Pay j 168
+nam4Back j 157
+nam5Find down 33
+nam5Treat down 33
+nam5Food j 158
+nam5Pay j 168
+nam5Back j 157
+namD down 38
+namFind j 157
+namCard j 178
+namReturn1 j 136
+namReturn2 j 136
+namReturn3 j 136
+namW left 19 7
+namN up 177 7
+ezoNorth - 43
+ezoEast right 168 7
+ezoReverse left 99 7
+ezoTo up 47 7
+ezoCorr down 11 7
+ezoMoor right 190 7
+ezoInto right 157 7
+ezoAccept j 548
+ezoMore j 388
+ezoAfter j 322
+ezoPier up 574 8
+ezoPortDesk up 45 32
+ezoPortRight right 39 8
+ezoPortFace up 32 8
+ezoPortHello j 172
+ezoPortMenu j 178
+ezoPortDown down 40
+ezoPortSupply j 179
+ezoPortPrice j 170
+ezoPortPaid j 171
+ezoPortReady j 166
+ezoPortDepart j 181
+ezoPortCast j 190
+ezoPortOcean - 167
+hokkaidoL left 13 7
+hokkaidoD down 36 7
+hokkaidoU up 14 7
+hokkaidoE right 322 7
+pacEast - 1632
+pacPay j 1981
+pacHigh up 811 7
+pacCross right 2929 7
+pacCross2 - 3287
+prairieS down 491 7
+prairieEdge - 314
+prairieApproach - 48
+prairieR right 130 7
+prairieAck j 148
+prairieD down 21 7
+prairieFollow - 20
+prairieStop j 8 4
+prairieWheel j 128
+prairieLand right+j 122 10
+prairieNE right 41
+prairieE right 39
+prairieWalk j 168
+prairieMenu j 181
+dogs0Find down 33
+dogs0Treat down 33
+dogs0Food j 158
+dogs0Pay j 168
+dogs0Back j 157
+dogs1Find down 33
+dogs1Treat down 33
+dogs1Food j 158
+dogs1Pay j 168
+dogs1Back j 157
+dogs2Find down 33
+dogs2Treat down 33
+dogs2Food j 158
+dogs2Pay j 168
+dogs2Back j 157
+dogs3Find down 33
+dogs3Treat down 33
+dogs3Food j 158
+dogs3Pay j 168
+dogs3Back j 157
+dogsD down 38
+dogsFind j 157
+dogsCard j 178
+dogsOut1 j 95
+dogsOut2 j 95
+dogsOut3 j 95
+bisonS down 955 7
+bisonD - 36
+bisonRight right 562 7
+bisonSight - 367
+bisonPay j 183
+bisonAck j 115
+bisonCmd j 125
+bisonLand right+j 100 10
+bisonSE right 47
+bisonWalk j 168
+bisonMenu j 177
+bisonFind down 49
+bisonLook j 163
+bisonCard j 181
+bisonOut1 j 101
+bisonOut2 j 101
+bisonOut3 j 101
+barbS down 314 7
+barbN up 42 7
+barbEdge right 148 7
+barbL left 36 7
+barbUp up 133 7
+barbAck j 132
+barbInto up 177 7
+barbYes j 718
+barbLevel j 326
+barbNext j 395
+barbPier up 574 8
+barbPortDesk up 45 32
+barbPortRight right 39 8
+barbPortFace up 32 8
+barbPortHello j 172
+barbPortMenu j 178
+barbPortDown down 40
+barbPortSupply j 179
+barbPortPrice j 170
+barbPortPaid j 171
+barbPortReady j 166
+barbPortDepart j 181
+barbPortCast j 190
+barbPortOcean - 167
+sunD down 688 7
+sunDip - 160
+sunRight right 843 7
+sunRise up 245 7
+sunAck j 133
+sunWheel j 125
+sunLand right+j 116 10
+sunWalk j 166
+sunMenu j 178
+solAztec0Find down 33
+solAztec0Treat down 33
+solAztec0Food j 158
+solAztec0Pay j 168
+solAztec0Back j 157
+solAztec1Find down 33
+solAztec1Treat down 33
+solAztec1Food j 158
+solAztec1Pay j 168
+solAztec1Back j 157
+solAztec2Find down 33
+solAztec2Treat down 33
+solAztec2Food j 158
+solAztec2Pay j 168
+solAztec2Back j 157
+solAztec3Find down 33
+solAztec3Treat down 33
+solAztec3Food j 158
+solAztec3Pay j 168
+solAztec3Back j 157
+solAztec4Find down 33
+solAztec4Treat down 33
+solAztec4Food j 158
+solAztec4Pay j 168
+solAztec4Back j 157
+solAztec5Find down 33
+solAztec5Treat down 33
+solAztec5Food j 158
+solAztec5Pay j 168
+solAztec5Back j 157
+solAztec6Find down 33
+solAztec6Treat down 33
+solAztec6Food j 158
+solAztec6Pay j 168
+solAztec6Back j 157
+solAztec7Find down 33
+solAztec7Treat down 33
+solAztec7Food j 158
+solAztec7Pay j 168
+solAztec7Back j 157
+solAztec8Find down 33
+solAztec8Treat down 33
+solAztec8Food j 158
+solAztec8Pay j 168
+solAztec8Back j 157
+solAztec9Find down 33
+solAztec9Treat down 33
+solAztec9Food j 158
+solAztec9Pay j 168
+solAztec9Back j 157
+solAztecD down 38
+solAztecFind j 157
+solAztecCard j 178
+aztecPage j 214
+aztecNext j 133
+aztecYes j 153
+aztecOut j 132
+mayaS down 1055 7
+mayaE right 1296 7
+mayaApproach - 254
+mayaN up 261 7
+guateW left 121 7
+guateN up 177 7
+costaDown down 431 7
+costaR right 583 7
+costaW left 127 7
+costaN up 148 7
+costaD down 19 7
+costaSite right 172 7
+costaAim left 90 7
+costaSee up 155 7
+costaAck j 104
+costaWheel j 97
+costaLand right+j 101 10
+costaWalk j 157
+costaMenu j 153
+bola0Find down 33
+bola0Treat down 33
+bola0Food j 158
+bola0Pay j 168
+bola0Back j 157
+bolaD down 38
+bolaFind j 157
+bolaCard j 178
+bolaOut1 j 83
+bolaOut2 j 83
+bolaOut3 j 83
+callaoD down 1408 7
+callaoW left 331 7
+callaoS down 833 7
+callaoN up 223 7
+callaoR right 502 7
+callaoBack down 352 7
+cl258E right 672 7
+cl258Dock right 143 7
+cl258Arr j 731
+cl258Pier up 542 8
+cl258Step up 48 24
+cl258Hi j 172
+cl258Menu j 185
+cl258Down down 40
+cl258Supply j 179
+cl258Price j 170
+cl258Paid j 171
+cl258Ready j 166
+cl258Depart j 181
+cl258Cast j 190
+cl258Ocean - 167
+lake258S down 762 7
+lake258N up 161 7
+lake258East right 559 7
+lake258Ack j 114
+lake258Cmd j 107
+lake258Land right+j 122 10
+titiNE right 36
+titiE right 39
+titiWalk j 162
+titiMenu j 174
+titiLake0Find down 33
+titiLake0Treat down 33
+titiLake0Food j 158
+titiLake0Pay j 168
+titiLake0Back j 157
+titiLake1Find down 33
+titiLake1Treat down 33
+titiLake1Food j 158
+titiLake1Pay j 168
+titiLake1Back j 157
+titiLake2Find down 33
+titiLake2Treat down 33
+titiLake2Food j 158
+titiLake2Pay j 168
+titiLake2Back j 157
+titiLake3Find down 33
+titiLake3Treat down 33
+titiLake3Food j 158
+titiLake3Pay j 168
+titiLake3Back j 157
+titiLake4Find down 33
+titiLake4Treat down 33
+titiLake4Food j 158
+titiLake4Pay j 168
+titiLake4Back j 157
+titiLakeD down 38
+titiLakeFind j 157
+titiLakeCard j 178
+titiOut1 j 107
+titiOut2 j 107
+titiOut3 j 107
+chileS down 1369 7
+chileAlong - 92
+chileDock right 159 7
+val259Near down 48 7
+val259Ask right 153 7
+val259D down 41 7
+val259Into right 168 7
+val259Dock right 146 7
+val259Arr j 699
+val259Exit k 61
+val259Bump right 136 22
+val259Yes j 714
+val259Pier up 542 8
+val259Step up 48 24
+val259Hi j 172
+val259Menu j 185
+val259Down down 40
+val259Supply j 179
+val259Price j 170
+val259Paid j 171
+val259Ready j 166
+val259Depart j 181
+val259Cast j 190
+val259Ocean - 167
+polWest left 437 7
+polSouth down 2179 7
+polLimit - 266
+polRim left 3876 7
+polRim2 - 3660
+polSalary j 3856
+polIndian - 3968
+polIndian2 - 3728
+polRats j 3153
+polPay j 2445
+polCapeN up 2094 7
+polCapeS down 447 7
+polCapeE right 384 7
+polCapeL left 186 7
+polWestTip - 46
+polTip up 131 7
+polCapeAsk up 152 18
+polCapeArr j 688
+polCapeRank j 320
+polCapeRank2 j 387
+cap261Pier up 542 8
+cap261Step up 48 24
+cap261Hi j 172
+cap261Menu j 185
+cap261Down down 40
+cap261Supply j 179
+cap261Price j 170
+cap261Paid j 171
+cap261Ready j 166
+cap261Depart j 181
+cap261Cast j 190
+cap261Ocean - 167
+surveyD down 1197 7
+surveyE right 3800 7
+survey2 - 3714
+surveyPay j 3764
+survey3 - 3715
+survey4 - 3667
+survey5 - 1638
+surveyPay2 j 2523
+surveyBack left 277 7
+surveyN up 1015 7
+val262S down 326 7
+val262Line - 75
+val262R right 643 7
+val262Ask right 162 20
+val262Yes j 673
+val262Pier up 542 8
+val262Step up 48 24
+val262Hi j 172
+val262Menu j 185
+val262Down down 40
+val262Supply j 179
+val262Price j 170
+val262Paid j 171
+val262Ready j 166
+val262Depart j 181
+val262Cast j 190
+val262Ocean - 167
+pac263W left 739 7
+pac263N up 1051 7
+pac263Lat down 217 7
+pac263West left 3662 7
+pac263West2 - 3309
+pac263Pay j 932
+suva263N up 831 7
+suva263E right 1146 7
+suva263D down 177 7
+suva263W left 51 7
+suva263Up up 153 7
+suva263Sight j 142
+suva263Bump up 171 19
+suva263Arr j 665
+suva263Rank j 412
+suva263Next j 430
+suva263Pier up 574 8
+suva263PortDesk up 45 32
+suva263PortRight right 39 8
+suva263PortFace up 32 8
+suva263PortHello j 172
+suva263PortMenu j 178
+suva263PortDown down 40
+suva263PortSupply j 179
+suva263PortPrice j 170
+suva263PortPaid j 171
+suva263PortReady j 166
+suva263PortDepart j 181
+suva263PortCast j 190
+suva263PortOcean - 167
+s264D down 1757 7
+s264N up 204 7
+s264E right 3709 7
+s264E2 - 2204
+v264U up 39 7
+v264R right 87 7
+v264Dock right 171 20
+v264Yes j 705
+v264Pier up 542 8
+v264Step up 48 24
+v264Hi j 172
+v264Menu j 185
+v264Down down 40
+v264Supply j 179
+v264Price j 170
+v264Paid j 171
+v264Ready j 166
+v264Depart j 181
+v264Cast j 190
+v264Ocean - 167
+
+r264W left 697 7
+r264N up 1567 7
+r264North up 1493 7
+r264Lat - 113
+r264West left 3724 7
+r264West2 - 1539
+r264Turn right 746 7
+r264Up up 712 7
+r264Upper - 1077
+r264Return right 3611 7
+r264Return2 - 3420
+r264Rats j 3628
+r264Salary j 3938
+r264Coast - 1995
+cl265W left 182 7
+cl265S down 625 7
+cl265N up 33 7
+cl265R right 480 7
+cl265Dock right 135 18
+cl265Yes j 681
+cl265Rank j 312
+cl265Outer j 316
+cl265Pier up 542 8
+cl265Step up 48 24
+cl265Hi j 172
+cl265Menu j 185
+cl265Down down 40
+cl265Supply j 179
+cl265Price j 170
+cl265Paid j 171
+cl265Ready j 166
+cl265Depart j 181
+cl265Cast j 190
+cl265Ocean - 167
+mx266W left 915 7
+mx266N up 1342 7
+mx266Line - 986
+mx266EastWind left 3974 7
+mx266Pay j 3890
+mx266West - 3445
+mx266Calm j 3573
+mx266Wind j 2937
+mx266Calm2 j 1510
+mx266Wind2 j 2870
+mx266Run - 1224
+mx266South down 2253 7
+sv266N up 606 7
+sv266Line - 113
+sv266E right 966 7
+sv266Pay j 133
+sv266D down 66 7
+sv266Approach right 125 7
+sv266Bump up 132 7
+sv266Shift down 111 7
+sv266Move right 39 7
+sv266Up up 113 7
+sv266Up2 up 122 12
+sv266Yes2 j 738
+sv266Pier up 574 8
+sv266PortDesk up 45 32
+sv266PortRight right 39 8
+sv266PortFace up 32 8
+sv266PortHello j 172
+sv266PortMenu j 178
+sv266PortDown down 40
+sv266PortSupply j 179
+sv266PortPrice j 170
+sv266PortPaid j 171
+sv266PortReady j 166
+sv266PortDepart j 181
+sv266PortCast j 190
+sv266PortOcean - 167
+oz267W left 1444 7
+oz267S down 2609 7
+oz267North up 372 7
+oz267Run left 3728 7
+oz267Run2 - 3426
+oz267Pay j 3409
+oz267Approach - 626
+oz267Line - 91
+oz267U up 925 7
+oz267Dock up 135 20
+oz267Yes j 692
+oz267Level j 307
+oz267Outer j 345
+oz267Pier up 542 8
+oz267Step up 48 24
+oz267Hi j 172
+oz267Menu j 185
+oz267Down down 40
+oz267Supply j 179
+oz267Price j 170
+oz267Paid j 171
+oz267Ready j 166
+oz267Depart j 181
+oz267Cast j 190
+oz267Ocean - 167
+atl268S down 78 7
+atl268W left 2912 7
+atl268Out - 886
+atl268N up 3738 7
+atl268N2 - 2642
+atl268Pay j 2248
+atl268Line - 497
+atl268D down 54 7
+atl268E right 1933 7
+bd268L left 13 7
+bd268D down 106 7
+bd268Dock down 139 17
+bd268Yes j 668
+bd269Road right 48 96
+bd269Path up 131 104
+bd269Door up 562 8
+bd269Continue up 71 32
+bd269Enter up 540 8
+bp269ASel down 44
+bp269AReport j 207
+bp269AList j 207
+bp269AItem j 207
+bp269AStory j 207
+bp269APay j 207
+bp269ADeal j 207
+bp269BSel down 44
+bp269BReport j 207
+bp269BList j 207
+bp269BItem j 207
+bp269BStory j 207
+bp269BPay j 207
+bp269BDeal j 207
+bp269CSel down 44
+bp269CReport j 207
+bp269CList j 207
+bp269CItem j 207
+bp269CStory j 207
+bp269CPay j 207
+bp269CDeal j 207
+bp269DSel down 44
+bp269DReport j 207
+bp269DList j 207
+bp269DItem j 207
+bp269DStory j 207
+bp269DPay j 207
+bp269DDeal j 207
+bp269ESel down 44
+bp269EReport j 207
+bp269EList j 207
+bp269EItem j 207
+bp269EStory j 207
+bp269EPay j 207
+bp269EDeal j 207
+bp269FSel down 44
+bp269FReport j 207
+bp269FList j 207
+bp269FItem j 207
+bp269FStory j 207
+bp269FPay j 207
+bp269FDeal j 207
+bp269GSel down 44
+bp269GReport j 207
+bp269GList j 207
+bp269GItem j 207
+bp269GStory j 207
+bp269GPay j 207
+bp269GDeal j 207
+bd269Close k 416
+bd269Port down 46 104
+bd269Street left 43 96
+bd269Pier up 529 8
+bd269Desk up 47 40
+bd269HiPier j 183
+bd269Menu j 171
+bd269Down down 48 56
+bd269Left left 42 16
+bd269Pier2 up 514 8
+bd269Desk2 up 47 40
+bd269Hi2 j 183
+bd269Menu2 j 171
+bd269Order down 40
+bd269Supply j 179
+bd269Price j 170
+bd269Paid j 171
+bd269Ready j 166
+bd269Depart j 181
+bd269Cast j 190
+bd269Ocean - 167
+med270W left 836 7
+med270S down 946 7
+med270U up 46 7
+med270Lat - 65
+med270R right 786 7
+med270East - 442
+med270N up 277 7
+med270Bay right 262 7
+med270Bcn up 697 7
+med270Ask up 149 19
+med270Yes j 746
+b270West left 37 24
+b270N up 46 48
+b270Cross left 44 88
+b270Long up 41 88
+b270Master up 593 8
+b270Exit down 457 8
+b270D down 42 8
+b270L left 45 24
+b270Up up 51 88
+b270Visit up 536 8
+b270Sel down 41
+b270Pick down 48
+chart2701 j 177
+chart2702 j 177
+chart2703 j 177
+chart2704 j 177
+c271Leave k 464
+c271Down down 44 88
+c271Right right 46 88
+c271Road down 49 48
+c271Quay right 49 24
+c271Pier up 546 8
+c271South down 51 48
+c271East right 41 24
+c271Room up 560 8
+c271Left left 48 16
+c271D down 52 56
+c271R right 40 16
+c271Entry up 557 8
+c271Counter up 41 32
+c271Hi j 161
+c271Menu j 177
+c271PortDown down 40
+c271PortSupply j 179
+c271PortPrice j 170
+c271PortPaid j 171
+c271PortReady j 166
+c271PortDepart j 181
+c271PortCast j 190
+c271PortOcean - 167
+home271S down 439 7
+home271S2 - 186
+home271W left 425 7
+home271Dive down 199 7
+home271Aim - 46
+home271Gate left 834 7
+home271Pay j 981
+home271N up 400 7
+home271More - 178
+home271Near - 134
+home271E right 327 7
+lis272N up 14 7
+lis272Ask right 151 16
+lis272Up up 34 8
+lis272Bump right 137 10
+lis272Yes j 635
+lis272W left 49 32
+lis272Road up 44 72
+lis272Inn left 55 32
+lis272Hotel up 483 8
+lis272Hint j 247
+lis272Hint2 j 247
+lis272Desk j 147
+lis272Rest j 180
+lis272Opt down 41 7
+lis272Bed j 250
+lis272Sleep j 481
+lis272Night j 541
+lis272Day j 380
+lis273E right 53 32
+lis273Road up 52 40
+lis273Guild left 52 32
+lis273Hall up 561 16
+lt2731 j 225
+lt2732 j 225
+lt2733 j 225
+lt2734 j 225
+lt2735 j 225
+lt2736 j 225
+lt2737 j 225
+lt2738 j 225
+lt2739 j 225
+lt27310 j 225
+lt27311 j 225
+lt27312 j 225
+lt27313 j 225
+lt27314 j 225
+last2731 j 177
+last2732 j 177
+last2733 j 177
+lt273Close k 100
+lt273Leave down 372 40
+lt274E right 47 64
+lt274South down 54 16
+lt274Door right 54 48
+lt274House up 551 8
+lt274Mid left 46 16
+lt274Door2 down 509 24
+lt274East right 46 64
+lt274Turn down 47 24
+lt274Center left 47 16
+lt274Out down 492 48
+lt274Town right 47 64
+lt274Low down 41 24
+lt274Gate left 47 48
+lt274Street down 469 9
+lt274Path right 47 64
+lt274At down 45 24
+lt274Exit left 45 40
+lt274Town2 down 454 16
+lt274Road right 48 48
+lt274Cross down 41 24
+lt274Home right 57 64
+lt274Marco up 585 8
+ml2741 j 301
+ml2742 j 301
+ml2743 j 301
+ml2744 j 301
+ml2745 j 301
+ml2746 j 301
+ml2747 j 301
+ml274S down 46 16
+ml274R right 41 8
+ml274D down 51 32
+ml274Inn right 44 8
+ml274Go up 515 8
+tl274L left 48 16
+tl274D down 52 40
+tl274R right 49 16
+tl274Go up 521 8
+tl2741 j 230
+tl2742 j 230
+tl2743 j 230
+tl2744 j 230
+tl275Out down 485 74
+tl275West left 45 17
+tl275Down down 48 48
+tl275S down 52 32
+tl275E right 46 16
+tl275Yard up 537 8
+tl275Pass left 43 16
+tl275Next down 55 40
+tl275Retry right 48 16
+tl275Y up 532 8
+tl275Low down 48 8
+tl275Gap left 49 24
+tl275Beach down 43 32
+tl275Rd right 44 24
+tl275Shop up 515 8
+ly275Desk up 35 32
+ly275Hi j 162
+ly275List j 162
+ly275Buy j 167
+ly275New j 151
+ly275Types j 153
+ly275Wait j 206
+ly275No k 150
+ly275Out k 150
+ly275Ret k 150
+ly275Talk j 137
+ly275Opts j 151
+ly275Used down 37 7
+ly275Second j 170
+ly275Show j 154
+ly275Other down 46 6
+ly275Galley j 177
+ly275Quote j 180
+ly275Decline k 140
+ly275Back k 149
+ly275Finish k 136
+ly275Exit down 531 32
+ly276Pier left 55 64
+ly276Door up 481 8
+ly276Walk up 46 32
+ly276Talk j 176
+ly276Hi j 175
+ly276Menu j 170
+ly276Depart j 349
+ly276Ocean - 154
+sk276W left 308 7
+sk276L - 150
+sk276N up 2288 7
+sk276S down 72 7
+sk276R right 657 7
+sk277L left 35 7
+sk277N up 1926 7
+sk277R right 3320 7
+sk277Run - 2212
+sk277Pay j 1532
+sk277Up up 607 7
+sk277U - 285
+sk277E right 2393 7
+sk278Up up 241 7
+sk278E right 1190 7
+sk278Run - 703
+sk278Further - 167
+sk278Along - 85
+sk278D down 652 7
+sk278Close - 229
+sk278Ask down 145 7
+sk279N up 89 7
+sk279R right 123 7
+sk279Bump right 159 8
+sk279Yes j 522
+sk279A j 454
+sk279B j 485
+sk279Door up 537 8
+sk279Desk up 41 40
+sk279Hello j 176
+sk279Menu j 182
+sk279Down down 40
+sk279Supply j 179
+sk279Price j 170
+sk279Paid j 171
+sk279Ready j 166
+sk279Depart j 181
+sk279Cast j 190
+sk279Ocean - 167
+tk280N up 784 7
+tk280Up - 1311
+tk280R right 2729 7
+tk280Pay j 2605
+tk280Flow - 2362
+tk280Head up 173 7
+tk280U - 159
+tk280E right 2711 7
+tk281More - 1290
+tk281Far - 338
+tk281Aim - 67
+tk281D down 1094 7
+tk281Near - 109
+tk281Down - 96
+tk281West left 66 7
+tk281Bump down 188 7
+tk281Yes j 546
+tk281Cancel k 17
+tk281Dock down 156 9
+tk281Enter j 548
+tk281A j 388
+tk281B j 469
+tk281Door up 535 8
+tk281PortDesk up 41 40
+tk281PortHello j 176
+tk281PortMenu j 182
+tk281PortDown down 40
+tk281PortSupply j 179
+tk281PortPrice j 170
+tk281PortPaid j 171
+tk281PortReady j 166
+tk281PortDepart j 181
+tk281PortCast j 190
+tk281PortOcean - 167
+
+ber282R right 371 7
+ber282N up 405 7
+ber282Pay j 195
+ber282Go right 3467 7
+ber282Straight - 2794
+ber282East - 1844
+ber282Bay - 464
+ber282Tip - 159
+ber282D down 1694 7
+ber282Fog j 1702
+ber282Clear j 658
+ber282S - 143
+ber282R2 right 302 7
+ber282W left 162 7
+ber283Near up 120 7
+ber283Ask up 155 7
+ber283D down 156 7
+ber283Right right 59 7
+ber283U up 87 7
+ber283Bump up 142 7
+ber283Yes j 579
+nm283Pier up 574 8
+nm283PortDesk up 45 32
+nm283PortRight right 39 8
+nm283PortFace up 32 8
+nm283PortHello j 172
+nm283PortMenu j 178
+nm283PortDown down 40
+nm283PortSupply j 179
+nm283PortPrice j 170
+nm283PortPaid j 171
+nm283PortReady j 166
+nm283PortDepart j 181
+nm283PortCast j 190
+nm283PortOcean - 167
+pc284W left 212 7
+pc284S down 1732 7
+pc284More - 551
+pc284Turn left 615 7
+pc284Go down 1630 7
+pc284West left 2660 7
+pc284Long - 1559
+pc285Back right 267 7
+pc285Align left 115 7
+pc285N up 273 7
+pc285Seen j 87
+pc285Dock right 129 8
+pc285Yes j 558
+pc285Close k 19
+pc285Bump right 158 8
+pc285Enter j 596
+sk286Pier up 546 8
+sk286Hi j 246
+sk286P1 j 249
+sk286P2 j 249
+sk286P3 j 249
+sk286P4 j 249
+sk286P5 j 249
+sk286Out down 501 32
+sk286Pier2 up 535 8
+sk286L left 45 8
+sk286Leave down 495 24
+sk286Reenter up 527 8
+sk286R1 j 220
+sk286R2 j 220
+sk286R3 j 220
+sk286R4 j 220
+sk286R5 j 220
+sk286R6 j 220
+sk287L left 42 8
+sk287Leave down 455 40
+sk287Right right 38 8
+sk287South down 43 8
+sk287Road right 46 16
+sk287North up 49 104
+sk287D down 45 8
+sk287Across right 48 128
+sk287Door up 647 16
+sk287Path right 44 56
+sk287Floor down 42 16
+sk287End right 48 72
+sk287Manor up 573 16
+sa2871 j 227
+sa2872 j 227
+sa2873 j 227
+sa2874 j 227
+sa2875 j 227
+sa2876 j 227
+sa2877 j 227
+sa2878 j 227
+sa2879 j 227
+sa28710 j 227
+sa28711 j 227
+sa28712 j 227
+sa28713 j 227
+sa28714 j 227
+sa28715 j 227
+sa28716 j 227
+sa28717 j 227
+sa28718 j 227
+sa2881 j 237
+sa2882 j 237
+sa2883 j 237
+sa2884 j 237
+sa2885 j 237
+sa2886 j 237
+sa2887 j 237
+sa2888 j 237
+sa2889 j 237
+sa28810 j 237
+sa28811 j 237
+sa28812 j 237
+sa28813 j 237
+sa28814 j 237
+sa28815 j 237
+sa28816 j 237
+sa28817 j 237
+sa28818 j 237
+sa28819 j 237
+yard297Pause - 244
+yard297S down 43 16
+yard297W left 44 24
+yard297Down down 44 64
+yard297L left 46 40
+yard297Low down 52 32
+yard298D down 48 8
+yard298W left 51 40
+yard298Enter up 570 16
+yard298N up 43 24
+yard298L left 44 32
+yard298Up up 43 40
+yard298Hi j 171
+yard298Menu j 184
+yard298A up 38
+yard298B up 37
+yard298Fit j 183
+yard298Which j 206
+ya299Ships j 193
+ya299Ship j 175
+ya299Choices j 170
+ya299Down down 42
+ya299Mid right 42
+ya299Dragon right 47
+ya299Price j 177
+ya299Pay j 209
+ya299Ack j 177
+ya299Back k 138
+ya300K k 147
+ya300K2 k 141
+ya300K3 k 162
+ya300D down 42 16
+ya300R right 42 32
+ya300Out down 437 32
+ya300Road down 44 8
+ya300West left 48 24
+ya300Up up 41 16
+ya300W left 44 24
+ya300Pier up 545 16
+ya300Desk up 42 32
+ya300R2 right 42 8
+ya300Face up 46 8
+ya300Hello j 177
+ya300Menu j 176
+ship298Down down 40
+ship298Supply j 179
+ship298Price j 170
+ship298Paid j 171
+ship298Ready j 166
+ship298Depart j 181
+ship298Cast j 190
+ship298Ocean - 167
+oc301S down 348 7
+oc301E right 1690 7
+oc301Pay j 1274
+oc301D down 2471 7
+oc301South - 747
+oc302Down - 990
+oc302More - 575
+oc302E right 406 7
+oc302W left 160 7
+oc302Up up 289 7
+oc302Dock up 121 8
+oc302Arr j 599
+sv303Pier up 574 8
+sv303PortDesk up 45 32
+sv303PortRight right 39 8
+sv303PortFace up 32 8
+sv303PortHello j 172
+sv303PortMenu j 178
+sv303PortDown down 40
+sv303PortSupply j 179
+sv303PortPrice j 170
+sv303PortPaid j 171
+sv303PortReady j 166
+sv303PortDepart j 181
+sv303PortCast j 190
+sv303PortOcean - 167
+vl303S down 1223 7
+vl303More - 188
+vl303East right 3581 7
+vl303Pay j 1930
+vl304Near - 267
+vl304E - 83
+vl304Dock right 142 15
+vl304Bump right 154 8
+vl304Arr j 561
+vl305Close k 12
+vl305N up 23 7
+vl305Ask right 169 7
+vl305Yes j 541
+vl305Exit k 9
+vl305Bump right 147 19
+vl305Enter j 495
+vl305Pier up 542 8
+vl305Step up 48 24
+vl305Hi j 172
+vl305Menu j 185
+vl305Down down 40
+vl305Supply j 179
+vl305Price j 170
+vl305Paid j 171
+vl305Ready j 166
+vl305Depart j 181
+vl305Cast j 190
+vl305Ocean - 167
+vl306Pier up 542 8
+vl306Step up 48 24
+vl306Hi j 172
+vl306Menu j 185
+vl306Down down 40
+vl306Supply j 179
+vl306Price j 170
+vl306Paid j 171
+vl306Ready j 166
+vl306Depart j 181
+vl306Cast j 190
+vl306Ocean - 167
+horn306W left 372 7
+horn306D down 1630 7
+horn306S - 259
+horn307E right 426 7
+horn307Go - 397
+horn307N up 55 7
+horn307L left 78 7
+horn307U up 67 7
+horn307D down 34 7
+horn307Right right 241 7
+horn308D down 19 7
+horn308R right 181 7
+horn308Go - 196
+horn308N up 135 7
+horn308East right 215 7
+horn308W left 93 7
+horn308Up up 168 7
+horn308Pass right 514 7
+horn308Run - 425
+horn309N up 1247 7
+horn309Coast - 72
+horn309Ask up 144 11
+horn309Yes j 649
+mv309Pier up 542 8
+mv309Step up 48 24
+mv309Hi j 172
+mv309Menu j 185
+mv309Down down 40
+mv309Supply j 179
+mv309Price j 170
+mv309Paid j 171
+mv309Ready j 166
+mv309Depart j 181
+mv309Cast j 190
+mv309Ocean - 167
+cy310E right 1722 7
+cy310Pay j 52
+cy310N up 2043 7
+cy310Up - 293
+cy310Line - 95
+cy310W left 1429 7
+cy310Bump left 167 16
+cy310Yes j 617
+cy311Pier up 663 8
+cy311A j 215
+cy311B j 215
+cy311C j 302
+cy311Out down 463 40
+cy311Pier2 up 559 8
+cy311A2 j 196
+cy311B2 j 196
+cy311C2 j 259
+cy311Out2 down 463 40
+cy3121Door up 556 8
+cy3121A j 227
+cy3121B j 231
+cy3121C j 284
+cy3121Leave down 491 40
+cy3122Door up 556 8
+cy3122A j 227
+cy3122B j 231
+cy3122C j 284
+cy3122Leave down 491 40
+cy3123Door up 556 8
+cy3123A j 227
+cy3123B j 231
+cy3123C j 284
+cy3123Leave down 491 40
+cy312S down 51 40
+cy312L left 44 88
+cy312Tavern up 564 16
+cy313Exit down 452 8
+cy313R right 44 48
+cy313Inn up 618 8
+cy313A j 259
+cy313B j 252
+cy313Out down 420 8
+cy313D down 40 8
+cy313To right 44 48
+cy313Door up 583 16
+cy313One j 248
+cy313Two j 242
+cy313Three j 249
+cy313Center right 43 24
+cy313InnExit down 517 40
+cy314R right 41 8
+cy314Out down 433 8
+cy314Again up 559 8
+cy314A j 217
+cy314B j 231
+cy314Right right 41 8
+cy314Leave down 483 16
+cy314Enter up 563 8
+cy314One j 194
+cy314Two j 212
+cy315L left 43 40
+cy315Out down 466 32
+cy3151Door up 556 8
+cy3151A j 227
+cy3151B j 231
+cy3151C j 284
+cy3151Leave down 491 40
+cy3152Door up 556 8
+cy3152A j 227
+cy3152B j 231
+cy3152C j 284
+cy3152Leave down 491 40
+cy316Exit down 182 24
+cy316Back down 61 8
+cy316West left 62 48
+cy316Bar up 614 8
+cy317Down down 55 16
+cy317West left 61 24
+cy317Bar up 614 16
+cy318Down down 100 24
+cy318West left 42 24
+cy318Bar up 550 24
+cy319Bar up 570 8
+cy319A j 210
+cy319B j 210
+cy319p1 j 250
+cy319p2 j 250
+cy319p3 j 250
+cy319p4 j 250
+cy319p5 j 250
+cy320x1 j 366
+cy320x2 j 366
+cy320x3 j 366
+cy320x4 j 366
+cy320x5 j 366
+cy321s1 j 280
+cy321s2 j 280
+cy321s3 j 280
+cy321s4 j 280
+cy321s5 j 280
+cy321s6 j 280
+cy321s7 j 280
+cy321s8 j 280
+cy321s9 j 317
+cy321s10 j 756
+cy322Down down 71 16
+cy322East right 82 88
+cy322Up up 490 56
+coun323p1 j 240
+coun323p2 j 240
+coun323p3 j 240
+coun323p4 j 240
+coun323p5 j 240
+coun323p6 j 240
+coun323p7 j 240
+coun323p8 j 240
+coun323p9 j 240
+coun323p10 j 240
+coun323p11 j 240
+coun323p12 j 240
+coun323p13 j 240
+coun323p14 j 240
+coun323p15 j 240
+coun323p16 j 240
+coun323p17 j 240
+coun323p18 j 240
+coun323p19 j 240
+coun323p20 j 240
+coun323p21 j 240
+coun323p22 j 240
+coun323p23 j 240
+coun323p24 j 240
+coun323p25 j 240
+coun323p26 j 240
+coun323p27 j 240
+coun323p28 j 240
+coun323p29 j 240
+coun323p30 j 240
+coun323p31 j 240
+coun323p32 j 240
+coun323p33 j 240
+coun323p34 j 240
+coun323p35 j 240
+coun323p36 j 240
+coun324p1 j 252
+coun324p2 j 252
+coun324p3 j 252
+coun324p4 j 252
+coun324p5 j 252
+coun324p6 j 252
+coun324p7 j 252
+coun324p8 j 252
+coun324p9 j 252
+coun324p10 j 252
+coun325p1 j 310
+coun325p2 j 310
+coun325p3 j 310
+coun325p4 j 310
+coun325p5 j 310
+cy328Wait up 535 8
+cy328WaitOk j 361
+cy328ToInn down 70 40
+cy328Left left 80 40
+cy328Inn up 561 16
+cy329Inn up 63 16
+cy329Talk j 196
+cy329Ask j 217
+cy330Sleep down 55
+cy330Ok j 239
+cy330Pay j 274
+cy331Wake j 702
+cy331Out down 286 24
+cy332East right 57 40
+cy332Dock up 538 56
+cy332A j 387
+cy334Pier up 540 8
+cy334Walk up 49 16
+cy334Talk j 183
+cy334Menu j 181
+cy335Down down 40
+cy335Supply j 179
+cy335Price j 170
+cy335Paid j 171
+cy335Ready j 166
+cy335Depart j 181
+cy335Cast j 190
+cy335Ocean - 167
+cy336A j 341
+cy336B j 342
+ally337p1 j 230
+ally337p2 j 230
+ally337p3 j 230
+ally337p4 j 230
+ally337p5 j 230
+ally337p6 j 230
+ally337p7 j 230
+ally337p8 j 230
+ally337p9 j 230
+ally337p10 j 230
+ally337p11 j 230
+ally337p12 j 230
+ally337p13 j 230
+ally337p14 j 230
+ally337p15 j 230
+ally337p16 j 230
+ally337p17 j 230
+ally337p18 j 230
+ally337p19 j 230
+ally337p20 j 230
+ally337p21 j 230
+ally337p22 j 230
+ally337p23 j 230
+ally338A j 230
+ally338B j 230
+ally338C j 240
+ally338D j 280
+ally339Sea - 68
+ally339S - 112
+ally341Stay - 600
+ally341Go j 215
+am342Off k 57
+am342R right 115 7
+am343D down 336 7
+am344D - 86
+am344L left 145 7
+am345L - 51
+am345D down 67 7
+am346Ok j 95
+am346Go left 51 7
+am346D down 47 7
+am348K k 44
+am348D down 103 8
+am348L left 83 8
+am349L - 152
+am349D down 152 8
+am350L left 203 8
+am350D down 323 8
+am351D down 585 8
+v516p1 - 348
+v516p2 j 120
+v516p3 left+j 165
+v516p4 up 48
+v516p5 j 188
+v516p6 j 217
+v516p7 j 229
+v516p8 j 229
+v516p9 j 229
+v516p10 j 229
+v516p11 j 229
+v516p12 - 420
+v516p13 k 131
+v516p14 j 531
+v516p15 - 45
+v516p16 j 381
+v516p17 - 355
+v516p18 right 43
+v516p19 right 43
+v516p20 j 350
+v516p21 right 43
+v516p22 right 43
+v516p23 j 350
+v516p24 right 43
+v516p25 right 43
+v516p26 j 350
+v516p27 right 43
+v516p28 right 43
+v516p29 j 350
+v516p30 j 350
+v516p31 j 350
+v516p32 right 43
+v516p33 j 350
+v516p34 right 43
+v516p35 j 350
+v517Pause - 632
+v517Go j 315
+v517After j 305
+v517Next j 282
+v518A j 256
+v518B k 240
+v518C j 330
+v518D j 361
+v519A k 142
+v519B k 161
+v519C j 331
+v519D j 360
+v520p1 j 238
+v520p2 j 238
+v520p3 j 238
+v520p4 j 238
+v520p5 j 238
+v520p6 j 238
+v520p7 j 238
+v520p8 j 238
+v520p9 j 238
+v520p10 j 238
+v521p1 j 321
+v521p2 j 321
+v521p3 j 321
+v521p4 j 321
+v521p5 j 321
+v521p6 j 321
+v522Look - 330
+v522See - 389
+h523U up 51 8
+h523R right 67 8
+h523U2 up 83 8
+h524R right 131 7
+h524Up up 341 7
+h526U - 609
+h527U - 884
+h528R right 1321 8
+h529U up 1191 8
+h530U - 175
+h531U - 82
+h532R right 1330 8
+h534Pay j 441
+h535R - 102
+h535Dock right 286 8
+h536Gate right 346 8
+h537Dock j 720
+h537Wait - 399
+h542R right 50 40
+h542U up 51 48
+h542E right 50 8
+h542N up 51 48
+h542Home up 611 8
+end545p1 j 309
+end545p2 j 309
+end545p3 j 309
+end545p4 j 309
+end545p5 j 309
+end545p6 j 309
+end545p7 j 309
+end545p8 j 309
+end545p9 j 309
+end545p10 j 309
+end546p1 j 354
+end546p2 j 354
+end546p3 j 354
+end546p4 j 354
+end546p5 j 354
+end546p6 j 354
+end546p7 j 354
+end546p8 j 354
+end546p9 j 354
+end546p10 j 354
+end547A - 499
+end547B - 895
+end547C - 1581
+end548A - 859
+end548B - 1040
+end548C - 1200
+end548D - 1060
+end549A - 607
+end549B - 702
+end549C - 906
+end549D - 1133
+end550A - 805
+end550B - 1141
+end550C - 1442
+end550D - 1702
+title590 - 1650

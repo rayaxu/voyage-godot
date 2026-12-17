@@ -1,0 +1,127 @@
+{
+  "hero": "ali",
+  "crc32": "e040f0da",
+  "frames": 62444,
+  "messages": 113,
+  "legs": [
+    {
+      "before": {
+        "frame": 59427,
+        "port": 2,
+        "tick": 35,
+        "crew": 14,
+        "water": 400,
+        "food": 400,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 2570,
+        "days": 0,
+        "roster": [
+          [
+            78,
+            20
+          ]
+        ]
+      },
+      "issued": {
+        "frame": 59911,
+        "port": 2,
+        "tick": 35,
+        "crew": 14,
+        "water": 385,
+        "food": 385,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 2570,
+        "days": 0,
+        "roster": [
+          [
+            78,
+            20
+          ]
+        ]
+      },
+      "sea": {
+        "frame": 59912,
+        "port": 255,
+        "tick": 35,
+        "crew": 14,
+        "water": 385,
+        "food": 385,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 2570,
+        "days": 0,
+        "roster": [
+          [
+            78,
+            20
+          ]
+        ]
+      },
+      "door": {
+        "frame": 57861,
+        "draw_frame": 57861,
+        "tick": 35,
+        "seed": 419335331,
+        "after": 1548598176,
+        "cost": 2,
+        "slot": 3,
+        "port": 2,
+        "valid": true
+      },
+      "arrived": {
+        "frame": 60584,
+        "port": 2,
+        "tick": 1,
+        "crew": 14,
+        "water": 370,
+        "food": 370,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 2570,
+        "days": 1,
+        "roster": [
+          [
+            78,
+            20
+          ]
+        ]
+      },
+      "docked": {
+        "frame": 60860,
+        "port": 2,
+        "tick": 2,
+        "crew": 14,
+        "water": 370,
+        "food": 370,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 2570,
+        "days": 1,
+        "roster": [
+          [
+            78,
+            20
+          ]
+        ]
+      }
+    }
+  ],
+  "roster": [
+    [
+      78,
+      20
+    ]
+  ]
+}

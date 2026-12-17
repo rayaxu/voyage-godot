@@ -115,6 +115,17 @@ func _compact_button(caption: String) -> Button:
 	return button
 
 
+func focus_supply(kind := "water") -> void:
+	var preferred: Button = _buttons.get(kind,water_button)
+	if preferred.is_visible_in_tree() and not preferred.disabled:
+		preferred.grab_focus()
+		return
+	for button: Button in [water_button, food_button, _steppers[-1], _presets[15]]:
+		if button.is_visible_in_tree() and not button.disabled:
+			button.grab_focus()
+			return
+
+
 func _selection_changed(_index: int) -> void:
 	_use_maximum = false
 	_refresh()
@@ -175,7 +186,7 @@ func _crew(index: int) -> int:
 
 
 func _daily_ration(kind: String, crew: int) -> int:
-	return floori(crew * float(game.sea_ration_percent[kind]) / 100.0 + 1e-9) + 1
+	return game.SeaRations.daily_amount(crew,int(game.sea_ration_percent[kind]),false,game._fleet_class=="variant_ot_2")
 
 
 ## Allocate each barrel to the shorter endurance, using the ship's actual ration

@@ -149,6 +149,7 @@ func _check_save(game: Opening, sea: Sea) -> void:
 	var resumed := Opening.FleetContacts.new(Opening.FleetCatalog.voyages())
 	if not check(resumed.restore_state(saved), "restore the JSON fleet save"):
 		return
+	_check_appointed_commander(saved)
 	var warm := game.fleet_contacts.nearby(Vector2.ZERO, game._sea_days, 2500.0)
 	check(not warm.is_empty() and resumed.nearby(Vector2.ZERO, game._sea_days, 2500.0) == warm,
 		"cold load preserves the visible positions and headings at a fractional tick")
@@ -214,6 +215,12 @@ func _check_contact() -> void:
 	greeting = bridge.execute_sea_command(game, "greet", {"fleet_id": peer}, sea)
 	check(greeting.get("code") == "greeted" and greeting.get("target_port") == inspected.get("target_port"),
 		"peaceful negotiation opens with the sighted fleet and its current destination")
+	# An accepted fractional hail must not be converted to a failed lookout.
+	var remote := Voyage.position(live)+Vector2(20,0)
+	live.ai_fleets[peer].position=[remote.x,remote.y]
+	live.set_meta(AI.CONTACT_ORIGIN,remote-Vector2(2.48,0))
+	var message:=preload("res://uw2_core/sea/fleet_negotiation.gd").greet(live,peer)
+	check(message.get("code")=="greeted" and message.get("target_port")==inspected.get("target_port"),"approved hail survives differing contact and lookout origins")
 	var selected: Array[String] = []
 	sea.regular_fleet_contact.connect(func(id: String) -> void: selected.append(id))
 	sea.request_regular_fleet()
@@ -283,3 +290,22 @@ func check(condition: bool, label: String) -> bool:
 		failures += 1
 		printerr("FAIL %s" % label)
 	return condition
+
+
+func _check_appointed_commander(saved: Dictionary) -> void:
+	# A defeated fleet can re-use its record after the commander joins another.
+	var data := saved.duplicate(true)
+	var active: Dictionary = data.navigation.fleets["md-19"]
+	var inactive: Dictionary = data.navigation.fleets["md-28"]
+	var officer := "md_crew_079"
+	var appointment := {"commander": officer, "day": 0, "generation": 1,
+			"level": 1, "navigation": 60, "strength": 60}
+	active.commander_id = officer
+	AI.deactivate(inactive)
+	inactive.commander_id = officer
+	data.resolved = ["md-28"]
+	data.reformed = {"md-19": appointment, "md-28": appointment.duplicate()}
+	var probe := Opening.FleetContacts.new(Opening.FleetCatalog.voyages())
+	check(probe.restore_state(data), "inactive commander history does not override the active appointment")
+	data.resolved = []
+	check(not probe.restore_state(data), "two active appointments for one commander are still invalid")

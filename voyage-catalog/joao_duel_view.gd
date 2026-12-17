@@ -57,14 +57,18 @@ func show_duel(model: Variant, captain_id := "joao") -> void:
 	var their_score := int(state.get("antonio_score", 100))
 	var opponent: String = state.get("opponent_name", "antonio")
 	var fleet_duel := opponent == "generic"
-	_on_deck = opponent in ["catalina", "hayreddin", "generic"]
+	_on_deck = opponent in ["catalina", "hayreddin", "generic", "amazon"]
 	_backdrop = _stage_backdrop("sea") if _on_deck else null
 	queue_redraw()
-	var opponent_on_left := opponent in ["catalina", "hayreddin", "rudolf", "matthew"]
+	var opponent_on_left := opponent in ["catalina", "hayreddin", "rudolf", "matthew", "amazon"]
 	var score_scale := 10 if opponent_on_left else 1
 	if opponent_on_left:
-		if opponent != "catalina":
-			var portrait_path := "res://art/story/%s.png" % opponent
+		if opponent == "amazon":
+			var path := "res://art/officers/%s.png" % state.portrait_id
+			var face: Texture2D = load(path) if ResourceLoader.exists(path) else null
+			_fighter(row, state.hostile_name, face, their_score * score_scale, InteriorTheme.COL_CRIMSON)
+		elif opponent != "catalina":
+			var portrait_path := "res://art/officers/md_crew_064.png" if opponent == "hayreddin" else "res://art/story/%s.png" % opponent
 			var portrait: Texture2D = load(portrait_path) if ResourceLoader.exists(portrait_path) else null
 			var title:String = {"matthew":"马修·罗伊","rudolf":"死神鲁道夫","hayreddin":"海雷丁·雷斯"}[opponent]
 			_fighter(row, title, portrait, their_score * score_scale, InteriorTheme.COL_CRIMSON)

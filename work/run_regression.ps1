@@ -72,6 +72,7 @@ try {
         'voyage-catalog/tests/r8_sea_shore_qa.gd',
         'voyage-catalog/tests/r9_missing_rooms_qa.gd',
         'voyage-catalog/tests/r10_menus_rooms_qa.gd',
+        'voyage-catalog/tests/gamepad_qa.gd',
         'voyage-catalog/tests/r10_street_camera_palette_qa.gd',
         'voyage-catalog/tests/r10_facilities_clock_qa.gd',
         'voyage-catalog/tests/r10_sea_battle_parity_qa.gd',

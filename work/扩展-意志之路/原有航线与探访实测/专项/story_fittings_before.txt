@@ -1,0 +1,12 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+FAIL bacchus menu 
+FAIL bacchus battle
+FAIL bacchus duplicate quote
+FAIL bacchus duplicate charge
+FAIL bacchus once
+FAIL rebellion menu 
+FAIL rebellion duplicate quote
+FAIL rebellion duplicate charge
+FAIL rebellion once
+STORY_FITTINGS 24 checks 9 failures

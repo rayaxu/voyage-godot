@@ -1,0 +1,903 @@
+inn_intro_000		1522年5月17日	0	next	卡洛塔　哎呀，约翰公子， 今日真是稀客呢！ 露琪亚　喂，我来唱歌， 你给我弹鲁特琴伴奏嘛！ 卡洛塔　住口，露琪亚！ 怎么能用这种口气跟公子说话呢！ 约翰　哈哈哈，露琪亚开口相求，我可推辞不得呀。 卡洛塔　对了，约翰公子， 府上的洛克先生方才还在四处找您呢，听说好像是公爵大人唤您回去。
+street_001		1522年5月17日	0	go_home	约翰　咦，父亲大人？…… 原来如此，那我可得赶紧回府了。 露琪亚　什么呀，这就走了吗……
+manor_002		1522年5月17日	0	accept	莱昂　往日严禁你踏出这座港口半步，原是忧虑你羽翼未丰、涉世未深。 然而，法雷尔家的子弟断不能一辈子困守陆上。 你如今学识已足，所欠缺的唯独实战历练罢了。 听好，此乃葡萄牙海军大臣兼宰相、 莱昂·法雷尔之命——命你即刻启程，远航探索！ 约翰　遵命！ 莱昂　去寻出祭司王约翰王国！   此命或许过于严苛，但在寻得之前，决不准你再踏入公爵府半步。 此外，我还会向全城布告，命众人一律将你视作平民，你须有此觉悟。 你的船我已命造船厂动工建造，趁此工夫，先把起航的行装打点妥当。 洛克，洛克可在？ 洛克　哎，老汉候着呢！ 莱昂　命你担起教导约翰的重任。 务必要将这小子调教成独当一面的好海员。 洛克　得令，提督—— 哎呀不对，公爵阁下！ 莱昂　莫因他是我的儿子便手下留情，尽管放手锤炼便是。
+yard_003		1522年5月17日	0	take_ship	洛克　哟，船造妥当了吗？ 造船厂老板　原来是洛克啊， 早就造得妥妥当当啦！ 按莱昂公爵的吩咐，特意照着他当年头一回出海所乘的款式，造了艘拉丁级帆船。 船名叫作「赫尔墨斯II号」， 挂的是三角帆，哪怕新手也很好驾驭。
+church_004		1522年5月17日	0	recruit	费利佩司祭　恩里科，恩里科神父， 到这边来。 恩里科　在，司祭大人。 费利佩司祭　他名叫恩里科，是由方济各会派遣而来的传教士。 说起来，约翰公子，您想必也知晓罗马教廷素来渴盼向东方传教吧。 我恳请您相助的，便是将他送往传说中的黄金国日本。 约翰　黄金国日本？！ 听家父说过，那是漂浮在极东彼方的美丽岛屿…… 眼下的我实在力有未逮。 莫说印度了，我连伊比利亚的土地都未曾离开过半步呢。 恩里科　然而，那片土地上 至今尚未传入主的福音。  无数生民正翘首期盼着我等圣教的降临啊。 无论如何，教廷既已委派我前去布道，  恳请您，哪怕耗时经年累月也无妨—— 请务必带我前往日本吧！
+church_005		1522年5月17日	0	accept_gift	费利佩司祭　哦，约翰公子， 恩里科神父就万事拜托您照拂了。 另外，请收下这些金币，权当聊补旅资吧。
+inn_006		1522年5月18日	0	tavern_gift	红鲸亭的老板娘和露琪亚都在。
+inn_007		1522年5月18日	0	farewell_next	卡洛塔　约翰公子，这究竟是怎么一回事呀？ 如今全城都传得沸沸扬扬呢！
+inn_008		1522年5月18日	0	farewell_next	露琪亚　喂，你真的要出海远航了吗？
+inn_009		1522年5月18日	0	farewell_next	约翰　嗯，这毕竟是法雷尔家的传统嘛。
+inn_010		1522年5月18日	0	farewell_next	约翰　只是，这出海的盘缠该如何筹措才好呢……
+inn_011		1522年5月18日	0	farewell_next	露琪亚　那就去当吟游诗人挣钱好啦！我来为你唱歌助兴！
+inn_012		1522年5月18日	0	farewell_next	卡洛塔　露琪亚，胡说些什么傻话呢！
+inn_013		1522年5月18日	0	farewell_next	卡洛塔　约翰公子， 这里有1000枚金币，还请您务必拿去周转吧。
+inn_014		1522年5月18日	0	farewell_next	洛克　嘿，我还当这是间冷清酒馆呢，没想到倒攒下了不少私房钱嘛！
+inn_015		1522年5月18日	0	farewell_next	卡洛塔　酒馆冷清还真对不住您啦！
+inn_016		1522年5月18日	0	farewell_next	卡洛塔　约翰公子， 来，您请收下吧。
+inn_017		1522年5月18日	0	farewell_next	约翰　不，这笔金币我不能收。 凭我现在的身家，可还不起呀。
+inn_018		1522年5月18日	0	farewell_next	卡洛塔　不，您不必推辞的。
+inn_019		1522年5月18日	0	farewell_next	卡洛塔　实不相瞒，公爵大人虽嘱咐我切莫声张， 但这其实是法雷尔公爵托我代为保管的款项。
+inn_020		1522年5月18日	0	farewell_next	卡洛塔　公爵大人交代过，待约翰公子您来了，便交给您。
+inn_021		1522年5月18日	0	farewell_next	约翰　父亲大人他……
+inn_022		1522年5月18日	0	farewell_next	洛克　不过嘛，单凭这些当本钱，手头还是紧巴了点儿。
+inn_023		1522年5月18日	0	farewell_next	洛克　对了，不如去向夫人讨个主意，您看如何？
+inn_024		1522年5月18日	0	farewell_next	约翰　怕是行不通了， 如今我已进不去公爵府了啊。
+inn_025		1522年5月18日	0	farewell_next	露琪亚　没关系，我去帮你传个信儿！
+inn_026		1522年5月18日	0	farewell_next	约翰　喂！露琪亚！
+inn_027		1522年5月18日	0	farewell_next	露琪亚　我回来啦——！ 洛克　怎么样，成了没有？
+inn_028		1522年5月18日	0	farewell_next	露琪亚　夫人说，让你夜里10点到12点之间去公爵府一趟哦。
+inn_029		1522年5月18日	0	farewell_next	露琪亚　那你在旅馆投宿一晚， 选在22点出发就好啦。
+inn_030		1522年5月18日	0	farewell_next	露琪亚　想要指定出发时间的话， 被问到是否8点出发时，按取消键就好啦。
+inn_031		1522年5月18日	0	farewell_next	约翰　多谢你们了，露琪亚、卡洛塔女士。
+home_032		1522年5月19日	0	night_visit	露琪亚　夫人说，让你夜里10点到12点之间去公爵府一趟哦。
+home_033		1522年5月19日	0	mother_next	母亲　法雷尔公爵夫人 哎呀，约翰，事情我已经听你父亲说过了。
+home_034		1522年5月19日	0	mother_next	母亲　居然突然要赶你离府，真是太狠心了！
+home_035		1522年5月19日	0	mother_next	约翰　母亲大人请不必挂怀。 终有一日，我定会寻得祭司王约翰王国，安然归来。
+home_036		1522年5月19日	0	mother_next	洛克　夫人，这本就是法雷尔家子弟的宿命呀。
+home_037		1522年5月19日	0	mother_next	洛克　话说回来，提督——哎呀不对， 听说公爵大人正跟什么贵族闹得不可开交，可有此事？
+home_038		1522年5月19日	0	mother_next	母亲　嗯，我也听说，他与马丁内斯侯爵政见不合呢……
+home_039		1522年5月19日	0	mother_next	洛克　症结就在这儿嘛！ 公爵大人正是被那家伙牵绊住，才脱不开身离开这个国家。
+home_040		1522年5月19日	0	mother_next	洛克　所以呀，他才迫切想要一位能替他分忧的出色提督，您说是不是？
+home_041		1522年5月19日	0	mother_next	母亲　哎呀，洛克， 想不到你生得这般粗犷，心思倒挺灵透的呢。
+home_042		1522年5月19日	0	mother_next	洛克　那可不，老汉跟着公爵大人走南闯北也不是一天两天了。
+home_043		1522年5月19日	0	mother_next	洛克　罢了，不管怎么说，老汉都赞成少爷出海闯荡一番。
+home_044		1522年5月19日	0	mother_next	洛克　要说磨砺男儿汉的筋骨，这世上可没有比甲板更好的去处了。
+home_045		1522年5月19日	0	mother_next	母亲　既然如此，约翰就托付给你照料了。
+home_046		1522年5月19日	0	mother_next	母亲　还有，约翰， 听露琪亚姑娘说，你正为出海的盘缠发愁呢。
+home_047		1522年5月19日	0	mother_next	母亲　事发仓促，我也没来得及筹措金币，便把这个送给你吧。
+home_048		1522年5月19日	0	mother_next	母亲　这是早年你父亲送我的银发饰。
+home_049		1522年5月19日	0	mother_next	母亲　你拿去变卖充作盘缠吧。 可要瞒着你父亲哦。
+home_050		1522年5月19日	0	mother_next	母亲　约翰， 路上千万保重。愿主庇佑于你。
+bordeaux_room_051		1522年8月18日	27	missing_next	洛克　提督，有件事老汉心里头有点儿犯嘀咕……
+bordeaux_room_052		1522年8月18日	27	missing_next	约翰　嗯？洛克，怎么了？
+bordeaux_room_053		1522年8月18日	27	missing_next	洛克　其实啊，方才在码头听着个不妙的风声。
+bordeaux_room_054		1522年8月18日	27	missing_next	洛克　是真是假咱可不敢打包票， 听说近来葡萄牙的王太子殿下突然下落不明了！
+bordeaux_room_055		1522年8月18日	27	missing_next	约翰　什么？！阿尔贝托殿下失踪了？！
+bordeaux_room_056		1522年8月18日	27	missing_next	约翰　若果真如此，那可真是事关重大的变故啊。
+bordeaux_room_057		1522年8月18日	27	missing_next	恩里科　王室跟法雷尔公爵府素来树敌众多嘛。
+bordeaux_room_058		1522年8月18日	27	missing_next	恩里科　外有西班牙与奥斯曼帝国虎视眈眈，内有奉行门阀主义的马丁内斯侯爵……
+bordeaux_room_059		1522年8月18日	27	missing_next	洛克　说起来，提督您肯定见过阿尔贝托殿下吧？
+bordeaux_room_060		1522年8月18日	27	missing_next	约翰　嗯，见倒是见过，不过那是很久以前的事了。
+bordeaux_room_061		1522年8月18日	27	missing_next	约翰　再说他那个人， 跟我不大一样，一丝不苟得紧，我们俩倒也没怎么投缘。
+bordeaux_room_062		1522年8月18日	27	missing_next	约翰　不过，他确实是位打心底里 忧虑葡萄牙前程的 贤明之人。
+bordeaux_room_063		1522年8月18日	27	missing_next	约翰　对了，怎么不见多明戈的踪影， 他上哪儿去了？
+bordeaux_room_064		1522年8月18日	27	missing_next	洛克　谁知道呢，兴许回旅馆去了吧。
+bordeaux_room_065		1522年8月18日	27	missing_next	约翰　我心里有点儿放心不下。 失陪了，我先回旅馆瞧瞧。
+crown/yard_00	0276	1522年8月18日	27	crown_next	约翰　喂，多明戈！你在哪儿？
+crown/yard_01	0277	1522年8月18日	27	crown_next	安东尼奥　啧，来了个碍事的！
+crown/yard_02	0278	1522年8月18日	27	crown_next	多明戈　提、提督！ 救救我！
+crown/yard_03	0279	1522年8月18日	27	crown_next	约翰　你这混账，想对多明戈做什么？！
+crown/yard_04	0280	1522年8月18日	27	crown_next	安东尼奥　也罢，干脆把你们俩一并 送进地狱吧！
+duel/001		1522年8月18日	27	card_3	
+duel/002		1522年8月18日	27	card_2	
+duel/003		1522年8月18日	27	card_0	
+duel/004		1522年8月18日	27	card_1	
+duel/005		1522年8月18日	27	card_2	
+crown/yard_win_00	0281	1522年8月18日	27	crown_next	约翰　快，乖乖把多明戈放了！
+crown/yard_win_01	0282	1522年8月18日	27	crown_next	安东尼奥　哼，谁会放人！ 告辞了！
+crown/rescue_00	0284	1522年8月18日	27	crown_next	卡特琳娜　休想得逞！
+crown/rescue_01	0285	1522年8月18日	27	crown_next	安东尼奥　什么人？！
+crown/rescue_02	0286	1522年8月18日	27	crown_next	卡特琳娜　与你们同道之人。 不过，我可没卑劣到以多欺少的地步。
+crown/rescue_03	0287	1522年8月18日	27	crown_next	安东尼奥　你竟是个女人！ 原来如此，你就是那个叛逃的女海盗吧！
+crown/rescue_04	0288	1522年8月18日	27	crown_next	卡特琳娜　拔剑吧！ 你的对手是我！
+crown/rescue_05	0289	1522年8月18日	27	crown_next	安东尼奥　可恶，你给我等着！
+crown/rescue_06	0290	1522年8月18日	27	crown_next	卡特琳娜　真不知那种人放起狠话来，怎么翻来覆去都是这么几句呢。
+crown/rescue_07	0291	1522年8月18日	27	crown_next	约翰　实在多谢相救！ 全仰仗你才化险为夷啊。
+crown/rescue_08	0292	1522年8月18日	27	crown_next	卡特琳娜　道谢就不必了。 嗯？你们是葡萄牙人吧。
+crown/rescue_09	0293	1522年8月18日	27	crown_next	约翰　在下约翰·法雷尔。 不如让我弹奏一曲鲁特琴聊表谢意，如何？
+crown/rescue_10	0294	1522年8月18日	27	crown_next	卡特琳娜　看来我真是昏了头了，居然会出手相救法雷尔家的人。
+crown/rescue_11	0295	1522年8月18日	27	crown_next	约翰　咦，你怎么了？ 脸色怎么突然大变？
+crown/rescue_12	0296	1522年8月18日	27	crown_next	卡特琳娜　我是西班牙提督米凯尔·艾兰茨的妹妹卡特琳娜！ 拿命来偿我兄长之仇吧！
+crown/rescue_13	0297	1522年8月18日	27	crown_next	约翰　慢着！我根本不明白为什么得跟你交手！
+crown/rescue_14	0298	1522年8月18日	27	crown_next	卡特琳娜　拔剑吧！ 来啊，快点！
+crown/rescue_15	0299	1522年8月18日	27	crown_next	洛克　海盗卡特琳娜！ 我等已经知道你藏身于此！
+crown/rescue_16	0300	1522年8月18日	27	crown_next	洛克　我等乃埃泽基尔总司令官直属的捕缚队！
+crown/rescue_17	0300	1522年8月18日	27	crown_next	洛克　现以叛逆西班牙之罪， 将你这逆贼逮捕归案！
+crown/rescue_18	0301	1522年8月18日	27	crown_next	卡特琳娜　可恶，大仇明明近在眼前…… 给我听好了，法雷尔家的人，早晚有一天我要把你打入地狱！
+crown/rescue_19	0302	1522年8月18日	27	crown_next	洛克　快啊，提督，趁现在赶紧溜吧！不然可要被那凶巴巴的丫头给宰了呀！
+crown/rescue_20	0303	1522年8月18日	27	crown_next	约翰　嗯，多明戈也平安无事， 多亏了你才化险为夷。谢谢你，洛克。
+crown/reveal_00	0243	1522年8月18日	27	crown_next	洛克　实不相瞒，后来老汉瞧提督神色有些不对劲， 便紧跟着追了过去。
+crown/reveal_01	0244	1522年8月18日	27	crown_next	洛克　哪知撞见您正跟个红发大姐头拼剑决斗！
+crown/reveal_02	0244	1522年8月18日	27	crown_next	洛克　老汉心想这可不妙，便灵机一动，喊出了那丫头最怵的名号！
+crown/reveal_03	0245	1522年8月18日	27	crown_next	约翰　洛克，你认得那位姑娘？
+crown/reveal_04	0246	1522年8月18日	27	crown_next	洛克　那便是近来名噪一时的女海盗—— 卡特琳娜啊！
+crown/reveal_05	0247	1522年8月18日	27	crown_next	洛克　听说她原是西班牙海军的军官，可胆大包天，竟从战舰队里 盗走了一艘盖伦帆船！
+crown/reveal_06	0248	1522年8月18日	27	crown_next	洛克　打那以后，她一边躲避西班牙海军的追剿，一边干起了海盗营生。
+crown/reveal_07	0248	1522年8月18日	27	crown_next	洛克　不过听说她专挑葡萄牙船只下手呢。
+crown/reveal_08	0249	1522年8月18日	27	crown_next	约翰　那位姑娘口口声声说我是她的仇敌……
+crown/reveal_09	0250	1522年8月18日	27	crown_next	洛克　唉，这世道嘛，谁也说不准哪天就莫名结下了冤家。
+crown/reveal_10	0251	1522年8月18日	27	crown_next	洛克　话说回来，提督，您方才说放心不下的事，究竟是指什么呀？
+crown/reveal_11	0252	1522年8月18日	27	crown_next	约翰　这事还是请多明戈亲自来说吧。 多明戈——不，或许该称呼您阿尔贝托殿下才对。
+crown/reveal_12	0253	1522年8月18日	27	crown_next	阿尔贝托　唔，看来终究还是瞒不住你啊。
+crown/reveal_13	0254	1522年8月18日	27	crown_next	约翰　那么，殿下，眼下该如何是好？ 如今王宫里怕是早已乱成一团了。
+crown/reveal_14	0255	1522年8月18日	27	crown_next	阿尔贝托　那固然要紧，但更须火速赶回王宫。
+crown/reveal_15	0255	1522年8月18日	27	crown_next	阿尔贝托　皆因我一时轻率，竟累及令尊大人蒙受牵连了。
+crown/reveal_16	0256	1522年8月18日	27	crown_next	阿尔贝托　说来实在荒唐透顶，如今竟有人诬陷法雷尔公爵谋害于我！
+crown/reveal_17	0257	1522年8月18日	27	crown_next	阿尔贝托　方才那帮海盗，便是伪造书信谎称约翰阁下在造船厂身受重伤，才将我诱骗出来的。
+crown/reveal_18	0258	1522年8月18日	27	crown_next	阿尔贝托　他们动手之前，还特意把盘算讲得一清二楚呢。
+crown/reveal_19	0258	1522年8月18日	27	crown_next	阿尔贝托　说是要将我灭口，再把罪名栽赃到约翰阁下头上。
+crown/reveal_20	0259	1522年8月18日	27	crown_next	洛克　这下可糟啦！少——不对，提督，咱们赶紧杀回里斯本去吧！
+crown/reveal_21	0260	1522年8月18日	27	crown_next	约翰　嗯，刻不容缓！
+crown/reveal_22	0261	1522年8月18日	27	crown_next	阿尔贝托　针对法雷尔公爵的质询审问怕是就在眼前了， 务必要在此之前赶回国内！
+crown/home_00	0334	1522年8月21日	0	crown_next	母亲　啊，约翰…… ……
+crown/home_01	0334	1522年8月21日	0	crown_next	母亲　你父亲已经被马丁内斯侯爵为首的门阀贵族们，押解去王宫了！
+crown/home_02	0335	1522年8月21日	0	crown_next	母亲　你也留在这里太危险了， 快逃吧！
+crown/home_03	0336	1522年8月21日	0	crown_next	约翰　啊，母亲大人您平安无事就好！ 那父亲大人他……
+crown/home_04	0337	1522年8月21日	0	crown_next	母亲　恐怕眼下，正在接受查问会的审讯呢。
+crown/home_05	0338	1522年8月21日	0	crown_next	约翰　那我必须刻不容缓，去洗清父亲大人的冤屈！
+crown/home_06	0339	1522年8月21日	0	crown_next	阿尔贝托　约翰阁下，真是连累你们了，实在万分抱歉。
+crown/home_07	0340	1522年8月21日	0	crown_next	母亲　啊，您不是阿尔贝托吗？！
+crown/home_08	0341	1522年8月21日	0	crown_next	阿尔贝托　连亲姐姐和外甥都没能认出来，看来我的伪装真是天衣无缝呢。
+crown/home_09	0342	1522年8月21日	0	crown_next	约翰　眼下不是说这些的时候，快前往王宫吧！ 请快去换身衣服！
+crown/home_10	0343	1522年8月21日	0	crown_next	安东尼奥　休想得逞！
+crown/home_11	0344	1522年8月21日	0	crown_next	约翰　你这家伙…… 真是阴魂不散的混蛋！
+crown/home_12	0345	1522年8月21日	0	crown_next	安东尼奥　来吧，咱们今天做个了断！ 这次那个红发女人可不会再来碍事了！
+crown/home_13	0346	1522年8月21日	0	crown_next	约翰　求之不得！
+duel/006		1522年8月21日	0	card_5	
+duel/007		1522年8月21日	0	card_4	
+duel/008		1522年8月21日	0	card_5	
+duel/009		1522年8月21日	0	card_3	
+duel/010		1522年8月21日	0	card_5	
+duel/011		1522年8月21日	0	card_5	
+duel/012		1522年8月21日	0	card_5	
+duel/013		1522年8月21日	0	card_3	
+duel/014		1522年8月21日	0	card_2	
+duel/015		1522年8月21日	0	card_3	
+duel/016		1522年8月21日	0	card_2	
+duel/017		1522年8月21日	0	card_2	
+crown/home_loss_00	0347	1522年8月21日	0	crown_next	安东尼奥　哈哈哈，总算把这碍眼的臭小子收拾掉了！ 来吧，这就送你上路！
+crown/home_loss_01	0348	1522年8月21日	0	crown_next	母亲　啊，约翰……
+crown/home_loss_02	0349	1522年8月21日	0	crown_next	洛克　岂能让你这种混账伤了提督性命！
+crown/home_loss_03	0350	1522年8月21日	0	crown_next	安东尼奥　唔，居然从背后偷袭，卑鄙小人……呃啊！
+crown/home_loss_04	0351	1522年8月21日	0	crown_next	恩里科　已经断气了…… 主啊，愿这迷途的羔羊蒙受指引，升入天国。
+crown/home_loss_05	0352	1522年8月21日	0	crown_next	洛克　提督，这事干得心里有点不是滋味啊。
+crown/home_loss_06	0353	1522年8月21日	0	crown_next	约翰　对不住，都是为了我……
+crown/home_loss_07	0354	1522年8月21日	0	crown_next	恩里科　让我们为他祈祷吧。
+crown/to_court_00	0357	1522年8月21日	0	crown_next	约翰　殿下，咱们事不宜迟，快前往王宫吧！
+crown/to_court_01	0358	1522年8月21日	0	crown_next	阿尔贝托　嗯，走吧。
+crown/trial_00	0371	1522年8月21日	0	crown_next	卫兵　噢，这真是天大的喜事！ 王太子殿下安然归来了！噢，原来约翰少爷也一同归来了！
+crown/trial_01	0372	1522年8月21日	0	crown_next	卫兵　请速速移步谒见大厅！
+crown/trial_02	0373	1522年8月21日	0	crown_next	马丁内斯　陛下，综上所述，法雷尔公的罪状已是铁证如山。
+crown/trial_03	0374	1522年8月21日	0	crown_next	马丁内斯　无论身居何位，弑逆皆乃极刑！
+crown/trial_04	0374	1522年8月21日	0	crown_next	马丁内斯　陛下，请赐逆贼法雷尔一死！
+crown/trial_05	0375	1522年8月21日	0	crown_next	国王　………………
+crown/trial_06	0376	1522年8月21日	0	crown_next	国王　且慢，卿所言虽有几分道理，然无确凿铁证，岂可轻率定罪！
+crown/trial_07	0377	1522年8月21日	0	crown_next	国王　况且法雷尔公乃朕的女婿，更是我国第一功臣，
+crown/trial_08	0377	1522年8月21日	0	crown_next	国王　切莫妄下断论！
+crown/trial_09	0378	1522年8月21日	0	crown_next	国王　再者，法雷尔公想必也有话说， 朕倒想先听听他的陈词。
+crown/trial_10	0379	1522年8月21日	0	crown_next	阿尔贝托　不，那倒不必了。
+crown/trial_11	0380	1522年8月21日	0	crown_next	国王　唔！这声音是……！
+crown/trial_12	0381	1522年8月21日	0	crown_next	阿尔贝托　父王，儿臣归来复命。
+crown/trial_13	0382	1522年8月21日	0	crown_next	国王　什么，竟是王子吗！ 这些日子你究竟躲到哪儿去了？
+crown/trial_14	0383	1522年8月21日	0	crown_next	阿尔贝托　此事说来话长，儿臣只是微服遍访诸国，增长见闻去了。
+crown/trial_15	0384	1522年8月21日	0	crown_next	国王　哼，责罚你之事容后再议。 眼下，朕得先向法雷尔公致歉才行。
+crown/trial_16	0385	1522年8月21日	0	crown_next	莱昂　万万不可，陛下！ 臣愧不敢当，请陛下快快抬头！
+crown/trial_17	0386	1522年8月21日	0	crown_next	国王　既如此便罢。不过马丁内斯啊， 你行事也太轻率糊涂了！
+crown/trial_18	0387	1522年8月21日	0	crown_next	马丁内斯　………………切！
+crown/trial_19	0388	1522年8月21日	0	crown_next	国王　那么法雷尔公，快些回府， 让克里斯宽宽心吧。
+crown/reward_00	0309	1522年8月21日	0	crown_next	莱昂　约翰，这次多亏了你解围，辛苦你了。
+crown/reward_01	0310	1522年8月21日	0	crown_next	约翰　哪里，这不过是孩儿分内之事。
+crown/reward_02	0311	1522年8月21日	0	crown_next	母亲　公爵，看来约翰也已经成长到足以继承法雷尔家了呢。
+crown/reward_03	0311	1522年8月21日	0	crown_next	母亲　不如趁此机会，别再让他去做那些危险的航海了吧？
+crown/reward_04	0312	1522年8月21日	0	sail_on	莱昂　唔，这可如何是好呢…… 约翰啊，你自己是怎么想的？你已经不想再出海了吗？
+crown/continue_sailing_00	0320	1522年8月21日	0	crown_next	约翰　不，父亲大人，孩儿尚未兑现诺言， 祭司王约翰王国至今仍未找到。
+crown/continue_sailing_01	0321	1522年8月21日	0	crown_next	约翰　况且，要继承父亲大人的衣钵，孩儿自知还远远力有未逮。
+crown/continue_sailing_02	0322	1522年8月21日	0	crown_next	莱昂　唔，是吗？ 那就不必顾虑我，放手去做你想做的事吧。
+crown/continue_sailing_03	0323	1522年8月21日	0	crown_next	莱昂　对了，赐你一把珍稀的宝剑。这是对你此番功劳的嘉奖。
+crown/continue_sailing_04	0324	1522年8月21日	0	crown_next	约翰　谢父亲大人恩赐！
+crown/reward_end_00	0325	1522年8月21日	0	crown_next	阿尔贝托　哟，法雷尔公！
+crown/reward_end_01	0326	1522年8月21日	0	crown_next	莱昂　原来是王太子殿下， 欢迎大驾光临。
+crown/reward_end_02	0327	1522年8月21日	0	crown_next	阿尔贝托　哪里，此番风波给法雷尔公添了不少麻烦，我是专程来赔罪的。
+crown/reward_end_03	0328	1522年8月21日	0	crown_next	阿尔贝托　真是过意不去。 另外你应该也明白，我今后不能再继续航海了。
+crown/reward_end_04	0331	1522年8月21日	0	crown_next	阿尔贝托　真有些舍不得呢，我送你到出港为止吧。
+crown/reward_end_05	0332	1522年8月21日	0	crown_next	约翰　那便一同前去吧。
+crown/farewell_00	0361	1522年8月21日	0	crown_next	阿尔贝托　那我就先回王宫了。虽然为时短暂，但这趟同行真是愉快极了。
+crown/farewell_01	0362	1522年8月21日	0	crown_next	约翰　是，祝殿下安康顺遂。
+pursuit/rumor_00	0425	1526年7月23日	27	pursuit_next	酒馆老板　喂，你该不会就是鼎鼎大名的航海家约翰先生吧？
+pursuit/rumor_01	0426	1526年7月23日	27	pursuit_next	约翰　名气大不大倒不知道， 不过约翰正是在下。
+pursuit/rumor_02	0427	1526年7月23日	27	pursuit_next	酒馆老板　兄弟，你可得当心点儿啊！
+pursuit/rumor_03	0427	1526年7月23日	27	pursuit_next	酒馆老板　那个专挑葡萄牙人下手的红发女海盗，刚才还在这儿四处打听你的下落呢！
+pursuit/rumor_04	0428	1526年7月23日	27	pursuit_next	洛克　这下可悬了！ 咱们赶紧逃离这座港口吧！
+pursuit/warning_00	0440	1526年7月23日	27	pursuit_next	洛克　提督，您怎么还磨磨蹭蹭的呀？ 这港口里可有那个丫头片子在呢！
+pursuit/warning_01	0441	1526年7月23日	27	pursuit_next	约翰　放心吧，应该没事的。
+pursuit/warning_00	0440	1526年7月23日	27	pursuit_next	洛克　提督，您怎么还磨磨蹭蹭的呀？ 这港口里可有那个丫头片子在呢！
+pursuit/warning_01	0441	1526年7月23日	27	pursuit_next	约翰　放心吧，应该没事的。
+pursuit/warning_00	0440	1526年7月23日	27	pursuit_next	洛克　提督，您怎么还磨磨蹭蹭的呀？ 这港口里可有那个丫头片子在呢！
+pursuit/warning_01	0441	1526年7月23日	27	pursuit_next	约翰　放心吧，应该没事的。
+pursuit/warning_00	0440	1526年7月23日	27	pursuit_next	洛克　提督，您怎么还磨磨蹭蹭的呀？ 这港口里可有那个丫头片子在呢！
+pursuit/warning_01	0441	1526年7月23日	27	pursuit_next	约翰　放心吧，应该没事的。
+pursuit/warning_00	0440	1526年7月23日	27	pursuit_next	洛克　提督，您怎么还磨磨蹭蹭的呀？ 这港口里可有那个丫头片子在呢！
+pursuit/warning_01	0441	1526年7月23日	27	pursuit_next	约翰　放心吧，应该没事的。
+pursuit/warning_00	0440	1526年7月23日	27	pursuit_next	洛克　提督，您怎么还磨磨蹭蹭的呀？ 这港口里可有那个丫头片子在呢！
+pursuit/warning_01	0441	1526年7月23日	27	pursuit_next	约翰　放心吧，应该没事的。
+pursuit/warning_00	0440	1526年7月23日	27	pursuit_next	洛克　提督，您怎么还磨磨蹭蹭的呀？ 这港口里可有那个丫头片子在呢！
+pursuit/warning_01	0441	1526年7月23日	27	pursuit_next	约翰　放心吧，应该没事的。
+pursuit/warning_00	0440	1526年7月23日	27	pursuit_next	洛克　提督，您怎么还磨磨蹭蹭的呀？ 这港口里可有那个丫头片子在呢！
+pursuit/warning_01	0441	1526年7月23日	27	pursuit_next	约翰　放心吧，应该没事的。
+pursuit/warning_00	0440	1526年7月23日	27	pursuit_next	洛克　提督，您怎么还磨磨蹭蹭的呀？ 这港口里可有那个丫头片子在呢！
+pursuit/warning_01	0441	1526年7月23日	27	pursuit_next	约翰　放心吧，应该没事的。
+pursuit/warning_00	0440	1526年7月23日	27	pursuit_next	洛克　提督，您怎么还磨磨蹭蹭的呀？ 这港口里可有那个丫头片子在呢！
+pursuit/warning_01	0441	1526年7月23日	27	pursuit_next	约翰　放心吧，应该没事的。
+pursuit/ambush_00	0440	1526年7月24日	27	pursuit_next	洛克　提督，您怎么还磨磨蹭蹭的呀？ 这港口里可有那个丫头片子在呢！
+pursuit/ambush_01	0441	1526年7月24日	27	pursuit_next	约翰　放心吧，应该没事的。
+pursuit/ambush_02	0421	1526年7月24日	27	pursuit_next	卡特琳娜　呵，那可说不准哦！
+pursuit/ambush_03	0422	1526年7月24日	27	pursuit_next	洛克　糟了！老汉不是早说过嘛！
+pursuit/ambush_04	0423	1526年7月24日	27	pursuit_next	卡特琳娜　跟你做个了断的时刻终于到了！兄长和爱人的血仇，今天一并向你讨还！
+pursuit/ambush_05	0424	1526年7月24日	27	pursuit_next	洛克　提督，这儿交由老汉顶着！您快回船上去！
+pursuit/reunion_00	0429	1526年7月24日	27	pursuit_next	约翰　洛克不会有事吧？
+pursuit/reunion_01	0430	1526年7月24日	27	pursuit_next	恩里科　放心吧，那可是洛克啊。
+pursuit/reunion_02	0431	1526年7月24日	27	pursuit_next	洛克　呼……那丫头片子简直活脱脱一头野山猫啊！
+pursuit/reunion_03	0432	1526年7月24日	27	pursuit_next	恩里科　你看，我说了没事吧？
+pursuit/reunion_04	0433	1526年7月24日	27	pursuit_next	洛克　哪儿没事啊！ 差点儿就被她一剑宰了呢！
+pursuit/reunion_05	0434	1526年7月24日	27	pursuit_next	约翰　那卡特琳娜怎么处置了？
+pursuit/reunion_06	0435	1526年7月24日	27	pursuit_next	洛克　嘿，她死活不肯老实，老汉只好拿绳子把她捆结实、堵住嘴，推交易所仓库里关着啦！
+pursuit/reunion_07	0436	1526年7月24日	27	pursuit_next	约翰　嗯，干得漂亮！
+pursuit/reunion_08	0437	1526年7月24日	27	pursuit_next	洛克　先别夸了，咱们赶紧溜出这座港口吧！
+pursuit/second_rumor_00	0460	1526年7月27日	0	pursuit_next	酒馆老板　喂，莫非你就是 约翰先生？
+pursuit/second_rumor_01	0461	1526年7月27日	0	pursuit_next	约翰　嗯，正是， 找我有什么事吗？
+pursuit/second_rumor_02	0462	1526年7月27日	0	pursuit_next	酒馆老板　你是不是做了什么招恨的事，惹上那个叫卡特琳娜的女海盗了？
+pursuit/second_rumor_03	0463	1526年7月27日	0	pursuit_next	约翰　这嘛，天晓得呢。
+pursuit/second_rumor_04	0464	1526年7月27日	0	pursuit_next	酒馆老板　那姑娘刚才还在酒馆里大闹了一场，扬言非杀了你不可呢！
+pursuit/second_rumor_05	0465	1526年7月27日	0	pursuit_next	约翰　不妙啊……
+pursuit/second_warning_00	0452	1526年7月27日	0	pursuit_next	洛克　提督，咱们赶紧起锚出港吧！ 那个叫卡特琳娜的丫头片子，老汉我可真招架不住啊！
+pursuit/second_warning_01	0453	1526年7月27日	0	pursuit_next	约翰　怕什么，这么大个港口，哪那么容易被她撞见。
+pursuit/second_warning_00	0452	1526年7月27日	0	pursuit_next	洛克　提督，咱们赶紧起锚出港吧！ 那个叫卡特琳娜的丫头片子，老汉我可真招架不住啊！
+pursuit/second_warning_01	0453	1526年7月27日	0	pursuit_next	约翰　怕什么，这么大个港口，哪那么容易被她撞见。
+pursuit/second_ambush_00	0452	1526年7月27日	0	pursuit_next	洛克　提督，咱们赶紧起锚出港吧！ 那个叫卡特琳娜的丫头片子，老汉我可真招架不住啊！
+pursuit/second_ambush_01	0453	1526年7月27日	0	pursuit_next	约翰　怕什么，这么大个港口，哪那么容易被她撞见。
+pursuit/second_ambush_02	0456	1526年7月27日	0	pursuit_next	卡特琳娜　可算找到你了，约翰！
+pursuit/second_ambush_03	0457	1526年7月27日	0	pursuit_next	约翰　哎呀，还是被她找着了……
+pursuit/second_ambush_04	0458	1526年7月27日	0	pursuit_next	卡特琳娜　今天定要与你彻底了断！
+pursuit/second_ambush_05	0459	1526年7月27日	0	pursuit_next	洛克　提督，这回还得老汉我来顶着！ 您快回船上去！
+pursuit/second_reunion_00	0466	1526年7月27日	0	pursuit_next	约翰　洛克不会有事吧？
+pursuit/second_reunion_01	0467	1526年7月27日	0	pursuit_next	恩里科　想来不会有事的，毕竟都轻车熟路了。
+pursuit/second_reunion_02	0468	1526年7月27日	0	pursuit_next	洛克　呼，那丫头可真让人吃不消啊！
+pursuit/second_reunion_03	0469	1526年7月27日	0	pursuit_next	约翰　洛克，你没受伤吧？
+pursuit/second_reunion_04	0470	1526年7月27日	0	pursuit_next	洛克　虽说都是老规矩了， 可方才还是险些丧命啊！
+pursuit/second_reunion_05	0471	1526年7月27日	0	pursuit_next	约翰　那卡特琳娜这回怎么处置了？
+pursuit/second_reunion_06	0472	1526年7月27日	0	pursuit_next	洛克　她实在闹腾得厉害，老汉只好把她塞进装谷物的麻袋里，扎紧袋口滚进交易所仓库里去了！
+pursuit/second_reunion_07	0473	1526年7月27日	0	pursuit_next	恩里科　唔……这也太粗暴了些。
+pursuit/second_reunion_08	0474	1526年7月27日	0	pursuit_next	洛克　快呀，咱们赶紧溜出这座港口吧！ 再这么下去，她恨老汉可比恨提督还深啦！
+pursuit/third_pier_00	0487	1526年7月28日	1	pursuit_next	港务员　喂，你就是约翰先生吧？
+pursuit/third_pier_01	0488	1526年7月28日	1	pursuit_next	约翰　嗯，正是。 莫非又是为了那个叫卡特琳娜的女海盗？
+pursuit/third_pier_02	0489	1526年7月28日	1	pursuit_next	港务员　没错！要是你认识她，赶紧想想办法吧！
+pursuit/third_pier_03	0490	1526年7月28日	1	pursuit_next	约翰　你这么说我也没办法啊……
+pursuit/third_pier_04	0491	1526年7月28日	1	pursuit_next	港务员　那姑娘，心里肯定藏着什么事啊。
+pursuit/third_pier_05	0492	1526年7月28日	1	pursuit_next	洛克　不过话说回来，老汉看着那丫头，倒莫名觉得她挺可怜的了。
+pursuit/third_departure_00	0495	1526年7月28日	0	pursuit_next	卡特琳娜　约翰， 这回可绝不放你逃脱！
+pursuit/third_departure_01	0495	1526年7月28日	0	pursuit_next	卡特琳娜　就连同那个可恨的老家伙一道， 葬身海底喂鱼去吧！
+pursuit/third_departure_02	0496	1526年7月28日	0	pursuit_next	约翰　好啊，我东躲西藏也烦透了！ 就如你所愿，咱们来个痛快了断吧！
+pursuit/third_departure_03	0497	1526年7月28日	0	pursuit_next	洛克　提督，您可真受海盗们青睐呀！
+pursuit/third_departure_04		1526年7月28日	0	pursuit_next	洛克　敌方提督向您发起了单挑。
+duel/018		1526年7月28日	0	card_0	赫尔墨斯二号正在航行。
+duel/019		1526年7月28日	0	card_3	赫尔墨斯二号正在航行。
+duel/020		1526年7月28日	0	card_2	赫尔墨斯二号正在航行。
+duel/021		1526年7月28日	0	card_4	赫尔墨斯二号正在航行。
+duel/022		1526年7月28日	0	card_4	赫尔墨斯二号正在航行。
+duel/023		1526年7月28日	0	card_4	赫尔墨斯二号正在航行。
+duel/024		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/025		1526年7月28日	0	card_0	赫尔墨斯二号正在航行。
+duel/026		1526年7月28日	0	card_0	赫尔墨斯二号正在航行。
+duel/027		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/028		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/029		1526年7月28日	0	card_3	赫尔墨斯二号正在航行。
+duel/030		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/031		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/032		1526年7月28日	0	card_3	赫尔墨斯二号正在航行。
+duel/033		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/034		1526年7月28日	0	card_3	赫尔墨斯二号正在航行。
+duel/035		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/036		1526年7月28日	0	card_3	赫尔墨斯二号正在航行。
+duel/037		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+sea_292		1526年7月28日	0	maneuver	海战　十回合内未分胜负。选择机动，拉开与敌舰的距离。
+pursuit/catalina_rematch_00		1526年7月28日	0	pursuit_next	洛克　敌方提督向您发起了单挑。
+duel/038		1526年7月28日	0	card_2	赫尔墨斯二号正在航行。
+duel/039		1526年7月28日	0	card_2	赫尔墨斯二号正在航行。
+duel/040		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/041		1526年7月28日	0	card_4	赫尔墨斯二号正在航行。
+duel/042		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/043		1526年7月28日	0	card_4	赫尔墨斯二号正在航行。
+duel/044		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/045		1526年7月28日	0	card_5	赫尔墨斯二号正在航行。
+duel/046		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/047		1526年7月28日	0	card_5	赫尔墨斯二号正在航行。
+duel/048		1526年7月28日	0	card_3	赫尔墨斯二号正在航行。
+duel/049		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/050		1526年7月28日	0	card_3	赫尔墨斯二号正在航行。
+duel/051		1526年7月28日	0	card_2	赫尔墨斯二号正在航行。
+duel/052		1526年7月28日	0	card_2	赫尔墨斯二号正在航行。
+duel/053		1526年7月28日	0	card_1	赫尔墨斯二号正在航行。
+duel/054		1526年7月28日	0	card_2	赫尔墨斯二号正在航行。
+duel/055		1526年7月28日	0	card_2	赫尔墨斯二号正在航行。
+pursuit/catalina_win_00		1526年7月28日	0	pursuit_next	洛克　我们打倒对手了！
+pursuit/catalina_win_01		1526年7月28日	0	pursuit_next	航海日志　敌方旗舰降下旗帜，表示投降。约翰击败了西班牙舰队。
+pursuit/catalina_win_02		1526年7月28日	0	pursuit_next	洛克　我们缴获了100枚金币。
+pursuit/catalina_win_03		1526年7月28日	0	pursuit_next	洛克　我们俘获了十艘敌船。
+pursuit/catalina_win_04		1526年7月28日	0	leave_prize	洛克　还能收编 2 艘皇家桨帆船。每艘耐久 60，火炮 30，货舱 260，随船水手 32 名。
+pursuit/catalina_aftermath_00	0500	1526年7月28日	0	pursuit_next	卡特琳娜　约翰，今日暂且算你赢了！但此番屈辱，他日我定会加倍讨还！
+pursuit/catalina_aftermath_01	0501	1526年7月28日	0	pursuit_next	洛克　哎呀呀，那丫头这回可是动了真火啦！
+massawa/al_request_00	0504	1526年7月28日	1	massawa_next	洛克　提督，您说那位女海盗如今怎么样了？
+massawa/al_request_01	0505	1526年7月28日	1	massawa_next	约翰　是啊，她可不像会就此罢休的人。
+massawa/al_request_02	0506	1526年7月28日	1	massawa_next	恩里科　不过，眼下她一时半会儿怕是追不过来了。听说埃泽基尔司令官正红着眼满世界追捕她呢。
+massawa/al_request_03	0507	1526年7月28日	1	massawa_next	阿里　喂，借一步说话行吗？
+massawa/al_request_04	0508	1526年7月28日	1	massawa_next	洛克　怎么了？你是哪位？
+massawa/al_request_05	0509	1526年7月28日	1	massawa_next	阿里　我叫阿里·维赞，是个贸易商人。你们方才谈论的，可是那个红发女海盗？
+massawa/al_request_06	0510	1526年7月28日	1	massawa_next	约翰　嗯，怎么了？
+massawa/al_request_07	0511	1526年7月28日	1	massawa_next	洛克　该不会又在打咱们的主意了吧？
+massawa/al_request_08	0512	1526年7月28日	1	massawa_next	阿里　不，倒不是这么回事。 你就是葡萄牙的约翰先生吧？
+massawa/al_request_09	0513	1526年7月28日	1	massawa_next	约翰　没错，正是在下。
+massawa/al_request_10	0514	1526年7月28日	1	massawa_next	阿里　里斯本酒馆里那个叫露琪亚的姑娘，失踪不见了。
+massawa/al_request_11	0515	1526年7月28日	1	massawa_next	约翰　什么？！ 萨利姆　听说是让那个女海盗给掳走了。
+massawa/al_request_12	0517	1526年7月28日	1	massawa_next	阿里　这位是我的同伴萨利姆。 前些日子我跟他去里斯本港口的酒馆喝酒时，一位名叫卡洛塔的老板娘托我给你带个口信。
+massawa/al_request_13	0519	1526年7月28日	1	massawa_next	萨利姆　她托你一定要把露琪亚找回来。
+massawa/al_request_14	0520	1526年7月28日	1	massawa_next	洛克　好个卑鄙的女人，居然使出这种手段！
+massawa/al_request_15	0521	1526年7月28日	1	massawa_next	约翰　你叫阿里对吧？ 多谢你特意跑来报信。
+massawa/al_request_16	0522	1526年7月28日	1	massawa_next	阿里　且慢，你该不会忘了一件紧要事吧？
+massawa/al_request_17	0523	1526年7月28日	1	massawa_next	洛克　嗯？还有什么事？
+massawa/al_request_18	0524	1526年7月28日	1	massawa_next	阿里　我们伊斯兰商人，可是无利不起早的。
+massawa/al_request_19	0525	1526年7月28日	1	massawa_next	洛克　怎么，你想要金币？
+massawa/al_request_20	0526	1526年7月28日	1	massawa_next	阿里　嘿，金币嘛，谁不想要呢？ 不过，我另有事相求。 其实我有个自幼失散的妹妹。
+massawa/al_request_21	0528	1526年7月28日	1	massawa_next	阿里　她叫萨法， 若还健在，如今该有十六七岁了。
+massawa/al_request_22	0529	1526年7月28日	1	massawa_next	阿里　倘若你在旅途中碰巧寻到她， 能否帮我把她带回伊斯坦布尔的旅馆呢？
+massawa/al_request_23	0530	1526年7月28日	1	massawa_next	约翰　一言为定！ 若能找到她，我一定把她平安带回来。
+massawa/al_request_24	0531	1526年7月28日	1	massawa_next	阿里　一言为定啊！就此别过！ 萨利姆　后会有期！
+massawa/al_request_25	0533	1526年7月28日	1	massawa_next	约翰　好了，接下来该如何是好呢？
+massawa/al_request_26	0534	1526年7月28日	1	massawa_next	洛克　这还用说嘛！揪出那个女海盗，好好收拾她一顿！
+massawa/al_request_27	0535	1526年7月28日	1	massawa_next	恩里科　这可难说啊。
+massawa/al_request_28	0536	1526年7月28日	1	massawa_next	洛克　怎么，你对我的主意有什么不满吗？
+massawa/al_request_29	0537	1526年7月28日	1	massawa_next	恩里科　不，我总觉得此事背后另有蹊跷，实在放心不下。 再说……那位女海盗，真的会干出这等卑劣勾当吗？
+massawa/al_request_30	0538	1526年7月28日	1	massawa_next	约翰　好，我明白了。 咱们先回里斯本，一切等弄清原委再作打算！
+massawa/carlotta_00	0541	1526年10月21日	0	massawa_next	卡洛塔　约翰先生， 您总算回来了！
+massawa/carlotta_01	0542	1526年10月21日	0	massawa_next	约翰　我碰见了名叫阿里的贸易商人。 露琪亚的事是真的吗？
+massawa/carlotta_02	0543	1526年10月21日	0	massawa_next	卡洛塔　是的……可说实话， 究竟是谁掳走了她，大伙儿也不得而知。 只是露琪亚失踪当晚， 有一艘船匆匆离港，据说正是那个女海盗的船。
+massawa/carlotta_03	0545	1526年10月21日	0	massawa_next	洛克　果然是那女海盗下的黑手！准是对先前的事怀恨在心呢！
+massawa/carlotta_04	0546	1526年10月21日	0	massawa_next	恩里科　洛克先生，没有确凿证据可不能妄下定论啊。
+massawa/carlotta_05	0547	1526年10月21日	0	massawa_next	约翰　说得有理。 不过无论如何，咱们都非找到卡特琳娜不可。
+massawa/carlotta_06	0548	1526年10月21日	0	massawa_next	约翰　眼下她便是唯一的关键线索。 顺道也把阿里托付的寻找萨法姑娘一事给办了吧。
+massawa/carlotta_07	0549	1526年10月21日	0	massawa_next	洛克　得令，老汉明白了！
+massawa/safa_00	0564	1527年4月27日	76	massawa_next	洛克　喂，老板，有没有见过一个叫卡特琳娜的女海盗？
+massawa/safa_01	0565	1527年4月27日	76	massawa_next	酒馆老板　哦，你是说专跟葡萄牙人过不去的那娘们儿啊？ 说起来，最近倒连她的风声都没听着了。
+massawa/safa_02	0566	1527年4月27日	76	massawa_next	恩里科　那您可曾听说过一个叫萨法的姑娘？
+massawa/safa_03	0573	1527年4月27日	76	massawa_next	酒馆老板　萨法啊，她可是咱们店的招牌姑娘呢！
+massawa/safa_04	0574	1527年4月27日	76	massawa_next	洛克　呼，可算找着了！
+massawa/safa_05	0575	1527年4月27日	76	massawa_next	约翰　我想跟那位姑娘说几句话。
+massawa/safa_06	0576	1527年4月27日	76	massawa_next	酒馆老板　客官看来是另有隐情啊。 好说，我这就去唤她出来。
+massawa/safa_07	0577	1527年4月27日	76	massawa_next	萨法　请问找我有什么事？
+massawa/safa_08	0578	1527年4月27日	76	massawa_next	约翰　嗯，是关于你家人的事。
+massawa/safa_09	0579	1527年4月27日	76	massawa_next	萨法　我的家人？哪有什么家人啊。 我不过是天涯孤独的苦命人罢了。
+massawa/safa_10	0580	1527年4月27日	76	massawa_next	约翰　你当真没有哥哥吗？
+massawa/safa_11	0581	1527年4月27日	76	massawa_next	萨法　谁知道呢，兴许曾有过吧，但至少绝不会是你这位西洋人呢。
+massawa/safa_12	0582	1527年4月27日	76	massawa_next	萨法　该不会，您是想花言巧语哄骗我，好把我拐卖到外乡港口去吧？
+massawa/safa_13	0583	1527年4月27日	76	massawa_next	恩里科　姑娘，我以主之名起誓，绝不会行此恶事。
+massawa/safa_14	0584	1527年4月27日	76	massawa_next	洛克　这么说下去可没个头啊。
+massawa/safa_15	0585	1527年4月27日	76	massawa_next	约翰　先回伊斯坦布尔一趟，把消息告诉阿里吧。
+massawa/safa_16	0585	1527年4月27日	76	massawa_next	约翰　他自己也是航海家， 还是由他本人亲自来接才稳妥。
+massawa/salim_00	0586	1527年9月30日	2	massawa_next	约翰　请问，认不认识一位叫阿里的贸易商人？
+massawa/salim_01	0587	1527年9月30日	2	massawa_next	酒馆老板　啊，请稍等片刻。
+massawa/salim_02	0588	1527年9月30日	2	massawa_next	酒馆老板　萨利姆，阿里的熟人找上门啦！
+massawa/salim_03	0589	1527年9月30日	2	massawa_next	萨利姆　哟，原来是你们啊，好久不见了！ 要找阿里的话，他在旅馆里呢。
+massawa/salim_04	0590	1527年9月30日	2	massawa_next	约翰　多谢了，我这就过去看看。
+massawa/al_report_00	0591	1527年9月30日	2	massawa_next	约翰　请问，有位名叫阿里的贸易商人……
+massawa/al_report_01	0592	1527年9月30日	2	massawa_next	旅馆老板　那位客人在房间里呢， 我去替您叫他下来吧。
+massawa/al_report_02	0593	1527年9月30日	2	massawa_next	阿里　哟，是约翰啊，好久不见了。 萨法的事怎么样了？
+massawa/al_report_03	0594	1527年9月30日	2	massawa_next	约翰　姑且是找到一位名叫萨法的姑娘了。 只是，我还不能确定她是不是你妹妹。
+massawa/al_report_04	0595	1527年9月30日	2	massawa_next	约翰　我去见过她了，可她说自己无亲无故，是天涯孤独之身。
+massawa/al_report_05	0596	1527年9月30日	2	massawa_next	阿里　这样啊，我明白了。 还是我亲自去一趟吧。
+massawa/al_report_06	0596	1527年9月30日	2	massawa_next	阿里　真过意不去啊， 劳你特意奔波打听。
+massawa/al_report_07	0597	1527年9月30日	2	massawa_next	约翰　地方在名叫巴士拉的城市， 是波斯湾最深处的那座港口。
+massawa/al_report_08	0598	1527年9月30日	2	massawa_next	约翰　那我告辞了，祝愿你早日与妹妹重逢。
+massawa/al_report_09	0599	1527年9月30日	2	massawa_next	阿里　嗯，你也多保重啊。
+massawa/al_tip_00	0621	1527年10月14日	5	massawa_next	阿里　哟！ 站在那儿的不是约翰吗？
+massawa/al_tip_01	0622	1527年10月14日	5	massawa_next	约翰　嗯？这不是阿里嘛， 好久不见了。
+massawa/al_tip_02	0623	1527年10月14日	5	massawa_next	阿里　我这不也正四处找你，想当面向你道谢嘛。 托你的福，我终于见到妹妹了！
+massawa/al_tip_03	0624	1527年10月14日	5	massawa_next	约翰　那可真是太好了， 我这一趟总算也没白忙活。
+massawa/al_tip_04	0625	1527年10月14日	5	massawa_next	阿里　话说回来，里斯本那位姑娘，你可寻到踪迹了？
+massawa/al_tip_05	0626	1527年10月14日	5	massawa_next	约翰　唉，说来惭愧，至今仍毫无头绪…… 我都快要灰心了。
+massawa/al_tip_06	0627	1527年10月14日	5	massawa_next	洛克　从那以后就再没听到那女海盗的消息了。她该不会在什么地方遇难了吧？
+massawa/al_tip_07	0628	1527年10月14日	5	massawa_next	阿里　哪儿的话，可千万不能丢了希望啊！
+massawa/al_tip_08	0628	1527年10月14日	5	massawa_next	阿里　就连我为了寻回萨法， 都耗费了十余载光阴呢。
+massawa/al_tip_09	0629	1527年10月14日	5	massawa_next	约翰　说得也是。 对了，阿里，今日寻我所为何事？听你方才说一直在找我呢。
+massawa/al_tip_10	0630	1527年10月14日	5	massawa_next	阿里　对了，你还记得我从前同你说过的话吗？
+massawa/al_tip_11	0631	1527年10月14日	5	massawa_next	约翰　嗯？什么话？
+massawa/al_tip_12	0632	1527年10月14日	5	massawa_next	阿里　伊斯兰商人无利不起早。
+massawa/al_tip_13	0632	1527年10月14日	5	massawa_next	阿里　然而，托你的福， 我得以与失散多年的妹妹团圆。
+massawa/al_tip_14	0633	1527年10月14日	5	massawa_next	阿里　这份利钱我还没付给你呢， 今日便是特意来把这笔账结清的。
+massawa/al_tip_15	0634	1527年10月14日	5	massawa_next	洛克　你小子倒挺讲义气嘛！ 不过嘛，咱这帮人眼下可不缺钱花。
+massawa/al_tip_16	0635	1527年10月14日	5	massawa_next	阿里　休要胡说！ 我们伊斯兰商人，可绝不肯白白多花一枚金币！
+massawa/al_tip_17	0636	1527年10月14日	5	massawa_next	恩里科　真是种古怪的自尊心呢。
+massawa/al_tip_18	0637	1527年10月14日	5	massawa_next	阿里　你们这些人啊，是不会懂的。
+massawa/al_tip_19	0638	1527年10月14日	5	massawa_next	阿里　约翰，你正在寻访祭司王约翰王国，对吧？
+massawa/al_tip_20	0638	1527年10月14日	5	massawa_next	阿里　我是听一位意大利冒险家 这么说起的。
+massawa/al_tip_21	0639	1527年10月14日	5	massawa_next	约翰　不错，正是如此。
+massawa/al_tip_22	0640	1527年10月14日	5	massawa_next	阿里　你可曾听过马萨瓦这座港口？ 它就在红海的非洲沿岸一带。
+massawa/al_tip_23	0641	1527年10月14日	5	massawa_next	阿里　据萨法同我讲起， 那座港口自古以来便聚居着我们口中的「异教徒」。
+massawa/al_tip_24	0642	1527年10月14日	5	massawa_next	阿里　我琢磨着，兴许能帮上你一点忙。
+massawa/al_tip_25	0643	1527年10月14日	5	massawa_next	阿里　只是，这消息是从我这儿打听来的，你务必要替我保密啊。
+massawa/al_tip_26	0644	1527年10月14日	5	massawa_next	阿里　若叫人晓得我竟袒护异教徒，定会触怒苏莱曼大帝的逆鳞。
+massawa/al_tip_27	0645	1527年10月14日	5	massawa_next	约翰　我明白了。 劳你特意赶来报信，实在感激不尽。
+massawa/al_tip_28	0646	1527年10月14日	5	massawa_next	阿里　嗯，你也加把劲啊！
+massawa/al_tip_29	0647	1527年10月14日	5	massawa_next	约翰　洛克，你怎么看？
+massawa/al_tip_30	0648	1527年10月14日	5	massawa_next	洛克　这嘛，真假虽然一时说不准，但怎么着都值得一去瞧瞧！
+massawa/arrival_00	0655	1528年3月9日	74	massawa_next	洛克　提督，咱们总算是平平安安抵达马萨瓦了！
+massawa/arrival_01	0656	1528年3月9日	74	massawa_next	约翰　嗯，可接下来该如何是好呢？ 祭司王约翰王国这种传说，终究如捕风捉影一般。
+massawa/arrival_02	0657	1528年3月9日	74	massawa_next	恩里科　凡此种种，还是向此道行家请教为妙。
+massawa/arrival_03	0658	1528年3月9日	74	massawa_next	约翰　行家？
+massawa/arrival_04	0659	1528年3月9日	74	massawa_next	恩里科　自然是神职人员了。 这座城南边有座寺院，咱们不妨去那里打听打听。
+massawa/temple_00	0660	1528年3月9日	74	massawa_next	约翰　打扰了， 请问里面有人在吗？
+massawa/temple_01	0661	1528年3月9日	74	massawa_next	僧侣　有何贵干？ 看诸位装束，似乎是葡萄牙来的客人。
+massawa/temple_02	0662	1528年3月9日	74	massawa_next	约翰　在下有一事相询， 特地自遥远的伊比利亚远道而来。
+massawa/temple_03	0663	1528年3月9日	74	massawa_next	僧侣　那可真是舟车劳顿了。 请讲无妨，我定当知无不言。
+massawa/temple_04	0664	1528年3月9日	74	massawa_next	约翰　那我便直言不讳了， 请问您可曾听闻过祭司王约翰王国的传闻？
+massawa/temple_05	0665	1528年3月9日	74	massawa_next	约翰　据说那是一个无比强盛的基督教王国。
+massawa/temple_06	0666	1528年3月9日	74	massawa_next	僧侣　唉，前来询问此事的旅人，算上阁下，也不知已是第几位了……
+massawa/temple_07	0667	1528年3月9日	74	massawa_next	僧侣　一切不过是镜花水月罢了。 无论是祭司王约翰，还是传说中的基督教王国。
+massawa/temple_08	0668	1528年3月9日	74	massawa_next	约翰　镜花水月？ 这么说，那王国并不存在于此地吗？
+massawa/temple_09	0669	1528年3月9日	74	massawa_next	僧侣　是的，大可以说是子虚乌有。 只是……
+massawa/temple_10	0670	1528年3月9日	74	massawa_next	约翰　只是？
+massawa/temple_11	0671	1528年3月9日	74	massawa_next	僧侣　此事原不该对外人道破， 但念在阁下不远万里而来，我便破例指点一二吧。
+massawa/temple_12	0672	1528年3月9日	74	massawa_next	僧侣　请前往城西南方的那座馆邸吧， 或许，阁下心中的疑惑便能豁然开朗。
+massawa/audience_00	0679	1528年3月9日	74	massawa_next	洛克　提督，怪了去了，这儿瞧着好像空无一人呐。
+massawa/audience_01	0680	1528年3月9日	74	massawa_next	约翰　不，绝不会没有人的。
+massawa/audience_02	0681	1528年3月9日	74	massawa_next	梅孔贝　尔等是何许人也？
+massawa/audience_03	0682	1528年3月9日	74	massawa_next	洛克　哎哟，失礼了，实在失礼了！
+massawa/audience_04	0683	1528年3月9日	74	massawa_next	约翰　我等乃是来自葡萄牙的航海者。 敢问阁下便是这座馆邸的主人吗？
+massawa/audience_05	0684	1528年3月9日	74	massawa_next	梅孔贝　非也，主人正卧病在床。
+massawa/audience_06	0684	1528年3月9日	74	massawa_next	梅孔贝　本该道一声远来是客， 然情势所迫，实在不便款待。还请诸位速速离去。
+massawa/audience_07	0685	1528年3月9日	74	massawa_next	约翰　请留步！ 在下唯有一事恳请赐教。
+massawa/audience_08	0686	1528年3月9日	74	massawa_next	约翰　祭司王约翰王国究竟身在何处？ 它究竟是否真实存在？
+massawa/audience_09	0687	1528年3月9日	74	massawa_next	梅孔贝　哼，什么祭司王约翰王国， 那不过是一场虚幻泡影罢了。何况，如今为时已晚。
+massawa/audience_10	0688	1528年3月9日	74	massawa_next	梅孔贝　行了，快离开这座港口吧。
+massawa/audience_11	0689	1528年3月9日	74	massawa_next	塔法里一世　住手，梅孔贝。 且将真相告知这几位客人吧。
+massawa/audience_12	0690	1528年3月9日	74	massawa_next	梅孔贝　老爷，这未免太过……
+massawa/audience_13	0691	1528年3月9日	74	massawa_next	塔法里一世　将一切深掩于秘而不宣的帷幕之下， 未免太过残忍，你不这么觉得吗？无论对我们，还是对这几位远客而言。
+massawa/audience_14	0692	1528年3月9日	74	massawa_next	塔法里一世　不错，祭司王约翰王国既可以说存在，也可以说不复存在。 不，或许该说它曾经存在过吧。
+massawa/audience_15	0693	1528年3月9日	74	massawa_next	洛克　提督， 这老爷子到底在打什么哑谜呐？老汉我可听得云里雾里的。
+massawa/audience_16	0694	1528年3月9日	74	massawa_next	约翰　嘘，安静些，洛克。
+massawa/audience_17	0695	1528年3月9日	74	massawa_next	塔法里一世　简而言之，若祭司王约翰王国确有其地，想必便是这片土地了。
+massawa/audience_18	0696	1528年3月9日	74	massawa_next	约翰　什么？！
+massawa/audience_19	0697	1528年3月9日	74	massawa_next	塔法里一世　此地子民自千年之前起，便与诸位一样，皆是虔诚的基督教信徒。
+massawa/audience_20	0698	1528年3月9日	74	massawa_next	塔法里一世　诸位可曾察觉， 方才在寺院见到的那位僧侣，其实正是三十年前踏足此地的葡萄牙人。
+massawa/audience_21	0699	1528年3月9日	74	massawa_next	洛克　这么说，这儿就是祭司王约翰王国了不成？！
+massawa/audience_22	0699	1528年3月9日	74	massawa_next	洛克　提督，太好啦！ 这下咱们就能昂首挺胸回公爵府复命去喽！
+massawa/audience_23	0700	1528年3月9日	74	massawa_next	塔法里一世　然而，那终究不过是一场浮生旧梦。 往昔荣光，于今又有何用呢？
+massawa/audience_24	0701	1528年3月9日	74	massawa_next	洛克　？？？？？
+massawa/audience_25	0702	1528年3月9日	74	massawa_next	塔法里一世　此国昔日曾名阿克苏姆。 然久远之前内乱骤起， 分裂为数个小王国。
+massawa/audience_26	0702	1528年3月9日	74	massawa_next	塔法里一世　从此国力日衰，人心惶惶。
+massawa/audience_27	0703	1528年3月9日	74	massawa_next	塔法里一世　诸位可知，我等为何要修筑伊斯兰清真寺与楼宇来掩人耳目？
+massawa/audience_28	0704	1528年3月9日	74	massawa_next	塔法里一世　皆是为了免与强盛的伊斯兰势力为敌。 可如今，一切都到尽头了。
+massawa/audience_29	0705	1528年3月9日	74	massawa_next	塔法里一世　伊斯兰诸邦已识破我等本意， 决意覆灭此国。邻近诸邦，如今皆已沦亡。
+massawa/audience_30	0706	1528年3月9日	74	massawa_next	塔法里一世　不日之间，数以千计、万计的大军便将压境而来。
+massawa/audience_31	0707	1528年3月9日	74	massawa_next	约翰　难道就没有守护这个国家的办法了吗？
+massawa/audience_32	0708	1528年3月9日	74	massawa_next	梅孔贝　不，并非全无生机。 若能整合尚存的诸王国， 建立新阿克苏姆王国，
+massawa/audience_33	0708	1528年3月9日	74	massawa_next	梅孔贝　或许尚有一战之力，足以抗衡伊斯兰势力。
+massawa/audience_34	0709	1528年3月9日	74	massawa_next	塔法里一世　住口吧，梅孔贝。 多说亦是徒劳。只要那柄权杖一日不在……
+massawa/audience_35	0710	1528年3月9日	74	massawa_next	约翰　权杖？
+massawa/audience_36	0711	1528年3月9日	74	massawa_next	梅孔贝　那是象征阿克苏姆皇位的 「圣者之杖」。
+massawa/audience_37	0711	1528年3月9日	74	massawa_next	梅孔贝　可惜，据说早已在昔年内乱中遗失于不知何处。
+massawa/audience_38	0712	1528年3月9日	74	massawa_next	约翰　既然如此，就由我们去寻回那柄权杖吧！
+massawa/audience_39	0713	1528年3月9日	74	massawa_next	塔法里一世　您说什么？！
+massawa/audience_40	0714	1528年3月9日	74	massawa_next	约翰　我绝不能对教中同胞见死不救。 恩里科先生、洛克，你们没有异议吧？
+massawa/audience_41	0715	1528年3月9日	74	massawa_next	恩里科　那是自然！ 对基督教弟兄坐视不理，主也绝不会宽恕我们。
+massawa/audience_42	0716	1528年3月9日	74	massawa_next	洛克　没错！到了这步田地，哪有临阵脱逃的道理！
+massawa/audience_43	0717	1528年3月9日	74	massawa_next	约翰　您也听见了， 这件事就请放心交给我们吧。
+massawa/pietro_plan_00	0724	1528年3月9日	74	massawa_next	恩里科　话说回来，提督，您手里可有什么线索吗？
+massawa/pietro_plan_01	0725	1528年3月9日	74	massawa_next	约翰　这个嘛，话虽是放出去了，可眼下确实……
+massawa/pietro_plan_02	0726	1528年3月9日	74	massawa_next	洛克　提督，线索倒是谈不上，不过老汉我认识个顶擅长干这行当的主儿！
+massawa/pietro_plan_03	0727	1528年3月9日	74	massawa_next	约翰　哎？你说什么？
+massawa/pietro_plan_04	0728	1528年3月9日	74	massawa_next	洛克　一个名叫皮耶特罗·康迪的意大利汉子！
+massawa/pietro_plan_05	0729	1528年3月9日	74	massawa_next	洛克　其实有件事一直没跟您说。公爵夫人想着将来也许能帮上您，一直在资助一位冒险家。
+massawa/pietro_plan_06	0729	1528年3月9日	74	massawa_next	洛克　那人最擅长寻找宝物。
+massawa/pietro_plan_07	0730	1528年3月9日	74	massawa_next	恩里科　那人靠得住吗？
+massawa/pietro_plan_08	0731	1528年3月9日	74	massawa_next	约翰　事到如今，也顾不得挑挑拣拣了。 走，全速赶回里斯本！
+massawa/pietro_request_00	0732	1528年5月25日	0	massawa_next	公爵夫人　哎呀，约翰， 怎么突然赶回来了？
+massawa/pietro_request_01	0733	1528年5月25日	0	massawa_next	约翰　母亲大人， 孩儿此番归来，实有一事相求。
+massawa/pietro_request_02	0734	1528年5月25日	0	massawa_next	公爵夫人　不知所求何事？ 只要是母亲力所能及的。
+massawa/pietro_request_03	0735	1528年5月25日	0	massawa_next	约翰　是，实因事出紧急，孩儿正在寻找名为「圣者之杖」的秘宝。
+massawa/pietro_request_04	0735	1528年5月25日	0	massawa_next	约翰　故而想借用那位名叫皮耶特罗的冒险家一臂之力。
+massawa/pietro_request_05	0736	1528年5月25日	0	massawa_next	公爵夫人　我明白了。 那母亲便代你转告皮耶特罗先生吧。他眼下记得应该在……
+massawa/pietro_request_06	0737	1528年5月25日	0	massawa_next	皮耶特罗　嗨，公爵夫人！ 在下皮耶特罗·康迪，刚从黄金之国日本平安归来！
+massawa/pietro_request_07	0738	1528年5月25日	0	massawa_next	公爵夫人　哎呀，来得可真巧！ 世上竟有这般凑巧的事！
+massawa/pietro_request_08	0739	1528年5月25日	0	massawa_next	约翰　皮耶特罗先生， 其实我有一事相托。
+massawa/pietro_request_09	0740	1528年5月25日	0	massawa_next	皮耶特罗　相托？ 既然是法雷尔家开口， 只要不是谈钱的事，
+massawa/pietro_request_10	0740	1528年5月25日	0	massawa_next	皮耶特罗　一切都好商量！
+massawa/pietro_request_11	0741	1528年5月25日	0	massawa_next	约翰　您可曾听闻「圣者之杖」的下落？ 据说是流传于阿拉伯一带的传说。
+massawa/pietro_request_12	0742	1528年5月25日	0	massawa_next	皮耶特罗　哦，你是说10世纪覆灭的 阿克苏姆王国秘宝吧？ 记得没错的话……
+massawa/pietro_request_13	0742	1528年5月25日	0	massawa_next	皮耶特罗　那古国似乎曾雄踞非洲东北部呢。
+massawa/pietro_request_14	0743	1528年5月25日	0	massawa_next	约翰　嗯，方位与那座港城分毫不差！ 请问关于这件秘宝，您可掌握什么线索吗？
+massawa/pietro_request_15	0744	1528年5月25日	0	massawa_next	皮耶特罗　小伙子，你可真不懂咱们冒险家啊。
+massawa/pietro_request_16	0745	1528年5月25日	0	massawa_next	皮耶特罗　寻宝最有意思的，就是一路找下去的过程！
+massawa/pietro_request_17	0745	1528年5月25日	0	massawa_next	皮耶特罗　一旦已经找到手的财宝， 哪怕价值连城，在我眼里也毫无趣味可言。
+massawa/pietro_request_18	0746	1528年5月25日	0	massawa_next	约翰　那……这该如何是好？
+massawa/pietro_request_19	0747	1528年5月25日	0	massawa_next	皮耶特罗　刚才不都说了嘛，我欠着法雷尔家一份人情。 这宝物，就包在我身上替你找出来吧！
+massawa/pietro_request_20	0748	1528年5月25日	0	massawa_next	约翰　太感谢了，这份情义我铭记在心！
+massawa/pietro_request_21	0749	1528年5月25日	0	massawa_next	皮耶特罗　哪里的话， 这本就跟我的消遣差不多。
+massawa/pietro_request_22	0749	1528年5月25日	0	massawa_next	皮耶特罗　不过要是真没找着， 你可不许埋怨我啊！
+massawa/pietro_request_23	0750	1528年5月25日	0	massawa_next	皮耶特罗　我这就动身去寻， 找着了宝贝，该送到哪儿去交差呢？
+massawa/pietro_request_24	0751	1528年5月25日	0	massawa_next	约翰　那就有劳您辛苦一趟，送到马萨瓦港吧。
+massawa/pietro_request_25	0752	1528年5月25日	0	massawa_next	皮耶特罗　行，一言为定！ 回头见！
+massawa/pietro_request_26	0753	1528年5月25日	0	massawa_next	公爵夫人　既已托付给那位先生，便尽可安心了。 无论多么艰巨的难事，他向来都能不负所托。
+massawa/pietro_request_27	0754	1528年5月25日	0	massawa_next	洛克　不错，那小子嘴上虽没个正形，倒是个信得过的真汉子，提督！ 咱们这就回马萨瓦静候佳音吧！
+massawa/return_audience_00	0766	1528年7月24日	74	massawa_next	梅孔贝　哦，约翰阁下！ 权杖可曾寻得？
+massawa/return_audience_01	0767	1528年7月24日	74	massawa_next	约翰　尚未得手，还请再稍候些时日。
+massawa/return_audience_02	0768	1528年7月24日	74	massawa_next	塔法里一世　伊斯兰大军的攻势，已然迫在眉睫。
+massawa/return_audience_03	0769	1528年7月24日	74	massawa_next	塔法里一世　虽说以老朽的立场实不该多言，但还请务必尽早寻回啊。
+massawa/waiting_armed_00	0770	1528年7月24日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年7月24日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年7月25日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年7月25日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年7月26日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年7月26日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年7月27日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年7月27日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年7月28日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年7月28日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年7月29日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年7月29日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年7月30日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年7月30日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年7月31日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年7月31日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年8月1日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年8月1日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年8月2日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年8月2日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年8月3日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年8月3日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年8月4日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年8月4日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年8月5日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年8月5日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年8月6日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年8月6日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年8月7日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年8月7日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年8月8日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年8月8日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年8月9日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年8月9日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/waiting_armed_00	0770	1528年8月10日	74	massawa_next	洛克　不知「圣者之杖」可曾有着落了呢……
+massawa/waiting_armed_01	0771	1528年8月10日	74	massawa_next	约翰　眼下也只能静待皮耶特罗的消息了。
+massawa/return_audience_00	0766	1528年8月11日	74	massawa_next	梅孔贝　哦，约翰阁下！ 权杖可曾寻得？
+massawa/return_audience_01	0767	1528年8月11日	74	massawa_next	约翰　尚未得手，还请再稍候些时日。
+massawa/return_audience_02	0768	1528年8月11日	74	massawa_next	塔法里一世　伊斯兰大军的攻势，已然迫在眉睫。
+massawa/return_audience_03	0769	1528年8月11日	74	massawa_next	塔法里一世　虽说以老朽的立场实不该多言，但还请务必尽早寻回啊。
+massawa/siege_rumor_00	0789	1528年8月11日	74	massawa_next	港民　客官，您听说了吗？ 听说伊斯兰大军要对马萨瓦港发动总攻了！
+massawa/siege_rumor_01	0790	1528年8月11日	74	massawa_next	约翰　他们终究还是动兵了吗……
+massawa/siege_rumor_02	0791	1528年8月11日	74	massawa_next	洛克　提督， 咱们快赶回马萨瓦王宫去吧！
+massawa/defense_audience_00	0779	1528年8月11日	74	massawa_next	梅孔贝　约翰阁下！ 权、权杖找到了吗？
+massawa/defense_audience_01	0780	1528年8月11日	74	massawa_next	约翰　实在万分抱歉， 目前仍未寻得。
+massawa/defense_audience_02	0781	1528年8月11日	74	massawa_next	梅孔贝　唉……难道我国终究逃不过覆亡之劫吗……
+massawa/defense_audience_03	0782	1528年8月11日	74	massawa_next	塔法里一世　无妨，已经够了。 约翰阁下为了我国，亦是倾尽全力了。
+massawa/defense_audience_04	0783	1528年8月11日	74	massawa_next	塔法里一世　纵然如此仍不免倾覆，那便也是天主的旨意罢。
+massawa/defense_audience_05	0784	1528年8月11日	74	massawa_next	约翰　陛下，此刻绝不能轻言放弃！ 与伊斯兰大军背水一战吧！我等虽微力薄技，亦愿……
+massawa/defense_audience_06	0785	1528年8月11日	74	massawa_next	梅孔贝　可敌军实在势大啊！ 若仅是陆上敌兵尚且罢了，偏偏海路亦有夹击之势……
+massawa/defense_audience_07	0786	1528年8月11日	74	massawa_next	约翰　既如此，敌方舰队便由我来迎击！
+massawa/defense_audience_08	0786	1528年8月11日	74	massawa_next	约翰　诸位请即刻集结尚存兵力， 竭尽所能拖延时间！
+massawa/defense_audience_09	0787	1528年8月11日	74	massawa_next	塔法里一世　哦，竟愿为我等做到这般地步…… 约翰阁下，实在不知该如何致谢才好……
+massawa/defense_audience_10	0788	1528年8月11日	74	massawa_next	约翰　时间紧迫， 咱们这就迎敌死战吧！
+massawa/truce_00	0799	1528年8月11日	74	massawa_next	卡特琳娜　可算让我找到你了，约翰。
+massawa/truce_01	0800	1528年8月11日	74	massawa_next	洛克　哇啊！怎么又冒出来了！ 偏偏挑在这种火烧眉毛的节骨眼儿上！
+massawa/truce_02	0801	1528年8月11日	74	massawa_next	恩里科　比起这个，眼下难道不该先问清露琪亚小姐的下落吗？
+massawa/truce_03	0802	1528年8月11日	74	massawa_next	卡特琳娜　露琪亚……哦，里斯本酒馆那姑娘啊。 倒确实觉得有些对不住她呢。
+massawa/truce_04	0803	1528年8月11日	74	massawa_next	约翰　这么说，果然是你掳走了她？！
+massawa/truce_05	0804	1528年8月11日	74	massawa_next	卡特琳娜　不错，论结果的确如此。 不过是我被你杀死的那些海盗残党给蒙骗了罢了。
+massawa/truce_06	0805	1528年8月11日	74	massawa_next	卡特琳娜　可比起你们干下的勾当， 这点小事根本算不得什么！
+massawa/truce_07	0806	1528年8月11日	74	massawa_next	洛克　好个蛮不讲理的混账丫头！
+massawa/truce_08	0807	1528年8月11日	74	massawa_next	约翰　先别管这些——露琪亚平安无事吗？！
+massawa/truce_09	0808	1528年8月11日	74	massawa_next	卡特琳娜　谁知道呢。 我虽将那伙海盗斩尽杀绝了，船舱里却压根不见她的踪影。
+massawa/truce_10	0809	1528年8月11日	74	massawa_next	卡特琳娜　闲话就到此为止吧。 来，拔出你的剑！
+massawa/truce_11	0810	1528年8月11日	74	massawa_next	约翰　卡特琳娜，抱歉，我现在实在没工夫陪你纠缠。
+massawa/truce_12	0810	1528年8月11日	74	massawa_next	约翰　我马上就得去迎战伊斯兰舰队了。
+massawa/truce_13	0811	1528年8月11日	74	massawa_next	卡特琳娜　你说什么？ 你打算一个人去硬撼那整支舰队？
+massawa/truce_14	0812	1528年8月11日	74	massawa_next	约翰　你见着他们了？伊斯兰的舰队？
+massawa/truce_15	0813	1528年8月11日	74	massawa_next	卡特琳娜　就停泊在红海入口处的亚丁港外海。 难道他们是要袭击这座港口？！
+massawa/truce_16	0814	1528年8月11日	74	massawa_next	约翰　不错，正是如此。 我无论如何都要守住这座港口。
+massawa/truce_17	0815	1528年8月11日	74	massawa_next	约翰　能否请你暂且让开一条路？ 我虽不知你为何苦苦追杀我，但待此战了结之后，我定与你做个了断！
+massawa/truce_18	0816	1528年8月11日	74	massawa_next	卡特琳娜　好吧， 今日暂且放你一马。
+massawa/truce_19	0817	1528年8月11日	74	massawa_next	卡特琳娜　不过，与我一决生死的约定，你可千万别食言！
+massawa/sea_sortie_00	0825	1528年8月14日	0	massawa_next	约翰　绝不能放任他们逼近马萨瓦！ 一艘不留，统统击溃！
+massawa/sea_sortie_01	0826	1528年8月14日	0	massawa_next	洛克　话虽如此，提督， 敌船的数目实在太多了啊！
+massawa/sea_sortie_02	0827	1528年8月14日	0	massawa_next	恩里科　天主时刻都在注视着我们， 请虔诚信赖主的旨意吧！
+massawa/fleet_support_00	0835	1528年8月14日	0	massawa_next	洛克　呼……敌方舰队究竟还有多少支啊……
+massawa/fleet_support_01	0836	1528年8月14日	0	massawa_next	约翰　皮耶特罗一定会把权杖找回来的， 咬紧牙关撑到那一刻吧！
+massawa/fleet_support_02	0837	1528年8月14日	0	massawa_next	恩里科　提督，又有另一支舰队正在逼近！
+massawa/fleet_support_03	0838	1528年8月14日	0	massawa_next	洛克　该死，又是敌人的生力军吗！
+massawa/fleet_support_04	0839	1528年8月14日	0	massawa_next	恩里科　不，请等一下！ 那舰影我好像见过……是西班牙最新锐战舰「利贝利翁号」！
+massawa/fleet_support_05	0840	1528年8月14日	0	massawa_next	洛克　那不是那丫头的船嘛！
+massawa/fleet_support_06	0841	1528年8月14日	0	massawa_next	卡特琳娜　约翰， 见你磨磨蹭蹭半天不来，我特意过来接你了。
+massawa/fleet_support_07	0842	1528年8月14日	0	massawa_next	约翰　卡特琳娜，你……
+massawa/fleet_support_08	0843	1528年8月14日	0	massawa_next	卡特琳娜　别误会了！ 我可没打算原谅你！
+massawa/fleet_support_09	0843	1528年8月14日	0	massawa_next	卡特琳娜　只是在我亲手取你性命之前，可容不得你死在旁人手里！
+massawa/fleet_support_10	0844	1528年8月14日	0	massawa_next	卡特琳娜　其余舰队交给我来应付， 你只管把眼前这支舰队收拾干净！
+massawa/delivery_00	0856	1528年8月16日	74	massawa_next	皮耶特罗　哟，约翰，等你半天啦！
+massawa/delivery_01	0857	1528年8月16日	74	massawa_next	约翰　皮耶特罗先生！ 权杖……「圣者之杖」您找到了吗？！
+massawa/delivery_02	0858	1528年8月16日	74	massawa_next	皮耶特罗　嗯，说起那柄权杖啊…… 其实它在10世纪那场内乱里，似乎早已随王宫一同付之一炬了。
+massawa/delivery_03	0859	1528年8月16日	74	massawa_next	约翰　什么？！那岂不是…… 新王朝的统一彻底无望了……怎么会这样……
+massawa/delivery_04	0860	1528年8月16日	74	massawa_next	皮耶特罗　开个玩笑罢了，逗你玩儿呢！ 瞧，这就是「圣者之杖」！如假包换的真品！
+massawa/delivery_05	0862	1528年8月16日	74	massawa_next	洛克　你小子这玩笑开得也太缺德了！ 差点把老汉的魂儿都给吓飞喽！
+massawa/delivery_06	0863	1528年8月16日	74	massawa_next	皮耶特罗　这天底下，哪儿有我皮耶特罗找不着手的稀世珍宝！
+massawa/delivery_07	0864	1528年8月16日	74	massawa_next	约翰　不管怎样，真是多亏了您！ 这下就能拯救这个国家了！
+massawa/delivery_08	0865	1528年8月16日	74	massawa_next	洛克　咱们赶紧拿去呈给国王陛下吧！
+massawa/coronation_00	0876	1528年8月16日	74	massawa_next	梅孔贝　哦，约翰阁下！ 您平安无恙就好！
+massawa/coronation_01	0877	1528年8月16日	74	massawa_next	约翰　城中战况如今如何？
+massawa/coronation_02	0878	1528年8月16日	74	massawa_next	梅孔贝　眼下尚能勉力固守， 可终究只是时间问题。
+massawa/coronation_03	0879	1528年8月16日	74	massawa_next	约翰　恳请面见陛下！ 我们终于寻获「圣者之杖」了！
+massawa/coronation_04	0880	1528年8月16日	74	massawa_next	梅孔贝　您说什么？！ 哦！这柄权杖，莫非正是传说中的……
+massawa/coronation_05	0881	1528年8月16日	74	massawa_next	塔法里一世　这不是约翰阁下吗！
+massawa/coronation_06	0882	1528年8月16日	74	massawa_next	梅孔贝　陛下，请、请您快看这个！
+massawa/coronation_07	0883	1528年8月16日	74	massawa_next	塔法里一世　哦，此物正是「圣者之杖」吗！ 与王室世代相传的形制分毫不差！
+massawa/coronation_08	0884	1528年8月16日	74	massawa_next	梅孔贝　这下便能统一邻近诸国了呢！
+massawa/coronation_09	0885	1528年8月16日	74	massawa_next	塔法里一世　嗯，约翰阁下， 此番实在劳苦功高。谢谢，由衷地感谢你。
+massawa/coronation_10	0886	1528年8月16日	74	massawa_next	约翰　陛下，请快快抬头！
+massawa/coronation_11	0887	1528年8月16日	74	massawa_next	塔法里一世　对了，虽说略表谢意不足挂齿， 孤愿将王室代代相传之王冠赐予阁下。
+massawa/coronation_12	0888	1528年8月16日	74	massawa_next	塔法里一世　较之阁下之功绩实乃微不足道，望能派上些许用场。
+massawa/coronation_13	0889	1528年8月16日	74	massawa_next	约翰　是！那在下便恭敬不如从命，拜领此宝了。
+massawa/coronation_14	0890	1528年8月16日	74	massawa_next	塔法里一世　本该在此大摆筵席， 盛情款待阁下一番，无奈眼下局势不容。
+massawa/coronation_15	0891	1528年8月16日	74	massawa_next	塔法里一世　待来日战局平定， 务请阁下再度驾临。
+massawa/coronation_16	0892	1528年8月16日	74	massawa_next	约翰　遵命，在下翘首以待那一天的到来。 眼下在下尚有必须履行的约定在身，就此告辞了。
+massawa/coronation_17	0893	1528年8月16日	74	massawa_next	约翰　愿新阿克苏姆王国繁荣昌盛、国运长隆！
+massawa/coronation_18	0894	1528年8月16日	74	massawa_next	塔法里一世　嗯，愿阁下亦一路顺风、安康无恙。
+massawa/farewell_00	0895	1528年8月16日	74	massawa_next	卡特琳娜　我等你多时了，约翰。
+massawa/farewell_01	0896	1528年8月16日	74	massawa_next	约翰　卡特琳娜，日前援手之恩谢过了。 那么，咱们也该做个了断了吧。
+massawa/farewell_02	0897	1528年8月16日	74	massawa_next	恩里科　卡特琳娜小姐， 恕我冒昧，能向您请教一件事吗？
+massawa/farewell_03	0898	1528年8月16日	74	massawa_next	卡特琳娜　什么事？
+massawa/farewell_04	0899	1528年8月16日	74	massawa_next	恩里科　您为何会认定约翰先生 就是您的仇人呢？
+massawa/farewell_05	0900	1528年8月16日	74	massawa_next	卡特琳娜　因为有人亲眼目睹了—— 目睹了你们一族卑劣无耻的行径。
+massawa/farewell_06	0901	1528年8月16日	74	massawa_next	卡特琳娜　1522年4月10日， 西班牙王室舰队在 圣多明各港补给之时，
+massawa/farewell_07	0901	1528年8月16日	74	massawa_next	卡特琳娜　遭到了葡萄牙舰队的火攻偷袭。
+massawa/farewell_08	0902	1528年8月16日	74	massawa_next	卡特琳娜　而指挥那场火攻的，正是法雷尔一族！
+massawa/farewell_09	0903	1528年8月16日	74	massawa_next	卡特琳娜　据说指挥舰的主桅上 挂着法雷尔家的纹章—— 马耳他骑士团的红十字。
+massawa/farewell_10	0903	1528年8月16日	74	massawa_next	卡特琳娜　那红十字就染在旗上！
+massawa/farewell_11	0904	1528年8月16日	74	massawa_next	皮耶特罗　这可就蹊跷了呀。
+massawa/farewell_12	0905	1528年8月16日	74	massawa_next	卡特琳娜　你是什么人？
+massawa/farewell_13	0906	1528年8月16日	74	massawa_next	皮耶特罗　哎呀，险些忘了自我介绍。在下皮耶特罗·康迪， 生于热那亚的冒险家。
+massawa/farewell_14	0907	1528年8月16日	74	massawa_next	皮耶特罗　所谓蹊跷，指的正是法雷尔家私设舰队那档子事儿。 约翰，不妨由你来向她解释一番吧？
+massawa/farewell_15	0908	1528年8月16日	74	massawa_next	约翰　你或许难以置信， 但在1522年4月之时，法雷尔家根本没有私设舰队。
+massawa/farewell_16	0909	1528年8月16日	74	massawa_next	约翰　诚然，家父莱昂·法雷尔昔日确曾拥有一支所向披靡的舰队。
+massawa/farewell_17	0910	1528年8月16日	74	massawa_next	约翰　可自与母亲成婚以后， 他便再未出海远航。
+massawa/farewell_18	0910	1528年8月16日	74	massawa_next	约翰　那时候，舰队便已尽数 归属葡萄牙王室所有了。
+massawa/farewell_19	0911	1528年8月16日	74	massawa_next	约翰　所以，在我亲手组建船队之前，法雷尔家根本就不存在什么舰队。
+massawa/farewell_20	0912	1528年8月16日	74	massawa_next	卡特琳娜　那你倒是说说， 我兄长米凯尔与副官埃尔南，究竟是谁杀害的！？
+massawa/farewell_21	0913	1528年8月16日	74	massawa_next	约翰　这一点我也无从得知。 凶手或许真是葡萄牙人也未可知。
+massawa/farewell_22	0914	1528年8月16日	74	massawa_next	约翰　但至少有一点可以确定——此事与法雷尔家 并无直接干系。
+massawa/farewell_23	0915	1528年8月16日	74	massawa_next	卡特琳娜　无从得知………… 是啊，连仇人是谁都弄不清了呢。
+massawa/farewell_24	0916	1528年8月16日	74	massawa_next	卡特琳娜　你走吧。
+massawa/farewell_25	0917	1528年8月16日	74	massawa_next	约翰　我若有空也会替你留心追查的。 毕竟那是冒用我法雷尔家名号的恶徒。
+massawa/farewell_26	0918	1528年8月16日	74	massawa_next	卡特琳娜　少废话，快从我眼前消失！ 身为女海盗，我可不稀罕葡萄牙人的施舍！
+nagasaki/request_00	0925	1528年8月16日	74	nagasaki_next	恩里科　提督，恕我唐突失礼，其实我有一事相求。
+nagasaki/request_01	0926	1528年8月16日	74	nagasaki_next	约翰　怎么了，恩里科？ 突然这么一本正经的。
+nagasaki/request_02	0927	1528年8月16日	74	nagasaki_next	恩里科　我并非以航海士的身份，而是以宣教师恩里科的身份向您恳求。
+nagasaki/request_03	0928	1528年8月16日	74	nagasaki_next	恩里科　至今为止的这段航程， 于我而言实在获益匪浅。
+nagasaki/request_04	0929	1528年8月16日	74	nagasaki_next	恩里科　不仅得以亲眼见证中近东与非洲的风土，亦在沿途各座港口大开眼界、广增见闻。
+nagasaki/request_05	0930	1528年8月16日	74	nagasaki_next	恩里科　然而我却沉湎于航行之乐，险些忘却了一桩至重之事—— 那便是前往日本宣扬主的福音。
+nagasaki/request_06	0931	1528年8月16日	74	nagasaki_next	恩里科　实不相瞒，因舍不得与诸位别离，迟迟未能说出口。 可如今，也到了该做个了断的时节了。
+nagasaki/request_07	0932	1528年8月16日	74	nagasaki_next	恩里科　提督，务请送我前往日本吧！
+nagasaki/request_08	0933	1528年8月16日	74	nagasaki_next	约翰　明白了。 当初确实有过这样的约定呢。虽说舍不得与你分别，但也无可奈何。
+nagasaki/request_09	0934	1528年8月16日	74	nagasaki_next	洛克　日本那边应当有座名叫长崎的港口哩， 咱们便一路送您到那儿吧！
+nagasaki/request_10	0935	1528年8月16日	74	nagasaki_next	恩里科　提出如此任性的请求，实在愧不敢当。
+nagasaki/nagasaki_tavern_00	0959	1528年10月22日	99	nagasaki_next	约翰　这里就是长崎吗？ 倒是一座颇有韵味的好港口呢，真想在这样的地方住上一阵子。
+nagasaki/nagasaki_tavern_01	0960	1528年10月22日	99	nagasaki_next	洛克　昔日莱昂公爵在少——不，在提督您这般年纪的时候，也常来这座港口呢。
+nagasaki/nagasaki_tavern_02	0961	1528年10月22日	99	nagasaki_next	洛克　这儿有种叫做「清酒」的好酒，不过当年在这儿连朗姆酒也能喝得上呐！
+nagasaki/nagasaki_tavern_03	0962	1528年10月22日	99	nagasaki_next	恩里科　港口里的百姓瞧着也都很和善呢。 想必他们很快便能欣然接纳主的教诲吧。
+nagasaki/farewell_00	0955	1528年10月22日	99	nagasaki_next	恩里科　提督，一路上实在多谢您的照顾了。
+nagasaki/farewell_01	0956	1528年10月22日	99	nagasaki_next	恩里科　我这就踏上传道之途。或许经年累月难得再见，谨祝诸位一帆风顺、航程平安！
+nagasaki/farewell_02	0957	1528年10月22日	99	nagasaki_next	洛克　唉……真就这么走啦。
+nagasaki/farewell_03	0958	1528年10月22日	99	nagasaki_next	约翰　是啊，少了他同行，心里还真有些空落落的。
+finale/letter_notice_00	0991	1529年3月15日	0	finale_next	居民　约翰大人，听说公会有寄给您的信呢。
+finale/letter_00	0977	1529年3月15日	0	finale_next	公会老人　哟，有寄给你的信到啦。
+finale/letter_01	0978	1529年3月15日	0	finale_next	约翰　嗯？谁寄来的？
+finale/letter_02	0979	1529年3月15日	0	finale_next	公会老人　听完可别吓一跳——是昔日同你一道航海的宣教师恩里科寄来的！
+finale/letter_03	0980	1529年3月15日	0	finale_next	洛克　这可真是稀奇！ 提督，快念给老汉听听吧！
+finale/letter_04	0981	1529年3月15日	0	finale_next	约翰　唔，我瞧瞧…… 「提督：想来您如今仍在碧波之上大展宏图吧。
+finale/letter_05	0981	1529年3月15日	0	finale_next	约翰　不知神之国度可曾寻得？」
+finale/letter_06	0982	1529年3月15日	0	finale_next	洛克　一上来就专往痛处戳呀！ 他说的八成便是祭司王约翰王国吧。
+finale/letter_07	0983	1529年3月15日	0	finale_next	约翰　「倘若至今尚未觅得，在下此处恰有一条紧要线索。
+finale/letter_08	0983	1529年3月15日	0	finale_next	约翰　务望能与您当面详陈。」
+finale/letter_09	0984	1529年3月15日	0	finale_next	洛克　搞什么嘛，偏偏卖关子吊人胃口！ 直接写在信里不就结了！
+finale/letter_10	0985	1529年3月15日	0	finale_next	约翰　别急，他把缘由写在后头了。 「在下原也打算于信中详述，奈何事关机密，实在干系重大。」
+finale/letter_11	0986	1529年3月15日	0	finale_next	约翰　「倘若中途走漏风声，恐酿成轩然大波。 务请提督亲赴此地一叙。」
+finale/letter_12	0987	1529年3月15日	0	finale_next	约翰　「在下眼下身处一座名为堺的港口。 临笔之际，谨向我主祈祷诸位安康顺遂，就此搁笔。」
+finale/letter_13	0988	1529年3月15日	0	finale_next	约翰　干系重大的机密……究竟是什么事呢？
+finale/letter_14	0989	1529年3月15日	0	finale_next	洛克　谁晓得哩！ 反正跑一趟亲眼瞧瞧不就明白啦！
+finale/letter_15	0990	1529年3月15日	0	finale_next	约翰　嗯，说得也是。
+finale/sakai_enrico_00	1003	1529年6月21日	98	finale_next	约翰　哟，恩里科！ 你如今便在这座城里落脚了吗？
+finale/sakai_enrico_01	1004	1529年6月21日	98	finale_next	恩里科　哎呀，提督，真是久违了！ 您近来一切安好吧？
+finale/sakai_enrico_02	1005	1529年6月21日	98	finale_next	约翰　嗯，托你日日替我祈祷的福，精神好着呢。
+finale/sakai_enrico_03	1006	1529年6月21日	98	finale_next	约翰　言归正传，你说的关于祭司王约翰王国的线索，究竟是怎么回事？
+finale/sakai_enrico_04	1007	1529年6月21日	98	finale_next	约翰　那封信写得实在耐人寻味呀。
+finale/sakai_enrico_05	1008	1529年6月21日	98	finale_next	恩里科　信中语焉不详，实在万分抱歉。
+finale/sakai_enrico_06	1008	1529年6月21日	98	finale_next	恩里科　然而此等隐秘，断不可教旁人 窥破半分。
+finale/sakai_enrico_07	1009	1529年6月21日	98	finale_next	恩里科　实不相瞒，寄信前约莫一个月，我在此地邂逅了一位荷兰人，
+finale/sakai_enrico_08	1009	1529年6月21日	98	finale_next	恩里科　名唤恩斯特·洛佩斯。
+finale/sakai_enrico_09	1010	1529年6月21日	98	finale_next	恩里科　恩斯特常年周游列国、航海远行，以绘制地图为业。
+finale/sakai_enrico_10	1011	1529年6月21日	98	finale_next	恩里科　于是我便向他打听， 可曾见过祭司王约翰王国。
+finale/sakai_enrico_11	1011	1529年6月21日	98	finale_next	恩里科　岂料……
+finale/sakai_enrico_12	1012	1529年6月21日	98	finale_next	约翰　岂料如何？
+finale/sakai_enrico_13	1013	1529年6月21日	98	finale_next	恩里科　他说曾听闻过相关风声。 而据那传闻所言，居然……
+finale/sakai_enrico_14	1013	1529年6月21日	98	finale_next	恩里科　竟坐落在新大陆某条大河的上游！
+finale/sakai_enrico_15	1014	1529年6月21日	98	finale_next	约翰　荒谬！ 那里怎么可能会有祭司王约翰王国！
+finale/sakai_enrico_16	1015	1529年6月21日	98	finale_next	恩里科　我当时亦是如此答道。 他沉吟片刻， 压低声音对我说道：
+finale/sakai_enrico_17	1015	1529年6月21日	98	finale_next	恩里科　「不错，那本就是人为伪造之物， 是葡萄牙人设下的阴谋。」
+finale/sakai_enrico_18	1016	1529年6月21日	98	finale_next	恩里科　他发现的，正是被人蓄意捏造出来的 祭司王约翰王国啊！
+finale/sakai_enrico_19	1017	1529年6月21日	98	finale_next	恩里科　因此，我才提笔给提督寄了那封信。
+finale/sakai_enrico_20	1017	1529年6月21日	98	finale_next	恩里科　为防信件途中落入他人之手，这才省去了紧要细节。
+finale/sakai_enrico_21	1018	1529年6月21日	98	finale_next	洛克　可话又说回来，纵然找着一座冒牌国度，公爵大人也不会认账呀！
+finale/sakai_enrico_22	1019	1529年6月21日	98	finale_next	约翰　不，那倒未必。
+finale/sakai_enrico_23	1020	1529年6月21日	98	finale_next	恩里科　诚如提督所言。
+finale/sakai_enrico_24	1021	1529年6月21日	98	finale_next	恩里科　我细思之下，猛然醒悟——法雷尔公爵大人苦苦寻觅的……
+finale/sakai_enrico_25	1021	1529年6月21日	98	finale_next	恩里科　说不定正是那座冒牌的祭司王约翰王国！
+finale/sakai_enrico_26	1022	1529年6月21日	98	finale_next	约翰　不错！父亲大人多半是从何处听闻了风声，这才命我出海探查真相！
+finale/sakai_enrico_27	1023	1529年6月21日	98	finale_next	洛克　那那个叫啥来着的画地图的家伙，到底说那座冒牌国度藏在哪儿啦？
+finale/sakai_enrico_28	1024	1529年6月21日	98	finale_next	恩里科　他并未道明精确方位， 只是伸手指向自己地图上的一处所在。
+finale/sakai_enrico_29	1025	1529年6月21日	98	finale_next	恩里科　那地方位于新大陆南方， 须沿大河溯流而上。
+finale/sakai_enrico_30	1026	1529年6月21日	98	finale_next	约翰　南美大陆吗…… 总之，先去探个究竟吧！
+finale/sakai_enrico_31	1027	1529年6月21日	98	finale_next	恩里科　是，我身负传道重任，实在无暇随行，还望诸位一路多加保重。
+finale/sakai_enrico_32	1028	1529年6月21日	98	finale_next	约翰　嗯，多谢你的情报， 你也保重，传道之事加油啊！
+finale/south_arrival_00	1065	1530年4月24日	56	finale_next	洛克　呼——总算是平平安安 抵达南美啦。
+finale/south_arrival_01	1066	1530年4月24日	56	finale_next	约翰　不过，接下来该如何着手呢？
+finale/south_arrival_02	1069	1530年4月24日	56	finale_next	洛克　虽然毫无头绪，咱们还是四下转转瞧瞧吧。
+finale/south_arrival_00	1065	1530年4月25日	56	finale_next	洛克　呼——总算是平平安安 抵达南美啦。
+finale/south_arrival_01	1066	1530年4月25日	56	finale_next	约翰　不过，接下来该如何着手呢？
+finale/south_arrival_02	1069	1530年4月25日	56	finale_next	洛克　虽然毫无头绪，咱们还是四下转转瞧瞧吧。
+finale/south_arrival_00	1065	1530年4月25日	56	finale_next	洛克　呼——总算是平平安安 抵达南美啦。
+finale/south_arrival_01	1066	1530年4月25日	56	finale_next	约翰　不过，接下来该如何着手呢？
+finale/south_arrival_02	1069	1530年4月25日	56	finale_next	洛克　虽然毫无头绪，咱们还是四下转转瞧瞧吧。
+finale/south_arrival_00	1065	1530年4月26日	56	finale_next	洛克　呼——总算是平平安安 抵达南美啦。
+finale/south_arrival_01	1066	1530年4月26日	56	finale_next	约翰　不过，接下来该如何着手呢？
+finale/south_arrival_02	1069	1530年4月26日	56	finale_next	洛克　虽然毫无头绪，咱们还是四下转转瞧瞧吧。
+finale/south_arrival_00	1065	1530年4月26日	56	finale_next	洛克　呼——总算是平平安安 抵达南美啦。
+finale/south_arrival_01	1066	1530年4月26日	56	finale_next	约翰　不过，接下来该如何着手呢？
+finale/street_chase_00	1067	1530年4月26日	56	finale_next	洛克　嗯？有人正被追着跑呢！ 是打群架了吗？
+finale/street_chase_01	1068	1530年4月26日	56	finale_next	约翰　往酒馆那边跑去了！ 洛克，快跟过去看看！
+finale/rudolf_intro_00	1047	1530年4月27日	56	finale_next	露琪亚　呀！别过来！ 再敢往前一步，我就咬舌自尽给你们看！
+finale/rudolf_intro_01	1048	1530年4月27日	56	finale_next	鲁道夫　嘿嘿嘿，有意思！ 你倒咬一个给爷瞧瞧啊！
+finale/rudolf_intro_02	1049	1530年4月27日	56	finale_next	鲁道夫　老子接的差事本来就是要你的命！
+finale/rudolf_intro_03	1049	1530年4月27日	56	finale_next	鲁道夫　你是在这儿咬舌自尽， 还是上吊抹脖子，对老子来说都一样！
+finale/rudolf_intro_04	1050	1530年4月27日	56	finale_next	洛克　哎哟喂！那姑娘不正是露琪亚吗！
+finale/rudolf_intro_05	1051	1530年4月27日	56	finale_next	约翰　洛克，快救人！
+duel/056		1530年4月27日	56	card_0	
+duel/057		1530年4月27日	56	card_4	
+duel/058		1530年4月27日	56	card_1	
+duel/059		1530年4月27日	56	card_4	
+duel/060		1530年4月27日	56	card_4	
+duel/061		1530年4月27日	56	card_4	
+duel/062		1530年4月27日	56	card_5	
+duel/063		1530年4月27日	56	card_4	
+finale/rudolf_loss_00	1053	1530年4月27日	56	finale_next	鲁道夫　嘿嘿，老子连这丫头带你们一块儿送下地狱！
+finale/rescue_00	1054	1530年4月27日	56	finale_next	约翰　洛克，怎么了！？
+finale/rescue_01	1055	1530年4月27日	56	finale_next	洛克　对不住，提督！有个喽啰把露琪亚挟作人质了！
+finale/rescue_02	1056	1530年4月27日	56	finale_next	露琪亚　约翰大人，别管我，快逃吧！
+finale/rescue_03	1057	1530年4月27日	56	finale_next	鲁道夫　来吧来吧！ 乖乖扔下佩剑，给老子站那儿排好队！
+finale/rescue_04	1058	1530年4月27日	56	finale_next	约翰　无可奈何…… 悉听尊便。
+finale/rescue_05	1059	1530年4月27日	56	finale_next	鲁道夫　嘿嘿嘿，真是个蠢货！
+finale/rescue_06	1060	1530年4月27日	56	finale_next	海盗　呃啊——！
+finale/rescue_07	1061	1530年4月27日	56	finale_next	卡特琳娜　约翰， 这里由我挡着，趁这空当快带那姑娘突围！
+finale/rescue_08	1062	1530年4月27日	56	finale_next	约翰　卡特琳娜，大恩不言谢！
+finale/council_00	1070	1530年4月27日	56	finale_next	洛克　逃到这儿就安全啦！
+finale/council_01	1071	1530年4月27日	56	finale_next	约翰　露琪亚，你没事吧？
+finale/council_02	1072	1530年4月27日	56	finale_next	露琪亚　谢谢你，约翰。
+finale/council_03	1073	1530年4月27日	56	finale_next	洛克　话说回来，露琪亚姑娘，你怎么会流落到这等偏僻地方来呀？
+finale/council_04	1074	1530年4月27日	56	finale_next	露琪亚　说来话长，我就长话短说吧。
+finale/council_05	1075	1530年4月27日	56	finale_next	露琪亚　那是很久以前的事了，我被方才那位女海盗骗上了船。
+finale/council_06	1076	1530年4月27日	56	finale_next	露琪亚　听她说有位贵族大人想见我，我满心以为那便是你呀……
+finale/council_07	1077	1530年4月27日	56	finale_next	露琪亚　她本人似乎并无恶意，可船一靠岸，把我交给的却是马丁内斯侯爵。
+finale/council_08	1078	1530年4月27日	56	finale_next	露琪亚　只因我无意间听破了神圣王国的 秘密，他才将我掳走软禁起来的。
+finale/council_09	1079	1530年4月27日	56	finale_next	露琪亚　我本无意偷听， 却偏偏撞见那家伙正在向手下发号施令。
+finale/council_10	1080	1530年4月27日	56	finale_next	露琪亚　那帮人正谋划着一桩骇人听闻的勾当！
+finale/council_11	1080	1530年4月27日	56	finale_next	露琪亚　他们竟惨无人道地奴役原住民，在密林深处筑起了一座城镇。
+finale/council_12	1081	1530年4月27日	56	finale_next	露琪亚　他们妄图将那里伪装成圣地，笼络狂热的 基督教徒，
+finale/council_13	1081	1530年4月27日	56	finale_next	露琪亚　借此组建大军，莫说伊斯兰世界，简直企图称霸整个天下！
+finale/council_14	1082	1530年4月27日	56	finale_next	约翰　竟妄图掀起第二次十字军东征吗！绝不能容忍此等恶行！
+finale/council_15	1083	1530年4月27日	56	finale_next	洛克　提督说得在理！ 决不能让这帮奸贼用这种骗人把戏篡夺国家呀！
+finale/council_16	1084	1530年4月27日	56	finale_next	约翰　那你又是怎么逃出来的？
+finale/council_17	1085	1530年4月27日	56	finale_next	露琪亚　我原被关在神圣王国那座城的地牢里，有一天，一位神秘的老爷爷出手救了我。
+finale/council_18	1086	1530年4月27日	56	finale_next	露琪亚　那位老爷爷似乎也是囚徒。 我与他一道乘船逃了出来，
+finale/council_19	1086	1530年4月27日	56	finale_next	露琪亚　可惜半道上还是被普雷斯蒂亚那帮人撞见了。
+finale/council_20	1087	1530年4月27日	56	finale_next	露琪亚　我和老爷爷走散了， 只好孤身一人逃到这座港城来。
+finale/council_21	1088	1530年4月27日	56	finale_next	约翰　原来如此，我全明白了。 洛克，
+finale/council_22	1088	1530年4月27日	56	finale_next	约翰　只要铲除首恶马丁内斯侯爵，那个叫普雷斯蒂亚的结社不过是 一盘散沙、乌合之众！
+finale/council_23	1089	1530年4月27日	56	finale_next	约翰　露琪亚， 你知道马丁内斯眼下藏身何处吗？
+finale/council_24	1090	1530年4月27日	56	finale_next	露琪亚　要说藏身处，定是在那座城里无疑， 可我只顾着逃命，压根儿弄不清方位在哪儿。
+finale/council_25	1091	1530年4月27日	56	finale_next	约翰　不要紧，露琪亚。 找出那座城镇，本就是我的使命。
+finale/council_26	1092	1530年4月27日	56	finale_next	约翰　马丁内斯定要由我亲手讨伐！
+finale/council_27	1093	1530年4月27日	56	finale_next	卡特琳娜　不，那是我的使命。
+finale/council_28	1094	1530年4月27日	56	finale_next	约翰　卡特琳娜，你平安无事太好了！ 不过，你怎么会来到此地？
+finale/council_29	1095	1530年4月27日	56	finale_next	卡特琳娜　因为我查明了杀兄真凶—— 正是马丁内斯侯爵害死了我哥哥！
+finale/council_30	1096	1530年4月27日	56	finale_next	约翰　什么！？
+finale/council_31	1097	1530年4月27日	56	finale_next	卡特琳娜　兄长当年奉命探察新大陆，
+finale/council_32	1097	1530年4月27日	56	finale_next	卡特琳娜　却在探索途中，洞悉了葡萄牙人暗设「神圣王国」的阴谋。
+finale/council_33	1098	1530年4月27日	56	finale_next	卡特琳娜　按照《托尔德西里亚斯条约》， 西经46度以西皆属我 西班牙的领地。
+finale/council_34	1098	1530年4月27日	56	finale_next	卡特琳娜　因此神圣王国乃是对条约的 公然践踏！
+finale/council_35	1099	1530年4月27日	56	finale_next	约翰　为了防止他回去禀报，便袭击船只杀人灭口么……
+finale/council_36	1100	1530年4月27日	56	finale_next	卡特琳娜　马丁内斯的藏身之处， 我已然知晓。 不过那里是座固若金汤的要塞，
+finale/council_37	1100	1530年4月27日	56	finale_next	卡特琳娜　寻常手段根本无计可施。
+finale/council_38	1101	1530年4月27日	56	finale_next	卡特琳娜　更何况，我身边还缠着另一位 棘手的劲敌。
+finale/council_39	1102	1530年4月27日	56	finale_next	约翰　你是说埃泽基尔司令与无敌舰队吧？
+finale/council_40	1103	1530年4月27日	56	finale_next	卡特琳娜　正是。 眼下他定还在这一带四处搜捕我的踪迹。
+finale/council_41	1104	1530年4月27日	56	finale_next	约翰　正面强攻的确毫无胜算。 不过，倒还剩下一条破局之策。
+finale/council_42	1105	1530年4月27日	56	finale_next	卡特琳娜　什么法子？
+finale/council_43	1106	1530年4月27日	56	finale_next	约翰　把神圣王国的阴谋告知埃泽基尔司令， 请他借兵相助。
+finale/council_44	1107	1530年4月27日	56	finale_next	卡特琳娜　呵呵，我当你要说出什么高见……那绝无可能！
+finale/council_45	1107	1530年4月27日	56	finale_next	卡特琳娜　我是遭西班牙海军通缉的海盗，而你则是敌国之人，不是吗？
+finale/council_46	1108	1530年4月27日	56	finale_next	约翰　不试一试怎会知道结果？ 无论如何，咱们已别无他法了。
+finale/council_47	1109	1530年4月27日	56	finale_next	卡特琳娜　说得也是……与祖国海军周旋厮杀，我也早已疲惫不堪了。 便去投降吧。
+finale/council_48	1110	1530年4月27日	56	finale_next	约翰　那么，出航便定在明早吧。 露琪亚一路奔波，想必也累坏了。
+finale/council_49	1111	1530年4月27日	56	finale_next	卡特琳娜　嗯，我没意见。
+finale/alliance_00	1115	1530年4月28日	0	finale_next	埃泽基尔　前方舰队，立刻停船！ 否则本舰队即刻开火！
+finale/alliance_01	1116	1530年4月28日	0	finale_next	约翰　且慢！ 我有要事，欲与埃泽基尔司令一谈！
+finale/alliance_02	1117	1530年4月28日	0	finale_next	埃泽基尔　本官便是司令官埃泽基尔。
+finale/alliance_03	1118	1530年4月28日	0	finale_next	约翰　在下乃葡萄牙的 约翰·法雷尔，出身法雷尔公爵家。
+finale/alliance_04	1119	1530年4月28日	0	finale_next	约翰　我方绝无交战之意， 只因有要事相托，特此前来寻访阁下。
+finale/alliance_05	1120	1530年4月28日	0	finale_next	埃泽基尔　我方亦无意与贵舰队交锋。然本官身负火急军令。
+finale/alliance_06	1120	1530年4月28日	0	finale_next	埃泽基尔　须先将那海盗缉拿剿灭！
+finale/alliance_07	1121	1530年4月28日	0	finale_next	埃泽基尔　阁下之言，容本官完成军务后 再行聆听。
+finale/alliance_08	1122	1530年4月28日	0	finale_next	卡特琳娜　请留步，司令！ 我现在便向您投降！
+finale/alliance_09	1123	1530年4月28日	0	finale_next	埃泽基尔　你说什么！？
+finale/alliance_10	1124	1530年4月28日	0	finale_next	卡特琳娜　所以，请您听一听那位葡萄牙人的呈辞吧！ 恳请您了，司令！
+finale/alliance_11	1125	1530年4月28日	0	finale_next	埃泽基尔　既如此，本官便以骑士之礼 洗耳恭听。讲吧！
+finale/alliance_12	1126	1530年4月28日	0	finale_next	约翰　说来实乃家丑，但我不得不向阁下道出葡萄牙的内情。
+finale/alliance_13	1127	1530年4月28日	0	finale_next	约翰　如今葡萄牙国内已分裂为两派：一派是主张开明革新的法雷尔家，另一派
+finale/alliance_14	1127	1530年4月28日	0	finale_next	约翰　则是以门阀贵族为首的 马丁内斯侯爵一党。
+finale/alliance_15	1128	1530年4月28日	0	finale_next	约翰　法雷尔家虽出身寒微贵族，却深蒙国王陛下信赖，亦颇得国民拥戴。
+finale/alliance_16	1129	1530年4月28日	0	finale_next	约翰　马丁内斯一党对此极为愤懑，竟暗中谋划了一桩惊天阴谋。
+finale/alliance_17	1130	1530年4月28日	0	finale_next	约翰　他们企图在南美密林深处 伪造一座祭司王约翰王国， 借此蛊惑笼络基督教徒，
+finale/alliance_18	1130	1530年4月28日	0	finale_next	约翰　妄图向世界发动 第二次十字军东征。
+finale/alliance_19	1131	1530年4月28日	0	finale_next	约翰　他们将那处巢穴称作「神圣王国」。
+finale/alliance_20	1131	1530年4月28日	0	finale_next	约翰　其真正野心，乃是将整个世界 统统置于自己的掌控之下！
+finale/alliance_21	1132	1530年4月28日	0	finale_next	卡特琳娜　神圣王国在亚马逊河上游修筑了一座要塞。
+finale/alliance_22	1133	1530年4月28日	0	finale_next	卡特琳娜　我兄长米凯尔无意间发现了它， 却在返航禀报途中，惨遭马丁内斯一党暗害！
+finale/alliance_23	1134	1530年4月28日	0	finale_next	埃泽基尔　嗯，实不相瞒，本官麾下的侦察队亦曾来报，称亚马逊河上游确有一座形迹可疑的要塞。
+finale/alliance_24	1135	1530年4月28日	0	finale_next	埃泽基尔　想来那便是你们所说的 神圣王国了。
+finale/alliance_25	1136	1530年4月28日	0	finale_next	埃泽基尔　既如此，本官断不能坐视不理。 此番便助你们一臂之力！
+finale/alliance_26	1136	1530年4月28日	0	finale_next	埃泽基尔　同为伊比利亚子民，正该并肩共赴此战！
+finale/alliance_27	1137	1530年4月28日	0	finale_next	约翰　多谢司令成全！ 便由我舰队在前引路，请随我们前来！
+finale/martinez_01	1140	1530年5月3日	0	finale_next	约翰　马丁内斯， 你的阴谋已然彻底败露了！
+finale/martinez_02	1141	1530年5月3日	0	finale_next	马丁内斯　哼，那又如何？ 只要在此将尔等尽数葬送，便一切照旧！
+finale/martinez_03	1142	1530年5月3日	0	finale_next	埃泽基尔　我方舰队负责突袭敌军 要塞！这里便交给你们了！
+finale/martinez_04	1143	1530年5月3日	0	finale_next	卡特琳娜　马丁内斯便让给你来收拾吧。 我去牵制其余敌舰，你趁机将马丁内斯彻底击溃！
+finale/martinez_05	1144	1530年5月3日	0	finale_next	卡特琳娜　说定咯！ 替我报了这血海深仇！
+finale/victory_00	1163	1530年5月3日	0	finale_next	马丁内斯　唔噢——老夫的舰队、老夫的夙愿， 老夫的宏图霸业……竟葬送在法雷尔家的毛头小子手里……呃啊——
+finale/victory_01	1164	1530年5月3日	0	finale_next	约翰　你的野望，已然化作泡影！ 下地狱去为你犯下的滔天罪行赎罪吧！
+finale/victory_02	1165	1530年5月3日	0	finale_next	洛克　提督……
+finale/victory_03	1166	1530年5月3日	0	finale_next	约翰　怎么了，洛克？
+finale/victory_04	1167	1530年5月3日	0	finale_next	洛克　没什么，只是觉着……仿佛看到了公爵大人年轻时的 模样啊。
+finale/victory_05	1168	1530年5月3日	0	finale_next	约翰　是吗？走吧，咱们回里斯本去！
+finale/victory_06	1169	1530年5月3日	0	finale_next	卡特琳娜　约翰。
+finale/victory_07	1170	1530年5月3日	0	finale_next	约翰　卡特琳娜，你那边战况如何？
+finale/victory_08	1171	1530年5月3日	0	finale_next	卡特琳娜　自马丁内斯伏诛那一刻起， 他们便成了乌合之众，不堪一击、溃不成军了。
+finale/victory_09	1172	1530年5月3日	0	finale_next	卡特琳娜　而且埃泽基尔司令也已成功摧毁敌军要塞了呢。
+finale/victory_10	1173	1530年5月3日	0	finale_next	洛克　提督，已目视确认埃泽基尔司令的舰影！ 对方升起信号旗了！
+finale/victory_11	1174	1530年5月3日	0	finale_next	约翰　旗语说了些什么？
+finale/victory_12	1175	1530年5月3日	0	finale_next	洛克　「恭贺贵舰队大获全胜，亦期来日重逢、再决雌雄。」 提督，以上便是全部旗语。
+finale/victory_13	1176	1530年5月3日	0	finale_next	约翰　重逢与再战么…… 真希望下回相见，依然能以盟友身份并肩而立啊。
+finale/victory_14	1177	1530年5月3日	0	finale_next	洛克　提督，咱们该如何回复？
+finale/victory_15	1178	1530年5月3日	0	finale_next	约翰　不必了，就此作罢吧。 比起这个，全帆启航，回里斯本去！
+finale/ending_00		1530年5月20日	0	finale_next	马尔科　约翰少爷，欢迎回来。
+finale/ending_01		1530年5月20日	0	finale_next	约翰　我回来了，马尔科。
+finale/ending_02		1530年5月20日	0	finale_next	马尔科　老爷盼您回来，已经等了很久。
+finale/ending_03		1530年5月20日	0	finale_next	约翰　父亲，我回来了。
+finale/ending_04		1530年5月20日	0	finale_next	莱昂　这一路航海，辛苦你了。
+finale/ending_05		1530年5月20日	0	finale_next	约翰　父亲，请让我向您报告这一趟的见闻。
+finale/ending_06		1530年5月20日	0	finale_next	莱昂　西班牙的使臣已经告诉我了。听说你干得很出色。
+finale/ending_07		1530年5月20日	0	finale_next	约翰　若没有埃泽基尔司令相助，单凭我自己绝不可能打赢。
+finale/ending_08		1530年5月20日	0	finale_next	莱昂　嗯。
+finale/ending_09		1530年5月20日	0	finale_next	莱昂　洛克。
+finale/ending_10		1530年5月20日	0	finale_next	洛克　在，老爷。
+finale/ending_11		1530年5月20日	0	finale_next	莱昂　依你看，约翰现在怎么样？
+finale/ending_12		1530年5月20日	0	finale_next	洛克　是，比起从前，少爷可坚强多了。
+finale/ending_13		1530年5月20日	0	finale_next	莱昂　有你这句话，我就放心了。
+finale/ending_14		1530年5月20日	0	finale_next	莱昂　约翰。
+finale/ending_15		1530年5月20日	0	finale_next	约翰　在，父亲。
+finale/ending_16		1530年5月20日	0	finale_next	莱昂　我要向陛下举荐你，接替我出任葡萄牙宰相。
+finale/ending_17		1530年5月20日	0	finale_next	莱昂　你愿意吧？
+finale/epilogue_00		1530年5月20日	0	finale_next	航海日志　航海足迹
+finale/epilogue_01		1530年5月20日	0	finale_next	航海日志　从海盗卡恩手里救出阿尔贝托王子的，竟是一直追杀我的红发女海盗卡特琳娜·艾兰茨。那一次，多亏洛克机警，我们才得以脱险。
+finale/epilogue_02		1530年5月20日	0	finale_next	航海日志　与卡特琳娜相遇
+finale/epilogue_03		1530年5月20日	0	finale_next	航海日志　在马萨瓦，我们见到了阿克苏姆王国最后的国王塔法里一世。此后，等待我们的是一场与奥斯曼舰队的海上恶战。
+finale/epilogue_04		1530年5月20日	0	finale_next	航海日志　马萨瓦的秘密
+finale/epilogue_05		1530年5月20日	0	finale_next	航海日志　在日本的长崎，我与恩里科道别。虽说心里万分不舍，可传教是他的使命。为了让他安心上路，我们笑着告了别。
+finale/epilogue_06		1530年5月20日	0	finale_next	航海日志　长崎惜别
+finale/epilogue_07		1530年5月20日	0	finale_next	航海日志　能从海盗手里救出露琪亚，还得感谢当初劫走她的卡特琳娜。正是这件事让我下定决心，要与卡特琳娜和埃泽基尔的无敌舰队联手，粉碎马丁内斯的野心。
+finale/epilogue_08		1530年5月20日	0	finale_next	航海日志　救出露琪亚
+finale/epilogue_09		1530年5月20日	0	finale_next	航海日志　回到里斯本，迎接我们的是雷鸣般的欢呼声。父亲终于承认，我已经是一名真正的航海者了。

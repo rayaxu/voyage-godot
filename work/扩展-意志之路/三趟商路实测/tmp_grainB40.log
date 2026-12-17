@@ -1,0 +1,6 @@
+ming 32.27 port_85_room 85 port [191, 191, 20, 84] 6669 10.3 PURCHASE grain 20 cost 260
+ming 40.38 port_86 86 port [112, 112, 20, 84] 6460 10.3 ANSWER E05_reply 粮仓开出十八箱谷物的货单。十六日内可交，市上收价也略涨了些。
+ming 40.38 port_86 86 port [112, 112, 20, 84] 6550 10.3 DELIVER 18 grain at 5 paid 90 surplus 2
+ming 32.27 port_85_room 85 port [191, 191, 20, 84] 6929 10.3 SOLD 34 units 1428 gold
+ming 32.30 sea 0 (620.7833, 536.6) [280, 280, 20, 84] 6460 10.3 DEPART 85 to 86 MD true stores 209
+ming 40.38 port_86_room 86 port [112, 112, 20, 84] 6558 10.3 SOLD 2 units 8 gold

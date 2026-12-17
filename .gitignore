@@ -40,3 +40,7 @@ work/md-diff/*.log
 work/md-diff/project-snapshot-*/
 work/md-diff/probe/
 work/md-diff/godot_mirror/session/
+
+# Local Windows builds are distributed via GitHub Releases.
+/outputs/Voyage-*-Win64/
+/outputs/Voyage-*-Win64.zip

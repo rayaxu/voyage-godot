@@ -1,0 +1,73 @@
+m02
+66, 20, 100] 3180 3.0 NOTICE PortDockConfirm 停靠
+ming 2.12 port_130 130 port [366, 366, 20, 100] 3180 3.0 DOCK 130 frames 234 ticks 30
+ming 2.12 port_130_room 130 port [366, 366, 20, 100] 3180 4.0 STAGE m3
+ming 2.14 sea 0 (904.1334, 444.8333) [385, 385, 20, 100] 3100 4.0 DEPART 130 to 99 MD true stores 80
+ming 2.14 sea 0 (904.1334, 444.8333) [385, 385, 20, 100] 3100 4.0 ROUTE 92 to (954.0, 402.0)
+ming 3.00 sea 0 (912.4667, 432.75) [364, 364, 20, 100] 3100 4.0 SAIL 99 left 73
+ming 3.02 sea 0 (912.4667, 431.7167) [364, 364, 20, 100] 3100 4.0 NOTICE SightingReport 继续
+ming 3.34 sea 0 (914.1166, 416.8167) [364, 364, 20, 100] 3100 4.0 NOTICE SightingReport 继续
+ming 4.00 sea 0 (914.1166, 409.0833) [343, 343, 20, 100] 3100 4.0 SAIL 99 left 47
+ming 5.00 sea 0 (942.3167, 406.4167) [322, 322, 20, 100] 3100 4.0 SAIL 99 left 17
+ming 5.13 sea 0 (951.3167, 405.65) [322, 322, 20, 100] 3100 4.0 NOTICE SightingReport 继续
+ming 5.20 sea 0 (953.5667, 402.5833) [322, 322, 20, 100] 3100 4.0 NOTICE PortDockConfirm 停靠
+ming 5.21 nagasaki 99 port [322, 322, 20, 100] 3100 4.0 DOCK 99 frames 1203 ticks 151
+ming 5.21 nagasaki 99 port [322, 322, 20, 100] 3100 5.0 STAGE m4
+ming 5.21 nagasaki 99 port [322, 322, 20, 100] 3100 6.0 STAGE m5
+ming 5.23 sea 0 (954.0, 402.0) [381, 381, 20, 100] 2940 6.0 DEPART 99 to 135 MD true stores 160
+ming 5.23 sea 0 (954.0, 402.0) [381, 381, 20, 100] 2940 6.0 ROUTE 65 to (913.0, 426.0)
+ming 5.28 sea 0 (954.0, 405.25) [381, 381, 20, 92] 2940 6.0 NOTICE StormHit 继续
+ming 5.41 sea 0 port [381, 381, 0, 0] 2940 6.0 STOP voyage lost []
+
+u01
+urano 0.16 port_131 131 port [240, 240, 20, 100] 2200 0.0 START
+urano 0.16 port_131 131 port [240, 240, 20, 100] 2200 1.0 STAGE m0
+urano 0.16 port_131_room 131 port [240, 240, 20, 100] 526 1.0 BUY 18 博多纹织 cost 1674 expected +378
+urano 0.19 sea 0 (964.0, 392.0) [289, 289, 20, 100] 386 1.0 DEPART 131 to 130 MD true stores 140
+urano 0.19 sea 0 (964.0, 392.0) [289, 289, 20, 100] 386 1.0 ROUTE 112 to (904.0, 444.0)
+urano 0.19 sea 0 (964.0, 392.0) [289, 289, 20, 100] 386 1.0 SAIL 130 left 112
+urano 0.20 sea 0 (963.3333, 392.0) [289, 289, 20, 100] 386 1.0 NOTICE SightingReport 继续
+urano 0.29 sea 0 (957.3333, 392.0) [289, 289, 20, 91] 386 1.0 NOTICE StormHit 继续
+urano 0.40 sea 0 port [289, 289, 0, 0] 386 1.0 STOP voyage lost []
+
+u02
+.19 sakai_room 98 port [114, 114, 20, 92] 9575 5.0 SOLD 42 units 8148 gold
+urano 12.19 sakai_room 98 port [114, 114, 20, 92] 6635 5.0 BUY 42 堺折扇 cost 2940 expected +630
+urano 12.24 sea 0 (994.5833, 390.8333) [173, 173, 20, 92] 6475 5.0 DEPART 98 to 131 MD true stores 160
+urano 12.24 sea 0 (994.5833, 390.8333) [173, 173, 20, 92] 6475 5.0 ROUTE 108 to (964.0, 392.0)
+urano 13.00 sea 0 (989.6833, 402.1667) [152, 152, 20, 92] 6475 5.0 SAIL 131 left 92
+urano 14.00 sea 0 (971.4833, 415.5) [131, 131, 20, 92] 6475 5.0 SAIL 131 left 61
+urano 15.00 sea 0 (955.8834, 406.0) [110, 110, 20, 92] 6475 5.0 SAIL 131 left 27
+urano 15.32 sea 0 (962.3666, 392.5) [110, 110, 20, 83] 6475 5.0 NOTICE StormHit 继续
+urano 15.34 sea 0 (963.9, 392.5) [110, 110, 20, 83] 6475 5.0 NOTICE PortDockConfirm 停靠
+urano 15.39 port_131 131 port [110, 110, 20, 83] 6475 5.0 DOCK 131 frames 1237 ticks 155
+urano 15.39 port_131_room 131 port [110, 110, 20, 83] 6475 6.0 STAGE m5
+urano 16.08 port_131_room 131 port [110, 110, 20, 83] 10003 6.0 SOLD 42 units 3528 gold
+urano 16.08 port_131_room 131 port [110, 110, 20, 83] 6307 6.0 BUY 42 博多纹织 cost 3696 expected +1176
+urano 16.12 sea 0 (963.9, 392.5) [169, 169, 20, 83] 6155 6.0 DEPART 131 to 94 MD true stores 152
+urano 16.12 sea 0 (963.9, 392.5) [169, 169, 20, 83] 6155 6.0 ROUTE 129 to (896.0, 454.0)
+urano 16.12 sea 0 (963.9, 392.5) [169, 169, 20, 83] 6155 6.0 SAIL 94 left 129
+urano 16.35 sea 0 (953.8834, 397.1667) [169, 169, 20, 75] 6155 6.0 NOTICE StormHit 继续
+urano 16.44 sea 0 port [169, 169, 0, 0] 6155 6.0 STOP voyage lost []
+
+u03
+ft 273
+urano 112.00 sea 0 (0.133333, 532.5833) [178, 178, 20, 64] 6015 11.1 SAIL 48 left 273
+urano 113.00 sea 0 (0.066667, 532.5833) [157, 157, 20, 64] 6015 11.1 SAIL 48 left 273
+urano 114.00 sea 0 (2158.7, 532.5833) [136, 136, 20, 64] 6015 11.1 SAIL 48 left 273
+urano 115.00 sea 0 (2158.083, 532.5833) [115, 115, 20, 64] 6015 11.1 SAIL 48 left 273
+urano 116.00 sea 0 (2158.333, 532.5833) [94, 94, 20, 64] 6015 11.1 SAIL 48 left 273
+urano 117.00 sea 0 (2158.9, 532.5833) [73, 73, 20, 64] 6015 11.1 SAIL 48 left 273
+urano 118.00 sea 0 (2158.317, 532.5833) [52, 52, 20, 64] 6015 11.1 SAIL 48 left 273
+urano 119.00 sea 0 (0.35, 532.5833) [31, 31, 20, 64] 6015 11.1 SAIL 48 left 273
+urano 120.00 sea 0 (2158.867, 532.5833) [10, 10, 20, 64] 6015 11.1 SAIL 48 left 273
+urano 121.00 sea 0 (2158.533, 532.5833) [0, 0, 20, 59] 6015 11.1 SAIL 48 left 273
+urano 121.00 sea 0 (2158.533, 532.5833) [0, 0, 20, 59] 6015 11.1 NOTICE StormHit 使用圣香油（余 2 瓶）
+urano 122.00 sea 0 (0.316667, 532.5833) [0, 0, 20, 59] 6015 11.1 SAIL 48 left 273
+urano 123.00 sea 0 (0.05, 532.5833) [0, 0, 20, 59] 6015 11.1 SAIL 48 left 273
+urano 124.00 sea 0 (2158.683, 532.5833) [0, 0, 16, 59] 6015 11.1 SAIL 48 left 273
+urano 125.00 sea 0 (0.35, 532.5833) [0, 0, 9, 59] 6015 11.1 SAIL 48 left 273
+urano 126.00 sea 0 (2158.867, 532.5833) [0, 0, 5, 59] 6015 11.1 SAIL 48 left 273
+urano 127.00 sea 0 (2158.7, 532.5833) [0, 0, 2, 59] 6015 11.1 SAIL 48 left 273
+urano 128.00 sea 0 port [0, 0, 0, 59] 6015 11.1 SAIL 48 left 273
+urano 128.00 sea 0 port [0, 0, 0, 59] 6015 11.1 STOP voyage lost []

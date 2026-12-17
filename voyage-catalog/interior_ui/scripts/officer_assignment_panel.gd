@@ -108,7 +108,7 @@ func _build() -> void:
 	_profile = VBoxContainer.new()
 	_profile.name = "OfficerData"
 	_profile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_profile.add_theme_constant_override("separation", 6)
+	_profile.add_theme_constant_override("separation", 5)
 	dossier_scroll.add_child(_profile)
 	_actions = HBoxContainer.new()
 	_actions.name = "OfficerActions"
@@ -242,18 +242,27 @@ func _refresh_profile() -> void:
 	_level(levels, "战斗 Lv", int(person.combat_lv), str(derived.get("combat_lv", "")))
 	_level(levels, "商业 Lv", int(person.trade_lv), str(derived.get("trade_lv", "")))
 
-	var stats_title := HBoxContainer.new()
-	_profile.add_child(stats_title)
-	_label(stats_title, "核心能力", 15, InteriorSkin.COL_CRIMSON).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if not derived.is_empty():
-		_label(stats_title, "* 推算值", 12, InteriorSkin.COL_SEPIA).tooltip_text = "查看带星号的条目可见推算依据。"
+		terms.text += "　* 推算值"
+
+	var abilities := CenterContainer.new()
+	_profile.add_child(abilities)
+	var radar := Control.new()
+	radar.name = "OfficerRadar"
+	radar.custom_minimum_size = Vector2(128, 128) if get_viewport_rect().size.aspect() < 1.98 else Vector2(104, 104)
+	radar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radar.draw.connect(_draw_radar.bind(radar, person.attrs))
+	abilities.add_child(radar)
 	var grid := GridContainer.new()
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	grid.name = "OfficerAbilities"
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 2)
-	_profile.add_child(grid)
-	for key: String in ATTRS:
+	grid.add_theme_constant_override("h_separation", 196)
+	grid.add_theme_constant_override("v_separation", 5)
+	abilities.add_child(grid)
+	# Read down the left and right sides in the same order as the compass axes.
+	for key: String in ["统率力", "航海术", "运气", "知识", "魅力", "直觉", "剑术", "勇气"]:
 		_ability(grid, key, int(person.attrs[key]), str(derived.get(key, "")))
 
 	var skills := HBoxContainer.new()
@@ -280,24 +289,41 @@ func _level(parent: Control, caption: String, value: int, estimate: String) -> v
 	panel.tooltip_text = estimate
 
 
+func _draw_radar(chart: Control, attrs: Dictionary) -> void:
+	var center := chart.size * 0.5
+	var radius := minf(center.x, center.y) - 12.0
+	var rim := PackedVector2Array()
+	var values := PackedVector2Array()
+	var font := chart.get_theme_default_font()
+	for i in ATTRS.size():
+		var axis := Vector2.UP.rotated(TAU * i / ATTRS.size())
+		rim.append(axis * radius)
+		values.append(center + axis * radius * clampf(float(attrs[ATTRS[i]]) / 100.0, 0.0, 1.0))
+		chart.draw_line(center, center + axis * radius, Color(InteriorSkin.COL_BRONZE, 0.42), 1, true)
+		var anchor := center + axis * (radius + 7) + Vector2(-7, 5)
+		chart.draw_string(font, anchor, ATTRS[i].left(1), HORIZONTAL_ALIGNMENT_CENTER, 14, 12, InteriorSkin.COL_INK)
+	rim.append(rim[0])
+	for level in range(1, 5):
+		var ring := PackedVector2Array()
+		for point in rim:
+			ring.append(center + point * level / 4.0)
+		chart.draw_polyline(ring, Color(InteriorSkin.COL_BRONZE, 0.8 if level == 4 else 0.35), 1, true)
+	if not Geometry2D.triangulate_polygon(values).is_empty():
+		chart.draw_colored_polygon(values, Color(InteriorSkin.COL_GREEN, 0.38))
+	for point in values:
+		chart.draw_circle(point, 2.3, InteriorSkin.COL_CRIMSON)
+	values.append(values[0])
+	chart.draw_polyline(values, InteriorSkin.COL_GREEN, 1.6, true)
+
+
 func _ability(parent: Control, key: String, value: int, estimate: String) -> void:
 	var row := HBoxContainer.new()
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.custom_minimum_size.x = 108
 	row.tooltip_text = estimate
-	row.add_theme_constant_override("separation", 8)
 	parent.add_child(row)
-	var label := _label(row, key, 14, InteriorSkin.COL_INK)
-	label.custom_minimum_size.x = 50
-	var bar := ProgressBar.new()
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.value = value
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(28, 6)
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(bar)
-	var number := _label(row, "%d%s" % [value, "*" if not estimate.is_empty() else ""], 14, InteriorSkin.COL_INK)
-	number.custom_minimum_size.x = 34
+	var label := _label(row, key, 15, InteriorSkin.COL_SEPIA)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var number := _label(row, "%d%s" % [value, "*" if not estimate.is_empty() else ""], 16, InteriorSkin.COL_GREEN if value > 80 else InteriorSkin.COL_INK)
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
@@ -324,7 +350,7 @@ func _refresh_actions() -> void:
 		_choosing_captain = true
 		_refresh_actions()
 	)
-	for post in [["vice", "副官"], ["accountant", "会计"], ["navigator", "测量员"]]:
+	for post in [["vice", "副官"], ["accountant", "会计"], ["navigator", "首席航海士"]]:
 		var command := _button(_actions, post[1], 46)
 		command.name = "Appoint_" + str(post[0])
 		command.disabled = not assignable or _active.role_id == post[0]

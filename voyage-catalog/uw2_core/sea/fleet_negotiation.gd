@@ -9,6 +9,7 @@ const AI := preload("res://uw2_core/fleet_ai.gd")
 const Voyage := preload("res://uw2_core/sea/sea_voyage.gd")
 const Commands := preload("res://uw2_core/sea/sea_commands.gd")
 
+const Contacts := preload("res://fleet_contacts_catalog.gd")
 const PEACEFUL := ["friendly", "neutral"]
 const SUPPLY_PRICES := {"water": 5, "food": 20, "materials": 90, "ammo": 120}
 const NEWS_RANGE := 24.0
@@ -30,7 +31,7 @@ static func options(state: State, fleet_id: String) -> Dictionary:
 		actions.append("engage_battle")
 	actions.append("withdraw")
 	var result := {"ok": true, "code": "contact", "attitude": attitude, "actions": actions,
-		"contact": Commands.inspect_fleet(state, fleet_id), "fleet_id": fleet_id}
+		"contact": Commands.inspection_report(state, fleet, Voyage.position(state)), "fleet_id": fleet_id}
 	if attitude in PEACEFUL:
 		result.supplies = _supply_reserves(fleet)
 		result.prices_per_barrel = _supply_prices(state, fleet)
@@ -324,7 +325,7 @@ static func _build_battle(state: State, fleet: Dictionary, flagship: Dictionary,
 		"duel_variant": "generic", "duel_seed": Voyage.roll(state, "negotiation", 0x8000), "duel_combat_level": combat,
 		"duel_attributes": _duel_stats(captain, weapon, armor), "duel_enemy": _duel_stats(commander),
 		"equipped_weapon": str(Catalog.OUTFITTER.data.items[weapon][0]) if weapon in range(Catalog.OUTFITTER.data.items.size()) else "",
-		"gold": _gold(fleet), "piracy_fame": 200 + mini(combat, 30) * mini(combat, 15)}
+		"gold": Contacts.victory_gold(int(fleet.get("treasury",0))), "piracy_fame": 200 + mini(combat, 30) * mini(combat, 15)}
 
 
 static func _combat_ship(ship: Dictionary, commander_id: String) -> Dictionary:

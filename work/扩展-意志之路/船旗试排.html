@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>双帆 · 船旗试排</title>
+<style>body{margin:auto;background:#221c15;color:#f9e8c0;max-width:900px;padding:6vw 5vw;font:16px/1.7 "Microsoft YaHei",sans-serif}h1{font:700 34px/1.4 SimSun,serif;margin:.35em 0}small{letter-spacing:2px;color:#d4b775}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(218px,1fr));gap:14px;margin-top:24px}article{background:#31291f;padding:20px;border:1px solid #806437;box-shadow:inset 0 0 0 4px #31291f,inset 0 0 0 5px #544029}p{font-size:14px;color:#dec9a5}canvas{image-rendering:pixelated;display:block;margin:12px auto 14px}h2{font:700 22px SimSun,serif;text-align:center}label{display:block;color:#e4bf7c;cursor:pointer}body:has(input:checked) :is(canvas,img){filter:grayscale(100%)}footer{border-top:1px solid #79603e;margin-top:24px;padding:12px 0;font-size:14px}</style>
+<small>东海至西海　／　扩展设计稿 03</small><h1>一艘船，三次换旗</h1><p>彩色大旗按 24 × 16 设计，下面的小旗按 12 × 8 独立排布。图案均为游戏设计，未认定为史实国旗。</p><label><input type=checkbox> 黑白辨识检查</label><figure style="margin:24px 0"><img style="width:100%;max-width:510px;display:block;margin:auto" src="大明海龙旗.svg" alt="大明海龙旗"><figcaption style="text-align:center;color:#ebc981">大明 · 海龙捧珠　／　东方龙首 · 港务与使节画面</figcaption></figure><main></main>
+<footer>大明以海龙捧珠为识别图案，幕府取足利二引。小旗以剪影区分，红旗另有赭边，纸白旗保留双横。双帆为港区共用旗，原港旗始终保留。<br>本页离线运行，未修改 Godot 资源。</footer>
+<script>
+const flags=[
+['大明 · 海龙捧珠','鹿角、长须、颌髯与金色鬃鬣。海图小旗保留分杈角、眼睛和弯曲的龙身。','#a43123','#eeae38'],
+['日本 · 二引','白练地，墨色双横。代表足利幕府。地方商船另挂船印。','#f1e2ba','#272327'],
+['长风号 · 归潮','黛青海面上升起金日。两段白浪托起日轮，保留李家自己的船号。','#124b59','#f1bc53'],
+['博多 · 两羽','青蓝地，双白羽。家里一艘船、兄妹两个船份。出逃时不再悬挂领主旗。','#385692','#fff1c7'],
+['流亡 · 断羽','沿用原船的蓝布。阿澄剪下一羽包住原账，自此兄妹同船。定居时再缝回旧旗。','#385692','#fff1c7'],
+['共港 · 双帆','两面高低不同的帆共用一条水线。商会和自治港区沿用同一图案。','#1a4845','#ecc16b']]
+for(const [i,[name,desc,bg,ink]] of flags.entries()){
+let a=document.createElement('article');document.querySelector('main').append(a)
+for(let big of [true,false]){
+if(i===0){let el=document.createElement('img');el.src=big?'海龙旗24.png':'海龙旗12.png';el.style.cssText='image-rendering:pixelated;display:block;margin:12px auto 14px;width:'+(big?168:36)+'px';el.alt=name;a.append(el);continue}
+let c=document.createElement('canvas'),k=big?2:1;c.width=12*k;c.height=8*k;c.style.width=c.width*(big?7:3)+'px';c.setAttribute('aria-label',name);a.append(c);let x=c.getContext('2d')
+function r(l,y,w,h,col){x.fillStyle=col;x.fillRect(l*k,y*k,w*k,h*k)}
+function pixel(l,y,col){x.fillStyle=col;x.fillRect(l,y,1,1)}
+function disc(u,v,r,col){for(let y=0;y<8*k;y++)for(let j=0;j<12*k;j++)if((j+.5-u*k)**2+(y+.5-v*k)**2<=(r*k)**2)pixel(j,y,col)}
+let white='#fff2cd';r(0,0,12,8,bg)
+
+if(i===1){r(0,2,12,1.5,ink);r(0,5,12,1.5,ink)}
+if(i===2){disc(6,3.5,2.4,ink);r(0,5,12,3,bg);for(let j=0;j<12*k;j++)pixel(j,5*k+Math.floor(j/(2*k))%2,white);if(big)r(3,6.5,6,.5,white)}
+if(i===3||i===4){for(let d of (i===4?[3]:[1,4]))for(let j=0;j<7*k;j++){let y=d*k+Math.floor((7*k-1-j)/(3*k));pixel(2*k+j,y,ink);if(j>k&&j<6*k)pixel(2*k+j,y+1,ink);if(big&&j>5&&j%3!==0)pixel(2*k+j,y+2,ink)}}
+if(i===5){for(let j=k;j<6*k;j++){let w=Math.ceil(j*.78);x.fillStyle=white;x.fillRect(6*k-w,j,w,1);if(j>2*k){x.fillStyle=ink;x.fillRect(7*k,j,w-k,1)}}r(1,6,10,1,ink)}
+if(big){x.fillStyle='#39251655';x.fillRect(0,0,1,16);x.fillRect(0,15,24,1)}}
+let h=document.createElement('h2'),p=document.createElement('p');h.textContent=name;p.textContent=desc;a.append(h,p)}
+</script></html>

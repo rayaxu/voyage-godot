@@ -195,7 +195,7 @@ static func _apply(command: Dictionary, state: State, progress: Dictionary, cont
 
 static func _replace_flagship(state: State, model: String, profile: Dictionary) -> bool:
 	var old := state.vessel(state.flagship_id)
-	if old.is_empty() or state.next_ship_id >= State.MAX_DAYS:
+	if old.is_empty() or state.next_ship_id >= State.MAX_SEQUENCE:
 		return false
 	var id := "vessel-%d" % state.next_ship_id
 	var ship := Fleet.make_ship(id, model, profile.merged({"cargo": old.cargo}, true))

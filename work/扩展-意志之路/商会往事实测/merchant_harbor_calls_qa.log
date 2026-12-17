@@ -1,0 +1,26 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+RETURN E01 0 堺 · 两枚真印 order
+RETURN E01 1 长崎 · 账本里的夹页 fame
+RETURN E01 2 泉州 · 借据上的手印 fame
+RETURN E03 0 马林迪 · 钟下面的字 watch
+RETURN E03 1 科钦 · 认字的人 fame
+RETURN E03 2 卡利卡特 · 撕掉的一联 morale
+RETURN E03 3 果阿 · 一笔水脚钱 fame
+RETURN E08 0 圣巴巴拉 · 芦苇里的小艇 repair
+RETURN E08 1 圣巴巴拉 · 礁头的白痕 fame
+RETURN E08 2 圣巴巴拉 · 借半边船台 repair
+RETURN E08 3 圣巴巴拉 · 岸灯复明 morale
+RETURN E10 0 马德拉 · 压在图下的铅锤 watch
+RETURN E12 0 圣多明各 · 木桶的主人 fame
+RETURN E12 1 牙买加 · 木桶上的烙印 order
+RETURN E13 0 班达 · 还没靠岸 morale
+RETURN E13 1 马六甲 · 改名那天 fame
+RETURN E15 0 热那亚 · 夹在墙里的旧石 repair
+RETURN E15 1 威尼斯 · 压舱石做的凳子 order
+RETURN E16 0 圣巴巴拉 · 双羽旗下 morale
+RETURN E16 1 圣巴巴拉 · 码头上的回信 fame
+LEAD 12 -> 9 for 60 days
+TREND_PORTS 116 regions 14
+PRICE_GRID 51106 taxed/exempt quotes, 4 crates 8 -> 4 convoy unit 6
+HARBOR_CALLS 20 failures=0

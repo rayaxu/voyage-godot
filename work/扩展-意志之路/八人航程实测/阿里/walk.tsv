@@ -1,0 +1,1646 @@
+ali d0.16 istanbul #2 0G 0staff 100hull 0:0 START ali 阿里·维赞
+ali d0.16 istanbul_room #2 0G 0staff 100hull 0:0 STREET ["ali_istanbul_opening_street"]
+ali d0.16 istanbul_room #2 0G 0staff 100hull 0:0 SAVE opening
+ali d0.16 istanbul_room #2 0G 0staff 100hull 0:0 EVENT before_yard_tavern_00 #0 酒馆老板　你这阿里小子，
+口袋空空又跑来蹭啦？准是冲着拉迪娅来的吧！
+ali d0.17 istanbul_room #2 0G 0staff 100hull 0:0 EVENT repairs_00 #0 萨利姆　啊，阿里！
+总算找着你了，我一直在找你呢。
+ali d0.18 istanbul #2 0G 0staff 100hull 0:0 SAVE repairs
+ali d0.18 istanbul_room #2 0G 0staff 100hull 0:0 EVENT lodging_00 #1 阿里　喂，大婶，我这儿有桩好买卖——
+ali d0.18 istanbul_room #2 0G 0staff 100hull 0:0 EVENT lodging_decline_00 #1 阿里　大婶，这钱我不能收。
+ali d0.18 istanbul_room #2 0G 0staff 100hull 0:0 SAVE lodging
+ali d0.21 istanbul_room #2 0G 0staff 100hull 0:0 EVENT tavern_00 #1 阿里　哟，我这儿有桩好买卖——
+ali d0.23 istanbul #2 1000G 0staff 100hull 0:0 SAVE tavern
+ali d0.23 istanbul_room #2 1000G 0staff 100hull 0:0 EVENT office_00 #1 码头管理员　哟，来得正好！
+我这儿有桩好买卖。
+ali d0.25 istanbul #2 2000G 0staff 100hull 0:0 SAVE office
+ali d0.25 istanbul_room #2 2000G 0staff 100hull 0:0 EVENT bank_00 #1 拉迪诺　哎呀，阿里先生，
+欢迎光临。您是来存钱的吗？
+ali d0.26 istanbul #2 4000G 0staff 100hull 0:0 SAVE bank
+ali d0.26 istanbul_room #2 4000G 0staff 100hull 0:0 EVENT ship_00 #1 造船厂老板　哦，来了啊。
+船刚刚才修整完毕！
+可得加把劲，早点把1万枚金币还清啊！
+ali d0.27 istanbul #2 4000G 0staff 27hull 0:0 SAVE ship
+ali d0.27 istanbul_room #2 4000G 0staff 27hull 0:0 EVENT tavern_advice_00 #2 拉迪娅　要是遇上什么难处，
+尽管来找我商量，我在这港里消息可灵通着呢。
+ali d0.27 istanbul_room #2 4000G 0staff 27hull 0:0 SAVE tavern_advice
+ali d0.27 istanbul_room #2 3370G 14staff 27hull 0:0 CREW hired
+ali d0.30 istanbul_room #2 4370G 14staff 27hull 0:0 BORROW
+ali d0.33 istanbul_room #2 530G 14staff 27hull 0:0 BUY 48 木材 cost 3840 expected +1824
+ali d0.35 istanbul_room #2 530G 14staff 27hull 0:0 EVENT office_crew_00 #2 码头管理员　出海之前，务必先去酒馆
+招募水手，没水手船可开不动。
+ali d0.35 istanbul_room #2 530G 14staff 27hull 0:0 SAVE office_crew
+ali d0.36 sea #0 210G 14staff 27hull 145:145 DEPART 2 to 16 MD true stores 320
+ali d0.36 sea #0 210G 14staff 27hull 145:145 ROUTE 68 to (322.0, 366.0)
+ali d0.36 sea #0 210G 14staff 27hull 145:145 SAIL 16 left 68
+ali d1.00 sea #0 210G 14staff 27hull 130:130 SAIL 16 left 65
+ali d2.00 sea #0 210G 14staff 27hull 115:115 SAIL 16 left 49
+ali d3.00 sea #0 210G 14staff 27hull 100:100 SAIL 16 left 36
+ali d4.00 sea #0 210G 14staff 27hull 85:85 SAIL 16 left 22
+ali d5.00 sea #0 210G 14staff 27hull 70:70 SAIL 16 left 4
+ali d5.10 sea #0 210G 14staff 27hull 70:70 NOTICE PortDockConfirm 停靠
+ali d5.11 port_16 #16 210G 14staff 27hull 70:70 DOCK 16 frames 1714 ticks 215
+ali d5.11 port_16_room #16 5874G 14staff 27hull 70:70 SOLD 48 units 5664 gold
+ali d5.11 port_16_room #16 5874G 14staff 27hull 70:70 SAVE athens
+ali d5.11 port_16_room #16 594G 14staff 27hull 70:70 BUY 15 美术品 cost 5280 expected +780
+ali d5.17 sea #0 94G 14staff 27hull 305:305 DEPART 16 to 18 MD true stores 500
+ali d5.17 sea #0 94G 14staff 27hull 305:305 ROUTE 84 to (356.0, 416.0)
+ali d6.00 sea #0 94G 14staff 27hull 290:290 SAIL 18 left 75
+ali d7.00 sea #0 94G 14staff 27hull 275:275 SAIL 18 left 61
+ali d7.01 sea #0 94G 14staff 27hull 275:275 NOTICE SightingReport 继续
+ali d8.00 sea #0 94G 14staff 27hull 260:260 SAIL 18 left 42
+ali d9.00 sea #0 94G 14staff 27hull 245:245 SAIL 18 left 25
+ali d10.00 sea #0 94G 14staff 27hull 230:230 SAIL 18 left 5
+ali d10.07 sea #0 94G 14staff 27hull 230:230 NOTICE PortDockConfirm 停靠
+ali d10.08 port_18 #18 94G 14staff 27hull 230:230 DOCK 18 frames 1843 ticks 231
+ali d10.08 port_18_room #18 6154G 14staff 27hull 230:230 SOLD 15 units 6060 gold
+ali d10.14 port_18_room #18 2434G 14staff 27hull 230:230 BUY 34 木材 cost 2720 expected +1632
+ali d10.16 sea #0 2434G 14staff 27hull 215:215 DEPART 18 to 21 MD true stores 0
+ali d10.16 sea #0 2434G 14staff 27hull 215:215 ROUTE 54 to (378.0, 384.0)
+ali d11.00 sea #0 2434G 14staff 27hull 200:200 SAIL 21 left 43
+ali d12.00 sea #0 2434G 14staff 27hull 185:185 SAIL 21 left 28
+ali d13.00 sea #0 2434G 14staff 27hull 170:170 SAIL 21 left 11
+ali d13.19 sea #0 2434G 14staff 27hull 170:170 NOTICE SightingReport 继续
+ali d13.25 sea #0 2434G 14staff 27hull 170:170 NOTICE PortDockConfirm 停靠
+ali d13.26 port_21 #21 2434G 14staff 27hull 170:170 DOCK 21 frames 1226 ticks 154
+ali d13.26 port_21_room #21 6786G 14staff 27hull 170:170 SOLD 34 units 4352 gold
+ali d13.26 port_21_room #21 5222G 14staff 27hull 170:170 BUY 46 橄榄油 cost 1564 expected +368
+ali d13.29 sea #0 5222G 14staff 27hull 155:155 DEPART 21 to 18 MD true stores 0
+ali d13.29 sea #0 5222G 14staff 27hull 155:155 ROUTE 53 to (356.0, 416.0)
+ali d14.00 sea #0 5222G 14staff 27hull 140:140 SAIL 18 left 46
+ali d15.00 sea #0 5202G 14staff 27hull 125:125 SAIL 18 left 29
+ali d15.00 sea #0 5202G 14staff 27hull 125:125 NOTICE MonthlyPay 继续
+ali d16.00 sea #0 5202G 14staff 27hull 110:110 SAIL 18 left 11
+ali d16.23 sea #0 5202G 14staff 27hull 110:110 NOTICE PortDockConfirm 停靠
+ali d16.24 port_18 #18 5202G 14staff 27hull 110:110 DOCK 18 frames 1106 ticks 139
+ali d16.24 port_18_room #18 7134G 14staff 27hull 110:110 SOLD 46 units 1932 gold
+ali d16.24 port_18_room #18 1154G 14staff 27hull 110:110 BUY 52 铜矿石 cost 5980 expected +3172
+ali d16.27 sea #0 1094G 14staff 27hull 125:125 DEPART 18 to 16 MD true stores 60
+ali d16.27 sea #0 1094G 14staff 27hull 125:125 ROUTE 83 to (322.0, 366.0)
+ali d17.00 sea #0 1094G 14staff 27hull 110:110 SAIL 16 left 76
+ali d18.00 sea #0 1094G 14staff 27hull 95:95 SAIL 16 left 60
+ali d19.00 sea #0 1094G 14staff 27hull 80:80 SAIL 16 left 39
+ali d20.00 sea #0 1094G 14staff 27hull 65:65 SAIL 16 left 22
+ali d21.00 sea #0 1094G 14staff 27hull 50:50 SAIL 16 left 1
+ali d21.01 sea #0 1094G 14staff 27hull 50:50 NOTICE PortDockConfirm 停靠
+ali d21.02 port_16 #16 1094G 14staff 27hull 50:50 DOCK 16 frames 1715 ticks 215
+ali d21.08 port_16_room #16 10246G 14staff 27hull 50:50 SOLD 52 units 9152 gold
+ali d21.08 port_16_room #16 823G 14staff 27hull 50:50 BUY 27 美术品 cost 9423 expected +1701
+ali d21.14 sea #0 424G 14staff 27hull 245:245 DEPART 16 to 18 MD true stores 399
+ali d21.14 sea #0 424G 14staff 27hull 245:245 ROUTE 84 to (356.0, 416.0)
+ali d22.00 sea #0 424G 14staff 27hull 230:230 SAIL 18 left 72
+ali d23.00 sea #0 424G 14staff 27hull 215:215 SAIL 18 left 50
+ali d24.00 sea #0 424G 14staff 27hull 200:200 SAIL 18 left 34
+ali d25.00 sea #0 424G 14staff 27hull 185:185 SAIL 18 left 17
+ali d25.35 sea #0 424G 14staff 27hull 185:185 NOTICE PortDockConfirm 停靠
+ali d25.36 port_18 #18 424G 14staff 27hull 185:185 DOCK 18 frames 1707 ticks 214
+ali d25.36 port_18_room #18 11548G 14staff 27hull 185:185 SOLD 27 units 11124 gold
+ali d25.36 port_18_room #18 7852G 14staff 27hull 185:185 BUY 44 木材 cost 3696 expected +1804
+ali d25.42 sea #0 7852G 14staff 27hull 170:170 DEPART 18 to 21 MD true stores 0
+ali d25.42 sea #0 7852G 14staff 27hull 170:170 ROUTE 54 to (378.0, 384.0)
+ali d26.00 sea #0 7852G 14staff 27hull 155:155 SAIL 21 left 52
+ali d27.00 sea #0 7852G 14staff 27hull 140:140 SAIL 21 left 34
+ali d28.00 sea #0 7852G 14staff 27hull 125:125 SAIL 21 left 17
+ali d28.33 sea #0 7852G 14staff 27hull 125:125 NOTICE PortDockConfirm 停靠
+ali d28.34 port_21 #21 7852G 14staff 27hull 125:125 DOCK 21 frames 1074 ticks 136
+ali d28.34 port_21_room #21 13352G 14staff 27hull 125:125 SOLD 44 units 5500 gold
+ali d28.34 port_21_room #21 11480G 14staff 27hull 125:125 BUY 52 橄榄油 cost 1872 expected +312
+ali d28.38 sea #0 11438G 14staff 27hull 130:130 DEPART 21 to 18 MD true stores 42
+ali d28.38 sea #0 11438G 14staff 27hull 130:130 ROUTE 53 to (356.0, 416.0)
+ali d29.00 sea #0 11438G 14staff 27hull 115:115 SAIL 18 left 48
+ali d30.00 sea #0 11438G 14staff 27hull 100:100 SAIL 18 left 27
+ali d31.00 sea #0 11438G 14staff 27hull 85:85 SAIL 18 left 6
+ali d31.13 sea #0 11438G 14staff 27hull 85:85 NOTICE PortDockConfirm 停靠
+ali d31.14 port_18 #18 11438G 14staff 27hull 85:85 DOCK 18 frames 954 ticks 120
+ali d31.14 port_18_room #18 13622G 14staff 27hull 85:85 SOLD 52 units 2184 gold
+ali d31.14 port_18_room #18 7330G 14staff 27hull 85:85 BUY 52 铜矿石 cost 6292 expected +2132
+ali d31.16 sea #0 7210G 14staff 27hull 130:130 DEPART 18 to 16 MD true stores 120
+ali d31.16 sea #0 7210G 14staff 27hull 130:130 ROUTE 83 to (322.0, 366.0)
+ali d32.00 sea #0 7210G 14staff 27hull 115:115 SAIL 16 left 71
+ali d33.00 sea #0 7210G 14staff 27hull 100:100 SAIL 16 left 52
+ali d34.00 sea #0 7210G 14staff 27hull 85:85 SAIL 16 left 33
+ali d35.00 sea #0 7210G 14staff 27hull 70:70 SAIL 16 left 13
+ali d35.35 sea #0 7210G 14staff 27hull 70:70 NOTICE PortDockConfirm 停靠
+ali d35.36 port_16 #16 7210G 14staff 27hull 70:70 DOCK 16 frames 1690 ticks 212
+ali d35.36 port_16_room #16 15634G 14staff 27hull 70:70 SOLD 52 units 8424 gold
+ali d35.36 port_16_room #16 13918G 14staff 27hull 70:70 BUY 52 橄榄油 cost 1716 expected +468
+ali d35.39 sea #0 13785G 14staff 27hull 125:125 DEPART 16 to 18 MD true stores 133
+ali d35.39 sea #0 13785G 14staff 27hull 125:125 ROUTE 84 to (356.0, 416.0)
+ali d36.00 sea #0 13785G 14staff 27hull 110:110 SAIL 18 left 80
+ali d37.00 sea #0 13785G 14staff 27hull 95:95 SAIL 18 left 66
+ali d38.00 sea #0 13785G 14staff 27hull 80:80 SAIL 18 left 47
+ali d39.00 sea #0 13785G 14staff 27hull 65:65 SAIL 18 left 29
+ali d40.00 sea #0 13785G 14staff 27hull 50:50 SAIL 18 left 11
+ali d40.18 sea #0 13785G 14staff 27hull 50:50 NOTICE PortDockConfirm 停靠
+ali d40.19 port_18 #18 13785G 14staff 27hull 50:50 DOCK 18 frames 1754 ticks 220
+ali d40.19 port_18_room #18 15969G 14staff 27hull 50:50 SOLD 52 units 2184 gold
+ali d40.19 port_18_room #18 14409G 14staff 27hull 50:50 BUY 52 棉织品 cost 1560 expected +1664
+ali d40.21 sea #0 14238G 14staff 27hull 125:125 DEPART 18 to 21 MD true stores 171
+ali d40.21 sea #0 14238G 14staff 27hull 125:125 ROUTE 54 to (378.0, 384.0)
+ali d41.00 sea #0 14238G 14staff 27hull 110:110 SAIL 21 left 45
+ali d42.00 sea #0 14238G 14staff 27hull 95:95 SAIL 21 left 29
+ali d43.00 sea #0 14238G 14staff 27hull 80:80 SAIL 21 left 8
+ali d43.17 sea #0 14238G 14staff 27hull 80:80 NOTICE PortDockConfirm 停靠
+ali d43.18 port_21 #21 14238G 14staff 27hull 80:80 DOCK 21 frames 1122 ticks 141
+ali d43.18 port_21_room #21 17462G 14staff 27hull 80:80 SOLD 52 units 3224 gold
+ali d43.18 port_21_room #21 14758G 14staff 27hull 80:80 BUY 52 麻布 cost 2704 expected +468
+ali d43.22 sea #0 14638G 14staff 27hull 125:125 DEPART 21 to 18 MD true stores 120
+ali d43.22 sea #0 14638G 14staff 27hull 125:125 ROUTE 54 to (356.0, 416.0)
+ali d44.00 sea #0 14638G 14staff 27hull 110:110 SAIL 18 left 42
+ali d45.00 sea #0 14618G 14staff 27hull 95:95 SAIL 18 left 23
+ali d45.00 sea #0 14618G 14staff 27hull 95:95 NOTICE MonthlyPay 继续
+ali d46.00 sea #0 14618G 14staff 27hull 80:80 SAIL 18 left 1
+ali d46.00 sea #0 14618G 14staff 27hull 80:80 NOTICE PortDockConfirm 停靠
+ali d46.01 port_18 #18 14618G 14staff 27hull 80:80 DOCK 18 frames 978 ticks 123
+ali d46.08 port_18_room #18 17738G 14staff 27hull 80:80 SOLD 52 units 3120 gold
+ali d46.08 port_18_room #18 13474G 14staff 27hull 80:80 BUY 52 木材 cost 4264 expected +2080
+ali d46.12 sea #0 13354G 14staff 27hull 125:125 DEPART 18 to 16 MD true stores 120
+ali d46.12 sea #0 13354G 14staff 27hull 125:125 ROUTE 84 to (322.0, 366.0)
+ali d47.00 sea #0 13354G 14staff 27hull 110:110 SAIL 16 left 71
+ali d48.00 sea #0 13354G 14staff 27hull 95:95 SAIL 16 left 53
+ali d49.00 sea #0 13354G 14staff 27hull 80:80 SAIL 16 left 33
+ali d50.00 sea #0 13354G 14staff 27hull 65:65 SAIL 16 left 10
+ali d50.18 sea #0 13354G 14staff 27hull 65:65 NOTICE PortDockConfirm 停靠
+ali d50.19 port_16 #16 13354G 14staff 27hull 65:65 DOCK 16 frames 1586 ticks 199
+ali d50.19 port_16_room #16 19698G 14staff 27hull 65:65 SOLD 52 units 6344 gold
+ali d50.19 port_16_room #16 1394G 14staff 27hull 65:65 BUY 52 美术品 cost 18304 expected +2080
+ali d50.23 sea #0 1234G 14staff 27hull 130:130 DEPART 16 to 18 MD true stores 160
+ali d50.23 sea #0 1234G 14staff 27hull 130:130 ROUTE 84 to (356.0, 416.0)
+ali d51.00 sea #0 1234G 14staff 27hull 115:115 SAIL 18 left 75
+ali d52.00 sea #0 1234G 14staff 27hull 100:100 SAIL 18 left 56
+ali d53.00 sea #0 1234G 14staff 27hull 85:85 SAIL 18 left 39
+ali d54.00 sea #0 1234G 14staff 27hull 70:70 SAIL 18 left 22
+ali d54.44 sea #0 1234G 14staff 27hull 70:70 NOTICE PortDockConfirm 停靠
+ali d54.45 port_18 #18 1234G 14staff 27hull 70:70 DOCK 18 frames 1706 ticks 214
+ali d55.08 port_18_room #18 21618G 14staff 27hull 70:70 SOLD 52 units 20384 gold
+ali d55.08 port_18_room #18 20162G 14staff 27hull 70:70 BUY 52 棉织品 cost 1456 expected +1820
+ali d55.11 sea #0 20022G 14staff 27hull 125:125 DEPART 18 to 21 MD true stores 140
+ali d55.11 sea #0 20022G 14staff 27hull 125:125 ROUTE 54 to (378.0, 384.0)
+ali d55.11 sea #0 20022G 14staff 27hull 125:125 SAIL 21 left 54
+ali d56.00 sea #0 20022G 14staff 27hull 110:110 SAIL 21 left 39
+ali d57.00 sea #0 20022G 14staff 27hull 95:95 SAIL 21 left 16
+ali d57.31 sea #0 20022G 14staff 27hull 95:95 NOTICE PortDockConfirm 停靠
+ali d57.32 port_21 #21 20022G 14staff 27hull 95:95 DOCK 21 frames 930 ticks 117
+ali d57.32 port_21_room #21 23298G 14staff 27hull 95:95 SOLD 52 units 3276 gold
+ali d57.32 port_21_room #21 21530G 14staff 27hull 95:95 BUY 52 橄榄油 cost 1768 expected +416
+ali d57.34 sea #0 21430G 14staff 27hull 130:130 DEPART 21 to 18 MD true stores 100
+ali d57.34 sea #0 21430G 14staff 27hull 130:130 ROUTE 54 to (356.0, 416.0)
+ali d58.00 sea #0 21430G 14staff 27hull 115:115 SAIL 18 left 47
+ali d59.00 sea #0 21430G 14staff 27hull 100:100 SAIL 18 left 24
+ali d59.39 sea #0 21430G 14staff 27hull 100:100 NOTICE PortDockConfirm 停靠
+ali d59.40 port_18 #18 21430G 14staff 27hull 100:100 DOCK 18 frames 802 ticks 102
+ali d60.08 port_18_room #18 23614G 14staff 27hull 100:100 SOLD 52 units 2184 gold
+ali d60.08 port_18_room #18 22158G 14staff 27hull 100:100 BUY 52 棉织品 cost 1456 expected +1924
+ali d60.13 sea #0 22082G 14staff 27hull 125:125 DEPART 18 to 16 MD true stores 76
+ali d60.13 sea #0 22082G 14staff 27hull 125:125 ROUTE 83 to (322.0, 366.0)
+ali d60.13 sea #0 22082G 14staff 27hull 125:125 SAIL 16 left 83
+ali d61.00 sea #0 22082G 14staff 27hull 110:110 SAIL 16 left 69
+ali d62.00 sea #0 22082G 14staff 27hull 95:95 SAIL 16 left 47
+ali d63.00 sea #0 22082G 14staff 27hull 80:80 SAIL 16 left 24
+ali d63.45 sea #0 22082G 14staff 27hull 80:80 NOTICE PortDockConfirm 停靠
+ali d63.46 port_16 #16 22082G 14staff 27hull 80:80 DOCK 16 frames 1410 ticks 177
+ali d64.08 port_16_room #16 25462G 14staff 27hull 80:80 SOLD 52 units 3380 gold
+ali d64.08 port_16_room #16 23694G 14staff 27hull 80:80 BUY 52 橄榄油 cost 1768 expected +364
+ali d64.14 sea #0 23580G 14staff 27hull 125:125 DEPART 16 to 18 MD true stores 114
+ali d64.14 sea #0 23580G 14staff 27hull 125:125 ROUTE 84 to (356.0, 416.0)
+ali d64.14 sea #0 23580G 14staff 27hull 125:125 SAIL 18 left 84
+ali d65.00 sea #0 23580G 14staff 27hull 110:110 SAIL 18 left 71
+ali d66.00 sea #0 23580G 14staff 27hull 95:95 SAIL 18 left 50
+ali d67.00 sea #0 23580G 14staff 27hull 80:80 SAIL 18 left 31
+ali d68.00 sea #0 23580G 14staff 27hull 65:65 SAIL 18 left 10
+ali d68.14 sea #0 23580G 14staff 27hull 65:65 NOTICE PortDockConfirm 停靠
+ali d68.15 port_18 #18 23580G 14staff 27hull 65:65 DOCK 18 frames 1538 ticks 193
+ali d68.15 port_18_room #18 25712G 14staff 27hull 65:65 SOLD 52 units 2132 gold
+ali d68.15 port_18_room #18 21344G 14staff 27hull 65:65 BUY 52 木材 cost 4368 expected +1612
+ali d68.19 sea #0 21192G 14staff 27hull 130:130 DEPART 18 to 21 MD true stores 152
+ali d68.19 sea #0 21192G 14staff 27hull 130:130 ROUTE 54 to (378.0, 384.0)
+ali d69.00 sea #0 21192G 14staff 27hull 115:115 SAIL 21 left 42
+ali d70.00 sea #0 21192G 14staff 27hull 100:100 SAIL 21 left 23
+ali d70.47 sea #0 21192G 14staff 27hull 100:100 NOTICE PortDockConfirm 停靠
+ali d71.00 port_21 #21 21192G 14staff 27hull 100:100 DOCK 21 frames 994 ticks 125
+ali d71.08 port_21_room #21 27172G 14staff 27hull 100:100 SOLD 52 units 5980 gold
+ali d71.08 port_21_room #21 24520G 14staff 27hull 100:100 BUY 52 麻布 cost 2652 expected +416
+ali d71.11 sea #0 24440G 14staff 27hull 125:125 DEPART 21 to 18 MD true stores 80
+ali d71.11 sea #0 24440G 14staff 27hull 125:125 ROUTE 53 to (356.0, 416.0)
+ali d71.11 sea #0 24440G 14staff 27hull 125:125 SAIL 18 left 53
+ali d72.00 sea #0 24440G 14staff 27hull 110:110 SAIL 18 left 37
+ali d73.00 sea #0 24440G 14staff 27hull 95:95 SAIL 18 left 15
+ali d73.29 sea #0 24440G 14staff 27hull 95:95 NOTICE PortDockConfirm 停靠
+ali d73.30 port_18 #18 24440G 14staff 27hull 95:95 DOCK 18 frames 914 ticks 115
+ali d73.30 port_18_room #18 27508G 14staff 27hull 95:95 SOLD 52 units 3068 gold
+ali d73.30 port_18_room #18 26104G 14staff 27hull 95:95 BUY 52 棉织品 cost 1404 expected +1872
+ali d73.36 sea #0 26009G 14staff 27hull 130:130 DEPART 18 to 16 MD true stores 95
+ali d73.36 sea #0 26009G 14staff 27hull 130:130 ROUTE 83 to (322.0, 366.0)
+ali d74.00 sea #0 26009G 14staff 27hull 115:115 SAIL 16 left 78
+ali d75.00 sea #0 26009G 14staff 27hull 100:100 SAIL 16 left 57
+ali d76.00 sea #0 25989G 14staff 27hull 85:85 SAIL 16 left 35
+ali d76.00 sea #0 25989G 14staff 27hull 85:85 NOTICE MonthlyPay 继续
+ali d77.00 sea #0 25989G 14staff 27hull 70:70 SAIL 16 left 9
+ali d77.18 sea #0 25989G 14staff 27hull 70:70 NOTICE PortDockConfirm 停靠
+ali d77.19 port_16 #16 25989G 14staff 27hull 70:70 DOCK 16 frames 1394 ticks 175
+ali d77.19 port_16_room #16 29369G 14staff 27hull 70:70 SOLD 52 units 3380 gold
+ali d77.19 port_16_room #16 27601G 14staff 27hull 70:70 BUY 52 橄榄油 cost 1768 expected +416
+ali d77.24 sea #0 27461G 14staff 27hull 125:125 DEPART 16 to 18 MD true stores 140
+ali d77.24 sea #0 27461G 14staff 27hull 125:125 ROUTE 84 to (356.0, 416.0)
+ali d78.00 sea #0 27461G 14staff 27hull 110:110 SAIL 18 left 76
+ali d79.00 sea #0 27461G 14staff 27hull 95:95 SAIL 18 left 58
+ali d80.00 sea #0 27461G 14staff 27hull 80:80 SAIL 18 left 36
+ali d81.00 sea #0 27461G 14staff 27hull 65:65 SAIL 18 left 15
+ali d81.21 sea #0 27461G 14staff 27hull 65:65 NOTICE PortDockConfirm 停靠
+ali d81.22 port_18 #18 27461G 14staff 27hull 65:65 DOCK 18 frames 1515 ticks 190
+ali d81.22 port_18_room #18 29645G 14staff 27hull 65:65 SOLD 52 units 2184 gold
+ali d81.22 port_18_room #18 28189G 14staff 27hull 65:65 BUY 52 棉织品 cost 1456 expected +1768
+ali d81.26 sea #0 28037G 14staff 27hull 130:130 DEPART 18 to 21 MD true stores 152
+ali d81.26 sea #0 28037G 14staff 27hull 130:130 ROUTE 54 to (378.0, 384.0)
+ali d82.00 sea #0 28037G 14staff 27hull 115:115 SAIL 21 left 45
+ali d83.00 sea #0 28037G 14staff 27hull 100:100 SAIL 21 left 25
+ali d84.00 sea #0 28037G 14staff 27hull 85:85 SAIL 21 left 4
+ali d84.05 sea #0 28037G 14staff 27hull 85:85 NOTICE PortDockConfirm 停靠
+ali d84.06 port_21 #21 28037G 14staff 27hull 85:85 DOCK 21 frames 979 ticks 124
+ali d84.08 port_21_room #21 31261G 14staff 27hull 85:85 SOLD 52 units 3224 gold
+ali d84.08 port_21_room #21 29545G 14staff 27hull 85:85 BUY 52 橄榄油 cost 1716 expected +416
+ali d84.11 sea #0 29431G 14staff 27hull 130:130 DEPART 21 to 18 MD true stores 114
+ali d84.11 sea #0 29431G 14staff 27hull 130:130 ROUTE 53 to (356.0, 416.0)
+ali d85.00 sea #0 29431G 14staff 27hull 115:115 SAIL 18 left 35
+ali d86.00 sea #0 29431G 14staff 27hull 100:100 SAIL 18 left 15
+ali d86.30 sea #0 29431G 14staff 27hull 100:100 NOTICE PortDockConfirm 停靠
+ali d86.31 port_18 #18 29431G 14staff 27hull 100:100 DOCK 18 frames 922 ticks 116
+ali d86.31 port_18_room #18 31563G 14staff 27hull 100:100 SOLD 52 units 2132 gold
+ali d86.31 port_18_room #18 30107G 14staff 27hull 100:100 BUY 52 棉织品 cost 1456 expected +1820
+ali d86.37 sea #0 30031G 14staff 27hull 125:125 DEPART 18 to 16 MD true stores 76
+ali d86.37 sea #0 30031G 14staff 27hull 125:125 ROUTE 83 to (322.0, 366.0)
+ali d87.00 sea #0 30031G 14staff 27hull 110:110 SAIL 16 left 79
+ali d88.00 sea #0 30031G 14staff 27hull 95:95 SAIL 16 left 59
+ali d89.00 sea #0 30031G 14staff 27hull 80:80 SAIL 16 left 36
+ali d90.00 sea #0 30031G 14staff 27hull 65:65 SAIL 16 left 12
+ali d90.23 sea #0 30031G 14staff 27hull 65:65 NOTICE PortDockConfirm 停靠
+ali d90.24 port_16 #16 30031G 14staff 27hull 65:65 DOCK 16 frames 1426 ticks 179
+ali d90.24 port_16_room #16 33307G 14staff 27hull 65:65 SOLD 52 units 3276 gold
+ali d90.24 port_16_room #16 31539G 14staff 27hull 65:65 BUY 52 橄榄油 cost 1768 expected +312
+ali d90.28 sea #0 31379G 14staff 27hull 130:130 DEPART 16 to 18 MD true stores 160
+ali d90.28 sea #0 31379G 14staff 27hull 130:130 ROUTE 84 to (356.0, 416.0)
+ali d91.00 sea #0 31379G 14staff 27hull 115:115 SAIL 18 left 76
+ali d92.00 sea #0 31379G 14staff 27hull 100:100 SAIL 18 left 56
+ali d93.00 sea #0 31379G 14staff 27hull 85:85 SAIL 18 left 36
+ali d94.00 sea #0 31379G 14staff 27hull 70:70 SAIL 18 left 18
+ali d94.31 sea #0 31379G 14staff 27hull 70:70 NOTICE PortDockConfirm 停靠
+ali d94.32 port_18 #18 31379G 14staff 27hull 70:70 DOCK 18 frames 1562 ticks 196
+ali d94.32 port_18_room #18 33459G 14staff 27hull 70:70 SOLD 52 units 2080 gold
+ali d94.32 port_18_room #18 32003G 14staff 27hull 70:70 BUY 52 棉织品 cost 1456 expected +1560
+ali d94.37 sea #0 31877G 14staff 27hull 125:125 DEPART 18 to 21 MD true stores 126
+ali d94.37 sea #0 31877G 14staff 27hull 125:125 ROUTE 54 to (378.0, 384.0)
+ali d95.00 sea #0 31877G 14staff 27hull 110:110 SAIL 21 left 49
+ali d96.00 sea #0 31877G 14staff 27hull 95:95 SAIL 21 left 31
+ali d97.00 sea #0 31877G 14staff 27hull 80:80 SAIL 21 left 11
+ali d97.22 sea #0 31877G 14staff 27hull 80:80 NOTICE PortDockConfirm 停靠
+ali d97.23 port_21 #21 31877G 14staff 27hull 80:80 DOCK 21 frames 1035 ticks 130
+ali d97.23 port_21_room #21 34893G 14staff 27hull 80:80 SOLD 52 units 3016 gold
+ali d97.23 port_21_room #21 32293G 14staff 27hull 80:80 BUY 52 麻布 cost 2600 expected +416
+ali d97.25 sea #0 32179G 14staff 27hull 125:125 DEPART 21 to 18 MD true stores 114
+ali d97.25 sea #0 32179G 14staff 27hull 125:125 ROUTE 53 to (356.0, 416.0)
+ali d98.00 sea #0 32179G 14staff 27hull 110:110 SAIL 18 left 43
+ali d99.00 sea #0 32179G 14staff 27hull 95:95 SAIL 18 left 17
+ali d99.26 sea #0 32179G 14staff 27hull 95:95 NOTICE PortDockConfirm 停靠
+ali d99.27 port_18 #18 32179G 14staff 27hull 95:95 DOCK 18 frames 778 ticks 98
+ali d99.27 port_18_room #18 35195G 14staff 27hull 95:95 SOLD 52 units 3016 gold
+ali d99.27 port_18_room #18 33791G 14staff 27hull 95:95 BUY 52 棉织品 cost 1404 expected +1716
+ali d99.31 sea #0 33701G 14staff 27hull 130:130 DEPART 18 to 16 MD true stores 90
+ali d99.31 sea #0 33701G 14staff 27hull 130:130 ROUTE 83 to (322.0, 366.0)
+ali d100.00 sea #0 33701G 14staff 27hull 115:115 SAIL 16 left 76
+ali d101.00 sea #0 33701G 14staff 27hull 100:100 SAIL 16 left 56
+ali d102.00 sea #0 33701G 14staff 27hull 85:85 SAIL 16 left 36
+ali d103.00 sea #0 33701G 14staff 27hull 70:70 SAIL 16 left 14
+ali d103.28 sea #0 33701G 14staff 27hull 70:70 NOTICE PortDockConfirm 停靠
+ali d103.29 port_16 #16 33701G 14staff 27hull 70:70 DOCK 16 frames 1514 ticks 190
+ali d103.29 port_16_room #16 36821G 14staff 27hull 70:70 SOLD 52 units 3120 gold
+ali d103.29 port_16_room #16 35053G 14staff 27hull 70:70 BUY 52 橄榄油 cost 1768 expected +260
+ali d103.33 sea #0 34920G 14staff 27hull 125:125 DEPART 16 to 18 MD true stores 133
+ali d103.33 sea #0 34920G 14staff 27hull 125:125 ROUTE 84 to (356.0, 416.0)
+ali d104.00 sea #0 34920G 14staff 27hull 110:110 SAIL 18 left 78
+ali d105.00 sea #0 34920G 14staff 27hull 95:95 SAIL 18 left 56
+ali d106.00 sea #0 34920G 14staff 27hull 80:80 SAIL 18 left 40
+ali d107.00 sea #0 34900G 14staff 27hull 65:65 SAIL 18 left 21
+ali d107.00 sea #0 34900G 14staff 27hull 65:65 NOTICE MonthlyPay 继续
+ali d107.36 sea #0 34900G 14staff 27hull 65:65 NOTICE PortDockConfirm 停靠
+ali d107.37 port_18 #18 34900G 14staff 27hull 65:65 DOCK 18 frames 1563 ticks 196
+ali d107.37 port_18_room #18 36980G 14staff 27hull 65:65 SOLD 52 units 2080 gold
+ali d108.08 port_18_room #18 2500G 14staff 27hull 65:65 DEPOSIT 34480
+ali d109.16 port_18 #18 2500G 14staff 27hull 65:65 YEAR 1522年9月3日 bank 34480
+ali d474.16 port_18 #18 2260G 14staff 27hull 65:65 YEAR 1523年9月3日 bank 49156
+ali d839.16 port_18 #18 2020G 14staff 27hull 65:65 YEAR 1524年9月3日 bank 70076
+ali d1204.16 port_18 #18 1780G 14staff 27hull 65:65 YEAR 1525年9月3日 bank 99907
+ali d1569.16 port_18 #18 1540G 14staff 27hull 65:65 YEAR 1526年9月3日 bank 142437
+ali d1934.16 port_18 #18 1300G 14staff 27hull 65:65 YEAR 1527年9月3日 bank 203075
+ali d2299.16 port_18 #18 1060G 14staff 27hull 65:65 YEAR 1528年9月3日 bank 289530
+ali d2664.16 port_18 #18 820G 14staff 27hull 65:65 YEAR 1529年9月3日 bank 412792
+ali d3029.16 port_18 #18 580G 14staff 27hull 65:65 YEAR 1530年9月3日 bank 588535
+ali d3394.16 port_18 #18 340G 14staff 27hull 65:65 YEAR 1531年9月3日 bank 839107
+ali d3759.16 port_18 #18 100G 14staff 27hull 65:65 YEAR 1532年9月3日 bank 1181935
+ali d4124.16 port_18 #18 0G 14staff 27hull 65:65 YEAR 1533年9月3日 bank 1541935
+ali d4489.16 port_18 #18 0G 14staff 27hull 65:65 YEAR 1534年9月3日 bank 1901935
+ali d4854.16 port_18 #18 0G 14staff 27hull 65:65 YEAR 1535年9月3日 bank 2261935
+ali d5219.16 port_18 #18 0G 14staff 27hull 65:65 YEAR 1536年9月3日 bank 2621935
+ali d5520.16 port_18_room #18 2921935G 14staff 27hull 65:65 WITHDRAW
+ali d5580.18 port_18_room #18 2887915G 0staff 56hull 0:0 SHIP md_ship_11
+ali d5580.22 port_18_room #18 2885865G 50staff 56hull 0:0 REFIT
+ali d5580.22 port_18_room #18 2885865G 50staff 56hull 0:0 SAVE capital
+ali d5580.26 sea #0 2851395G 50staff 56hull 1249:1249 DEPART 18 to 15 MD true stores 2470
+ali d5580.26 sea #0 2851395G 50staff 56hull 1249:1249 ROUTE 58 to (330.0, 384.0)
+ali d5580.26 sea #0 2851395G 50staff 56hull 1249:1249 SAIL 15 left 58
+ali d5581.00 sea #0 2851395G 50staff 56hull 1198:1198 SAIL 15 left 50
+ali d5582.00 sea #0 2851375G 50staff 56hull 1147:1147 SAIL 15 left 35
+ali d5582.00 sea #0 2851375G 50staff 56hull 1147:1147 NOTICE MonthlyPay 继续
+ali d5583.00 sea #0 2851375G 50staff 56hull 1096:1096 SAIL 15 left 9
+ali d5583.13 sea #0 2851375G 50staff 56hull 1096:1096 NOTICE PortDockConfirm 停靠
+ali d5583.14 port_15 #15 2851375G 50staff 56hull 1096:1096 DOCK 15 frames 1043 ticks 132
+ali d5583.14 port_15_room #15 2837875G 50staff 56hull 1096:1096 ALLY 15 75 total 14 fame 340
+ali d5583.17 sea #0 2837455G 50staff 56hull 1255:1255 DEPART 15 to 16 MD true stores 420
+ali d5583.17 sea #0 2837455G 50staff 56hull 1255:1255 ROUTE 26 to (322.0, 366.0)
+ali d5584.00 sea #0 2837455G 50staff 56hull 1204:1204 SAIL 16 left 15
+ali d5584.38 sea #0 2837455G 50staff 56hull 1204:1204 NOTICE PortDockConfirm 停靠
+ali d5584.39 port_16 #16 2837455G 50staff 56hull 1204:1204 DOCK 16 frames 554 ticks 70
+ali d5584.39 port_16_room #16 2789455G 50staff 56hull 1204:1204 ALLY 16 75 total 15 fame 1520
+ali d5584.42 port_16_room #16 2789455G 50staff 56hull 1204:1204 EVENT notice_00 #3 职员　方才王宫使者驾临，
+正在四处寻访阁下。
+您还是尽早前往王宫为妥。
+ali d5584.45 sea #0 2789255G 50staff 56hull 1253:1253 DEPART 16 to 11 MD true stores 200
+ali d5584.45 sea #0 2789255G 50staff 56hull 1253:1253 ROUTE 72 to (272.0, 376.0)
+ali d5585.00 sea #0 2789255G 50staff 56hull 1202:1202 SAIL 11 left 71
+ali d5586.00 sea #0 2789255G 50staff 56hull 1151:1151 SAIL 11 left 45
+ali d5587.00 sea #0 2789255G 50staff 56hull 1100:1100 SAIL 11 left 16
+ali d5587.06 sea #0 2789255G 50staff 56hull 1100:1100 NOTICE SightingReport 继续
+ali d5587.26 sea #0 2789255G 50staff 56hull 1100:1100 NOTICE PortDockConfirm 停靠
+ali d5587.27 port_11 #11 2789255G 50staff 56hull 1100:1100 DOCK 11 frames 1004 ticks 126
+ali d5587.27 port_11_room #11 2771255G 50staff 56hull 1100:1100 ALLY 11 75 total 16 fame 1980
+ali d5587.31 sea #0 2770855G 50staff 56hull 1249:1249 DEPART 11 to 10 MD true stores 400
+ali d5587.31 sea #0 2770855G 50staff 56hull 1249:1249 ROUTE 38 to (260.0, 350.0)
+ali d5588.00 sea #0 2770855G 50staff 56hull 1198:1198 SAIL 10 left 33
+ali d5589.00 sea #0 2770855G 50staff 56hull 1147:1147 SAIL 10 left 12
+ali d5589.15 sea #0 2770855G 50staff 56hull 1147:1147 NOTICE PortDockConfirm 停靠
+ali d5589.16 port_10 #10 2770855G 50staff 56hull 1147:1147 DOCK 10 frames 643 ticks 81
+ali d5589.16 port_10_room #10 2723605G 50staff 56hull 1147:1147 ALLY 10 75 total 17 fame 3250
+ali d5589.20 sea #0 2723301G 50staff 56hull 1256:1256 DEPART 10 to 9 MD true stores 304
+ali d5589.20 sea #0 2723301G 50staff 56hull 1256:1256 ROUTE 44 to (238.0, 328.0)
+ali d5590.00 sea #0 2723301G 50staff 56hull 1205:1205 SAIL 9 left 25
+ali d5590.38 sea #0 2723301G 50staff 56hull 1205:1205 NOTICE PortDockConfirm 停靠
+ali d5590.39 port_09 #9 2723301G 50staff 56hull 1205:1205 DOCK 9 frames 530 ticks 67
+ali d5590.39 port_09_room #9 2676801G 50staff 56hull 1205:1205 ALLY 9 75 total 18 fame 4410
+ali d5590.43 sea #0 2676601G 50staff 56hull 1254:1254 DEPART 9 to 7 MD true stores 200
+ali d5590.43 sea #0 2676601G 50staff 56hull 1254:1254 ROUTE 26 to (212.0, 328.0)
+ali d5591.00 sea #0 2676601G 50staff 56hull 1203:1203 SAIL 7 left 22
+ali d5591.25 sea #0 2676601G 50staff 56hull 1203:1203 NOTICE PortDockConfirm 停靠
+ali d5591.26 port_07 #7 2676601G 50staff 56hull 1203:1203 DOCK 7 frames 244 ticks 31
+ali d5591.26 port_07_room #7 2650351G 50staff 56hull 1203:1203 ALLY 7 75 total 19 fame 5050
+ali d5591.31 sea #0 2650151G 50staff 56hull 1252:1252 DEPART 7 to 3 MD true stores 200
+ali d5591.31 sea #0 2650151G 50staff 56hull 1252:1252 ROUTE 34 to (194.0, 344.0)
+ali d5592.00 sea #0 2650151G 50staff 56hull 1201:1201 SAIL 3 left 21
+ali d5592.21 sea #0 2650151G 50staff 56hull 1201:1201 NOTICE PortDockConfirm 停靠
+ali d5592.22 port_03 #3 2650151G 50staff 56hull 1201:1201 DOCK 3 frames 307 ticks 39
+ali d5592.22 port_03_room #3 2605901G 50staff 56hull 1201:1201 ALLY 3 75 total 20 fame 6180
+ali d5592.23 port_03_room #3 2600901G 50staff 56hull 1201:1201 OIL 5
+ali d5592.27 sea #0 2600701G 50staff 56hull 1250:1250 DEPART 3 to 12 MD true stores 200
+ali d5592.27 sea #0 2600701G 50staff 56hull 1250:1250 ROUTE 14 to (194.0, 358.0)
+ali d5592.30 sea #0 2600701G 50staff 56hull 1250:1250 NOTICE SightingReport 继续
+ali d5592.45 sea #0 2600701G 50staff 56hull 1250:1250 NOTICE PortDockConfirm 停靠
+ali d5592.46 port_12 #12 2600701G 50staff 56hull 1250:1250 DOCK 12 frames 146 ticks 19
+ali d5593.08 port_12_room #12 2578951G 50staff 56hull 1250:1250 ALLY 12 75 total 21 fame 6755
+ali d5593.14 sea #0 2578851G 50staff 56hull 1249:1249 DEPART 12 to 6 MD true stores 100
+ali d5593.14 sea #0 2578851G 50staff 56hull 1249:1249 ROUTE 15 to (180.0, 356.0)
+ali d5593.14 sea #0 2578851G 50staff 56hull 1249:1249 SAIL 6 left 15
+ali d5593.30 sea #0 2578851G 50staff 56hull 1249:1249 NOTICE PortDockConfirm 停靠
+ali d5593.31 port_06 #6 2578851G 50staff 56hull 1249:1249 DOCK 6 frames 132 ticks 17
+ali d5593.31 port_06_room #6 2554851G 50staff 56hull 1249:1249 ALLY 6 75 total 22 fame 7375
+ali d5593.37 sea #0 2554731G 50staff 56hull 1258:1258 DEPART 6 to 4 MD true stores 120
+ali d5593.37 sea #0 2554731G 50staff 56hull 1258:1258 ROUTE 38 to (200.0, 374.0)
+ali d5594.00 sea #0 2554731G 50staff 56hull 1207:1207 SAIL 4 left 32
+ali d5594.34 sea #0 2554731G 50staff 56hull 1207:1207 NOTICE SightingReport 继续
+ali d5595.00 sea #0 2554731G 50staff 56hull 1156:1156 SAIL 4 left 2
+ali d5595.00 sea #0 2554731G 50staff 56hull 1156:1156 NOTICE PortDockConfirm 停靠
+ali d5595.01 port_04 #4 2554731G 50staff 56hull 1156:1156 DOCK 4 frames 475 ticks 60
+ali d5595.08 port_04_room #4 2545931G 50staff 56hull 1156:1156 ALLY 4 75 total 23 fame 7715
+ali d5595.14 sea #0 2545616G 50staff 56hull 1255:1255 DEPART 4 to 26 MD true stores 315
+ali d5595.14 sea #0 2545616G 50staff 56hull 1255:1255 ROUTE 63 to (144.0, 382.0)
+ali d5596.00 sea #0 2545616G 50staff 56hull 1204:1204 SAIL 26 left 43
+ali d5596.43 sea #0 2545616G 50staff 56hull 1204:1204 NOTICE SightingReport 继续
+ali d5597.00 sea #0 2545616G 50staff 56hull 1153:1153 SAIL 26 left 9
+ali d5597.10 sea #0 2545616G 50staff 56hull 1153:1153 NOTICE PortDockConfirm 停靠
+ali d5597.11 port_26 #26 2545616G 50staff 56hull 1153:1153 DOCK 26 frames 739 ticks 93
+ali d5597.11 port_26_room #26 2539241G 50staff 56hull 1153:1153 ALLY 26 75 total 24 fame 7890
+ali d5597.17 sea #0 2538941G 50staff 56hull 1252:1252 DEPART 26 to 27 MD true stores 300
+ali d5597.17 sea #0 2538941G 50staff 56hull 1252:1252 ROUTE 156 to (170.0, 312.0)
+ali d5598.00 sea #0 2538941G 50staff 56hull 1201:1201 SAIL 27 left 130
+ali d5599.00 sea #0 2538941G 50staff 56hull 1150:1150 SAIL 27 left 98
+ali d5600.00 sea #0 2538941G 50staff 56hull 1099:1099 SAIL 27 left 65
+ali d5601.00 sea #0 2538941G 50staff 56hull 1048:1048 SAIL 27 left 22
+ali d5601.25 sea #0 2538941G 50staff 56hull 1048:1048 NOTICE PortDockConfirm 停靠
+ali d5601.26 bordeaux #27 2538941G 50staff 56hull 1048:1048 DOCK 27 frames 1609 ticks 201
+ali d5601.26 bordeaux_room #27 2493941G 50staff 56hull 1048:1048 ALLY 27 75 total 25 fame 9070
+ali d5601.30 sea #0 2493447G 50staff 56hull 1257:1257 DEPART 27 to 28 MD true stores 494
+ali d5601.30 sea #0 2493447G 50staff 56hull 1257:1257 ROUTE 28 to (164.0, 296.0)
+ali d5601.41 sea #0 2493447G 50staff 56hull 1257:1257 NOTICE SightingReport 继续
+ali d5602.00 sea #0 2493447G 50staff 56hull 1206:1206 SAIL 28 left 18
+ali d5602.26 sea #0 2493447G 50staff 56hull 1206:1206 NOTICE PortDockConfirm 停靠
+ali d5602.27 port_28 #28 2493447G 50staff 56hull 1206:1206 DOCK 28 frames 356 ticks 45
+ali d5602.27 port_28_room #28 2451447G 50staff 56hull 1206:1206 ALLY 28 75 total 26 fame 10200
+ali d5602.31 sea #0 2451257G 50staff 56hull 1255:1255 DEPART 28 to 30 MD true stores 190
+ali d5602.31 sea #0 2451257G 50staff 56hull 1255:1255 ROUTE 90 to (158.0, 264.0)
+ali d5603.00 sea #0 2451257G 50staff 56hull 1204:1204 SAIL 30 left 76
+ali d5604.00 sea #0 2451257G 50staff 56hull 1153:1153 SAIL 30 left 44
+ali d5604.44 sea #0 2451257G 50staff 56hull 1153:1153 NOTICE PortDockConfirm 停靠
+ali d5604.45 port_30 #30 2451257G 50staff 56hull 1153:1153 DOCK 30 frames 875 ticks 110
+ali d5605.08 port_30_room #30 2427257G 50staff 56hull 1153:1153 ALLY 30 75 total 27 fame 10900
+ali d5605.10 sea #0 2426972G 50staff 56hull 1252:1252 DEPART 30 to 31 MD true stores 285
+ali d5605.10 sea #0 2426972G 50staff 56hull 1252:1252 ROUTE 36 to (138.0, 252.0)
+ali d5605.10 sea #0 2426972G 50staff 56hull 1252:1252 SAIL 31 left 36
+ali d5605.28 sea #0 2426972G 50staff 56hull 1252:1252 NOTICE SightingReport 继续
+ali d5606.00 sea #0 2426972G 50staff 56hull 1201:1201 SAIL 31 left 5
+ali d5606.07 sea #0 2426972G 50staff 56hull 1201:1201 NOTICE PortDockConfirm 停靠
+ali d5606.08 port_31 #31 2426972G 50staff 56hull 1201:1201 DOCK 31 frames 355 ticks 46
+ali d5606.08 port_31_room #31 2399222G 50staff 56hull 1201:1201 ALLY 31 75 total 28 fame 11620
+ali d5606.14 sea #0 2399032G 50staff 56hull 1250:1250 DEPART 31 to 41 MD true stores 190
+ali d5606.14 sea #0 2399032G 50staff 56hull 1250:1250 ROUTE 162 to (208.0, 192.0)
+ali d5607.00 sea #0 2399032G 50staff 56hull 1199:1199 SAIL 41 left 130
+ali d5608.00 sea #0 2399032G 50staff 56hull 1148:1148 SAIL 41 left 91
+ali d5609.00 sea #0 2399032G 50staff 56hull 1097:1097 SAIL 41 left 46
+ali d5609.39 sea #0 2399032G 50staff 56hull 1097:1097 NOTICE SightingReport 继续
+ali d5609.46 sea #0 2399032G 50staff 56hull 1097:1097 NOTICE PortDockConfirm 停靠
+ali d5609.47 port_41 #41 2399032G 50staff 56hull 1097:1097 DOCK 41 frames 1414 ticks 177
+ali d5610.08 port_41_room #41 2388157G 50staff 56hull 1097:1097 ALLY 41 75 total 29 fame 11915
+ali d5610.12 sea #0 2387737G 50staff 56hull 1256:1256 DEPART 41 to 36 MD true stores 420
+ali d5610.12 sea #0 2387737G 50staff 56hull 1256:1256 ROUTE 74 to (242.0, 192.0)
+ali d5610.12 sea #0 2387737G 50staff 56hull 1256:1256 SAIL 36 left 74
+ali d5611.00 sea #0 2387737G 50staff 56hull 1205:1205 SAIL 36 left 48
+ali d5611.41 sea #0 2387737G 50staff 56hull 1205:1205 NOTICE SightingReport 继续
+ali d5612.00 sea #0 2387717G 50staff 56hull 1154:1154 SAIL 36 left 7
+ali d5612.00 sea #0 2387717G 50staff 56hull 1154:1154 NOTICE MonthlyPay 继续
+ali d5612.08 sea #0 2387717G 50staff 56hull 1154:1154 NOTICE PortDockConfirm 停靠
+ali d5612.09 port_36 #36 2387717G 50staff 56hull 1154:1154 DOCK 36 frames 738 ticks 93
+ali d5612.09 port_36_room #36 2373467G 50staff 56hull 1154:1154 ALLY 36 75 total 30 fame 12290
+ali d5612.15 sea #0 2373152G 50staff 56hull 1253:1253 DEPART 36 to 34 MD true stores 315
+ali d5612.15 sea #0 2373152G 50staff 56hull 1253:1253 ROUTE 52 to (256.0, 230.0)
+ali d5613.00 sea #0 2373152G 50staff 56hull 1202:1202 SAIL 34 left 39
+ali d5614.00 sea #0 2373152G 50staff 56hull 1151:1151 SAIL 34 left 13
+ali d5614.12 sea #0 2373152G 50staff 56hull 1151:1151 NOTICE PortDockConfirm 停靠
+ali d5614.13 port_34 #34 2373152G 50staff 56hull 1151:1151 DOCK 34 frames 746 ticks 94
+ali d5614.13 port_34_room #34 2333402G 50staff 56hull 1151:1151 ALLY 34 75 total 31 fame 13330
+ali d5614.18 sea #0 2333102G 50staff 56hull 1250:1250 DEPART 34 to 37 MD true stores 300
+ali d5614.18 sea #0 2333102G 50staff 56hull 1250:1250 ROUTE 85 to (296.0, 196.0)
+ali d5615.00 sea #0 2333102G 50staff 56hull 1199:1199 SAIL 37 left 58
+ali d5615.32 sea #0 2333102G 50staff 56hull 1199:1199 NOTICE SightingReport 继续
+ali d5616.00 sea #0 2333102G 50staff 56hull 1148:1148 SAIL 37 left 18
+ali d5616.23 sea #0 2333102G 50staff 56hull 1148:1148 NOTICE PortDockConfirm 停靠
+ali d5616.24 port_37 #37 2333102G 50staff 56hull 1148:1148 DOCK 37 frames 803 ticks 102
+ali d5616.24 port_37_room #37 2297102G 50staff 56hull 1148:1148 ALLY 37 75 total 32 fame 14280
+ali d5616.30 sea #0 2296782G 50staff 56hull 1257:1257 DEPART 37 to 40 MD true stores 320
+ali d5616.30 sea #0 2296782G 50staff 56hull 1257:1257 ROUTE 46 to (320.0, 218.0)
+ali d5617.00 sea #0 2296782G 50staff 56hull 1206:1206 SAIL 40 left 38
+ali d5617.37 sea #0 2296782G 50staff 56hull 1206:1206 NOTICE SightingReport 继续
+ali d5618.00 sea #0 2296782G 50staff 56hull 1155:1155 SAIL 40 left 11
+ali d5618.18 sea #0 2296782G 50staff 56hull 1155:1155 NOTICE PortDockConfirm 停靠
+ali d5618.19 port_40 #40 2296782G 50staff 56hull 1155:1155 DOCK 40 frames 674 ticks 85
+ali d5618.19 port_40_room #40 2285532G 50staff 56hull 1155:1155 ALLY 40 75 total 33 fame 14590
+ali d5618.22 sea #0 2285247G 50staff 56hull 1254:1254 DEPART 40 to 39 MD true stores 285
+ali d5618.22 sea #0 2285247G 50staff 56hull 1254:1254 ROUTE 70 to (288.0, 238.0)
+ali d5619.00 sea #0 2285247G 50staff 56hull 1203:1203 SAIL 39 left 54
+ali d5620.00 sea #0 2285247G 50staff 56hull 1152:1152 SAIL 39 left 28
+ali d5620.09 sea #0 2285247G 50staff 56hull 1152:1152 NOTICE SightingReport 继续
+ali d5620.36 sea #0 2285247G 50staff 56hull 1152:1152 NOTICE PortDockConfirm 停靠
+ali d5620.37 port_39 #39 2285247G 50staff 56hull 1152:1152 DOCK 39 frames 882 ticks 111
+ali d5620.37 port_39_room #39 2257497G 50staff 56hull 1152:1152 ALLY 39 75 total 34 fame 15240
+ali d5620.40 sea #0 2257212G 50staff 56hull 1251:1251 DEPART 39 to 38 MD true stores 285
+ali d5620.40 sea #0 2257212G 50staff 56hull 1251:1251 ROUTE 54 to (244.0, 240.0)
+ali d5621.00 sea #0 2257212G 50staff 56hull 1200:1200 SAIL 38 left 48
+ali d5621.39 sea #0 2257212G 50staff 56hull 1200:1200 NOTICE SightingReport 继续
+ali d5621.47 sea #0 2257212G 50staff 56hull 1200:1200 NOTICE SightingReport 继续
+ali d5622.00 sea #0 2257212G 50staff 56hull 1149:1149 SAIL 38 left 9
+ali d5622.10 sea #0 2257212G 50staff 56hull 1149:1149 NOTICE PortDockConfirm 停靠
+ali d5622.11 port_38 #38 2257212G 50staff 56hull 1149:1149 DOCK 38 frames 532 ticks 67
+ali d5622.11 port_38_room #38 2233212G 50staff 56hull 1149:1149 ALLY 38 75 total 35 fame 15860
+ali d5622.16 sea #0 2232892G 50staff 56hull 1258:1258 DEPART 38 to 35 MD true stores 320
+ali d5622.16 sea #0 2232892G 50staff 56hull 1258:1258 ROUTE 98 to (238.0, 244.0)
+ali d5623.00 sea #0 2232892G 50staff 56hull 1207:1207 SAIL 35 left 69
+ali d5624.00 sea #0 2232892G 50staff 56hull 1156:1156 SAIL 35 left 46
+ali d5625.00 sea #0 2232892G 50staff 56hull 1105:1105 SAIL 35 left 8
+ali d5625.08 sea #0 2232892G 50staff 56hull 1105:1105 NOTICE PortDockConfirm 停靠
+ali d5625.09 port_35 #35 2232892G 50staff 56hull 1105:1105 DOCK 35 frames 1091 ticks 137
+ali d5625.09 port_35_room #35 2187892G 50staff 56hull 1105:1105 ALLY 35 75 total 36 fame 17080
+ali d5625.15 sea #0 2187492G 50staff 56hull 1254:1254 DEPART 35 to 32 MD true stores 400
+ali d5625.15 sea #0 2187492G 50staff 56hull 1254:1254 ROUTE 62 to (212.0, 258.0)
+ali d5626.00 sea #0 2187492G 50staff 56hull 1203:1203 SAIL 32 left 35
+ali d5626.40 sea #0 2187492G 50staff 56hull 1203:1203 NOTICE PortDockConfirm 停靠
+ali d5626.41 port_32 #32 2187492G 50staff 56hull 1203:1203 DOCK 32 frames 587 ticks 74
+ali d5627.08 port_32_room #32 2137992G 50staff 56hull 1203:1203 ALLY 32 75 total 37 fame 18410
+ali d5627.12 sea #0 2137792G 50staff 56hull 1252:1252 DEPART 32 to 30 MD true stores 200
+ali d5627.12 sea #0 2137792G 50staff 56hull 1252:1252 ROUTE 146 to (158.0, 264.0)
+ali d5627.12 sea #0 2137792G 50staff 56hull 1252:1252 SAIL 30 left 146
+ali d5628.00 sea #0 2137792G 50staff 56hull 1201:1201 SAIL 30 left 118
+ali d5629.00 sea #0 2137792G 50staff 56hull 1150:1150 SAIL 30 left 81
+ali d5630.00 sea #0 2137792G 50staff 56hull 1099:1099 SAIL 30 left 45
+ali d5630.45 sea #0 2137792G 50staff 56hull 1099:1099 NOTICE PortDockConfirm 停靠
+ali d5630.46 port_30 #30 2137792G 50staff 56hull 1099:1099 DOCK 30 frames 1419 ticks 178
+ali d5631.08 port_30_room #30 2137792G 50staff 56hull 1099:1099 ALLY 30 75 total 37 fame 18410
+ali d5631.08 port_30_room #30 2137792G 50staff 56hull 1099:1099 SAVE bristol
+ali d5631.08 port_30_room #30 2136872G 50staff 56hull 1099:1099 TIN 10
+ali d5631.13 sea #0 2136552G 50staff 56hull 1208:1208 DEPART 30 to 27 MD true stores 320
+ali d5631.13 sea #0 2136552G 50staff 56hull 1208:1208 ROUTE 108 to (170.0, 312.0)
+ali d5631.13 sea #0 2136552G 50staff 56hull 1208:1208 SAIL 27 left 108
+ali d5632.00 sea #0 2136552G 50staff 56hull 1157:1157 SAIL 27 left 82
+ali d5633.00 sea #0 2136552G 50staff 56hull 1106:1106 SAIL 27 left 47
+ali d5634.00 sea #0 2136552G 50staff 56hull 1055:1055 SAIL 27 left 6
+ali d5634.04 sea #0 2136552G 50staff 56hull 1055:1055 NOTICE PortDockConfirm 停靠
+ali d5634.05 bordeaux #27 2136552G 50staff 56hull 1055:1055 DOCK 27 frames 1085 ticks 136
+ali d5634.06 sea #0 2136152G 50staff 56hull 1204:1204 DEPART 27 to 26 MD true stores 400
+ali d5634.06 sea #0 2136152G 50staff 56hull 1204:1204 ROUTE 155 to (144.0, 382.0)
+ali d5635.00 sea #0 2136152G 50staff 56hull 1153:1153 SAIL 26 left 118
+ali d5636.00 sea #0 2136152G 50staff 56hull 1102:1102 SAIL 26 left 81
+ali d5637.00 sea #0 2136152G 50staff 56hull 1051:1051 SAIL 26 left 42
+ali d5637.47 sea #0 2136152G 50staff 56hull 1051:1051 NOTICE PortDockConfirm 停靠
+ali d5638.00 port_26 #26 2136152G 50staff 56hull 1051:1051 DOCK 26 frames 1486 ticks 186
+ali d5638.02 sea #0 2135752G 50staff 56hull 1200:1200 DEPART 26 to 5 MD true stores 400
+ali d5638.02 sea #0 2135752G 50staff 56hull 1200:1200 ROUTE 116 to (242.0, 370.0)
+ali d5638.02 sea #0 2135752G 50staff 56hull 1200:1200 SAIL 5 left 116
+ali d5639.00 sea #0 2135752G 50staff 56hull 1149:1149 SAIL 5 left 82
+ali d5640.00 sea #0 2135752G 50staff 56hull 1098:1098 SAIL 5 left 45
+ali d5640.32 sea #0 2135752G 50staff 56hull 1098:1098 NOTICE SightingReport 继续
+ali d5641.00 sea #0 2135752G 50staff 56hull 1047:1047 SAIL 5 left 3
+ali d5641.00 sea #0 2135752G 50staff 56hull 1047:1047 NOTICE PortDockConfirm 停靠
+ali d5641.01 port_05 #5 2135752G 50staff 56hull 1047:1047 DOCK 5 frames 1143 ticks 143
+ali d5641.08 port_05_room #5 2127952G 50staff 56hull 1047:1047 ALLY 5 75 total 38 fame 18700
+ali d5641.13 sea #0 2127511G 50staff 56hull 1206:1206 DEPART 5 to 17 MD true stores 441
+ali d5641.13 sea #0 2127511G 50staff 56hull 1206:1206 ROUTE 150 to (316.0, 346.0)
+ali d5642.00 sea #0 2127511G 50staff 56hull 1155:1155 SAIL 17 left 120
+ali d5643.00 sea #0 2127491G 50staff 56hull 1104:1104 SAIL 17 left 79
+ali d5643.00 sea #0 2127491G 50staff 56hull 1104:1104 NOTICE MonthlyPay 继续
+ali d5644.00 sea #0 2127491G 50staff 56hull 1053:1053 SAIL 17 left 39
+ali d5644.31 sea #0 2127491G 50staff 56hull 1053:1053 NOTICE SightingReport 继续
+ali d5645.00 sea #0 2127491G 50staff 56hull 1002:1002 SAIL 17 left 6
+ali d5645.06 sea #0 2127491G 50staff 56hull 1002:1002 NOTICE PortDockConfirm 停靠
+ali d5645.07 port_17 #17 2127491G 50staff 56hull 1002:1002 DOCK 17 frames 1484 ticks 186
+ali d5645.08 port_17_room #17 2119241G 50staff 56hull 1002:1002 ALLY 17 75 total 39 fame 18930
+ali d5645.11 sea #0 2118741G 50staff 56hull 1201:1201 DEPART 17 to 2 MD true stores 500
+ali d5645.11 sea #0 2118741G 50staff 56hull 1201:1201 ROUTE 60 to (352.0, 342.0)
+ali d5646.00 sea #0 2118741G 50staff 56hull 1150:1150 SAIL 2 left 29
+ali d5646.33 sea #0 2118741G 50staff 56hull 1150:1150 NOTICE PortDockConfirm 停靠
+ali d5646.34 istanbul #2 2118741G 50staff 56hull 1150:1150 DOCK 2 frames 563 ticks 71
+ali d5646.34 istanbul_room #2 2118741G 50staff 56hull 1150:1150 EVENT repay_tavern_00 #3 拉迪娅　哟，阿里，
+欢迎回来！怎么样，赚到些钱了吗？
+ali d5646.34 istanbul_room #2 2108741G 50staff 56hull 1150:1150 EVENT paid_tavern_00 #3 阿里　当然，这就还你！
+让你久等了，真过意不去。
+ali d5646.34 istanbul_room #2 2108741G 50staff 56hull 1150:1150 SAVE repay_tavern
+ali d5646.37 istanbul_room #2 2108741G 50staff 56hull 1150:1150 EVENT repay_bank_00 #3 拉迪诺　哎呀，阿里先生，
+近况如何，可赚了不少？
+ali d5646.37 istanbul_room #2 2098741G 50staff 56hull 1150:1150 EVENT paid_bank_00 #3 阿里　嗯，这就还你！
+ali d5646.37 istanbul_room #2 2098741G 50staff 56hull 1150:1150 SAVE repay_bank
+ali d5646.38 istanbul_room #2 2098741G 50staff 56hull 1150:1150 EVENT repay_pier_00 #3 码头管理员　哟，阿里，
+怎么样，赚了点儿钱没有？
+ali d5646.38 istanbul_room #2 2088741G 50staff 56hull 1150:1150 EVENT investment_00 #3 阿里　行，这就还你！
+ali d5646.38 istanbul_room #2 2078741G 50staff 56hull 1150:1150 EVENT invested_yes_00 #3 阿里　既然如此，借你倒也无妨。
+接着吧！
+ali d5646.38 istanbul_room #2 2078741G 50staff 56hull 1150:1150 SAVE repay_pier
+ali d5647.08 istanbul_room #2 2078741G 50staff 56hull 1150:1150 EVENT repay_yard_00 #3 造船厂老板　哟，阿里，
+怎么样，赚了点儿钱没有？
+ali d5647.08 istanbul_room #2 2068741G 50staff 56hull 1150:1150 EVENT paid_yard_00 #4 阿里　行，这就还你！
+ali d5647.08 istanbul_room #2 2068741G 50staff 56hull 1150:1150 SAVE repay_yard
+ali d5647.10 istanbul_room #2 2068741G 50staff 56hull 1150:1150 EVENT royal_request_00 #4 苏莱曼大帝　听说你熟悉各地的物产。运十份锡矿石来，我会给你应得的封赏。
+ali d5647.10 istanbul_room #2 2068741G 50staff 56hull 1150:1150 SAVE royal_request
+ali d5647.12 istanbul_room #2 2068741G 50staff 56hull 1150:1150 EVENT rank_00 #4 苏莱曼大帝　你已经带来了锡矿石。今后你可以凭自己的爵位进宫觐见。
+ali d5647.13 istanbul #2 2068741G 50staff 56hull 1150:1150 SAVE rank
+ali d5647.13 istanbul_room #2 2068741G 50staff 56hull 1150:1150 EVENT first_sultan_00 #4 苏莱曼大帝　朕要扩大帝国的贸易。拿这五十块金锭做本钱，去争取更多的同盟港。
+ali d5647.14 istanbul #2 2568741G 50staff 56hull 1150:1150 SAVE first_sultan
+ali d5647.14 istanbul_room #2 2568741G 50staff 56hull 1150:1150 EVENT war_rumor_00 #5 萨利姆　听说大帝在备战，您知道吗？
+红海那边，靠非洲的那一带，近来不大太平。
+ali d5647.14 istanbul_room #2 2568741G 50staff 56hull 1150:1150 SAVE war_rumor
+ali d5647.16 sea #0 2568441G 50staff 56hull 1249:1249 DEPART 2 to 23 MD true stores 300
+ali d5647.16 sea #0 2568441G 50staff 56hull 1249:1249 ROUTE 61 to (388.0, 317.0)
+ali d5647.16 sea #0 2568441G 50staff 56hull 1249:1249 SAIL 23 left 61
+ali d5648.00 sea #0 2568441G 50staff 56hull 1198:1198 SAIL 23 left 32
+ali d5648.16 sea #0 2568441G 50staff 56hull 1198:1198 NOTICE SightingReport 继续
+ali d5648.34 sea #0 2568441G 50staff 56hull 1198:1198 NOTICE PortDockConfirm 停靠
+ali d5648.35 port_23 #23 2568441G 50staff 56hull 1198:1198 DOCK 23 frames 535 ticks 67
+ali d5648.35 port_23_room #23 2554841G 50staff 56hull 1198:1198 ALLY 23 75 total 40 fame 22120
+ali d5648.39 sea #0 2554621G 50staff 56hull 1257:1257 DEPART 23 to 2 MD true stores 220
+ali d5648.39 sea #0 2554621G 50staff 56hull 1257:1257 ROUTE 61 to (352.0, 342.0)
+ali d5649.00 sea #0 2554621G 50staff 56hull 1206:1206 SAIL 2 left 56
+ali d5650.00 sea #0 2554621G 50staff 56hull 1155:1155 SAIL 2 left 24
+ali d5650.32 sea #0 2554621G 50staff 56hull 1155:1155 NOTICE PortDockConfirm 停靠
+ali d5650.33 istanbul #2 2554621G 50staff 56hull 1155:1155 DOCK 2 frames 715 ticks 90
+ali d5650.33 istanbul_room #2 2554621G 50staff 56hull 1155:1155 EVENT joao_00 #6 拉迪娅　等等，我正陪客人说话呢。
+来，我给你们引见。这位是约翰先生。
+约翰先生，这就
+ali d5650.35 istanbul #2 2554621G 50staff 56hull 1155:1155 SAVE joao
+ali d5650.35 istanbul_room #2 2554621G 50staff 56hull 1155:1155 EVENT decoy_pier_00 #6 约翰　这就把我们船上的帆换到你船上去吧。
+ali d5650.36 istanbul #2 2554621G 50staff 56hull 1155:1155 SAVE decoy_pier
+ali d5650.37 sea #0 2554321G 50staff 56hull 1254:1254 DEPART 2 to 24 MD true stores 300
+ali d5650.37 sea #0 2554321G 50staff 56hull 1254:1254 ROUTE 96 to (408.0, 302.0)
+ali d5650.41 sea #0 2554321G 50staff 56hull 1254:1254 EVENT decoy
+ali d5651.00 sea #0 2554321G 50staff 56hull 1203:1203 SAIL 24 left 87
+ali d5652.00 sea #0 2554321G 50staff 56hull 1152:1152 SAIL 24 left 43
+ali d5652.22 sea #0 2554321G 50staff 56hull 1152:1152 NOTICE SightingReport 继续
+ali d5652.46 sea #0 2554321G 50staff 56hull 1152:1152 NOTICE PortDockConfirm 停靠
+ali d5652.47 port_24 #24 2554321G 50staff 56hull 1152:1152 DOCK 24 frames 844 ticks 106
+ali d5653.08 port_24_room #24 2548271G 50staff 56hull 1152:1152 ALLY 24 75 total 41 fame 22345
+ali d5653.11 sea #0 2547986G 50staff 56hull 1251:1251 DEPART 24 to 2 MD true stores 285
+ali d5653.11 sea #0 2547986G 50staff 56hull 1251:1251 ROUTE 96 to (352.0, 342.0)
+ali d5653.11 sea #0 2547986G 50staff 56hull 1251:1251 SAIL 2 left 96
+ali d5654.00 sea #0 2547986G 50staff 56hull 1200:1200 SAIL 2 left 73
+ali d5655.00 sea #0 2547986G 50staff 56hull 1149:1149 SAIL 2 left 41
+ali d5656.00 sea #0 2547986G 50staff 56hull 1098:1098 SAIL 2 left 6
+ali d5656.07 sea #0 2547986G 50staff 56hull 1098:1098 NOTICE PortDockConfirm 停靠
+ali d5656.08 istanbul #2 2547986G 50staff 56hull 1098:1098 DOCK 2 frames 1123 ticks 141
+ali d5656.16 istanbul_room #2 2547986G 50staff 56hull 1098:1098 EVENT letter_00 #8 拉迪娅　阿里，快进来！
+有好消息，约翰先生捎信来了！
+ali d5656.16 istanbul_room #2 2547986G 50staff 56hull 1098:1098 SAVE letter
+ali d5656.19 sea #0 2547566G 50staff 56hull 1257:1257 DEPART 2 to 5 MD true stores 420
+ali d5656.19 sea #0 2547566G 50staff 56hull 1257:1257 ROUTE 166 to (242.0, 370.0)
+ali d5657.00 sea #0 2547566G 50staff 56hull 1206:1206 SAIL 5 left 147
+ali d5658.00 sea #0 2547566G 50staff 56hull 1155:1155 SAIL 5 left 115
+ali d5659.00 sea #0 2547566G 50staff 56hull 1104:1104 SAIL 5 left 72
+ali d5660.00 sea #0 2547566G 50staff 56hull 1053:1053 SAIL 5 left 31
+ali d5660.36 sea #0 2547566G 50staff 56hull 1053:1053 NOTICE PortDockConfirm 停靠
+ali d5660.37 port_05 #5 2547566G 50staff 56hull 1053:1053 DOCK 5 frames 1674 ticks 210
+ali d5660.39 sea #0 2547066G 50staff 56hull 1252:1252 DEPART 5 to 26 MD true stores 500
+ali d5660.39 sea #0 2547066G 50staff 56hull 1252:1252 ROUTE 116 to (144.0, 382.0)
+ali d5661.00 sea #0 2547066G 50staff 56hull 1201:1201 SAIL 26 left 110
+ali d5662.00 sea #0 2547066G 50staff 56hull 1150:1150 SAIL 26 left 73
+ali d5663.00 sea #0 2547066G 50staff 56hull 1099:1099 SAIL 26 left 31
+ali d5663.33 sea #0 2547066G 50staff 56hull 1099:1099 NOTICE PortDockConfirm 停靠
+ali d5663.34 port_26 #26 2547066G 50staff 56hull 1099:1099 DOCK 26 frames 1108 ticks 139
+ali d5663.35 sea #0 2546646G 50staff 56hull 1258:1258 DEPART 26 to 57 MD true stores 420
+ali d5663.35 sea #0 2546646G 50staff 56hull 1258:1258 ROUTE 88 to (76.0, 402.0)
+ali d5664.00 sea #0 2546646G 50staff 56hull 1207:1207 SAIL 57 left 76
+ali d5665.00 sea #0 2546646G 50staff 56hull 1156:1156 SAIL 57 left 31
+ali d5665.26 sea #0 2546646G 50staff 56hull 1156:1156 NOTICE SightingReport 继续
+ali d5665.33 sea #0 2546646G 50staff 56hull 1156:1156 NOTICE PortDockConfirm 停靠
+ali d5665.34 madeira #57 2546646G 50staff 56hull 1156:1156 DOCK 57 frames 756 ticks 95
+ali d5665.37 sea #0 2546346G 50staff 56hull 1255:1255 DEPART 57 to 63 MD true stores 300
+ali d5665.37 sea #0 2546346G 50staff 56hull 1255:1255 ROUTE 150 to (70.0, 538.0)
+ali d5666.00 sea #0 2546346G 50staff 56hull 1204:1204 SAIL 63 left 141
+ali d5666.17 sea #0 2546346G 50staff 56hull 1204:1204 NOTICE SightingReport 继续
+ali d5667.00 sea #0 2546346G 50staff 56hull 1153:1153 SAIL 63 left 98
+ali d5667.38 sea #0 2546346G 50staff 56hull 1153:1153 NOTICE SightingReport 继续
+ali d5668.00 sea #0 2546346G 50staff 56hull 1102:1102 SAIL 63 left 53
+ali d5668.36 sea #0 2546346G 50staff 56hull 1102:1102 NOTICE SightingReport 继续
+ali d5668.45 sea #0 2546346G 50staff 56hull 1102:1102 NOTICE SightingReport 继续
+ali d5669.00 sea #0 2546346G 50staff 56hull 1051:1051 SAIL 63 left 5
+ali d5669.04 sea #0 2546346G 50staff 56hull 1051:1051 NOTICE PortDockConfirm 停靠
+ali d5669.05 port_63 #63 2546346G 50staff 56hull 1051:1051 DOCK 63 frames 1274 ticks 160
+ali d5669.08 sea #0 2545846G 50staff 56hull 1250:1250 DEPART 63 to 59 MD true stores 500
+ali d5669.08 sea #0 2545846G 50staff 56hull 1250:1250 ROUTE 154 to (162.0, 598.0)
+ali d5669.13 sea #0 2545846G 50staff 55hull 1250:1250 NOTICE StormHit 使用圣香油（余 5 瓶）
+ali d5670.00 sea #0 2545846G 50staff 55hull 1199:1199 SAIL 59 left 116
+ali d5671.00 sea #0 2545846G 50staff 55hull 1148:1148 SAIL 59 left 75
+ali d5672.00 sea #0 2545846G 50staff 55hull 1097:1097 SAIL 59 left 36
+ali d5672.10 sea #0 2545846G 50staff 55hull 1097:1097 NOTICE SightingReport 继续
+ali d5672.31 sea #0 2545846G 50staff 55hull 1097:1097 NOTICE SightingReport 继续
+ali d5672.41 sea #0 2545846G 50staff 55hull 1097:1097 NOTICE PortDockConfirm 停靠
+ali d5672.42 port_59 #59 2545846G 50staff 55hull 1097:1097 DOCK 59 frames 1421 ticks 178
+ali d5672.43 sea #0 2545426G 50staff 55hull 1256:1256 DEPART 59 to 61 MD true stores 420
+ali d5672.43 sea #0 2545426G 50staff 55hull 1256:1256 ROUTE 197 to (254.0, 702.0)
+ali d5673.00 sea #0 2545406G 50staff 55hull 1205:1205 SAIL 61 left 193
+ali d5673.00 sea #0 2545406G 50staff 55hull 1205:1205 NOTICE MonthlyPay 继续
+ali d5674.00 sea #0 2545406G 50staff 55hull 1154:1154 SAIL 61 left 147
+ali d5675.00 sea #0 2545406G 50staff 55hull 1103:1103 SAIL 61 left 110
+ali d5676.00 sea #0 2545406G 50staff 55hull 1052:1052 SAIL 61 left 71
+ali d5677.00 sea #0 2545406G 50staff 55hull 1001:1001 SAIL 61 left 30
+ali d5677.27 sea #0 2545406G 50staff 55hull 1001:1001 NOTICE SightingReport 继续
+ali d5677.31 sea #0 2545406G 50staff 55hull 1001:1001 NOTICE PortDockConfirm 停靠
+ali d5677.32 port_61 #61 2545406G 50staff 55hull 1001:1001 DOCK 61 frames 1831 ticks 229
+ali d5677.34 sea #0 2544806G 50staff 55hull 1250:1250 DEPART 61 to 102 MD true stores 600
+ali d5677.34 sea #0 2544806G 50staff 55hull 1250:1250 ROUTE 215 to (286.0, 862.0)
+ali d5678.00 sea #0 2544806G 50staff 55hull 1199:1199 SAIL 102 left 204
+ali d5679.00 sea #0 2544806G 50staff 55hull 1148:1148 SAIL 102 left 167
+ali d5680.00 sea #0 2544806G 50staff 55hull 1097:1097 SAIL 102 left 133
+ali d5681.00 sea #0 2544806G 50staff 55hull 1046:1046 SAIL 102 left 99
+ali d5682.00 sea #0 2544806G 50staff 55hull 995:995 SAIL 102 left 64
+ali d5683.00 sea #0 2544806G 50staff 55hull 944:944 SAIL 102 left 26
+ali d5683.19 sea #0 2544806G 50staff 55hull 944:944 NOTICE SightingReport 继续
+ali d5683.28 sea #0 2544806G 50staff 55hull 944:944 NOTICE PortDockConfirm 停靠
+ali d5683.29 regional_pier #102 2544806G 50staff 55hull 944:944 DOCK 102 frames 2252 ticks 283
+ali d5683.29 sea #0 2544086G 50staff 55hull 1253:1253 DEPART 102 to 70 MD true stores 720
+ali d5683.29 sea #0 2544086G 50staff 55hull 1253:1253 ROUTE 275 to (422.0, 734.0)
+ali d5683.33 sea #0 2544086G 50staff 55hull 1253:1253 NOTICE SightingReport 继续
+ali d5684.00 sea #0 2544086G 50staff 55hull 1202:1202 SAIL 70 left 258
+ali d5684.28 sea #0 2544086G 50staff 55hull 1202:1202 NOTICE SightingReport 继续
+ali d5685.00 sea #0 2544086G 50staff 55hull 1151:1151 SAIL 70 left 212
+ali d5686.00 sea #0 2544086G 50staff 55hull 1100:1100 SAIL 70 left 165
+ali d5687.00 sea #0 2544086G 50staff 55hull 1049:1049 SAIL 70 left 122
+ali d5688.00 sea #0 2544086G 50staff 55hull 998:998 SAIL 70 left 81
+ali d5688.22 sea #0 2544086G 50staff 55hull 998:998 NOTICE SightingReport 继续
+ali d5688.39 sea #0 2544086G 50staff 55hull 998:998 NOTICE SightingReport 继续
+ali d5689.00 sea #0 2544086G 50staff 55hull 947:947 SAIL 70 left 47
+ali d5689.28 sea #0 2544086G 50staff 55hull 947:947 NOTICE SightingReport 继续
+ali d5690.00 sea #0 2544086G 50staff 55hull 896:896 SAIL 70 left 11
+ali d5690.13 sea #0 2544086G 50staff 55hull 896:896 NOTICE PortDockConfirm 停靠
+ali d5690.14 port_70 #70 2544086G 50staff 55hull 896:896 DOCK 70 frames 2568 ticks 321
+ali d5690.16 sea #0 2543307G 50staff 55hull 1255:1255 DEPART 70 to 68 MD true stores 779
+ali d5690.16 sea #0 2543307G 50staff 55hull 1255:1255 ROUTE 153 to (456.0, 615.0)
+ali d5691.00 sea #0 2543307G 50staff 55hull 1204:1204 SAIL 68 left 134
+ali d5692.00 sea #0 2543307G 50staff 55hull 1153:1153 SAIL 68 left 113
+ali d5692.47 sea #0 2543307G 50staff 55hull 1153:1153 NOTICE SightingReport 继续
+ali d5693.00 sea #0 2543307G 50staff 55hull 1102:1102 SAIL 68 left 97
+ali d5693.19 sea #0 2543307G 50staff 55hull 1102:1102 NOTICE SightingReport 继续
+ali d5694.00 sea #0 2543307G 50staff 55hull 1051:1051 SAIL 68 left 79
+ali d5694.15 sea #0 2543307G 50staff 55hull 1051:1051 NOTICE SightingReport 继续
+ali d5695.00 sea #0 2543307G 50staff 55hull 1000:1000 SAIL 68 left 58
+ali d5696.00 sea #0 2543307G 50staff 55hull 949:949 SAIL 68 left 25
+ali d5696.07 sea #0 2543307G 50staff 55hull 949:949 NOTICE SightingReport 继续
+ali d5696.33 sea #0 2543307G 50staff 55hull 949:949 NOTICE PortDockConfirm 停靠
+ali d5696.34 port_68 #68 2543307G 50staff 55hull 949:949 DOCK 68 frames 2445 ticks 306
+ali d5696.35 sea #0 2542623G 50staff 55hull 1258:1258 DEPART 68 to 80 MD true stores 684
+ali d5696.35 sea #0 2542623G 50staff 55hull 1258:1258 ROUTE 245 to (534.0, 464.0)
+ali d5697.00 sea #0 2542623G 50staff 55hull 1207:1207 SAIL 80 left 237
+ali d5698.00 sea #0 2542623G 50staff 55hull 1156:1156 SAIL 80 left 199
+ali d5699.00 sea #0 2542623G 50staff 55hull 1105:1105 SAIL 80 left 162
+ali d5700.00 sea #0 2542623G 50staff 55hull 1054:1054 SAIL 80 left 123
+ali d5701.00 sea #0 2542623G 50staff 55hull 1003:1003 SAIL 80 left 87
+ali d5702.00 sea #0 2542623G 50staff 55hull 952:952 SAIL 80 left 47
+ali d5702.34 sea #0 2542623G 50staff 55hull 952:952 NOTICE SightingReport 继续
+ali d5703.00 sea #0 2542623G 50staff 55hull 901:901 SAIL 80 left 9
+ali d5703.08 sea #0 2542623G 50staff 55hull 901:901 NOTICE PortDockConfirm 停靠
+ali d5703.09 port_80 #80 2542623G 50staff 55hull 901:901 DOCK 80 frames 2477 ticks 310
+ali d5703.11 sea #0 2541783G 50staff 55hull 1250:1250 DEPART 80 to 76 MD true stores 840
+ali d5703.11 sea #0 2541783G 50staff 55hull 1250:1250 ROUTE 104 to (472.0, 426.0)
+ali d5703.23 sea #0 2541783G 50staff 55hull 1250:1250 NOTICE SightingReport 继续
+ali d5704.00 sea #0 2541763G 50staff 55hull 1199:1199 SAIL 76 left 70
+ali d5704.00 sea #0 2541763G 50staff 55hull 1199:1199 NOTICE MonthlyPay 继续
+ali d5704.02 sea #0 2541763G 50staff 55hull 1199:1199 NOTICE SightingReport 继续
+ali d5704.09 sea #0 2541763G 50staff 55hull 1199:1199 NOTICE SightingReport 继续
+ali d5705.00 sea #0 2541763G 50staff 55hull 1148:1148 SAIL 76 left 35
+ali d5705.22 sea #0 2541763G 50staff 55hull 1148:1148 NOTICE SightingReport 继续
+ali d5705.35 sea #0 2541763G 50staff 55hull 1148:1148 NOTICE SightingReport 继续
+ali d5706.00 sea #0 2541763G 50staff 55hull 1097:1097 SAIL 76 left 4
+ali d5706.08 sea #0 2541763G 50staff 55hull 1097:1097 NOTICE PortDockConfirm 停靠
+ali d5706.09 basra #76 2541763G 50staff 55hull 1097:1097 DOCK 76 frames 1130 ticks 142
+ali d5706.16 basra_room #76 2541763G 50staff 55hull 1097:1097 EVENT safa_00 #9 阿里　请问，萨法姑娘在吗？
+ali d5706.16 basra_room #76 2541763G 50staff 55hull 1097:1097 SAVE safa
+ali d5706.19 sea #0 2541343G 50staff 55hull 1256:1256 DEPART 76 to 80 MD true stores 420
+ali d5706.19 sea #0 2541343G 50staff 55hull 1256:1256 ROUTE 104 to (534.0, 464.0)
+ali d5707.00 sea #0 2541343G 50staff 55hull 1205:1205 SAIL 80 left 88
+ali d5708.00 sea #0 2541343G 50staff 55hull 1154:1154 SAIL 80 left 64
+ali d5709.00 sea #0 2541343G 50staff 55hull 1103:1103 SAIL 80 left 43
+ali d5710.00 sea #0 2541343G 50staff 55hull 1052:1052 SAIL 80 left 7
+ali d5710.07 sea #0 2541343G 50staff 55hull 1052:1052 NOTICE PortDockConfirm 停靠
+ali d5710.08 port_80 #80 2541343G 50staff 55hull 1052:1052 DOCK 80 frames 1443 ticks 181
+ali d5710.10 sea #0 2540843G 50staff 55hull 1251:1251 DEPART 80 to 68 MD true stores 500
+ali d5710.10 sea #0 2540843G 50staff 55hull 1251:1251 ROUTE 246 to (456.0, 615.0)
+ali d5711.00 sea #0 2540843G 50staff 55hull 1200:1200 SAIL 68 left 214
+ali d5712.00 sea #0 2540843G 50staff 55hull 1149:1149 SAIL 68 left 170
+ali d5713.00 sea #0 2540843G 50staff 55hull 1098:1098 SAIL 68 left 126
+ali d5714.00 sea #0 2540843G 50staff 55hull 1047:1047 SAIL 68 left 80
+ali d5715.00 sea #0 2540843G 50staff 55hull 996:996 SAIL 68 left 32
+ali d5715.31 sea #0 2540843G 50staff 55hull 996:996 NOTICE PortDockConfirm 停靠
+ali d5715.32 port_68 #68 2540843G 50staff 55hull 996:996 DOCK 68 frames 2083 ticks 262
+ali d5715.34 sea #0 2540223G 50staff 55hull 1255:1255 DEPART 68 to 70 MD true stores 620
+ali d5715.34 sea #0 2540223G 50staff 55hull 1255:1255 ROUTE 153 to (422.0, 734.0)
+ali d5716.00 sea #0 2540223G 50staff 55hull 1204:1204 SAIL 70 left 141
+ali d5717.00 sea #0 2540223G 50staff 55hull 1153:1153 SAIL 70 left 94
+ali d5718.00 sea #0 2540223G 50staff 55hull 1102:1102 SAIL 70 left 46
+ali d5718.46 sea #0 2540223G 50staff 55hull 1102:1102 NOTICE PortDockConfirm 停靠
+ali d5718.47 port_70 #70 2540223G 50staff 55hull 1102:1102 DOCK 70 frames 1243 ticks 157
+ali d5719.00 sea #0 2539823G 50staff 55hull 1251:1251 DEPART 70 to 102 MD true stores 400
+ali d5719.00 sea #0 2539823G 50staff 55hull 1251:1251 ROUTE 274 to (286.0, 862.0)
+ali d5719.00 sea #0 2539823G 50staff 55hull 1251:1251 SAIL 102 left 274
+ali d5720.00 sea #0 2539823G 50staff 55hull 1200:1200 SAIL 102 left 227
+ali d5721.00 sea #0 2539823G 50staff 55hull 1149:1149 SAIL 102 left 183
+ali d5722.00 sea #0 2539823G 50staff 55hull 1098:1098 SAIL 102 left 139
+ali d5723.00 sea #0 2539823G 50staff 55hull 1047:1047 SAIL 102 left 93
+ali d5724.00 sea #0 2539823G 50staff 55hull 996:996 SAIL 102 left 46
+ali d5725.00 sea #0 2539823G 50staff 55hull 945:945 SAIL 102 left 6
+ali d5725.06 sea #0 2539823G 50staff 55hull 945:945 NOTICE PortDockConfirm 停靠
+ali d5725.07 regional_pier #102 2539823G 50staff 55hull 945:945 DOCK 102 frames 2357 ticks 295
+ali d5725.07 sea #0 2539103G 50staff 55hull 1254:1254 DEPART 102 to 61 MD true stores 720
+ali d5725.07 sea #0 2539103G 50staff 55hull 1254:1254 ROUTE 216 to (254.0, 702.0)
+ali d5726.00 sea #0 2539103G 50staff 55hull 1203:1203 SAIL 61 left 177
+ali d5727.00 sea #0 2539103G 50staff 55hull 1152:1152 SAIL 61 left 129
+ali d5728.00 sea #0 2539103G 50staff 55hull 1101:1101 SAIL 61 left 81
+ali d5729.00 sea #0 2539103G 50staff 55hull 1050:1050 SAIL 61 left 33
+ali d5729.33 sea #0 2539103G 50staff 55hull 1050:1050 NOTICE PortDockConfirm 停靠
+ali d5729.34 port_61 #61 2539103G 50staff 55hull 1050:1050 DOCK 61 frames 1749 ticks 219
+ali d5729.35 sea #0 2538603G 50staff 55hull 1249:1249 DEPART 61 to 59 MD true stores 500
+ali d5729.35 sea #0 2538603G 50staff 55hull 1249:1249 ROUTE 195 to (162.0, 598.0)
+ali d5730.00 sea #0 2538603G 50staff 55hull 1198:1198 SAIL 59 left 184
+ali d5731.00 sea #0 2538603G 50staff 55hull 1147:1147 SAIL 59 left 141
+ali d5732.00 sea #0 2538603G 50staff 55hull 1096:1096 SAIL 59 left 99
+ali d5733.00 sea #0 2538603G 50staff 55hull 1045:1045 SAIL 59 left 57
+ali d5734.00 sea #0 2538603G 50staff 55hull 994:994 SAIL 59 left 13
+ali d5734.13 sea #0 2538603G 50staff 55hull 994:994 NOTICE PortDockConfirm 停靠
+ali d5734.14 port_59 #59 2538603G 50staff 55hull 994:994 DOCK 59 frames 1749 ticks 219
+ali d5734.16 sea #0 2537983G 50staff 55hull 1253:1253 DEPART 59 to 63 MD true stores 620
+ali d5734.16 sea #0 2537983G 50staff 55hull 1253:1253 ROUTE 154 to (70.0, 538.0)
+ali d5734.23 sea #0 2537983G 50staff 53hull 1253:1253 NOTICE StormHit 使用圣香油（余 4 瓶）
+ali d5735.00 sea #0 2537963G 50staff 53hull 1202:1202 SAIL 63 left 126
+ali d5735.00 sea #0 2537963G 50staff 53hull 1202:1202 NOTICE MonthlyPay 继续
+ali d5736.00 sea #0 2537963G 50staff 53hull 1151:1151 SAIL 63 left 84
+ali d5737.00 sea #0 2537963G 50staff 53hull 1100:1100 SAIL 63 left 46
+ali d5738.00 sea #0 2537963G 50staff 53hull 1049:1049 SAIL 63 left 8
+ali d5738.09 sea #0 2537963G 50staff 53hull 1049:1049 NOTICE PortDockConfirm 停靠
+ali d5738.10 port_63 #63 2537963G 50staff 53hull 1049:1049 DOCK 63 frames 1482 ticks 186
+ali d5738.12 sea #0 2537443G 50staff 53hull 1258:1258 DEPART 63 to 57 MD true stores 520
+ali d5738.12 sea #0 2537443G 50staff 53hull 1258:1258 ROUTE 150 to (76.0, 402.0)
+ali d5739.00 sea #0 2537443G 50staff 53hull 1207:1207 SAIL 57 left 124
+ali d5740.00 sea #0 2537443G 50staff 53hull 1156:1156 SAIL 57 left 93
+ali d5741.00 sea #0 2537443G 50staff 53hull 1105:1105 SAIL 57 left 62
+ali d5742.00 sea #0 2537443G 50staff 53hull 1054:1054 SAIL 57 left 30
+ali d5743.00 sea #0 2537443G 50staff 53hull 1003:1003 SAIL 57 left 16
+ali d5743.31 sea #0 2537443G 50staff 53hull 1003:1003 NOTICE PortDockConfirm 停靠
+ali d5743.32 madeira #57 2537443G 50staff 53hull 1003:1003 DOCK 57 frames 2075 ticks 260
+ali d5743.35 sea #0 2536843G 50staff 53hull 1252:1252 DEPART 57 to 26 MD true stores 600
+ali d5743.35 sea #0 2536843G 50staff 53hull 1252:1252 ROUTE 88 to (144.0, 382.0)
+ali d5744.00 sea #0 2536843G 50staff 53hull 1201:1201 SAIL 26 left 82
+ali d5745.00 sea #0 2536843G 50staff 53hull 1150:1150 SAIL 26 left 51
+ali d5746.00 sea #0 2536843G 50staff 53hull 1099:1099 SAIL 26 left 10
+ali d5746.10 sea #0 2536843G 50staff 53hull 1099:1099 NOTICE PortDockConfirm 停靠
+ali d5746.11 port_26 #26 2536843G 50staff 53hull 1099:1099 DOCK 26 frames 956 ticks 120
+ali d5746.14 sea #0 2536423G 50staff 53hull 1258:1258 DEPART 26 to 5 MD true stores 420
+ali d5746.14 sea #0 2536423G 50staff 53hull 1258:1258 ROUTE 117 to (242.0, 370.0)
+ali d5747.00 sea #0 2536423G 50staff 53hull 1207:1207 SAIL 5 left 92
+ali d5748.00 sea #0 2536423G 50staff 53hull 1156:1156 SAIL 5 left 52
+ali d5749.00 sea #0 2536423G 50staff 53hull 1105:1105 SAIL 5 left 11
+ali d5749.09 sea #0 2536423G 50staff 53hull 1105:1105 NOTICE PortDockConfirm 停靠
+ali d5749.10 port_05 #5 2536423G 50staff 53hull 1105:1105 DOCK 5 frames 1118 ticks 140
+ali d5749.13 sea #0 2536043G 50staff 53hull 1254:1254 DEPART 5 to 2 MD true stores 380
+ali d5749.13 sea #0 2536043G 50staff 53hull 1254:1254 ROUTE 166 to (352.0, 342.0)
+ali d5750.00 sea #0 2536043G 50staff 53hull 1203:1203 SAIL 2 left 136
+ali d5751.00 sea #0 2536043G 50staff 53hull 1152:1152 SAIL 2 left 94
+ali d5752.00 sea #0 2536043G 50staff 53hull 1101:1101 SAIL 2 left 57
+ali d5753.00 sea #0 2536043G 50staff 53hull 1050:1050 SAIL 2 left 22
+ali d5753.24 sea #0 2536043G 50staff 53hull 1050:1050 NOTICE PortDockConfirm 停靠
+ali d5753.25 istanbul #2 2536043G 50staff 53hull 1050:1050 DOCK 2 frames 1629 ticks 204
+ali d5753.25 istanbul_room #2 2536043G 50staff 53hull 1050:1050 EVENT safa_home_00 #9 拉迪娅　阿里，快进来！
+怎么样，见到萨法了吗？
+那太好了！
+听你这么一说，我眼泪都快
+ali d5753.25 istanbul_room #2 2536043G 50staff 53hull 1050:1050 SAVE safa_home
+ali d5753.26 istanbul_room #2 2536043G 50staff 53hull 1050:1050 EVENT thirty_00 #10 职员　奥斯曼帝国已有三十座同盟港。伊斯坦布尔的银行里有人等你。
+ali d5753.26 istanbul_room #2 2536043G 50staff 53hull 1050:1050 SAVE thirty
+ali d5753.27 istanbul_room #2 2536043G 50staff 53hull 1050:1050 EVENT transfer_00 #10 拉迪诺　阿里大人，您可来了！
+还好，还赶得上。
+我接了调令，
+这就要去威尼斯总行任职
+ali d5753.27 istanbul_room #2 2536043G 50staff 53hull 1050:1050 SAVE transfer
+ali d5753.31 sea #0 2535543G 50staff 53hull 1249:1249 DEPART 2 to 14 MD true stores 500
+ali d5753.31 sea #0 2535543G 50staff 53hull 1249:1249 ROUTE 152 to (286.0, 338.0)
+ali d5754.00 sea #0 2535543G 50staff 53hull 1198:1198 SAIL 14 left 140
+ali d5755.00 sea #0 2535543G 50staff 53hull 1147:1147 SAIL 14 left 108
+ali d5756.00 sea #0 2535543G 50staff 53hull 1096:1096 SAIL 14 left 65
+ali d5757.00 sea #0 2535543G 50staff 53hull 1045:1045 SAIL 14 left 32
+ali d5757.12 sea #0 2535543G 50staff 53hull 1045:1045 NOTICE SightingReport 继续
+ali d5757.37 sea #0 2535543G 50staff 53hull 1045:1045 NOTICE PortDockConfirm 停靠
+ali d5757.38 port_14 #14 2535543G 50staff 53hull 1045:1045 DOCK 14 frames 1586 ticks 199
+ali d5757.38 port_14_room #14 2524293G 50staff 53hull 1045:1045 ALLY 14 75 total 42 fame 23635
+ali d5757.41 sea #0 2523773G 50staff 53hull 1254:1254 DEPART 14 to 13 MD true stores 520
+ali d5757.41 sea #0 2523773G 50staff 53hull 1254:1254 ROUTE 46 to (258.0, 320.0)
+ali d5758.00 sea #0 2523773G 50staff 53hull 1203:1203 SAIL 13 left 42
+ali d5759.00 sea #0 2523773G 50staff 53hull 1152:1152 SAIL 13 left 10
+ali d5759.11 sea #0 2523773G 50staff 53hull 1152:1152 NOTICE PortDockConfirm 停靠
+ali d5759.12 port_13 #13 2523773G 50staff 53hull 1152:1152 DOCK 13 frames 531 ticks 67
+ali d5759.12 port_13_room #13 2475673G 50staff 53hull 1152:1152 ALLY 13 65 total 42 fame 23635
+ali d5759.13 port_13_room #13 2475673G 50staff 53hull 1152:1152 EVENT assignment_00 #11 拉迪诺　阿里大人，多谢您捎我这一程。
+这趟航行，我怕是一辈子也忘不了。
+既然到了总行
+ali d5759.13 port_13_room #13 2475673G 50staff 53hull 1152:1152 EVENT accept_assignment_00 #11 阿里　好，我接了。
+ali d5759.16 port_13 #13 2475673G 50staff 53hull 1152:1152 SAVE assignment
+ali d5759.16 port_13_room #13 2475673G 50staff 53hull 1152:1152 EVENT venice_departure_00 #12 萨利姆　阿里，上哪儿去找皮耶特罗先生？
+你有眉目吗？
+ali d5759.16 port_13_room #13 2475673G 50staff 53hull 1152:1152 SAVE venice_departure
+ali d5759.17 sea #0 2475388G 50staff 53hull 1251:1251 DEPART 13 to 11 MD true stores 285
+ali d5759.17 sea #0 2475388G 50staff 53hull 1251:1251 ROUTE 110 to (272.0, 376.0)
+ali d5760.00 sea #0 2475388G 50staff 53hull 1200:1200 SAIL 11 left 83
+ali d5761.00 sea #0 2475388G 50staff 53hull 1149:1149 SAIL 11 left 43
+ali d5762.00 sea #0 2475388G 50staff 53hull 1098:1098 SAIL 11 left 2
+ali d5762.01 sea #0 2475388G 50staff 53hull 1098:1098 NOTICE PortDockConfirm 停靠
+ali d5762.02 port_11 #11 2475388G 50staff 53hull 1098:1098 DOCK 11 frames 1029 ticks 129
+ali d5762.03 sea #0 2474968G 50staff 53hull 1257:1257 DEPART 11 to 26 MD true stores 420
+ali d5762.03 sea #0 2474968G 50staff 53hull 1257:1257 ROUTE 156 to (144.0, 382.0)
+ali d5763.00 sea #0 2474948G 50staff 53hull 1206:1206 SAIL 26 left 124
+ali d5763.00 sea #0 2474948G 50staff 53hull 1206:1206 NOTICE MonthlyPay 继续
+ali d5764.00 sea #0 2474948G 50staff 53hull 1155:1155 SAIL 26 left 82
+ali d5765.00 sea #0 2474948G 50staff 53hull 1104:1104 SAIL 26 left 39
+ali d5765.43 sea #0 2474948G 50staff 53hull 1104:1104 NOTICE PortDockConfirm 停靠
+ali d5765.44 port_26 #26 2474948G 50staff 53hull 1104:1104 DOCK 26 frames 1476 ticks 185
+ali d5765.45 sea #0 2474548G 50staff 53hull 1253:1253 DEPART 26 to 0 MD true stores 400
+ali d5765.45 sea #0 2474548G 50staff 53hull 1253:1253 ROUTE 54 to (118.0, 358.0)
+ali d5766.00 sea #0 2474548G 50staff 53hull 1202:1202 SAIL 0 left 53
+ali d5767.00 sea #0 2474548G 50staff 53hull 1151:1151 SAIL 0 left 16
+ali d5767.24 sea #0 2474548G 50staff 53hull 1151:1151 NOTICE PortDockConfirm 停靠
+ali d5767.25 lisbon #0 2474548G 50staff 53hull 1151:1151 DOCK 0 frames 602 ticks 76
+ali d5767.25 lisbon_room #0 2474548G 50staff 53hull 1151:1151 EVENT duchess_00 #13 管家马尔科　敢问阁下到府上来，有何贵干？
+ali d5767.25 lisbon_room #0 2574548G 50staff 53hull 1151:1151 SAVE duchess
+ali d5767.28 lisbon_room #0 2574548G 50staff 53hull 1151:1151 EVENT sakai_00 #14 萨利姆　黄金之国啊……
+北纬35度，东经135度。这一趟可够远的！
+ali d5767.28 lisbon_room #0 2574548G 50staff 53hull 1151:1151 SAVE sakai
+ali d5767.30 sea #0 2574263G 50staff 53hull 1250:1250 DEPART 0 to 57 MD true stores 285
+ali d5767.30 sea #0 2574263G 50staff 53hull 1250:1250 ROUTE 86 to (76.0, 402.0)
+ali d5768.00 sea #0 2574263G 50staff 53hull 1199:1199 SAIL 57 left 71
+ali d5769.00 sea #0 2574263G 50staff 53hull 1148:1148 SAIL 57 left 30
+ali d5769.30 sea #0 2574263G 50staff 53hull 1148:1148 NOTICE PortDockConfirm 停靠
+ali d5769.31 madeira #57 2574263G 50staff 53hull 1148:1148 DOCK 57 frames 771 ticks 97
+ali d5769.31 madeira_room #57 2556263G 50staff 53hull 1148:1148 ALLY 57 75 total 43 fame 24105
+ali d5769.37 sea #0 2555959G 50staff 53hull 1257:1257 DEPART 57 to 58 MD true stores 304
+ali d5769.37 sea #0 2555959G 50staff 53hull 1257:1257 ROUTE 36 to (76.0, 438.0)
+ali d5770.00 sea #0 2555959G 50staff 53hull 1206:1206 SAIL 58 left 27
+ali d5770.26 sea #0 2555959G 50staff 53hull 1206:1206 NOTICE PortDockConfirm 停靠
+ali d5770.27 port_58 #58 2555959G 50staff 53hull 1206:1206 DOCK 58 frames 299 ticks 38
+ali d5770.27 port_58_room #58 2549209G 50staff 53hull 1206:1206 ALLY 58 75 total 44 fame 24275
+ali d5770.32 sea #0 2549019G 50staff 53hull 1255:1255 DEPART 58 to 62 MD true stores 190
+ali d5770.32 sea #0 2549019G 50staff 53hull 1255:1255 ROUTE 65 to (68.0, 494.0)
+ali d5771.00 sea #0 2549019G 50staff 53hull 1204:1204 SAIL 62 left 51
+ali d5772.00 sea #0 2549019G 50staff 53hull 1153:1153 SAIL 62 left 5
+ali d5772.04 sea #0 2549019G 50staff 53hull 1153:1153 NOTICE PortDockConfirm 停靠
+ali d5772.05 port_62 #62 2549019G 50staff 53hull 1153:1153 DOCK 62 frames 546 ticks 69
+ali d5772.08 port_62_room #62 2534019G 50staff 53hull 1153:1153 ALLY 62 75 total 45 fame 24660
+ali d5772.11 sea #0 2533734G 50staff 53hull 1252:1252 DEPART 62 to 63 MD true stores 285
+ali d5772.11 sea #0 2533734G 50staff 53hull 1252:1252 ROUTE 50 to (70.0, 538.0)
+ali d5772.28 sea #0 2533734G 50staff 52hull 1252:1252 NOTICE StormHit 使用圣香油（余 3 瓶）
+ali d5773.00 sea #0 2533734G 50staff 52hull 1201:1201 SAIL 63 left 16
+ali d5773.15 sea #0 2533734G 50staff 52hull 1201:1201 NOTICE PortDockConfirm 停靠
+ali d5773.16 port_63 #63 2533734G 50staff 52hull 1201:1201 DOCK 63 frames 419 ticks 53
+ali d5773.16 port_63_room #63 2528109G 50staff 52hull 1201:1201 ALLY 63 75 total 46 fame 24795
+ali d5773.18 sea #0 2527909G 50staff 52hull 1250:1250 DEPART 63 to 60 MD true stores 200
+ali d5773.18 sea #0 2527909G 50staff 52hull 1250:1250 ROUTE 16 to (76.0, 548.0)
+ali d5773.35 sea #0 2527909G 50staff 52hull 1250:1250 NOTICE PortDockConfirm 停靠
+ali d5773.36 port_60 #60 2527909G 50staff 52hull 1250:1250 DOCK 60 frames 131 ticks 18
+ali d5773.36 port_60_room #60 2521534G 50staff 52hull 1250:1250 ALLY 60 75 total 47 fame 24980
+ali d5773.40 sea #0 2521434G 50staff 52hull 1249:1249 DEPART 60 to 65 MD true stores 100
+ali d5773.40 sea #0 2521434G 50staff 52hull 1249:1249 ROUTE 127 to (148.0, 596.0)
+ali d5774.00 sea #0 2521434G 50staff 52hull 1198:1198 SAIL 65 left 120
+ali d5775.00 sea #0 2521434G 50staff 52hull 1147:1147 SAIL 65 left 74
+ali d5776.00 sea #0 2521434G 50staff 52hull 1096:1096 SAIL 65 left 34
+ali d5776.40 sea #0 2521434G 50staff 52hull 1096:1096 NOTICE PortDockConfirm 停靠
+ali d5776.41 port_65 #65 2521434G 50staff 52hull 1096:1096 DOCK 65 frames 1157 ticks 145
+ali d5777.08 port_65_room #65 2514684G 50staff 52hull 1096:1096 ALLY 65 75 total 48 fame 25145
+ali d5777.13 sea #0 2514264G 50staff 52hull 1255:1255 DEPART 65 to 59 MD true stores 420
+ali d5777.13 sea #0 2514264G 50staff 52hull 1255:1255 ROUTE 19 to (162.0, 598.0)
+ali d5777.13 sea #0 2514264G 50staff 52hull 1255:1255 SAIL 59 left 19
+ali d5777.34 sea #0 2514264G 50staff 52hull 1255:1255 NOTICE PortDockConfirm 停靠
+ali d5777.35 port_59 #59 2514264G 50staff 52hull 1255:1255 DOCK 59 frames 170 ticks 22
+ali d5777.35 port_59_room #59 2498514G 50staff 52hull 1255:1255 ALLY 59 75 total 49 fame 25545
+ali d5777.40 sea #0 2498414G 50staff 52hull 1254:1254 DEPART 59 to 61 MD true stores 100
+ali d5777.40 sea #0 2498414G 50staff 52hull 1254:1254 ROUTE 197 to (254.0, 702.0)
+ali d5778.00 sea #0 2498414G 50staff 52hull 1203:1203 SAIL 61 left 190
+ali d5779.00 sea #0 2498414G 50staff 52hull 1152:1152 SAIL 61 left 144
+ali d5780.00 sea #0 2498414G 50staff 52hull 1101:1101 SAIL 61 left 108
+ali d5781.00 sea #0 2498414G 50staff 52hull 1050:1050 SAIL 61 left 71
+ali d5782.00 sea #0 2498414G 50staff 52hull 999:999 SAIL 61 left 29
+ali d5782.30 sea #0 2498414G 50staff 52hull 999:999 NOTICE PortDockConfirm 停靠
+ali d5782.31 port_61 #61 2498414G 50staff 52hull 999:999 DOCK 61 frames 1847 ticks 231
+ali d5782.31 port_61_room #61 2491664G 50staff 52hull 999:999 ALLY 61 75 total 50 fame 25710
+ali d5782.31 port_61_room #61 2491664G 50staff 52hull 999:999 SAVE eastbound61
+ali d5782.34 sea #0 2491075G 50staff 52hull 1258:1258 DEPART 61 to 102 MD true stores 589
+ali d5782.34 sea #0 2491075G 50staff 52hull 1258:1258 ROUTE 215 to (286.0, 862.0)
+ali d5783.00 sea #0 2491075G 50staff 52hull 1207:1207 SAIL 102 left 205
+ali d5784.00 sea #0 2491075G 50staff 52hull 1156:1156 SAIL 102 left 168
+ali d5785.00 sea #0 2491075G 50staff 52hull 1105:1105 SAIL 102 left 134
+ali d5786.00 sea #0 2491075G 50staff 52hull 1054:1054 SAIL 102 left 101
+ali d5787.00 sea #0 2491075G 50staff 52hull 1003:1003 SAIL 102 left 67
+ali d5788.00 sea #0 2491075G 50staff 52hull 952:952 SAIL 102 left 30
+ali d5788.33 sea #0 2491075G 50staff 52hull 952:952 NOTICE PortDockConfirm 停靠
+ali d5788.34 regional_pier #102 2491075G 50staff 52hull 952:952 DOCK 102 frames 2291 ticks 288
+ali d5788.34 sea #0 2490375G 50staff 52hull 1251:1251 DEPART 102 to 66 MD true stores 700
+ali d5788.34 sea #0 2490375G 50staff 52hull 1251:1251 ROUTE 224 to (390.0, 762.0)
+ali d5789.00 sea #0 2490375G 50staff 52hull 1200:1200 SAIL 66 left 213
+ali d5790.00 sea #0 2490375G 50staff 52hull 1149:1149 SAIL 66 left 166
+ali d5791.00 sea #0 2490375G 50staff 52hull 1098:1098 SAIL 66 left 119
+ali d5792.00 sea #0 2490375G 50staff 52hull 1047:1047 SAIL 66 left 76
+ali d5793.00 sea #0 2490375G 50staff 52hull 996:996 SAIL 66 left 34
+ali d5793.42 sea #0 2490375G 50staff 52hull 996:996 NOTICE PortDockConfirm 停靠
+ali d5793.43 port_66 #66 2490375G 50staff 52hull 996:996 DOCK 66 frames 1986 ticks 249
+ali d5794.08 port_66_room #66 2461105G 50staff 52hull 996:996 ALLY 66 75 total 51 fame 26500
+ali d5794.14 sea #0 2460485G 50staff 52hull 1255:1255 DEPART 66 to 71 MD true stores 620
+ali d5794.14 sea #0 2460485G 50staff 52hull 1255:1255 ROUTE 25 to (402.0, 749.0)
+ali d5794.14 sea #0 2460485G 50staff 52hull 1255:1255 SAIL 71 left 25
+ali d5794.44 sea #0 2460485G 50staff 52hull 1255:1255 NOTICE PortDockConfirm 停靠
+ali d5794.45 port_71 #71 2460485G 50staff 52hull 1255:1255 DOCK 71 frames 243 ticks 31
+ali d5795.08 port_71_room #71 2455985G 50staff 52hull 1255:1255 ALLY 71 75 total 52 fame 26620
+ali d5795.13 sea #0 2455885G 50staff 52hull 1254:1254 DEPART 71 to 70 MD true stores 100
+ali d5795.13 sea #0 2455885G 50staff 52hull 1254:1254 ROUTE 35 to (422.0, 734.0)
+ali d5795.13 sea #0 2455885G 50staff 52hull 1254:1254 SAIL 70 left 35
+ali d5796.00 sea #0 2455885G 50staff 52hull 1203:1203 SAIL 70 left 8
+ali d5796.09 sea #0 2455885G 50staff 52hull 1203:1203 NOTICE PortDockConfirm 停靠
+ali d5796.10 port_70 #70 2455885G 50staff 52hull 1203:1203 DOCK 70 frames 357 ticks 45
+ali d5796.10 port_70_room #70 2442385G 50staff 52hull 1203:1203 ALLY 70 75 total 53 fame 26960
+ali d5796.14 sea #0 2442185G 50staff 52hull 1252:1252 DEPART 70 to 69 MD true stores 200
+ali d5796.14 sea #0 2442185G 50staff 52hull 1252:1252 ROUTE 76 to (416.0, 670.0)
+ali d5797.00 sea #0 2442185G 50staff 52hull 1201:1201 SAIL 69 left 46
+ali d5798.00 sea #0 2442185G 50staff 52hull 1150:1150 SAIL 69 left 2
+ali d5798.01 sea #0 2442185G 50staff 52hull 1150:1150 NOTICE PortDockConfirm 停靠
+ali d5798.02 port_69 #69 2442185G 50staff 52hull 1150:1150 DOCK 69 frames 667 ticks 84
+ali d5798.08 port_69_room #69 2413685G 50staff 52hull 1150:1150 ALLY 69 75 total 54 fame 27730
+ali d5798.13 sea #0 2413385G 50staff 52hull 1249:1249 DEPART 69 to 67 MD true stores 300
+ali d5798.13 sea #0 2413385G 50staff 52hull 1249:1249 ROUTE 12 to (420.0, 662.0)
+ali d5798.26 sea #0 2413385G 50staff 52hull 1249:1249 NOTICE PortDockConfirm 停靠
+ali d5798.27 port_67 #67 2413385G 50staff 52hull 1249:1249 DOCK 67 frames 106 ticks 14
+ali d5798.27 port_67_room #67 2385635G 50staff 52hull 1249:1249 ALLY 67 75 total 55 fame 28460
+ali d5798.30 sea #0 2385515G 50staff 52hull 1258:1258 DEPART 67 to 68 MD true stores 120
+ali d5798.30 sea #0 2385515G 50staff 52hull 1258:1258 ROUTE 83 to (456.0, 615.0)
+ali d5799.00 sea #0 2385515G 50staff 52hull 1207:1207 SAIL 68 left 67
+ali d5800.00 sea #0 2385515G 50staff 52hull 1156:1156 SAIL 68 left 24
+ali d5800.25 sea #0 2385515G 50staff 52hull 1156:1156 NOTICE PortDockConfirm 停靠
+ali d5800.26 port_68 #68 2385515G 50staff 52hull 1156:1156 DOCK 68 frames 733 ticks 92
+ali d5800.26 port_68_room #68 2378765G 50staff 52hull 1156:1156 ALLY 68 75 total 56 fame 28620
+ali d5800.32 sea #0 2378465G 50staff 52hull 1255:1255 DEPART 68 to 72 MD true stores 300
+ali d5800.32 sea #0 2378465G 50staff 52hull 1255:1255 ROUTE 135 to (460.0, 540.0)
+ali d5801.00 sea #0 2378465G 50staff 52hull 1204:1204 SAIL 72 left 122
+ali d5802.00 sea #0 2378465G 50staff 52hull 1153:1153 SAIL 72 left 79
+ali d5803.00 sea #0 2378465G 50staff 52hull 1102:1102 SAIL 72 left 34
+ali d5803.29 sea #0 2378465G 50staff 52hull 1102:1102 NOTICE SightingReport 继续
+ali d5803.40 sea #0 2378465G 50staff 52hull 1102:1102 NOTICE PortDockConfirm 停靠
+ali d5803.41 port_72 #72 2378465G 50staff 52hull 1102:1102 DOCK 72 frames 1219 ticks 153
+ali d5804.08 port_72_room #72 2362715G 50staff 52hull 1102:1102 ALLY 72 75 total 57 fame 29090
+ali d5804.08 port_72_room #72 2362715G 50staff 52hull 1102:1102 SAVE eastbound72
+ali d5804.12 sea #0 2362315G 50staff 52hull 1251:1251 DEPART 72 to 81 MD true stores 400
+ali d5804.12 sea #0 2362315G 50staff 52hull 1251:1251 ROUTE 196 to (576.0, 460.0)
+ali d5804.12 sea #0 2362315G 50staff 52hull 1251:1251 SAIL 81 left 196
+ali d5805.00 sea #0 2362315G 50staff 52hull 1200:1200 SAIL 81 left 163
+ali d5806.00 sea #0 2362315G 50staff 52hull 1149:1149 SAIL 81 left 117
+ali d5807.00 sea #0 2362315G 50staff 52hull 1098:1098 SAIL 81 left 73
+ali d5808.00 sea #0 2362315G 50staff 52hull 1047:1047 SAIL 81 left 37
+ali d5808.24 sea #0 2362315G 50staff 52hull 1047:1047 NOTICE SightingReport 继续
+ali d5808.29 sea #0 2362315G 50staff 52hull 1047:1047 NOTICE SightingReport 继续
+ali d5808.44 sea #0 2362315G 50staff 52hull 1047:1047 NOTICE PortDockConfirm 停靠
+ali d5808.45 port_81 #81 2362315G 50staff 52hull 1047:1047 DOCK 81 frames 1800 ticks 225
+ali d5809.08 port_81_room #81 2356690G 50staff 52hull 1047:1047 ALLY 81 75 total 58 fame 29245
+ali d5809.13 sea #0 2356196G 50staff 52hull 1256:1256 DEPART 81 to 85 MD true stores 494
+ali d5809.13 sea #0 2356196G 50staff 52hull 1256:1256 ROUTE 121 to (620.0, 536.0)
+ali d5809.13 sea #0 2356196G 50staff 52hull 1256:1256 SAIL 85 left 121
+ali d5810.00 sea #0 2356196G 50staff 52hull 1205:1205 SAIL 85 left 92
+ali d5811.00 sea #0 2356196G 50staff 52hull 1154:1154 SAIL 85 left 56
+ali d5812.00 sea #0 2356196G 50staff 52hull 1103:1103 SAIL 85 left 11
+ali d5812.01 sea #0 2356196G 50staff 52hull 1103:1103 NOTICE SightingReport 继续
+ali d5812.09 sea #0 2356196G 50staff 52hull 1103:1103 NOTICE PortDockConfirm 停靠
+ali d5812.10 port_85 #85 2356196G 50staff 52hull 1103:1103 DOCK 85 frames 1125 ticks 141
+ali d5812.10 port_85_room #85 2315696G 50staff 52hull 1103:1103 ALLY 85 75 total 59 fame 30345
+ali d5812.16 port_85_room #85 2312696G 50staff 52hull 1103:1103 OIL 5
+ali d5812.21 sea #0 2312296G 50staff 52hull 1252:1252 DEPART 85 to 92 MD true stores 400
+ali d5812.21 sea #0 2312296G 50staff 52hull 1252:1252 ROUTE 22 to (626.0, 552.0)
+ali d5812.26 sea #0 2312296G 50staff 52hull 1252:1252 NOTICE SightingReport 继续
+ali d5812.38 sea #0 2312296G 50staff 52hull 1252:1252 NOTICE SightingReport 继续
+ali d5812.47 sea #0 2312296G 50staff 52hull 1252:1252 NOTICE PortDockConfirm 停靠
+ali d5813.00 port_92 #92 2312296G 50staff 52hull 1252:1252 DOCK 92 frames 212 ticks 27
+ali d5813.08 port_92_room #92 2272546G 50staff 52hull 1252:1252 ALLY 92 75 total 60 fame 31435
+ali d5813.12 sea #0 2272451G 50staff 52hull 1251:1251 DEPART 92 to 82 MD true stores 95
+ali d5813.12 sea #0 2272451G 50staff 52hull 1251:1251 ROUTE 14 to (630.0, 562.0)
+ali d5813.12 sea #0 2272451G 50staff 52hull 1251:1251 SAIL 82 left 14
+ali d5813.28 sea #0 2272451G 50staff 52hull 1251:1251 NOTICE PortDockConfirm 停靠
+ali d5813.29 port_82 #82 2272451G 50staff 52hull 1251:1251 DOCK 82 frames 131 ticks 17
+ali d5813.29 port_82_room #82 2262701G 50staff 52hull 1251:1251 ALLY 82 75 total 61 fame 31685
+ali d5813.32 sea #0 2262601G 50staff 52hull 1250:1250 DEPART 82 to 83 MD true stores 100
+ali d5813.32 sea #0 2262601G 50staff 52hull 1250:1250 ROUTE 41 to (658.0, 575.0)
+ali d5814.00 sea #0 2262601G 50staff 52hull 1199:1199 SAIL 83 left 29
+ali d5814.18 sea #0 2262601G 50staff 52hull 1199:1199 NOTICE SightingReport 继续
+ali d5814.28 sea #0 2262601G 50staff 52hull 1199:1199 NOTICE PortDockConfirm 停靠
+ali d5814.29 port_83 #83 2262601G 50staff 52hull 1199:1199 DOCK 83 frames 357 ticks 45
+ali d5814.29 port_83_room #83 2249101G 50staff 52hull 1199:1199 ALLY 83 75 total 62 fame 32075
+ali d5814.33 sea #0 2248892G 50staff 52hull 1258:1258 DEPART 83 to 90 MD true stores 209
+ali d5814.33 sea #0 2248892G 50staff 52hull 1258:1258 ROUTE 129 to (758.0, 604.0)
+ali d5815.00 sea #0 2248892G 50staff 52hull 1207:1207 SAIL 90 left 121
+ali d5816.00 sea #0 2248892G 50staff 52hull 1156:1156 SAIL 90 left 86
+ali d5817.00 sea #0 2248892G 50staff 52hull 1105:1105 SAIL 90 left 45
+ali d5817.38 sea #0 2248892G 50staff 52hull 1105:1105 NOTICE SightingReport 继续
+ali d5818.00 sea #0 2248892G 50staff 52hull 1054:1054 SAIL 90 left 3
+ali d5818.01 sea #0 2248892G 50staff 52hull 1054:1054 NOTICE PortDockConfirm 停靠
+ali d5818.02 port_90 #90 2248892G 50staff 52hull 1054:1054 DOCK 90 frames 1289 ticks 161
+ali d5818.08 port_90_room #90 2246267G 50staff 52hull 1054:1054 ALLY 90 75 total 63 fame 32150
+ali d5818.11 sea #0 2245767G 50staff 52hull 1253:1253 DEPART 90 to 86 MD true stores 500
+ali d5818.11 sea #0 2245767G 50staff 52hull 1253:1253 ROUTE 95 to (784.0, 607.0)
+ali d5819.00 sea #0 2245767G 50staff 52hull 1202:1202 SAIL 86 left 61
+ali d5820.00 sea #0 2245767G 50staff 52hull 1151:1151 SAIL 86 left 22
+ali d5820.06 sea #0 2245767G 50staff 52hull 1151:1151 NOTICE SightingReport 继续
+ali d5820.24 sea #0 2245767G 50staff 52hull 1151:1151 NOTICE PortDockConfirm 停靠
+ali d5820.25 port_86 #86 2245767G 50staff 52hull 1151:1151 DOCK 86 frames 874 ticks 110
+ali d5820.25 port_86_room #86 2239017G 50staff 52hull 1151:1151 ALLY 86 75 total 64 fame 32335
+ali d5820.25 port_86_room #86 2239017G 50staff 52hull 1151:1151 SAVE eastbound86
+ali d5820.27 sea #0 2238717G 50staff 52hull 1250:1250 DEPART 86 to 96 MD true stores 300
+ali d5820.27 sea #0 2238717G 50staff 52hull 1250:1250 ROUTE 223 to (812.0, 484.0)
+ali d5821.00 sea #0 2238717G 50staff 52hull 1199:1199 SAIL 96 left 208
+ali d5821.19 sea #0 2238717G 50staff 52hull 1199:1199 NOTICE SightingReport 继续
+ali d5822.00 sea #0 2238717G 50staff 52hull 1148:1148 SAIL 96 left 176
+ali d5823.00 sea #0 2238717G 50staff 52hull 1097:1097 SAIL 96 left 147
+ali d5824.00 sea #0 2238697G 50staff 52hull 1046:1046 SAIL 96 left 106
+ali d5824.00 sea #0 2238697G 50staff 52hull 1046:1046 NOTICE MonthlyPay 继续
+ali d5825.00 sea #0 2238697G 50staff 52hull 995:995 SAIL 96 left 66
+ali d5826.00 sea #0 2238697G 50staff 52hull 944:944 SAIL 96 left 25
+ali d5826.00 sea #0 2238697G 50staff 52hull 944:944 NOTICE SightingReport 继续
+ali d5826.08 sea #0 2238697G 50staff 52hull 944:944 NOTICE SightingReport 继续
+ali d5826.26 sea #0 2238697G 50staff 52hull 944:944 NOTICE PortDockConfirm 停靠
+ali d5826.27 port_96 #96 2238697G 50staff 52hull 944:944 DOCK 96 frames 2301 ticks 288
+ali d5826.27 port_96_room #96 2216197G 50staff 52hull 944:944 ALLY 96 75 total 65 fame 32975
+ali d5826.29 sea #0 2215477G 50staff 52hull 1253:1253 DEPART 96 to 95 MD true stores 720
+ali d5826.29 sea #0 2215477G 50staff 52hull 1253:1253 ROUTE 96 to (864.0, 474.0)
+ali d5827.00 sea #0 2215477G 50staff 52hull 1202:1202 SAIL 95 left 83
+ali d5828.00 sea #0 2215477G 50staff 52hull 1151:1151 SAIL 95 left 55
+ali d5828.34 sea #0 2215477G 50staff 52hull 1151:1151 NOTICE SightingReport 继续
+ali d5829.00 sea #0 2215477G 50staff 52hull 1100:1100 SAIL 95 left 13
+ali d5829.12 sea #0 2215477G 50staff 52hull 1100:1100 NOTICE PortDockConfirm 停靠
+ali d5829.13 port_95 #95 2215477G 50staff 52hull 1100:1100 DOCK 95 frames 1021 ticks 128
+ali d5829.13 port_95_room #95 2179477G 50staff 52hull 1100:1100 ALLY 95 75 total 66 fame 33945
+ali d5829.17 sea #0 2179097G 50staff 52hull 1249:1249 DEPART 95 to 94 MD true stores 380
+ali d5829.17 sea #0 2179097G 50staff 52hull 1249:1249 ROUTE 58 to (896.0, 454.0)
+ali d5830.00 sea #0 2179097G 50staff 52hull 1198:1198 SAIL 94 left 34
+ali d5830.11 sea #0 2179097G 50staff 52hull 1198:1198 NOTICE SightingReport 继续
+ali d5830.12 sea #0 2179097G 50staff 52hull 1198:1198 NOTICE SightingReport 继续
+ali d5830.32 sea #0 2179097G 50staff 52hull 1198:1198 NOTICE SightingReport 继续
+ali d5830.36 sea #0 2179097G 50staff 52hull 1198:1198 NOTICE PortDockConfirm 停靠
+ali d5830.37 port_94 #94 2179097G 50staff 52hull 1198:1198 DOCK 94 frames 541 ticks 68
+ali d5830.37 port_94_room #94 2140097G 50staff 52hull 1198:1198 ALLY 94 75 total 67 fame 35035
+ali d5830.42 sea #0 2139877G 50staff 52hull 1257:1257 DEPART 94 to 97 MD true stores 220
+ali d5830.42 sea #0 2139877G 50staff 52hull 1257:1257 ROUTE 216 to (840.0, 386.0)
+ali d5831.00 sea #0 2139877G 50staff 52hull 1206:1206 SAIL 97 left 212
+ali d5832.00 sea #0 2139877G 50staff 52hull 1155:1155 SAIL 97 left 168
+ali d5833.00 sea #0 2139877G 50staff 52hull 1104:1104 SAIL 97 left 122
+ali d5833.13 sea #0 2139877G 50staff 52hull 1104:1104 NOTICE SightingReport 继续
+ali d5834.00 sea #0 2139877G 50staff 52hull 1053:1053 SAIL 97 left 76
+ali d5835.00 sea #0 2139877G 50staff 52hull 1002:1002 SAIL 97 left 37
+ali d5835.08 sea #0 2139877G 50staff 52hull 1002:1002 NOTICE SightingReport 继续
+ali d5835.23 sea #0 2139877G 50staff 52hull 1002:1002 NOTICE SightingReport 继续
+ali d5835.41 sea #0 2139877G 50staff 52hull 1002:1002 NOTICE PortDockConfirm 停靠
+ali d5835.42 port_97 #97 2139877G 50staff 52hull 1002:1002 DOCK 97 frames 1908 ticks 240
+ali d5836.08 port_97_room #97 2096377G 50staff 52hull 1002:1002 ALLY 97 75 total 68 fame 35895
+ali d5836.11 sea #0 2095807G 50staff 52hull 1251:1251 DEPART 97 to 99 MD true stores 570
+ali d5836.11 sea #0 2095807G 50staff 52hull 1251:1251 ROUTE 182 to (954.0, 402.0)
+ali d5836.11 sea #0 2095807G 50staff 52hull 1251:1251 SAIL 99 left 182
+ali d5837.00 sea #0 2095807G 50staff 52hull 1200:1200 SAIL 99 left 151
+ali d5838.00 sea #0 2095807G 50staff 52hull 1149:1149 SAIL 99 left 105
+ali d5839.00 sea #0 2095807G 50staff 52hull 1098:1098 SAIL 99 left 65
+ali d5840.00 sea #0 2095807G 50staff 52hull 1047:1047 SAIL 99 left 27
+ali d5840.17 sea #0 2095807G 50staff 52hull 1047:1047 NOTICE SightingReport 继续
+ali d5840.30 sea #0 2095807G 50staff 52hull 1047:1047 NOTICE PortDockConfirm 停靠
+ali d5840.31 nagasaki #99 2095807G 50staff 52hull 1047:1047 DOCK 99 frames 1693 ticks 212
+ali d5840.31 nagasaki_room #99 2080057G 50staff 52hull 1047:1047 ALLY 99 75 total 69 fame 36325
+ali d5840.34 nagasaki_room #99 2080057G 50staff 52hull 1047:1047 EVENT nagasaki_tip_00 #15 阿里　劳驾，您认不认得一个冒险家，
+叫皮耶特罗？
+ali d5840.34 nagasaki_room #99 2080057G 50staff 52hull 1047:1047 SAVE nagasaki_tip
+ali d5840.37 nagasaki_room #99 2080057G 50staff 52hull 1047:1047 EVENT nagasaki_pier_00 #15 萨利姆　皮耶特罗会在堺港吗？
+管他呢，先去看看！
+ali d5840.39 sea #0 2079537G 50staff 52hull 1256:1256 DEPART 99 to 98 MD true stores 520
+ali d5840.39 sea #0 2079537G 50staff 52hull 1256:1256 ROUTE 86 to (994.0, 390.0)
+ali d5841.00 sea #0 2079537G 50staff 52hull 1205:1205 SAIL 98 left 81
+ali d5842.00 sea #0 2079537G 50staff 52hull 1154:1154 SAIL 98 left 44
+ali d5842.16 sea #0 2079537G 50staff 51hull 1154:1154 NOTICE StormHit 使用圣香油（余 5 瓶）
+ali d5842.36 sea #0 2079537G 50staff 51hull 1154:1154 NOTICE SightingReport 继续
+ali d5843.00 sea #0 2079537G 50staff 51hull 1103:1103 SAIL 98 left 3
+ali d5843.02 sea #0 2079537G 50staff 51hull 1103:1103 NOTICE PortDockConfirm 停靠
+ali d5843.03 sakai #98 2079537G 50staff 51hull 1103:1103 DOCK 98 frames 860 ticks 108
+ali d5843.03 sakai_room #98 2079537G 50staff 51hull 1103:1103 EVENT pietro_00 #15 阿里　劳驾，您认不认得一个冒险家，
+叫皮耶特罗？
+ali d5843.03 sakai_room #98 4179537G 50staff 51hull 1103:1103 SAVE pietro
+ali d5843.03 sakai_room #98 4179537G 50staff 51hull 1103:1103 WEST 37325
+ali d5843.06 sakai_room #98 4179537G 50staff 51hull 1103:1103 EVENT return_reminder_00 #16 萨利姆　快把皮耶特罗还的钱送回威尼斯总行吧。
+ali d5843.09 sea #0 4179137G 50staff 51hull 1252:1252 DEPART 98 to 99 MD true stores 400
+ali d5843.09 sea #0 4179137G 50staff 51hull 1252:1252 ROUTE 86 to (954.0, 402.0)
+ali d5844.00 sea #0 4179137G 50staff 51hull 1201:1201 SAIL 99 left 56
+ali d5845.00 sea #0 4179137G 50staff 51hull 1150:1150 SAIL 99 left 16
+ali d5845.15 sea #0 4179137G 50staff 51hull 1150:1150 NOTICE PortDockConfirm 停靠
+ali d5845.16 nagasaki #99 4179137G 50staff 51hull 1150:1150 DOCK 99 frames 820 ticks 103
+ali d5845.16 nagasaki_room #99 4179137G 50staff 51hull 1150:1150 EVENT return_reminder_00 #16 萨利姆　快把皮耶特罗还的钱送回威尼斯总行吧。
+ali d5845.17 sea #0 4178837G 50staff 51hull 1249:1249 DEPART 99 to 94 MD true stores 300
+ali d5845.17 sea #0 4178837G 50staff 51hull 1249:1249 ROUTE 110 to (896.0, 454.0)
+ali d5846.00 sea #0 4178837G 50staff 51hull 1198:1198 SAIL 94 left 90
+ali d5847.00 sea #0 4178837G 50staff 51hull 1147:1147 SAIL 94 left 62
+ali d5848.00 sea #0 4178837G 50staff 51hull 1096:1096 SAIL 94 left 21
+ali d5848.24 sea #0 4178837G 50staff 51hull 1096:1096 NOTICE PortDockConfirm 停靠
+ali d5848.25 port_94 #94 4178837G 50staff 51hull 1096:1096 DOCK 94 frames 1212 ticks 152
+ali d5848.25 port_94_room #94 4177837G 50staff 51hull 1096:1096 OIL 5
+ali d5848.29 sea #0 4177417G 50staff 51hull 1255:1255 DEPART 94 to 95 MD true stores 420
+ali d5848.29 sea #0 4177417G 50staff 51hull 1255:1255 ROUTE 58 to (864.0, 474.0)
+ali d5849.00 sea #0 4177417G 50staff 51hull 1204:1204 SAIL 95 left 49
+ali d5850.00 sea #0 4177417G 50staff 51hull 1153:1153 SAIL 95 left 16
+ali d5850.19 sea #0 4177417G 50staff 51hull 1153:1153 NOTICE PortDockConfirm 停靠
+ali d5850.20 port_95 #95 4177417G 50staff 51hull 1153:1153 DOCK 95 frames 690 ticks 87
+ali d5850.22 sea #0 4177132G 50staff 51hull 1252:1252 DEPART 95 to 86 MD true stores 285
+ali d5850.22 sea #0 4177132G 50staff 51hull 1252:1252 ROUTE 237 to (784.0, 607.0)
+ali d5851.00 sea #0 4177132G 50staff 51hull 1201:1201 SAIL 86 left 226
+ali d5852.00 sea #0 4177132G 50staff 51hull 1150:1150 SAIL 86 left 204
+ali d5853.00 sea #0 4177132G 50staff 51hull 1099:1099 SAIL 86 left 183
+ali d5854.00 sea #0 4177132G 50staff 51hull 1048:1048 SAIL 86 left 163
+ali d5855.00 sea #0 4177112G 50staff 51hull 997:997 SAIL 86 left 139
+ali d5855.00 sea #0 4177112G 50staff 51hull 997:997 NOTICE MonthlyPay 继续
+ali d5856.00 sea #0 4177112G 50staff 51hull 946:946 SAIL 86 left 109
+ali d5857.00 sea #0 4177112G 50staff 51hull 895:895 SAIL 86 left 82
+ali d5858.00 sea #0 4177112G 50staff 51hull 844:844 SAIL 86 left 54
+ali d5859.00 sea #0 4177112G 50staff 51hull 793:793 SAIL 86 left 23
+ali d5859.28 sea #0 4177112G 50staff 51hull 793:793 NOTICE PortDockConfirm 停靠
+ali d5859.29 port_86 #86 4177112G 50staff 51hull 793:793 DOCK 86 frames 3508 ticks 439
+ali d5859.30 sea #0 4176143G 50staff 51hull 1252:1252 DEPART 86 to 90 MD true stores 969
+ali d5859.30 sea #0 4176143G 50staff 51hull 1252:1252 ROUTE 95 to (758.0, 604.0)
+ali d5860.00 sea #0 4176143G 50staff 51hull 1201:1201 SAIL 90 left 80
+ali d5861.00 sea #0 4176143G 50staff 51hull 1150:1150 SAIL 90 left 38
+ali d5861.46 sea #0 4176143G 50staff 51hull 1150:1150 NOTICE PortDockConfirm 停靠
+ali d5861.47 port_90 #90 4176143G 50staff 51hull 1150:1150 DOCK 90 frames 899 ticks 113
+ali d5862.00 sea #0 4175843G 50staff 51hull 1249:1249 DEPART 90 to 83 MD true stores 300
+ali d5862.00 sea #0 4175843G 50staff 51hull 1249:1249 ROUTE 129 to (658.0, 575.0)
+ali d5862.00 sea #0 4175843G 50staff 51hull 1249:1249 SAIL 83 left 129
+ali d5863.00 sea #0 4175843G 50staff 51hull 1198:1198 SAIL 83 left 87
+ali d5863.24 sea #0 4175843G 50staff 49hull 1198:1198 NOTICE StormHit 使用圣香油（余 5 瓶）
+ali d5864.00 sea #0 4175843G 50staff 49hull 1147:1147 SAIL 83 left 47
+ali d5865.00 sea #0 4175843G 50staff 49hull 1096:1096 SAIL 83 left 8
+ali d5865.08 sea #0 4175843G 50staff 49hull 1096:1096 NOTICE PortDockConfirm 停靠
+ali d5865.09 port_83 #83 4175843G 50staff 49hull 1096:1096 DOCK 83 frames 1218 ticks 153
+ali d5865.11 sea #0 4175423G 50staff 49hull 1255:1255 DEPART 83 to 82 MD true stores 420
+ali d5865.11 sea #0 4175423G 50staff 49hull 1255:1255 ROUTE 41 to (630.0, 562.0)
+ali d5866.00 sea #0 4175423G 50staff 49hull 1204:1204 SAIL 82 left 14
+ali d5866.14 sea #0 4175423G 50staff 49hull 1204:1204 NOTICE PortDockConfirm 停靠
+ali d5866.15 port_82 #82 4175423G 50staff 49hull 1204:1204 DOCK 82 frames 410 ticks 52
+ali d5866.16 sea #0 4175233G 50staff 49hull 1253:1253 DEPART 82 to 92 MD true stores 190
+ali d5866.16 sea #0 4175233G 50staff 49hull 1253:1253 ROUTE 14 to (626.0, 552.0)
+ali d5866.33 sea #0 4175233G 50staff 49hull 1253:1253 NOTICE PortDockConfirm 停靠
+ali d5866.34 port_92 #92 4175233G 50staff 49hull 1253:1253 DOCK 92 frames 139 ticks 18
+ali d5866.37 sea #0 4175133G 50staff 49hull 1252:1252 DEPART 92 to 85 MD true stores 100
+ali d5866.37 sea #0 4175133G 50staff 49hull 1252:1252 ROUTE 22 to (620.0, 536.0)
+ali d5867.00 sea #0 4175133G 50staff 49hull 1201:1201 SAIL 85 left 13
+ali d5867.15 sea #0 4175133G 50staff 49hull 1201:1201 NOTICE PortDockConfirm 停靠
+ali d5867.16 port_85 #85 4175133G 50staff 49hull 1201:1201 DOCK 85 frames 210 ticks 27
+ali d5867.16 port_85_room #85 4174133G 50staff 49hull 1201:1201 OIL 5
+ali d5867.20 sea #0 4173933G 50staff 49hull 1250:1250 DEPART 85 to 68 MD true stores 200
+ali d5867.20 sea #0 4173933G 50staff 49hull 1250:1250 ROUTE 243 to (456.0, 615.0)
+ali d5868.00 sea #0 4173933G 50staff 49hull 1199:1199 SAIL 68 left 222
+ali d5869.00 sea #0 4173933G 50staff 49hull 1148:1148 SAIL 68 left 186
+ali d5870.00 sea #0 4173933G 50staff 49hull 1097:1097 SAIL 68 left 154
+ali d5871.00 sea #0 4173933G 50staff 49hull 1046:1046 SAIL 68 left 116
+ali d5872.00 sea #0 4173933G 50staff 49hull 995:995 SAIL 68 left 79
+ali d5873.00 sea #0 4173933G 50staff 49hull 944:944 SAIL 68 left 42
+ali d5874.00 sea #0 4173933G 50staff 49hull 893:893 SAIL 68 left 6
+ali d5874.07 sea #0 4173933G 50staff 49hull 893:893 NOTICE PortDockConfirm 停靠
+ali d5874.08 port_68 #68 4173933G 50staff 49hull 893:893 DOCK 68 frames 2588 ticks 324
+ali d5874.09 sea #0 4173113G 50staff 49hull 1252:1252 DEPART 68 to 70 MD true stores 820
+ali d5874.09 sea #0 4173113G 50staff 49hull 1252:1252 ROUTE 153 to (422.0, 734.0)
+ali d5875.00 sea #0 4173113G 50staff 49hull 1201:1201 SAIL 70 left 127
+ali d5876.00 sea #0 4173113G 50staff 49hull 1150:1150 SAIL 70 left 91
+ali d5877.00 sea #0 4173113G 50staff 49hull 1099:1099 SAIL 70 left 52
+ali d5878.00 sea #0 4173113G 50staff 49hull 1048:1048 SAIL 70 left 9
+ali d5878.09 sea #0 4173113G 50staff 49hull 1048:1048 NOTICE PortDockConfirm 停靠
+ali d5878.10 port_70 #70 4173113G 50staff 49hull 1048:1048 DOCK 70 frames 1540 ticks 193
+ali d5878.11 sea #0 4172567G 50staff 49hull 1257:1257 DEPART 70 to 102 MD true stores 546
+ali d5878.11 sea #0 4172567G 50staff 49hull 1257:1257 ROUTE 274 to (286.0, 862.0)
+ali d5879.00 sea #0 4172567G 50staff 49hull 1206:1206 SAIL 102 left 245
+ali d5880.00 sea #0 4172567G 50staff 49hull 1155:1155 SAIL 102 left 207
+ali d5881.00 sea #0 4172567G 50staff 49hull 1104:1104 SAIL 102 left 170
+ali d5882.00 sea #0 4172567G 50staff 49hull 1053:1053 SAIL 102 left 130
+ali d5883.00 sea #0 4172567G 50staff 49hull 1002:1002 SAIL 102 left 84
+ali d5884.00 sea #0 4172567G 50staff 49hull 951:951 SAIL 102 left 39
+ali d5885.00 sea #0 4172547G 50staff 49hull 900:900 SAIL 102 left 1
+ali d5885.00 sea #0 4172547G 50staff 49hull 900:900 NOTICE MonthlyPay 继续
+ali d5885.00 sea #0 4172547G 50staff 49hull 900:900 NOTICE PortDockConfirm 停靠
+ali d5885.01 regional_pier #102 4172547G 50staff 49hull 900:900 DOCK 102 frames 2604 ticks 326
+ali d5885.01 sea #0 4171747G 50staff 49hull 1249:1249 DEPART 102 to 61 MD true stores 800
+ali d5885.01 sea #0 4171747G 50staff 49hull 1249:1249 ROUTE 216 to (254.0, 702.0)
+ali d5886.00 sea #0 4171747G 50staff 49hull 1198:1198 SAIL 61 left 170
+ali d5887.00 sea #0 4171747G 50staff 49hull 1147:1147 SAIL 61 left 122
+ali d5888.00 sea #0 4171747G 50staff 49hull 1096:1096 SAIL 61 left 74
+ali d5889.00 sea #0 4171747G 50staff 49hull 1045:1045 SAIL 61 left 26
+ali d5889.26 sea #0 4171747G 50staff 49hull 1045:1045 NOTICE PortDockConfirm 停靠
+ali d5889.27 port_61 #61 4171747G 50staff 49hull 1045:1045 DOCK 61 frames 1733 ticks 218
+ali d5889.29 sea #0 4171227G 50staff 49hull 1254:1254 DEPART 61 to 59 MD true stores 520
+ali d5889.29 sea #0 4171227G 50staff 49hull 1254:1254 ROUTE 195 to (162.0, 598.0)
+ali d5890.00 sea #0 4171227G 50staff 49hull 1203:1203 SAIL 59 left 178
+ali d5891.00 sea #0 4171227G 50staff 49hull 1152:1152 SAIL 59 left 133
+ali d5892.00 sea #0 4171227G 50staff 49hull 1101:1101 SAIL 59 left 88
+ali d5893.00 sea #0 4171227G 50staff 49hull 1050:1050 SAIL 59 left 44
+ali d5893.47 sea #0 4171227G 50staff 49hull 1050:1050 NOTICE PortDockConfirm 停靠
+ali d5894.00 port_59 #59 4171227G 50staff 49hull 1050:1050 DOCK 59 frames 1686 ticks 211
+ali d5894.03 sea #0 4170727G 50staff 49hull 1249:1249 DEPART 59 to 63 MD true stores 500
+ali d5894.03 sea #0 4170727G 50staff 49hull 1249:1249 ROUTE 154 to (70.0, 538.0)
+ali d5894.03 sea #0 4170727G 50staff 49hull 1249:1249 SAIL 63 left 154
+ali d5894.21 sea #0 4170727G 50staff 47hull 1249:1249 NOTICE StormHit 使用圣香油（余 5 瓶）
+ali d5895.00 sea #0 4170727G 50staff 47hull 1198:1198 SAIL 63 left 116
+ali d5896.00 sea #0 4170727G 50staff 47hull 1147:1147 SAIL 63 left 73
+ali d5897.00 sea #0 4170727G 50staff 47hull 1096:1096 SAIL 63 left 32
+ali d5897.43 sea #0 4170727G 50staff 47hull 1096:1096 NOTICE PortDockConfirm 停靠
+ali d5897.44 port_63 #63 4170727G 50staff 47hull 1096:1096 DOCK 63 frames 1475 ticks 185
+ali d5897.47 sea #0 4170307G 50staff 47hull 1255:1255 DEPART 63 to 57 MD true stores 420
+ali d5897.47 sea #0 4170307G 50staff 47hull 1255:1255 ROUTE 150 to (76.0, 402.0)
+ali d5898.00 sea #0 4170307G 50staff 47hull 1204:1204 SAIL 57 left 150
+ali d5899.00 sea #0 4170307G 50staff 47hull 1153:1153 SAIL 57 left 116
+ali d5900.00 sea #0 4170307G 50staff 47hull 1102:1102 SAIL 57 left 82
+ali d5901.00 sea #0 4170307G 50staff 47hull 1051:1051 SAIL 57 left 49
+ali d5902.00 sea #0 4170307G 50staff 47hull 1000:1000 SAIL 57 left 15
+ali d5902.17 sea #0 4170307G 50staff 47hull 1000:1000 NOTICE PortDockConfirm 停靠
+ali d5902.18 madeira #57 4170307G 50staff 47hull 1000:1000 DOCK 57 frames 1683 ticks 211
+ali d5902.21 sea #0 4169707G 50staff 47hull 1249:1249 DEPART 57 to 26 MD true stores 600
+ali d5902.21 sea #0 4169707G 50staff 47hull 1249:1249 ROUTE 88 to (144.0, 382.0)
+ali d5903.00 sea #0 4169707G 50staff 47hull 1198:1198 SAIL 26 left 72
+ali d5904.00 sea #0 4169707G 50staff 47hull 1147:1147 SAIL 26 left 29
+ali d5904.30 sea #0 4169707G 50staff 47hull 1147:1147 NOTICE PortDockConfirm 停靠
+ali d5904.31 port_26 #26 4169707G 50staff 47hull 1147:1147 DOCK 26 frames 846 ticks 106
+ali d5904.34 sea #0 4169387G 50staff 47hull 1256:1256 DEPART 26 to 11 MD true stores 320
+ali d5904.34 sea #0 4169387G 50staff 47hull 1256:1256 ROUTE 157 to (272.0, 376.0)
+ali d5905.00 sea #0 4169387G 50staff 47hull 1205:1205 SAIL 11 left 149
+ali d5906.00 sea #0 4169387G 50staff 47hull 1154:1154 SAIL 11 left 120
+ali d5907.00 sea #0 4169387G 50staff 47hull 1103:1103 SAIL 11 left 90
+ali d5908.00 sea #0 4169387G 50staff 47hull 1052:1052 SAIL 11 left 60
+ali d5909.00 sea #0 4169387G 50staff 47hull 1001:1001 SAIL 11 left 30
+ali d5909.43 sea #0 4169387G 50staff 47hull 1001:1001 NOTICE PortDockConfirm 停靠
+ali d5909.44 port_11 #11 4169387G 50staff 47hull 1001:1001 DOCK 11 frames 1995 ticks 250
+ali d5909.47 sea #0 4168787G 50staff 47hull 1250:1250 DEPART 11 to 13 MD true stores 600
+ali d5909.47 sea #0 4168787G 50staff 47hull 1250:1250 ROUTE 109 to (258.0, 320.0)
+ali d5910.00 sea #0 4168787G 50staff 47hull 1199:1199 SAIL 13 left 109
+ali d5911.00 sea #0 4168787G 50staff 47hull 1148:1148 SAIL 13 left 83
+ali d5912.00 sea #0 4168787G 50staff 47hull 1097:1097 SAIL 13 left 53
+ali d5913.00 sea #0 4168787G 50staff 47hull 1046:1046 SAIL 13 left 16
+ali d5913.22 sea #0 4168787G 50staff 47hull 1046:1046 NOTICE PortDockConfirm 停靠
+ali d5913.23 port_13 #13 4168787G 50staff 47hull 1046:1046 DOCK 13 frames 1340 ticks 168
+ali d5913.23 port_13_room #13 4159787G 50staff 47hull 1046:1046 ALLY 13 75 total 70 fame 38955
+ali d5913.24 port_13_room #13 4159787G 50staff 47hull 1046:1046 EVENT return_funds_00 #16 拉迪诺　哎呀，阿里大人！
+快请进。
+皮耶特罗先生的欠款，
+您替本行收回来了吗？
+ali d5913.24 port_13_room #13 3759787G 50staff 47hull 1046:1046 SAVE return_funds
+ali d5913.26 port_13_room #13 3759787G 50staff 47hull 1046:1046 EVENT fifty_00 #17 职员　奥斯曼同盟港已经达到五十座。回伊斯坦布尔时，记得到宫中觐见。
+ali d5913.26 port_13_room #13 3759787G 50staff 47hull 1046:1046 SAVE fifty
+ali d5913.28 sea #0 3759293G 50staff 47hull 1255:1255 DEPART 13 to 2 MD true stores 494
+ali d5913.28 sea #0 3759293G 50staff 47hull 1255:1255 ROUTE 198 to (352.0, 342.0)
+ali d5914.00 sea #0 3759293G 50staff 47hull 1204:1204 SAIL 2 left 183
+ali d5915.00 sea #0 3759293G 50staff 47hull 1153:1153 SAIL 2 left 142
+ali d5916.00 sea #0 3759273G 50staff 47hull 1102:1102 SAIL 2 left 103
+ali d5916.00 sea #0 3759273G 50staff 47hull 1102:1102 NOTICE MonthlyPay 继续
+ali d5917.00 sea #0 3759273G 50staff 47hull 1051:1051 SAIL 2 left 72
+ali d5918.00 sea #0 3759273G 50staff 47hull 1000:1000 SAIL 2 left 45
+ali d5919.00 sea #0 3759273G 50staff 47hull 949:949 SAIL 2 left 7
+ali d5919.08 sea #0 3759273G 50staff 47hull 949:949 NOTICE PortDockConfirm 停靠
+ali d5919.09 istanbul #2 3759273G 50staff 47hull 949:949 DOCK 2 frames 2153 ticks 269
+ali d5919.09 istanbul_room #2 3759273G 50staff 47hull 949:949 EVENT second_sultan_00 #17 苏莱曼大帝　阿里·维赞，你来得正好。
+你的功绩，朕早有耳闻。
+ali d5919.10 istanbul #2 4759273G 50staff 47hull 949:949 SAVE second_sultan
+ali d5919.10 istanbul #2 4759273G 50staff 47hull 949:949 FAME 40955
+ali d5919.12 sea #0 4758553G 50staff 47hull 1258:1258 DEPART 2 to 16 MD true stores 720
+ali d5919.12 sea #0 4758553G 50staff 47hull 1258:1258 ROUTE 68 to (322.0, 366.0)
+ali d5920.00 sea #0 4758553G 50staff 47hull 1207:1207 SAIL 16 left 36
+ali d5921.00 sea #0 4758553G 50staff 47hull 1156:1156 SAIL 16 left 1
+ali d5921.02 sea #0 4758553G 50staff 47hull 1156:1156 NOTICE PortDockConfirm 停靠
+ali d5921.03 port_16 #16 4758553G 50staff 47hull 1156:1156 DOCK 16 frames 690 ticks 87
+ali d5921.03 port_16_room #16 4758553G 50staff 47hull 1156:1156 EVENT fame_notice_00 #18 港口居民　您就是奥斯曼帝国的阿里·维赞先生吧？
+ali d5921.03 port_16_room #16 4758553G 50staff 47hull 1156:1156 SAVE fame_notice
+ali d5921.06 port_16_room #16 4758553G 50staff 47hull 1156:1156 EVENT family_00 #18 酒客　哎呀，这不是阿里·维赞大人吗？
+ali d5921.06 port_16_room #16 4758553G 50staff 47hull 1156:1156 SAVE family
+ali d5921.10 sea #0 4758268G 50staff 47hull 1255:1255 DEPART 16 to 5 MD true stores 285
+ali d5921.10 sea #0 4758268G 50staff 47hull 1255:1255 ROUTE 110 to (242.0, 370.0)
+ali d5922.00 sea #0 4758268G 50staff 47hull 1204:1204 SAIL 5 left 84
+ali d5923.00 sea #0 4758268G 50staff 47hull 1153:1153 SAIL 5 left 47
+ali d5924.00 sea #0 4758268G 50staff 47hull 1102:1102 SAIL 5 left 18
+ali d5924.23 sea #0 4758268G 50staff 47hull 1102:1102 NOTICE PortDockConfirm 停靠
+ali d5924.24 port_05 #5 4758268G 50staff 47hull 1102:1102 DOCK 5 frames 1250 ticks 158
+ali d5924.27 sea #0 4757868G 50staff 47hull 1251:1251 DEPART 5 to 26 MD true stores 400
+ali d5924.27 sea #0 4757868G 50staff 47hull 1251:1251 ROUTE 116 to (144.0, 382.0)
+ali d5925.00 sea #0 4757868G 50staff 47hull 1200:1200 SAIL 26 left 102
+ali d5926.00 sea #0 4757868G 50staff 47hull 1149:1149 SAIL 26 left 65
+ali d5927.00 sea #0 4757868G 50staff 47hull 1098:1098 SAIL 26 left 30
+ali d5927.42 sea #0 4757868G 50staff 47hull 1098:1098 NOTICE PortDockConfirm 停靠
+ali d5927.43 port_26 #26 4757868G 50staff 47hull 1098:1098 DOCK 26 frames 1274 ticks 160
+ali d5927.46 sea #0 4757448G 50staff 47hull 1257:1257 DEPART 26 to 57 MD true stores 420
+ali d5927.46 sea #0 4757448G 50staff 47hull 1257:1257 ROUTE 88 to (76.0, 402.0)
+ali d5928.00 sea #0 4757448G 50staff 47hull 1206:1206 SAIL 57 left 87
+ali d5929.00 sea #0 4757448G 50staff 47hull 1155:1155 SAIL 57 left 41
+ali d5929.40 sea #0 4757448G 50staff 47hull 1155:1155 NOTICE PortDockConfirm 停靠
+ali d5929.41 madeira #57 4757448G 50staff 47hull 1155:1155 DOCK 57 frames 723 ticks 91
+ali d5929.42 sea #0 4757148G 50staff 47hull 1254:1254 DEPART 57 to 63 MD true stores 300
+ali d5929.42 sea #0 4757148G 50staff 47hull 1254:1254 ROUTE 150 to (70.0, 538.0)
+ali d5930.00 sea #0 4757148G 50staff 47hull 1203:1203 SAIL 63 left 145
+ali d5931.00 sea #0 4757148G 50staff 47hull 1152:1152 SAIL 63 left 97
+ali d5932.00 sea #0 4757148G 50staff 47hull 1101:1101 SAIL 63 left 49
+ali d5932.47 sea #0 4757148G 50staff 47hull 1101:1101 NOTICE PortDockConfirm 停靠
+ali d5933.00 port_63 #63 4757148G 50staff 47hull 1101:1101 DOCK 63 frames 1187 ticks 150
+ali d5933.01 sea #0 4756748G 50staff 47hull 1250:1250 DEPART 63 to 59 MD true stores 400
+ali d5933.01 sea #0 4756748G 50staff 47hull 1250:1250 ROUTE 154 to (162.0, 598.0)
+ali d5933.01 sea #0 4756748G 50staff 47hull 1250:1250 SAIL 59 left 154
+ali d5933.47 sea #0 4756748G 50staff 46hull 1250:1250 NOTICE StormHit 使用圣香油（余 4 瓶）
+ali d5934.00 sea #0 4756748G 50staff 46hull 1199:1199 SAIL 59 left 109
+ali d5935.00 sea #0 4756748G 50staff 46hull 1148:1148 SAIL 59 left 63
+ali d5936.00 sea #0 4756748G 50staff 46hull 1097:1097 SAIL 59 left 16
+ali d5936.16 sea #0 4756748G 50staff 46hull 1097:1097 NOTICE PortDockConfirm 停靠
+ali d5936.17 port_59 #59 4756748G 50staff 46hull 1097:1097 DOCK 59 frames 1274 ticks 160
+ali d5936.19 sea #0 4756328G 50staff 46hull 1256:1256 DEPART 59 to 61 MD true stores 420
+ali d5936.19 sea #0 4756328G 50staff 46hull 1256:1256 ROUTE 196 to (254.0, 702.0)
+ali d5937.00 sea #0 4756328G 50staff 46hull 1205:1205 SAIL 61 left 175
+ali d5938.00 sea #0 4756328G 50staff 46hull 1154:1154 SAIL 61 left 139
+ali d5939.00 sea #0 4756328G 50staff 46hull 1103:1103 SAIL 61 left 103
+ali d5940.00 sea #0 4756328G 50staff 46hull 1052:1052 SAIL 61 left 65
+ali d5941.00 sea #0 4756328G 50staff 46hull 1001:1001 SAIL 61 left 24
+ali d5941.24 sea #0 4756328G 50staff 46hull 1001:1001 NOTICE PortDockConfirm 停靠
+ali d5941.25 port_61 #61 4756328G 50staff 46hull 1001:1001 DOCK 61 frames 1967 ticks 246
+ali d5941.27 sea #0 4755728G 50staff 46hull 1250:1250 DEPART 61 to 102 MD true stores 600
+ali d5941.27 sea #0 4755728G 50staff 46hull 1250:1250 ROUTE 215 to (286.0, 862.0)
+ali d5942.00 sea #0 4755728G 50staff 46hull 1199:1199 SAIL 102 left 198
+ali d5943.00 sea #0 4755728G 50staff 46hull 1148:1148 SAIL 102 left 162
+ali d5944.00 sea #0 4755728G 50staff 46hull 1097:1097 SAIL 102 left 128
+ali d5945.00 sea #0 4755728G 50staff 46hull 1046:1046 SAIL 102 left 95
+ali d5946.00 sea #0 4755728G 50staff 46hull 995:995 SAIL 102 left 61
+ali d5947.00 sea #0 4755708G 50staff 46hull 944:944 SAIL 102 left 22
+ali d5947.00 sea #0 4755708G 50staff 46hull 944:944 NOTICE MonthlyPay 继续
+ali d5947.23 sea #0 4755708G 50staff 46hull 944:944 NOTICE PortDockConfirm 停靠
+ali d5947.24 regional_pier #102 4755708G 50staff 46hull 944:944 DOCK 102 frames 2275 ticks 285
+ali d5947.24 sea #0 4754988G 50staff 46hull 1253:1253 DEPART 102 to 70 MD true stores 720
+ali d5947.24 sea #0 4754988G 50staff 46hull 1253:1253 ROUTE 275 to (422.0, 734.0)
+ali d5948.00 sea #0 4754988G 50staff 46hull 1202:1202 SAIL 70 left 254
+ali d5949.00 sea #0 4754988G 50staff 46hull 1151:1151 SAIL 70 left 207
+ali d5950.00 sea #0 4754988G 50staff 46hull 1100:1100 SAIL 70 left 161
+ali d5951.00 sea #0 4754988G 50staff 46hull 1049:1049 SAIL 70 left 117
+ali d5952.00 sea #0 4754988G 50staff 46hull 998:998 SAIL 70 left 76
+ali d5953.00 sea #0 4754988G 50staff 46hull 947:947 SAIL 70 left 34
+ali d5953.40 sea #0 4754988G 50staff 46hull 947:947 NOTICE PortDockConfirm 停靠
+ali d5953.41 port_70 #70 4754988G 50staff 46hull 947:947 DOCK 70 frames 2440 ticks 305
+ali d5953.44 sea #0 4754304G 50staff 46hull 1256:1256 DEPART 70 to 68 MD true stores 684
+ali d5953.44 sea #0 4754304G 50staff 46hull 1256:1256 ROUTE 153 to (456.0, 615.0)
+ali d5954.00 sea #0 4754304G 50staff 46hull 1205:1205 SAIL 68 left 150
+ali d5955.00 sea #0 4754304G 50staff 46hull 1154:1154 SAIL 68 left 108
+ali d5956.00 sea #0 4754304G 50staff 46hull 1103:1103 SAIL 68 left 64
+ali d5957.00 sea #0 4754304G 50staff 46hull 1052:1052 SAIL 68 left 20
+ali d5957.22 sea #0 4754304G 50staff 46hull 1052:1052 NOTICE PortDockConfirm 停靠
+ali d5957.23 port_68 #68 4754304G 50staff 46hull 1052:1052 DOCK 68 frames 1364 ticks 171
+ali d5957.24 sea #0 4753804G 50staff 46hull 1251:1251 DEPART 68 to 80 MD true stores 500
+ali d5957.24 sea #0 4753804G 50staff 46hull 1251:1251 ROUTE 245 to (534.0, 464.0)
+ali d5958.00 sea #0 4753804G 50staff 46hull 1200:1200 SAIL 80 left 225
+ali d5959.00 sea #0 4753804G 50staff 46hull 1149:1149 SAIL 80 left 181
+ali d5960.00 sea #0 4753804G 50staff 46hull 1098:1098 SAIL 80 left 135
+ali d5961.00 sea #0 4753804G 50staff 46hull 1047:1047 SAIL 80 left 89
+ali d5962.00 sea #0 4753804G 50staff 46hull 996:996 SAIL 80 left 45
+ali d5963.00 sea #0 4753804G 50staff 46hull 945:945 SAIL 80 left 4
+ali d5963.03 sea #0 4753804G 50staff 46hull 945:945 NOTICE PortDockConfirm 停靠
+ali d5963.04 port_80 #80 4753804G 50staff 46hull 945:945 DOCK 80 frames 2143 ticks 268
+ali d5963.07 sea #0 4753084G 50staff 46hull 1254:1254 DEPART 80 to 76 MD true stores 720
+ali d5963.07 sea #0 4753084G 50staff 46hull 1254:1254 ROUTE 104 to (472.0, 426.0)
+ali d5964.00 sea #0 4753084G 50staff 46hull 1203:1203 SAIL 76 left 75
+ali d5965.00 sea #0 4753084G 50staff 46hull 1152:1152 SAIL 76 left 43
+ali d5966.00 sea #0 4753084G 50staff 46hull 1101:1101 SAIL 76 left 17
+ali d5966.30 sea #0 4753084G 50staff 46hull 1101:1101 NOTICE PortDockConfirm 停靠
+ali d5966.31 basra #76 4753084G 50staff 46hull 1101:1101 DOCK 76 frames 1338 ticks 168
+ali d5966.31 basra_room #76 4753084G 50staff 46hull 1101:1101 EVENT basra_00 #19 阿里　萨法，
+我又来看你了。
+ali d5966.31 basra_room #76 4753084G 50staff 46hull 1101:1101 SAVE basra
+ali d5966.35 sea #0 4752684G 50staff 46hull 1250:1250 DEPART 76 to 80 MD true stores 400
+ali d5966.35 sea #0 4752684G 50staff 46hull 1250:1250 ROUTE 104 to (534.0, 464.0)
+ali d5967.00 sea #0 4752684G 50staff 46hull 1199:1199 SAIL 80 left 95
+ali d5968.00 sea #0 4752684G 50staff 46hull 1148:1148 SAIL 80 left 61
+ali d5969.00 sea #0 4752684G 50staff 46hull 1097:1097 SAIL 80 left 23
+ali d5969.24 sea #0 4752684G 50staff 46hull 1097:1097 NOTICE PortDockConfirm 停靠
+ali d5969.25 port_80 #80 4752684G 50staff 46hull 1097:1097 DOCK 80 frames 1067 ticks 134
+ali d5969.27 sea #0 4752264G 50staff 46hull 1256:1256 DEPART 80 to 68 MD true stores 420
+ali d5969.27 sea #0 4752264G 50staff 46hull 1256:1256 ROUTE 246 to (456.0, 615.0)
+ali d5970.00 sea #0 4752264G 50staff 46hull 1205:1205 SAIL 68 left 228
+ali d5971.00 sea #0 4752264G 50staff 46hull 1154:1154 SAIL 68 left 187
+ali d5972.00 sea #0 4752264G 50staff 46hull 1103:1103 SAIL 68 left 154
+ali d5973.00 sea #0 4752264G 50staff 46hull 1052:1052 SAIL 68 left 120
+ali d5974.00 sea #0 4752264G 50staff 46hull 1001:1001 SAIL 68 left 88
+ali d5975.00 sea #0 4752264G 50staff 46hull 950:950 SAIL 68 left 49
+ali d5976.00 sea #0 4752264G 50staff 46hull 899:899 SAIL 68 left 11
+ali d5976.11 sea #0 4752264G 50staff 46hull 899:899 NOTICE PortDockConfirm 停靠
+ali d5976.12 port_68 #68 4752264G 50staff 46hull 899:899 DOCK 68 frames 2563 ticks 321
+ali d5976.14 sea #0 4751444G 50staff 46hull 1258:1258 DEPART 68 to 70 MD true stores 820
+ali d5976.14 sea #0 4751444G 50staff 46hull 1258:1258 ROUTE 153 to (422.0, 734.0)
+ali d5977.00 sea #0 4751424G 50staff 46hull 1207:1207 SAIL 70 left 131
+ali d5977.00 sea #0 4751424G 50staff 46hull 1207:1207 NOTICE MonthlyPay 继续
+ali d5978.00 sea #0 4751424G 50staff 46hull 1156:1156 SAIL 70 left 84
+ali d5979.00 sea #0 4751424G 50staff 46hull 1105:1105 SAIL 70 left 37
+ali d5979.37 sea #0 4751424G 50staff 46hull 1105:1105 NOTICE PortDockConfirm 停靠
+ali d5979.38 port_70 #70 4751424G 50staff 46hull 1105:1105 DOCK 70 frames 1339 ticks 168
+ali d5979.40 sea #0 4751024G 50staff 46hull 1254:1254 DEPART 70 to 102 MD true stores 400
+ali d5979.40 sea #0 4751024G 50staff 46hull 1254:1254 ROUTE 274 to (286.0, 862.0)
+ali d5980.00 sea #0 4751024G 50staff 46hull 1203:1203 SAIL 102 left 267
+ali d5981.00 sea #0 4751024G 50staff 46hull 1152:1152 SAIL 102 left 219
+ali d5982.00 sea #0 4751024G 50staff 46hull 1101:1101 SAIL 102 left 174
+ali d5983.00 sea #0 4751024G 50staff 46hull 1050:1050 SAIL 102 left 130
+ali d5984.00 sea #0 4751024G 50staff 46hull 999:999 SAIL 102 left 83
+ali d5985.00 sea #0 4751024G 50staff 46hull 948:948 SAIL 102 left 37
+ali d5985.46 sea #0 4751024G 50staff 46hull 948:948 NOTICE PortDockConfirm 停靠
+ali d5985.47 regional_pier #102 4751024G 50staff 46hull 948:948 DOCK 102 frames 2357 ticks 295
+ali d5985.47 sea #0 4750304G 50staff 46hull 1257:1257 DEPART 102 to 61 MD true stores 720
+ali d5985.47 sea #0 4750304G 50staff 46hull 1257:1257 ROUTE 216 to (254.0, 702.0)
+ali d5986.00 sea #0 4750304G 50staff 46hull 1206:1206 SAIL 61 left 216
+ali d5987.00 sea #0 4750304G 50staff 46hull 1155:1155 SAIL 61 left 169
+ali d5988.00 sea #0 4750304G 50staff 46hull 1104:1104 SAIL 61 left 121
+ali d5989.00 sea #0 4750304G 50staff 46hull 1053:1053 SAIL 61 left 73
+ali d5990.00 sea #0 4750304G 50staff 46hull 1002:1002 SAIL 61 left 25
+ali d5990.25 sea #0 4750304G 50staff 46hull 1002:1002 NOTICE PortDockConfirm 停靠
+ali d5990.26 port_61 #61 4750304G 50staff 46hull 1002:1002 DOCK 61 frames 1749 ticks 219
+ali d5990.29 sea #0 4749734G 50staff 46hull 1251:1251 DEPART 61 to 59 MD true stores 570
+ali d5990.29 sea #0 4749734G 50staff 46hull 1251:1251 ROUTE 195 to (162.0, 598.0)
+ali d5991.00 sea #0 4749734G 50staff 46hull 1200:1200 SAIL 59 left 180
+ali d5992.00 sea #0 4749734G 50staff 46hull 1149:1149 SAIL 59 left 136
+ali d5993.00 sea #0 4749734G 50staff 46hull 1098:1098 SAIL 59 left 94
+ali d5994.00 sea #0 4749734G 50staff 46hull 1047:1047 SAIL 59 left 51
+ali d5995.00 sea #0 4749734G 50staff 46hull 996:996 SAIL 59 left 7
+ali d5995.06 sea #0 4749734G 50staff 46hull 996:996 NOTICE PortDockConfirm 停靠
+ali d5995.07 port_59 #59 4749734G 50staff 46hull 996:996 DOCK 59 frames 1741 ticks 218
+ali d5995.09 sea #0 4749145G 50staff 46hull 1255:1255 DEPART 59 to 63 MD true stores 589
+ali d5995.09 sea #0 4749145G 50staff 46hull 1255:1255 ROUTE 154 to (70.0, 538.0)
+ali d5995.12 sea #0 4749145G 50staff 44hull 1255:1255 NOTICE StormHit 使用圣香油（余 3 瓶）
+ali d5996.00 sea #0 4749145G 50staff 44hull 1204:1204 SAIL 63 left 119
+ali d5997.00 sea #0 4749145G 50staff 44hull 1153:1153 SAIL 63 left 80
+ali d5998.00 sea #0 4749145G 50staff 44hull 1102:1102 SAIL 63 left 43
+ali d5999.00 sea #0 4749145G 50staff 44hull 1051:1051 SAIL 63 left 6
+ali d5999.08 sea #0 4749145G 50staff 44hull 1051:1051 NOTICE PortDockConfirm 停靠
+ali d5999.09 port_63 #63 4749145G 50staff 44hull 1051:1051 DOCK 63 frames 1530 ticks 192
+ali d5999.12 sea #0 4748670G 50staff 44hull 1250:1250 DEPART 63 to 57 MD true stores 475
+ali d5999.12 sea #0 4748670G 50staff 44hull 1250:1250 ROUTE 150 to (76.0, 402.0)
+ali d6000.00 sea #0 4748670G 50staff 44hull 1199:1199 SAIL 57 left 124
+ali d6001.00 sea #0 4748670G 50staff 44hull 1148:1148 SAIL 57 left 92
+ali d6002.00 sea #0 4748670G 50staff 44hull 1097:1097 SAIL 57 left 61
+ali d6002.42 sea #0 4748670G 50staff 44hull 1097:1097 HELM_RESUME 195840
+ali d6003.00 sea #0 4748670G 50staff 44hull 1046:1046 SAIL 57 left 35
+ali d6004.00 sea #0 4748670G 50staff 44hull 995:995 SAIL 57 left 16
+ali d6004.30 sea #0 4748670G 50staff 44hull 995:995 NOTICE PortDockConfirm 停靠
+ali d6004.31 madeira #57 4748670G 50staff 44hull 995:995 DOCK 57 frames 2066 ticks 259
+ali d6004.33 sea #0 4748050G 50staff 44hull 1254:1254 DEPART 57 to 26 MD true stores 620
+ali d6004.33 sea #0 4748050G 50staff 44hull 1254:1254 ROUTE 88 to (144.0, 382.0)
+ali d6005.00 sea #0 4748050G 50staff 44hull 1203:1203 SAIL 26 left 83
+ali d6006.00 sea #0 4748050G 50staff 44hull 1152:1152 SAIL 26 left 52
+ali d6007.00 sea #0 4748050G 50staff 44hull 1101:1101 SAIL 26 left 9
+ali d6007.09 sea #0 4748050G 50staff 44hull 1101:1101 NOTICE PortDockConfirm 停靠
+ali d6007.10 port_26 #26 4748050G 50staff 44hull 1101:1101 DOCK 26 frames 966 ticks 121
+ali d6007.11 sea #0 4747650G 50staff 44hull 1250:1250 DEPART 26 to 5 MD true stores 400
+ali d6007.11 sea #0 4747650G 50staff 44hull 1250:1250 ROUTE 117 to (242.0, 370.0)
+ali d6008.00 sea #0 4747630G 50staff 44hull 1199:1199 SAIL 5 left 87
+ali d6008.00 sea #0 4747630G 50staff 44hull 1199:1199 NOTICE MonthlyPay 继续
+ali d6009.00 sea #0 4747630G 50staff 44hull 1148:1148 SAIL 5 left 50
+ali d6010.00 sea #0 4747630G 50staff 44hull 1097:1097 SAIL 5 left 6
+ali d6010.03 sea #0 4747630G 50staff 44hull 1097:1097 NOTICE PortDockConfirm 停靠
+ali d6010.04 port_05 #5 4747630G 50staff 44hull 1097:1097 DOCK 5 frames 1097 ticks 137
+ali d6010.05 sea #0 4747210G 50staff 44hull 1256:1256 DEPART 5 to 2 MD true stores 420
+ali d6010.05 sea #0 4747210G 50staff 44hull 1256:1256 ROUTE 166 to (352.0, 342.0)
+ali d6011.00 sea #0 4747210G 50staff 44hull 1205:1205 SAIL 2 left 127
+ali d6012.00 sea #0 4747210G 50staff 44hull 1154:1154 SAIL 2 left 85
+ali d6013.00 sea #0 4747210G 50staff 44hull 1103:1103 SAIL 2 left 46
+ali d6014.00 sea #0 4747210G 50staff 44hull 1052:1052 SAIL 2 left 1
+ali d6014.00 sea #0 4747210G 50staff 44hull 1052:1052 NOTICE PortDockConfirm 停靠
+ali d6014.01 istanbul #2 4747210G 50staff 44hull 1052:1052 DOCK 2 frames 1505 ticks 188
+ali d6014.01 istanbul_room #2 4747210G 50staff 44hull 1052:1052 EVENT house_00 #20 拉迪娅　阿里，你可算来看我啦！
+快进来坐。
+咦，这位姑娘是……萨法！
+准是萨法！你们
+ali d6014.01 istanbul_room #2 4747210G 50staff 44hull 1052:1052 SAVE house
+ali d6014.04 sea #0 4746710G 50staff 44hull 1251:1251 DEPART 2 to 13 MD true stores 500
+ali d6014.04 sea #0 4746710G 50staff 44hull 1251:1251 ROUTE 198 to (258.0, 320.0)
+ali d6015.00 sea #0 4746710G 50staff 44hull 1200:1200 SAIL 13 left 167
+ali d6016.00 sea #0 4746710G 50staff 44hull 1149:1149 SAIL 13 left 128
+ali d6017.00 sea #0 4746710G 50staff 44hull 1098:1098 SAIL 13 left 89
+ali d6018.00 sea #0 4746710G 50staff 44hull 1047:1047 SAIL 13 left 51
+ali d6019.00 sea #0 4746710G 50staff 44hull 996:996 SAIL 13 left 13
+ali d6019.15 sea #0 4746710G 50staff 44hull 996:996 NOTICE PortDockConfirm 停靠
+ali d6019.16 port_13 #13 4746710G 50staff 44hull 996:996 DOCK 13 frames 2010 ticks 252
+ali d6019.16 port_13_room #13 4746710G 50staff 44hull 996:996 EVENT quote_00 #21 阿里　劳驾通报一声，
+我想见见夏洛克行长。
+ali d6019.16 port_13_room #13 4746710G 50staff 44hull 996:996 EVENT quote_firm_00 #22 夏洛克　一块也不能少。
+等你攒够了974块金锭，再来找我。
+ali d6019.16 port_13_room #13 4746710G 50staff 44hull 996:996 SAVE quote
+ali d6019.18 port_13_room #13 4746710G 50staff 44hull 996:996 EVENT short_funds_00 #22 阿里　劳驾通报一声，
+我想见见夏洛克行长。
+ali d6019.18 port_13_room #13 4746710G 50staff 44hull 996:996 SAVE short_funds
+ali d6019.18 port_13_room #13 4746710G 50staff 44hull 996:996 PRICE 9740000
+ali d6019.18 port_13_room #13 2500G 50staff 44hull 996:996 DEPOSIT 4744210
+ali d6020.16 port_13 #13 2500G 50staff 44hull 996:996 YEAR 1538年11月13日 bank 4744210
+ali d6385.16 port_13 #13 2260G 50staff 44hull 996:996 YEAR 1539年11月13日 bank 5104210
+ali d6750.16 port_13 #13 2020G 50staff 44hull 996:996 YEAR 1540年11月13日 bank 5464210
+ali d7115.16 port_13 #13 1780G 50staff 44hull 996:996 YEAR 1541年11月13日 bank 5824210
+ali d7480.16 port_13 #13 1540G 50staff 44hull 996:996 YEAR 1542年11月13日 bank 6184210
+ali d7845.16 port_13 #13 1300G 50staff 44hull 996:996 YEAR 1543年11月13日 bank 6544210
+ali d8210.16 port_13 #13 1060G 50staff 44hull 996:996 YEAR 1544年11月13日 bank 6904210
+ali d8575.16 port_13 #13 820G 50staff 44hull 996:996 YEAR 1545年11月13日 bank 7264210
+ali d8940.16 port_13 #13 580G 50staff 44hull 996:996 YEAR 1546年11月13日 bank 7624210
+ali d9305.16 port_13 #13 340G 50staff 44hull 996:996 YEAR 1547年11月13日 bank 7984210
+ali d9670.16 port_13 #13 100G 50staff 44hull 996:996 YEAR 1548年11月13日 bank 8344210
+ali d10035.16 port_13 #13 0G 50staff 44hull 996:996 YEAR 1549年11月13日 bank 8704210
+ali d10400.16 port_13 #13 0G 50staff 44hull 996:996 YEAR 1550年11月13日 bank 9064210
+ali d10765.16 port_13 #13 0G 50staff 44hull 996:996 YEAR 1551年11月13日 bank 9424210
+ali d11087.16 port_13_room #13 0G 50staff 44hull 996:996 EVENT short_funds_00 #22 阿里　劳驾通报一声，
+我想见见夏洛克行长。
+ali d11087.16 port_13_room #13 9754210G 50staff 44hull 996:996 WITHDRAW
+ali d11087.18 port_13_room #13 9754210G 50staff 44hull 996:996 EVENT offer_payment_00 #22 阿里　劳驾通报一声，
+我想见见夏洛克行长。
+ali d11087.18 port_13_room #13 9754210G 50staff 44hull 996:996 EVENT gift_00 #22 夏洛克　好，我明白了。
+那栋宅子送给你。分文不取。
+ali d11087.18 port_13_room #13 9754210G 50staff 44hull 996:996 SAVE offer_payment
+ali d11087.23 sea #0 9753590G 50staff 44hull 1255:1255 DEPART 13 to 2 MD true stores 620
+ali d11087.23 sea #0 9753590G 50staff 44hull 1255:1255 ROUTE 198 to (352.0, 342.0)
+ali d11087.23 sea #0 9753590G 50staff 44hull 1255:1255 SAIL 2 left 198
+ali d11088.00 sea #0 9753590G 50staff 44hull 1204:1204 SAIL 2 left 178
+ali d11089.00 sea #0 9753590G 50staff 44hull 1153:1153 SAIL 2 left 134
+ali d11090.00 sea #0 9753590G 50staff 44hull 1102:1102 SAIL 2 left 96
+ali d11091.00 sea #0 9753590G 50staff 44hull 1051:1051 SAIL 2 left 56
+ali d11092.00 sea #0 9753590G 50staff 44hull 1000:1000 SAIL 2 left 17
+ali d11092.17 sea #0 9753590G 50staff 44hull 1000:1000 NOTICE PortDockConfirm 停靠
+ali d11092.18 istanbul #2 9753590G 50staff 44hull 1000:1000 DOCK 2 frames 1878 ticks 235
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_00 萨法！拉迪娅！ 宅子到手啦！
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 SAVE ending_00
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_01 真的，阿里？ 萨法，太好了！
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_02 谢谢你，拉迪娅姐姐。 谢谢你，哥哥。
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_03 走，萨法，咱们瞧瞧新家去！
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_04 谢谢您，萨利姆先生。 来，鲁斯泰姆，咱们一起去。
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 SAVE ending_04
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_05 去吧。 你们大伙儿都去瞧瞧吧。
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 SAVE ending_05
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_06 拉迪娅…… 你不跟我们一起去吗？
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 SAVE ending_06
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_07 咦？我也去？
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_08 嗯。你要是愿意…… 往后，能不能跟我一起过？
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 SAVE ending_08
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_09 阿里，你这是…… 在向我求婚吗？
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_10 嗯。我……我嘴笨。 你肯吗？
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_11 ……你瞧，大伙儿都走远啦。 走吧，咱们回家。
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 SAVE ending_11
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_12 嗯，回家。 咱们一家人，回家！
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 LINE ending_13 阿里终于办起了孤儿院。可他还惦记着那些无家可归的孩子。为了多接些孩子回家，他又一次扬帆出海。
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 SAVE ending_13
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 SAVE ending
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 ENDING 24 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 TITLE_OK ali
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 INPUT 2445 button pairs, 4815 heading changes
+ali d11092.18 istanbul_room #2 9753590G 50staff 44hull 1000:1000 QA_DONE 54 snapshots, 165 arrivals, 203967 helm frames, 394 pages

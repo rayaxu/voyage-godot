@@ -1,38 +1,50 @@
 extends RefCounted
 
+const Court := preload("res://court.gd")
 const PIRATE_FLAG := 6
+const FLAG_COUNT := Court.JAPAN + 1
+const LEGACY_NATION_COUNT := 6
 const INITIAL_STANDING := 100
 const COURAGE := {"joao":82, "catalina":92, "otto":86, "ernst":53, "pietro":61, "ali":42}
-const RIVALS := [2, 6, 4, 1, 2, 0, 1]
+const RIVALS := [2, 6, 4, 1, 2, 0, 1, Court.JAPAN, Court.MING]
 const INITIAL_RELATIONS := [
-	[100,85,30,50,70,50,40], [85,100,35,45,65,50,20],
-	[30,35,100,55,25,50,70], [50,45,55,100,50,60,60],
-	[70,65,25,50,100,50,30], [50,50,50,60,50,100,60],
-	[40,20,70,60,30,60,100],
+	[100,85,30,50,70,50,40,42,55], [85,100,35,45,65,50,20,50,52],
+	[30,35,100,55,25,50,70,50,50], [50,45,55,100,50,60,60,50,50],
+	[70,65,25,50,100,50,30,50,50], [50,50,50,60,50,100,60,48,52],
+	[40,20,70,60,30,60,100,30,30],
+	[42,50,50,50,50,48,30,100,32],
+	[55,52,50,50,50,52,30,32,100],
 ]
 const POLICIES := [
-	[0,37,0,0,1,0,0], [33,0,0,0,1,0,0], [0,0,0,0,18,1,0],
-	[1,1,0,0,1,1,0], [0,1,18,0,0,0,0], [0,0,0,1,1,0,0],
-	[0,0,0,0,0,0,0],
+	[0,37,0,0,1,0,0,0,0], [33,0,0,0,1,0,0,0,0], [0,0,0,0,18,1,0,0,0],
+	[1,1,0,0,1,1,0,0,0], [0,1,18,0,0,0,0,0,0], [0,0,0,1,1,0,0,0,0],
+	[0,0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0,0],
 ]
 
 var pirate_flag := false
 var allegiance := -1
 var requested_asylum := -1
 var _guard_seed := randi()
-var _royal_gold: Array = [0,0,0,0,0,0]
-var _royal_ship_stock: Array = [0,0,0,0,0,0]
-var _royal_ship_models: Array = [0,0,0,0,0,0]
-var _standing: Array = [100,100,100,100,100,100]
+var _royal_gold: Array = [0,0,0,0,0,0,0,0,0]
+var _royal_ship_stock: Array = [0,0,0,0,0,0,0,0,0]
+var _royal_ship_models: Array = [0,0,0,0,0,0,0,0,0]
+var _standing: Array = [100,100,100,100,100,100,100,100,100]
 var _relations: Array = INITIAL_RELATIONS.duplicate(true)
 
 
+func adjust_merchant_standing(nation: int, delta: int) -> int:
+	if not Court._nation_valid(nation): return 0
+	var previous := standing(nation)
+	_standing[nation] = clampi(previous + delta, 0, 200)
+	return standing(nation) - previous
+
+
 func standing(nation: int) -> int:
-	return int(_standing[nation]) if nation >= 0 and nation < PIRATE_FLAG else INITIAL_STANDING
+	return int(_standing[nation]) if Court._nation_valid(nation) else INITIAL_STANDING
 
 
 func request_asylum(issuer: int, current_flag: int) -> bool:
-	if issuer < 0 or issuer >= PIRATE_FLAG or issuer == current_flag: return false
+	if not Court._nation_valid(issuer) or issuer == current_flag: return false
 	requested_asylum = issuer
 	return true
 
@@ -52,6 +64,7 @@ func relation(first: int, second: int) -> int:
 
 
 func _change_relation(first: int, second: int, adjustment: int) -> void:
+	if not _country_valid(first) or not _country_valid(second): return
 	var current := clampi(relation(first, second) + adjustment, 0, 100)
 	_relations[first][second] = current
 	_relations[second][first] = current
@@ -63,9 +76,9 @@ func deliver_envoy(first: int, second: int, treaty: bool) -> void:
 
 
 func switch_alliance(previous: int, current: int) -> void:
-	if previous >= 0 and previous < PIRATE_FLAG:
+	if Court._nation_valid(previous):
 		_standing[previous] = maxi(0, standing(previous) - 5)
-	if current >= 0 and current < PIRATE_FLAG:
+	if Court._nation_valid(current):
 		_standing[current] = mini(200, standing(current) + 5)
 
 
@@ -111,7 +124,7 @@ func roll_guard_response(nation: int, captain: String, combat: int) -> String:
 
 
 func guard_response(nation: int, captain: String, combat: int, suspicion_roll: int, escape_roll: int) -> String:
-	if nation < 0 or nation >= PIRATE_FLAG: return ""
+	if not Court._nation_valid(nation): return ""
 	var personal_attitude := standing(nation)
 	if personal_attitude > 80 or suspicion_roll <= personal_attitude: return ""
 	var courage: int = COURAGE.get(captain, 50)
@@ -132,12 +145,15 @@ func _privateer_class(flag: int, opponent: int, licensed: bool) -> int:
 	return classification
 
 
-func victory_fame(base: int, flag: int, opponent: int, licensed: bool) -> int:
+# $21F96–$2204C. The 200 points are added after both multipliers.
+static func battle_fame(base:int, flag:int, category:int, withdrew:bool) -> int:
+	var multiplier:int = 3 if flag==PIRATE_FLAG else [1,1,2,3,4,1,1][category]
+	return 200+(base-200)*multiplier*(1 if withdrew else 3)
+
+
+func victory_fame(base: int, flag: int, opponent: int, licensed: bool, withdrew := false) -> int:
 	if base <= 200 or not _country_valid(flag) or not _country_valid(opponent): return base
-	var multiplier := 3 if flag == PIRATE_FLAG else 1
-	if flag != PIRATE_FLAG:
-		multiplier = [1,1,2,3,4,1,1][_privateer_class(flag, opponent, licensed)]
-	return 200 + (base - 200) * multiplier
+	return battle_fame(base,flag,_privateer_class(flag,opponent,licensed),withdrew)
 
 
 # The three supplied rolls correspond to the national, foreign personal and home personal updates.
@@ -148,7 +164,7 @@ func record_victory(flag: int, opponent: int, licensed: bool, rolls: Vector3i) -
 	var classification := _privateer_class(flag, opponent, licensed)
 	var foreign_weight: int = [30,30,10,6,3,90,60][classification]
 	var home_weight: int = [1,1,2,3,4,-1,-1][classification]
-	if opponent < PIRATE_FLAG:
+	if Court._nation_valid(opponent):
 		var foreign_loss := (10 + clampi(rolls.y, 0, 4)) * foreign_weight / 30
 		_standing[opponent] = maxi(0, standing(opponent) - foreign_loss)
 	if flag == PIRATE_FLAG: return 0
@@ -181,16 +197,20 @@ func restore(data: Dictionary) -> bool:
 	var wanted_gold: Variant = data.get("royal_gold",[0,0,0,0,0,0])
 	var wanted_stock: Variant = data.get("royal_ship_stock",[0,0,0,0,0,0])
 	var wanted_models: Variant = data.get("royal_ship_models",[0,0,0,0,0,0])
-	if not wanted_flag is bool or not _valid_row(wanted_standing, PIRATE_FLAG, 200):
+	var matrix_size := FLAG_COUNT
+	if wanted_relations is Array and wanted_relations.size() == PIRATE_FLAG + 1:
+		matrix_size = PIRATE_FLAG + 1
+	var row_size := LEGACY_NATION_COUNT if matrix_size != FLAG_COUNT else FLAG_COUNT
+	if not wanted_flag is bool or not _valid_row(wanted_standing, row_size, 200):
 		return false
-	if not _integer_range(wanted_allegiance,-1,PIRATE_FLAG-1) or not _integer_range(wanted_asylum,-1,PIRATE_FLAG-1):
+	if not _valid_allegiance(wanted_allegiance,matrix_size) or not _valid_allegiance(wanted_asylum,matrix_size):
 		return false
-	if not _valid_row(wanted_gold,6,100) or not _valid_row(wanted_stock,6,255) or not _valid_row(wanted_models,6,7):
+	if not _valid_royal_row(wanted_gold,row_size,100) or not _valid_royal_row(wanted_stock,row_size,255) or not _valid_royal_row(wanted_models,row_size,7):
 		return false
-	if not wanted_relations is Array or wanted_relations.size() != PIRATE_FLAG + 1:
+	if not wanted_relations is Array or wanted_relations.size() != matrix_size:
 		return false
 	for row in wanted_relations:
-		if not _valid_row(row, PIRATE_FLAG + 1, 100): return false
+		if not _valid_row(row, matrix_size, 100): return false
 	for first in wanted_relations.size():
 		for second in first:
 			if wanted_relations[first][second] != wanted_relations[second][first]: return false
@@ -198,25 +218,36 @@ func restore(data: Dictionary) -> bool:
 	_guard_seed = int(guard_seed)
 	allegiance = int(wanted_allegiance)
 	requested_asylum = int(wanted_asylum)
-	_standing = _integer_values(wanted_standing)
-	_royal_gold = _integer_values(wanted_gold)
-	_royal_ship_stock = _integer_values(wanted_stock)
-	_royal_ship_models = _integer_values(wanted_models)
-	_relations = []
-	for row in wanted_relations:
-		_relations.append(_integer_values(row))
+	_standing = _expanded_row(wanted_standing,INITIAL_STANDING)
+	_royal_gold = _expanded_row(wanted_gold,0)
+	_royal_ship_stock = _expanded_row(wanted_stock,0)
+	_royal_ship_models = _expanded_row(wanted_models,0)
+	_relations = INITIAL_RELATIONS.duplicate(true)
+	for first in matrix_size:
+		for second in matrix_size:
+			_relations[first][second] = int(wanted_relations[first][second])
 	return true
 
 
-static func _integer_values(row: Array) -> Array:
+static func _expanded_row(row: Array, fill: int) -> Array:
 	var values: Array[int] = []
-	for value in row:
-		values.append(int(value))
+	values.resize(FLAG_COUNT)
+	values.fill(fill)
+	for index in row.size():
+		values[index] = int(row[index])
 	return values
 
 
+static func _valid_allegiance(value: Variant, matrix_size: int) -> bool:
+	return _integer_range(value,-1,matrix_size-1) and (int(value) == -1 or Court._nation_valid(int(value)))
+
+
+static func _valid_royal_row(row: Variant, length: int, maximum: int) -> bool:
+	return _valid_row(row,length,maximum) or _valid_row(row,LEGACY_NATION_COUNT,maximum)
+
+
 static func _country_valid(nation: int) -> bool:
-	return nation >= 0 and nation <= PIRATE_FLAG
+	return nation >= 0 and nation < FLAG_COUNT
 
 
 static func _valid_row(row: Variant, length: int, maximum: int) -> bool:

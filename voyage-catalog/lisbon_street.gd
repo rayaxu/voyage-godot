@@ -43,7 +43,10 @@ func _ready() -> void:
 		push_error("港口图块加载失败 (%s)" % port)
 		_map = null
 	for direction in ["left","right","up","down"]:
-		_poses[direction] = load("res://art/actors/%s_%s.png" % [captain_id, direction])
+		if captain_id in ["ming","urano"]:
+			_poses[direction]=preload("res://rpg_stage/actor_sprite_bank.gd").get_frame(captain_id,direction,-1)
+		else:
+			_poses[direction] = load("res://art/actors/%s_%s.png" % [captain_id, direction])
 	_actor = _poses.down
 
 

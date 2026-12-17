@@ -49,6 +49,10 @@ const LINES := {
 		"酒馆老板　她刚才在我这儿闹得挺凶，嚷着非杀了你不可。",
 		"洛克　这下麻烦了。",
 	],
+	"second_warning": [
+		"洛克　提督，咱们赶紧出港吧。我可应付不来卡特琳娜那姑娘。",
+		"约翰　这么大一座港城，哪有那么容易被她找到。",
+	],
 	"second_ambush": [
 		"洛克　提督，咱们赶紧出港吧。我可应付不来卡特琳娜那姑娘。",
 		"约翰　这么大一座港城，哪有那么容易被她找到。",
@@ -87,7 +91,7 @@ const LINES := {
 		"洛克　我们打倒对手了！",
 		"航海日志　敌方旗舰降下旗帜，表示投降。约翰击败了西班牙舰队。",
 		"洛克　我们缴获了100枚金币。",
-		"洛克　我们俘获了一艘敌船。",
+		"洛克　我们俘获了十艘敌船。",
 		"洛克　要把拉·雷亚尔号编入舰队吗？",
 	],
 	"catalina_loss": [
@@ -102,6 +106,15 @@ const LINES := {
 		"洛克　敌方提督向您发起了单挑。",
 	],
 }
+
+# Scenario 0, EB 00 00 02 before both attacks. $55D8E uses the high
+# bits of the next story RNG value, then reduces modulo 2 ($6D4DE).
+var encounter_seed := randi()
+
+func _ambush_roll() -> bool:
+	encounter_seed = (encounter_seed * 0x5D588B65 + 1) & 0xffffffff
+	return ((encounter_seed >> 8) & 1) == 0
+
 
 var stage := 0
 var scene := ""
@@ -138,8 +151,7 @@ func enter(port: String, slot: int, tick: int, fame: int, is_open: bool, sea_day
 				rumor_port = port
 		3:
 			if port == rumor_port and slot != PIER:
-				var ambush := port != "madeira" or (slot == TAVERN and tick in [7, 47])
-				scene = "ambush" if ambush else "warning"
+				scene = "ambush" if _ambush_roll() else "warning"
 		4:
 			if port == rumor_port and slot == PIER:
 				scene = "reunion"
@@ -149,7 +161,7 @@ func enter(port: String, slot: int, tick: int, fame: int, is_open: bool, sea_day
 				rumor_port = port
 		7:
 			if port == rumor_port and port == "lisbon" and slot != PIER:
-				scene = "second_ambush"
+				scene = "second_ambush" if _ambush_roll() else "second_warning"
 		8:
 			if port == rumor_port and slot == PIER:
 				scene = "second_reunion"
@@ -222,7 +234,7 @@ func advance(action: String, weapon: String = "", armor := 0, attributes: Dictio
 			return ""
 		scene = "catalina_aftermath"
 		page = 0
-		return "catalina_ship" if action == "take_prize" else ""
+		return ""
 	if scene.is_empty() or action != "pursuit_next":
 		return ""
 	page += 1
@@ -271,7 +283,7 @@ func _start_catalina_duel(weapon: String, armor: int, score: int = 100, attribut
 
 
 func save_state() -> Dictionary:
-	var state := {"stage": stage, "scene": scene, "page": page, "rumor_port": rumor_port}
+	var state := {"encounter_seed": encounter_seed, "stage": stage, "scene": scene, "page": page, "rumor_port": rumor_port}
 	if duel != null:
 		state["duel"] = duel.save_state()
 	if stage == 10 and sailed_since_second_reunion:
@@ -305,7 +317,7 @@ func restore(data: Variant) -> bool:
 		return false
 	if candidate_scene == "second_rumor" and candidate_stage != 6:
 		return false
-	if candidate_scene == "second_ambush" and candidate_stage != 7:
+	if candidate_scene in ["second_ambush", "second_warning"] and candidate_stage != 7:
 		return false
 	if candidate_scene == "second_reunion" and candidate_stage != 8:
 		return false
@@ -345,6 +357,9 @@ func restore(data: Variant) -> bool:
 		return false
 	var sailed: Variant = data.get("sailed_since_second_reunion",false)
 	if not sailed is bool or (sailed and candidate_stage != 10): return false
+	var saved_seed: Variant = data.get("encounter_seed", encounter_seed)
+	if not _is_integer(saved_seed) or saved_seed < 0 or saved_seed > 0xffffffff: return false
+	encounter_seed = int(saved_seed)
 	sailed_since_second_reunion = sailed
 	stage = int(candidate_stage)
 	scene = candidate_scene

@@ -209,7 +209,10 @@ func _finale() -> bool:
 			break
 		if not await _room(4):
 			return false
-	if not _stage(C.RUDOLF) or not await _room(1) or not _stage(C.COUNCIL) or not await _room(3):
+	# A resupply stop may have triggered the lead before reaching Cayenne.
+	if not _stage(C.RUDOLF) or not await _voyage_to(view.game.campaign.clue_port):
+		return false
+	if not await _room(1) or not _stage(C.COUNCIL) or not await _room(3):
 		return false
 	if not _stage(C.ALLIES) or not await _depart() or not await _mission():
 		return false

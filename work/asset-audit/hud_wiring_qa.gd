@@ -32,7 +32,7 @@ func _run() -> void:
 	game._departure_day = 5
 	check(game.configure_campaign_flagship("coastal_caravel"), "flagship configured")
 	game._set_ship_supply(0, "food", 240)
-	game._set_ship_supply(0, "water", 180)
+	game._set_ship_supply(0, "water", 179)
 	game.sailing_weather.direction = 2
 	game.sailing_weather.strength = 5
 
@@ -78,12 +78,23 @@ func _run() -> void:
 	# status bar mirrors the model
 	bridge.push_status()
 	check(hud.date_label.text == game.calendar_text(), "date label mirrors the calendar")
-	check(hud.days_label.text == "第7日", "day counter counts from departure (%s)" % hud.days_label.text)
+	check(hud.days_label.text == "第8日", "departure counts as day one (%s)" % hud.days_label.text)
 	check(hud.food_label.text == "24", "food shown in barrels (%s)" % hud.food_label.text)
-	check(hud.water_label.text == "18", "water shown in barrels (%s)" % hud.water_label.text)
+	check(hud.water_label.text == "17.9", "water shown in barrels (%s)" % hud.water_label.text)
 	check(hud.crew_label.text == str(game._fleet_crew_count()), "crew label")
 	check(hud.hull_label.text == "100", "hull shown as percent (%s)" % hud.hull_label.text)
 	check(hud.wind_label.text == "风力 5", "wind force label (%s)" % hud.wind_label.text)
+
+	for direction in 8:
+		hud.set_wind(0.0, 0)
+		check(not hud.wind_rose.needle.visible, "no wind hides the needle")
+		game.sailing_weather.direction = direction
+		bridge.push_status()
+		var expected_axis := Vector2.UP.rotated(direction * PI / 4.0)
+		check(hud.wind_rose.needle.visible and Vector2.RIGHT.rotated(hud.wind_rose.needle.rotation).is_equal_approx(expected_axis),
+				"wind rose points downwind for direction %d" % direction)
+	game.sailing_weather.direction = 2
+	bridge.push_status()
 
 	var chart := sea.chart_bounds()
 	var ship := sea.ship_position()

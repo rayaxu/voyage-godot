@@ -1,0 +1,101 @@
+[
+  {
+    "frame": 6822,
+    "draw_frame": 6821,
+    "tick": 16,
+    "seed": 1552830183,
+    "after": 1917594260,
+    "cost": 2,
+    "slot": 3,
+    "port": 8,
+    "valid": true
+  },
+  {
+    "frame": 12654,
+    "draw_frame": 12654,
+    "tick": 18,
+    "seed": 745632759,
+    "after": 3853374052,
+    "cost": 2,
+    "slot": 8,
+    "port": 8,
+    "valid": true
+  },
+  {
+    "frame": 14872,
+    "draw_frame": 14872,
+    "tick": 20,
+    "seed": 3837137582,
+    "after": 2076911695,
+    "cost": 3,
+    "slot": 10,
+    "port": 8,
+    "valid": true
+  },
+  {
+    "frame": 16428,
+    "draw_frame": 16428,
+    "tick": 23,
+    "seed": 461319329,
+    "after": 3661971142,
+    "cost": 1,
+    "slot": 4,
+    "port": 8,
+    "valid": true
+  },
+  {
+    "frame": 21244,
+    "draw_frame": 21197,
+    "tick": 24,
+    "seed": 2508780347,
+    "after": 2148383320,
+    "cost": 2,
+    "slot": 1,
+    "port": 8,
+    "valid": true
+  },
+  {
+    "frame": 25948,
+    "draw_frame": 25948,
+    "tick": 26,
+    "seed": 952211772,
+    "after": 3884365509,
+    "cost": 1,
+    "slot": 3,
+    "port": 8,
+    "valid": true
+  },
+  {
+    "frame": 35678,
+    "draw_frame": 35678,
+    "tick": 21,
+    "seed": 1334826056,
+    "after": 714834657,
+    "cost": 3,
+    "slot": 7,
+    "port": 0,
+    "valid": true
+  },
+  {
+    "frame": 41754,
+    "draw_frame": 41754,
+    "tick": 24,
+    "seed": 3375794877,
+    "after": 2511132850,
+    "cost": 2,
+    "slot": 3,
+    "port": 0,
+    "valid": true
+  },
+  {
+    "frame": 47706,
+    "draw_frame": 47659,
+    "tick": 16,
+    "seed": 290684754,
+    "after": 482632227,
+    "cost": 3,
+    "slot": 1,
+    "port": 0,
+    "valid": true
+  }
+]

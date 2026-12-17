@@ -249,6 +249,13 @@ func _test_officers(mobile: bool) -> void:
 	var view := _live_facility(game)
 	await _settle()
 	var panel := OfficerPanel.new()
+	var samples := VBoxContainer.new()
+	for score in [79, 80, 81]:
+		panel._ability(samples, "知识", score, "推算")
+		var number := samples.get_child(-1).get_child(-1) as Label
+		var expected := OfficerPanel.InteriorSkin.COL_GREEN if score > 80 else OfficerPanel.InteriorSkin.COL_INK
+		_check(number.get_theme_color("font_color") == expected, "ability threshold at %d" % score)
+	samples.free()
 	panel.name = "HeadquartersRoster"
 	panel.open_roster(snapshot, true)
 	view.add_child(panel)

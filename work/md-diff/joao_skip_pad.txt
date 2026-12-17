@@ -1,0 +1,49 @@
+# checkpoint    input   frames of rest after release
+boot - 180
+intro - 1510
+title - 990
+start start 96
+selectResume right 62
+readGame j 332
+h542R right 50 40
+h542U up 51 48
+h542E right 50 8
+h542N up 51 48
+h542Home up 611 8
+en572p1 j 172
+en572p2 j 172
+en572p3 j 172
+en572p4 j 172
+en572p5 j 172
+en572p6 j 172
+en572p7 j 172
+en572p8 j 172
+en572p9 j 172
+en572p10 j 172
+en572p11 j 172
+en572p12 j 172
+en572p13 j 172
+en572p14 j 172
+en572p15 j 172
+en572p16 j 172
+en572p17 j 172
+en572p18 j 172
+epOne j 178
+epTwo j 735
+epTwoB - 132
+epTwoC - 346
+epTwoD - 124
+epThree j 100
+epFour j 573
+epFourB - 122
+epFive j 126
+epSix j 197
+epSeven j 92
+epEight j 265
+epEightB - 132
+epNine j 98
+epDone j 424
+skipA j 480
+skipB j 200
+skipC j 140
+skipD j 149

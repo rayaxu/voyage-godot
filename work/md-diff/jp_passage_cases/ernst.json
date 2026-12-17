@@ -1,0 +1,127 @@
+{
+  "hero": "ernst",
+  "crc32": "e040f0da",
+  "frames": 29638,
+  "messages": 63,
+  "legs": [
+    {
+      "before": {
+        "frame": 20068,
+        "port": 33,
+        "tick": 18,
+        "crew": 20,
+        "water": 400,
+        "food": 400,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 5000,
+        "days": 0,
+        "roster": [
+          [
+            77,
+            20
+          ]
+        ]
+      },
+      "issued": {
+        "frame": 26331,
+        "port": 33,
+        "tick": 18,
+        "crew": 20,
+        "water": 379,
+        "food": 379,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 5000,
+        "days": 0,
+        "roster": [
+          [
+            77,
+            20
+          ]
+        ]
+      },
+      "sea": {
+        "frame": 26332,
+        "port": 255,
+        "tick": 18,
+        "crew": 20,
+        "water": 379,
+        "food": 379,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 5000,
+        "days": 0,
+        "roster": [
+          [
+            77,
+            20
+          ]
+        ]
+      },
+      "door": {
+        "frame": 21827,
+        "draw_frame": 21827,
+        "tick": 18,
+        "seed": 1964047415,
+        "after": 245257636,
+        "cost": 2,
+        "slot": 3,
+        "port": 33,
+        "valid": true
+      },
+      "arrived": {
+        "frame": 27249,
+        "port": 33,
+        "tick": 3,
+        "crew": 20,
+        "water": 358,
+        "food": 358,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 5000,
+        "days": 1,
+        "roster": [
+          [
+            77,
+            20
+          ]
+        ]
+      },
+      "docked": {
+        "frame": 27525,
+        "port": 33,
+        "tick": 4,
+        "crew": 20,
+        "water": 358,
+        "food": 358,
+        "rates": [
+          100,
+          100
+        ],
+        "cash": 5000,
+        "days": 1,
+        "roster": [
+          [
+            77,
+            20
+          ]
+        ]
+      }
+    }
+  ],
+  "roster": [
+    [
+      77,
+      20
+    ]
+  ]
+}

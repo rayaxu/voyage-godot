@@ -38,7 +38,7 @@ static func try_enter(state: State, port_id: int, slot: int, forced_cost := -1) 
 		return _denied(state, "invalid_facility")
 	if forced_cost != -1 and forced_cost not in range(1, 4):
 		return _denied(state, "invalid_cost")
-	if state.visit_sequence >= State.MAX_DAYS:
+	if state.visit_sequence >= State.MAX_SEQUENCE:
 		return _denied(state, "visit_limit")
 	var approach := Catalog.door_approach(port_id, slot)
 	if approach.is_empty() and not (port_id >= Catalog.PORT_COUNT and slot == Services.WHARF):

@@ -1,0 +1,28 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PLAYED 5 inputs win
+PLAYED_LICENSED_OK 截获银湾商会船团，实收 67 金，海盗声望 +30。 合法私掠，已计加成，本国好感 +3。 接收 银湾商会。
+甘蔗原糖入舱 24 / 24 箱。
+PERMIT pt 100 home 持证·本国 / 商业声望−50 本国好感−20 fame 20
+PERMIT es 40 hostile 持证·敌对　胜后海盗声望+50% / 对方−8 胜后本国+3 fame 30
+PERMIT es 41 neutral 持证·中立　商业声望−10 / 本国好感−3 对方好感−10 fame 20
+PERMIT es 59 neutral 持证·中立　商业声望−10 / 本国好感−3 对方好感−10 fame 20
+PERMIT es 60 friendly 持证·友好　商业声望−30 / 本国好感−10 对方好感−15 fame 20
+PERMIT es 85 war 持证·交战　胜后海盗声望+50% / 对方−10 胜后本国+5 战果+10 fame 45
+PERMIT ming 40 hostile 持证·敌对　胜后海盗声望+50% / 对方−8 胜后本国+3 fame 30
+PERMIT jp 60 friendly 持证·友好　商业声望−30 / 本国好感−10 对方好感−15 fame 20
+EXCEPTION_OK foreign
+EXCEPTION_OK pirate
+EXCEPTION_OK defense
+EXCEPTION_OK withdraw
+EXCEPTION_OK legacy
+WAR_AID_TRUCE_OK
+UNLICENSED pt war=false fame=20
+UNLICENSED es war=false fame=20
+UNLICENSED es war=true fame=30
+UNLICENSED ming war=false fame=20
+UNLICENSED jp war=false fame=20
+SIX_FLAGS_AND_CAPS_OK
+PERMIT_UI (960.0, 540.0) parchment (342.0, 350.0) text (296.0, 43.0) lines 2
+PERMIT_UI_OK
+MERCHANT_PERMIT_OK

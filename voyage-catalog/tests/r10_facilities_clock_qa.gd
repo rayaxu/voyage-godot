@@ -265,8 +265,10 @@ func _test_clock(view: OpeningView) -> void:
 		"P0-22 cancel consumes neither clock time nor starting rations")
 	view._act("sail")
 	view._act("confirm_sail")
-	_check(game.is_at_sea() and game.seville_tick == 28 and game._active_visit.is_empty(),
-		"P0-22 confirming opens the first chart at tick 28 (14:00)")
+	# MD JP E040F0DA, Joao prefix frames 61392/61393. The office cost
+	# applies when returning to town. Confirming at the pier keeps tick 18.
+	_check(game.is_at_sea() and game.seville_tick == 18 and game._active_visit.is_empty(),
+		"P0-22 Joao first chart preserves the 09:00 pier clock")
 	_check(game.fleet_supply("water") == 79 and game.fleet_supply("food") == 79 and game._sea_days == 1,
 		"P0-22 first departure still charges one ration debit for 20 crew")
 	var bridge := Bridge.new()
@@ -277,10 +279,20 @@ func _test_clock(view: OpeningView) -> void:
 	_check(view._voyage_day() == 2 and bridge.sea_commands_snapshot(game).status.days_at_sea == 2,
 		"P0-23 both readouts advance to day two on the voyage")
 	_check(game.dock_lisbon() and game.act("back"), "P0-22 a return visit can leave the office normally")
-	game.seville_tick = 18
+	# Return to Lisbon, take full supplies, then put to sea again.
+	game.seville_tick = 29
+	for item in ["water","food"]:game._set_ship_supply(0,item,406)
+	var date_before:=game._bank_elapsed_days
 	game._forced_entry_cost_ticks = 3
-	_check(game.act("pier") and game.act("sail") and game.act("confirm_sail") and game.seville_tick == 21,
-		"P0-22 a later departure settles only its recorded office visit cost")
+	_check(game.act("pier") and game.act("sail") and game.act("confirm_sail") and game.is_at_sea()
+		and game.seville_tick == 29 and game._active_visit.is_empty() and game._bank_elapsed_days==date_before,
+		"P0-22 re-embarkation retains the 14:30 pier clock and date")
+	_check(game.ship_supply(0,"water")==385 and game.ship_supply(0,"food")==385,
+		"P0-22 re-embarkation issues one ration per crew, once")
+	var walk_out:=_fixture(18)
+	walk_out._forced_entry_cost_ticks=3
+	_check(walk_out.act("pier") and walk_out.act("back") and walk_out.seville_tick==21,
+		"P0-22 walking out instead of sailing settles the three visit ticks")
 	_check(game._sea_days > 1 and view._voyage_day() == 1 and bridge.sea_commands_snapshot(game).status.days_at_sea == 1,
 		"P0-23 chart and commands restart the count together on a new voyage")
 	var midnight := _fixture(47)

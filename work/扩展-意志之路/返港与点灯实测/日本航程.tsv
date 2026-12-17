@@ -1,0 +1,346 @@
+urano 0.16 port_131 131 port [240, 240, 20, 100] 2200 0.0 START
+urano 0.16 port_131 131 port [240, 240, 20, 100] 2200 1.0 STAGE m0
+urano 0.16 port_131_room 131 port [240, 240, 20, 100] 526 1.0 BUY 18 博多纹织 cost 1674 expected +378
+urano 0.19 sea 0 (964.0, 392.0) [289, 289, 20, 100] 386 1.0 DEPART 131 to 130 MD true stores 140
+urano 0.19 sea 0 (964.0, 392.0) [289, 289, 20, 100] 386 1.0 ROUTE 112 to (904.0, 444.0)
+urano 0.19 sea 0 (964.0, 392.0) [289, 289, 20, 100] 386 1.0 SAIL 130 left 112
+urano 0.20 sea 0 (963.3333, 392.0) [289, 289, 20, 100] 386 1.0 NOTICE SightingReport 继续
+urano 0.33 sea 0 (955.9, 393.3333) [289, 289, 20, 92] 386 1.0 NOTICE StormHit 使用圣香油（余 1 瓶）
+urano 0.43 sea 0 (953.8333, 398.0) [289, 289, 20, 92] 386 1.0 NOTICE SightingReport 继续
+urano 1.00 sea 0 (953.8333, 401.3333) [268, 268, 20, 92] 386 1.0 SAIL 130 left 93
+urano 1.46 sea 0 (953.8333, 432.0) [268, 268, 20, 92] 386 1.0 NOTICE SightingReport 继续
+urano 2.00 sea 0 (953.8333, 433.3333) [247, 247, 20, 92] 386 1.0 SAIL 130 left 61
+urano 3.00 sea 0 (937.7667, 444.5) [226, 226, 20, 92] 386 1.0 SAIL 130 left 34
+urano 3.46 sea 0 (909.5, 444.5) [226, 226, 20, 92] 386 1.0 NOTICE SightingReport 继续
+urano 4.00 sea 0 (908.1667, 444.5) [205, 205, 20, 92] 386 1.0 SAIL 130 left 4
+urano 4.07 sea 0 (904.6667, 444.5) [205, 205, 20, 92] 386 1.0 NOTICE PortDockConfirm 停靠
+urano 4.08 port_130 130 port [205, 205, 20, 92] 386 1.0 DOCK 130 frames 1442 ticks 181
+urano 4.08 port_130_room 130 port [205, 205, 20, 92] 386 2.0 STAGE m1
+urano 4.11 port_130 130 port [205, 205, 20, 92] 386 3.0 STAGE m2
+urano 4.11 port_130_room 130 port [205, 205, 20, 92] 2438 3.0 SOLD 18 units 2052 gold
+urano 4.11 port_130_room 130 port [205, 205, 20, 92] 618 3.0 BUY 14 琉球转口苏木 cost 1820 expected +602
+urano 4.13 sea 0 (904.6667, 444.5) [314, 314, 20, 92] 371 3.0 DEPART 130 to 94 MD true stores 247
+urano 4.13 sea 0 (904.6667, 444.5) [314, 314, 20, 92] 371 3.0 ROUTE 18 to (896.0, 454.0)
+urano 4.29 sea 0 (904.6667, 451.7333) [314, 314, 20, 92] 371 3.0 NOTICE SightingReport 继续
+urano 4.46 sea 0 (899.1334, 454.3667) [314, 314, 20, 92] 371 3.0 NOTICE SightingReport 继续
+urano 5.00 sea 0 (898.2333, 454.3667) [293, 293, 20, 92] 371 3.0 SAIL 94 left 2
+urano 5.03 sea 0 (896.8834, 454.3667) [293, 293, 20, 92] 371 3.0 NOTICE PortDockConfirm 停靠
+urano 5.04 port_94 94 port [293, 293, 20, 92] 371 3.0 DOCK 94 frames 306 ticks 39
+urano 5.08 port_94_room 94 port [293, 293, 20, 92] 2793 3.0 SOLD 14 units 2422 gold
+urano 5.16 port_94_room 94 port [293, 293, 20, 92] 1793 3.0 OIL 1
+urano 5.17 port_94_room 94 port [293, 293, 20, 92] 1177 3.0 BUY 22 生丝 cost 616 expected +418
+urano 5.21 sea 0 (896.8834, 454.3667) [272, 272, 20, 92] 1177 3.0 DEPART 94 to 99 MD true stores 0
+urano 5.21 sea 0 (896.8834, 454.3667) [272, 272, 20, 92] 1177 3.0 ROUTE 110 to (954.0, 402.0)
+urano 6.00 sea 0 (903.05, 449.3833) [251, 251, 20, 92] 1177 3.0 SAIL 99 left 98
+urano 7.00 sea 0 (911.15, 437.7333) [230, 230, 20, 92] 1177 3.0 SAIL 99 left 79
+urano 7.14 sea 0 (912.15, 431.9333) [230, 230, 20, 92] 1177 3.0 NOTICE SightingReport 继续
+urano 8.00 sea 0 (914.55, 417.1) [209, 209, 20, 92] 1177 3.0 SAIL 99 left 55
+urano 8.01 sea 0 (914.55, 416.7) [209, 209, 20, 92] 1177 3.0 NOTICE SightingReport 继续
+urano 9.00 sea 0 (931.55, 406.7) [188, 188, 20, 92] 1177 3.0 SAIL 99 left 28
+urano 9.35 sea 0 (953.75, 402.4833) [188, 188, 20, 92] 1177 3.0 NOTICE PortDockConfirm 停靠
+urano 9.36 nagasaki 99 port [188, 188, 20, 92] 1177 3.0 DOCK 99 frames 1652 ticks 207
+urano 9.36 nagasaki 99 port [188, 188, 20, 92] 1177 4.0 STAGE m3
+urano 9.36 nagasaki_room 99 port [188, 188, 20, 92] 2211 4.0 SOLD 22 units 1034 gold
+urano 9.36 nagasaki_room 99 port [188, 188, 20, 92] 531 4.0 BUY 40 白银 cost 1680 expected +5920
+urano 9.40 sea 0 (954.0, 402.0) [187, 187, 20, 92] 491 4.0 DEPART 99 to 94 MD true stores 40
+urano 9.40 sea 0 (954.0, 402.0) [187, 187, 20, 92] 491 4.0 ROUTE 110 to (896.0, 454.0)
+urano 10.00 sea 0 (954.0, 407.3333) [166, 166, 20, 92] 491 4.0 SAIL 94 left 106
+urano 11.00 sea 0 (953.4333, 437.2667) [145, 145, 20, 92] 491 4.0 SAIL 94 left 75
+urano 12.00 sea 0 (940.7667, 453.2667) [124, 124, 20, 92] 491 4.0 SAIL 94 left 46
+urano 13.00 sea 0 (913.5667, 453.2667) [103, 103, 20, 92] 491 4.0 SAIL 94 left 19
+urano 13.32 sea 0 (896.5667, 454.3) [103, 103, 20, 92] 491 4.0 NOTICE PortDockConfirm 停靠
+urano 13.33 port_94 94 port [103, 103, 20, 92] 491 4.0 DOCK 94 frames 1474 ticks 185
+urano 13.33 port_94_room 94 port [103, 103, 20, 92] 8091 4.0 SOLD 40 units 7600 gold
+urano 13.36 port_94_room 94 port [103, 103, 20, 92] 4091 4.0 OIL 5
+urano 13.38 port_94_room 94 port [103, 103, 20, 92] 2915 4.0 BUY 42 生丝 cost 1176 expected +1008
+urano 13.41 sea 0 (896.5667, 454.3) [172, 172, 20, 92] 2744 4.0 DEPART 94 to 98 MD true stores 171
+urano 13.41 sea 0 (896.5667, 454.3) [172, 172, 20, 92] 2744 4.0 ROUTE 162 to (994.0, 390.0)
+urano 14.00 sea 0 (899.1667, 453.6833) [151, 151, 20, 92] 2744 4.0 SAIL 98 left 159
+urano 15.00 sea 0 (907.0167, 441.5167) [130, 130, 20, 92] 2744 4.0 SAIL 98 left 138
+urano 16.00 sea 0 (914.05, 426.3667) [109, 109, 20, 92] 2744 4.0 SAIL 98 left 116
+urano 17.00 sea 0 (931.9833, 419.8333) [88, 88, 20, 92] 2744 4.0 SAIL 98 left 92
+urano 17.24 sea 0 (946.1166, 419.8333) [88, 88, 20, 83] 2744 4.0 NOTICE StormHit 使用圣香油（余 5 瓶）
+urano 18.00 sea 0 (964.5167, 419.8333) [67, 67, 20, 83] 2744 4.0 SAIL 98 left 60
+urano 19.00 sea 0 (985.2167, 404.7833) [46, 46, 20, 83] 2744 4.0 SAIL 98 left 24
+urano 19.21 sea 0 (991.35, 395.4667) [46, 46, 20, 83] 2744 4.0 NOTICE SightingReport 继续
+urano 19.32 sea 0 (994.4167, 390.45) [46, 46, 20, 83] 2744 4.0 NOTICE PortDockConfirm 停靠
+urano 19.33 sakai 98 port [46, 46, 20, 83] 2744 4.0 DOCK 98 frames 2235 ticks 280
+urano 19.33 sakai_room 98 port [46, 46, 20, 83] 2744 5.0 STAGE m4
+urano 19.36 sakai_room 98 port [46, 46, 20, 83] 4844 5.0 SOLD 42 units 2100 gold
+urano 19.36 sakai_room 98 port [46, 46, 20, 83] 4172 5.0 BUY 42 丝织品 cost 672 expected +588
+urano 19.39 sea 0 (994.4167, 390.45) [175, 175, 20, 83] 3887 5.0 DEPART 98 to 131 MD true stores 285
+urano 19.39 sea 0 (994.4167, 390.45) [175, 175, 20, 83] 3887 5.0 ROUTE 108 to (964.0, 392.0)
+urano 20.00 sea 0 (992.4167, 394.45) [154, 154, 20, 83] 3887 5.0 SAIL 131 left 103
+urano 21.00 sea 0 (974.5333, 407.1167) [133, 133, 20, 83] 3887 5.0 SAIL 131 left 72
+urano 22.00 sea 0 (957.8834, 416.9667) [112, 112, 20, 83] 3887 5.0 SAIL 131 left 40
+urano 23.00 sea 0 (958.9333, 392.6) [91, 91, 20, 83] 3887 5.0 SAIL 131 left 6
+urano 23.06 sea 0 (963.5333, 392.6) [91, 91, 20, 83] 3887 5.0 NOTICE PortDockConfirm 停靠
+urano 23.11 port_131 131 port [91, 91, 20, 83] 3887 5.0 DOCK 131 frames 1276 ticks 160
+urano 23.11 port_131_room 131 port [91, 91, 20, 83] 3887 6.0 STAGE m5
+urano 23.12 port_131_room 131 port [91, 91, 20, 83] 5147 6.0 SOLD 42 units 1260 gold
+urano 23.12 port_131_room 131 port [91, 91, 20, 83] 1241 6.0 BUY 42 博多纹织 cost 3906 expected +924
+urano 23.14 sea 0 (963.5333, 392.6) [170, 170, 20, 83] 1041 6.0 DEPART 131 to 94 MD true stores 200
+urano 23.14 sea 0 (963.5333, 392.6) [170, 170, 20, 83] 1041 6.0 ROUTE 129 to (896.0, 454.0)
+urano 24.00 sea 0 (953.9833, 405.2667) [149, 149, 20, 83] 1041 6.0 SAIL 94 left 107
+urano 25.00 sea 0 (953.9833, 436.8667) [128, 128, 20, 83] 1041 6.0 SAIL 94 left 75
+urano 26.00 sea 0 (940.2833, 453.3333) [107, 107, 20, 83] 1041 6.0 SAIL 94 left 46
+urano 27.00 sea 0 (912.6833, 453.3333) [86, 86, 20, 83] 1041 6.0 SAIL 94 left 18
+urano 27.37 sea 0 (896.5833, 454.2833) [86, 86, 20, 83] 1041 6.0 NOTICE PortDockConfirm 停靠
+urano 27.38 port_94 94 port [86, 86, 20, 83] 1041 6.0 DOCK 94 frames 1722 ticks 216
+urano 27.38 port_94_room 94 port [86, 86, 20, 83] 5871 6.0 SOLD 42 units 4830 gold
+urano 27.38 port_94_room 94 port [86, 86, 20, 83] 4695 6.0 BUY 42 生丝 cost 1176 expected +924
+urano 27.41 sea 0 (896.5833, 454.2833) [175, 175, 20, 83] 4486 6.0 DEPART 94 to 95 MD true stores 209
+urano 27.41 sea 0 (896.5833, 454.2833) [175, 175, 20, 83] 4486 6.0 ROUTE 58 to (864.0, 474.0)
+urano 28.00 sea 0 (896.5833, 457.0333) [154, 154, 20, 83] 4486 6.0 SAIL 95 left 56
+urano 29.00 sea 0 (895.7833, 474.3333) [133, 133, 20, 83] 4486 6.0 SAIL 95 left 38
+urano 29.21 sea 0 (887.3834, 474.3333) [133, 133, 20, 83] 4486 6.0 NOTICE SightingReport 继续
+urano 30.00 sea 0 (875.05, 475.3667) [112, 112, 20, 83] 4486 6.0 SAIL 95 left 16
+urano 30.19 sea 0 (867.1166, 476.9333) [112, 112, 20, 83] 4486 6.0 NOTICE SightingReport 继续
+urano 30.27 sea 0 (864.85, 474.9333) [112, 112, 20, 83] 4486 6.0 NOTICE PortDockConfirm 停靠
+urano 30.28 port_95 95 port [112, 112, 20, 83] 4486 6.0 DOCK 95 frames 1042 ticks 131
+urano 30.28 port_95_room 95 port [112, 112, 20, 83] 6586 6.0 SOLD 42 units 2100 gold
+urano 30.30 sea 0 (864.85, 474.9333) [381, 381, 20, 83] 6035 6.0 DEPART 95 to 86 MD true stores 551
+urano 30.30 sea 0 (864.85, 474.9333) [381, 381, 20, 83] 6035 6.0 ROUTE 237 to (784.0, 607.0)
+urano 31.00 sea 0 (864.85, 482.3333) [360, 360, 20, 83] 6035 6.0 SAIL 86 left 230
+urano 32.00 sea 0 (864.85, 501.5333) [339, 339, 20, 83] 6035 6.0 SAIL 86 left 210
+urano 33.00 sea 0 (864.85, 523.5333) [318, 318, 20, 83] 6035 6.0 SAIL 86 left 188
+urano 34.00 sea 0 (864.85, 542.3333) [297, 297, 20, 83] 6035 6.0 SAIL 86 left 170
+urano 35.00 sea 0 (864.85, 563.5333) [276, 276, 20, 83] 6035 6.0 SAIL 86 left 148
+urano 36.00 sea 0 (864.85, 586.2) [255, 255, 20, 83] 6035 6.0 SAIL 86 left 126
+urano 37.00 sea 0 (853.6334, 601.2833) [234, 234, 20, 83] 6035 6.0 SAIL 86 left 100
+urano 38.00 sea 0 (838.8333, 607.3333) [213, 213, 20, 83] 6035 6.0 SAIL 86 left 79
+urano 39.00 sea 0 (818.0333, 607.3333) [192, 192, 20, 83] 6035 6.0 SAIL 86 left 58
+urano 40.00 sea 0 (800.4667, 619.0333) [171, 171, 20, 83] 6035 6.0 SAIL 86 left 29
+urano 40.34 sea 0 (788.5, 611.9167) [171, 171, 20, 83] 6035 6.0 NOTICE SightingReport 继续
+urano 41.00 sea 0 (784.5, 608.9167) [150, 150, 20, 83] 6035 6.0 SAIL 86 left 2
+urano 41.02 sea 0 (784.5, 607.9167) [150, 150, 20, 83] 6035 6.0 NOTICE PortDockConfirm 停靠
+urano 41.03 port_86 86 port [150, 150, 20, 83] 6035 6.0 DOCK 86 frames 4002 ticks 501
+urano 41.08 port_86_room 86 port [150, 150, 20, 83] 6035 7.0 STAGE m6
+urano 41.10 sea 0 (784.5, 607.9167) [379, 379, 20, 83] 5535 7.0 DEPART 86 to 82 MD true stores 500
+urano 41.10 sea 0 (784.5, 607.9167) [379, 379, 20, 83] 5535 7.0 ROUTE 203 to (630.0, 562.0)
+urano 42.00 sea 0 (780.8666, 593.3167) [358, 358, 20, 83] 5535 7.0 SAIL 82 left 185
+urano 43.00 sea 0 (769.2333, 582.95) [337, 337, 20, 83] 5535 7.0 SAIL 82 left 163
+urano 44.00 sea 0 (743.9, 582.95) [316, 316, 20, 83] 5535 7.0 SAIL 82 left 138
+urano 45.00 sea 0 (719.5, 582.95) [295, 295, 20, 83] 5535 7.0 SAIL 82 left 114
+urano 45.16 sea 0 (705.6334, 582.95) [295, 295, 20, 76] 5535 7.0 NOTICE StormHit 使用圣香油（余 4 瓶）
+urano 46.00 sea 0 (677.9, 582.95) [274, 274, 20, 76] 5535 7.0 SAIL 82 left 72
+urano 46.28 sea 0 (658.9, 581.5333) [274, 274, 20, 76] 5535 7.0 NOTICE SightingReport 继续
+urano 47.00 sea 0 (653.9667, 571.9667) [253, 253, 20, 76] 5535 7.0 SAIL 82 left 33
+urano 47.33 sea 0 (634.8167, 567.4333) [253, 253, 20, 76] 5535 7.0 NOTICE SightingReport 继续
+urano 47.47 sea 0 (630.3167, 562.9) [253, 253, 20, 76] 5535 7.0 NOTICE PortDockConfirm 停靠
+urano 48.00 port_82 82 port [253, 253, 20, 76] 5535 7.0 DOCK 82 frames 2594 ticks 326
+urano 48.08 port_82_room 82 port [253, 253, 20, 76] 5535 8.0 STAGE m7
+urano 48.11 port_82_room 82 port [253, 253, 20, 76] 2745 8.0 BUY 30 马拉巴尔小豆蔻 cost 2790 expected +1170
+urano 48.16 sea 0 (630.3167, 562.9) [232, 232, 20, 76] 2745 8.0 DEPART 82 to 92 MD true stores 0
+urano 48.16 sea 0 (630.3167, 562.9) [232, 232, 20, 76] 2745 8.0 ROUTE 14 to (626.0, 552.0)
+urano 48.16 sea 0 (630.3167, 562.9) [232, 232, 20, 76] 2745 8.0 SAIL 92 left 14
+urano 48.27 sea 0 (628.8666, 557.8333) [232, 232, 20, 76] 2745 8.0 NOTICE SightingReport 继续
+urano 48.39 sea 0 (626.6166, 552.8333) [232, 232, 20, 76] 2745 8.0 NOTICE PortDockConfirm 停靠
+urano 48.40 port_92 92 port [232, 232, 20, 76] 2745 8.0 DOCK 92 frames 186 ticks 24
+urano 49.08 port_92_room 92 port [232, 232, 20, 76] 2745 9.0 STAGE m8
+urano 49.09 port_92 92 port [232, 232, 20, 76] 2745 10.0 STAGE m9
+urano 49.09 port_92_room 92 port [232, 232, 20, 76] 6705 10.0 SOLD 30 units 3960 gold
+urano 49.09 port_92_room 92 port [232, 232, 20, 76] 6161 10.0 BUY 34 肉豆蔻 cost 544 expected +884
+urano 49.12 sea 0 (626.6166, 552.8333) [211, 211, 20, 76] 6161 10.0 DEPART 92 to 85 MD true stores 0
+urano 49.12 sea 0 (626.6166, 552.8333) [211, 211, 20, 76] 6161 10.0 ROUTE 22 to (620.0, 536.0)
+urano 49.12 sea 0 (626.6166, 552.8333) [211, 211, 20, 76] 6161 10.0 SAIL 85 left 22
+urano 49.38 sea 0 (621.6166, 541.9667) [211, 211, 20, 76] 6161 10.0 NOTICE SightingReport 继续
+urano 50.00 sea 0 (620.8666, 536.5167) [190, 190, 20, 76] 6161 10.0 SAIL 85 left 1
+urano 50.00 sea 0 (620.8666, 536.5167) [190, 190, 20, 76] 6161 10.0 NOTICE PortDockConfirm 停靠
+urano 50.01 port_85 85 port [190, 190, 20, 76] 6161 10.0 DOCK 85 frames 290 ticks 37
+urano 50.08 port_85_room 85 port [190, 190, 20, 76] 7589 10.0 SOLD 34 units 1428 gold
+urano 50.16 port_85_room 85 port [190, 190, 20, 76] 5589 10.0 OIL 5
+urano 50.20 sea 0 (620.8666, 536.5167) [379, 379, 20, 76] 5169 10.0 DEPART 85 to 68 MD true stores 420
+urano 50.20 sea 0 (620.8666, 536.5167) [379, 379, 20, 76] 5169 10.0 ROUTE 243 to (456.0, 615.0)
+urano 51.00 sea 0 (620.8666, 559.4167) [358, 358, 20, 76] 5169 10.0 SAIL 68 left 221
+urano 52.00 sea 0 (620.8666, 597.4167) [337, 337, 20, 76] 5169 10.0 SAIL 68 left 183
+urano 53.00 sea 0 (598.3333, 615.0167) [316, 316, 20, 76] 5169 10.0 SAIL 68 left 143
+urano 54.00 sea 0 (556.7333, 615.0167) [295, 295, 20, 76] 5169 10.0 SAIL 68 left 101
+urano 55.00 sea 0 (515.1334, 615.0167) [274, 274, 20, 76] 5169 10.0 SAIL 68 left 60
+urano 56.00 sea 0 (474.0667, 615.0167) [253, 253, 20, 76] 5169 10.0 SAIL 68 left 18
+urano 56.18 sea 0 (458.7667, 615.0167) [253, 253, 20, 76] 5169 10.0 NOTICE SightingReport 继续
+urano 56.21 sea 0 (456.2167, 615.0167) [253, 253, 20, 76] 5169 10.0 NOTICE PortDockConfirm 停靠
+urano 56.22 port_68 68 port [253, 253, 20, 76] 5169 10.0 DOCK 68 frames 2316 ticks 290
+urano 56.24 sea 0 (456.2167, 615.0167) [382, 382, 20, 76] 4869 10.0 DEPART 68 to 70 MD true stores 300
+urano 56.24 sea 0 (456.2167, 615.0167) [382, 382, 20, 76] 4869 10.0 ROUTE 153 to (422.0, 734.0)
+urano 57.00 sea 0 (456.2167, 633.65) [361, 361, 20, 76] 4869 10.0 SAIL 70 left 136
+urano 58.00 sea 0 (456.2167, 668.45) [340, 340, 20, 76] 4869 10.0 SAIL 70 left 101
+urano 59.00 sea 0 (456.2167, 695.65) [319, 319, 20, 76] 4869 10.0 SAIL 70 left 73
+urano 60.00 sea 0 (456.2167, 725.25) [298, 298, 20, 76] 4869 10.0 SAIL 70 left 44
+urano 61.00 sea 0 (430.8833, 734.65) [277, 277, 20, 76] 4869 10.0 SAIL 70 left 9
+urano 61.07 sea 0 (425.2833, 734.65) [277, 277, 20, 76] 4869 10.0 NOTICE SightingReport 继续
+urano 61.11 sea 0 (422.3333, 734.65) [277, 277, 20, 76] 4869 10.0 NOTICE PortDockConfirm 停靠
+urano 61.12 port_70 70 port [277, 277, 20, 76] 4869 10.0 DOCK 70 frames 1818 ticks 228
+urano 61.14 sea 0 (422.3333, 734.65) [386, 386, 20, 76] 4609 10.0 DEPART 70 to 102 MD true stores 260
+urano 61.14 sea 0 (422.3333, 734.65) [386, 386, 20, 76] 4609 10.0 ROUTE 274 to (286.0, 862.0)
+urano 62.00 sea 0 (422.3333, 759.3167) [365, 365, 20, 76] 4609 10.0 SAIL 102 left 250
+urano 63.00 sea 0 (422.3333, 794.1166) [344, 344, 20, 76] 4609 10.0 SAIL 102 left 215
+urano 64.00 sea 0 (422.3333, 830.1166) [323, 323, 20, 76] 4609 10.0 SAIL 102 left 179
+urano 65.00 sea 0 (419.1333, 862.3834) [302, 302, 20, 76] 4609 10.0 SAIL 102 left 143
+urano 66.00 sea 0 (380.7333, 862.3834) [281, 281, 20, 76] 4609 10.0 SAIL 102 left 105
+urano 67.00 sea 0 (342.3333, 862.3834) [260, 260, 20, 76] 4609 10.0 SAIL 102 left 67
+urano 68.00 sea 0 (305.5333, 863.5167) [239, 239, 20, 76] 4609 10.0 SAIL 102 left 29
+urano 68.06 sea 0 (301.5333, 864.0333) [239, 239, 20, 76] 4609 10.0 NOTICE SightingReport 继续
+urano 68.36 sea 0 (288.7167, 865.6334) [239, 239, 20, 76] 4609 10.0 NOTICE SightingReport 继续
+urano 68.44 sea 0 (286.65, 862.3333) [239, 239, 20, 76] 4609 10.0 NOTICE PortDockConfirm 停靠
+urano 68.45 regional_pier 102 port [239, 239, 20, 76] 4609 10.0 DOCK 102 frames 2932 ticks 367
+urano 68.45 sea 0 (286.65, 862.3333) [388, 388, 20, 76] 4269 10.0 DEPART 102 to 61 MD true stores 340
+urano 68.45 sea 0 (286.65, 862.3333) [388, 388, 20, 76] 4269 10.0 ROUTE 216 to (254.0, 702.0)
+urano 69.00 sea 0 (284.2833, 862.3333) [367, 367, 20, 76] 4269 10.0 SAIL 61 left 215
+urano 70.00 sea 0 (275.4833, 830.8834) [346, 346, 20, 76] 4269 10.0 SAIL 61 left 174
+urano 71.00 sea 0 (260.1833, 805.3834) [325, 325, 20, 76] 4269 10.0 SAIL 61 left 134
+urano 72.00 sea 0 (254.2333, 770.5333) [304, 304, 20, 76] 4269 10.0 SAIL 61 left 93
+urano 73.00 sea 0 (242.3333, 741.6334) [283, 283, 20, 76] 4269 10.0 SAIL 61 left 52
+urano 74.00 sea 0 (242.3333, 702.4333) [262, 262, 20, 76] 4269 10.0 SAIL 61 left 13
+urano 74.11 sea 0 (250.5833, 702.4333) [262, 262, 20, 76] 4269 10.0 NOTICE SightingReport 继续
+urano 74.15 sea 0 (253.5833, 702.4333) [262, 262, 20, 76] 4269 10.0 NOTICE PortDockConfirm 停靠
+urano 74.16 port_61 61 port [262, 262, 20, 76] 4269 10.0 DOCK 61 frames 2066 ticks 259
+urano 74.19 sea 0 (253.5833, 702.4333) [381, 381, 20, 76] 3989 10.0 DEPART 61 to 59 MD true stores 280
+urano 74.19 sea 0 (253.5833, 702.4333) [381, 381, 20, 76] 3989 10.0 ROUTE 195 to (162.0, 598.0)
+urano 75.00 sea 0 (251.5833, 682.9333) [360, 360, 20, 76] 3989 10.0 SAIL 59 left 174
+urano 76.00 sea 0 (242.55, 656.6833) [339, 339, 20, 76] 3989 10.0 SAIL 59 left 139
+urano 77.00 sea 0 (227.4667, 636.3) [318, 318, 20, 76] 3989 10.0 SAIL 59 left 104
+urano 78.00 sea 0 (223.4667, 606.2) [297, 297, 20, 76] 3989 10.0 SAIL 59 left 69
+urano 79.00 sea 0 (195.3667, 598.6667) [276, 276, 20, 76] 3989 10.0 SAIL 59 left 34
+urano 79.37 sea 0 (167.6167, 598.6667) [276, 276, 20, 76] 3989 10.0 NOTICE SightingReport 继续
+urano 79.44 sea 0 (162.3667, 598.6667) [276, 276, 20, 76] 3989 10.0 NOTICE PortDockConfirm 停靠
+urano 79.45 port_59 59 port [276, 276, 20, 76] 3989 10.0 DOCK 59 frames 2123 ticks 266
+urano 80.12 sea 0 (162.3667, 598.6667) [385, 385, 20, 76] 3729 10.0 DEPART 59 to 63 MD true stores 260
+urano 80.12 sea 0 (162.3667, 598.6667) [385, 385, 20, 76] 3729 10.0 ROUTE 154 to (70.0, 538.0)
+urano 80.12 sea 0 (162.3667, 598.6667) [385, 385, 20, 76] 3729 10.0 SAIL 63 left 154
+urano 80.21 sea 0 (156.5, 599.4667) [385, 385, 20, 71] 3729 10.0 NOTICE StormHit 使用圣香油（余 5 瓶）
+urano 80.26 sea 0 (152.75, 599.4667) [385, 385, 20, 71] 3729 10.0 NOTICE SightingReport 继续
+urano 81.00 sea 0 (136.3, 599.4667) [364, 364, 20, 71] 3729 10.0 SAIL 63 left 128
+urano 82.00 sea 0 (112.3, 589.8666) [343, 343, 20, 71] 3729 10.0 SAIL 63 left 94
+urano 83.00 sea 0 (94.3, 575.9667) [322, 322, 20, 71] 3729 10.0 SAIL 63 left 62
+urano 84.00 sea 0 (86.36667, 558.9667) [301, 301, 20, 71] 3729 10.0 SAIL 63 left 36
+urano 84.25 sea 0 (78.45, 551.4667) [301, 301, 20, 71] 3729 10.0 NOTICE SightingReport 继续
+urano 85.00 sea 0 (71.95, 544.0167) [280, 280, 20, 71] 3729 10.0 SAIL 63 left 7
+urano 85.01 sea 0 (71.95, 543.4667) [280, 280, 20, 71] 3729 10.0 NOTICE SightingReport 继续
+urano 85.12 sea 0 (70.45, 538.5167) [280, 280, 20, 71] 3729 10.0 NOTICE PortDockConfirm 停靠
+urano 85.13 port_63 63 port [280, 280, 20, 71] 3729 10.0 DOCK 63 frames 1922 ticks 241
+urano 85.13 port_63_room 63 port [280, 280, 20, 71] 2673 10.0 BUY 24 河口晒盐 cost 1056 expected +192
+urano 85.15 sea 0 (70.45, 538.5167) [259, 259, 20, 71] 2673 10.0 DEPART 63 to 57 MD true stores 0
+urano 85.15 sea 0 (70.45, 538.5167) [259, 259, 20, 71] 2673 10.0 ROUTE 150 to (76.0, 402.0)
+urano 86.00 sea 0 (66.8, 525.15) [238, 238, 20, 71] 2673 10.0 SAIL 57 left 133
+urano 87.00 sea 0 (66.8, 501.95) [217, 217, 20, 71] 2673 10.0 SAIL 57 left 110
+urano 87.11 sea 0 (66.8, 498.4667) [217, 217, 20, 71] 2673 10.0 NOTICE SightingReport 继续
+urano 88.00 sea 0 (66.8, 485.55) [196, 196, 20, 71] 2673 10.0 SAIL 57 left 93
+urano 89.00 sea 0 (66.8, 466.6167) [175, 175, 20, 71] 2673 10.0 SAIL 57 left 75
+urano 90.00 sea 0 (66.8, 448.4833) [154, 154, 20, 71] 2673 10.0 SAIL 57 left 56
+urano 91.00 sea 0 (66.8, 429.6833) [133, 133, 20, 71] 2673 10.0 SAIL 57 left 37
+urano 92.00 sea 0 (66.8, 419.0167) [112, 112, 20, 71] 2673 10.0 SAIL 57 left 27
+urano 93.00 sea 0 (66.8, 408.6167) [91, 91, 20, 71] 2673 10.0 SAIL 57 left 16
+urano 93.20 sea 0 (69.65, 404.65) [91, 91, 20, 71] 2673 10.0 NOTICE SightingReport 继续
+urano 93.40 sea 0 (76.3, 402.7833) [91, 91, 20, 71] 2673 10.0 NOTICE PortDockConfirm 停靠
+urano 93.41 madeira 57 port [91, 91, 20, 71] 2673 10.0 DOCK 57 frames 3274 ticks 410
+urano 94.08 madeira_room 57 port [91, 91, 20, 71] 3921 10.0 SOLD 24 units 1248 gold
+urano 94.08 madeira_room 57 port [91, 91, 20, 71] 3531 10.0 BUY 30 砂糖 cost 390 expected +960
+urano 94.12 sea 0 (76.3, 402.7833) [230, 230, 20, 71] 3227 10.0 DEPART 57 to 0 MD true stores 304
+urano 94.12 sea 0 (76.3, 402.7833) [230, 230, 20, 71] 3227 10.0 ROUTE 86 to (118.0, 358.0)
+urano 94.12 sea 0 (76.3, 402.7833) [230, 230, 20, 71] 3227 10.0 SAIL 0 left 86
+urano 95.00 sea 0 (76.3, 393.6667) [209, 209, 20, 71] 3227 10.0 SAIL 0 left 77
+urano 96.00 sea 0 (76.3, 378.7333) [188, 188, 20, 71] 3227 10.0 SAIL 0 left 63
+urano 97.00 sea 0 (76.3, 365.5333) [167, 167, 20, 71] 3227 10.0 SAIL 0 left 49
+urano 98.00 sea 0 (95.5, 358.7333) [146, 146, 20, 71] 3227 10.0 SAIL 0 left 24
+urano 98.27 sea 0 (117.1, 358.7333) [146, 146, 20, 71] 3227 10.0 NOTICE PortDockConfirm 停靠
+urano 98.28 lisbon 0 port [146, 146, 20, 71] 3227 10.0 DOCK 0 frames 1662 ticks 208
+urano 98.28 lisbon 0 port [146, 146, 20, 71] 3227 10.1 STAGE b10
+urano 98.28 lisbon 0 port [146, 146, 20, 71] 3227 11.1 STAGE m10
+urano 98.28 lisbon_room 0 port [146, 146, 20, 71] 4577 11.1 SOLD 30 units 1350 gold
+urano 98.28 lisbon_room 0 port [146, 146, 20, 71] 3617 11.1 BUY 30 橄榄油 cost 960 expected +810
+urano 98.30 sea 0 (118.0, 358.0) [235, 235, 20, 71] 3408 11.1 DEPART 0 to 57 MD true stores 209
+urano 98.30 sea 0 (118.0, 358.0) [235, 235, 20, 71] 3408 11.1 ROUTE 86 to (76.0, 402.0)
+urano 99.00 sea 0 (118.0, 367.6333) [214, 214, 20, 71] 3408 11.1 SAIL 57 left 77
+urano 100.00 sea 0 (116.6667, 390.2667) [193, 193, 20, 71] 3408 11.1 SAIL 57 left 53
+urano 100.24 sea 0 (115.2333, 402.5) [193, 193, 20, 71] 3408 11.1 NOTICE SightingReport 继续
+urano 101.00 sea 0 (99.63333, 402.5) [172, 172, 20, 71] 3408 11.1 SAIL 57 left 24
+urano 101.34 sea 0 (76.93333, 402.5) [172, 172, 20, 71] 3408 11.1 NOTICE PortDockConfirm 停靠
+urano 101.35 madeira 57 port [172, 172, 20, 71] 3408 11.1 DOCK 57 frames 1188 ticks 149
+urano 101.35 madeira_room 57 port [172, 172, 20, 71] 5178 11.1 SOLD 30 units 1770 gold
+urano 101.40 sea 0 (76.93333, 402.5) [381, 381, 20, 71] 4741 11.1 DEPART 57 to 48 MD true stores 437
+urano 101.40 sea 0 (76.93333, 402.5) [381, 381, 20, 71] 4741 11.1 ROUTE 479 to (1896.0, 541.0)
+urano 102.00 sea 0 (76.93333, 405.9667) [360, 360, 20, 71] 4741 11.1 SAIL 48 left 476
+urano 103.00 sea 0 (76.93333, 427.5667) [339, 339, 20, 71] 4741 11.1 SAIL 48 left 454
+urano 103.14 sea 0 (76.93333, 433.1667) [339, 339, 20, 71] 4741 11.1 NOTICE SightingReport 继续
+urano 104.00 sea 0 (76.93333, 456.9) [318, 318, 20, 71] 4741 11.1 SAIL 48 left 425
+urano 105.00 sea 0 (70.93333, 480.0) [297, 297, 20, 71] 4741 11.1 SAIL 48 left 396
+urano 106.00 sea 0 (68.78333, 511.0333) [276, 276, 20, 71] 4741 11.1 SAIL 48 left 363
+urano 106.40 sea 0 (58.43333, 532.4833) [276, 276, 20, 66] 4741 11.1 NOTICE StormHit 使用圣香油（余 4 瓶）
+urano 107.00 sea 0 (52.43333, 532.4833) [255, 255, 20, 66] 4741 11.1 SAIL 48 left 326
+urano 108.00 sea 0 (17.23333, 532.4833) [234, 234, 20, 66] 4741 11.1 SAIL 48 left 290
+urano 109.00 sea 0 (2136.233, 532.4833) [213, 213, 20, 66] 4741 11.1 SAIL 48 left 250
+urano 110.00 sea 0 (2092.233, 532.4833) [192, 192, 20, 66] 4741 11.1 SAIL 48 left 206
+urano 111.00 sea 0 (2048.233, 532.4833) [171, 171, 20, 66] 4741 11.1 SAIL 48 left 162
+urano 112.00 sea 0 (2004.233, 532.4833) [150, 150, 20, 66] 4741 11.1 SAIL 48 left 118
+urano 113.00 sea 0 (1960.233, 532.4833) [129, 129, 20, 66] 4741 11.1 SAIL 48 left 74
+urano 114.00 sea 0 (1922.233, 535.4833) [108, 108, 20, 66] 4741 11.1 SAIL 48 left 33
+urano 114.36 sea 0 (1899.833, 541.4833) [108, 108, 20, 66] 4741 11.1 NOTICE SightingReport 继续
+urano 114.40 sea 0 (1896.633, 541.4833) [108, 108, 20, 66] 4741 11.1 NOTICE PortDockConfirm 停靠
+urano 114.41 port_48 48 port [108, 108, 20, 66] 4741 11.1 DOCK 48 frames 5000 ticks 625
+urano 115.08 port_48_room 48 port [108, 108, 20, 66] 2851 11.1 BUY 30 蔗糖锥 cost 1890 expected +120
+urano 115.14 sea 0 (1896.633, 541.4833) [237, 237, 20, 66] 2536 11.1 DEPART 48 to 44 MD true stores 315
+urano 115.14 sea 0 (1896.633, 541.4833) [237, 237, 20, 66] 2536 11.1 ROUTE 135 to (1816.0, 500.0)
+urano 115.14 sea 0 (1896.633, 541.4833) [237, 237, 20, 66] 2536 11.1 SAIL 44 left 135
+urano 116.00 sea 0 (1903.133, 526.5833) [216, 216, 20, 66] 2536 11.1 SAIL 44 left 114
+urano 117.00 sea 0 (1895.133, 502.9333) [195, 195, 20, 66] 2536 11.1 SAIL 44 left 81
+urano 118.00 sea 0 (1861.033, 501.9333) [174, 174, 20, 66] 2536 11.1 SAIL 44 left 46
+urano 119.00 sea 0 (1834.4, 500.7) [153, 153, 20, 66] 2536 11.1 SAIL 44 left 19
+urano 119.20 sea 0 (1821.6, 500.7) [153, 153, 20, 66] 2536 11.1 NOTICE SightingReport 继续
+urano 119.27 sea 0 (1816.933, 500.7) [153, 153, 20, 66] 2536 11.1 NOTICE PortDockConfirm 停靠
+urano 119.28 port_44 44 port [153, 153, 20, 66] 2536 11.1 DOCK 44 frames 1643 ticks 206
+urano 119.28 port_44_room 44 port [153, 153, 20, 66] 2536 11.2 STAGE b11
+urano 119.28 port_44_room 44 port [153, 153, 20, 66] 2536 12.2 STAGE m11
+urano 119.31 port_44_room 44 port [153, 153, 20, 66] 4546 12.2 SOLD 30 units 2010 gold
+urano 119.35 sea 0 (1816.933, 500.7) [382, 382, 20, 66] 4071 12.2 DEPART 44 to 47 MD true stores 475
+urano 119.35 sea 0 (1816.933, 500.7) [382, 382, 20, 66] 4071 12.2 ROUTE 138 to (1824.0, 596.0)
+urano 120.00 sea 0 (1810.883, 501.8) [361, 361, 20, 66] 4071 12.2 SAIL 47 left 131
+urano 120.24 sea 0 (1801.733, 508.3) [361, 361, 20, 61] 4071 12.2 NOTICE StormHit 使用圣香油（余 3 瓶）
+urano 121.00 sea 0 (1799.833, 524.7667) [340, 340, 20, 61] 4071 12.2 SAIL 47 left 97
+urano 122.00 sea 0 (1803.817, 555.2333) [319, 319, 20, 61] 4071 12.2 SAIL 47 left 62
+urano 123.00 sea 0 (1808.017, 583.7333) [298, 298, 20, 61] 4071 12.2 SAIL 47 left 30
+urano 123.36 sea 0 (1821.483, 596.4833) [298, 298, 20, 61] 4071 12.2 NOTICE SightingReport 继续
+urano 123.39 sea 0 (1823.933, 596.4833) [298, 298, 20, 61] 4071 12.2 NOTICE SightingReport 继续
+urano 123.39 sea 0 (1823.933, 596.4833) [298, 298, 20, 61] 4071 12.2 NOTICE PortDockConfirm 停靠
+urano 123.40 port_47 47 port [298, 298, 20, 61] 4071 12.2 DOCK 47 frames 1572 ticks 197
+urano 127.41 panama 46 port [300, 300, 16, 27] 3471 12.2 CROSS 47 to 46
+urano 127.42 sea 0 (1828.0, 602.0) [383, 383, 16, 27] 3271 12.2 DEPART 46 to 122 MD true stores 200
+urano 127.42 sea 0 (1828.0, 602.0) [383, 383, 16, 27] 3271 12.2 ROUTE 384 to (1614.0, 450.0)
+urano 127.42 sea 0 (1828.0, 602.0) [383, 383, 16, 27] 3271 12.2 SAIL 122 left 384
+urano 127.47 sea 0 (1826.367, 604.55) [383, 383, 16, 27] 3271 12.2 NOTICE SightingReport 继续
+urano 128.00 sea 0 (1826.367, 605.4) [366, 366, 16, 27] 3271 12.2 SAIL 122 left 380
+urano 129.00 sea 0 (1804.317, 601.55) [349, 349, 16, 27] 3271 12.2 SAIL 122 left 342
+urano 130.00 sea 0 (1786.933, 585.55) [332, 332, 16, 27] 3271 12.2 SAIL 122 left 308
+urano 130.47 sea 0 (1769.567, 568.5833) [332, 332, 16, 27] 3271 12.2 NOTICE SightingReport 继续
+urano 131.00 sea 0 (1768.8, 568.5833) [315, 315, 16, 27] 3271 12.2 SAIL 122 left 273
+urano 132.00 sea 0 (1745.4, 552.4833) [298, 298, 16, 27] 3271 12.2 SAIL 122 left 234
+urano 133.00 sea 0 (1711.567, 547.8167) [281, 281, 16, 27] 3271 12.2 SAIL 122 left 195
+urano 133.03 sea 0 (1710.8, 546.4833) [281, 281, 16, 27] 3271 12.2 NOTICE SightingReport 继续
+urano 134.00 sea 0 (1688.567, 535.8167) [264, 264, 16, 27] 3271 12.2 SAIL 122 left 160
+urano 134.14 sea 0 (1683.967, 530.4833) [264, 264, 16, 27] 3271 12.2 NOTICE SightingReport 继续
+urano 135.00 sea 0 (1672.467, 519.0167) [247, 247, 16, 27] 3271 12.2 SAIL 122 left 127
+urano 136.00 sea 0 (1653.683, 502.25) [230, 230, 16, 27] 3271 12.2 SAIL 122 left 92
+urano 137.00 sea 0 (1638.55, 488.8) [213, 213, 16, 27] 3271 12.2 SAIL 122 left 63
+urano 138.00 sea 0 (1623.483, 477.1667) [196, 196, 16, 27] 3271 12.2 SAIL 122 left 36
+urano 138.45 sea 0 (1617.767, 452.8667) [196, 196, 16, 27] 3271 12.2 NOTICE SightingReport 继续
+urano 139.00 sea 0 (1616.95, 451.5667) [179, 179, 16, 27] 3271 12.2 SAIL 122 left 4
+urano 139.05 sea 0 (1614.95, 450.5333) [179, 179, 16, 27] 3271 12.2 NOTICE PortDockConfirm 停靠
+urano 139.06 regional_pier 122 port [179, 179, 16, 27] 3271 12.2 DOCK 122 frames 4306 ticks 540
+urano 139.06 regional_pier 122 port [179, 179, 16, 27] 3271 12.3 STAGE b12
+urano 139.06 regional_pier 122 port [179, 179, 16, 27] 3271 13.3 STAGE m12
+urano 139.06 port_122_room 122 port [179, 179, 16, 27] 3271 13.4 STAGE b13
+urano 139.06 port_122_room 122 port [179, 179, 16, 27] 3271 14.4 STAGE m13
+urano 139.09 port_122_room 122 port [179, 179, 16, 27] 3271 14.5 STAGE b14
+urano 139.09 port_122_room 122 port [179, 179, 16, 27] 3271 14.5 STAGE m14_before
+urano 139.15 sea 0 (1614.95, 450.5333) [392, 392, 16, 27] 2811 14.5 DEPART 122 to 122 MD true stores 460
+urano 139.15 sea 0 (1614.95, 450.5333) [392, 392, 16, 27] 2811 14.5 ROUTE 16 to (1614.0, 466.0)
+urano 139.39 sea 0 (1614.95, 466.2833) [392, 392, 16, 27] 2811 14.5 ROUTE 16 to (1614.0, 450.0)
+urano 140.00 sea 0 (1614.95, 462.0333) [375, 375, 16, 27] 2811 14.5 SAIL 122 left 12
+urano 140.24 sea 0 (1614.95, 450.8333) [375, 375, 16, 27] 2811 14.5 NOTICE PortDockConfirm 停靠
+urano 140.25 regional_pier 122 port [375, 375, 16, 27] 2811 14.5 DOCK 122 frames 264 ticks 34
+urano 140.25 regional_pier 122 port [375, 375, 16, 27] 2811 14.5 RETURN after postponing the sign
+urano 140.25 port_122_room 122 port [375, 375, 16, 27] 2811 15.5 STAGE m14
+urano 140.25 port_122_room 122 port [375, 375, 16, 27] 2811 15.6 STAGE b15
+urano 140.25 port_122_room 122 port [375, 375, 16, 27] 2811 16.6 STAGE m15
+urano 140.25 port_122_room 122 port [375, 375, 16, 27] 2811 16.6 END 26 calls 50501 frames 6332 ticks 6603 cost elapsed 115.2s
+Credits title

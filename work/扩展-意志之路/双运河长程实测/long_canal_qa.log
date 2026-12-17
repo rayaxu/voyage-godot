@@ -1,0 +1,37 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+CANAL_WATER 18→75 path 42
+CANAL_WATER 5→75 path 196
+CANAL_WATER 18→72 path 244
+CANAL_WATER 22→74 path 298
+CANAL_WATER 19→77 path 125
+CANAL_WATER 16→75 path 118
+CANAL_WATER 21→74 path 212
+CANAL_WATER 75→18 path 42
+CANAL_WATER 72→18 path 244
+CANAL_WATER 77→19 path 125
+CANAL_WATER 74→22 path 298
+CANAL_WATER 47→46 path 12
+CANAL_WATER 46→47 path 12
+CANAL_WATER 44→46 path 150
+CANAL_WATER 51→43 path 150
+CANAL_WATER 43→51 path 150
+CANAL_WATER 46→44 path 150
+COMMISSION_OK old route, commissioning, manual override, domestic route
+DOCKED 0 -> 85 mask 1 steps 7604 distance 730.0 waypoints 42 wraps 0 ms 1416
+DOCKED 85 -> 0 mask 1 steps 7635 distance 730.0 waypoints 42 wraps 0 ms 1299
+DOCKED 18 -> 74 mask 1 steps 2046 distance 194.0 waypoints 28 wraps 0 ms 369
+DOCKED 74 -> 18 mask 1 steps 2038 distance 194.0 waypoints 28 wraps 0 ms 352
+DOCKED 44 -> 122 mask 2 steps 5502 distance 528.0 waypoints 10 wraps 0 ms 1048
+DOCKED 122 -> 44 mask 2 steps 5460 distance 528.0 waypoints 10 wraps 0 ms 1025
+DOCKED 0 -> 122 mask 2 steps 11232 distance 1082.0 waypoints 10 wraps 1 ms 2051
+DOCKED 122 -> 0 mask 2 steps 11226 distance 1082.0 waypoints 10 wraps 1 ms 1960
+DOCKED 46 -> 75 mask 3 steps 10530 distance 1016.0 waypoints 13 wraps 1 ms 1851
+DOCKED 75 -> 46 mask 3 steps 10592 distance 1016.0 waypoints 13 wraps 1 ms 1779
+DOCKED 0 -> 94 mask 1 steps 12922 distance 1242.0 waypoints 62 wraps 0 ms 2301
+DOCKED 94 -> 0 mask 1 steps 12955 distance 1242.0 waypoints 62 wraps 0 ms 2587
+CANAL_ROUTE 18→72 reference days 57 -> 10
+CONVOY_CANAL 1 from day 121 to 136 profit 10434
+CANAL_ROUTE 44→51 reference days 57 -> 11
+CONVOY_CANAL 2 from day 91 to 108 profit 2256
+LONG_CANAL_OK 41 saves 17 lines 4 date line crossings

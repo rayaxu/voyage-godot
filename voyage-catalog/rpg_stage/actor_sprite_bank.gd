@@ -65,7 +65,11 @@ static func _load_catalog() -> void:
 		if not actor is Dictionary:
 			continue
 		var legacy := str(actor.get("legacy_prefix", sprite_id))
-		var sheet := load_texture(str(actor.get("sheet", "res://art/actors/%s_sheet.png" % sprite_id)))
+		var sheet:Texture2D
+		if actor.get("drawing","")=="east_cast":
+			sheet=preload("res://rpg_stage/east_cast.gd").sheet(sprite_id)
+		else:
+			sheet=load_texture(str(actor.get("sheet", "res://art/actors/%s_sheet.png" % sprite_id)))
 		var animation := slice_sheet(sheet, actor, legacy)
 		var poses: Dictionary = animation.get("directions", {})
 		for direction: String in DIRECTIONS:

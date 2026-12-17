@@ -1,0 +1,17 @@
+FIGHT ming1 4 moves win
+FIGHT ming5 10 moves win
+FIGHT ming14 10 moves win
+ROUTE_OK ming0 25 acts, 3 fights
+FIGHT urano9 11 moves win
+FIGHT urano10 13 moves win
+ROUTE_OK urano0 27 acts, 2 fights
+FIGHT ming1 4 moves win
+FIGHT ming5 10 moves win
+FIGHT ming14 8 moves win
+ROUTE_OK ming1 25 acts, 3 fights
+FIGHT urano9 11 moves win
+FIGHT urano10 13 moves win
+ROUTE_OK urano1 28 acts, 2 fights
+FIGHT ming14 10 moves win
+LEGACY_BATTLE_OK
+EAST_MOTION_OK 2456 pages, 54501 ticks, 11 fights, 0 review

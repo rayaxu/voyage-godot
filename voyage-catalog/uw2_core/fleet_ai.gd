@@ -201,14 +201,39 @@ static func _depart(state: State, fleet: Dictionary) -> bool:
 	return not choices.is_empty() and _try_ports(fleet, choices, state.draw("ai", mini(options, choices.size())))
 
 
+# $57C18..$57C8A after the last day at dock. The first missed
+# draw ends the chain. Occupied slots are retained. $218F2 only
+# pays out slot zero. Keep all four to preserve subsequent draws.
+@warning_ignore("integer_division")
+static func stock_departure(state:State, fleet:Dictionary, revenue:int) -> void:
+	var items:Array=fleet.get("dock_items",[255,255,255,255])
+	for i in 4:
+		if state.draw("ai",2+2*i)!=0:break
+		if items[i]==255:items[i]=50+state.draw("ai",20)
+	fleet.dock_items=items
+	fleet.loot_item=int(items[0])
+	fleet.treasury=clampi(revenue,0,32767)/10+1+state.draw("ai",3)
+	fleet.erase("treasury_coins")
+
+
 static func advance_day(state: State) -> void:
 	for slot in Catalog.FLEET_SLOTS:
 		var fleet: Dictionary = state.ai_fleets["md-%02d" % slot]
 		match fleet.mode:
 			"docked":
 				fleet.dock_days -= 1
-				if fleet.dock_days == 0 and not _depart(state, fleet):
-					fleet.dock_days = 1
+				if fleet.dock_days == 0:
+					if not _depart(state, fleet):
+						fleet.dock_days = 1
+					else:
+						var revenue:=int(fleet.get("dock_revenue",0))
+						if state.nations.size()==State.NATION_COUNT:
+							if fleet.nation==State.NEUTRAL:
+								var total:=0
+								for nation:Dictionary in state.nations:total+=int(nation.revenue)
+								revenue=floori(total/float(State.NATION_COUNT))
+							else:revenue=int(state.nations[fleet.nation].revenue)
+						stock_departure(state,fleet,revenue)
 			"at_sea":
 				var step: int = fleet.route_step
 				if step < fleet.route.size():

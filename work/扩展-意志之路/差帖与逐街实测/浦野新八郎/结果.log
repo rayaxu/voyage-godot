@@ -1,0 +1,31 @@
+FROM_TITLE urano 浦野新八郎
+PLAY urano_m0 一　半条船
+PLAY urano_m1 一　半条船
+PLAY urano_m2 二　空舱有声
+PLAY urano_m3 二　空舱有声
+PLAY urano_m4 三　断羽
+urano 20.24 sakai_room 98 port [45, 45, 20, 84] 1704 5.0 DEFERRED 堺公会替你收了封引见帖。带上它，便能见到奉行。
+PLAY urano_m5 三　断羽
+PLAY urano_m6 四　西行客
+PLAY urano_m7 四　西行客
+PLAY urano_m8 五　最后一次受雇
+FIGHT urano9 11 moves win pad inputs 89
+PLAY urano_m9 五　最后一次受雇
+PLAY urano_b10 里斯本 · 纸背留名
+PLAY urano_m10 六　换海
+PLAY urano_b11 哈瓦那 · 一张舱单
+PLAY urano_m11 六　换海
+PLAY urano_b12 圣巴巴拉外海 · 灯罩
+PLAY urano_m12 七　一盏岸灯
+urano 203.17 port_122 122 port [149, 149, 20, 51] 5810 13.3 PATH quay to settlement
+PLAY urano_b13 圣巴巴拉 · 只买了一程的船票
+PLAY urano_m13 七　一盏岸灯
+PLAY urano_b14 圣巴巴拉 · 不写归期
+PLAY urano_m14 七　一盏岸灯
+PLAY urano_b15 圣巴巴拉 · 装订时
+PLAY urano_m15 七　一盏岸灯
+urano 203.20 port_122_room 122 port [149, 149, 20, 51] 5810 16.6 END 35 calls 75872 frames 9508 ticks 9272 cost elapsed 165.3s
+TITLE_OK urano 496 pages, 1 fights, 0 review
+STREETS urano doors 69 waits 14 strides 924 cancel true deferred 1
+INPUT pad button pairs 2259 stick changes 1324
+CROSS_TEST_OK

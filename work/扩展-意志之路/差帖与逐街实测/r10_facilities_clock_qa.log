@@ -1,0 +1,76 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PASS P0-07 prepared a staffed escort
+PASS P0-07 Carlota's drink, hire and dismiss services precede the waitress branch
+PASS P0-07 mounted Carlota menu keeps the paid quote in its own branch
+PASS P0-08 the proprietor opens the bottle selection
+PASS P0-08 quoting one bottle leaves the purse untouched
+PASS P0-08 legacy, five-bottle and maximum orders cost 3, 15 and 150 gold
+PASS P0-08 rejects invalid bottle quantities
+PASS P0-08 an unaffordable round cannot overdraw the purse
+PASS P0-07 hiring is available from Carlota's menu
+PASS P0-07 hiring opens the existing ship and quantity controls
+PASS P0-07 hiring settles the quoted price and one sailor
+PASS P0-07 opening dismissal exposes the fleet
+PASS P0-07 escort dismissal keeps both crew fields in sync
+PASS P0-07 dismissal protects a valid flagship and allows an empty escort
+PASS P0-07 a minimum-crew fleet can be saved and restored
+PASS P0-07 waitress interaction opens separately
+PASS P0-07 entering the waitress branch opens a quote without charging
+PASS P0-07 the waitress visit has its own 10-gold offer
+PASS P0-07 waitress payment opens conversation and cannot be collected twice
+PASS P0-07 leaving settles one visit and closes the services
+PASS P0-09 inn selects the ordinary tavern cue
+PASS P0-09 inn_intro selects the ordinary tavern cue
+PASS P0-09 tavern selects the ordinary tavern cue
+PASS P0-09 seville_room selects the ordinary tavern cue
+PASS P0-09 the performance cue survives a refresh during its beat
+PASS P0-09 Lucia finishing restores the tavern cue
+PASS P0-09 the tavern cue resolves to an imported Ogg stream
+PASS P0-09 lodging uses the port theme
+PASS P0-10 the live shipyard panel mounts
+PASS P0-10 all six categories follow the native order
+PASS P0-10 repair is the third rendered category
+PASS P0-12 a sound fleet can open repair
+PASS P0-12 repair lists the flagship and disables settlement for a sound hull
+PASS P0-12 a disabled repair cannot debit the purse
+PASS P0-11 can return to the shipyard categories
+PASS P0-11 prepared a second ship for the refit selector
+PASS P0-11 remodel can be opened
+PASS P0-11 the ordered refits are visible before any ship selector
+PASS P0-11 figurehead opens its vessel selector
+PASS P0-11 choosing a refit asks which ship before enabling work
+PASS P0-11 selected escort can settle the figurehead refit
+PASS P0-11 the refit is applied to the selected vessel at its quoted price
+PASS P0-13 the live market ledger mounts
+PASS P0-13 dairy starts the left column and rock salt ends the right column
+PASS P0-13 the last commodity keeps its specialty badge
+PASS P0-14 choosing dairy starts checkout
+PASS P0-14 a single ship still needs selecting and the quote can be haggled
+PASS P0-14 selecting dairy alone cannot settle a purchase
+PASS P0-14 flagship is a visible purchase target
+PASS P0-14 selecting Hermes II opens quantity with the native ceiling of 27
+PASS P0-14 the dairy order can be confirmed
+PASS P0-14 one dairy costs 36 gold and goes into Hermes II
+PASS P0-14 prepared a second trading vessel
+PASS P0-14 an escort can be selected after the good
+PASS P0-14 the selector lists the flagship and escort with their own hold space
+PASS P0-14 choose the escort as the target
+PASS P0-14 the fast stepper is available after selecting a ship
+PASS P0-14 confirm the two-box escort order
+PASS P0-14 settlement and price use the selected escort
+PASS P0-14 one-click sale remains available after buying
+PASS P0-14 one-click sale settles cargo from both ships
+PASS P0-22 the departure prompt freezes the 09:00 office clock
+PASS P0-22 cancel consumes neither clock time nor starting rations
+PASS P0-22 Joao first chart preserves the 09:00 pier clock
+PASS P0-22 first departure still charges one ration debit for 20 crew
+PASS P0-23 chart and commands both report voyage day one at first sail
+PASS P0-23 both readouts advance to day two on the voyage
+PASS P0-22 a return visit can leave the office normally
+PASS P0-22 re-embarkation retains the 14:30 pier clock and date
+PASS P0-22 re-embarkation issues one ration per crew, once
+PASS P0-22 walking out instead of sailing settles the three visit ticks
+PASS P0-23 chart and commands restart the count together on a new voyage
+PASS P0-22 ordinary office exit still settles midnight once
+PASSES: 73  FAILURES: 0  UNVERIFIED: 0

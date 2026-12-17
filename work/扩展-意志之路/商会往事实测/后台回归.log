@@ -1,0 +1,57 @@
+merchant_harbor_calls_qa  HARBOR_CALLS 20 failures=0
+merchant_frequency_qa  FREQUENCY legs=737 replies=22 events={ "E09": 5, "E05": 12, "E11": 12, "E20": 4, "E13": 12, "E08": 6, "E16": 4 } failures=0
+merchant_correspondence_qa  SIGNED_LETTERS_OK
+merchant_old_hull_qa  OLD_SHIP_OK 赫尔墨斯二号 [{ "day": 12, "firm": "es_2" }, { "day": 60, "firm": "pt_1" }, { "day": 84, "firm": "pt_3" }] sale=1200 return=1584
+merchant_old_hull_view_qa  OLD_SHIP_VIEW_OK all 3 choices
+east_isthmus_qa  EAST_ISTHMUS_OK
+east_isthmus_view_qa  ISTHMUS_VIEW_OK
+east_cast_qa  EAST_CAST_OK 132
+east_writ_qa  WRIT_OK 48
+east_bonds_qa  EAST_BONDS_OK 23279
+merchant_rare_events_qa  MERCHANT RARE EVENTS QA failures=0
+east_inquiries_qa  EAST_INQUIRIES_OK
+east_atlas_qa  ERNST_ATLAS_OK
+east_pc_qa  EAST_MD_KEYBOARD_OK
+east_routes_qa  EAST_ROUTES_OK
+east_pad_qa  EAST_PAD_OK
+east_visits_qa  VISIT_FULL_SCREEN_OK
+east_conflict_qa  EAST_CONFLICT_PASS
+ming_treasure_yard_qa  MING TREASURE QA failures=0
+east_voyages_qa  EAST_OK
+santa_barbara_qa  SANTA_WALK_OK
+merchant_privileges_qa  PRIVILEGES_OK
+endless_calendar_qa  ENDLESS_OK
+merchant_fronts_qa  FRONTS_OK
+r10_facilities_clock_qa  PASSES: 73  FAILURES: 0  UNVERIFIED: 0
+gamepad_qa  FAILURES: 0
+r12_joao_campaign_gates_qa  PASSES: 11  FAILURES: 0
+merchant_crests_qa  CRESTS_OK 20 companies, 8 flags, directory, bulletin, orders, recruitment, plans, standings, encounter
+merchant_war_qa  NATION_WAR_OK
+merchant_world_qa  WORLD_OK
+merchant_permit_qa  MERCHANT_PERMIT_OK
+regional_markets_qa  NEW_GOOD_OK 巴西红木
+merchant_raids_qa  ATTACK_PANEL_OK
+resident_trade_qa  RESIDENT_OK 4 ships, spent 9520.0 payout 218556
+convoy_guard_qa  LOSS_OK 第 18 日 · 常规航路遇袭，损失 18 / 141 箱橄榄油。 在罗安达售出 123 箱橄榄油，成交 6765 金。
+overseas_qa  TRAFFIC_OK 20
+guild_town_walk  16 ports: 96 room textures, live paths and entries, four lighting periods, 48 walkable daytime pedestrians and night closure
+merchant_realm_qa  REALM_TRUCE_OK
+trade_convoy_qa  TRADE_CONVOY_QA_OK
+merchant_board_qa  PANELS_OK
+regional_shipyard_qa  ART_AND_ORDER_OK 49
+merchant_traffic_qa  VIEWPORT_OK 64 / 64, PEER_QUOTA_BYPASS_OK
+company_commission_qa  SPECIAL_OK 夜潮号
+merchant_joint_qa  JOINT_OK 140 md_ship_17 3
+r8_live_fleets_qa  FAILURES: 0
+r8_sea_shore_qa  FAILURES: 0
+r10_street_camera_palette_qa  FAILURES: 0
+canal_campaign_qa  CANAL CAMPAIGN QA failures=0
+canal_terrain_qa  CANAL TERRAIN QA failures=0
+east_wars_qa  EAST_BRIDGE_OK
+expedition_catalog_qa  EXPEDITION CATALOG QA failures=0
+merchant_voyage_events_qa  EVENT_SEQUENCE_PASS 80
+r10_menus_rooms_qa  FAILURES: 0
+east_performance_qa  EAST_MOTION_OK 2111 pages, 46682 ticks, 9 fights, 0 review
+east_landmarks_qa  EAST_LANDMARK_OK
+merchant_passages_qa  PASSAGE_EVENTS failures=0
+merchant_witness_qa  MERCHANT_WITNESS_OK

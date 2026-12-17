@@ -70,6 +70,22 @@ class SpriteSource:
 # 68K ROM pointer entries. The tile is the start of the 24-pattern bank in the
 # named capture. Scene changes can load the same bank at a different tile.
 NPC_SOURCES = {
+    "cayenne_innkeeper": SpriteSource(0x158ADE, 0x518, "Cayenne inn"),
+    "cayenne_host": SpriteSource(0x158AE2, 0x518, "Cayenne tavern"),
+    "cayenne_guest": SpriteSource(0x15F6D2, 0x530, "Cayenne inn guest and tavern patron"),
+    "sakai_innkeeper": SpriteSource(0x15A5FC, 0x518, "Sakai inn"),
+    "sakai_shipwright": SpriteSource(0x15A600, 0x518, "Sakai shipyard"),
+    "nagasaki_clerk": SpriteSource(0x15A5F8, 0x518, "Nagasaki market and port office"),
+    "barcelona_host": SpriteSource(0x157D26, 0x518, "Barcelona tavern bartender"),
+    "barcelona_server": SpriteSource(0x15E260, 0x530, "Barcelona tavern server"),
+    "istanbul_officer": SpriteSource(0x15943C, 0x518, "Istanbul harbor officer"),
+    "gulf_innkeeper": SpriteSource(0x159440, 0x518, "Innkeeper at Basra and Istanbul"),
+    "basra_lodger": SpriteSource(0x15F6D6, 0x530, "Basra inn guest"),
+    "istanbul_lodger": SpriteSource(0x15F6C6, 0x530, "Istanbul inn guest"),
+    "istanbul_server": SpriteSource(0x1617DE, 0x530, "Istanbul tavern server"),
+    "basra_host": SpriteSource(0x159444, 0x518, "Basra tavern bartender"),
+    "basra_patron": SpriteSource(0x15F6CA, 0x548, "Basra tavern patron"),
+    "safa": SpriteSource(0x162840, 0x7E8, "Safa meets Joao at the Basra tavern"),
     "rocco": SpriteSource(0x161F3E, 0x518, "Joao opening outside the Ferrero estate"),
     "lucia": SpriteSource(0x161F4E, 0x530, "Joao opening at the Lisbon tavern, left of Carlota"),
     "leon": SpriteSource(0x160F78, 0x530, "Duke Leon in the Ferrero estate audience room"),

@@ -135,6 +135,20 @@ func tick(clock: int, window: Rect2i, wind: int, current: int, peer_in_port: boo
 	if in_port:
 		_peers[slot].flags = 49
 
+# $3DA8A/$3D962 can extend an outbound leg past the edge without
+# expanding the path again. The target can still be inside the window
+# while the actual route node lies on the other side of the edge.
+@warning_ignore("integer_division")
+func needs_local_path(window:Rect2i) -> bool:
+	if in_port or target==destination_cell or position/SUBCELLS!=target or not window.has_point(target):
+		return false
+	if _active_node>=0:
+		var node:=node_cell(_active_node)
+		if not window.has_point(node) and not window.has_point(chart_waypoint(target,node,window)):
+			return false
+	return true
+
+
 func snapshot() -> Dictionary:
 	return {"position":[position.x,position.y],"target":[target.x,target.y],"error":course_error,
 		"queue":_next_nodes.duplicate(),"active":_active_node,"destination":destination_node,"port":_port,

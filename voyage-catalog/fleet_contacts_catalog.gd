@@ -50,8 +50,14 @@ static func piracy_fame_for_level(level: int) -> int:
 	return 200 + clampi(level, 0, 30) * clampi(level, 0, 15)
 
 
+# $218FE reads an unsigned word, not the low byte. $21914 adds
+# another 100 coins even when the fleet treasury is zero.
 static func victory_gold(treasury: int) -> int:
-	return (treasury + 1) * 100
+	return (clampi(treasury, 0, 65535) + 1) * 100
+
+
+static func can_take_loot(occupied: int, has_item: bool, enemy_flag: int = 0) -> bool:
+	return has_item and occupied < 20 and (enemy_flag & 0x80) == 0
 
 
 @warning_ignore("integer_division")
@@ -97,6 +103,9 @@ static func voyages() -> Array:
 			"rebuild_home": HARBORS.data[int(commander.home)].berth,
 			"rebuild_nation": slot / 10, "rebuild_group": 2 if slot % 10 <= 4 else (0 if slot % 10 <= 6 else 1),
 			"navigation_level": int(commander.navigation),
+			"admiral":{"level":int(commander.navigation),"skill":int(commander.abilities[1]),
+				"courage":int(commander.abilities[4]),"leadership":int(commander.abilities[0]),
+				"sword":int(commander.abilities[5]),"gunner":int(int(commander.skills)&4!=0),"combat":level},
 			"duel_enemy": duel_equipment(level, int(commander.navigation)).merged(
 				{"strength": int(commander.abilities[5]), "fencing": level}),
 			"piracy_fame": piracy_fame_for_level(level),

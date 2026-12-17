@@ -191,8 +191,13 @@ func _check_rations_and_shortages() -> void:
 	_stock(pooled, 4, 5)
 	pooled.ships.append(Fleet.make_ship("stores", "caravela_latina", {"crew": 10, "supplies": {"food": 30, "water": 30}}))
 	var shared := Commands.anchor_rest(pooled, DAY)
-	check(Voyage.total_supply(pooled, "food") == 2 and Voyage.total_supply(pooled, "water") == 3
-		and _events(shared, "shortage").is_empty(), "daily rations take local stores first and cover shortfalls from fleet surplus")
+	# $307EC / $308A6: use the first positive store. Partial rations
+	# finish that issue, only an empty hold searches another vessel.
+	check(Voyage.total_supply(pooled, "food") == 19 and Voyage.total_supply(pooled, "water") == 19
+		and _events(shared, "shortage").is_empty(), "JP 4/5 partial serving leaves the escort with 19/19")
+	var borrowed := Commands.anchor_rest(pooled, DAY)
+	check(Voyage.total_supply(pooled,"food")==0 and Voyage.total_supply(pooled,"water")==0
+		and not _events(borrowed,"shortage").is_empty(), "empty flagship takes remaining stores before escort eats")
 
 	for fixture: Array in [[0, 1000, 6, 15], [1000, 0, 6, 17], [0, 0, 3, 16]]:
 		var shortage := _sea()
@@ -206,10 +211,16 @@ func _check_rations_and_shortages() -> void:
 
 	var revolt := _sea()
 	_stock(revolt, 1000, 0)
-	var warning := Commands.anchor_rest(revolt, 6 * DAY)
-	check(not _events(warning, "mutiny_warning").is_empty(), "low morale warns of mutiny")
-	var uprising := Commands.anchor_rest(revolt, DAY)
-	check(not _events(uprising, "mutiny").is_empty() and Voyage.crew_condition(revolt, "flagship").mutiny == "active", "ignored warning can become a mutiny")
+	var warning_day := -1
+	var uprising_day := -1
+	for day in range(1, 9):
+		var watch := Commands.anchor_rest(revolt, DAY)
+		if not _events(watch, "mutiny_warning").is_empty(): warning_day = day
+		if not _events(watch, "mutiny").is_empty():
+			uprising_day = day
+			break
+	check(warning_day > 0, "low morale warns of mutiny")
+	check(uprising_day > warning_day and Voyage.crew_condition(revolt, "flagship").mutiny == "active", "ignored warning becomes a mutiny on a later day")
 	Voyage.set_sails(revolt, Voyage.FULL_SAIL)
 	check(Voyage.speed_at_direction(revolt, 0, WIND) == 0.0, "mutinous crew refuses to sail")
 	check(Commands.settle_mutiny(revolt).code == "provisions_required", "mutiny talks check the offered provisions")

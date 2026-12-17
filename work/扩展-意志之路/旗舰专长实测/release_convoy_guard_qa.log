@@ -1,0 +1,11 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+NETWORK 7148 eligible, 3884 old limit exceeded, missing 0 []
+WAR_RISK { "chance": 3, "reason": "常规航路" } / { "chance": 12, "reason": "战区" }
+LONG_ROUTE 罗安达 { "good": 14, "units": 141, "buy": 33, "cost": 4653, "profit": 2724, "commerce": 780, "days": 16, "pace": 33, "risk": { "chance": 1, "reason": "常规航路" } }
+LEGACY_ETA_AND_CAP_OK
+REAL_SHIPS_OK 远星 · 卡拉克帆船 · 耐久 40/50 / 海鸥 · 盖伦帆船 · 耐久 47/80
+PACE 33 / 33 / 33
+SLOWEST_OK 33 vs 14
+RISK 1000 each [10, 1] hits [87, 10] lost [1984, 106]
+LOSS_OK 第 18 日 · 常规航路遇袭，损失 18 / 141 箱橄榄油。 在罗安达售出 123 箱橄榄油，成交 6888 金。

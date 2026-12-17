@@ -1,0 +1,116 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PLAY ming0_m0 一　空船回泉州
+FIGHT ming1 4 moves win
+PLAY ming0_m1 一　空船回泉州
+PLAY ming0_m2 二　两本账
+PLAY ming0_m3 二　两本账
+PLAY ming0_m4 三　长崎夜雨
+FIGHT ming5 10 moves win
+PLAY ming0_m5 三　长崎夜雨
+PLAY ming0_b6 过西兴借一盏灯
+PLAY ming0_m6 四　奉命观海
+PLAY ming0_b7 灯又回到她手里
+PLAY ming0_m7 四　奉命观海
+PLAY ming0_m8 四　奉命观海
+PLAY ming0_b9 酒筹夹在信里
+PLAY ming0_m9 四　奉命观海
+PLAY ming0_m10 五　里斯本的旧纸
+PLAY ming0_b11 一场唱席
+PLAY ming0_m11 五　里斯本的旧纸
+PLAY ming0_m12 六　两份通行证
+PLAY ming0_b13 撤下来的招牌
+PLAY ming0_m13 六　两份通行证
+FIGHT ming14 10 moves win
+PLAY ming0_m14 七　归帆
+PLAY ming0_b15 桥下说完的话
+PLAY ming0_m15 七　归帆
+PLAY ming0_b16 一拍给归人
+PLAY ming0_m16 七　归帆
+ROUTE_OK ming0 24 acts, 3 fights
+PLAY urano0_m0 一　半条船
+PLAY urano0_m1 一　半条船
+PLAY urano0_m2 二　空舱有声
+PLAY urano0_m3 二　空舱有声
+PLAY urano0_m4 三　断羽
+PLAY urano0_m5 三　断羽
+PLAY urano0_m6 四　西行客
+PLAY urano0_m7 四　西行客
+PLAY urano0_m8 五　最后一次受雇
+FIGHT urano9 11 moves win
+PLAY urano0_m9 五　最后一次受雇
+PLAY urano0_b10 里斯本 · 纸背留名
+PLAY urano0_m10 六　换海
+PLAY urano0_b11 哈瓦那 · 一张舱单
+PLAY urano0_m11 六　换海
+PLAY urano0_b12 圣巴巴拉外海 · 灯罩
+PLAY urano0_m12 七　一盏岸灯
+PLAY urano0_b13 圣巴巴拉 · 只买了一程的船票
+PLAY urano0_m13 七　一盏岸灯
+PLAY urano0_b14 圣巴巴拉 · 不写归期
+PLAY urano0_m14 七　一盏岸灯
+PLAY urano0_b15 圣巴巴拉 · 装订时
+PLAY urano0_m15 七　一盏岸灯
+ROUTE_OK urano0 22 acts, 1 fights
+PLAY ming1_m0 一　空船回泉州
+FIGHT ming1 4 moves win
+PLAY ming1_m1 一　空船回泉州
+PLAY ming1_m2 二　两本账
+PLAY ming1_m3 二　两本账
+PLAY ming1_m4 三　长崎夜雨
+FIGHT ming5 10 moves win
+PLAY ming1_m5 三　长崎夜雨
+PLAY ming1_b6 过西兴借一盏灯
+PLAY ming1_m6 四　奉命观海
+PLAY ming1_b7 灯又回到她手里
+PLAY ming1_m7 四　奉命观海
+PLAY ming1_m8 四　奉命观海
+PLAY ming1_b9 酒筹夹在信里
+PLAY ming1_m9 四　奉命观海
+PLAY ming1_m10 五　里斯本的旧纸
+PLAY ming1_b11 一场唱席
+PLAY ming1_m11 五　里斯本的旧纸
+PLAY ming1_m12 六　两份通行证
+PLAY ming1_b13 撤下来的招牌
+PLAY ming1_m13 六　两份通行证
+FIGHT ming14 8 moves win
+PLAY ming1_m14 七　归帆
+PLAY ming1_b15 桥下说完的话
+PLAY ming1_m15 七　归帆
+PLAY ming1_b16 一拍给归人
+PLAY ming1_m16 七　归帆
+ROUTE_OK ming1 24 acts, 3 fights
+PLAY urano1_m0 一　半条船
+PLAY urano1_m1 一　半条船
+PLAY urano1_m2 二　空舱有声
+PLAY urano1_m3 二　空舱有声
+PLAY urano1_m4 三　断羽
+PLAY urano1_m5 三　断羽
+PLAY urano1_m6 四　西行客
+PLAY urano1_m7 四　西行客
+PLAY urano1_m8 五　最后一次受雇
+FIGHT urano9 11 moves win
+PLAY urano1_m9 五　最后一次受雇
+PLAY urano1_b10 里斯本 · 纸背留名
+PLAY urano1_m10 六　换海
+PLAY urano1_b11 哈瓦那 · 一张舱单
+PLAY urano1_m11 六　换海
+PLAY urano1_b12 圣巴巴拉外海 · 灯罩
+PLAY urano1_m12 七　一盏岸灯
+PLAY urano1_b13 圣巴巴拉 · 只买了一程的船票
+PLAY urano1_m13 七　一盏岸灯
+PLAY urano1_b14 圣巴巴拉 · 不写归期
+PLAY urano1_m14 七　一盏岸灯
+PLAY urano1_m14again 七　一盏岸灯
+PLAY urano1_b15 圣巴巴拉 · 装订时
+PLAY urano1_m15 七　一盏岸灯
+ROUTE_OK urano1 23 acts, 1 fights
+PLAY legacy_old0 过西兴借一盏灯
+PLAY legacy_old1 灯又回到她手里
+PLAY legacy_old2 酒筹夹在信里
+PLAY legacy_old3 一场唱席
+PLAY legacy_old4 撤下来的招牌
+FIGHT ming14 10 moves win
+PLAY legacy_old14 七　归帆
+LEGACY_BATTLE_OK
+EAST_MOTION_OK 2119 pages, 46832 ticks, 9 fights, 0 review

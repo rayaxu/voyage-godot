@@ -12,8 +12,11 @@ const MAX_EXCHANGES := 20
 const MAX_BALANCE := 200
 const ATTACKS := [&"thrust", &"swing", &"heavy"]
 const DEFENSES := [&"counter", &"block", &"dodge"]
-const ATTACK_NAMES := ["突刺", "挥砍", "重击"]
-const DEFENSE_NAMES := ["反击", "格挡", "闪避"]
+# Deck and story battles show the same six cards. Keep the command IDs
+# stable and use the story names already stored by the classic duel saves.
+const StoryDuel := preload("res://joao_yard_duel.gd")
+const ATTACK_NAMES := StoryDuel.ATTACK_NAMES
+const DEFENSE_NAMES := StoryDuel.DEFENSE_NAMES
 # MD order is thrust / slash / heavy against parry / block / dodge.
 const DEFENSE_EFFECT := [[4, 1, 2], [2, 4, 1], [1, 2, 4]]
 const WEAPON_POWER := [[2, 2, 2], [4, 2, 1], [1, 4, 2], [2, 1, 4]]
@@ -47,7 +50,7 @@ static func start(state: State, opponent_id: String, seed_val := 0, rules: Dicti
 	if state == null or opponent_id == state.admiral_id() or not state.officers.has(opponent_id):
 		return null
 	var sequence: Variant = state.flags.get("duel_sequence", 0)
-	if not Catalog.integer(sequence, 0, State.MAX_DAYS - 1):
+	if not Catalog.integer(sequence, 0, State.MAX_SEQUENCE - 1):
 		return null
 	var duel := from_fighters(fighter(state, state.admiral_id()), fighter(state, opponent_id, true), seed_val,
 		rules.merged({"duel_id": "duel/%s/%d" % [state.captain_id, int(sequence) + 1]}, true))
@@ -183,6 +186,9 @@ func _exchange(idx: int) -> Dictionary:
 		_outcome = "draw" if _draw_at_limit or _balance == 100 else ("win" if _balance > 100 else "loss")
 	else:
 		_player_attacks = not _player_attacks
+		if damage > 0:
+			for draw in StoryDuel.HIT_RANDOM_DRAWS:
+				_draw(1)
 		_enemy_card = _pick_enemy_card()
 	return {"ok": true, "code": "exchanged", "outcome": _outcome, "exchange": _last_exchange.duplicate(true)}
 
@@ -277,7 +283,7 @@ func apply_result(state: State) -> Dictionary:
 	var summary := result()
 	if summary.is_empty() or state == null or _world_sequence < 0 or state.captain_id != _world_captain:
 		return {"ok": false, "code": "unsettled_duel"}
-	if state.flags.get("duel_sequence", 0) != _world_sequence or _world_sequence >= State.MAX_DAYS:
+	if state.flags.get("duel_sequence", 0) != _world_sequence or _world_sequence >= State.MAX_SEQUENCE:
 		return {"ok": false, "code": "stale_duel"}
 	var candidate := State.new()
 	if not candidate.from_dict(state.to_dict()):

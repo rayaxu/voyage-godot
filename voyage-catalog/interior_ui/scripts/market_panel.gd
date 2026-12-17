@@ -66,6 +66,7 @@ var _steppers: Array[Button] = []
 var _maximum: Button
 var _haggle: Button
 var _haggle_status: Label
+var _haggle_feedback: Tween
 var _confirm: Button
 var _invest: Button
 
@@ -776,6 +777,13 @@ func _set_quantity(value: int, sync_entry := true) -> void:
 
 func _refresh_haggle() -> void:
 	var buying := _page == Page.BUY
+	_haggle.visible = buying
+	if not buying:
+		_haggle.disabled = true
+		_haggle_status.text = "按当前行情收购"
+		_haggle_status.tooltip_text = ""
+		_haggle_status.add_theme_color_override("font_color", InteriorSkin.COL_SEPIA)
+		return
 	var good_id := _selected[_page]
 	var has_quote := _unit_price(_goods.get(good_id, {}), _page) > 0
 	var terms: Dictionary = _haggle_quotes.get(Vector2i(_page, good_id), {})
@@ -792,7 +800,7 @@ func _refresh_haggle() -> void:
 		ink = InteriorSkin.COL_GREEN if (modifier < 0) == buying else InteriorSkin.COL_CRIMSON
 	elif status.is_empty():
 		status = "尚未议价" if has_quote else "选定有报价的货物后可议价"
-	_haggle.text = "杀价" if buying else "抬价"
+	_haggle.text = "杀价"
 	_haggle.disabled = not _can_haggle or _haggle_locked or not has_quote or modifier != 0
 	var tooltip := status + "\n" + detail if not _haggle_locked and not detail.is_empty() and detail != status else status
 	_haggle.tooltip_text = tooltip
@@ -801,9 +809,23 @@ func _refresh_haggle() -> void:
 	_haggle_status.add_theme_color_override("font_color", ink)
 
 
+func quoted_price(good_id: int, buying: bool) -> int:
+	return _unit_price(_goods.get(good_id, {}), Page.BUY if buying else Page.SELL)
+
+
+func highlight_haggle_result(accepted: bool) -> void:
+	if _haggle_feedback and _haggle_feedback.is_valid():
+		_haggle_feedback.kill()
+	_haggle_status.modulate = Color.WHITE
+	_haggle_feedback = _haggle_status.create_tween()
+	var tint := Color(0.55, 1.0, 0.68) if accepted else Color(1.0, 0.55, 0.48)
+	_haggle_feedback.tween_property(_haggle_status, "modulate", tint, 0.15)
+	_haggle_feedback.tween_property(_haggle_status, "modulate", Color.WHITE, 0.45)
+
+
 func _request_haggle() -> void:
-	if _page != Page.OVERVIEW and not _haggle.disabled:
-		haggle_requested.emit(_page == Page.BUY, _selected[_page])
+	if _page == Page.BUY and not _haggle.disabled:
+		haggle_requested.emit(true, _selected[_page])
 
 
 func _submit_trade() -> void:

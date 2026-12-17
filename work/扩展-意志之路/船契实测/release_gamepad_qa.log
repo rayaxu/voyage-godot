@@ -1,0 +1,72 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PASS  Start skips the intro
+PASS  Start reaches title menu
+Hardware controllers reported: 0
+PASS  right stick moves pointer before any button
+PASS  New Game is available
+PASS  pointer A clicks New Game and releases
+PASS  A opens the eight captain cards
+PASS  D-pad changes captain
+PASS  A opens the highlighted profile
+PASS  B returns from the profile
+PASS  B returns to title
+PASS  A starts a voyage from the dossier
+PASS  MD street HUD
+PASS  restore HUD without rebuilding town
+PASS  D-pad west in town
+PASS  small stick drift ignored
+PASS  left stick east in town
+PASS  TownInfoPanel is mounted
+PASS  Y opens port information
+PASS  B closes information
+PASS  CommandOverlay is mounted
+PASS  X opens the command menu
+PASS  shoulder cycles focus
+PASS  focus stays in street drawer
+PASS  B closes street drawer
+PASS  CommandOverlay is mounted
+PASS  Start opens system
+PASS  Palma inn offers the support ledger
+PASS  PortSupportPanel is mounted
+PASS  cursor A opens the Palma support ledger
+PASS  Lisbon offers goods for sale
+PASS  one crate available for the sell menu
+PASS  walked to the Lisbon merchant
+PASS  trade counter presents the MD service list
+PASS  MDMarketGoods is mounted
+PASS  A opens the actual buy ledger
+PASS  unplug restores original trade controls in place
+PASS  MD counter returns on reconnect
+PASS  MDMarketSaleShips is mounted
+PASS  D-pad and A open the sell ledger
+PASS  B restores the service list
+PASS  sailing map mounted
+PASS  D-pad steers the flagship
+PASS  neutral continues sailing without new input
+PASS  no fractional movement before the next sailing tick
+PASS  close command menu resumes sailing
+PASS  CommandOverlay is mounted
+PASS  MD B opens the records wheel
+PASS  B drops anchor with the PC interface
+PASS  restore cruising order
+PASS  DualSense horizontal offset does not turn a vertical course
+PASS  analog helm supports diagonals
+PASS  disconnect stops steering
+PASS  Y opens lookout
+PASS  B resumes the chart
+PASS  right stick enters cursor mode
+PASS  B leaves cursor mode
+PASS  disconnect restores PC instruments
+PASS  MD hides wide touch controls
+PASS  system menu writes the instant save
+PASS  LoadSavePanel is mounted
+PASS  system menu reaches load options
+PASS  load from the gamepad restores sailing order
+PASS  no quay prompt during initial scroll
+PASS  PortDockConfirm is mounted
+PASS  held east opens Lisbon docking confirmation at frame 14
+PASS  quay confirmation holds the voyage clock
+PASS  cancel the quay prompt without landing
+Gamepad: 67/67 passed
+FAILURES: 0

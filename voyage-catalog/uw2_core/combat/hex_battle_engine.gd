@@ -1,15 +1,22 @@
 class_name UW2HexBattleEngine
 extends RefCounted
+const Regional = preload("res://regional_ships.gd")
 
+const Form := preload("res://jp_battle_formation.gd")
 const State := preload("res://uw2_core/world_state.gd")
 const Catalog := preload("res://uw2_core/catalog.gd")
 const Fleet := preload("res://uw2_core/fleet_service.gd")
 const Battery := preload("res://fleet_shipyard.gd")
 const Duel := preload("res://uw2_core/combat/deck_duel_engine.gd")
+const Contacts := preload("res://fleet_contacts_catalog.gd")
 const Settlement := preload("res://uw2_core/combat/battle_settlement.gd")
 const Bus := preload("res://uw2_core/story/event_bus.gd")
 
-const MAP_SIZE := Vector2i(52, 48)
+const Tactics := preload("res://jp_battle_ai.gd")
+const Damage := preload("res://jp_battle_damage.gd")
+const MAP_SIZE := Tactics.SIZE
+const CUSTOM_MAX := Vector2i(52,48)
+var _power := 0
 const PLAYER := "player"
 const ENEMY := "enemy"
 const ESCORT_ORDERS := ["attack", "guard_flagship", "attack_flagship", "retreat", "manual"]
@@ -79,19 +86,19 @@ func _setup(state: State, opponent: Dictionary, options: Dictionary) -> bool:
 		return false
 	_size = _cell(options.get("size", MAP_SIZE))
 	var sequence: Variant = state.flags.get("battle_sequence", 0)
-	if _size.x < 3 or _size.y < 3 or _size.x > MAP_SIZE.x or _size.y > MAP_SIZE.y \
-		or not Catalog.integer(sequence, 0, State.MAX_DAYS - 1):
+	if _size.x < 3 or _size.y < 3 or _size.x > CUSTOM_MAX.x or _size.y > CUSTOM_MAX.y \
+		or not Catalog.integer(sequence, 0, State.MAX_SEQUENCE - 1):
 		return false
 	_id = "battle/%s/%d" % [state.captain_id, int(sequence) + 1]
 	_mission = str(options.get("mission_id", opponent.get("mission_id", "")))
 	_rng = int(options.get("seed", int(state.rng.get("ai", 0)) ^ int(sequence) ^ state.tick)) & 0xffffffff
-	_wind = posmod(int(options.get("wind_direction", _draw(6))), 6)
 	_wind_force = clampi(int(options.get("wind_force", 1 + _draw(8))), 1, 8)
+	_wind = posmod(int(options.get("wind_direction", _draw(6))), 6)
 	_round_limit = clampi(int(options.get("round_limit", maxi(1, 44 - state.tick))), 1, 120)
 	_objective = str(options.get("objective", "flagship"))
 	_enemy_duels = bool(options.get("enemy_duels", true))
 	_enemy_nation = clampi(int(fleet_profile.get("nation", State.NEUTRAL)), 0, State.NEUTRAL)
-	var purse := State.CASH_CAP if fleet_id.is_empty() else Settlement.fleet_gold(world_fleet)
+	var purse := State.CASH_CAP if fleet_id.is_empty() else Contacts.victory_gold(int(world_fleet.get("treasury",0)))
 	_gold = clampi(int(opponent.get("gold", 0 if fleet_id.is_empty() else purse)), 0, mini(purse, State.CASH_CAP))
 	if _objective not in ["flagship", "fleet"]:
 		return false
@@ -104,6 +111,7 @@ func _setup(state: State, opponent: Dictionary, options: Dictionary) -> bool:
 		"flagship_id": state.flagship_id, "ships": state.ships.duplicate(true), "fleet_id": fleet_id,
 		"enemy_fleet": world_fleet.duplicate(true), "pending": state.pending_encounter.duplicate(true),
 	}
+	_origin["loot_item"]=int(fleet_profile.get("loot_item",255))
 	var admiral := Duel.fighter(state, state.admiral_id())
 	for ship: Dictionary in state.ships:
 		var captain := admiral if ship.id == state.flagship_id else _ship_captain(state, ship.id)
@@ -112,6 +120,11 @@ func _setup(state: State, opponent: Dictionary, options: Dictionary) -> bool:
 		_player_ids.append(ship.id)
 	_player_ids.erase(state.flagship_id)
 	_player_ids.push_front(state.flagship_id)
+	var aides:=[]
+	for officer:Dictionary in state.officers.values():
+		if officer.role in ["vice","surveyor"] and officer.get("vessel_id","")==state.flagship_id:
+			aides.append(officer.duplicate(true))
+	_vessels[state.flagship_id].aides=aides
 	var commander_id := str(fleet_profile.get("commander_id", ""))
 	var enemy_admiral: Variant = fleet_profile.get("admiral", Duel.fighter(state, commander_id, true))
 	if not enemy_admiral is Dictionary:
@@ -145,8 +158,34 @@ func _setup(state: State, opponent: Dictionary, options: Dictionary) -> bool:
 		var id := str(raw.get("id", "enemy-%d" % index))
 		if raw.has("cell") and not formation.has(id):
 			formation[id] = {"cell": raw.cell, "heading": raw.get("heading", 5)}
-	if not _place_fleets(formation):
-		return false
+	var slot := int(fleet_profile.get("slot",0))
+	for id in _enemy_ids:
+		var foe:Dictionary=_vessels[id]
+		if not _active(foe): continue
+		_power+=int(foe.hull_max)
+		var hull := Fleet.ship_model(foe.model_id)
+		var order := Tactics.order(_rng,int(foe.stats.get("勇气",50)),slot,int(foe.supplies.ammo),not int(hull.native_index) in preload("res://sailing_weather.gd").OARED)
+		foe.command=int(order[0])
+		_rng=int(order[1])
+	if _size==MAP_SIZE and formation.is_empty():
+		var relative:Vector2i=options.get("relative_cell",Vector2i(-1,0))
+		if not options.has("relative_cell") and fleet_profile.has("position"):
+			var target:Variant=fleet_profile.position
+			if not Catalog.sea_cell(target): return false
+			var dx:=int(state.position[0])-int(target[0])
+			relative=Vector2i(posmod(dx+(Catalog.WIDTH>>1),Catalog.WIDTH)-(Catalog.WIDTH>>1),int(state.position[1])-int(target[1]))
+		var stream:=Damage.new(_rng)
+		var occupied:=_land.duplicate()
+		for ids:Array in [_player_ids,_enemy_ids]:
+			var friendly:=ids==_player_ids
+			var center:=Form.anchor(relative if friendly else Vector2i.ZERO)
+			var points:=Form.place(stream,occupied,center,ids.size())
+			if points.size()!=ids.size(): return false
+			var face:=Form.facing(int(options.get("player_course",2) if friendly else fleet_profile.get("sea_course",6)))
+			for i in ids.size():
+				formation[ids[i]]={"cell":points[i],"heading":face}
+		_rng=stream.state
+	if not _place_fleets(formation): return false
 	_refresh_movement()
 	return true
 
@@ -183,7 +222,7 @@ func _add_vessel(ship: Dictionary, side: String, captain: Dictionary, officer: D
 	if not State._valid_ship(ship) or _vessels.has(ship.id):
 		return false
 	var model := Fleet.ship_model(ship.model_id)
-	var fittings: Dictionary = Catalog.WEATHER.data.fittings[int(model.native_index)]
+	var fittings: Dictionary = Regional.fittings(ship.model_id) if model.native_index<0 else Catalog.WEATHER.data.fittings[int(model.native_index)]
 	var vessel := ship.duplicate(true)
 	vessel.merge({"side": side, "captain": captain.duplicate(true), "stats": officer.get("stats", {}).duplicate(true),
 		"skills": int(officer.get("skills", 0)), "base_rudder": int(fittings.rudder), "base_propulsion": int(fittings.propulsion),
@@ -297,7 +336,6 @@ func _refresh_movement() -> void:
 		ship.movement_left = clampi(sail_power + int(ship.captain.get("navigation", 1)) * sail_power / 15, 10, 25)
 		if int(ship.crew) < int(ship.minimum_crew) or int(ship.watch[0]) == 0:
 			ship.movement_left = mini(int(ship.movement_left), 10)
-		ship.momentum = 0
 		ship.acted = false
 
 
@@ -452,24 +490,21 @@ func _cannon(ship: Dictionary, target: Dictionary) -> Dictionary:
 	var gun: Dictionary = Battery.CANNONS[ship.gun_kind]
 	var distance := hex_distance(ship.cell, target.cell)
 	var gunners := mini(int(ship.guns), _fighting_crew(ship))
-	var level := int(ship.captain.get("combat_level", 1))
-	var leadership := clampi(int(ship.stats.get("统率力", 50)), 0, 100)
-	var sword := clampi(int(ship.captain.get("swordsmanship", 50)), 0, 100)
-	var skill := leadership / 2 + leadership * level / 100
-	var accuracy := 11 - distance
-	var battery := (int(gun.power) * gunners * accuracy + 9) / 10
-	var divisor := 20 if int(ship.skills) & 4 else 40
-	var pressure := (battery + divisor - 1) / divisor * skill / 100
-	var raw_damage := clampi(pressure * (50 + _draw(sword / 2)) / 100, 1, 50 + _draw(level / 2))
-	var armor := int(HULL_ARMOR.get(target.material, 0))
-	var penetration := maxi(0, int(gun.power) / 3 - armor)
-	var damage := maxi(1, raw_damage - maxi(0, armor - int(gun.power) / 3))
-	var casualties := mini(int(target.crew), damage / 2 + _draw(3) + int(penetration >= 4))
-	var hull_before: int = target.hull
-	var wear := _impact(target, damage, penetration)
-	target.hull = mini(int(target.hull_max), maxi(0, hull_before - damage))
-	target.crew -= casualties
-	target.morale = maxi(0, int(target.morale) - damage - casualties / 2)
+	var damage := Damage.new(_rng)
+	var before := _jp_unit(target)
+	var after := before.duplicate()
+	var lead: Dictionary=_vessels[_player_ids[0]]
+	var protected: bool = _round<=3 and target.side==PLAYER and lead.model_id=="variant_it_2" and _active(lead)
+	var wear := damage.fire(_jp_unit(ship),after,distance,protected)
+	_rng=damage.state
+	var casualties := int(target.crew)-int(after.crew)
+	var hull_before := int(target.hull)
+	target.hull=after.hull
+	target.hull_max=after.hull_max
+	target.crew=after.crew
+	target.rudder_wear=mini(100,int(target.rudder_wear)+int(before.rudder)-int(after.rudder))
+	target.propulsion_wear=mini(100,int(target.propulsion_wear)+int(before.speed)-int(after.speed))
+	var penetration := maxi(0,int(gun.power)/3-int(HULL_ARMOR.get(target.material,0)))
 	ship.supplies.ammo -= AMMO_PER_SALVO
 	ship.acted = true
 	_update_damage(target)
@@ -480,24 +515,6 @@ func _cannon(ship: Dictionary, target: Dictionary) -> Dictionary:
 		"penetration": penetration, "damage_parts": wear, "outcome": _outcome}
 
 
-@warning_ignore("integer_division")
-func _impact(target: Dictionary, damage: int, penetration: int) -> int:
-	var parts := 0
-	if damage >= 40:
-		parts = 7
-	elif damage >= 20:
-		parts = HEAVY_IMPACT_PARTS[_draw(HEAVY_IMPACT_PARTS.size())]
-	elif damage >= 10 or _draw(5) == 0:
-		parts = IMPACT_PARTS[_draw(IMPACT_PARTS.size())]
-	if parts & 1:
-		target.hull_max = maxi(target.hull_floor, int(target.hull_max) - 1)
-	if parts & 2:
-		target.propulsion_wear = mini(100, int(target.propulsion_wear) + damage / 2 + penetration + _draw(3))
-	if parts & 4:
-		target.rudder_wear = mini(100, int(target.rudder_wear) + damage / 2 + penetration + _draw(3))
-	return parts
-
-
 func board(ship_id: String, target_id: String) -> Dictionary:
 	var ship := _command_ship(ship_id)
 	var target := _target(ship, target_id)
@@ -506,26 +523,18 @@ func board(ship_id: String, target_id: String) -> Dictionary:
 	return _board(ship, target)
 
 
-@warning_ignore("integer_division")
-func _melee_power(ship: Dictionary) -> int:
-	if _fighting_crew(ship) == 0:
-		return 0
-	var sword := clampi(int(ship.captain.get("swordsmanship", 50)), 0, 100)
-	var level := int(ship.captain.get("combat_level", 1))
-	var command := sword / 2 + level * sword / 100
-	var watch := (int(ship.crew) + _draw(10)) * int(ship.watch[2]) / 100
-	var effort := ((command * watch / 100) * (50 + _draw(sword / 2)) / 100)
-	return clampi(effort * (50 + int(ship.morale)) / 150, 1, 50)
-
-
-@warning_ignore("integer_division")
 func _board(ship: Dictionary, target: Dictionary) -> Dictionary:
-	var enemy_losses := mini(int(target.crew), _melee_power(ship))
-	target.crew -= enemy_losses
-	var own_losses := mini(int(ship.crew), _melee_power(target))
-	ship.crew -= own_losses
-	target.morale = maxi(0, int(target.morale) - (enemy_losses * 100 / int(target.crew_max)) - 8)
-	ship.morale = maxi(0, int(ship.morale) - (own_losses * 100 / int(ship.crew_max)))
+	var damage := Damage.new(_rng)
+	var a := _jp_unit(ship)
+	var b := _jp_unit(target)
+	var lead: Dictionary=_vessels[_player_ids[0]]
+	var guarded:bool=lead.model_id=="golden_horn" and _active(lead)
+	damage.board(a,b,guarded and ship.side==PLAYER,guarded and target.side==PLAYER)
+	_rng=damage.state
+	var enemy_losses := int(target.crew)-int(b.crew)
+	var own_losses := int(ship.crew)-int(a.crew)
+	ship.crew=a.crew
+	target.crew=b.crew
 	ship.acted = true
 	_update_damage(target)
 	_update_damage(ship)
@@ -545,7 +554,7 @@ static func _update_damage(ship: Dictionary) -> void:
 func _award_attack(ship: Dictionary, target: Dictionary) -> void:
 	var id := str(ship.captain.get("id", ""))
 	if ship.side == PLAYER and not id.is_empty():
-		_xp[id] = int(_xp.get(id, 0)) + (10 if _active(target) else 10 * int(target.hull_max))
+		_xp[id] = int(_xp.get(id, 0)) + (20 if _active(target) else 20 * int(target.hull_max))
 
 
 func _command_ship(ship_id: String) -> Dictionary:
@@ -688,7 +697,74 @@ func _run_orders() -> void:
 	_refresh_movement()
 
 
+func _jp_unit(ship:Dictionary) -> Dictionary:
+	var gun:Dictionary = Battery.CANNONS.get(ship.gun_kind,{})
+	var power := int(gun.get("power",0))
+	var sword := clampi(int(ship.captain.get("swordsmanship",50)),0,100)
+	var level := int(ship.captain.get("combat_level",1))
+	var full_contact:bool = ship.id==_enemy_ids[0] or ship.side==PLAYER
+	var mode := int(ship.get("command",3))
+	if ship.side==PLAYER:
+		mode = {"attack":3,"guard_flagship":7,"attack_flagship":3,"retreat":8}.get(ship.order,0)
+	var stats:={"cell":ship.cell,"face":ship.heading,"crew":ship.crew,"hull":ship.hull,"hull_max":ship.hull_max,
+		"stock":int(ship.hull_floor)*4,"cap":ship.crew_max,"troops":ship.watch[2],"guns":ship.guns,
+		"mode":mode,"momentum":ship.momentum,"combat":level,"sword":sword,
+		"contact":Damage.contact(sword,level,full_contact),"gunner":int(ship.skills)&4,
+		"leadership":clampi(int(ship.stats.get("统率力",50)),0,100),
+		"reach":int(gun.get("range",0)) if ship.guns>0 else 0,
+		"ratings":Damage.ratings(power,int(gun.get("range",0)) if ship.guns>0 else 0),"ammo":int(ship.supplies.ammo>=AMMO_PER_SALVO and ship.guns>0),
+		"level":int(ship.captain.get("navigation",1)),"skill":clampi(int(ship.stats.get("航海术",50)),0,100),
+		"rudder":_rudder(ship),"speed":_propulsion(ship),"budget":int(ship.movement_left)}
+	Damage.assist(stats,ship.get("aides",[]))
+	return stats
+
+
+func _advance_presentation(draws:int) -> void:
+	var stream:=Damage.new(_rng)
+	stream.advance(draws)
+	_rng=stream.state
+
+
 func _order(ship: Dictionary) -> void:
+	# Keep a separate branch for custom scenarios with non-MD dimensions.
+	if _size!=Tactics.SIZE:
+		_custom_order(ship)
+		return
+	var ally_ids := _player_ids if ship.side==PLAYER else _enemy_ids
+	var foe_ids := _enemy_ids if ship.side==PLAYER else _player_ids
+	var allies := ally_ids.map(func(id): return _vessels[id]).filter(_active)
+	var rivals := foe_ids.map(func(id): return _vessels[id]).filter(_active)
+	if allies.is_empty() or rivals.is_empty(): return
+	_advance_presentation(Damage.SELECT_DRAWS)
+	var own := allies.map(_jp_unit)
+	var enemy := rivals.map(_jp_unit)
+	var index := allies.find(ship)
+	var actor:Dictionary = own[index]
+	var lead:Dictionary = own[0]
+	if ship.side==ENEMY and (lead.crew*10<=lead.cap*4 or lead.hull*10<=lead.hull_max*4):
+		actor.mode|=8
+		ship.command=actor.mode
+	var ai := Tactics.new()
+	var choice := ai.plan(own,enemy,index,_wind,_wind_force,_occupied(ship.id))
+	if choice[0]==-1:
+		_leave(ship)
+		return
+	var path:Array=choice[1]
+	if choice[0]!=Tactics.key(ship.cell):
+		if path.is_empty() or not _move_path(ship,path).ok: return
+		_advance_presentation(Damage.STEP_DRAWS*path.size())
+	elif not path.is_empty():
+		ship.heading=path[0]
+		ship.momentum=mini(100,ship.momentum+ai.turning)
+	if not (int(ai.mask.get(choice[0],0))&128): return
+	var pick := Tactics.choose(_jp_unit(ship),enemy,0 if ship.order=="attack_flagship" else -1)
+	if pick[0]==0: return
+	if pick[0]==1: _advance_presentation(Damage.SALVO_START)
+	if _ai_attack(ship,rivals[pick[1]]) and _duel==null:
+		_advance_presentation(Damage.SALVO_END if pick[0]==1 else Damage.BOARD_END)
+
+
+func _custom_order(ship: Dictionary) -> void:
 	var goal := _ai_target(ship)
 	var leaving: bool = ship.order == "retreat" or (ship.side == ENEMY and int(ship.morale) <= 20)
 	if leaving and _edge_distance(ship.cell) == 0:
@@ -798,6 +874,12 @@ func _check_finished() -> void:
 
 
 func _finish(outcome: String, reason: String, surrendering := false) -> void:
+	if outcome=="win":
+		for id in _player_ids:
+			var vessel:Dictionary=_vessels[id]
+			var captain := str(vessel.captain.get("id",""))
+			if _active(vessel) and not captain.is_empty():
+				_xp[captain]=int(_xp.get(captain,0))+floori(_power/5.0)
 	_outcome = outcome
 	_reason = reason
 	_orders_queue.clear()
@@ -808,6 +890,10 @@ func _finish(outcome: String, reason: String, surrendering := false) -> void:
 		var ship: Dictionary = _vessels[id]
 		if ship.status == "disabled" or (surrendering and ship.status == "afloat"):
 			ship.status = "captured"
+
+
+func prize_gold() -> int:
+	return _gold if _outcome == "win" and _reason!="enemy_withdrew" else 0
 
 
 func choose_prize(ship_id: String, action: String, captain_id := "", ship_name := "") -> Dictionary:

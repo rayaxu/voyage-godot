@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Harbors = preload("res://md_harbors.gd")
+
 const TEXT = preload("res://data/ali_dialogue.json")
 const STORY_MAP = preload("res://data/ali_story_map.json")
 const StoryPlayer = preload("res://story_player.gd")
@@ -13,7 +15,7 @@ var scene := ""
 var page := 0
 var scene_port := -1
 var scene_slot := -1
-const BANK_RECEIPT_PAGES := [2,10]
+const BANK_RECEIPT_PAGES := [2,11]
 var bank_receipts := 0
 var funding := 0
 var debts := 0
@@ -53,12 +55,25 @@ func enter(port: int,slot: int,g) -> void:
 			if port==2:
 				if slot==8 and not funding&4:key="bank"
 				if slot==1 and not funding&1:key="tavern"
-				if slot==3 and not funding&2:key="office"
+				if slot==3:
+					if not funding&2:key="office"
+					elif funding!=7:key="office_advice"
+					elif g.sailors==0:key="office_crew"
 				if slot==2 and funding==7:key="ship"
 				if slot==4 and not lodging_gift:key="lodging"
+		FIRST_SAIL:
+			# JP scenario 5, 0xeb9a2: repeated on re-entry before departure.
+			if port==2 and slot==1:key="tavern_advice"
+			# JP 137-139 still play after hiring 14 sailors, before the first sail.
+			if port==2 and slot==3:key="office_crew"
 		REPAY:
-			if port==2 and CREDITORS.has(slot) and not debts&int(CREDITORS[slot]) and g.balance >= (20000 if slot in [3,8] else 10000):
-				key={1:"repay_tavern",2:"repay_yard",3:"repay_pier",8:"repay_bank"}[slot]
+			# Scenario 5, $EC1A5. Both lines repeat when revisiting the inn.
+			if port==2 and slot==4 and noble_rank==0:key="repay_inn"
+			if port==2 and CREDITORS.has(slot) and (debts & int(CREDITORS[slot]))==0:
+				# JP always greets the borrower. Insufficient cash skips
+				# the payment choice and leads straight to the extension.
+				var enough:bool=g.balance >= (20000 if slot in [3,8] else 10000)
+				key=("repay_" if enough else "short_")+{1:"tavern",2:"yard",3:"pier",8:"bank"}[slot]
 		FIRST_AUDIENCE: if port==2 and slot==5 and noble_rank>0:key="first_sultan"
 		RUMORS:
 			if port==2 and slot==3 and not rumor_flags&2:key="war_rumor"
@@ -111,7 +126,9 @@ func _open(key: String,port := -1,slot := -1) -> void:
 
 func departure() -> void:
 	if not scene.is_empty():return
-	if stage==FIRST_SAIL:_open("first_sail")
+	# On the JP cartridge the first sortie hands control directly
+	# to the helm. Keep the old page handler for saves on that page.
+	if stage==FIRST_SAIL:stage=REPAY
 	elif stage==RUMORS and rumor_flags&1:stage=JOAO
 	elif stage==DECOY:encounter_ticks=0
 
@@ -167,6 +184,10 @@ func actions() -> Array[Dictionary]:
 
 func advance(action: String,g) -> String:
 	if scene.is_empty():return ""
+	# JP msg 73 already sees the tavern advance.
+	if scene=="tavern" and page>=8 and not funding&1:
+		g.credit_cash(1000)
+		funding|=1
 	if scene=="bank":
 		while bank_receipts < BANK_RECEIPT_PAGES.size() and page >= BANK_RECEIPT_PAGES[bank_receipts]:
 			g.credit_cash(1000)
@@ -181,7 +202,7 @@ func advance(action: String,g) -> String:
 	scene_port=-1
 	scene_slot=-1
 	match done:
-		"before_yard_tavern","before_yard_bank","before_yard_inn":pass
+		"before_yard_tavern","before_yard_bank","before_yard_inn","office_advice","office_crew","tavern_advice":pass
 		"repairs":stage=SUBSCRIPTIONS
 		"lodging":
 			if action=="ali_yes":g.credit_cash(500)
@@ -191,10 +212,12 @@ func advance(action: String,g) -> String:
 		"lodging_accept","lodging_decline":pass
 		"bank","tavern","office":
 			if done=="bank":bank_receipts=0
-			else:g.credit_cash(1000)
+			elif done=="office":g.credit_cash(1000)
 			funding |= int(CREDITORS[slot])
 		"ship":stage=FIRST_SAIL
 		"first_sail":stage=REPAY
+		"short_tavern","short_yard","short_pier","short_bank":
+			_open("wait_"+done.trim_prefix("short_"),port,slot)
 		"repay_tavern","repay_yard","repay_pier","repay_bank":
 			if action=="ali_yes":
 				g.balance-=10000
@@ -212,7 +235,7 @@ func advance(action: String,g) -> String:
 				pietro_invested=true
 			_open("invested_yes" if pietro_invested else "invested_no",port,slot)
 			if debts==15:stage=FIRST_AUDIENCE
-		"paid_tavern","paid_yard","paid_bank","wait_bank","wait_tavern","wait_pier","wait_yard","invested_yes","invested_no":pass
+		"repay_inn","paid_tavern","paid_yard","paid_bank","wait_bank","wait_tavern","wait_pier","wait_yard","invested_yes","invested_no":pass
 		"notice":royal_notice=true
 		"royal_request":royal_errand=true
 		"rank":
@@ -274,7 +297,7 @@ func advance(action: String,g) -> String:
 	return done
 
 func save_state() -> Dictionary:
-	return {"stage":stage,"scene":scene,"port":scene_port,"slot":scene_slot,"page":page,"bank_receipts":bank_receipts,"funding":funding,"debts":debts,
+	return {"stage":stage,"scene":scene,"port":scene_port,"slot":scene_slot,"page":page,"bank_split":true,"bank_intro":true,"bank_receipts":bank_receipts,"funding":funding,"debts":debts,
 		"pietro":pietro_invested,"lodging":lodging_gift,"rank":noble_rank,"notice":royal_notice,"errand":royal_errand,
 		"port_notice":port_notice,"rumor_flags":rumor_flags,"quotation":quotation,"joao_talked":joao_talked,"encounter_ticks":encounter_ticks,
 		"letter_ready":letter_ready,"safa_found":safa_found,"heard_sakai_clue":heard_sakai_clue}
@@ -286,20 +309,31 @@ func restore(d: Variant) -> bool:
 		if not (n is int or n is float) or not is_finite(n) or floor(n)!=n:return false
 	for key: String in ["pietro","lodging","notice","errand","port_notice"]:
 		if not d.get(key) is bool:return false
-	if d.stage<0 or d.stage>COMPLETE or d.port < -1 or d.port>=100 or d.slot < -1 or d.slot>12 or d.funding<0 or d.funding>7 or d.debts<0 or d.debts>15 or d.rank<0 or d.rank>1 or d.quotation<0 or d.quotation>10000:return false
+	if d.stage<0 or d.stage>COMPLETE or not Harbors.valid_story_port(d.port) or d.slot < -1 or d.slot>12 or d.funding<0 or d.funding>7 or d.debts<0 or d.debts>15 or d.rank<0 or d.rank>1 or d.quotation<0 or d.quotation>10000:return false
 	if not d.get("scene") is String or d.page<0:return false
 	var saved_scene:String=d.scene
+	# Older saves can be on the extra confirmation after JP 0088.
+	# The grant is still pending here. Resume at the last valid page.
+	var saved_page:=int(d.page)
+	if saved_scene=="bank" and saved_page>2 and not d.has("bank_split"):saved_page+=1
+	if saved_scene=="office" and saved_page==9 and int(d.stage)==SUBSCRIPTIONS and not int(d.funding)&2:
+		saved_page=8
+	if saved_scene=="tavern_advice" and (d.stage!=FIRST_SAIL or d.funding!=7 or d.port!=2 or d.slot!=1):return false
+	if saved_scene in ["office_advice","office_crew"]:
+		if d.port!=2 or d.slot!=3 or not int(d.funding)&2:return false
+		if saved_scene=="office_advice" and (d.stage!=SUBSCRIPTIONS or d.funding==7):return false
+		if saved_scene=="office_crew" and (d.stage not in [SUBSCRIPTIONS,FIRST_SAIL] or d.funding!=7):return false
 	if not d.pietro and saved_scene in ["pietro","assignment","sakai"]:saved_scene+="_no_loan"
 	if saved_scene.is_empty():
 		if d.page!=0 or d.port != -1 or d.slot != -1:return false
-	elif not TEXT.data.has(saved_scene) or d.page>=TEXT.data[saved_scene].size():return false
+	elif not TEXT.data.has(saved_scene) or saved_page>=TEXT.data[saved_scene].size():return false
 	var receipts:Variant=d.get("bank_receipts",0)
 	if not (receipts is float or receipts is int) or receipts!=floor(receipts) or receipts<0 or receipts>2:return false
-	if receipts>0 and (d.scene!="bank" or d.page<=BANK_RECEIPT_PAGES[int(receipts)-1]):return false
+	if receipts>0 and (d.scene!="bank" or saved_page<=BANK_RECEIPT_PAGES[int(receipts)-1]):return false
 	bank_receipts=int(receipts)
 	stage=int(d.stage)
 	scene=saved_scene
-	page=int(d.page)
+	page=2 if saved_scene=="short_funds" and not d.has("bank_intro") else saved_page
 	scene_port=int(d.port)
 	scene_slot=int(d.slot)
 	funding=int(d.funding)

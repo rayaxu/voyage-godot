@@ -14,6 +14,16 @@ func _initialize() -> void:
 	_check(massawa.act("home") and massawa.location == "home" and massawa.massawa.scene == "pietro_request",
 		"entering Ferrero Manor starts Pietro's request")
 
+	var inquiry := _return_to_lisbon()
+	inquiry.massawa.stage = Opening.Massawa.RETURN_AUDIENCE
+	_check(inquiry.act("home") and inquiry.massawa.scene == "pietro_news", "Pietro news at the manor")
+	var blessing := _return_to_lisbon()
+	blessing.massawa.stage = Opening.Massawa.COMPLETE
+	_check(blessing.act("home") and blessing.nagasaki.scene == "home_blessing", "Mother before Enrico's request")
+	var lucia := _return_to_lisbon()
+	lucia.massawa.stage = Opening.Massawa.COMPLETE
+	_check(lucia.act("tavern") and lucia.nagasaki.scene == "lucia_inquiry", "Lucia inquiry at the tavern")
+
 	var finale := _return_to_lisbon()
 	finale.massawa.stage = Opening.Massawa.COMPLETE
 	finale.nagasaki.stage = Opening.Nagasaki.COMPLETE

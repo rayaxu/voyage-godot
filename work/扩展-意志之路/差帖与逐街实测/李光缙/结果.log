@@ -1,0 +1,33 @@
+FROM_TITLE ming 李光缙
+PLAY ming_m0 一　空船回泉州
+FIGHT ming1 4 moves win pad inputs 34
+PLAY ming_m1 一　空船回泉州
+PLAY ming_m2 二　两本账
+PLAY ming_m3 二　两本账
+PLAY ming_m4 三　长崎夜雨
+FIGHT ming5 10 moves win pad inputs 79
+PLAY ming_m5 三　长崎夜雨
+PLAY ming_b6 过西兴借一盏灯
+PLAY ming_m6 四　奉命观海
+PLAY ming_b7 灯又回到她手里
+PLAY ming_m7 四　奉命观海
+PLAY ming_m8 四　奉命观海
+PLAY ming_b9 酒筹夹在信里
+PLAY ming_m9 四　奉命观海
+PLAY ming_m10 五　里斯本的旧纸
+PLAY ming_b11 一场唱席
+PLAY ming_m11 五　里斯本的旧纸
+PLAY ming_m12 六　两份通行证
+PLAY ming_b13 撤下来的招牌
+PLAY ming_m13 六　两份通行证
+FIGHT ming14 8 moves win pad inputs 58
+PLAY ming_m14 七　归帆
+PLAY ming_b15 桥下说完的话
+PLAY ming_m15 七　归帆
+PLAY ming_b16 一拍给归人
+PLAY ming_m16 七　归帆
+ming 168.45 port_94 94 port [155, 155, 20, 63] 258 17.7 END 33 calls 62684 frames 7862 ticks 7805 cost elapsed 146.1s
+TITLE_OK ming 493 pages, 3 fights, 0 review
+STREETS ming doors 66 waits 12 strides 872 cancel true deferred 0
+INPUT pad button pairs 2229 stick changes 1014
+CROSS_TEST_OK

@@ -1,0 +1,62 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PASSAGE_CUT sea_0000_130_0000121.json offset 1 frames 240 moved true days 1 clean true
+ERROR: sea_0004_135_0001946.json path lengths [240, 240]
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/campaign_banks_qa.gd:20)
+       [1] verify (res://tests/passage_reload_qa.gd:58)
+       [2] run (res://tests/campaign_banks_qa.gd:148)
+       [3] verify (res://tests/passage_reload_qa.gd:70)
+FRAME_DIFFERENCE sea_0004_135_0001946.json 3 ["{\"chart\":3,\"dx\":0.0,\"dy\":1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":2,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":1.0,\"tick\":33},\"under_way\":true,\"x\":954.0,\"y\":414.350006103516}", 6, 33, 2768, "sea", 92, true] ["{\"chart\":3,\"clock_remainder\":0.133333333333333,\"dx\":0.0,\"dy\":1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":2,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":1.0,\"tick\":33},\"under_way\":true,\"x\":954.0,\"y\":414.350006103516}", 6, 33, 2768, "sea", 92, true]
+PASSAGE_CUT sea_0004_135_0001946.json offset 38 frames 240 moved true days 1 clean false
+PASSAGE_CUT sea_0008_86_0005148.json offset 14 frames 240 moved true days 0 clean true
+ERROR: sea_0012_85_0014441.json path lengths [240, 240]
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/campaign_banks_qa.gd:20)
+       [1] verify (res://tests/passage_reload_qa.gd:58)
+       [2] run (res://tests/campaign_banks_qa.gd:148)
+       [3] verify (res://tests/passage_reload_qa.gd:70)
+FRAME_DIFFERENCE sea_0012_85_0014441.json 2 ["{\"chart\":3,\"clock_remainder\":0.0666666666666667,\"dx\":0.0,\"dy\":-1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":1,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":4.0,\"tick\":39},\"under_way\":true,\"x\":781.133361816406,\"y\":598.0}", 52, 40, 7080, "sea", 85, true] ["{\"chart\":3,\"clock_remainder\":0.0666666666666666,\"dx\":0.0,\"dy\":-1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":1,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":4.0,\"tick\":39},\"under_way\":true,\"x\":781.133361816406,\"y\":598.0}", 52, 40, 7080, "sea", 85, true]
+PASSAGE_CUT sea_0012_85_0014441.json offset 51 frames 240 moved true days 1 clean false
+ERROR: sea_0016_61_0024749.json path lengths [240, 240]
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/campaign_banks_qa.gd:20)
+       [1] verify (res://tests/passage_reload_qa.gd:58)
+       [2] run (res://tests/campaign_banks_qa.gd:148)
+       [3] verify (res://tests/passage_reload_qa.gd:70)
+FRAME_DIFFERENCE sea_0016_61_0024749.json 2 ["{\"chart\":3,\"clock_remainder\":0.0666666666666667,\"dx\":0.0,\"dy\":-1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":1,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":4.0,\"tick\":44},\"under_way\":true,\"x\":278.850006103516,\"y\":854.833312988281}", 79, 45, 4801, "sea", 78, true] ["{\"chart\":3,\"clock_remainder\":0.0666666666666666,\"dx\":0.0,\"dy\":-1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":1,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":4.0,\"tick\":44},\"under_way\":true,\"x\":278.850006103516,\"y\":854.833312988281}", 79, 45, 4801, "sea", 78, true]
+PASSAGE_CUT sea_0016_61_0024749.json offset 27 frames 240 moved true days 1 clean false
+ERROR: sea_0020_0_0034001.json path lengths [240, 240]
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/campaign_banks_qa.gd:20)
+       [1] verify (res://tests/passage_reload_qa.gd:58)
+       [2] run (res://tests/campaign_banks_qa.gd:148)
+       [3] verify (res://tests/passage_reload_qa.gd:70)
+FRAME_DIFFERENCE sea_0020_0_0034001.json 2 ["{\"chart\":3,\"clock_remainder\":0.0666666666666667,\"dx\":0.0,\"dy\":-1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":1,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":4.0,\"tick\":25},\"under_way\":true,\"x\":76.283332824707,\"y\":398.433319091797}", 104, 26, 3744, "sea", 72, true] ["{\"chart\":3,\"clock_remainder\":0.0666666666666666,\"dx\":0.0,\"dy\":-1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":1,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":4.0,\"tick\":25},\"under_way\":true,\"x\":76.283332824707,\"y\":398.433319091797}", 104, 26, 3744, "sea", 72, true]
+PASSAGE_CUT sea_0020_0_0034001.json offset 3 frames 240 moved true days 1 clean false
+PASSAGE_CUT sea_0024_0_0040213.json offset 40 frames 240 moved true days 0 clean true
+PASSAGE_CUT sea_0028_61_0046498.json offset 16 frames 240 moved true days 1 clean true
+ERROR: sea_0032_85_0059197.json path lengths [240, 240]
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/campaign_banks_qa.gd:20)
+       [1] verify (res://tests/passage_reload_qa.gd:58)
+       [2] run (res://tests/campaign_banks_qa.gd:148)
+       [3] verify (res://tests/passage_reload_qa.gd:70)
+FRAME_DIFFERENCE sea_0032_85_0059197.json 1 ["{\"chart\":3,\"clock_remainder\":0.0833333333333333,\"dx\":0.0,\"dy\":-1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":4,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":6.0,\"tick\":8},\"under_way\":true,\"x\":462.483337402344,\"y\":608.433349609375}", 171, 8, 4437, "sea", 65, true] ["{\"chart\":3,\"clock_remainder\":0.0833333333333334,\"dx\":0.0,\"dy\":-1.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":4,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":6.0,\"tick\":8},\"under_way\":true,\"x\":462.483337402344,\"y\":608.433349609375}", 171, 8, 4437, "sea", 65, true]
+PASSAGE_CUT sea_0032_85_0059197.json offset 53 frames 240 moved true days 0 clean false
+ERROR: sea_0036_94_0070578.json path lengths [240, 240]
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/campaign_banks_qa.gd:20)
+       [1] verify (res://tests/passage_reload_qa.gd:58)
+       [2] run (res://tests/campaign_banks_qa.gd:148)
+       [3] verify (res://tests/passage_reload_qa.gd:70)
+FRAME_DIFFERENCE sea_0036_94_0070578.json 1 ["{\"chart\":3,\"clock_remainder\":0.0833333333333333,\"dx\":1.0,\"dy\":0.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":1,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":3.0,\"tick\":9},\"under_way\":true,\"x\":868.799987792969,\"y\":477.083343505859}", 201, 9, 304, "sea", 59, true] ["{\"chart\":3,\"clock_remainder\":0.0833333333333334,\"dx\":1.0,\"dy\":0.0,\"jp_motion\":true,\"scroll_clock\":{\"delay\":1,\"edge_poll\":false,\"first_scroll\":false,\"launching\":false,\"remaining\":3.0,\"tick\":9},\"under_way\":true,\"x\":868.799987792969,\"y\":477.083343505859}", 201, 9, 304, "sea", 59, true]
+PASSAGE_CUT sea_0036_94_0070578.json offset 29 frames 240 moved true days 0 clean false
+FULL_SAVE_REVIEW 10 rounded 0 defaults 0 legacy yards 0
+SLOT_REVIEW 10 sea 10 endings 0 bytes 0 faults 6

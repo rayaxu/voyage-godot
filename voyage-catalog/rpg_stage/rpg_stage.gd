@@ -17,6 +17,7 @@ const WalkInput := preload("res://rpg_stage/stage_walk_input.gd")
 const MDReplay := preload("res://rpg_stage/md_replay.gd")
 const Music := preload("res://voyage_music.gd")
 const WALK_CELLS_PER_SECOND := 3.5
+var controller_walk := false
 const NTSC_VBLANK_HZ := 59.9227434
 const WALK_POSE_VBLANKS := 4
 const DOOR_FADE_SECONDS := 0.18
@@ -223,7 +224,7 @@ func set_free_walk_enabled(enabled: bool) -> void:
 
 
 ## Extra NPCs can add or replace a named spot using the same fields as md_rooms.json.
-func play_facility_entry(room_id: String, captain_id: String, extra_npcs: Array = [], quick_guild := true) -> void:
+func play_facility_entry(room_id: String, captain_id: String, extra_npcs: Array = [], quick_guild := true, enter_on_foot := false, resume_cell: Array = []) -> void:
 	if not load_room(room_id):
 		return
 	mode = Mode.FACILITY
@@ -241,7 +242,8 @@ func play_facility_entry(room_id: String, captain_id: String, extra_npcs: Array 
 	var entry := Choreography.room_entry_steps(_room, PLAYER, captain_id, _room["interact_face"])
 	_guild_quick_entry = quick_guild and room_id == "guild" and _room.has("interaction_walk_path")
 	_free_walk_enabled = true
-	if _guild_quick_entry:
+	if _guild_quick_entry or enter_on_foot:
+		if resume_cell.size() == 2: entry[0].cell = resume_cell
 		steps.append(entry[0])
 	else:
 		entry[1].path = _room.get("interaction_walk_path", entry[1].path)
@@ -800,16 +802,18 @@ func _steer(actor: Actor, direction: Vector2i, delta: float) -> void:
 		if not _navigation.has_floor(cell) or occupied.has(cell):
 			actor.walk_time = 0.0
 			_update_actor(actor)
-			if not _steer_contact and actor.cell == center:
+			if not controller_walk and not _steer_contact and actor.cell == center:
 				_steer_contact = true
 				_talk_ahead(direction)
 			return
-	actor.cell = actor.cell.move_toward(target, WALK_CELLS_PER_SECOND * delta)
+	actor.cell = actor.cell.move_toward(target, (7.5 if controller_walk else WALK_CELLS_PER_SECOND) * delta)
 	actor.walk_time += delta
 	_steer_contact = false
 	_update_actor(actor)
 	_sort_actors()
-	if direction == Vector2i.DOWN and actor.cell == door:
+	# In the Barcelona tavern a step onto the door tile leaves the
+	# captain inside. The next downward step crosses the threshold.
+	if direction == Vector2i.DOWN and actor.cell == door and not get_meta("step_onto_door", false):
 		_leave_room()
 
 
@@ -826,36 +830,41 @@ func _finish_tap_walk() -> void:
 
 func _talk_ahead(direction: Vector2i) -> bool:
 	var position := actor_cell(_player_id)
-	if position != position.round():
+	# Variable frame lengths can leave a visually centred captain at 6.99997.
+	# Only accept subpixel drift. Keep the existing floor and reach checks.
+	var center := position.round()
+	if position.distance_to(center) * _tile_size > 0.5:
 		return false
-	var start := Vector2i(position)
+	var start := Vector2i(center)
 	var occupied := _occupied_cells(_player_id)
 	var next := start + direction
 	if occupied.has(next):
-		return _talk_to(occupied[next])
+		return _talk_to(occupied[next], true)
 	if _navigation.has_floor(next):
 		return false
 	var parents := _navigation.search(start, occupied)
 	for distance in range(2, Navigation.COUNTER_REACH + 1):
 		var cell := start + direction * distance
 		if occupied.has(cell):
-			return _talk_to(occupied[cell])
+			return _talk_to(occupied[cell], true)
 		if parents.has(cell):
 			break
 	return false
 
 
-func _talk_to(id: String) -> bool:
+func _talk_to(id: String, align_to_tile := false) -> bool:
 	if not _actors.has(id) or not _actors[id].sprite.visible:
 		return false
 	var npc := _actors[id]
 	var actor := _actors[_player_id]
-	var separation := npc.cell - actor.cell
+	var origin := actor.cell.round() if align_to_tile else actor.cell
+	var separation := npc.cell - origin
 	var distance := separation.length()
 	if not is_zero_approx(separation.x) and not is_zero_approx(separation.y):
 		return false
 	if distance < 1.0 or distance > Navigation.COUNTER_REACH:
 		return false
+	actor.cell = origin
 	_face_motion(actor, separation)
 	actor.walk_time = 0.0
 	_update_actor(actor)

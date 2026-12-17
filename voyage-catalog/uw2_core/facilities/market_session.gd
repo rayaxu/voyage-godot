@@ -38,7 +38,7 @@ func snapshot() -> Dictionary:
 	return _ok("market", "这是本港的货单与行情。", {
 		"buy": asks, "sell": bids, "prices": prices, "cash": _state.cash,
 		"price_indices": port.price_indices.duplicate(), "commerce": port.commerce,
-		"tax_exempt": port.owner < State.NATION_COUNT and 35 + int(port.owner) in _state.inventory,
+		"tax_exempt": _state.has_permit(int(port.owner),true),
 		"trade_blocked": bool(_visit.context.get("trade_blocked", false)),
 		"haggle_attempts": int(_visit.context.get("haggle_attempts", 0)),
 		"investment_pending": port.commerce_pending, "investment_limit": 0 if port.protected else mini(_state.cash, Economy.MAX_INVESTMENT - int(port.commerce_pending)),

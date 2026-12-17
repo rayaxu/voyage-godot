@@ -242,6 +242,13 @@ func _boarding_and_prizes() -> void:
 	)
 	var enemies := [_foe("flag", Vector2i(6, 5), {"morale": 8, "cargo": {"0": 4}}),
 		_foe("sell", Vector2i(10, 7), {"cargo": {"0": 3, "8": 5}}), _foe("leave", Vector2i(11, 9))]
+	# JP $1F49E reduces crew. Low morale alone does not disable a flagship.
+	var control := _fight(state, enemies.duplicate(true), {}, bus)
+	if not check(control != null, "low morale control starts"):
+		return
+	check(control.board(id, "flag").ok and control.ship("flag").crew > 0 and control.result().is_empty(),
+		"surviving crew keep fighting after boarding at morale 8")
+	enemies[0].crew = 1
 	var battle := _fight(state, enemies, {}, bus)
 	if not check(battle != null, "boarding and surrender fixture starts"):
 		return
@@ -256,7 +263,7 @@ func _boarding_and_prizes() -> void:
 		and battle.ship("flag").crew == start.ships.flag.crew - boarded.get("casualties", 0), "melee results match both ships")
 	var outcome := battle.result()
 	check(outcome.get("reason") == "enemy_surrendered" and outcome.get("outcome") == "win"
-		and outcome.get("captured_ids") == ["flag", "sell", "leave"], "flagship morale collapse surrenders all remaining enemy ships")
+		and outcome.get("captured_ids") == ["flag", "sell", "leave"], "disabling flagship crew surrenders all remaining enemy ships")
 	check(state.to_dict() == original and events.is_empty(), "battle actions publish no settlement and leave the M1 world untouched")
 	if outcome.is_empty():
 		return
@@ -335,7 +342,7 @@ func _boarding_and_prizes() -> void:
 
 
 func _fleet_encounter() -> void:
-	_settle_reserved_fleet(1247)
+	_settle_reserved_fleet(1300)
 	_settle_reserved_fleet(123)
 
 
@@ -350,7 +357,7 @@ func _settle_reserved_fleet(seizable: int) -> void:
 	peer.ships[0].crew = 1
 	var foe: String = peer.ships[0].id
 	peer.flagship_id = foe
-	if seizable < 1247:
+	if seizable < 1300:
 		state.cash = State.CASH_CAP - seizable
 	var cash := state.cash
 	check(Battle.start(state) == null, "starting without an opponent or an engaged fleet is rejected")
@@ -370,8 +377,8 @@ func _settle_reserved_fleet(seizable: int) -> void:
 	if not check(report.ok, "reserved encounter commits: %s" % report.code):
 		return
 	var after: Dictionary = state.ai_fleets[peer.id]
-	check(report.gold == seizable and state.cash == cash + seizable and int(after.treasury) * 100 + int(after.treasury_coins) == 1247 - seizable,
-		"fleet settlement moves the exact purse and respects the cash cap for %d coins" % seizable)
+	check(report.gold == seizable and state.cash == cash + seizable and int(after.treasury) * 100 + int(after.treasury_coins) == maxi(0, 1247 - seizable),
+		"JP fleet award (12+1) x 100 respects cash cap and keeps treasury non-negative for %d coins" % seizable)
 	check(state.pending_encounter.is_empty() and after.mode == "inactive" and after.ships.is_empty()
 		and not after.has("flagship_id") and not after.encounterable and after.cooldown_until == state.elapsed_days + 1,
 		"all captured ships are removed from the NPC fleet and its encounter reservation is released")

@@ -8,6 +8,7 @@ const Voyage := preload("res://uw2_core/sea/sea_voyage.gd")
 const Shore := preload("res://uw2_core/sea/shore_discovery.gd")
 
 const SURVEY_SKILL := 0x10
+const ExpeditionOutfitter := preload("res://outfitter.gd")
 const INSTRUMENTS := [22, 21, 20]
 const RAT_POISON := 41
 const STORM_OILS := [42, 45]
@@ -70,12 +71,17 @@ static func survey(state: State) -> Dictionary:
 		"forecast": {"condition": forecast_condition, "confidence": confidence,
 			"warning": not wind.warning.is_empty(), "ticks_until": null if wind.warning.is_empty() else Voyage.WEATHER_TICKS - state.tick % Voyage.WEATHER_TICKS}}
 	if instrument < 0:
+		for item: Dictionary in state.flags.get("legacy_inventory", []):
+			if item.get("name") == ExpeditionOutfitter.Expedition.STAR_BOARDS:
+				instrument = int(ExpeditionOutfitter.identify(item.name).id)
+				break
+	if instrument < 0:
 		result.code = "no_instrument"
 		return result
-	var row: Array = Catalog.OUTFITTER.data.items[instrument]
-	var precision := int(row[3]) * (1 if trained else 2)
+	var record := ExpeditionOutfitter.item(instrument)
+	var precision := int(record.detail) * (1 if trained else 2)
 	var coordinates := Voyage.coordinates(Voyage.position(state))
-	result.instrument = {"id": instrument, "name": row[0], "precision_degrees": precision}
+	result.instrument = {"id": instrument, "name": record.name, "precision_degrees": precision}
 	result.coordinates = {"latitude": int(coordinates.y / precision) * precision, "longitude": int(coordinates.x / precision) * precision,
 		"latitude_hemisphere": "N" if coordinates.y >= 0.0 else "S", "longitude_hemisphere": "E" if coordinates.x >= 0.0 else "W"}
 	return result
@@ -150,7 +156,7 @@ static func transfer_between_ships(state: State, from_idx: int, to_idx: int, pay
 	var manifest := {}
 	for key: Variant in cargo:
 		var good := str(key)
-		if not (key is int or key is String) or not good.is_valid_int() or str(int(good)) != good or not Catalog.integer(int(good), 0, Catalog.GOODS_COUNT - 1):
+		if not (key is int or key is String) or not good.is_valid_int() or str(int(good)) != good or not Catalog.integer(int(good), 0, Catalog.cargo_names.size() - 1):
 			return _error("invalid_cargo")
 		if manifest.has(good) or not Catalog.integer(cargo[key], 1, 2000):
 			return _error("invalid_cargo")
@@ -194,7 +200,7 @@ static func jettison_cargo(state: State, ship_idx: int, good_id: int, qty: int) 
 		return _error("invalid_ship")
 	var ship: Dictionary = state.ships[ship_idx]
 	var key := str(good_id)
-	if good_id < 0 or good_id >= Catalog.GOODS_COUNT or qty <= 0 or qty > int(ship.cargo.get(key, 0)):
+	if good_id < 0 or good_id >= Catalog.cargo_names.size() or qty <= 0 or qty > int(ship.cargo.get(key, 0)):
 		return _error("invalid_cargo")
 	ship.cargo[key] -= qty
 	if ship.cargo[key] == 0:
@@ -325,6 +331,12 @@ static func inspect_fleet(state: State, fleet_id: String) -> Dictionary:
 	var origin := Voyage.position(state)
 	if fleet.get("mode") != "at_sea" or not _in_sight(origin, Voyage.point(fleet.position), Voyage.lookout_range(state)):
 		return _error("out_of_range")
+	return inspection_report(state,fleet,origin)
+
+
+# Lookout and hailing use different range tests. Build the same report only
+# after the corresponding command has established visibility or contact.
+static func inspection_report(state: State, fleet: Dictionary, origin: Vector2) -> Dictionary:
 	var hull := 0
 	var hull_max := 0
 	for ship: Dictionary in fleet.ships:

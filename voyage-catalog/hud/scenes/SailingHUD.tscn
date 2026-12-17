@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://hud/scripts/sailing_hud.gd" id="1_script"]
 [ext_resource type="Theme" path="res://hud/assets/ui/nautical_chart_theme.tres" id="2_theme"]
@@ -7,8 +7,7 @@
 [ext_resource type="Texture2D" path="res://hud/assets/ui/icon_water.png" id="5_water"]
 [ext_resource type="Texture2D" path="res://hud/assets/ui/icon_crew.png" id="6_crew"]
 [ext_resource type="Texture2D" path="res://hud/assets/ui/icon_hull.png" id="7_hull"]
-[ext_resource type="Texture2D" path="res://hud/assets/ui/compass_rose_bg.png" id="8_compass_bg"]
-[ext_resource type="Texture2D" path="res://hud/assets/ui/compass_wind_needle.png" id="9_needle"]
+[ext_resource type="Script" path="res://hud/scripts/wind_rose.gd" id="8_rose"]
 [ext_resource type="Texture2D" path="res://hud/assets/ui/icon_sun.png" id="10_sun"]
 [ext_resource type="Texture2D" path="res://hud/assets/ui/icon_sail_stop.png" id="11_sail_stop"]
 [ext_resource type="Texture2D" path="res://hud/assets/ui/icon_sail_half.png" id="12_sail_half"]
@@ -180,28 +179,8 @@ alignment = 1
 custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
 size_flags_horizontal = 4
-
-[node name="CompassBg" type="TextureRect" parent="SafeAreaMargin/RootControl/TopRightInstruments/CompassPanel/CompassCol/CompassDial"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("8_compass_bg")
-stretch_mode = 5
-
-[node name="WindNeedle" type="TextureRect" parent="SafeAreaMargin/RootControl/TopRightInstruments/CompassPanel/CompassCol/CompassDial"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(52, 52)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("9_needle")
-stretch_mode = 5
+script = ExtResource("8_rose")
 
 [node name="WindInfoRow" type="HBoxContainer" parent="SafeAreaMargin/RootControl/TopRightInstruments/CompassPanel/CompassCol"]
 layout_mode = 2

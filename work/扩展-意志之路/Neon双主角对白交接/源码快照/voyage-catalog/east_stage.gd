@@ -1,0 +1,654 @@
+extends Control
+## One cue per spoken line. Animation can finish while the reader pauses.
+signal finished(choice: int)
+const Props=preload("res://east_stage_props.gd")
+const Bank=preload("res://rpg_stage/actor_sprite_bank.gd")
+const ROLES={
+	"椎名宗景":["shiina",18],
+	"沈棠":["tang",0],"伊内斯":["ines",1],
+	"李光缙":["ming","ming"],"浦野新八郎":["urano","urano"],"阿澄":["sumi",2],
+	"李寓西":["yuxi",3],"李美华":["meihua",4],"杨辛":["yangxin",5],
+	"奉行":["magistrate",20],"米拉姆":["miram",9],"领舟人":["guide",14],
+	"约翰":["joao","joao"],"洛克":["rocco","rocco"],"恩斯特":["ernst","ernst"],
+	"皮耶特罗":["pietro","pietro"],"卡特琳娜":["catalina","catalina"],"奥托":["otto","otto"],"阿里":["ali","ali"]
+}
+const Paper=preload("res://interior_ui/scripts/md_parchment.gd")
+const INK=Color("#321f14")
+const RED=Color("#9b3018")
+const SEAS=["channel","rain","sea","squall","chart_92","chart_122"]
+var scene:Dictionary
+var alternate_lines:=PackedInt32Array()
+var stage:=Control.new()
+var text:=Label.new()
+var who:=Label.new()
+var face:=TextureRect.new()
+var buttons:=HBoxContainer.new()
+var room:Texture2D
+var place:=""
+var elapsed:=0.0
+var age:=0.0
+var index:=-1
+var actors:={}
+var water:=preload("res://east_waters.gd").new()
+var speaker:=""
+var cue:=""
+var chosen:=-1
+var deciding:=false
+var choice_y:=355.0
+var debrief:=false
+var entered:=-1
+var cut_time:=0.0
+var sheet:=Panel.new()
+var backdrop:=Control.new()
+var answer_paper:=Panel.new()
+var last_speaker:=""
+var listener:=""
+var aside:=false
+
+func setup(data:Dictionary)->void:
+	scene=data.duplicate(true)
+	alternate_lines=PackedInt32Array(scene.get("alt_faces",[]))
+
+func _label(line:Label,area:Rect2,pt:int,color:Color)->void:
+	line.position=area.position
+	line.size=area.size
+	line.add_theme_font_size_override("font_size",pt)
+	line.add_theme_color_override("font_color",color)
+	line.mouse_filter=MOUSE_FILTER_IGNORE
+	stage.add_child(line)
+
+func _ready()->void:
+	name="EastStage"
+	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	if not get_parent() is Container:set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	stage.size=Vector2(960,540)
+	stage.mouse_filter=MOUSE_FILTER_IGNORE
+	add_child(stage)
+	resized.connect(_fit)
+	backdrop.mouse_filter=MOUSE_FILTER_IGNORE
+	backdrop.size=Vector2(960,439)
+	stage.add_child(backdrop)
+	answer_paper.size=Vector2(646,81)
+	answer_paper.mouse_filter=MOUSE_FILTER_IGNORE
+	answer_paper.add_theme_stylebox_override("panel",Paper.paper())
+	stage.add_child(answer_paper)
+	sheet.mouse_filter=MOUSE_FILTER_IGNORE
+	sheet.add_theme_stylebox_override("panel",Paper.paper())
+	stage.add_child(sheet)
+	face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.size=Vector2(56,64)
+	face.mouse_filter=MOUSE_FILTER_IGNORE
+	stage.add_child(face)
+	_label(who,Rect2(104,452,690,23),16,RED)
+	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_label(text,Rect2(104,477,784,47),17,INK)
+	stage.add_child(buttons)
+	buttons.alignment=BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation",14)
+	_fit()
+	next()
+
+func _fit()->void:
+	var ratio:=minf(size.x/960.0,size.y/540.0)
+	stage.scale=Vector2.ONE*ratio
+	if ratio<=0:return
+	stage.position=((size-stage.size*ratio)*.5).round()
+	# The room remains centred above a bottom-anchored reading area.
+	var gutter:=stage.position/ratio
+	var baseline:=439.0+gutter.y
+	sheet.position=Vector2(4-gutter.x,baseline)
+	sheet.size=Vector2(952+2*gutter.x,100)
+	face.position=Vector2(32-gutter.x,baseline+18)
+	who.position=Vector2(104-gutter.x,baseline+13)
+	text.position=Vector2(104-gutter.x,baseline+38)
+	text.size.x=784+2*gutter.x
+	if not deciding:_place_arrow()
+	queue_redraw()
+
+func _place_arrow()->void:
+	buttons.position=sheet.position+Vector2(sheet.size.x-67,43)
+
+func _button(s:String,cb:Callable)->void:
+	var b:=Button.new()
+	b.text=s
+	b.set_meta("own_focus_style",true)
+	b.custom_minimum_size=Vector2(196,38) if deciding else Vector2(34,38)
+	b.add_theme_font_size_override("font_size",17 if deciding else 14)
+	for state in ["normal","focus","hover","pressed"]:
+		b.add_theme_stylebox_override(state,Paper.selection() if deciding and state!="normal" else StyleBoxEmpty.new())
+	for key in ["font_color","font_hover_color","font_focus_color","font_pressed_color"]:
+		b.add_theme_color_override(key,(INK if key=="font_color" else Color("#fff4c4")) if deciding else RED)
+	buttons.add_child(b)
+	b.pressed.connect(cb)
+	if buttons.get_child_count()==1:b.grab_focus()
+
+func _reset()->void:
+	for b in buttons.get_children():
+		buttons.remove_child(b)
+		b.queue_free()
+	deciding=false
+	answer_paper.hide()
+	_place_arrow()
+	buttons.size=Vector2(38,38)
+
+func _choose(i:int)->void:
+	if chosen>=0 or not deciding or i<0 or i>=scene.options.size():return
+	chosen=i
+	_reset()
+	if scene.has("after"):
+		scene.lines.append_array(scene.after[i])
+		debrief=true
+		next()
+		return
+	_receipt()
+
+func _receipt()->void:
+	if water.drift:water.rescue_step=7
+	who.text="航海手记"
+	face.visible=false
+	text.text=scene.results[chosen]
+	_button("▼",next)
+	queue_redraw()
+
+func _gui_input(event:InputEvent)->void:
+	if not deciding and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		accept_event()
+		next()
+
+func next()->void:
+	if index>=scene.lines.size() or deciding:return
+	_reset()
+	if debrief and index==scene.lines.size()-1:
+		debrief=false
+		_receipt()
+		return
+	index+=1
+	if index>=scene.lines.size():
+		finished.emit(maxi(chosen,0))
+		return
+	# Resolve the previous blocking before another walking cue, even under fast input.
+	for actor:Dictionary in actors.values():actor.pos=actor.dest
+	var line:Array=scene.lines[index]
+	var requested:String=line[3] if line.size()>3 else (scene.room if index==0 else place)
+	if scene.get("voyage_key","")=="ming7" and requested=="palace":requested="yingtian_hall"
+	if scene.get("voyage_key","")=="ming15" and requested=="quanzhou_pier":requested="yingtian_hall"
+	if requested!=place:
+		place=requested
+		entered=index
+		cut_time=0.0
+		actors.clear()
+		aside=false
+		last_speaker=""
+		speaker=""
+		if glass:shade.hide()
+		if place=="yingtian_hall":
+			room=preload("res://art/rooms/quanzhou_pier.png")
+		elif place=="rice_room":
+			room=preload("res://art/rooms/sakai_manor.png")
+		elif place=="lantern":
+			room=preload("res://art/rooms/nagasaki_pier.png")
+			_night_room()
+		else:
+			room=water.setup(scene,place) if place in SEAS else load("res://art/rooms/%s.png"%place)
+			if _shore_light():_night_room()
+	if line[0]!=speaker:last_speaker=speaker
+	speaker=line[0]
+	cue=line[1]
+	who.text=scene.get("alias",{}).get(speaker,speaker)
+	if scene.get("flashback",false):who.text+="　〔往事〕"
+	if scene.has("bond_index") and speaker=="沈棠" and int(scene.step) in [9,11,13]:
+		who.text="沈棠　〔杭州来信〕"
+	if place=="lantern" and speaker=="洛克" and cue in ["举","照"]:watch=true
+	text.text=line[2]
+	age=0
+	var role:Array=ROLES[speaker]
+	face.texture=_portrait(role)
+	face.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR if face.texture is AtlasTexture else CanvasItem.TEXTURE_FILTER_NEAREST
+	_direct()
+	if place=="lantern":_lamp(0.0)
+	if _shore_light():_signal(0.0)
+	if chosen<0 and scene.has("options") and index==scene.lines.size()-1:
+		for actor:Dictionary in actors.values():
+			if actor.dest.y>350 and not _bindery():actor.dest=actor.seat
+		deciding=true
+		choice_y=16.0 if actors.values().any(func(a):return maxf(a.origin.y,a.dest.y)>353) else 355.0
+		answer_paper.position=Vector2(157,choice_y)
+		answer_paper.show()
+		buttons.position=Vector2(149,choice_y+20)
+		buttons.size=Vector2(662,40)
+		for i in scene.options.size():_button(scene.options[i],_choose.bind(i))
+	else:
+		_button("▼",next)
+	queue_redraw()
+
+# Foot positions are in the source room's pixel space. Each pair faces across
+# a free aisle. Never route from a shared door through a counter or another guest.
+const MARKS={
+	"lantern":[[80,141],[119,141],[102,167],[146,169],[68,170],[155,139],[28,145]],
+	"nagasaki_pier":[[80,141],[119,141],[102,167],[146,169],[68,170],[155,139],[28,145]],
+	"yingtian_hall":[[77,118],[132,118],[105,144],[156,144]],
+	"quanzhou_pier":[[80,116],[127,116],[102,142],[152,141],[54,140],[52,108]],
+	"sakai_shipyard":[[78,108],[128,108],[104,135],[145,145],[55,145]],
+	"shipyard":[[62,146],[130,146],[95,160],[34,160],[162,160]],
+	"pier":[[76,128],[124,128],[104,151],[151,150],[54,151]],
+	"ceuta_pier":[[74,139],[127,139],[45,117],[162,131],[101,151]],
+	"jorge_shipyard":[[82,135],[122,153],[93,168],[168,164]],
+	"jorge_market":[[118,105],[165,105],[119,143]],
+	"market":[[98,141],[140,141],[118,165],[75,165]],
+	"sunda_shipyard":[[76,107],[124,107],[105,129],[59,127]],
+	"tavern":[[100,119],[145,119],[150,145],[73,119]],
+	"cayenne_inn":[[83,134],[133,134],[107,158],[56,151]],
+	"bank":[[83,160],[143,160],[110,172],[48,172]],
+	"manor_foyer":[[78,92],[116,92],[83,128],[111,128]],
+	"manor":[[65,110],[96,110],[65,147],[96,147],[80,181]],
+	"palace":[[105,111],[134,111],[105,148],[134,148]],
+	"guild":[[83,111],[125,111],[103,143],[160,139],[51,139],[193,118]],
+	"havana_pier":[[69,136],[123,136],[95,156],[152,135]],
+	"rice_room":[[72,125],[128,125]],
+	"sakai_manor":[[76,125],[121,125],[99,153]],
+	"cartagena_shipyard":[[57,116],[133,133],[76,157],[118,157]],
+	"sakai_entry":[[48,86],[96,86],[72,118],[48,137]],
+	"nagasaki_market":[[91,133],[126,133],[104,153],[66,153]],
+	"madeira_pier":[[69,132],[125,132],[101,151],[164,129]]
+}
+
+func _seat(n:int)->Vector2:
+	var marks:Array=MARKS.get(place,[[75,120],[125,120],[100,145],[155,145],[47,145]])
+	var pos:Array=marks[n%marks.size()]
+	return Vector2(480,221)-room.get_size()+Vector2(pos[0],pos[1])*2
+
+func _bindery()->bool:
+	return place=="havana_pier" and ((scene.has("bond_index") and int(scene.step)==10) or scene.get("at_bindery",false) or scene.get("crossing","")=="turn1")
+
+func _mark(key:String)->Vector2:
+	if _bindery():
+		return {"伊内斯":Vector2(434,313),"浦野新八郎":Vector2(526,313),"阿澄":Vector2(480,358),"恩斯特":Vector2(422,359)}[key]
+	# Keep the reader on the same side when cutting to Hangzhou and back.
+	if scene.get("bond_key","") in ["ming_b9","ming_b11","ming_b13"] and place!="tavern":
+		if key=="李光缙":return _seat(0)
+		if key in ["约翰","米拉姆","李美华"]:return _seat(1)
+	return _seat(actors.size())
+
+func _direct()->void:
+	if place in SEAS:
+		if water.drift:
+			water.rescue_step=index
+			water.use_pail=chosen==1
+		water.direct(cue)
+		return
+	if index==entered:
+		# The pair is already in the room at the cut. Later entrances use a
+		# short step from the edge of their mark, not a dash across the set.
+		for i in range(index+1,scene.lines.size()):
+			var other:Array=scene.lines[i]
+			if other.size()>3 and other[3]!=place:break
+			if other[0]!=speaker:
+				if other[1]!="急":actors[other[0]]={"pos":_mark(other[0]),"seat":_mark(other[0])}
+				break
+	if not actors.has(speaker):
+		var seat:=_mark(speaker)
+		var entry:=Vector2.ZERO if index==entered else Vector2(0,16)
+		actors[speaker]={"pos":seat+entry,"seat":seat}
+	if cue=="避":aside=true
+	if cue=="返":aside=false
+	listener=last_speaker
+	if aside and listener=="阿澄":listener="浦野新八郎" if speaker=="伊内斯" else "伊内斯"
+	if listener.is_empty():
+		for key in actors:
+			if key!=speaker:
+				listener=key
+				break
+	for key in actors:
+		var a:Dictionary=actors[key]
+		a.origin=a.pos
+		a.dest=a.seat
+		if key==speaker:
+			if cue in ["交","趋","急","迎","追","照"] and actors.has(listener):
+				var span:float=a.seat.distance_to(actors[listener].seat)
+				a.dest=a.seat.move_toward(actors[listener].seat,clampf(span-48,0,14 if cue=="交" else 8))
+			elif cue=="退":a.dest=a.seat+Vector2(0,10)
+			for peer in actors:
+				if peer!=key and a.dest.distance_to(actors[peer].seat)<40:a.dest=a.seat
+		if scene.get("crossing","")=="turn5" and place=="sakai_entry":
+			var sign_x:float=1.0 if key=="椎名宗景" else -1.0
+			a.dest.x=480.0+sign_x*float([46,44,40,38,36,34,30,32,32,24,15][index])
+			a.dest.y=236 if index>=6 else 230
+		if place=="yingtian_hall" and key=="杨辛":
+			a.dest=Vector2(496,155)
+			a.pos=a.dest
+			a.origin=a.dest
+			a.seat=a.dest
+		if _chart_desk():
+			if key=="李美华":a.dest=Vector2(431,277)
+			if key=="李光缙":a.dest=Vector2(529,277)
+			if key=="李寓西":a.dest=Vector2(480,320)
+			# The first frame after cutting to Quanzhou has both people
+			# already beside the table. Never swap them across the map.
+			if index==entered:
+				a.origin=a.dest
+				a.pos=a.dest
+				a.seat=a.dest
+		if scene.get("bond_key","")=="urano_b12":
+			# Sumi braces the line. Her brother steps under the block when
+			# Ines calls him over, and backs away after freeing the rope.
+			match key:
+				"浦野新八郎":
+					if index in range(7,14):a.dest=Vector2(484,199 if index>=8 else 219)
+				"阿澄":a.dest=Vector2(550 if index>=7 else 538,254 if index>=10 else 227)
+				"伊内斯":a.dest=Vector2(432,201 if index>=6 else 220)
+			# Two possible rescues. Keep the players in order across the deck.
+			if chosen==1:
+				match key:
+					"伊内斯":a.dest=Vector2(407 if index==12 else 396,226)
+					"浦野新八郎":a.dest=Vector2(441 if index==12 else 429,226)
+					"阿澄":a.dest=Vector2(511 if index==12 else 462,232)
+			elif chosen==0 and index>=14:
+				match key:
+					"伊内斯":a.dest=Vector2(436,248 if index==14 else 281)
+					"浦野新八郎":a.dest=Vector2(484,259 if index==14 else 294)
+					"阿澄":a.dest=Vector2(536,286)
+		if _shore_light() and key=="浦野新八郎" and index-entered in [2,3]:
+			a.dest=Vector2(514,321)
+		if _bindery():
+			# Keep the two sleeves at the edge of the workbench. Sumi stays
+			# on the near side of the desk so she never walks through it.
+			var x:=_mark(key).x
+			if key==speaker and cue in ["趋","交"]:x=move_toward(x,480,3)
+			a.dest=Vector2(x,_mark(key).y)
+		if scene.has("bond_index") and place=="cartagena_shipyard" and int(scene.step)==14:
+			# The workshop table occupies the middle row. Round it before meeting.
+			if key=="阿澄":
+				a.dest=Vector2(479,401) if aside else Vector2(420,349)
+			elif index>=3:
+				var left:bool=key=="浦野新八郎"
+				var inner:=index>=6
+				a.dest=Vector2((456 if left else 506) if inner else (406 if left else 552),332)
+		if scene.has("bond_index") and place=="tavern" and int(scene.step)==15 and chosen==0 and debrief:
+			a.dest=Vector2(489 if key=="沈棠" else 455,251)
+		a.duration=clampf(a.origin.distance_to(a.dest)/(117.0 if cue=="急" else 84.0),.16,1.1)
+func _process(delta:float)->void:
+	elapsed+=delta
+	age+=delta
+	cut_time+=delta
+	if place in SEAS:water.tick(delta)
+	for a:Dictionary in actors.values():
+		a.pos=a.origin.lerp(a.dest,minf(1.0,age/a.duration))
+	if place=="lantern":_lamp(delta)
+	if _shore_light():_signal(delta)
+	if _shore_light() or place in ["lantern","sakai_entry"] or (place in SEAS and not water.reading_chart) or age-delta<1.6:queue_redraw()
+
+func _draw()->void:
+	if not room:return
+	draw_rect(Rect2(Vector2.ZERO,size),Color.BLACK)
+	draw_set_transform(stage.position,0,stage.scale)
+	if place in SEAS:
+		water.draw(self,elapsed)
+		water.weather(self,elapsed)
+	else:
+		var dim:=room.get_size()*2
+		var storm_cabin:bool=place=="sakai_entry" and (scene.has("bond_index") or scene.has("field") or scene.get("crossing","")=="turn5")
+		var sway:=roundf(2*sin(elapsed*2.0)) if storm_cabin else 0.0
+		if storm_cabin:draw_set_transform(stage.position+Vector2(sway,0)*stage.scale,0,stage.scale)
+		draw_texture_rect(room,Rect2(Vector2(480,221)-dim/2,dim),false,Color("#7687ad") if storm_cabin else Color.WHITE)
+		if place=="yingtian_hall" or (place=="quanzhou_pier" and scene.get("voyage_key","")=="ming6"):
+			Props.yamen(self,Vector2(480,221)-dim/2,"应天" if place=="yingtian_hall" else "宁波")
+		if _bindery():
+			draw_texture_rect_region(room,Rect2(448,277,64,48),Rect2(8,32,32,24))
+			if scene.has("bond_index") and index in [3,4,5]:
+				# A cream cuff and a few drops of paste along the right edge.
+				draw_rect(Rect2(506,296,10,6),Color("#fff1cb"))
+				draw_rect(Rect2(504,300,2,2),Color.WHITE)
+		if storm_cabin:Props.deck(self,Vector2(480,221)-dim/2,water.chart.chunk_texture(Vector2i(85,22)),elapsed,-1 if scene.get("crossing","")=="turn5" else (14 if scene.has("field") else index),actors)
+		if place=="rice_room":_rice_table()
+		if _chart_desk():_draw_chart()
+		if _workshop_sign():
+			_sign_on_table()
+			if chosen==0:_feather_flag(Vector2(480,63))
+		if place=="cartagena_shipyard" and (scene.get("voyage_key","")=="urano15" or scene.get("bond_key","")=="urano_b15"):
+			_feather_flag(Vector2(444,63))
+			# The painted board now hangs by its hooks under the roof, off the desk.
+			_sign_on_table(Vector2(32,-170),true)
+		if _shore_light():_feather_flag(Vector2(478,79))
+		_cast()
+		if _shore_light():_draw_signal()
+		if storm_cabin and actors.has("伊内斯"):
+			var hand:Vector2=actors["伊内斯"].pos.round()
+			var side:=-1 if hand.x<480 else 1
+			var lower:=smoothstep(.0,.65,age) if index==3 else float(index>3)
+			var lamp:=hand+Vector2(side*15,-29+roundf(17*lower))
+			if chosen==1:
+				Props.belt(self,actors,index,age)
+				# Leave the covered lamp on the timber once both hands are needed.
+				lamp=Vector2(417,189).lerp(Vector2(397,167),smoothstep(0.,.57,age) if index==12 else 1.).round()
+			Props.cabin_light(self,lamp,index>=4,elapsed)
+		if storm_cabin:draw_set_transform(stage.position,0,stage.scale)
+	if scene.get("crossing","")=="turn5" and place=="sakai_entry" and index==10:
+		draw_rect(Rect2(0,0,960,439),Color(0,0,0,smoothstep(.34,.92,age)))
+	if entered>0 and cut_time<.18:draw_rect(Rect2(0,0,960,439),Color(0,0,0,1-cut_time/.18))
+
+func _rice_table()->void:
+	# The two retainers stand on opposite sides of a low lacquer table.
+	draw_rect(Rect2(448,234,64,34),Color("#321812"))
+	draw_rect(Rect2(450,236,60,28),Color("#ad6042"))
+	draw_rect(Rect2(452,238,56,24),Color("#56221a"))
+	for x in [450,504]:draw_rect(Rect2(x,268,6,4),Color("#311d1c"))
+	var grains:=[Vector2(460,240),Vector2(464,244),Vector2(462,248),Vector2(466,252),Vector2(470,254),
+		Vector2(482,244),Vector2(486,242),Vector2(490,240),Vector2(480,246),
+		Vector2(484,252),Vector2(486,256),Vector2(472,258),Vector2(478,258),Vector2(494,258)]
+	for i in grains.size():
+		var p:Vector2=grains[i]
+		draw_rect(Rect2(p,Vector2(4,2)),Color("#fff1bb"))
+		if index-entered>=4 and i>=9:draw_rect(Rect2(p+Vector2(2,2),Vector2(2,2)),Color("#e4b565"))
+
+func _cast()->void:
+	var cast:=actors.keys()
+	cast.sort_custom(func(a,b):return actors[a].pos.y<actors[b].pos.y)
+	for key in cast:
+		var a:Dictionary=actors[key]
+		if key=="阿澄" and aside and (cue!="避" or age>=a.duration):continue
+		var p:Vector2=a.pos.round()
+		var moving:bool=age<a.duration and a.origin!=a.dest
+		var target:Vector2=a.dest if moving else (actors[speaker].pos if speaker!=key else (actors[listener].pos if actors.has(listener) else p+Vector2.DOWN))
+		var d:Vector2=target-p
+		var direction:=("up" if d.y<0 else "down") if absf(d.y)>absf(d.x) else ("left" if d.x<0 else "right")
+		var sprite:=Bank.get_frame(ROLES[key][0],direction,floori(age*10) if moving else -1)
+		if sprite:draw_texture_rect(sprite,Rect2(p-Vector2(16,32),Vector2(32,32)),false)
+	if place=="lantern":_wick()
+	if cue=="拍":
+		var hand:Vector2=actors[speaker].pos.round()+Vector2(-12,-14)
+		for j in 2:
+			var raised:=roundf(6*absf(sin(minf(age,1.2)*5.236))) if j==1 else 0.0
+			draw_rect(Rect2(hand+Vector2(0,-3*j-raised),Vector2(10,3)),Color("#673422"))
+			draw_rect(Rect2(hand+Vector2(0,-3*j-raised),Vector2(8,1)),Color("#ffca69"))
+	if cue=="牵" and actors.has(listener) and actors[speaker].pos.distance_to(actors[listener].pos)<=44:
+		var mid:Vector2=((actors[speaker].pos+actors[listener].pos)*.5).round()+Vector2(0,-9)
+		var grip:=roundi(4*smoothstep(0.,.52,age))
+		for side in [-1,1]:
+			var hand:=mid+Vector2(side*(6-grip),0)
+			var sleeve:=Color("#c44824") if side<0 else Color("#24aa85")
+			draw_rect(Rect2(mid+Vector2(-11 if side<0 else 3,-3),Vector2(8,6)),Color("#331921"))
+			draw_rect(Rect2(mid+Vector2(-10 if side<0 else 4,-2),Vector2(7,4)),sleeve)
+			draw_rect(Rect2(hand+Vector2(-2,-2),Vector2(5,4)),Color("#ffda91"))
+			draw_rect(Rect2(hand+Vector2(-2,1),Vector2(5,1)),Color("#b66d49"))
+	var item:=Props.prop(scene,index)
+	if not item.is_empty() and not deciding and face.visible:
+		var hand:Vector2=actors[speaker].pos
+		var side:=-1 if hand.x>=480 else 1
+		if actors.has(listener) and actors[listener].pos.x!=hand.x:
+			side=1 if actors[listener].pos.x>hand.x else -1
+		Props.document(self,item,hand,side,age)
+
+# This overlay multiplies only the MD room and cast, never the portrait or text.
+var shade:ColorRect
+var lift:=0.0
+var watch:=false
+var spark:=Vector2.ZERO
+var glass:ShaderMaterial
+
+func _night_room()->void:
+	if not glass:
+		shade=ColorRect.new()
+		glass=ShaderMaterial.new()
+		glass.shader=Shader.new()
+		glass.shader.code="""shader_type canvas_item;
+render_mode unshaded, blend_mul;
+uniform vec2 light_pos;
+uniform vec2 room_size;
+uniform float power;
+void fragment(){
+	vec2 p=floor(UV*room_size*.5)*2.;
+	float r=distance(p,light_pos);
+	float fall=1.0-smoothstep(0.,161.,r);
+	float near_lamp=1.0-smoothstep(1.,66.,r);
+	float glow=floor((fall*0.74+near_lamp*0.55)*13.)/13.;
+	vec3 moon=vec3(.30,.36,.54);
+	COLOR=vec4(moon+power*glow*vec3(.89,.60,.27),1.);
+}"""
+		shade.material=glass
+		shade.mouse_filter=MOUSE_FILTER_IGNORE
+		stage.add_child(shade)
+		stage.move_child(shade,0)
+	shade.position=Vector2(480,221)-room.get_size()
+	shade.size=room.get_size()*2
+	glass.set_shader_parameter("room_size",shade.size)
+	shade.show()
+	watch=false
+	lift=0.0
+
+func _lamp(delta:float)->void:
+	if not actors.has("洛克"):return
+	lift=move_toward(lift,1.0 if watch else 0.0,delta*1.8)
+	var h:=smoothstep(0.,1.,lift)
+	if index>=11 and scene.get("port",0)==99:h*=.65
+	spark=actors["洛克"].pos.round()+Vector2(18,-14-round(23*h))
+	glass.set_shader_parameter("light_pos",spark-shade.position)
+	glass.set_shader_parameter("power",(.14+.86*lift)*(1.+.04*sin(elapsed*7.)+.018*sin(elapsed*17.)))
+
+func _wick()->void:
+	if lift<.04:return
+	draw_rect(Rect2(spark-Vector2(5,6),Vector2(10,13)),Color("#4b2417"))
+	draw_rect(Rect2(spark-Vector2(3,4),Vector2(6,9)),Color("#f98624"))
+	draw_rect(Rect2(spark-Vector2(2,2),Vector2(4,5)),Color("#fff5a7"))
+	draw_rect(Rect2(spark-Vector2(0,3),Vector2(2,5)),Color("#ffffff"))
+	draw_line(spark+Vector2(-2,7),spark+Vector2(-8,8+lift*10),Color("#db9a56"),2)
+
+const EXPRESSIONS={"浦野新八郎":Vector2(0,0),"阿澄":Vector2(1,0),"李光缙":Vector2(0,1),"李寓西":Vector2(1,1)}
+func _portrait(role:Array)->Texture2D:
+	if speaker=="椎名宗景":return preload("res://art/portraits_npc/shiina.png")
+	if EXPRESSIONS.has(speaker):
+		var alt:=alternate_lines.has(index)
+		if debrief and scene.has("bond_index"):
+			if speaker=="李光缙":alt=int(scene.step) in [6,7,16] or (scene.step==15 and chosen==0)
+			if speaker=="浦野新八郎":alt=int(scene.step)==12 or (scene.step==13 and chosen==0) or (scene.step==14 and chosen==1)
+			if speaker=="阿澄":alt=int(scene.step) in [12,13]
+		if scene.get("id","")=="petition" and speaker in ["浦野新八郎","阿澄"]:alt=cue!="笑"
+		if alt:
+			var portrait:=AtlasTexture.new()
+			portrait.atlas=preload("res://art/portraits_npc/east_expressions.png")
+			var dim:=portrait.atlas.get_size()*.5
+			portrait.region=Rect2(EXPRESSIONS[speaker]*dim,dim).grow(-2)
+			portrait.filter_clip=true
+			return portrait
+	if speaker in ["沈棠","伊内斯"]:
+		var tile:=AtlasTexture.new()
+		tile.atlas=preload("res://art/portraits_npc/east_bonds.png")
+		var extent:=tile.atlas.get_size()*.5
+		var warm:bool=cue in ["笑","牵","拍"]
+		tile.region=Rect2(Vector2(1 if warm else 0,int(role[1]))*extent,extent)
+		return tile
+	var path:="res://art/portraits_npc/resident_%02d.png"%role[1] if role[1] is int else ("res://art/captains/%s.png"%role[1] if role[1] in ["ming","urano"] else "res://art/story/%s.png"%role[1])
+	return load(path)
+
+
+func _chart_desk()->bool:
+	return entered>0 and place=="quanzhou_pier" and scene.get("voyage_key","")=="ming16"
+
+func _workshop_sign()->bool:
+	return place=="cartagena_shipyard" and scene.get("voyage_key","")=="urano14" and (scene.get("return_visit",false) or index>=20)
+
+func _shore_light()->bool:
+	return place=="madeira_pier" and scene.get("voyage_key","")=="urano15"
+
+# The last chart is on a portable table. Meihua slides the child's pebble
+# onto the coast. It stays on the paper through the last line.
+func _draw_chart()->void:
+	draw_texture_rect_region(room,Rect2(448,245,64,32),Rect2(88,56,16,16))
+	draw_rect(Rect2(454,243,52,26),INK)
+	draw_rect(Rect2(456,245,48,22),Color("#ffe2a0"))
+	for p in [Vector2(456,247),Vector2(484,245)]:
+		draw_rect(Rect2(p,Vector2(2,18)),Color("#e6b77a"))
+	for i in 10:
+		var x:int=464+2*[0,3,5,5,6,7,10,11,11,13][i]
+		draw_rect(Rect2(x,245+i*2,504-x,2),Color("#77afad"))
+		draw_rect(Rect2(x,245+i*2,4,2),Color("#735d46"))
+	draw_rect(Rect2(484,249,4,2),Color("#ffe2a0"))
+	draw_rect(Rect2(488,253,2,2),Color("#ffe2a0"))
+	draw_rect(Rect2(468,259,4,4),RED)
+	var at:=Vector2(482,257)
+	if scene.get("printed",false) and index>=16:
+		var corner:=Vector2(416,240).lerp(Vector2(444,245),smoothstep(.0,.65,age) if index==16 else 1.0).round()
+		for i in 3:
+			var p:=corner-Vector2(0,i*3)
+			draw_rect(Rect2(p,Vector2(29,19)),INK)
+			draw_rect(Rect2(p+Vector2(2,1),Vector2(25,16)),Color("#e7c979"))
+		draw_rect(Rect2(corner+Vector2(1,-5),Vector2(27,15)),Color("#283b67"))
+		draw_rect(Rect2(corner+Vector2(18,-4),Vector2(6,12)),Color("#fff2c3"))
+		for i in 4:draw_rect(Rect2(corner+Vector2(2,-4+4*i),Vector2(5,2)),Color("#eddaa0"))
+	if index==14:at=Vector2(444,259)
+	if index==15:at=Vector2(444,259).lerp(at,smoothstep(.2,.88,age)).round()
+	draw_rect(Rect2(at+Vector2(-6,-2),Vector2(12,8)),INK)
+	draw_rect(Rect2(at+Vector2(-4,-2),Vector2(8,6)),Color("#797c76"))
+	draw_rect(Rect2(at+Vector2(-2,-2),Vector2(4,2)),Color("#eee2c5"))
+
+func _sign_on_table(shift:=Vector2.ZERO,painted:=false)->void:
+	draw_rect(Rect2(shift+Vector2(434,235),Vector2(92,26)),Color("#401f10"))
+	draw_rect(Rect2(shift+Vector2(436,237),Vector2(88,20)),Color("#e5a75b"))
+	draw_rect(Rect2(shift+Vector2(436,237),Vector2(88,2)),Color("#ffe4a0"))
+	for x in [438,516]:
+		draw_rect(Rect2(shift+Vector2(x,245),Vector2(6,2)),Color("#b57439"))
+		draw_rect(Rect2(shift+Vector2(x+2,243),Vector2(2,2)),INK)
+	if painted or chosen==0:
+		var elder:String=scene.get("alias",{}).get("浦野新八郎","浦野新八郎")
+		elder=elder.trim_prefix("浦野")
+		if elder.is_empty():elder="浦野"
+		var brush:=FontVariation.new()
+		brush.base_font=get_theme_default_font()
+		brush.variation_embolden=.58
+		draw_string(brush,shift+Vector2(445,252),"阿澄",HORIZONTAL_ALIGNMENT_CENTER,30,14,INK)
+		if brush.get_string_size(elder,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x<=40:
+			draw_string(brush,shift+Vector2(476,252),elder,HORIZONTAL_ALIGNMENT_CENTER,40,12,INK)
+		else:
+			# A personal seal fits even when the player's chosen name is long.
+			draw_rect(Rect2(shift+Vector2(488,240),Vector2(14,14)),RED)
+			draw_string(brush,shift+Vector2(488,252),elder.left(1),HORIZONTAL_ALIGNMENT_CENTER,14,12,Color("#ffdda0"))
+
+func _feather_flag(pin:Vector2)->void:
+	var navy:=Color("#242349")
+	draw_rect(Rect2(pin-Vector2(24,2),Vector2(48,4)),INK)
+	draw_rect(Rect2(pin-Vector2(22,2),Vector2(44,2)),Color("#eaab55"))
+	draw_rect(Rect2(pin-Vector2(18,0),Vector2(36,32)),INK)
+	draw_rect(Rect2(pin-Vector2(16,0),Vector2(32,30)),navy)
+	for x in [-14,8,10]:
+		draw_rect(Rect2(pin+Vector2(x,0),Vector2(2,30)),Color("#3e4776"))
+	for i in 10:
+		var tip:=pin+Vector2(8-2*i,4+2*i)
+		var w:=2*mini(i,mini(4,9-i))
+		draw_rect(Rect2(tip,Vector2(w+2,2)),Color("#fff4ce"))
+		if i in [2,3,5,6,7]:draw_rect(Rect2(tip-Vector2(4,0),Vector2(4,2)),Color("#e3e1d3"))
+	for i in 3:draw_rect(Rect2(pin+Vector2(-12+4*i,26),Vector2(2,2)),Color("#eea163"))
+
+func _signal(delta:float)->void:
+	# Sumi shields the wick until the ship answers. The warm light rises
+	# with the lantern and follows her on the last two lines.
+	lift=move_toward(lift,1.0 if index-entered>=4 else 0.,delta*1.9)
+	var hand:Vector2=actors["阿澄"].pos if actors.has("阿澄") else _seat(2)
+	spark=(hand+Vector2(18,-14-roundf(19*smoothstep(0.,1.,lift)))).round()
+	glass.set_shader_parameter("light_pos",spark-shade.position)
+	glass.set_shader_parameter("power",.17+lift*(.97+.035*sin(8.*elapsed)))
+
+func _draw_signal()->void:
+	if not actors.has("阿澄"):return
+	draw_rect(Rect2(spark-Vector2(6,8),Vector2(12,16)),Color("#472512"))
+	draw_rect(Rect2(spark-Vector2(4,6),Vector2(8,12)),Color("#b67e42"))
+	_wick()

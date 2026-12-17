@@ -130,6 +130,8 @@ func _refresh() -> void:
 	stock.text = "行情 %d%%　买入 %s　卖出 %d　·　库存 %d　可装 %d" % [
 		game.market_rates.percent(game.current_port_id(), id), str(int(good.buy)) if good.buy > 0 else "—",
 		int(good.sell), owned, free]
+	var bulletin: String = game.market_rates.bulletin_text(game.current_port_id(),id)
+	if not bulletin.is_empty(): stock.text += "\n"+bulletin
 	_fill.disabled = game.trade_limit(id, true, ship) == 0
 	buy.disabled=buying.units!=count
 	sell.disabled=selling.units!=count

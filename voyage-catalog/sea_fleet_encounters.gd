@@ -10,7 +10,7 @@ const WorldCatalog := preload("res://uw2_core/catalog.gd")
 const WORLD_WIDTH := 2160.0
 const WORLD_HEIGHT := 1080.0
 const CONTACT_RANGE := 2.5
-const MAX_DAY := 1000000
+const MAX_DAY := World.MAX_DAYS
 
 var _fleets: Dictionary = {}
 var _resolved: Dictionary = {}
@@ -26,9 +26,141 @@ var _roster: RecruitRoster
 var _joao_voyage: JoaoVoyage
 var _companion_voyage: JoaoVoyage
 var _local_current := -1
+
+# Joao's first departure. $17D2 + 144*slot, route word $00F0 at +12,
+# four untouched node indices at +16. Track only the initial offshore
+# legs for scroll workload, not the combat location or the player's course.
+# Slot 48 already advanced one node (route word $0371, cursor 1).
+# Its approach to node 460 can coincide with slot 59 on a southward scroll.
+const OFFSHORE_ORDERS := {
+	48: [459, 460, 656],
+	59: [459, 460, 656, 469],
+	61: [721, 310, 709, 708],
+	62: [644, 397, 398, 313],
+	63: [161, 217, 45, 494],
+	64: [498, 43, 42, 41],
+	65: [106, 107, 474, 11],
+	66: [474, 111, 110, 499],
+	67: [561, 560, 227, 234],
+	68: [340, 334, 651, 333],
+	69: [650, 331, 641, 399],
+}
+var _pending_routes := {}
+var scroll_route_count:=0
+var scheduled_arrival:=false
+var coast_entry:=false
+
 var _rebuild_seed := randi()
 var _navigation: World
+var _dock_revenues:Array[int]=[]
 var _subtick := -1.0
+
+
+@warning_ignore("integer_division")
+func _new_local_route(clock: int, window: Rect2i) -> int:
+	var requested := 0
+	for slot: int in _pending_routes.keys():
+		var cursor: int = _pending_routes[slot]
+		var id := "md-%02d" % slot
+		var route: Array = OFFSHORE_ORDERS[slot]
+		if _resolved.has(id) or _reformed.has(id):
+			_pending_routes.erase(slot)
+		elif window.has_point(JoaoVoyage.node_cell(int(route[cursor]))):
+			# An offshore fleet entering the 72-cell window recalculates
+			# a local waypoint. Subsequent local turns need a full voyage.
+			_pending_routes.erase(slot)
+			requested += 1
+		elif posmod(clock, 48) == 1 + slot / 2:
+			if cursor + 1 >= route.size():
+				_pending_routes.erase(slot)
+			else:
+				# Offshore movement consumes the scheduled update. If the
+				# new node is already local, no second expansion next tick.
+				if window.has_point(JoaoVoyage.node_cell(int(route[cursor+1]))):
+					scheduled_arrival=true
+					_pending_routes.erase(slot)
+				else:
+					_pending_routes[slot] = cursor + 1
+	return requested
+
+
+# A fleet sitting on a local waypoint will expand its next leg before
+# the first held helm input can be polled. No speculative tick or RNG.
+@warning_ignore("integer_division")
+func route_due_at_anchor(player:Vector2i) -> bool:
+	if _joao_voyage==null:return false
+	var window:=JoaoVoyage.local_window(player)
+	for voyage:JoaoVoyage in [_joao_voyage,_companion_voyage]:
+		var id:="md-%02d"%voyage.slot
+		if voyage.in_port or _resolved.has(id) or _reformed.has(id):continue
+		if voyage.needs_local_path(window):
+			return true
+	return false
+
+
+# Initial Lisbon observation only. The opening profile has one local
+# outbound fleet, a contact moored at Seville and offshore node orders.
+# Stop estimating density when those initial orders expire.
+@warning_ignore("integer_division")
+func scroll_contacts(player:Vector2i) -> int:
+	if _joao_voyage==null or _joao_voyage.slot!=5 or _pending_routes.is_empty():return -1
+	var window:=JoaoVoyage.local_window(player)
+	var count:=0
+	for voyage:JoaoVoyage in [_joao_voyage,_companion_voyage]:
+		if not voyage.in_port and window.has_point(voyage.position/JoaoVoyage.SUBCELLS):
+			count+=1
+	if not _resolved.has("md-10") and window.has_point(JoaoVoyage.point(FleetCatalog.HARBORS.data[1].berth)):
+		count+=1
+	for slot:int in OFFSHORE_ORDERS:
+		if _pending_routes.has(slot) or _resolved.has("md-%02d"%slot):continue
+		for node:int in OFFSHORE_ORDERS[slot]:
+			if window.has_point(JoaoVoyage.node_cell(node)):
+				count+=1
+				break
+	return count
+
+
+# $17D2 + 144*n + 12 in the first departure snapshot. Two $4100
+# records in one scheduled pair run the fill loop at $72D8 across a
+# VBlank. Restrict this estimate to the initial, unreplaced profiles.
+const OPENING_SERVICE_SLOTS:=[10,20,30,32,33,34,35,36,37,40,50]
+func paired_service(clock:int)->bool:
+	if _joao_voyage==null or _joao_voyage.slot!=5 or _pending_routes.is_empty():return false
+	for slot in [2*(clock-1),2*(clock-1)+1]:
+		var id:="md-%02d"%slot
+		if not slot in OPENING_SERVICE_SLOTS or _resolved.has(id) or _reformed.has(id):return false
+	return true
+
+
+@warning_ignore("integer_division")
+func local_entry(before:Vector2i, after:Vector2i)->bool:
+	if _joao_voyage==null or before/24==after/24:return false
+	var old:=JoaoVoyage.local_window(before)
+	var window:=JoaoVoyage.local_window(after)
+	for voyage:JoaoVoyage in [_joao_voyage,_companion_voyage]:
+		var cell:=voyage.position/JoaoVoyage.SUBCELLS
+		var id:="md-%02d"%voyage.slot
+		if not voyage.in_port and not _resolved.has(id) and not _reformed.has(id) and not old.has_point(cell) and window.has_point(cell):
+			return true
+	return false
+
+
+# At $7080 the pair already being processed sees the old map window.
+# If its next node is lost in the swap, the old path still costs time.
+@warning_ignore("integer_division")
+func outgoing_route(before:Vector2i,after:Vector2i,clock:int)->bool:
+	if _pending_routes.is_empty() or before/24==after/24:return false
+	var old:=JoaoVoyage.local_window(before)
+	var window:=JoaoVoyage.local_window(after)
+	for slot:int in [2*(clock-1),2*(clock-1)+1]:
+		if not _pending_routes.has(slot):continue
+		var id:="md-%02d"%slot
+		if _resolved.has(id) or _reformed.has(id):continue
+		var index:=int(_pending_routes[slot])+1
+		if index>=OFFSHORE_ORDERS[slot].size():continue
+		var cell:=JoaoVoyage.node_cell(int(OFFSHORE_ORDERS[slot][index]))
+		if old.has_point(cell) and not window.has_point(cell):return true
+	return false
 
 
 func _rebuild_roll(limit: int) -> int:
@@ -39,7 +171,11 @@ func _rebuild_roll(limit: int) -> int:
 func first_joao_departure(seed_value: int) -> void:
 	if _joao_voyage == null:
 		_joao_voyage = JoaoVoyage.new(seed_value & 0xffffffff)
+		# $FF1AA2 before the first half-hour. The route profile was
+		# sampled *after* that movement, when y was already 361 + 10/60.
+		_joao_voyage.position=Vector2i(115,360)*JoaoVoyage.SUBCELLS+Vector2i(0,40)
 		_companion_voyage = JoaoVoyage.new(seed_value & 0xffffffff,6)
+		for slot in OFFSHORE_ORDERS: _pending_routes[slot] = 0
 
 
 func first_otto_departure(seed_value: int) -> void:
@@ -49,32 +185,48 @@ func first_otto_departure(seed_value: int) -> void:
 		_local_current = int(JoaoVoyage.OttoOpening.data.initial_current)
 
 
-func sail_ticks(first_clock: int, ticks: int, player_cell: Vector2i, wind: int) -> void:
+# Return whether a local waypoint required rebuilding the nearby route grid.
+func sail_ticks(first_clock: int, ticks: int, player_cell: Vector2i, wind: int) -> bool:
+	scheduled_arrival=false
+	coast_entry=false
+	scroll_route_count=0
 	if _joao_voyage == null or ticks <= 0:
-		return
+		return false
+	var path_requested := false
 	var window := JoaoVoyage.local_window(player_cell)
 	var first_id := "md-%02d" % _joao_voyage.slot
 	var second_id := "md-%02d" % _companion_voyage.slot
 	var sector := JoaoVoyage.Weather.sector(Vector2(player_cell))
 	for i in ticks:
 		var clock := first_clock + i + 1
+		scheduled_arrival=false
+		coast_entry=false
+		scroll_route_count=_new_local_route(clock,window) if not _pending_routes.is_empty() else 0
+		if scroll_route_count>0:path_requested=true
 		if _local_current < 0 or (first_clock+i) % 8 == 0:
 			_local_current = int(JoaoVoyage.Opening.data.current[sector])
 		if not _resolved.has(first_id) and not _reformed.has(first_id):
-			_tick_voyage(_joao_voyage,clock,window,wind,player_cell,_companion_voyage.in_port)
+			if _tick_voyage(_joao_voyage,clock,window,wind,player_cell,_companion_voyage.in_port): path_requested=true
 		if not _resolved.has(second_id) and not _reformed.has(second_id):
-			_tick_voyage(_companion_voyage,clock,window,wind,player_cell,_joao_voyage.in_port)
+			if _tick_voyage(_companion_voyage,clock,window,wind,player_cell,_joao_voyage.in_port): path_requested=true
+	return path_requested
 
 
 @warning_ignore("integer_division")
-func _tick_voyage(voyage: JoaoVoyage, clock: int, window: Rect2i, wind: int, player_cell: Vector2i, peer_in_port: bool) -> void:
+func _tick_voyage(voyage: JoaoVoyage, clock: int, window: Rect2i, wind: int, player_cell: Vector2i, peer_in_port: bool) -> bool:
 	var day := clock / 48
 	if voyage.tracking_slot >= 0:
 		voyage.update_tracking(_tracking_position(voyage.tracking_slot,voyage,player_cell,day))
 	var lookup := Callable()
 	if voyage.in_port:
 		lookup = _tracking_position.bind(voyage,player_cell,day)
+	var prior_cell:=voyage.position / JoaoVoyage.SUBCELLS
 	voyage.tick(clock,window,wind,_local_current,peer_in_port,lookup)
+	if not voyage.in_port and not window.has_point(prior_cell) and window.has_point(voyage.position/JoaoVoyage.SUBCELLS):
+		coast_entry=true
+	# The path search occupies the scroll in which the ship reaches
+	# the waypoint, before the first step on its next leg.
+	return prior_cell!=voyage.target and voyage.needs_local_path(window)
 
 
 func _tracking_position(target_slot: int, voyage: JoaoVoyage, player_cell: Vector2i, day: int) -> Vector2i:
@@ -84,7 +236,31 @@ func _tracking_position(target_slot: int, voyage: JoaoVoyage, player_cell: Vecto
 	return Vector2i(position) if position.is_finite() else Vector2i(-1,-1)
 
 
-func _init(profiles: Array = [], roster: RecruitRoster = null) -> void:
+static func country_revenues(economy:RefCounted) -> Array[int]:
+	var values:Array[int]=[]
+	var total:=0
+	for nation in World.NATION_COUNT:
+		var revenue:=0
+		for amount in economy.regional_revenues(nation):
+			revenue+=int(amount)
+		values.append(revenue)
+		total+=revenue
+	@warning_ignore("integer_division")
+	values.append(total/World.NATION_COUNT)
+	return values
+
+
+func _apply_revenues(only_missing:=false) -> void:
+	if _navigation==null:return
+	for entry:Dictionary in _navigation.ai_fleets.values():
+		if only_missing and entry.has("dock_revenue"):continue
+		var nation:=int(entry.nation)
+		if nation>=0 and nation<_dock_revenues.size():
+			entry.dock_revenue=_dock_revenues[nation]
+
+
+func _init(profiles: Array = [], roster: RecruitRoster = null, economy:RefCounted=null) -> void:
+	if economy!=null:_dock_revenues=country_revenues(economy)
 	_roster = roster if roster != null else RecruitRoster.new()
 	for profile: Dictionary in profiles:
 		add_fleet(profile)
@@ -98,6 +274,7 @@ func navigation_at(day: int, tick: int, seed_value: int) -> World:
 		_navigation.elapsed_days = day
 		_navigation.seed_streams(seed_value)
 		AI.initialize(_navigation)
+		_apply_revenues()
 		for id: String in _resolved:
 			if _navigation.ai_fleets.has(id):
 				AI.deactivate(_navigation.ai_fleets[id])
@@ -129,6 +306,7 @@ func commit_navigation(state: World, fleets: Dictionary) -> void:
 	_navigation.tick = state.tick
 	_navigation.rng.ai = state.rng.ai
 	_navigation.ai_fleets = fleets.duplicate(true)
+	_apply_revenues(true)
 
 
 func _relaunch_fleets() -> void:
@@ -146,6 +324,8 @@ func _relaunch_fleets() -> void:
 			var ship := FleetCatalog.encounter_specs(model).duplicate(true)
 			ship.merge({"id": "%s-r%d-%d" % [id, renewal.generation, index], "model_id": model, "ammo": ship.guns})
 			fleet.ships.append(ship)
+		fleet.erase("loot_item")
+		fleet.erase("dock_items")
 		fleet.generation = renewal.generation
 		fleet.commander_id = renewal.get("commander", fleet.commander_id)
 		fleet.treasury = renewal.get("treasury", fleet.treasury)
@@ -213,7 +393,7 @@ func nearby(position: Vector2, sea_day: int, radius: float, include_unavailable 
 
 
 func begin(id: String, position: Vector2, sea_day: int, player: Dictionary,
-		player_escorts: Array = [], equipped_weapon := "", duel_attributes: Dictionary = {}) -> Battle:
+		player_escorts: Array = [], equipped_weapon := "", duel_attributes: Dictionary = {}, player_course:=8) -> Battle:
 	if not _active_id.is_empty() or _contact(id, position, sea_day, CONTACT_RANGE).is_empty():
 		return null
 	if int(player.get("hull", 0)) <= 0 or int(player.get("crew", 0)) <= 0:
@@ -246,6 +426,27 @@ func begin(id: String, position: Vector2, sea_day: int, player: Dictionary,
 				ship.merge(FleetCatalog.encounter_specs(ship.type), true)
 				ship.ammo = ship.guns
 				if index > 0: ship.name = "%d号舰" % (index + 1)
+	if config.has("world_slot"):
+		if _navigation!=null:
+			var live:Dictionary=_navigation.ai_fleets.get(id,{})
+			if live.has("dock_items"):
+				config.loot_item=live.loot_item
+				config.gold=FleetCatalog.victory_gold(int(live.treasury))
+		var pose:=fleet_pose(id,sea_day)
+		var other:Vector2=pose.position
+		config.relative_cell=Vector2i(roundi(_longitude_delta(floor(other.x),floor(position.x))),floori(position.y)-floori(other.y))
+		config.player_course=player_course
+		config.enemy_course=8 if pose.heading==Vector2.ZERO else Battle.Weather.heading(pose.heading)
+		var line: Array=[config.enemy]+config.enemy_escorts
+		var hulls: Array=[]
+		for vessel:Dictionary in line: hulls.append(vessel.get("hull_max",vessel.hull))
+		var lead:=Battle.Form.flagship(hulls)
+		if lead!=0:
+			var label:String=config.enemy.name
+			config.enemy.name=line[lead].name
+			config.enemy=line.pop_at(lead)
+			config.enemy.name=label
+			config.enemy_escorts=line
 	if _replacement_flagships.has(id):
 		config.enemy.type = _replacement_flagships[id]
 		config.enemy.merge(FleetCatalog.encounter_specs(config.enemy.type), true)
@@ -269,6 +470,7 @@ func finish(id: String, settlement: Dictionary, sea_day: int) -> bool:
 	if id.is_empty() or id != _active_id or not _valid_day(sea_day, 0):
 		return false
 	var result: Variant = settlement.get("result")
+	if settlement.get("resolution")=="enemy_escaped": result="draw"
 	match result:
 		"win":
 			_replacement_flagships.erase(id)
@@ -309,6 +511,9 @@ func is_reformed(id: String) -> bool:
 
 @warning_ignore("integer_division")
 func advance_month(sea_day: int, revenues: Array[int]) -> void:
+	# Shore time may cross several months before the chart is first opened.
+	_dock_revenues=revenues.duplicate()
+	_apply_revenues()
 	var budgets: Dictionary = {}
 	for nation in revenues.size():
 		# All three Japanese construction loops retain the country-zero revenue pointer.
@@ -361,7 +566,9 @@ func save_state() -> Dictionary:
 		"replacement_flagships": _replacement_flagships.duplicate(),
 		"joao_voyage": [_joao_voyage.snapshot(),_companion_voyage.snapshot()] if _joao_voyage != null else null,
 		"first_fleet_slot":_joao_voyage.slot if _joao_voyage != null else 5,
+		"offshore_cursors": _pending_routes.duplicate(),
 		"fleet_current":_local_current}
+	if not _dock_revenues.is_empty():saved.dock_revenues=_dock_revenues.duplicate()
 	if has_live_clock():
 		saved.navigation = {"day": _navigation.elapsed_days, "tick": _navigation.tick, "subtick": _subtick,
 			"seed": _navigation.rng.ai, "fleets": _navigation.ai_fleets.duplicate(true)}
@@ -443,6 +650,7 @@ func restore_state(state: Dictionary) -> bool:
 		broken[id]=true
 	var voyage: JoaoVoyage
 	var companion: JoaoVoyage
+	var restored_routes := {}
 	if state.get("joao_voyage") != null:
 		if not state.joao_voyage is Array or state.joao_voyage.size()!=2: return false
 		for record in state.joao_voyage:
@@ -452,22 +660,42 @@ func restore_state(state: Dictionary) -> bool:
 		voyage = JoaoVoyage.new(0,int(first_slot))
 		companion = JoaoVoyage.new(0,int(first_slot)+1)
 		if not voyage.resume(state.joao_voyage[0]) or not companion.resume(state.joao_voyage[1]): return false
+	# Older saves do not replay pending rebuilds from departure.
+	var cursors: Variant = state.get("offshore_cursors", {})
+	if not cursors is Dictionary or cursors.size() > OFFSHORE_ORDERS.size(): return false
+	for key in cursors:
+		if voyage == null or voyage.slot != 5: return false
+		if not (key is String or key is int) or not str(key).is_valid_int(): return false
+		var slot := int(key)
+		if not OFFSHORE_ORDERS.has(slot) or restored_routes.has(slot): return false
+		if not JoaoVoyage._integer(cursors[key], 0, OFFSHORE_ORDERS[slot].size()-1): return false
+		restored_routes[slot] = int(cursors[key])
 	if not JoaoVoyage._integer(state.get("fleet_current",-1),-1,63): return false
 	var rebuild_seed: Variant = state.get("rebuild_seed", _roster.population.seed)
 	if not JoaoVoyage._integer(rebuild_seed, 0, 0xffffffff): return false
 	var navigation: World
 	var subtick := -1.0
 	if state.has("navigation"):
-		navigation = _restore_navigation(state.navigation, rebuilt)
+		navigation = _restore_navigation(state.navigation, rebuilt, resolved)
 		if navigation == null:
 			return false
 		subtick = float(state.navigation.get("subtick", -1.0))
+	if state.has("dock_revenues"):
+		var values:Variant=state.dock_revenues
+		if not values is Array or values.size() not in [World.NATION_COUNT,World.NATION_COUNT+1]:return false
+		var restored:Array[int]=[]
+		for amount:Variant in values:
+			if not JoaoVoyage._integer(amount,0,800000):return false
+			restored.append(int(amount))
+		_dock_revenues=restored
 	_navigation = navigation
+	_apply_revenues(not state.has("dock_revenues"))
 	_subtick = subtick
 	_rebuild_seed = int(rebuild_seed)
 	_local_current = int(state.get("fleet_current",-1))
 	_joao_voyage = voyage
 	_companion_voyage = companion
+	_pending_routes = restored_routes
 	_active_id = active
 	_resolved = resolved
 	_available_day = resumed
@@ -481,7 +709,7 @@ func restore_state(state: Dictionary) -> bool:
 	return true
 
 
-static func _restore_navigation(saved: Variant, rebuilt: Dictionary) -> World:
+static func _restore_navigation(saved: Variant, rebuilt: Dictionary, resolved: Dictionary) -> World:
 	if not saved is Dictionary or not WorldCatalog.integer(saved.get("day"), 0, World.MAX_DAYS) \
 			or not WorldCatalog.integer(saved.get("tick"), 0, World.TICKS_PER_DAY - 1) \
 			or not WorldCatalog.integer(saved.get("seed"), 0, 0xffffffff):
@@ -494,7 +722,9 @@ static func _restore_navigation(saved: Variant, rebuilt: Dictionary) -> World:
 	for row: Dictionary in WorldCatalog.COMMANDERS.data:
 		commanders["md_crew_%03d" % int(row.record)] = {"role": "ai_commander", "ai_fleet_id": "md-%02d" % int(row.fleet)}
 	for id: String in rebuilt:
-		if rebuilt[id].has("commander"):
+		# A defeated fleet keeps its history after releasing its commander.
+		# Only current appointments may claim a commander on load.
+		if not resolved.has(id) and rebuilt[id].has("commander"):
 			commanders[rebuilt[id].commander] = {"role": "ai_commander", "ai_fleet_id": id}
 	var fleets: Variant = WorldCatalog.plain(saved.get("fleets"))
 	if not World._valid_ai({"ai_fleets": fleets, "officers": commanders, "elapsed_days": saved.day, "pending_encounter": {}}):

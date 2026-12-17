@@ -1,0 +1,13 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+ming { 0: (16, 21), 1: (11, 14), 2: (8, 21), 3: (24, 23), 4: (3, 16), 6: (9, 8), 8: (27, 16), 9: (19, 14), 10: (19, 7), 11: (26, 8) } luck 64 inventory []
+weather 192 43
+sector ming dep 18 warn 0 hit 0 lost 0
+sector ming dep 30 warn 0 hit 0 lost 0
+sector ming dep 40 warn 0 hit 0 lost 0
+urano { 0: (12, 15), 1: (19, 20), 2: (4, 21), 3: (17, 24), 4: (24, 13), 6: (8, 8) } luck 69 inventory []
+weather 163 158
+sector urano dep 18 warn 956 hit 953 lost 850
+sector urano dep 30 warn 851 hit 831 lost 420
+sector urano dep 40 warn 553 hit 490 lost 0
+END

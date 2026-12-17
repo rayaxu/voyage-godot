@@ -1,4 +1,5 @@
 extends RefCounted
+const Regional = preload("res://regional_ships.gd")
 
 const PORTS := preload("res://data/adventure_ports.json")
 const HARBORS := preload("res://data/md_harbors.json")
@@ -23,6 +24,7 @@ const Seville := preload("res://seville_facilities.gd")
 
 const CAPTAINS := ["joao", "catalina", "otto", "ernst", "pietro", "ali"]
 const GOODS_COUNT := 46
+static var cargo_names: Array = preload("res://overseas_registry.gd").markets.data.names
 const PORT_COUNT := 100
 const HARBOR_COUNT := 130
 const FLEET_SLOTS := 70
@@ -42,7 +44,7 @@ static func _index_models() -> Dictionary:
 
 
 static func has_ship_model(id: String) -> bool:
-	return _models.has(id)
+	return _models.has(id) or Regional.entries.has(id)
 
 
 static func door_approach(port_id: int, slot: int) -> Array:

@@ -1,0 +1,17 @@
+INACTIVE urano10 loss 旗舰失去战力，本次遭遇未能完成。
+urano10 win t=12 guards ["群鸦丸=117/0", "黑潮丸=150/72", "安宅船一=100/48", "安宅船二=100/48", "安宅船三=100/48", "安宅船四=100/48", "关船一=30/24", "关船二=30/24", "关船三=30/24", "关船四=30/24"] transports 0 hooks 0 ["fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0"]
+INACTIVE ming1 loss 潮水已转，本次遭遇的航行窗口关闭。
+ming1 win t=4 guards ["截粮快艇=29/31", "浅水快艇=26/34"] transports 1 hooks 0 ["fire_0", "fire_0", "fire_0", "fire_0"]
+INACTIVE ming5 loss 潮水已转，本次遭遇的航行窗口关闭。
+ming5 win t=7 guards ["冒牌货船=0/60", "接应护卫=27/42"] transports 0 hooks 0 ["move_northeast", "head_move_east", "board_0", "hold", "hold", "move_east", "head_move_east", "board_0", "board_0", "board_0"]
+INACTIVE ming14 loss 潮水已转，本次遭遇的航行窗口关闭。
+ming14 win t=10 guards ["截航轻桨船=16/24", "外海游击舰=40/54", "迂回快艇=24/36"] transports 3 hooks 0 ["fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0"]
+INACTIVE urano9 loss 潮水已转，本次遭遇的航行窗口关闭。
+urano9 win t=6 guards ["东路追舰=51/58", "西路追舰=44/48"] transports 0 hooks 5 ["move_east", "head_move_east", "move_east", "head_move_east", "move_east", "head_move_east", "hold", "hold", "move_east", "head_move_east", "retreat"]
+INACTIVE wake loss 潮水已转，本次遭遇的航行窗口关闭。
+wake win t=4 guards ["博多巡船=38/46", "船行快艇=32/37"] transports 0 hooks 0 ["move_west", "head_move_west", "move_west", "head_move_west", "move_west", "head_move_west", "move_west", "head_move_west", "retreat"]
+INACTIVE bounty loss 潮水已转，本次遭遇的航行窗口关闭。
+bounty win t=15 guards ["铜锣船=0/45", "赏银快艇=8/46"] transports 0 hooks 0 ["fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "fire_0", "board_0"]
+INACTIVE witness loss 潮水已转，本次遭遇的航行窗口关闭。
+witness win t=6 guards ["拦路船=64/72", "跟梢船=50/61"] transports 0 hooks 0 ["move_west", "head_move_west", "move_west", "head_move_west", "move_west", "head_move_west", "move_west", "head_move_west", "move_west", "head_move_west", "move_west", "head_move_west", "retreat"]
+EAST_CONFLICT_PASS

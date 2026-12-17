@@ -1,0 +1,49 @@
+FROM_TITLE ming 李光缙
+PLAY ming_m0 一　空船回泉州
+FIGHT ming1 4 moves win pad inputs 34
+ming 1.06 port_130 130 port [198, 198, 20, 100] 640 1.0 DECIDE m1 1 先救落水船户
+PLAY ming_m1 一　空船回泉州
+PLAY ming_m2 二　两本账
+ming 3.08 port_130_room 130 port [296, 296, 20, 100] 1989 3.0 DECIDE m3 1 留抄本，放船
+PLAY ming_m3 二　两本账
+PLAY ming_m4 三　长崎夜雨
+FIGHT ming5 10 moves win pad inputs 79
+PLAY ming_m5 三　长崎夜雨
+ming 8.17 port_135_room 135 port [169, 169, 20, 93] 2492 6.0 DECIDE b6 1 先把下半句唱完
+PLAY ming_b6 过西兴借一盏灯
+PLAY ming_m6 四　奉命观海
+ming 9.35 port_136_room 136 port [157, 157, 20, 93] 6511 7.1 DECIDE b7 1 把半阕小调留给她
+PLAY ming_b7 灯又回到她手里
+PLAY ming_m7 四　奉命观海
+PLAY ming_shoal 南海 · 一根测绳
+ming 15.45 sea 0 (864.6166, 505.2167) [358, 358, 20, 93] 6417 8.2 FIELD shoal { "route": 1, "origin": 136, "article": 53, "boxes": 0, "delivered": 12, "destination": 94 }
+PLAY ming_m8 四　奉命观海
+ming 30.08 port_92_room 92 port [232, 232, 20, 86] 6018 9.2 DECIDE b9 1 请她把新曲唱给桥上的人
+PLAY ming_b9 酒筹夹在信里
+PLAY ming_m9 四　奉命观海
+ming 80.02 lisbon 0 port [145, 145, 20, 79] 3496 10.3 DECIDE m10 1 托商船先送关单
+PLAY ming_m10 五　里斯本的旧纸
+ming 80.02 lisbon 0 port [145, 145, 20, 79] 3496 11.3 DECIDE b11 1 把底稿一并寄去
+PLAY ming_b11 一场唱席
+ming 80.02 lisbon 0 port [145, 145, 20, 79] 3496 11.4 DECIDE m11 1 描出渔舟浅道
+PLAY ming_m11 五　里斯本的旧纸
+PLAY ming_armada 五　海峡上的白崖
+PLAY ming_m12 六　两份通行证
+ming 149.08 port_92_room 92 port [176, 176, 20, 73] 2104 13.4 DECIDE b13 1 寄一阕新词
+PLAY ming_b13 撤下来的招牌
+ming 149.08 port_92_room 92 port [176, 176, 20, 73] 2104 13.5 DECIDE m13 1 趁退潮接人
+PLAY ming_m13 六　两份通行证
+FIGHT ming14 8 moves win pad inputs 58
+PLAY ming_m14 七　归帆
+ming 173.10 port_136_room 136 port [88, 88, 20, 67] 2783 15.5 DECIDE b15 1 愿做个交心的朋友
+PLAY ming_b15 桥下说完的话
+ming 173.10 port_136_room 136 port [88, 88, 20, 67] 2783 15.6 DECIDE m15 1 辞官归商
+PLAY ming_m15 七　归帆
+ming 176.00 port_94 94 port [135, 135, 20, 67] 357 16.6 DECIDE b16 1 把新曲教给过路船工
+PLAY ming_b16 一拍给归人
+PLAY ming_m16 七　归帆
+ming 176.00 port_94 94 port [135, 135, 20, 67] 357 17.7 NOTES_VERIFIED { "route": 1, "origin": 136, "article": 53, "boxes": 0, "delivered": 12, "destination": 94 }
+ming 176.00 port_94 94 port [135, 135, 20, 67] 357 17.7 END 37 calls 65084 frames 8160 ticks 8129 cost elapsed 109.8s
+TITLE_OK ming 548 pages, 3 fights, 0 review
+INPUT pad button pairs 1331 stick changes 1104
+CROSS_TEST_OK

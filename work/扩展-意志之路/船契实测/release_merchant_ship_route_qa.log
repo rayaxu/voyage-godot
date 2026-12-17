@@ -1,0 +1,6 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+STORAGE_OK 97 days 
+DIVERT_OK { "serial": 1, "origin": 27, "port": 7, "days": 17, "route": [[27, 17], [28, 13], [7, 0]], "work": 35, "at_sea": false, "extra": 300, "paid": 1930, "left": 47 }
+DIVERT_OK { "serial": 1, "origin": 28, "port": 7, "days": 13, "route": [[28, 13], [7, 0]], "work": 0, "at_sea": true, "extra": 360, "paid": 1930, "left": 7 }
+NEUTRAL_YARD_OK

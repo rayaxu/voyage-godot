@@ -1,0 +1,20 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+SESSION C:/Users/rayax/Documents/Codex/2026-11-29/m-d/work/guild27/Godot/app_userdata/大航海时代 II/captain_ali_9908 sample 129174
+ali d0.16 istanbul #2 0G 0staff 100hull 0:0 START ali 阿里·维赞
+ali d0.16 istanbul_room #2 0G 0staff 100hull 0:0 STREET ["ali_istanbul_opening_street"]
+ali d0.16 istanbul_room #2 0G 0staff 100hull 0:0 EVENT before_yard_tavern_00 #0 酒馆老板　你这阿里小子，
+口袋空空又跑来蹭啦？准是冲着拉迪娅来的吧！
+ali d0.17 istanbul_room #2 0G 0staff 100hull 0:0 EVENT repairs_00 #0 萨利姆　啊，阿里！
+总算找着你了，我一直在找你呢。
+ali d0.18 istanbul_room #2 0G 0staff 100hull 0:0 EVENT tavern_00 #1 阿里　哟，我这儿有桩好买卖——
+ali d0.21 istanbul_room #2 1000G 0staff 100hull 0:0 EVENT office_00 #1 码头管理员　哟，来得正好！
+我这儿有桩好买卖。
+ali d0.23 istanbul_room #2 2000G 0staff 100hull 0:0 EVENT bank_00 #1 拉迪诺　哎呀，阿里先生，
+欢迎光临。您是来存钱的吗？
+ali d0.25 istanbul_room #2 4000G 0staff 100hull 0:0 EVENT ship_00 #1 造船厂老板　哦，来了啊。
+船刚刚才修整完毕！
+可得加把劲，早点把1万枚金币还清啊！
+ali d2.18 port_135_room #135 4000G 0staff 27hull 0:0 LEDGERS ["29_procure", "29_letter", "29_hunt", "29_transport", "29_debt", "136_letter", "135_letter"]
+ali d2.18 port_135_room #135 4000G 0staff 27hull 0:0 INPUT 0 button pairs, 0 heading changes
+ali d2.18 port_135_room #135 4000G 0staff 27hull 0:0 QA_DONE 0 snapshots, 0 arrivals, 0 helm frames, 74 pages

@@ -7,7 +7,7 @@ const Game := preload("res://joao_opening.gd")
 const Sea := preload("res://lisbon_sea.gd")
 const Battle := preload("res://naval_battle.gd")
 const BattleView := preload("res://naval_battle_view.gd")
-const CAPTURE_DIR := "C:/Users/rayax/.gemini/antigravity/brain/72d0b791-a97c-4ea8-9811-f3f3c389018e"
+var capture_dir := ProjectSettings.globalize_path("user://qa/sea-battle")
 const PC := Vector2i(960, 540)
 const WIDESCREEN := Vector2i(1158, 540)
 const MD_BLUE := Color("#0044ac")
@@ -22,6 +22,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	preload("res://tests/replay_input.gd").isolate_helm()
 	if DisplayServer.get_name() == "headless":
 		_check(false, "GPU mode is required for the two captures")
 		_finish()
@@ -31,7 +32,7 @@ func _run() -> void:
 		_finish()
 	)
 	print("GPU: ", RenderingServer.get_video_adapter_name())
-	_check(DirAccess.make_dir_recursive_absolute(CAPTURE_DIR) == OK, "capture directory is available")
+	_check(DirAccess.make_dir_recursive_absolute(capture_dir) == OK, "capture directory is available")
 	_viewport = SubViewport.new()
 	_viewport.size = PC
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -339,6 +340,8 @@ func _test_attack_and_tactics(opening: OpeningView, profile: Dictionary) -> void
 			await _settle()
 			_check(battle.snapshot().result == "retreat" and opening.find_child("fleet_finish", true, false) is Button,
 				"edge retreat preserves the battle settlement action")
+			_check(_label_text(opening, "BattleOutcome") == "我方舰队已撤离",
+				"retreat settlement reports which fleet withdrew")
 
 
 func _chart_point(view: BattleView, cell: Vector2i) -> Vector2:
@@ -358,7 +361,7 @@ func _readback(title: String) -> Image:
 
 
 func _save_capture(image: Image, filename: String) -> void:
-	var path := CAPTURE_DIR.path_join(filename)
+	var path := capture_dir.path_join(filename)
 	_check(image.save_png(path) == OK, "saved " + path)
 
 

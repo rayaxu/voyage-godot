@@ -20,7 +20,7 @@ func _ready() -> void:
 	if theme == null and not has_theme_stylebox("panel", "LedgerPanel"):
 		theme = InteriorSkin.build_theme()
 	theme_type_variation = "LedgerPanel"
-	custom_minimum_size = custom_minimum_size.max(Vector2(448, 380))
+	custom_minimum_size = custom_minimum_size.max(Vector2(528, 440).min(get_viewport_rect().size - Vector2(56, 80)))
 	_build()
 	_refresh()
 
@@ -39,7 +39,7 @@ func focus_close() -> void:
 
 func _build() -> void:
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", 5)
 	add_child(column)
 
 	var header := HBoxContainer.new()
@@ -153,11 +153,25 @@ func _add_item(item: Dictionary, item_name: String, slot: String, equipped: bool
 	row.add_theme_constant_override("separation", 8)
 	card.add_child(row)
 	_add_icon(row).texture = _item_texture(item_name)
-	var item_label := _label(item_name, 14, InteriorSkin.COL_INK)
-	item_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	item_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	item_label.tooltip_text = item_name
-	row.add_child(item_label)
+	var details := VBoxContainer.new()
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.add_theme_constant_override("separation", 2)
+	row.add_child(details)
+	var record := item if item.has("kind") and item.has("detail") else Outfitter.identify(item_name)
+	var heading := item_name
+	if not record.is_empty():
+		heading += Outfitter.description(record)
+		var worn := Outfitter.identify(str(_data.get(slot, "")))
+		if not equipped and not worn.is_empty():
+			heading += " (%+d)" % (int(record.detail) - int(worn.detail))
+	var item_label := _label(heading, 14, InteriorSkin.COL_INK)
+	item_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.add_child(item_label)
+	var summary := str(record.get("summary", "")).strip_edges()
+	if not summary.is_empty():
+		var description := _label(summary, 13, InteriorSkin.COL_SEPIA)
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		details.add_child(description)
 	var count := maxi(1, int(item.get("count", 1)))
 	if count > 1:
 		row.add_child(_label("×%d" % count, 12, InteriorSkin.COL_SEPIA))

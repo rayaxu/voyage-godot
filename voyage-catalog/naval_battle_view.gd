@@ -38,12 +38,8 @@ const BADGE_DIGITS := [
 static var _wave_tile: Texture2D
 # Corners share edges at the chart projection's 0.87 row step.
 const HEX_CORNERS := [
-	Vector2(0.5, 0.29), Vector2(0, 0.58), Vector2(-0.5, 0.29),
-	Vector2(-0.5, -0.29), Vector2(0, -0.58), Vector2(0.5, -0.29),
-]
-const HEX_EDGE_NEIGHBORS := [
-	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0),
-	Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0),
+	Vector2(-0.289,-0.5),Vector2(0.289,-0.5),Vector2(0.578,0),
+	Vector2(0.289,0.5),Vector2(-0.289,0.5),Vector2(-0.578,0),
 ]
 
 enum CommandPage { ROOT, MOVE, ATTACK, INFORMATION, TACTICS }
@@ -350,6 +346,7 @@ func _populate_orders(orders: GridContainer, page: CommandPage) -> void:
 		if retreat == null:
 			retreat = _tactile_button("retreat", "全速撤退")
 			retreat.disabled = true
+			retreat.focus_mode = Control.FOCUS_NONE
 			retreat.tooltip_text = "旗舰到达战场边缘后可撤退"
 			orders.add_child(retreat)
 		orders.move_child(retreat, 0)
@@ -367,13 +364,39 @@ func _add_attack_placeholders(orders: GridContainer) -> void:
 		if not has_target:
 			var unavailable := _tactile_button(id, labels[id])
 			unavailable.disabled = true
+			unavailable.focus_mode = Control.FOCUS_NONE
 			orders.add_child(unavailable)
 
 
+# Both battle engines supply a reason. Some names (surrender, flagship_sunk)
+# can mean opposite outcomes, so always interpret them from the player's side.
+static func settlement_text(state: Dictionary) -> String:
+	var reason: String = state.get("resolution", "")
+	match state.result:
+		"win":
+			match reason:
+				"enemy_escaped", "enemy_withdrew": return "敌方旗舰已撤离"
+				"admiral_duel": return "单挑获胜，敌军投降"
+				"flagship_sunk": return "敌方旗舰沉没"
+				"surrender", "enemy_surrendered":
+					if state.get("enemy", {}).get("hull", 1) <= 0:
+						return "敌方旗舰沉没，余舰投降"
+					return "敌军已投降"
+			return "我方获胜"
+		"loss":
+			match reason:
+				"admiral_duel", "duel_loss": return "单挑落败，我军投降"
+				"flagship_sunk": return "我方旗舰沉没"
+				"flagship_boarded", "flagship_disabled": return "我方旗舰已失去战力"
+				"surrender": return "我军已投降"
+			return "我方战败"
+		"retreat": return "我方舰队已撤离"
+		"draw": return "日落休战" if reason == "sunset" else "双方休战"
+	return state.get("log", "")
+
+
 func _add_settlement(parent: Control, offer: bool, tint: Color) -> void:
-	var outcomes := {"win": "敌方舰队已失去战力", "loss": "你的旗舰已失去战力",
-		"retreat": "舰队撤出战场", "draw": "日落休战"}
-	var outcome := _add_label(parent, "BattleOutcome", outcomes.get(_state.result, _state.log), 18, tint)
+	var outcome := _add_label(parent, "BattleOutcome", settlement_text(_state), 18, tint)
 	outcome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if offer:
 		parent.add_child(_command_button("fleet_finish", "确认海战结算", true))
@@ -682,7 +705,7 @@ func _focus_cell() -> Vector2i:
 func _layout_view() -> Vector2i:
 	var center := _focus_cell()
 	var side := float(VIEW_RADIUS * 2 + 1)
-	var span := Vector2(side, side * 0.87)
+	var span := Vector2(side * 0.87, side)
 	var anchor := _project_cell(center, Vector2.ZERO, 1.0)
 	if not _direct_commands:
 		# Keep both fleets and their current destinations visible at the same zoom.
@@ -769,7 +792,7 @@ func _draw_direct_grid() -> void:
 			_map.draw_colored_polygon(hex, CHART_HEX)
 			for edge in hex.size():
 				# Draw shared edges once so their translucent strokes stay even.
-				var neighbor := cell + Vector2i(HEX_EDGE_NEIGHBORS[edge])
+				var neighbor := Battle.Tactics.step(cell,edge)
 				if edge >= 3 and window.has_point(neighbor) and _on_chart(neighbor):
 					continue
 				grid.append(hex[edge])
@@ -799,7 +822,7 @@ func _ship_art(ship: Dictionary, fallback: Texture2D) -> Texture2D:
 
 
 func _draws_as_ship(ship: Dictionary) -> bool:
-	return not _state.fleet_mode or ship.hull > 0
+	return not _state.fleet_mode or (ship.hull > 0 and not ship.get("escaped",false))
 
 
 ## Switch the board's sea tile (calm / wave / reef / storm).
@@ -833,7 +856,7 @@ func _sea_texture() -> Texture2D:
 
 
 func _project_cell(cell: Vector2i, origin: Vector2, scale_factor: float) -> Vector2:
-	return origin + Vector2(cell.x + cell.y * 0.5, cell.y * 0.87) * scale_factor
+	return origin + Vector2(cell.x * 0.8660254,cell.y+0.5*(cell.x&1)) * scale_factor
 
 
 func _draw_ship(cell: Vector2i, origin: Vector2, scale_factor: float, art: Texture2D,

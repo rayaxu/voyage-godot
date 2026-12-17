@@ -79,6 +79,12 @@ static func story_art(id: String) -> Texture2D:
 
 
 static func for_officer(officer: Dictionary) -> Texture2D:
+	var slot:=int(officer.get("portrait_slot",-1))
+	if slot>=0 and slot<28 and str(officer.get("id","")).begins_with("guild_"):
+		var face:=AtlasTexture.new()
+		face.atlas=preload("res://art/officers/guild_senior.png")
+		face.region=Rect2((slot%5)*40,floori(slot/5.0)*48,40,48)
+		return face
 	var record := int(officer.get("md_record", -1))
 	if record >= 0 and officer.get("id", "") == "md_random_%03d" % record:
 		var code := int(officer.get("face_code", -1))
@@ -116,8 +122,27 @@ static func has_speaker(person: String) -> bool:
 	return person.strip_edges() not in NON_SPEAKERS
 
 
+const EAST_FACES := {"许栋":"xu_dong","周恪":"zhou_ke","陈老五":"chen_laowu","林致远":"lin_zhiyuan","巴尔加斯":"vargas"}
+static var _east_faces := {}
+
+static func _east_portrait(id:String)->Texture2D:
+	if not _east_faces.has(id):
+		var drawing:Dictionary=preload("res://data/east_cast.json").data[id]
+		var inks:=PackedColorArray()
+		for tone in drawing.portrait_palette.split(" "):inks.append(Color(tone))
+		var picture:=Image.create_empty(40,48,false,Image.FORMAT_RGBA8)
+		for y in 48:
+			var row:String=drawing.portrait[y]
+			for x in 40:
+				picture.set_pixel(x,y,inks["0123456789abcdef".find(row[x])])
+		_east_faces[id]=ImageTexture.create_from_image(picture)
+	return _east_faces[id]
+
 static func for_person(person: String, captain_id := "", region := "") -> Texture2D:
 	person = person.strip_edges()
+	if EAST_FACES.has(person):return _east_portrait(EAST_FACES[person])
+	if person in ["李光缙","浦野新八郎","新八郎"]: return Profiles.portrait("ming" if person=="李光缙" else "urano")
+	if person in ["阿澄","李寓西"]: return load("res://art/portraits_npc/resident_0%d.png" % (2 if person=="阿澄" else 3))
 	if not has_speaker(person):
 		return null
 	var identity: String = STORY_IDENTITIES.get(person, "")
@@ -150,7 +175,13 @@ static func facility_host_name(facility_key: String, region := "") -> String:
 
 
 static func is_portrait(texture: Texture2D) -> bool:
-	return texture != null and texture.get_size() == Vector2(SIZE)
+	if texture == null: return false
+	if texture.get_size() == Vector2(SIZE): return true
+	# The two new captains and their starting accountants have their own
+	# square close-ups. Keep rejecting sheets, icons and placeholder art.
+	return texture.get_size() == Vector2(72,72) and texture.resource_path in [
+		"res://art/captains/ming.png", "res://art/captains/urano.png",
+		"res://art/portraits_npc/resident_02.png", "res://art/portraits_npc/resident_03.png"]
 
 
 static func _npc_art(identity: String, region: String) -> Texture2D:

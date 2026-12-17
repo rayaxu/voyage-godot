@@ -11,7 +11,7 @@ func _initialize() -> void:
 	var game := Game.new()
 	game.start_ernst()
 	var ernst := game.ernst
-	qa.verify("ernst", ernst, DATA.data, MAP.data, Vector4i(21, 139, 20, 125))
+	qa.verify("ernst", ernst, DATA.data, MAP.data, Vector4i(22, 143, 21, 129))
 
 	ernst.scene = "contract"
 	ernst.page = 0

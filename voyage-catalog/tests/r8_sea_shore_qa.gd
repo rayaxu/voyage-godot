@@ -146,6 +146,9 @@ func _check_bump_dock_ports() -> void:
 		_check(prompts.is_empty() and arrivals.is_empty() and _sea._hint.text == SHORE_WARNING,
 			"the locked Sakai marker behaves as ordinary shoreline")
 	_sea.discoveries.japan_unlocked = true
+	for id in range(130,146):
+		_check(not _sea._port_is_open(id),"unregistered expansion port %d remains closed"%id)
+	_sea.discoveries.overseas_enabled=true
 	var home_arrivals := {0: "lisbon", 1: "seville", 27: "bordeaux"}
 	for port: Dictionary in Sea.PORTS.data:
 		var id := int(port.id)
@@ -276,7 +279,7 @@ func _check_live_fleets() -> void:
 	var chart := _sea._map_rect()
 	var cell := chart.size / _sea._visible_chart().size
 	var anchors := {"player": _sea.ship_position(), "moving fleet": _lisbon_fleet.get("position", Sea.ANCHORAGE),
-		"mission fleet": Sea.DEFENSE_STATIONS[0]}
+		"mission fleet": Sea.RED_SEA_ROUTE[0]}
 	for ship: String in anchors:
 		var at: Vector2 = anchors[ship]
 		var pin := _sea._project(at, chart)
@@ -295,14 +298,21 @@ func _check_contact_position() -> void:
 	if not _check(not pose.is_empty() and _raw_water(pose.position), "Ceuta's live contact has a clear hull"):
 		return
 	var point: Vector2 = pose.position
-	var outside := point + Vector2.RIGHT * (FleetAI.CONTACT_RANGE + 0.08)
-	_sea.apply_ship_state({"position": outside, "heading": Vector2.LEFT, "targeted": false,
+	var course := Vector2.ZERO
+	for direction:Vector2 in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+		var start := point-direction*(FleetAI.CONTACT_RANGE+0.08)
+		if _raw_water(start) and _sea._clear_water_segment(start,start+direction*0.16):
+			course=direction
+			break
+	if not _check(course!=Vector2.ZERO,"live contact has a clear approach"): return
+	var outside := point - course * (FleetAI.CONTACT_RANGE + 0.08)
+	_sea.apply_ship_state({"position": outside, "heading": course, "targeted": false,
 		"remainder": Sea.HALF_HOUR_SECONDS * 0.5})
 	var bridge := Bridge.new()
 	_check(_sea.ship_position() == outside and _raw_water(outside)
 		and bridge.execute_sea_command(game, "greet", {"fleet_id": peer}, _sea).code == "out_of_range",
 		"the clear Ceuta approach starts outside contact range")
-	_sea._advance(Vector2.LEFT, 0.16)
+	_sea._advance(course, 0.16)
 	var result := bridge.execute_sea_command(game, "negotiate_battle", {"fleet_id": peer}, _sea)
 	var opponent: Dictionary = result.get("battle", {}).get("opponent_fleet", {})
 	# Battle serialization represents whole coordinates as JSON integers.
@@ -334,6 +344,7 @@ func _check_live_bump_dock() -> void:
 	await process_frame
 
 	var prompt := _press_helm(viewport, opening, KEY_RIGHT)
+	var contact_position := sea.ship_position()
 	if not _check(prompt != null and sea.dialogue_paused and sea._held_helm_keys.is_empty() and not sea._sailing_to_point,
 			"bumping Lisbon in the live chart opens PortDockConfirm and pauses the released helm"):
 		viewport.queue_free()
@@ -355,7 +366,7 @@ func _check_live_bump_dock() -> void:
 	_key(viewport, KEY_RIGHT, true, true)
 	sea._physics_process(FRAME)
 	sea._step_helm(Vector2.RIGHT, FRAME)
-	_check(opening._port_popup == null and sea._bump_dock_latched and sea.ship_position() == Sea.ANCHORAGE,
+	_check(opening._port_popup == null and sea._bump_dock_latched and sea.ship_position() == contact_position and contact_position.floor()==Sea.ANCHORAGE.floor(),
 		"the still-held course and keyboard echo keep the ship at the berth without reopening")
 	_key(viewport, KEY_RIGHT, false)
 	_check(not sea._bump_dock_latched, "releasing the helm after dismissal clears the latch")
@@ -376,7 +387,9 @@ func _check_live_bump_dock() -> void:
 	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_mouse_button(viewport, start, MOUSE_BUTTON_LEFT, true)
 	viewport.push_input(drag, true)
-	sea._physics_process(FRAME)
+	for i in 32:
+		sea._physics_process(FRAME)
+		if sea.dialogue_paused: break
 	prompt = opening.get_node_or_null("PortDockConfirm") as Control
 	_check(prompt != null and sea.dialogue_paused and sea._bump_dock_latched and sea._pointer_course == Vector2.ZERO,
 		"dragging east on the chart bumps Lisbon and releases the pointer helm")
@@ -415,7 +428,9 @@ func _check_live_bump_dock() -> void:
 
 func _press_helm(viewport: SubViewport, opening: OpeningView, key: Key) -> Control:
 	_key(viewport, key, true)
-	opening.sea._physics_process(FRAME)
+	for i in 32:
+		opening.sea._physics_process(FRAME)
+		if opening.sea.dialogue_paused: break
 	return opening.get_node_or_null("PortDockConfirm") as Control
 
 

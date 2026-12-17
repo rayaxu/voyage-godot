@@ -1,0 +1,9 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+[57, 48] -> 48 frames 20232 seam 1 initial true fallback 0 (1896.817, 541.4333)
+[48, 57] -> 57 frames 21072 seam 1 initial true fallback 0 (76.66666, 402.5833)
+[0, 44] -> 44 frames 17360 seam 1 initial true fallback 0 (1816.417, 500.0833)
+[44, 0] -> 0 frames 18480 seam 1 initial true fallback 0 (118.3667, 358.2167)
+[52, 59] -> 59 frames 23528 seam 1 initial true fallback 0 (162.9333, 598.9167)
+[59, 52] -> 52 frames 21688 seam 1 initial true fallback 0 (2064.633, 724.7)
+MERIDIAN_OK six automatic crossings, fixed weather

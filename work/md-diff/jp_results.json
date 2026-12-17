@@ -1,0 +1,325 @@
+{
+  "date": "2026-12-13",
+  "godot": "4.5.2",
+  "md_jp_crc32": "E040F0DA",
+  "notes": "JP_FOLLOWUP.md",
+  "calls": {
+    "compare_jp_rules": {
+      "speed": [
+        1606,
+        0
+      ],
+      "weather": [
+        2400,
+        0
+      ],
+      "rations": [
+        1200,
+        0
+      ],
+      "prices": [
+        6148,
+        0
+      ],
+      "bids": [
+        3540,
+        0
+      ],
+      "repairs": [
+        500,
+        0
+      ],
+      "investment": [
+        1400,
+        0
+      ],
+      "training": [
+        500,
+        0
+      ],
+      "duels": [
+        1260,
+        0
+      ],
+      "discovery": [
+        1000,
+        0
+      ],
+      "orders": [
+        968,
+        0
+      ],
+      "hazards": [
+        1800,
+        0
+      ],
+      "dial": [
+        183,
+        0
+      ],
+      "checkout": [
+        1774,
+        0
+      ],
+      "months": [
+        12,
+        0
+      ],
+      "battle_growth": [
+        800,
+        0
+      ]
+    },
+    "compare_follow": {
+      "order": [
+        420,
+        0
+      ],
+      "target": [
+        720,
+        0
+      ],
+      "plan": [
+        360,
+        0
+      ],
+      "result": [
+        256,
+        0
+      ],
+      "bonus": [
+        200,
+        0
+      ],
+      "motion": [
+        4096,
+        0
+      ],
+      "report": [
+        808,
+        0
+      ],
+      "fire": [
+        800,
+        0
+      ],
+      "board": [
+        800,
+        0
+      ],
+      "reputation": [
+        1400,
+        0
+      ],
+      "voyage": [
+        2048,
+        0
+      ],
+      "coast": [
+        1000,
+        0
+      ],
+      "battery": [
+        160,
+        0
+      ],
+      "pending": [
+        128,
+        0
+      ],
+      "assist": [
+        84,
+        0
+      ],
+      "cadence": [
+        384,
+        0
+      ],
+      "loot": [
+        1044,
+        0
+      ]
+    }
+  },
+  "frames": [
+    {
+      "direction": "N",
+      "count": 360,
+      "ticks": 45,
+      "tick_diff": 0,
+      "steps": 40,
+      "motion_diff": 0,
+      "speed_diff": 0,
+      "frame_diff": 16,
+      "first_frame": 8
+    },
+    {
+      "direction": "NE",
+      "count": 360,
+      "ticks": 44,
+      "tick_diff": 0,
+      "steps": 25,
+      "motion_diff": 0,
+      "speed_diff": 0,
+      "frame_diff": 26,
+      "first_frame": 8
+    },
+    {
+      "direction": "E",
+      "count": 360,
+      "ticks": 0,
+      "tick_diff": 0,
+      "steps": 0,
+      "motion_diff": 0,
+      "speed_diff": 0,
+      "frame_diff": 0,
+      "first_frame": 0
+    },
+    {
+      "direction": "SE",
+      "count": 360,
+      "ticks": 45,
+      "tick_diff": 0,
+      "steps": 12,
+      "motion_diff": 0,
+      "speed_diff": 0,
+      "frame_diff": 8,
+      "first_frame": 8
+    },
+    {
+      "direction": "S",
+      "count": 360,
+      "ticks": 45,
+      "tick_diff": 0,
+      "steps": 45,
+      "motion_diff": 0,
+      "speed_diff": 0,
+      "frame_diff": 27,
+      "first_frame": 8
+    },
+    {
+      "direction": "SW",
+      "count": 360,
+      "ticks": 44,
+      "tick_diff": 0,
+      "steps": 44,
+      "motion_diff": 0,
+      "speed_diff": 0,
+      "frame_diff": 337,
+      "first_frame": 8
+    },
+    {
+      "direction": "W",
+      "count": 360,
+      "ticks": 44,
+      "tick_diff": 0,
+      "steps": 44,
+      "motion_diff": 0,
+      "speed_diff": 0,
+      "frame_diff": 279,
+      "first_frame": 8
+    },
+    {
+      "direction": "NW",
+      "count": 360,
+      "ticks": 44,
+      "tick_diff": 0,
+      "steps": 44,
+      "motion_diff": 0,
+      "speed_diff": 0,
+      "frame_diff": 318,
+      "first_frame": 8
+    }
+  ],
+  "campaigns": {
+    "joao": {
+      "segmented": true,
+      "days": 2481,
+      "ending_reload": true,
+      "logs": {
+        "joao": "6c62cf3f25622c3071a7a40ecb6bb7feb9339072d3af8d4435d15ab9556cfcf4",
+        "leg5": "45852256373204b05aaf7c34055435c4445526abd7865aae195ef8032bb6b647",
+        "leg6": "c40dae52098ebeda80e1c8938a02e1c7f82b5ba417328628152147908f913eb5",
+        "leg7": "7f6e405db8b96b987e6f4fabd4335b23b1586bb0badef510fae5420587540a83",
+        "leg8": "acf1241ac860e45850196e15830ed0c716d3ce561cbd6b8d0e44913b6e44b911",
+        "leg10": "1b9e14a8f96b53d3e14da4bd9245f95087105eb6e79ab3ba53176ee1e9b6d7e8",
+        "leg27": "b27824772f1d3b5fdf342a1fd9d15f48d27374ec8a21b2ac1d14813832e2a7bb"
+      },
+      "terminal": "0c62f1e7cf2d5e8c1452d065e3f9c6d0a1f6f46f9c0fd0e4f9bef11f9e27a094"
+    },
+    "ali": {
+      "segmented": false,
+      "days": 12478,
+      "ending_reload": true,
+      "logs": {
+        "ali": "90dc4bc42d993c8bf0a40f161b46cf334b7fb198e103da305136c6b7c82e3a2a"
+      },
+      "terminal": "6ad2db57b45843edf4bccd3eac89e4c6d198369c7ca3b70880577cb0d6262350"
+    },
+    "catalina": {
+      "segmented": false,
+      "days": 659,
+      "ending_reload": true,
+      "logs": {
+        "catalina": "54d97e561b1637727b863ed6cc900fc1697faf4634dc866096d7ae87abb320de"
+      },
+      "terminal": "e7e46da26794b49de4a310a4a56d32fae1ba5b850dec8dfe03e21d5e77193211"
+    },
+    "otto": {
+      "segmented": false,
+      "days": 2958,
+      "ending_reload": true,
+      "logs": {
+        "otto": "09964ac993146775d5d8bcbb958378efca63ef2f64293b482c46b37d67594f1d"
+      },
+      "terminal": "b398ba3a451288294daf505958070a74c8d30774144f6e2a4227e988c88de5a6"
+    },
+    "ernst": {
+      "segmented": false,
+      "days": 1287,
+      "ending_reload": true,
+      "logs": {
+        "ernst": "38d36736aeba308779de2ce5c8cee0b56013548413083bbb557d18ed8b34d131"
+      },
+      "terminal": "ff64366191b2c7a40ec80f757f8c8741d39eb69a34415f13aad3a3de84efd098"
+    },
+    "pietro": {
+      "segmented": false,
+      "days": 1276,
+      "ending_reload": true,
+      "logs": {
+        "pietro": "bb713844ec361c285efaecc79c0969b9eaac9f248158a18be6c8ec85f96964d1"
+      },
+      "terminal": "d8cfe3047f5d584d0a94805a91f544e8648e725b7c6ee4a8279587eca8cc3b45"
+    }
+  },
+  "independent_frame_test_passed": false,
+  "enemy_turns": "completed 24 enemy turns, errors 0",
+  "collector_samples": [
+    "collector 0 reports 98",
+    "collector 34 reports 98",
+    "collector 18 reports 98",
+    "collector 9 reports 98",
+    "collector 27 reports 98"
+  ],
+  "verification": {
+    "compare_jp_rules": "61de780490fa2c4513fc4429c519c9cda1afcb0d62944063781b54a2d4a5f954",
+    "compare_follow": "39d4a24ab326a17f7c96f302739e64629c18977833f43b3042934a87e22187bc",
+    "compare_frames": "e033bf6a1bf6b9b4b3fca2fffacab7b49654d6a1d2e6dfa4b020764272230c09",
+    "compare_turns": "63bd7fec4c3e455baeb41fa44f1326a658c73ef457a36053be4387069963bdf7",
+    "jp_story_gates": "7189db48519382516619a1885b57a31c799b7bc6766bd7eb6d3e2876dfc6e79e",
+    "jp_live_followup": "32e6d7deb54dd1564eb9a44c8de8079960b233c1a107fc7244f136832612aa09",
+    "jp_report_actions": "8b64d464a7f8892fe67d602feedac3bebd54fae3967b6c7be90379f34ff22095",
+    "uw2_m3_sea_qa": "bdc9c08f45de41c01eaa1007b2f6076d0ccd893e829ed179fc4f8f8ca0d08c34",
+    "uw2_m4_m5_qa": "1496d280d9a3a311e3c60b0e7642e2d9b3bff56b9702241181366863777e1362",
+    "r8_live_fleets_qa": "3ad2bdf941c461afeb799c1f495919c37dc1a34ca6a0e7b1f0199d68789ff888",
+    "r12_joao_campaign_gates_qa": "0a387a28ece51b12a8a873d1a64bbcd07af2e599d7f2401f5f652eca9942dbcb",
+    "jp_sailing_integration": "f1d0a9b2dc9d7a0672a77db7035416a116feea8bcbc9bf72103c0adfc985856a",
+    "gamepad_qa": "ca7b548d1af7ef6144b8a9f876911e9fff9e2d74f4bfc92793b128d6f4f7f3c4",
+    "r8_sea_shore_qa": "e30d18b09eaf52a4abc3129c823901f6ee7e940ba4a5f8953d1c37f43d55a59f",
+    "discovery_qa": "0e370692f44d99e6c0879ee19750614dc42754f11c5ee3cf6362ceff5d3a46df",
+    "six_line_save_qa": "a3c798f575141df1273322666979dda63564cbbe0646b1e1aa46b1ec403df065",
+    "story_playthrough_qa": "89036056eac3a2e8a691eaa83d1d49346f6db5966f04aee1fd83d8db9aa38330",
+    "leg26": "de7d39e210b5d1a5aefacba9ee2bb5efb6af03d0ef58fdf2043980eb9e59463e"
+  }
+}

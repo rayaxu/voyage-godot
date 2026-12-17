@@ -59,6 +59,7 @@ const SEA_MESSAGES := {
 
 class LiveSession extends RefCounted:
 	var weather_model: WeakRef
+	var captain_id: String
 	var sea_node: WeakRef
 	var world: World
 	var revision := 0
@@ -163,11 +164,13 @@ func sync_from_legacy(game: Opening, sea_node: SeaMap = null) -> LiveWorld:
 
 func _session(game: Opening) -> LiveSession:
 	var live: LiveSession = game.get_meta(SESSION_META, null) if game.has_meta(SESSION_META) else null
-	if live == null or live.weather_model.get_ref() != game.sailing_weather or live.world.captain_id != game.captain_id \
+	if live == null or live.weather_model.get_ref() != game.sailing_weather or live.captain_id != game.captain_id \
 			or live.world.elapsed_days > game._bank_elapsed_days:
 		live = LiveSession.new()
 		live.weather_model = weakref(game.sailing_weather)
-		live.world = NewGame.create(game.captain_id, int(game.sailing_weather.seed))
+		live.captain_id = game.captain_id
+		var template := game.captain_id if NewGame.STARTS.has(game.captain_id) else "joao"
+		live.world = NewGame.create(template, int(game.sailing_weather.seed))
 		live.world.elapsed_days = game._bank_elapsed_days
 		game.set_meta(SESSION_META, live)
 	live.world.elapsed_days = game._bank_elapsed_days
@@ -191,8 +194,8 @@ static func _read_economy(game: Opening, state: World) -> void:
 			port.price_indices.append(50 + indices[10 * port_id + group])
 		state.ports[str(port_id)] = port
 	state.relations = game.diplomacy._relations.duplicate(true)
-	for nation in World.NATION_COUNT:
-		state.nations.append({"id": nation, "name": AI.FLAG_NAMES[nation], "standing": game.diplomacy.standing(nation)})
+	for nation in state.relations.size():
+		state.nations.append({"id": nation, "name": Opening.Court.country_name(nation), "standing": game.diplomacy.standing(nation)})
 	Economy.recompute_nations(state)
 
 
@@ -237,6 +240,10 @@ static func _read_officers(game: Opening, state: World, template: Dictionary) ->
 			officer.role = "story"
 			officer.vessel_id = ""
 	var admiral := Voyage.admiral(state)
+	if admiral.is_empty():
+		admiral = template["md_crew_000"].duplicate(true)
+		admiral.id = state.admiral_id()
+		state.officers[admiral.id] = admiral
 	admiral.merge({"name": game.captain_name, "role": "admiral", "vessel_id": state.flagship_id,
 		"skills": Opening.ADMIRAL_SKILLS[game.captain_id], "nation": state.nation_id, "wage": 0,
 		"navigation_xp": game.voyage_experience.navigation_xp, "combat_xp": game.voyage_experience.combat_xp}, true)
@@ -277,8 +284,9 @@ static func _read_reformed_commanders(game: Opening, state: World) -> void:
 static func _read_sea(game: Opening, state: World, live: LiveSession) -> void:
 	var sea := Voyage.voyage_data(state, true)
 	var helm: SeaMap = live.sea_node.get_ref() if live.sea_node != null else null
-	var berth: Array = Catalog.HARBORS.data[NewGame.STARTS[state.captain_id].port if state.port_id == -1 else state.port_id].berth
-	var at := Voyage.point(berth)
+	var default_home := int(Opening.Court.CAPITALS.find_key(game.country_id))
+	var home: int = NewGame.STARTS.get(state.captain_id,{}).get("port",default_home)
+	var at := Opening.Harbors.berth(home if state.port_id == -1 else state.port_id)
 	if state.port_id == -1:
 		if helm != null:
 			live.position = helm.ship_position()
@@ -292,10 +300,16 @@ static func _read_sea(game: Opening, state: World, live: LiveSession) -> void:
 		sea.sail_level = Voyage.ANCHORED
 	_set_position(state, at)
 	sea.days_at_sea = maxi(1, game._sea_days - game._departure_day + 1)
+	sea.departure_port=int(game.merchant_realm.state.departure)
+	sea.return_port=int(game.merchant_realm.state.get("return_port",-1))
 	var health: Dictionary = sea.get("health", {})
 	health.merge(game.sea_health.save_state(), true)
 	sea.health = health
 	var crew: Dictionary = sea.get("crew", {})
+	for vessel: Dictionary in state.ships:
+		var condition: Dictionary = crew.get(vessel.id, {})
+		condition.morale = int(game.crew_morale.get(vessel.id, 100))
+		crew[vessel.id] = condition
 	if not state.flagship_id.is_empty():
 		var flagship: Dictionary = crew.get(state.flagship_id, {})
 		flagship.shortage = game._shortage_progress
@@ -317,6 +331,7 @@ static func _read_sea(game: Opening, state: World, live: LiveSession) -> void:
 		condition = "fog"
 	sea.weather = {"sector": Opening.SailingWeather.sector(at), "month": Clock.calendar_date(state).y,
 		"direction": weather.direction, "strength": weather.strength, "condition": condition, "warning": warning}
+	if weather.signal_ready and condition=="storm":sea.weather.signal_ready=true
 	if weather.period >= 0:
 		sea.weather.period = weather.period
 	var rng: Dictionary = sea.get("rng", {})
@@ -353,9 +368,10 @@ static func _read_discoveries(game: Opening, state: World, template: Dictionary,
 		if id in saved.reports:
 			data.reported[key] = true
 	data.erase("landing")
-	if state.port_id == -1 and (game.camp_cell != Opening.NO_CAMP or saved.village >= 0):
+	var core_village: bool = saved.village >= 0 and not Ledger.Expedition.VILLAGE_ROWS.has(int(saved.village))
+	if state.port_id == -1 and (game.camp_cell != Opening.NO_CAMP or core_village):
 		var cell := game.camp_cell
-		if saved.village >= 0:
+		if core_village:
 			var site := Voyage.village(int(saved.village))
 			cell = Vector2i(int(site.x), int(site.y))
 		data.landing = {"origin": state.position.duplicate(), "position": [cell.x, cell.y],
@@ -434,12 +450,29 @@ func sync_back_to_legacy(game: Opening, state: World) -> bool:
 	if game.bank_account != state.bank_balance or (game._bank_coins == 100) != state.bank_counter_encoding:
 		game._set_bank_account(state.bank_balance, state.bank_counter_encoding)
 	game.inventory = inventory
-	game.economy._ports = economy.ports
+	var previous_ports: Dictionary = before.economy.get("ports",{})
+	for id in economy.ports:
+		var old: Dictionary = previous_ports.get(str(id),game.economy._baseline[id])
+		var current: Dictionary = game.economy._ports[id]
+		var projected: Dictionary = economy.ports[id]
+		if current.owner != old.owner:
+			projected.owner = current.owner
+			projected.shares = current.shares
+		game.economy._ports[id] = projected
 	game.economy.trade_fame = state.fame.trade
+	var expansion_rates := game.market_rates._indices.slice(economy.rates.size())
 	game.market_rates._indices = economy.rates
+	game.market_rates._indices.append_array(expansion_rates)
 	game.market_rates.rng_state = state.rng.market
-	game.diplomacy._relations = state.relations.duplicate(true)
-	game.diplomacy._standing = economy.standing
+	for first in state.relations.size():
+		for second in first:
+			var delta := int(state.relations[first][second])-int(before.diplomacy.relations[first][second])
+			if delta != 0:
+				game.diplomacy._change_relation(first,second,delta)
+	for nation in Opening.Court.COUNTRY_IDS:
+		var delta := int(economy.standing[nation])-int(before.diplomacy.standing[nation])
+		if delta != 0:
+			game.diplomacy.adjust_merchant_standing(nation,delta)
 	if bool(state.flags.get("pirate_colors", false)) != (game.fleet_flag() == World.NEUTRAL):
 		game.diplomacy.pirate_flag = bool(state.flags.pirate_colors)
 	if state.rank != game._court_rank():
@@ -540,7 +573,22 @@ static func _stage_ledger(game: Opening, state: World) -> Ledger:
 			reports.append(id)
 	var village := int(Voyage.landing(state).get("village_id", -1))
 	var hospitality := int(data.villages.get(str(village), {}).get("hospitality", 0))
+	var before := game.discoveries.export_state()
+	var first_new_port := Ledger.FIRST_VILLAGE_ID + Ledger.VILLAGES.data.size()
+	for id: int in before.sightings:
+		if id >= first_new_port:
+			sightings.append(id)
+	for id: int in before.findings:
+		if Ledger.Expedition.VILLAGE_ROWS.has(id):
+			findings.append(id)
+	for id: int in before.reports:
+		if Ledger.Expedition.VILLAGE_ROWS.has(id):
+			reports.append(id)
+	if state.port_id == -1 and village < 0 and Ledger.Expedition.VILLAGE_ROWS.has(int(before.village)):
+		village = int(before.village)
+		hospitality = int(before.hospitality)
 	var ledger := Ledger.new()
+	ledger.overseas_enabled = game.discoveries.overseas_enabled
 	ledger.japan_unlocked = data.japan_unlocked
 	ledger.changan_locked = data.changan_locked
 	var active := PackedByteArray()
@@ -653,6 +701,9 @@ static func _write_fleet(game: Opening, state: World, fleet: Dictionary, origina
 		if ship.supplies[kind] != old.supplies[kind]:
 			game._set_ship_supply(0, kind, ship.supplies[kind])
 	game._shortage_progress = int(Voyage.crew_condition(state, ship.id).shortage)
+	game.crew_morale.clear()
+	for vessel: Dictionary in state.ships:
+		game.crew_morale[vessel.id] = int(Voyage.crew_condition(state, vessel.id).morale)
 	if fleet.defeated:
 		game.fleet_defeated = true
 	elif state.port_id == -1 and ship.crew == 0:
@@ -680,6 +731,8 @@ static func _write_sea(game: Opening, state: World, before: Dictionary) -> void:
 		weather.strength = wind.strength
 		weather.period = int(sea.weather.get("period", -1))
 		weather.storm = condition == "storm" or warning == "storm"
+		weather.storm_pending = warning == "storm"
+		weather.signal_ready=condition=="storm" and sea.weather.get("signal_ready",false)
 		weather.calm = Opening.SailingWeather.BECALMED if condition == "calm" else int(warning == "calm")
 		weather.fog = Opening.SailingWeather.FOG_ACTIVE if condition == "fog" else int(warning == "fog")
 		if warning != before.weather.get("warning", ""):
@@ -748,6 +801,18 @@ func apply_gamble_delta(game: Opening, delta: int, summary: String) -> String:
 	return notice
 
 
+## Drawing a ledger, including after a load, must not run the fleet simulation.
+func market_visit_context(game: Opening) -> Dictionary:
+	if not game._visit_is_current() or not game.has_meta(SESSION_META):
+		return {}
+	var live: LiveSession = game.get_meta(SESSION_META)
+	var visit := game._active_visit
+	if live.weather_model.get_ref() != game.sailing_weather or live.captain_id != game.captain_id \
+			or visit.slot != Market.SLOT or live.visit_key != [visit.visit_id, visit.port_id, visit.slot, visit.entry_day, visit.entry_tick]:
+		return {}
+	return live.visit_context.duplicate(true)
+
+
 func attempt_market_haggle(game: Opening, is_buy: bool, good_id: int) -> Dictionary:
 	_market_game = weakref(game)
 	var state := sync_from_legacy(game)
@@ -801,7 +866,7 @@ func sea_commands_snapshot(game: Opening, sea_node: SeaMap = null) -> Dictionary
 		ships.append(ship.merged({"index": index, "hold_used": World.occupied_hold(ship),
 			"hold_free": maxi(0, int(ship.hold) - World.occupied_hold(ship)), "watch_crew": Fleet.crew_allocation(state, ship.id)}))
 		for good: String in ship.cargo:
-			cargo_names[good] = Catalog.MARKETS.data.names[int(good)]
+			cargo_names[good] = Catalog.cargo_names[int(good)]
 	var approaches := {}
 	if game.can_contact_fleets():
 		for contact: Dictionary in AI.nearby(state):
@@ -928,7 +993,7 @@ static func _sea_command(game: Opening, state: World, cmd_id: String, payload: D
 				return {"ok": false, "code": "flagship_watch_required"}
 			return moved
 		"jettison":
-			return Commands.jettison_cargo(state, ship_idx, _whole(payload.get("good_id"), 0, Catalog.GOODS_COUNT - 1, -1),
+			return Commands.jettison_cargo(state, ship_idx, _whole(payload.get("good_id"), 0, Catalog.cargo_names.size() - 1, -1),
 				_whole(payload.get("quantity", payload.get("qty")), 1, 2000, 0))
 		"use_sea_item":
 			var item: Variant = payload.get("item", payload.get("item_name", payload.get("item_id", "")))
@@ -997,7 +1062,7 @@ static func _sea_message(result: Dictionary) -> String:
 			return "配给已调整，粮食 %.0f%%、淡水 %.0f%%，可续航 %d 天。" % [result.endurance.food.percent,
 				result.endurance.water.percent, result.endurance.days]
 		"jettisoned":
-			return "已抛弃 %d 单位%s。" % [result.quantity, Catalog.MARKETS.data.names[result.good_id]]
+			return "已抛弃 %d 单位%s。" % [result.quantity, Catalog.cargo_names[result.good_id]]
 		"rested": return "已下锚休整 %d 刻。" % result.ticks
 		"greeted": return "与%s交谈，得知舰队正驶往%s。" % [result.commander_name, result.target_port_name]
 		"supplies_traded": return "已支付 %d 金币，补给已装船。" % result.paid

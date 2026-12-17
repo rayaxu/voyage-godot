@@ -1,0 +1,65 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>海上商会 · 自治港议事厅</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#132e32;color:#f9eaca;font:16px/1.66 'Microsoft YaHei',sans-serif}main{max-width:990px;margin:auto;padding:4vw 4%}header{display:flex;align-items:center;justify-content:space-between}header img{width:19%;max-width:136px}h1,h2{font-family:SimSun,serif;margin:9px 0}h1{font-size:clamp(24px,4vw,38px)}h2{font-size:22px;color:#7d2418}small,footer{color:#deb876}article{margin:19px 0;border:1px solid #b8873c;box-shadow:inset 0 0 0 4px #e5d3aa;padding:14px 4% 24px;background:#fff4d8;color:#36251d}section{display:flex;gap:10px;flex-wrap:wrap}section>*{flex:1;min-width:175px}p{margin:9px 0}button,input,select{font:inherit;padding:8px;border:1px solid #b89b67;border-radius:2px;background:#fff9ec;color:#423020;max-width:100%}button{cursor:pointer;font-size:14px}button:hover,button.on{background:#154446;color:white}button:disabled{opacity:.47;cursor:default;background:#efe4cd;color:#40332b}aside{border-left:3px solid #b58137;padding:6px 12px;background:#f3e3bc;margin:12px 0}strong{color:#99371c}nav{display:flex;flex-wrap:wrap;gap:6px}label{display:block}input,select{width:100%}output{display:block;font-size:15px;color:#095354;margin-top:9px}progress{width:100%;accent-color:#09635a}footer{font-size:13px}</style>
+<main><header><div><small>商会扩展　／　离线规则试算</small><h1>自治港议事厅</h1>海上通行权与商会特许</div><img src="大明海龙旗.svg" alt="东方龙版大明海龙旗"></header><p><a style="color:#ffdc8d" href="海区商报.html">海区商报　→　商会竞争、街谈与聘任</a></p><p><a style="color:#ffdc8d" href="马德拉商馆.html">旧版马德拉商馆　→　同行竞争与隐藏船</a></p><p><a style="color:#ffdc8d" href="海上传闻.html">读一封来自远港的信　→　8 条分支故事与 8 件航海短事</a></p>
+<article><h2>一　卡利卡特的两张收据</h2><p>当季出资方为当地领港行，争议对手是虚构的葡萄牙特许商会。签下参战书会让所属商会与葡萄牙全面敌对。选民间支援仍可促成和谈。</p>
+<div id="stats"></div><aside id="story" aria-live="polite"></aside><nav id="buttons"></nav><p>战果达到 70、互信达到 30，至少完成两类行动可议和。参战方战果达 100 可迫使对方停战。90 天到期停火。同类第二次收益减半，每类最多两次。试算按任务成功计算。</p></article>
+<article><h2>二　选一项本季特许</h2><p>王宫免税证仍可从港区代办。新特许每季只签一项，本页仅预览适用情形。</p><label>季度港务议案<select id="right"><option value="0">联合保船契</option><option value="1">跨港交割权</option></select></label><output id="value"></output></article>
+<article><h2>三　异地订造与交船</h2><section><label>造船地与船型<select id="type"><option value="32000,42">里斯本 · 卡拉克帆船</option><option value="51200,81">雅典 · 威尼斯大型桨帆船</option><option value="12800,71">泉州 · 中式帆船</option><option value="1600,28">长崎 · 关船</option></select></label><label>试填交船所需航日<input type=number min=1 max=365 value=30 id="days"></label></section><output id="cost"></output><p>原船厂初始工业度、柚木报价。额外收船价的 8% 与每日 60 金。此处航日手动指定，游戏内应独立计算可通航路线。</p></article>
+<article><h2>四　银行寄存</h2><label>当前存款<input type=text inputmode=numeric value=5000000 id="balance"></label><output id="interest"></output><p>保留原版计息账户，超出 100 万的本金自动存入不计息的保管账。取款优先动用保管账。原版存档不改动。</p></article>
+<footer>剧本和报价面板彼此独立。本页只在浏览器本地运行，不读取存档。形势、天数与费用均为提案，可反复试玩。</footer></main><script>const jobs=[
+ ["护送商船",20,10,8,"海上保险行愿意出具沿途损失清单，船主们重新开航。"],
+ ["迎战封锁舰队",25,0,10,"封锁松动。对方将领撤回整补，下一次任务由另一位将领接手。"],
+ ["运粮到港",15,10,6,"粮船抵港，当地议事会恢复与中立商会的联络。"],
+ ["交换被扣船员",10,20,5,"双方船主签下交换名单，港口开始讨论停战。"],
+ ["公开双重收费账本",15,20,5,"对手商会的部分出资人退出，愿意接受调停。"]
+]
+function fresh(){return {phase:'offer',side:'',day:0,score:0,trust:0,used:[0,0,0,0,0],msg:'卡利卡特议事会邀请你加入护航。对方商会获得葡萄牙舰队支持，正向已缴费的商船再次征收通行费。'}}
+function ready(s){return s.score>=70&&s.trust>=30&&s.used.filter(Boolean).length>=2}
+function step(s,cmd){
+ s={...s,used:s.used.slice()}
+ if(s.phase==='offer'){
+  if(!['war','aid','pass'].includes(cmd))return s
+  s.side=cmd
+  s.phase=cmd==='pass'?'out':'live'
+  s.msg=cmd==='war'?'葡萄牙全境暂时敌对。分舰队改道，敌港订单托管。':'选择民间支援。仍可进入葡萄牙港口，不得主动参战。'
+  if(cmd==='pass')s.msg='本季不参战。商会继续营业，原国交不变。'
+  return s
+ }
+ if(s.phase!=='live')return s
+ if(cmd==='peace'&&ready(s)){s.phase='peace';s.msg='双方同意恢复通行。葡萄牙临时敌对解除，旧仇与原有通缉保留。获得优先交船权。';return s}
+ if(cmd==='leave'){s.phase='truce';s.msg='退出合同。解除临时敌对，失去本次优先交船权。';return s}
+ if(cmd==='wait'){s.day+=15;s.msg='敌我各自补给，本轮未获额外战果。'}
+ else if(Number.isInteger(cmd)&&jobs[cmd]&&s.used[cmd]<2&&!(s.side==='aid'&&cmd===1)){
+  let [,a,b,d,msg]=jobs[cmd];let scale=s.used[cmd]++?0.5:1
+  s.day+=d;s.score=Math.min(100,s.score+Math.floor(a*scale));s.trust=Math.min(100,s.trust+Math.floor(b*scale));s.msg=msg
+ }else return s
+ if(s.day>=90){s.day=90;s.phase='truce';s.msg='九十日到期，双方暂时停火。无需读档，可恢复交易，未获得胜方条款。'}
+ else if(s.score>=100&&s.side==='war'){s.phase='win';s.msg='对方撤销封锁，强制停战。葡萄牙临时敌对解除，获得一次船坞代办费减免。'}
+ return s
+}
+function privilege(i){return ['当一艘已付款的新船因封港滞留，合作船厂可接续交付，保留已经完成的工期。需补差价和运输费。','一次普通商会货单可转交给沿途分号或盟友完成。实船交接，原合同不再重复结算。'][i]}
+function ship(price,days){return price+Math.ceil(price*0.08)+days*60}
+function bank(amount){let a=BigInt(amount),b=a>1000000n?1000000n:a;return a+(b*3n/100n>1000000n-b?1000000n-b:b*3n/100n)}
+let s=fresh();const el=id=>document.getElementById(id),fmt=v=>v.toLocaleString('zh-CN')
+function draw(){
+ el('stats').innerHTML='<strong>第 '+s.day+' 日　·　'+(s.phase==='live'&&s.side==='war'?'葡萄牙全面敌对':s.phase==='offer'?'待签约':s.phase==='live'?'民间支援':'本轮结束')+'</strong><section><div>战果 '+s.score+' / 100<progress value="'+s.score+'" max="100"></progress></div><div>互信 '+s.trust+' / 100<progress value="'+s.trust+'" max="100"></progress></div></section>'
+ el('story').textContent=s.msg
+ let panel=el('buttons');panel.replaceChildren()
+ const add=(cmd,label,disabled=false,hi=false)=>{let b=document.createElement('button');b.textContent=label;b.className=hi?'on':'';b.disabled=disabled;b.onclick=()=>{s=cmd==='reset'?fresh():step(s,cmd);draw()};panel.append(b)}
+ if(s.phase==='offer'){add('war','签署参战书',false,true);add('aid','民间支援');add('pass','拒绝介入')}
+ if(s.phase==='live'){
+  jobs.forEach(([name,a,b,d],i)=>{let scale=s.used[i]?0.5:1;add(i,name+' · '+(s.used[i]===2?'已完成':d+' 日　+'+Math.floor(a*scale)+' / +'+Math.floor(b*scale)),s.used[i]>=2||(s.side==='aid'&&i===1))})
+  add('peace','签署和约',!ready(s),ready(s));add('wait','等候 15 日');add('leave','提前退出')
+ } add('reset','重新试选')
+}
+function update(){
+ const val=(id,low,hi)=>Math.max(low,Math.min(hi,Math.floor(+el(id).value||0)))
+ el('value').textContent=privilege(+el('right').value)
+ let [p,t]=el('type').value.split(',').map(Number),d=val('days',1,365)
+ el('cost').textContent='船价 '+fmt(p)+' 金　代办与交付 '+fmt(ship(p,d)-p)+' 金　总计 '+fmt(ship(p,d))+' 金　工期 '+t+' 日，合计 '+(t+d)+' 日'
+ let str=el('balance').value.trim()
+ el('interest').textContent=/^\d{1,60}$/.test(str)?'一个月后合计 '+fmt(bank(str))+' 金，本月利息 '+fmt(bank(str)-BigInt(str))+' 金。':'请填写非负整数，本页最多演示 60 位。'
+}
+for(let id of ['right','type','days','balance'])el(id).oninput=update
+draw();update()
+</script></html>

@@ -1,0 +1,398 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PASS MD harbor catalog contains all 130 berths
+PASS berth 0 at (118.0, 358.0) fits over water
+PASS berth 1 at (142.0, 374.0) fits over water
+PASS berth 2 at (352.0, 342.0) fits over water
+PASS berth 3 at (194.0, 344.0) fits over water
+PASS berth 4 at (200.0, 374.0) fits over water
+PASS berth 5 at (242.0, 370.0) fits over water
+PASS berth 6 at (180.0, 356.0) fits over water
+PASS berth 7 at (212.0, 328.0) fits over water
+PASS berth 8 at (230.0, 322.0) fits over water
+PASS berth 9 at (238.0, 328.0) fits over water
+PASS berth 10 at (260.0, 350.0) fits over water
+PASS berth 11 at (272.0, 376.0) fits over water
+PASS berth 12 at (194.0, 358.0) fits over water
+PASS berth 13 at (258.0, 320.0) fits over water
+PASS berth 14 at (286.0, 338.0) fits over water
+PASS berth 15 at (330.0, 384.0) fits over water
+PASS berth 16 at (322.0, 366.0) fits over water
+PASS berth 17 at (316.0, 346.0) fits over water
+PASS berth 18 at (356.0, 416.0) fits over water
+PASS berth 19 at (388.0, 410.0) fits over water
+PASS berth 20 at (390.0, 402.0) fits over water
+PASS berth 21 at (378.0, 384.0) fits over water
+PASS berth 22 at (258.0, 404.0) fits over water
+PASS berth 23 at (388.0, 317.0) fits over water
+PASS berth 24 at (408.0, 302.0) fits over water
+PASS berth 25 at (418.0, 342.0) fits over water
+PASS berth 26 at (144.0, 382.0) fits over water
+PASS berth 27 at (170.0, 312.0) fits over water
+PASS berth 28 at (164.0, 296.0) fits over water
+PASS berth 29 at (180.0, 264.0) fits over water
+PASS berth 30 at (158.0, 264.0) fits over water
+PASS berth 31 at (138.0, 252.0) fits over water
+PASS berth 32 at (212.0, 258.0) fits over water
+PASS berth 33 at (218.0, 248.0) fits over water
+PASS berth 34 at (256.0, 230.0) fits over water
+PASS berth 35 at (238.0, 244.0) fits over water
+PASS berth 36 at (242.0, 192.0) fits over water
+PASS berth 37 at (296.0, 196.0) fits over water
+PASS berth 38 at (244.0, 240.0) fits over water
+PASS berth 39 at (288.0, 238.0) fits over water
+PASS berth 40 at (320.0, 218.0) fits over water
+PASS berth 41 at (208.0, 192.0) fits over water
+PASS berth 42 at (1902.0, 587.0) fits over water
+PASS berth 43 at (1850.0, 592.0) fits over water
+PASS berth 44 at (1816.0, 500.0) fits over water
+PASS berth 45 at (1920.0, 584.0) fits over water
+PASS berth 46 at (1828.0, 602.0) fits over water
+PASS berth 47 at (1824.0, 596.0) fits over water
+PASS berth 48 at (1896.0, 541.0) fits over water
+PASS berth 49 at (1738.0, 531.0) fits over water
+PASS berth 50 at (1850.0, 543.0) fits over water
+PASS berth 51 at (1768.0, 566.0) fits over water
+PASS berth 52 at (2064.0, 724.0) fits over water
+PASS berth 53 at (2034.0, 826.0) fits over water
+PASS berth 54 at (1876.0, 590.0) fits over water
+PASS berth 55 at (1852.0, 528.0) fits over water
+PASS berth 56 at (1998.0, 642.0) fits over water
+PASS berth 57 at (76.0, 402.0) fits over water
+PASS berth 58 at (76.0, 438.0) fits over water
+PASS berth 59 at (162.0, 598.0) fits over water
+PASS berth 60 at (76.0, 548.0) fits over water
+PASS berth 61 at (254.0, 702.0) fits over water
+PASS berth 62 at (68.0, 494.0) fits over water
+PASS berth 63 at (70.0, 538.0) fits over water
+PASS berth 64 at (156.0, 531.0) fits over water
+PASS berth 65 at (148.0, 596.0) fits over water
+PASS berth 66 at (390.0, 762.0) fits over water
+PASS berth 67 at (420.0, 662.0) fits over water
+PASS berth 68 at (456.0, 615.0) fits over water
+PASS berth 69 at (416.0, 670.0) fits over water
+PASS berth 70 at (422.0, 734.0) fits over water
+PASS berth 71 at (402.0, 749.0) fits over water
+PASS berth 72 at (460.0, 540.0) fits over water
+PASS berth 73 at (518.0, 451.0) fits over water
+PASS berth 74 at (428.0, 528.0) fits over water
+PASS berth 75 at (378.0, 428.0) fits over water
+PASS berth 76 at (472.0, 426.0) fits over water
+PASS berth 77 at (414.0, 489.0) fits over water
+PASS berth 78 at (498.0, 458.0) fits over water
+PASS berth 79 at (500.0, 450.0) fits over water
+PASS berth 80 at (534.0, 464.0) fits over water
+PASS berth 81 at (576.0, 460.0) fits over water
+PASS berth 82 at (630.0, 562.0) fits over water
+PASS berth 83 at (658.0, 575.0) fits over water
+PASS berth 84 at (932.0, 651.0) fits over water
+PASS berth 85 at (620.0, 536.0) fits over water
+PASS berth 86 at (784.0, 607.0) fits over water
+PASS berth 87 at (932.0, 622.0) fits over water
+PASS berth 88 at (946.0, 660.0) fits over water
+PASS berth 89 at (932.0, 683.0) fits over water
+PASS berth 90 at (758.0, 604.0) fits over water
+PASS berth 91 at (820.0, 664.0) fits over water
+PASS berth 92 at (626.0, 552.0) fits over water
+PASS berth 93 at (812.0, 628.0) fits over water
+PASS berth 94 at (896.0, 454.0) fits over water
+PASS berth 95 at (864.0, 474.0) fits over water
+PASS berth 96 at (812.0, 484.0) fits over water
+PASS berth 97 at (840.0, 386.0) fits over water
+PASS berth 98 at (994.0, 390.0) fits over water
+PASS berth 99 at (954.0, 402.0) fits over water
+PASS berth 100 at (64.0, 212.0) fits over water
+PASS berth 101 at (276.0, 114.0) fits over water
+PASS berth 102 at (286.0, 862.0) fits over water
+PASS berth 103 at (294.0, 312.0) fits over water
+PASS berth 104 at (474.0, 758.0) fits over water
+PASS berth 105 at (664.0, 60.0) fits over water
+PASS berth 106 at (910.0, 359.0) fits over water
+PASS berth 107 at (930.0, 715.0) fits over water
+PASS berth 108 at (938.0, 579.0) fits over water
+PASS berth 109 at (958.0, 78.0) fits over water
+PASS berth 110 at (1018.0, 334.0) fits over water
+PASS berth 111 at (1030.0, 884.0) fits over water
+PASS berth 112 at (1036.0, 538.0) fits over water
+PASS berth 113 at (1048.0, 686.0) fits over water
+PASS berth 114 at (1160.0, 202.0) fits over water
+PASS berth 115 at (1210.0, 902.0) fits over water
+PASS berth 116 at (1240.0, 740.0) fits over water
+PASS berth 117 at (1342.0, 158.0) fits over water
+PASS berth 118 at (1402.0, 498.0) fits over water
+PASS berth 119 at (1412.0, 732.0) fits over water
+PASS berth 120 at (1508.0, 228.0) fits over water
+PASS berth 121 at (1594.0, 121.0) fits over water
+PASS berth 122 at (1614.0, 450.0) fits over water
+PASS berth 123 at (1770.0, 240.0) fits over water
+PASS berth 124 at (1832.0, 724.0) fits over water
+PASS berth 125 at (1862.0, 892.0) fits over water
+PASS berth 126 at (1868.0, 778.0) fits over water
+PASS berth 127 at (1908.0, 372.0) fits over water
+PASS berth 128 at (1954.0, 907.0) fits over water
+PASS berth 129 at (2098.0, 190.0) fits over water
+PASS home anchorage at (118.0, 358.0) fits over water
+PASS home anchorage at (142.0, 374.0) fits over water
+PASS home anchorage at (170.0, 312.0) fits over water
+PASS fractional beaching is rejected at (118.95, 358.95)
+PASS fractional beaching is rejected at (140.0, 374.95)
+PASS fractional beaching is rejected at (140.0, 373.99)
+PASS the land between two clear endpoints obstructs a direct route to Seville
+PASS a diagonal chord across the Seville bend clips the bank
+PASS a clear swept hull crosses the longitude seam
+PASS the helm starts just west of the longitude seam
+PASS manual sailing wraps onto clear water
+PASS older fractional saves recover both the hull and waypoint
+PASS a save whose integer hull is on Lisbon land is rejected
+PASS east helm stops exactly at the bank with all 40 steps clear
+PASS south helm stops exactly at the bank with all 40 steps clear
+PASS west helm stops exactly at the bank with all 40 steps clear
+PASS north helm stops exactly at the bank with all 40 steps clear
+PASS southeast helm slides south along the bank past Lisbon while keeping the hull clear
+PASS steering from (118.0, 358.0) into 里斯本 prompts at the berth
+PASS steering from (142.0, 374.0) into 塞维利亚 prompts at the berth
+PASS steering from (170.0, 312.0) into 波尔多 prompts at the berth
+PASS sailing away from Bordeaux clears the latch without a neutral tick
+PASS an angled collision with Lisbon stops at the harbor before shoreline sliding
+PASS Sakai has an adjacent water approach
+PASS the locked Sakai marker behaves as ordinary shoreline
+PASS unregistered expansion port 130 remains closed
+PASS unregistered expansion port 131 remains closed
+PASS unregistered expansion port 132 remains closed
+PASS unregistered expansion port 133 remains closed
+PASS unregistered expansion port 134 remains closed
+PASS unregistered expansion port 135 remains closed
+PASS unregistered expansion port 136 remains closed
+PASS unregistered expansion port 137 remains closed
+PASS unregistered expansion port 138 remains closed
+PASS unregistered expansion port 139 remains closed
+PASS unregistered expansion port 140 remains closed
+PASS unregistered expansion port 141 remains closed
+PASS unregistered expansion port 142 remains closed
+PASS unregistered expansion port 143 remains closed
+PASS unregistered expansion port 144 remains closed
+PASS unregistered expansion port 145 remains closed
+PASS port 0 里斯本 responds to a manual bump and docks on confirmation
+PASS port 1 塞维利亚 responds to a manual bump and docks on confirmation
+PASS port 2 伊斯坦布尔 responds to a manual bump and docks on confirmation
+PASS port 3 巴塞罗那 responds to a manual bump and docks on confirmation
+PASS port 4 阿尔及尔 responds to a manual bump and docks on confirmation
+PASS port 5 突尼斯 responds to a manual bump and docks on confirmation
+PASS port 6 瓦伦西亚 responds to a manual bump and docks on confirmation
+PASS port 7 马赛 responds to a manual bump and docks on confirmation
+PASS port 8 热那亚 responds to a manual bump and docks on confirmation
+PASS port 9 比萨 responds to a manual bump and docks on confirmation
+PASS port 10 那不勒斯 responds to a manual bump and docks on confirmation
+PASS port 11 锡拉库萨 responds to a manual bump and docks on confirmation
+PASS port 12 帕尔马 responds to a manual bump and docks on confirmation
+PASS port 13 威尼斯 responds to a manual bump and docks on confirmation
+PASS port 14 拉古萨 responds to a manual bump and docks on confirmation
+PASS port 15 干地亚 responds to a manual bump and docks on confirmation
+PASS port 16 雅典 responds to a manual bump and docks on confirmation
+PASS port 17 萨洛尼卡 responds to a manual bump and docks on confirmation
+PASS port 18 亚历山大 responds to a manual bump and docks on confirmation
+PASS port 19 雅法 responds to a manual bump and docks on confirmation
+PASS port 20 贝鲁特 responds to a manual bump and docks on confirmation
+PASS port 21 尼科西亚 responds to a manual bump and docks on confirmation
+PASS port 22 的黎波里 responds to a manual bump and docks on confirmation
+PASS port 23 卡法 responds to a manual bump and docks on confirmation
+PASS port 24 塔纳 responds to a manual bump and docks on confirmation
+PASS port 25 特拉布宗 responds to a manual bump and docks on confirmation
+PASS port 26 休达 responds to a manual bump and docks on confirmation
+PASS port 27 波尔多 responds to a manual bump and docks on confirmation
+PASS port 28 南特 responds to a manual bump and docks on confirmation
+PASS port 29 伦敦 responds to a manual bump and docks on confirmation
+PASS port 30 布里斯托尔 responds to a manual bump and docks on confirmation
+PASS port 31 都柏林 responds to a manual bump and docks on confirmation
+PASS port 32 安特卫普 responds to a manual bump and docks on confirmation
+PASS port 33 阿姆斯特丹 responds to a manual bump and docks on confirmation
+PASS port 34 哥本哈根 responds to a manual bump and docks on confirmation
+PASS port 35 汉堡 responds to a manual bump and docks on confirmation
+PASS port 36 奥斯陆 responds to a manual bump and docks on confirmation
+PASS port 37 斯德哥尔摩 responds to a manual bump and docks on confirmation
+PASS port 38 吕贝克 responds to a manual bump and docks on confirmation
+PASS port 39 但泽 responds to a manual bump and docks on confirmation
+PASS port 40 里加 responds to a manual bump and docks on confirmation
+PASS port 41 卑尔根 responds to a manual bump and docks on confirmation
+PASS port 42 加拉加斯 responds to a manual bump and docks on confirmation
+PASS port 43 卡塔赫纳 responds to a manual bump and docks on confirmation
+PASS port 44 哈瓦那 responds to a manual bump and docks on confirmation
+PASS port 45 玛格丽塔 responds to a manual bump and docks on confirmation
+PASS port 46 巴拿马 responds to a manual bump and docks on confirmation
+PASS port 47 波托韦洛 responds to a manual bump and docks on confirmation
+PASS port 48 圣多明各 responds to a manual bump and docks on confirmation
+PASS port 49 韦拉克鲁斯 responds to a manual bump and docks on confirmation
+PASS port 50 牙买加 responds to a manual bump and docks on confirmation
+PASS port 51 危地马拉 responds to a manual bump and docks on confirmation
+PASS port 52 伯南布哥 responds to a manual bump and docks on confirmation
+PASS port 53 里约热内卢 responds to a manual bump and docks on confirmation
+PASS port 54 马拉开波 responds to a manual bump and docks on confirmation
+PASS port 55 圣地亚哥 responds to a manual bump and docks on confirmation
+PASS port 56 卡宴 responds to a manual bump and docks on confirmation
+PASS port 57 马德拉 responds to a manual bump and docks on confirmation
+PASS port 58 圣克鲁斯 responds to a manual bump and docks on confirmation
+PASS port 59 圣乔治 responds to a manual bump and docks on confirmation
+PASS port 60 比绍 responds to a manual bump and docks on confirmation
+PASS port 61 罗安达 responds to a manual bump and docks on confirmation
+PASS port 62 阿尔金岛 responds to a manual bump and docks on confirmation
+PASS port 63 巴瑟斯特 responds to a manual bump and docks on confirmation
+PASS port 64 廷巴克图 responds to a manual bump and docks on confirmation
+PASS port 65 阿比让 responds to a manual bump and docks on confirmation
+PASS port 66 索法拉 responds to a manual bump and docks on confirmation
+PASS port 67 马林迪 responds to a manual bump and docks on confirmation
+PASS port 68 摩加迪沙 responds to a manual bump and docks on confirmation
+PASS port 69 蒙巴萨 responds to a manual bump and docks on confirmation
+PASS port 70 莫桑比克 responds to a manual bump and docks on confirmation
+PASS port 71 克利马内 responds to a manual bump and docks on confirmation
+PASS port 72 亚丁 responds to a manual bump and docks on confirmation
+PASS port 73 冈布伦 responds to a manual bump and docks on confirmation
+PASS port 74 马萨瓦 responds to a manual bump and docks on confirmation
+PASS port 75 开罗 responds to a manual bump and docks on confirmation
+PASS port 76 巴士拉 responds to a manual bump and docks on confirmation
+PASS port 77 麦加 responds to a manual bump and docks on confirmation
+PASS port 78 卡塔尔 responds to a manual bump and docks on confirmation
+PASS port 79 设拉夫 responds to a manual bump and docks on confirmation
+PASS port 80 马斯喀特 responds to a manual bump and docks on confirmation
+PASS port 81 第乌 responds to a manual bump and docks on confirmation
+PASS port 82 科钦 responds to a manual bump and docks on confirmation
+PASS port 83 锡兰 responds to a manual bump and docks on confirmation
+PASS port 84 安汶 responds to a manual bump and docks on confirmation
+PASS port 85 果阿 responds to a manual bump and docks on confirmation
+PASS port 86 马六甲 responds to a manual bump and docks on confirmation
+PASS port 87 特尔纳特 responds to a manual bump and docks on confirmation
+PASS port 88 班达 responds to a manual bump and docks on confirmation
+PASS port 89 帝力 responds to a manual bump and docks on confirmation
+PASS port 90 巴赛 responds to a manual bump and docks on confirmation
+PASS port 91 巽他 responds to a manual bump and docks on confirmation
+PASS port 92 卡利卡特 responds to a manual bump and docks on confirmation
+PASS port 93 邦加 responds to a manual bump and docks on confirmation
+PASS port 94 泉州 responds to a manual bump and docks on confirmation
+PASS port 95 澳门 responds to a manual bump and docks on confirmation
+PASS port 96 河内 responds to a manual bump and docks on confirmation
+PASS port 97 长安 responds to a manual bump and docks on confirmation
+PASS port 98 堺 responds to a manual bump and docks on confirmation
+PASS port 99 长崎 responds to a manual bump and docks on confirmation
+PASS port 100 赫克拉 responds to a manual bump and docks on confirmation
+PASS port 101 纳尔维克 responds to a manual bump and docks on confirmation
+PASS port 102 开普敦 responds to a manual bump and docks on confirmation
+PASS port 103 贝尔格莱德 responds to a manual bump and docks on confirmation
+PASS port 104 塔马塔夫 responds to a manual bump and docks on confirmation
+PASS port 105 迪克森 responds to a manual bump and docks on confirmation
+PASS port 106 旅顺 responds to a manual bump and docks on confirmation
+PASS port 107 莱巴克 responds to a manual bump and docks on confirmation
+PASS port 108 棉兰老 responds to a manual bump and docks on confirmation
+PASS port 109 季克西 responds to a manual bump and docks on confirmation
+PASS port 110 虾夷 responds to a manual bump and docks on confirmation
+PASS port 111 吉朗 responds to a manual bump and docks on confirmation
+PASS port 112 关岛 responds to a manual bump and docks on confirmation
+PASS port 113 莫尔兹比 responds to a manual bump and docks on confirmation
+PASS port 114 科尔夫 responds to a manual bump and docks on confirmation
+PASS port 115 旺加努伊 responds to a manual bump and docks on confirmation
+PASS port 116 苏瓦 responds to a manual bump and docks on confirmation
+PASS port 117 诺姆 responds to a manual bump and docks on confirmation
+PASS port 118 纳雷夫 responds to a manual bump and docks on confirmation
+PASS port 119 塔希提 responds to a manual bump and docks on confirmation
+PASS port 120 朱诺 responds to a manual bump and docks on confirmation
+PASS port 121 巴伊亚 responds to a manual bump and docks on confirmation
+PASS port 122 圣巴巴拉 responds to a manual bump and docks on confirmation
+PASS port 123 丘吉尔 responds to a manual bump and docks on confirmation
+PASS port 124 卡亚俄 responds to a manual bump and docks on confirmation
+PASS port 125 瓦尔帕莱索 responds to a manual bump and docks on confirmation
+PASS port 126 莫延多 responds to a manual bump and docks on confirmation
+PASS port 127 科德角 responds to a manual bump and docks on confirmation
+PASS port 128 蒙得维的亚 responds to a manual bump and docks on confirmation
+PASS port 129 福雷尔 responds to a manual bump and docks on confirmation
+PASS port 130 福州 responds to a manual bump and docks on confirmation
+PASS port 131 博多 responds to a manual bump and docks on confirmation
+PASS port 132 荠浦 responds to a manual bump and docks on confirmation
+PASS port 133 宿务 responds to a manual bump and docks on confirmation
+PASS port 134 蒂多雷 responds to a manual bump and docks on confirmation
+PASS port 135 宁波 responds to a manual bump and docks on confirmation
+PASS port 136 应天 responds to a manual bump and docks on confirmation
+PASS port 137 苏州 responds to a manual bump and docks on confirmation
+PASS port 138 首里 responds to a manual bump and docks on confirmation
+PASS port 139 汉城 responds to a manual bump and docks on confirmation
+PASS port 140 广州 responds to a manual bump and docks on confirmation
+PASS port 141 普利茅斯 responds to a manual bump and docks on confirmation
+PASS port 142 拉罗谢尔 responds to a manual bump and docks on confirmation
+PASS port 143 马尼拉 responds to a manual bump and docks on confirmation
+PASS port 144 桑给巴尔 responds to a manual bump and docks on confirmation
+PASS port 145 萨菲 responds to a manual bump and docks on confirmation
+PASS auto-sailing starts at the Guadalquivir mouth
+PASS clicking Seville plots an A* route to its berth
+PASS integer A* waypoints round the bend and each leg clears the raw tiles
+PASS 473 auto-sailing steps and their swept samples stayed on water
+PASS auto-sailing docks once on a clear approach to Seville
+PASS click-to-port sails directly into the Seville berth without a prompt
+PASS manual sailing starts at the Guadalquivir mouth
+PASS 333 manual helm steps slide through x=138 and reach Seville with clear hulls
+PASS channel assist starts 0.35 cells off center
+PASS the helm centers into the narrow channel while steering east
+PASS opening action next
+PASS opening action next
+PASS opening action go_home
+PASS opening action accept
+PASS opening action yard
+PASS opening action take_ship
+PASS opening action back
+PASS opening action church
+PASS opening action recruit
+PASS opening action back
+PASS opening action pier
+PASS opening action sail
+PASS opening action confirm_sail
+PASS 79872 live fleet poses fit the raw water tiles
+PASS a live Iberian fleet sails close to Lisbon
+PASS player uses a clear 2x2 anchor and the three-pixel waterline
+PASS moving fleet uses a clear 2x2 anchor and the three-pixel waterline
+PASS mission fleet uses a clear 2x2 anchor and the three-pixel waterline
+PASS opening action next
+PASS opening action next
+PASS opening action go_home
+PASS opening action accept
+PASS opening action yard
+PASS opening action take_ship
+PASS opening action back
+PASS opening action church
+PASS opening action recruit
+PASS opening action back
+PASS opening action pier
+PASS opening action sail
+PASS opening action confirm_sail
+PASS Ceuta's live contact has a clear hull
+PASS live contact has a clear approach
+PASS the clear Ceuta approach starts outside contact range
+PASS the clear approach starts battle at the exact live contact coordinates
+PASS battle settlement returns to the same fleet route
+PASS opening action next
+PASS opening action next
+PASS opening action go_home
+PASS opening action accept
+PASS opening action yard
+PASS opening action take_ship
+PASS opening action back
+PASS opening action church
+PASS opening action recruit
+PASS opening action back
+PASS opening action pier
+PASS opening action sail
+PASS opening action confirm_sail
+PASS bumping Lisbon in the live chart opens PortDockConfirm and pauses the released helm
+PASS the dock action has default focus and both actions use readable focus colors
+PASS repeating a held helm key preserves focus on 停靠
+PASS right-click outside the parchment dismisses the prompt and resumes the voyage
+PASS the still-held course and keyboard echo keep the ship at the berth without reopening
+PASS releasing the helm after dismissal clears the latch
+PASS a fresh eastward press reopens the dock prompt
+PASS the prompt receives a helm release while still open
+PASS Escape cancels the prompt and resumes the voyage
+PASS dragging east on the chart bumps Lisbon and releases the pointer helm
+PASS releasing the drag while the prompt is open clears the latch
+PASS CancelPortDock is visible and clickable
+PASS clicking 继续航行 closes the prompt and resumes the voyage
+PASS ConfirmPortDock is visible and clickable
+PASS clicking 停靠 docks in the live Lisbon Port Office
+PASS Space confirms the live seville prompt through the focused dock button
+PASS Enter confirms the live bordeaux prompt through the focused dock button
+PASSED ASSERTIONS: 394
+FAILURES: 0

@@ -1,0 +1,44 @@
+FROM_TITLE urano 浦野新八郎
+PLAY urano_m0 一　半条船
+PLAY urano_m1 一　半条船
+PLAY urano_m2 二　空舱有声
+PLAY urano_m3 二　空舱有声
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 7735 4.0 LOG E01_first 海上传闻与行情　长崎商会等你回话 · 三个银号，一只箱子
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 7735 4.0 MAIL E01_first 三个银号，一只箱子 替船工垫上工钱 · 支付 180 金
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 7555 4.0 ANSWER E01_first 商会已按你的决定登记，约 15 日后可查回信。 已付 180 金。
+PLAY urano_m4 三　断羽
+urano 38.27 sakai_room 98 port [43, 43, 20, 75] 11830 5.0 DEFERRED 堺公会替你收了封引见帖。带上它，便能见到奉行。
+PLAY urano_m5 三　断羽
+urano 47.09 port_94 94 port [72, 72, 20, 67] 10260 6.0 LOG E01_reply 海上传闻与行情　博多回信已到 · 工钱送错了人
+urano 47.09 port_94 94 port [72, 72, 20, 67] 10260 6.0 MAIL E01_reply 工钱送错了人 请他悄悄指认私仓
+urano 47.09 port_94 94 port [72, 72, 20, 67] 10440 6.0 ANSWER E01_reply 证人交出私仓收据。追回垫款 180 金。
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14174 6.0 LOG E05_first 海上传闻与行情　马六甲商会等你回话 · 码头最后六个泊位
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14174 6.0 MAIL E05_first 码头最后六个泊位 请香料船先照约卸货
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14174 6.0 ANSWER E05_first 商会已按你的决定登记，约 14 日后可查回信。
+PLAY urano_m6 四　西行客
+PLAY urano_m7 四　西行客
+PLAY urano_m8 五　最后一次受雇
+FIGHT urano9 11 moves win pad inputs 89
+PLAY urano_m9 五　最后一次受雇
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15020 10.0 LOG E05_reply 海上传闻与行情　马六甲回信已到 · 从来没有过的返程货
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15020 10.0 MAIL E05_reply 从来没有过的返程货 请粮仓先定十八箱
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15020 10.0 MARKET { "shift": 10, "end": 94, "title": "粮船到港前加购" }
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15020 10.0 ANSWER E05_reply 马六甲粮仓收十八箱谷物，每箱 30 金，连水脚在内。十六日内送到。
+PLAY urano_b10 里斯本 · 纸背留名
+PLAY urano_m10 六　换海
+PLAY urano_b11 哈瓦那 · 一张舱单
+PLAY urano_m11 六　换海
+PLAY urano_b12 圣巴巴拉外海 · 灯罩
+PLAY urano_m12 七　一盏岸灯
+urano 225.25 port_122 122 port [127, 127, 20, 43] 13396 13.3 PATH quay to settlement
+PLAY urano_b13 圣巴巴拉 · 只买了一程的船票
+PLAY urano_m13 七　一盏岸灯
+PLAY urano_b14 圣巴巴拉 · 不写归期
+PLAY urano_m14 七　一盏岸灯
+PLAY urano_b15 圣巴巴拉 · 装订时
+PLAY urano_m15 七　一盏岸灯
+urano 225.26 port_122_room 122 port [127, 127, 20, 43] 13396 16.6 END 39 calls 84425 frames 10582 ticks 10450 cost elapsed 188.3s
+TITLE_OK urano 496 pages, 1 fights, 0 review
+STREETS urano doors 82 waits 12 strides 1076 cancel true deferred 1
+INPUT pad button pairs 2562 stick changes 1405
+CROSS_TEST_OK

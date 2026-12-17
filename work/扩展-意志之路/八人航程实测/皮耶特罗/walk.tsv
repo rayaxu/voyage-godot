@@ -1,0 +1,2387 @@
+pietro d0.16 port_08 #8 0G 0staff 100hull 0:0 START pietro 皮耶特罗·康迪
+pietro d0.16 port_08_room #8 0G 0staff 100hull 0:0 STREET ["pietro_genoa_opening_street"]
+pietro d0.16 port_08_room #8 0G 0staff 100hull 0:0 INTRO debt
+pietro d0.16 port_08_room #8 0G 0staff 100hull 0:0 SAVE opening
+pietro d0.16 port_08_room #8 0G 0staff 100hull 0:0 EVENT debt #0 fame 0
+pietro d0.17 port_08 #8 0G 0staff 100hull 0:0 SAVE debt
+pietro d0.17 port_08_room #8 0G 0staff 100hull 0:0 EVENT debt_bank #1 fame 0
+pietro d0.18 port_08 #8 0G 0staff 100hull 0:0 SAVE debt_bank
+pietro d0.18 port_08_room #8 0G 0staff 100hull 0:0 EVENT debt_church #1 fame 0
+pietro d0.20 port_08 #8 0G 0staff 100hull 0:0 SAVE debt_church
+pietro d0.20 port_08_room #8 0G 0staff 100hull 0:0 EVENT debt_inn #1 fame 0
+pietro d0.20 port_08_room #8 0G 0staff 100hull 0:0 SAVE debt_inn
+pietro d0.23 port_08_room #8 0G 0staff 100hull 0:0 EVENT camilo #1 fame 0
+pietro d0.24 port_08 #8 0G 20staff 100hull 200:200 SAVE camilo
+pietro d0.24 port_08_room #8 0G 20staff 100hull 200:200 EVENT sponsor_reminder #2 fame 0
+pietro d0.25 sea #0 0G 20staff 100hull 179:179 DEPART 8 to 0 MD true stores 0
+pietro d0.25 sea #0 0G 20staff 100hull 179:179 ROUTE 200 to (118.0, 358.0)
+pietro d0.25 sea #0 0G 20staff 100hull 179:179 SAIL 0 left 200
+pietro d1.00 sea #0 0G 20staff 100hull 158:158 SAIL 0 left 186
+pietro d2.00 sea #0 0G 20staff 100hull 137:137 SAIL 0 left 154
+pietro d2.17 sea #0 0G 20staff 100hull 137:137 NOTICE SightingReport 继续
+pietro d3.00 sea #0 0G 20staff 100hull 116:116 SAIL 0 left 115
+pietro d4.00 sea #0 0G 20staff 100hull 95:95 SAIL 0 left 81
+pietro d4.23 sea #0 0G 20staff 100hull 95:95 NOTICE SightingReport 继续
+pietro d5.00 sea #0 0G 20staff 100hull 74:74 SAIL 0 left 44
+pietro d6.00 sea #0 0G 20staff 100hull 53:53 SAIL 0 left 10
+pietro d6.11 sea #0 0G 20staff 100hull 53:53 NOTICE PortDockConfirm 停靠
+pietro d6.12 lisbon #0 0G 20staff 100hull 53:53 DOCK 0 frames 2195 ticks 275
+pietro d6.12 lisbon_room #0 0G 20staff 100hull 53:53 EVENT sponsor #2 fame 0
+pietro d6.15 lisbon #0 5000G 20staff 100hull 53:53 SAVE sponsor
+pietro d6.15 lisbon_room #0 5000G 20staff 100hull 53:53 EVENT first_departure #3 fame 0
+pietro d6.15 lisbon_room #0 5000G 20staff 100hull 53:53 SAVE first_departure
+pietro d6.21 lisbon_room #0 2710G 25staff 100hull 53:53 BUY 46 岩盐 cost 2070 expected +874
+pietro d6.26 sea #0 2458G 25staff 100hull 147:147 DEPART 0 to 1 MD true stores 252
+pietro d6.26 sea #0 2458G 25staff 100hull 147:147 ROUTE 48 to (142.0, 374.0)
+pietro d7.00 sea #0 2458G 25staff 100hull 121:121 SAIL 1 left 37
+pietro d8.00 sea #0 2458G 25staff 100hull 95:95 SAIL 1 left 8
+pietro d8.09 sea #0 2458G 25staff 100hull 95:95 NOTICE PortDockConfirm 停靠
+pietro d8.10 seville #1 2458G 25staff 100hull 95:95 DOCK 1 frames 629 ticks 80
+pietro d8.10 seville_room #1 5402G 25staff 100hull 95:95 SOLD 46 units 2944 gold
+pietro d8.10 seville_room #1 3884G 25staff 100hull 95:95 BUY 46 乳制品 cost 1518 expected +46
+pietro d8.15 sea #0 3732G 25staff 100hull 149:149 DEPART 1 to 26 MD true stores 152
+pietro d8.15 sea #0 3732G 25staff 100hull 149:149 ROUTE 21 to (144.0, 382.0)
+pietro d9.00 sea #0 3732G 25staff 100hull 123:123 SAIL 26 left 3
+pietro d9.02 sea #0 3732G 25staff 100hull 123:123 NOTICE PortDockConfirm 停靠
+pietro d9.03 port_26 #26 3732G 25staff 100hull 123:123 DOCK 26 frames 282 ticks 36
+pietro d9.08 port_26_room #26 5296G 25staff 100hull 123:123 SOLD 46 units 1564 gold
+pietro d9.08 port_26_room #26 3502G 25staff 100hull 123:123 BUY 46 麻 cost 1794 expected +138
+pietro d9.12 sea #0 3407G 25staff 100hull 147:147 DEPART 26 to 11 MD true stores 95
+pietro d9.12 sea #0 3407G 25staff 100hull 147:147 ROUTE 157 to (272.0, 376.0)
+pietro d10.00 sea #0 3407G 25staff 100hull 121:121 SAIL 11 left 138
+pietro d11.00 sea #0 3407G 25staff 100hull 95:95 SAIL 11 left 108
+pietro d11.03 sea #0 3407G 25staff 100hull 95:95 NOTICE SightingReport 继续
+pietro d12.00 sea #0 3407G 25staff 100hull 69:69 SAIL 11 left 79
+pietro d12.35 sea #0 3407G 25staff 100hull 69:69 NOTICE SightingReport 继续
+pietro d13.00 sea #0 3407G 25staff 100hull 43:43 SAIL 11 left 50
+pietro d13.35 sea #0 3407G 25staff 100hull 43:43 NOTICE SightingReport 继续
+pietro d14.00 sea #0 3407G 25staff 100hull 17:17 SAIL 11 left 17
+pietro d14.23 sea #0 3407G 25staff 100hull 17:17 NOTICE PortDockConfirm 停靠
+pietro d14.24 port_11 #11 3407G 25staff 100hull 17:17 DOCK 11 frames 2015 ticks 252
+pietro d14.24 port_11_room #11 5339G 25staff 100hull 17:17 SOLD 46 units 1932 gold
+pietro d14.26 sea #0 4559G 25staff 100hull 381:381 DEPART 11 to 13 MD true stores 780
+pietro d14.26 sea #0 4559G 25staff 100hull 381:381 ROUTE 109 to (258.0, 320.0)
+pietro d15.00 sea #0 4539G 25staff 100hull 355:355 SAIL 13 left 98
+pietro d15.00 sea #0 4539G 25staff 100hull 355:355 NOTICE MonthlyPay 继续
+pietro d16.00 sea #0 4539G 25staff 100hull 329:329 SAIL 13 left 71
+pietro d16.11 sea #0 4539G 25staff 100hull 329:329 NOTICE SightingReport 继续
+pietro d17.00 sea #0 4539G 25staff 100hull 303:303 SAIL 13 left 41
+pietro d18.00 sea #0 4539G 25staff 100hull 277:277 SAIL 13 left 10
+pietro d18.13 sea #0 4539G 25staff 100hull 277:277 NOTICE PortDockConfirm 停靠
+pietro d18.14 port_13 #13 4539G 25staff 100hull 277:277 DOCK 13 frames 1427 ticks 180
+pietro d18.14 port_13_room #13 4539G 25staff 100hull 277:277 SAVE venice
+pietro d28.21 port_13_room #13 9535G 25staff 100hull 277:277 JOB 1 fame 300 (+300)
+pietro d28.31 port_13_room #13 14531G 25staff 100hull 277:277 JOB 2 fame 600 (+300)
+pietro d29.08 port_13_room #13 19527G 25staff 100hull 277:277 JOB 3 fame 900 (+300)
+pietro d36.20 sea #0 19267G 25staff 100hull 381:381 DEPART 13 to 22 MD true stores 260
+pietro d36.20 sea #0 19267G 25staff 100hull 381:381 ROUTE 152 to (258.0, 404.0)
+pietro d36.20 sea #0 19267G 25staff 100hull 381:381 SAIL 22 left 152
+pietro d37.00 sea #0 19267G 25staff 100hull 355:355 SAIL 22 left 139
+pietro d38.00 sea #0 19267G 25staff 100hull 329:329 SAIL 22 left 111
+pietro d39.00 sea #0 19267G 25staff 100hull 303:303 SAIL 22 left 84
+pietro d40.00 sea #0 19267G 25staff 100hull 277:277 SAIL 22 left 57
+pietro d41.00 sea #0 19267G 25staff 100hull 251:251 SAIL 22 left 31
+pietro d41.28 sea #0 19267G 25staff 100hull 251:251 NOTICE SightingReport 继续
+pietro d41.44 sea #0 19267G 25staff 100hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d41.45 port_22 #22 19267G 25staff 100hull 251:251 DOCK 22 frames 2117 ticks 265
+pietro d42.00 sea #0 68982G 25staff 100hull 375:375 DEPART 22 to 13 MD true stores 285
+pietro d42.00 sea #0 68982G 25staff 100hull 375:375 ROUTE 152 to (258.0, 320.0)
+pietro d42.00 sea #0 68982G 25staff 100hull 375:375 SAIL 13 left 152
+pietro d43.00 sea #0 68982G 25staff 100hull 349:349 SAIL 13 left 130
+pietro d44.00 sea #0 68982G 25staff 100hull 323:323 SAIL 13 left 103
+pietro d45.00 sea #0 68962G 25staff 100hull 297:297 SAIL 13 left 75
+pietro d45.00 sea #0 68962G 25staff 100hull 297:297 NOTICE MonthlyPay 继续
+pietro d46.00 sea #0 68962G 25staff 100hull 271:271 SAIL 13 left 42
+pietro d47.00 sea #0 68962G 25staff 100hull 245:245 SAIL 13 left 11
+pietro d47.14 sea #0 68962G 25staff 100hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d47.15 port_13 #13 68962G 25staff 100hull 245:245 DOCK 13 frames 2036 ticks 255
+pietro d47.15 port_13_room #13 23962G 25staff 100hull 245:245 JOB 4 fame 1200 (+300)
+pietro d51.18 port_13_room #13 28958G 25staff 100hull 245:245 JOB 5 fame 1500 (+300)
+pietro d51.26 port_13_room #13 33954G 25staff 100hull 245:245 JOB 6 fame 1800 (+300)
+pietro d51.38 port_13_room #13 38950G 25staff 100hull 245:245 JOB 7 fame 2100 (+300)
+pietro d57.20 port_13_room #13 43946G 25staff 100hull 245:245 JOB 8 fame 2400 (+300)
+pietro d57.28 port_13_room #13 48942G 25staff 100hull 245:245 JOB 9 fame 2700 (+300)
+pietro d57.37 port_13_room #13 53938G 25staff 100hull 245:245 JOB 10 fame 3000 (+300)
+pietro d57.37 port_13_room #13 53938G 25staff 100hull 245:245 SAVE debt10
+pietro d58.08 port_13_room #13 58934G 25staff 100hull 245:245 JOB 11 fame 3300 (+300)
+pietro d70.18 sea #0 58630G 25staff 100hull 379:379 DEPART 13 to 16 MD true stores 304
+pietro d70.18 sea #0 58630G 25staff 100hull 379:379 ROUTE 142 to (322.0, 366.0)
+pietro d70.18 sea #0 58630G 25staff 100hull 379:379 SAIL 16 left 142
+pietro d71.00 sea #0 58630G 25staff 100hull 353:353 SAIL 16 left 129
+pietro d72.00 sea #0 58630G 25staff 100hull 327:327 SAIL 16 left 104
+pietro d73.00 sea #0 58630G 25staff 100hull 301:301 SAIL 16 left 77
+pietro d74.00 sea #0 58630G 25staff 100hull 275:275 SAIL 16 left 46
+pietro d74.44 sea #0 58630G 25staff 100hull 275:275 NOTICE SightingReport 继续
+pietro d75.00 sea #0 58630G 25staff 100hull 249:249 SAIL 16 left 20
+pietro d75.33 sea #0 58630G 25staff 100hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d75.34 port_16 #16 58630G 25staff 100hull 249:249 DOCK 16 frames 2035 ticks 256
+pietro d75.38 sea #0 108307G 25staff 100hull 383:383 DEPART 16 to 13 MD true stores 320
+pietro d75.38 sea #0 108307G 25staff 100hull 383:383 ROUTE 142 to (258.0, 320.0)
+pietro d76.00 sea #0 108287G 25staff 100hull 357:357 SAIL 13 left 137
+pietro d76.00 sea #0 108287G 25staff 100hull 357:357 NOTICE MonthlyPay 继续
+pietro d77.00 sea #0 108287G 25staff 100hull 331:331 SAIL 13 left 109
+pietro d78.00 sea #0 108287G 25staff 100hull 305:305 SAIL 13 left 83
+pietro d79.00 sea #0 108287G 25staff 100hull 279:279 SAIL 13 left 54
+pietro d80.00 sea #0 108287G 25staff 100hull 253:253 SAIL 13 left 23
+pietro d80.34 sea #0 108287G 25staff 100hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d80.35 port_13 #13 108287G 25staff 100hull 253:253 DOCK 13 frames 1890 ticks 237
+pietro d80.35 port_13_room #13 63287G 25staff 100hull 253:253 JOB 12 fame 3600 (+300)
+pietro d85.22 port_13_room #13 68283G 25staff 100hull 253:253 JOB 13 fame 3900 (+300)
+pietro d93.20 sea #0 67983G 25staff 100hull 377:377 DEPART 13 to 22 MD true stores 300
+pietro d93.20 sea #0 67983G 25staff 100hull 377:377 ROUTE 152 to (258.0, 404.0)
+pietro d93.20 sea #0 67983G 25staff 100hull 377:377 SAIL 22 left 152
+pietro d94.00 sea #0 67983G 25staff 100hull 351:351 SAIL 22 left 140
+pietro d95.00 sea #0 67983G 25staff 100hull 325:325 SAIL 22 left 116
+pietro d96.00 sea #0 67983G 25staff 100hull 299:299 SAIL 22 left 93
+pietro d97.00 sea #0 67983G 25staff 100hull 273:273 SAIL 22 left 65
+pietro d98.00 sea #0 67983G 25staff 100hull 247:247 SAIL 22 left 37
+pietro d99.00 sea #0 67983G 25staff 100hull 221:221 SAIL 22 left 5
+pietro d99.06 sea #0 67983G 25staff 100hull 221:221 NOTICE PortDockConfirm 停靠
+pietro d99.07 port_22 #22 67983G 25staff 100hull 221:221 DOCK 22 frames 2194 ticks 275
+pietro d99.10 sea #0 117623G 25staff 100hull 375:375 DEPART 22 to 13 MD true stores 360
+pietro d99.10 sea #0 117623G 25staff 100hull 375:375 ROUTE 152 to (258.0, 320.0)
+pietro d100.00 sea #0 117623G 25staff 100hull 349:349 SAIL 13 left 133
+pietro d101.00 sea #0 117623G 25staff 100hull 323:323 SAIL 13 left 103
+pietro d102.00 sea #0 117623G 25staff 100hull 297:297 SAIL 13 left 73
+pietro d103.00 sea #0 117623G 25staff 100hull 271:271 SAIL 13 left 40
+pietro d104.00 sea #0 117623G 25staff 100hull 245:245 SAIL 13 left 7
+pietro d104.08 sea #0 117623G 25staff 100hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d104.09 port_13 #13 117623G 25staff 100hull 245:245 DOCK 13 frames 1901 ticks 239
+pietro d104.09 port_13_room #13 72623G 25staff 100hull 245:245 JOB 14 fame 4200 (+300)
+pietro d113.18 port_13_room #13 77599G 25staff 100hull 245:245 JOB 15 fame 4500 (+300)
+pietro d121.22 sea #0 77295G 25staff 100hull 379:379 DEPART 13 to 11 MD true stores 304
+pietro d121.22 sea #0 77295G 25staff 100hull 379:379 ROUTE 110 to (272.0, 376.0)
+pietro d121.22 sea #0 77295G 25staff 100hull 379:379 SAIL 11 left 110
+pietro d122.00 sea #0 77295G 25staff 100hull 353:353 SAIL 11 left 96
+pietro d123.00 sea #0 77295G 25staff 100hull 327:327 SAIL 11 left 69
+pietro d124.00 sea #0 77295G 25staff 100hull 301:301 SAIL 11 left 43
+pietro d125.00 sea #0 77295G 25staff 100hull 275:275 SAIL 11 left 10
+pietro d125.11 sea #0 77295G 25staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d125.12 port_11 #11 77295G 25staff 100hull 275:275 DOCK 11 frames 1451 ticks 182
+pietro d125.20 sea #0 127031G 25staff 100hull 379:379 DEPART 11 to 13 MD true stores 260
+pietro d125.20 sea #0 127031G 25staff 100hull 379:379 ROUTE 110 to (258.0, 320.0)
+pietro d126.00 sea #0 127031G 25staff 100hull 353:353 SAIL 13 left 94
+pietro d127.00 sea #0 127031G 25staff 100hull 327:327 SAIL 13 left 61
+pietro d128.00 sea #0 127031G 25staff 100hull 301:301 SAIL 13 left 28
+pietro d128.40 sea #0 127031G 25staff 100hull 301:301 NOTICE PortDockConfirm 停靠
+pietro d128.41 port_13 #13 127031G 25staff 100hull 301:301 DOCK 13 frames 1314 ticks 165
+pietro d129.08 port_13_room #13 82031G 25staff 100hull 301:301 JOB 16 fame 4800 (+300)
+pietro d142.22 sea #0 81811G 25staff 100hull 375:375 DEPART 13 to 16 MD true stores 200
+pietro d142.22 sea #0 81811G 25staff 100hull 375:375 ROUTE 142 to (322.0, 366.0)
+pietro d142.22 sea #0 81811G 25staff 100hull 375:375 SAIL 16 left 142
+pietro d143.00 sea #0 81811G 25staff 100hull 349:349 SAIL 16 left 128
+pietro d144.00 sea #0 81811G 25staff 100hull 323:323 SAIL 16 left 101
+pietro d145.00 sea #0 81811G 25staff 100hull 297:297 SAIL 16 left 73
+pietro d146.00 sea #0 81811G 25staff 100hull 271:271 SAIL 16 left 42
+pietro d147.00 sea #0 81811G 25staff 100hull 245:245 SAIL 16 left 8
+pietro d147.09 sea #0 81811G 25staff 100hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d147.10 port_16 #16 81811G 25staff 100hull 245:245 DOCK 16 frames 1819 ticks 228
+pietro d147.21 sea #0 131504G 25staff 100hull 379:379 DEPART 16 to 13 MD true stores 304
+pietro d147.21 sea #0 131504G 25staff 100hull 379:379 ROUTE 142 to (258.0, 320.0)
+pietro d148.00 sea #0 131504G 25staff 100hull 353:353 SAIL 13 left 129
+pietro d149.00 sea #0 131504G 25staff 100hull 327:327 SAIL 13 left 99
+pietro d150.00 sea #0 131504G 25staff 100hull 301:301 SAIL 13 left 67
+pietro d151.00 sea #0 131504G 25staff 100hull 275:275 SAIL 13 left 34
+pietro d151.47 sea #0 131504G 25staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d152.00 port_13 #13 131504G 25staff 100hull 275:275 DOCK 13 frames 1746 ticks 219
+pietro d152.08 port_13_room #13 86504G 25staff 100hull 275:275 JOB 17 fame 5100 (+300)
+pietro d161.19 sea #0 86244G 25staff 100hull 379:379 DEPART 13 to 16 MD true stores 260
+pietro d161.19 sea #0 86244G 25staff 100hull 379:379 ROUTE 142 to (322.0, 366.0)
+pietro d161.19 sea #0 86244G 25staff 100hull 379:379 SAIL 16 left 142
+pietro d162.00 sea #0 86244G 25staff 100hull 353:353 SAIL 16 left 126
+pietro d163.00 sea #0 86244G 25staff 100hull 327:327 SAIL 16 left 99
+pietro d164.00 sea #0 86244G 25staff 100hull 301:301 SAIL 16 left 70
+pietro d165.00 sea #0 86244G 25staff 100hull 275:275 SAIL 16 left 40
+pietro d166.00 sea #0 86244G 25staff 100hull 249:249 SAIL 16 left 8
+pietro d166.09 sea #0 86244G 25staff 100hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d166.10 port_16 #16 86244G 25staff 100hull 249:249 DOCK 16 frames 1844 ticks 231
+pietro d166.21 sea #0 135937G 25staff 100hull 383:383 DEPART 16 to 13 MD true stores 304
+pietro d166.21 sea #0 135937G 25staff 100hull 383:383 ROUTE 142 to (258.0, 320.0)
+pietro d167.00 sea #0 135937G 25staff 100hull 357:357 SAIL 13 left 128
+pietro d168.00 sea #0 135917G 25staff 100hull 331:331 SAIL 13 left 99
+pietro d168.00 sea #0 135917G 25staff 100hull 331:331 NOTICE MonthlyPay 继续
+pietro d169.00 sea #0 135917G 25staff 100hull 305:305 SAIL 13 left 70
+pietro d170.00 sea #0 135917G 25staff 100hull 279:279 SAIL 13 left 37
+pietro d171.00 sea #0 135917G 25staff 100hull 253:253 SAIL 13 left 5
+pietro d171.05 sea #0 135917G 25staff 100hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d171.06 port_13 #13 135917G 25staff 100hull 253:253 DOCK 13 frames 1795 ticks 225
+pietro d171.08 port_13_room #13 90917G 25staff 100hull 253:253 JOB 18 fame 5400 (+300)
+pietro d178.21 sea #0 90632G 25staff 100hull 377:377 DEPART 13 to 10 MD true stores 285
+pietro d178.21 sea #0 90632G 25staff 100hull 377:377 ROUTE 132 to (260.0, 350.0)
+pietro d178.21 sea #0 90632G 25staff 100hull 377:377 SAIL 10 left 132
+pietro d179.00 sea #0 90632G 25staff 100hull 351:351 SAIL 10 left 120
+pietro d180.00 sea #0 90632G 25staff 100hull 325:325 SAIL 10 left 90
+pietro d181.00 sea #0 90632G 25staff 100hull 299:299 SAIL 10 left 63
+pietro d182.00 sea #0 90632G 25staff 100hull 273:273 SAIL 10 left 31
+pietro d182.41 sea #0 90632G 25staff 100hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d182.42 port_10 #10 90632G 25staff 100hull 273:273 DOCK 10 frames 1701 ticks 213
+pietro d182.46 sea #0 140355G 25staff 100hull 377:377 DEPART 10 to 13 MD true stores 273
+pietro d182.46 sea #0 140355G 25staff 100hull 377:377 ROUTE 132 to (258.0, 320.0)
+pietro d183.00 sea #0 140355G 25staff 100hull 351:351 SAIL 13 left 131
+pietro d184.00 sea #0 140355G 25staff 100hull 325:325 SAIL 13 left 103
+pietro d185.00 sea #0 140355G 25staff 100hull 299:299 SAIL 13 left 71
+pietro d186.00 sea #0 140355G 25staff 100hull 273:273 SAIL 13 left 39
+pietro d187.00 sea #0 140355G 25staff 100hull 247:247 SAIL 13 left 8
+pietro d187.09 sea #0 140355G 25staff 100hull 247:247 NOTICE PortDockConfirm 停靠
+pietro d187.10 port_13 #13 140355G 25staff 100hull 247:247 DOCK 13 frames 1629 ticks 204
+pietro d187.10 port_13_room #13 95355G 25staff 100hull 247:247 JOB 19 fame 5700 (+300)
+pietro d193.20 sea #0 95051G 25staff 100hull 381:381 DEPART 13 to 16 MD true stores 304
+pietro d193.20 sea #0 95051G 25staff 100hull 381:381 ROUTE 142 to (322.0, 366.0)
+pietro d193.20 sea #0 95051G 25staff 100hull 381:381 SAIL 16 left 142
+pietro d194.00 sea #0 95051G 25staff 100hull 355:355 SAIL 16 left 128
+pietro d195.00 sea #0 95051G 25staff 100hull 329:329 SAIL 16 left 98
+pietro d196.00 sea #0 95051G 25staff 100hull 303:303 SAIL 16 left 72
+pietro d197.00 sea #0 95051G 25staff 100hull 277:277 SAIL 16 left 43
+pietro d198.00 sea #0 95031G 25staff 100hull 251:251 SAIL 16 left 12
+pietro d198.00 sea #0 95031G 25staff 100hull 251:251 NOTICE MonthlyPay 继续
+pietro d198.17 sea #0 95031G 25staff 100hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d198.18 port_16 #16 95031G 25staff 100hull 251:251 DOCK 16 frames 1898 ticks 238
+pietro d198.21 sea #0 144743G 25staff 100hull 375:375 DEPART 16 to 13 MD true stores 285
+pietro d198.21 sea #0 144743G 25staff 100hull 375:375 ROUTE 142 to (258.0, 320.0)
+pietro d199.00 sea #0 144743G 25staff 100hull 349:349 SAIL 13 left 129
+pietro d200.00 sea #0 144743G 25staff 100hull 323:323 SAIL 13 left 98
+pietro d201.00 sea #0 144743G 25staff 100hull 297:297 SAIL 13 left 66
+pietro d202.00 sea #0 144743G 25staff 100hull 271:271 SAIL 13 left 34
+pietro d203.00 sea #0 144743G 25staff 100hull 245:245 SAIL 13 left 2
+pietro d203.02 sea #0 144743G 25staff 100hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d203.03 port_13 #13 144743G 25staff 100hull 245:245 DOCK 13 frames 1772 ticks 222
+pietro d203.08 port_13_room #13 99743G 25staff 100hull 245:245 JOB 20 fame 6000 (+300)
+pietro d203.08 port_13_room #13 99743G 25staff 100hull 245:245 SAVE debt20
+pietro d215.20 sea #0 99423G 25staff 100hull 379:379 DEPART 13 to 5 MD true stores 320
+pietro d215.20 sea #0 99423G 25staff 100hull 379:379 ROUTE 140 to (242.0, 370.0)
+pietro d215.20 sea #0 99423G 25staff 100hull 379:379 SAIL 5 left 140
+pietro d216.00 sea #0 99423G 25staff 100hull 353:353 SAIL 5 left 127
+pietro d217.00 sea #0 99423G 25staff 100hull 327:327 SAIL 5 left 98
+pietro d218.00 sea #0 99423G 25staff 100hull 301:301 SAIL 5 left 69
+pietro d219.00 sea #0 99423G 25staff 100hull 275:275 SAIL 5 left 38
+pietro d220.00 sea #0 99423G 25staff 100hull 249:249 SAIL 5 left 4
+pietro d220.04 sea #0 99423G 25staff 100hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d220.05 port_05 #5 99423G 25staff 100hull 249:249 DOCK 5 frames 1795 ticks 225
+pietro d220.07 sea #0 149103G 25staff 100hull 383:383 DEPART 5 to 13 MD true stores 320
+pietro d220.07 sea #0 149103G 25staff 100hull 383:383 ROUTE 140 to (258.0, 320.0)
+pietro d221.00 sea #0 149103G 25staff 100hull 357:357 SAIL 13 left 116
+pietro d222.00 sea #0 149103G 25staff 100hull 331:331 SAIL 13 left 86
+pietro d223.00 sea #0 149103G 25staff 100hull 305:305 SAIL 13 left 57
+pietro d224.00 sea #0 149103G 25staff 100hull 279:279 SAIL 13 left 21
+pietro d224.29 sea #0 149103G 25staff 100hull 279:279 NOTICE PortDockConfirm 停靠
+pietro d224.30 port_13 #13 149103G 25staff 100hull 279:279 DOCK 13 frames 1716 ticks 215
+pietro d224.30 port_13_room #13 104103G 25staff 100hull 279:279 JOB 21 fame 6300 (+300)
+pietro d226.21 port_13_room #13 109099G 25staff 100hull 279:279 JOB 22 fame 6600 (+300)
+pietro d226.26 port_13_room #13 114095G 25staff 100hull 279:279 JOB 23 fame 6900 (+300)
+pietro d226.34 port_13_room #13 119091G 25staff 100hull 279:279 JOB 24 fame 7200 (+300)
+pietro d227.08 port_13_room #13 124087G 25staff 100hull 279:279 JOB 25 fame 7500 (+300)
+pietro d241.21 sea #0 123807G 25staff 100hull 383:383 DEPART 13 to 5 MD true stores 260
+pietro d241.21 sea #0 123807G 25staff 100hull 383:383 ROUTE 140 to (242.0, 370.0)
+pietro d241.21 sea #0 123807G 25staff 100hull 383:383 SAIL 5 left 140
+pietro d242.00 sea #0 123807G 25staff 100hull 357:357 SAIL 5 left 126
+pietro d243.00 sea #0 123807G 25staff 100hull 331:331 SAIL 5 left 98
+pietro d244.00 sea #0 123807G 25staff 100hull 305:305 SAIL 5 left 68
+pietro d245.00 sea #0 123807G 25staff 100hull 279:279 SAIL 5 left 34
+pietro d246.00 sea #0 123807G 25staff 100hull 253:253 SAIL 5 left 1
+pietro d246.00 sea #0 123807G 25staff 100hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d246.01 port_05 #5 123807G 25staff 100hull 253:253 DOCK 5 frames 1754 ticks 220
+pietro d246.06 sea #0 173506G 25staff 100hull 377:377 DEPART 5 to 13 MD true stores 300
+pietro d246.06 sea #0 173506G 25staff 100hull 377:377 ROUTE 140 to (258.0, 320.0)
+pietro d247.00 sea #0 173506G 25staff 100hull 351:351 SAIL 13 left 114
+pietro d248.00 sea #0 173506G 25staff 100hull 325:325 SAIL 13 left 83
+pietro d249.00 sea #0 173506G 25staff 100hull 299:299 SAIL 13 left 50
+pietro d250.00 sea #0 173506G 25staff 100hull 273:273 SAIL 13 left 18
+pietro d250.25 sea #0 173506G 25staff 100hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d250.26 port_13 #13 173506G 25staff 100hull 273:273 DOCK 13 frames 1695 ticks 212
+pietro d250.26 port_13_room #13 128506G 25staff 100hull 273:273 JOB 26 fame 7800 (+300)
+pietro d259.18 sea #0 128246G 25staff 100hull 377:377 DEPART 13 to 10 MD true stores 260
+pietro d259.18 sea #0 128246G 25staff 100hull 377:377 ROUTE 132 to (260.0, 350.0)
+pietro d259.18 sea #0 128246G 25staff 100hull 377:377 SAIL 10 left 132
+pietro d260.00 sea #0 128226G 25staff 100hull 351:351 SAIL 10 left 116
+pietro d260.00 sea #0 128226G 25staff 100hull 351:351 NOTICE MonthlyPay 继续
+pietro d261.00 sea #0 128226G 25staff 100hull 325:325 SAIL 10 left 90
+pietro d262.00 sea #0 128226G 25staff 100hull 299:299 SAIL 10 left 64
+pietro d263.00 sea #0 128226G 25staff 100hull 273:273 SAIL 10 left 32
+pietro d263.42 sea #0 128226G 25staff 100hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d263.43 port_10 #10 128226G 25staff 100hull 273:273 DOCK 10 frames 1725 ticks 217
+pietro d264.00 sea #0 177962G 25staff 100hull 377:377 DEPART 10 to 13 MD true stores 260
+pietro d264.00 sea #0 177962G 25staff 100hull 377:377 ROUTE 132 to (258.0, 320.0)
+pietro d264.00 sea #0 177962G 25staff 100hull 377:377 SAIL 13 left 132
+pietro d265.00 sea #0 177962G 25staff 100hull 351:351 SAIL 13 left 108
+pietro d266.00 sea #0 177962G 25staff 100hull 325:325 SAIL 13 left 76
+pietro d267.00 sea #0 177962G 25staff 100hull 299:299 SAIL 13 left 42
+pietro d268.00 sea #0 177962G 25staff 100hull 273:273 SAIL 13 left 9
+pietro d268.09 sea #0 177962G 25staff 100hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d268.10 port_13 #13 177962G 25staff 100hull 273:273 DOCK 13 frames 1613 ticks 202
+pietro d268.10 port_13_room #13 132962G 25staff 100hull 273:273 JOB 27 fame 8100 (+300)
+pietro d268.17 port_13_room #13 137958G 25staff 100hull 273:273 JOB 28 fame 8400 (+300)
+pietro d268.26 port_13_room #13 142954G 25staff 100hull 273:273 JOB 29 fame 8700 (+300)
+pietro d268.35 port_13_room #13 147950G 25staff 100hull 273:273 JOB 30 fame 9000 (+300)
+pietro d268.35 port_13_room #13 147950G 25staff 100hull 273:273 SAVE debt30
+pietro d268.35 port_13_room #13 147950G 25staff 100hull 273:273 SAVE achieved9000
+pietro d268.41 sea #0 115703G 25staff 100hull 377:377 DEPART 13 to 11 MD true stores 247
+pietro d268.41 sea #0 115703G 25staff 100hull 377:377 ROUTE 110 to (272.0, 376.0)
+pietro d269.00 sea #0 115703G 25staff 100hull 351:351 SAIL 11 left 106
+pietro d270.00 sea #0 115703G 25staff 100hull 325:325 SAIL 11 left 76
+pietro d271.00 sea #0 115703G 25staff 100hull 299:299 SAIL 11 left 45
+pietro d272.00 sea #0 115703G 25staff 100hull 273:273 SAIL 11 left 12
+pietro d272.15 sea #0 115703G 25staff 100hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d272.16 port_11 #11 115703G 25staff 100hull 273:273 DOCK 11 frames 1330 ticks 167
+pietro d272.19 sea #0 115443G 25staff 100hull 377:377 DEPART 11 to 3 MD true stores 260
+pietro d272.19 sea #0 115443G 25staff 100hull 377:377 ROUTE 110 to (194.0, 344.0)
+pietro d273.00 sea #0 115443G 25staff 100hull 351:351 SAIL 3 left 93
+pietro d274.00 sea #0 115443G 25staff 100hull 325:325 SAIL 3 left 59
+pietro d275.00 sea #0 115443G 25staff 100hull 299:299 SAIL 3 left 29
+pietro d275.33 sea #0 115443G 25staff 100hull 299:299 NOTICE PortDockConfirm 停靠
+pietro d275.34 port_03 #3 115443G 25staff 100hull 299:299 DOCK 3 frames 1269 ticks 159
+pietro d275.34 port_03_room #3 107443G 25staff 100hull 299:299 OIL 8
+pietro d275.36 sea #0 107234G 25staff 100hull 383:383 DEPART 3 to 26 MD true stores 209
+pietro d275.36 sea #0 107234G 25staff 100hull 383:383 ROUTE 88 to (144.0, 382.0)
+pietro d276.00 sea #0 107234G 25staff 100hull 357:357 SAIL 26 left 82
+pietro d277.00 sea #0 107234G 25staff 100hull 331:331 SAIL 26 left 58
+pietro d278.00 sea #0 107234G 25staff 100hull 305:305 SAIL 26 left 24
+pietro d278.32 sea #0 107234G 25staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+pietro d278.33 port_26 #26 107234G 25staff 100hull 305:305 DOCK 26 frames 1123 ticks 141
+pietro d278.34 sea #0 107044G 25staff 100hull 379:379 DEPART 26 to 57 MD true stores 190
+pietro d278.34 sea #0 107044G 25staff 100hull 379:379 ROUTE 88 to (76.0, 402.0)
+pietro d279.00 sea #0 107044G 25staff 100hull 353:353 SAIL 57 left 79
+pietro d280.00 sea #0 107044G 25staff 100hull 327:327 SAIL 57 left 48
+pietro d281.00 sea #0 107044G 25staff 100hull 301:301 SAIL 57 left 12
+pietro d281.02 sea #0 107044G 25staff 100hull 301:301 NOTICE SightingReport 继续
+pietro d281.14 sea #0 107044G 25staff 100hull 301:301 NOTICE PortDockConfirm 停靠
+pietro d281.15 madeira #57 107044G 25staff 100hull 301:301 DOCK 57 frames 987 ticks 125
+pietro d281.16 madeira_room #57 107044G 25staff 100hull 301:301 EVENT sale #4 fame 9050
+pietro d281.16 madeira_room #57 107044G 25staff 100hull 301:301 EVENT price #4 fame 9050
+pietro d281.16 madeira_room #57 107044G 25staff 100hull 301:301 EVENT discount #4 fame 9050
+pietro d281.16 madeira_room #57 106044G 25staff 100hull 301:301 EVENT discount_origin #5 fame 9050
+pietro d281.16 madeira_room #57 106044G 25staff 100hull 301:301 SAVE sale
+pietro d281.16 madeira_room #57 106044G 25staff 100hull 301:301 MAP (752, 586)
+pietro d281.20 sea #0 105854G 25staff 100hull 375:375 DEPART 57 to 63 MD true stores 190
+pietro d281.20 sea #0 105854G 25staff 100hull 375:375 ROUTE 150 to (70.0, 538.0)
+pietro d282.00 sea #0 105854G 25staff 100hull 349:349 SAIL 63 left 134
+pietro d282.09 sea #0 105854G 25staff 100hull 349:349 NOTICE SightingReport 继续
+pietro d283.00 sea #0 105854G 25staff 100hull 323:323 SAIL 63 left 98
+pietro d283.45 sea #0 105854G 25staff 100hull 323:323 NOTICE SightingReport 继续
+pietro d284.00 sea #0 105854G 25staff 100hull 297:297 SAIL 63 left 61
+pietro d285.00 sea #0 105854G 25staff 100hull 271:271 SAIL 63 left 20
+pietro d285.08 sea #0 105854G 25staff 94hull 271:271 NOTICE StormHit 使用圣香油（余 8 瓶）
+pietro d285.09 sea #0 105854G 25staff 94hull 271:271 NOTICE SightingReport 继续
+pietro d285.13 sea #0 105854G 25staff 94hull 271:271 NOTICE SightingReport 继续
+pietro d285.21 sea #0 105854G 25staff 94hull 271:271 NOTICE PortDockConfirm 停靠
+pietro d285.22 port_63 #63 105854G 25staff 94hull 271:271 DOCK 63 frames 1547 ticks 194
+pietro d285.24 sea #0 105594G 25staff 94hull 375:375 DEPART 63 to 59 MD true stores 260
+pietro d285.24 sea #0 105594G 25staff 94hull 375:375 ROUTE 154 to (162.0, 598.0)
+pietro d286.00 sea #0 105594G 25staff 94hull 349:349 SAIL 59 left 135
+pietro d287.00 sea #0 105594G 25staff 94hull 323:323 SAIL 59 left 95
+pietro d288.00 sea #0 105574G 25staff 94hull 297:297 SAIL 59 left 61
+pietro d288.00 sea #0 105574G 25staff 94hull 297:297 NOTICE MonthlyPay 继续
+pietro d289.00 sea #0 105574G 25staff 94hull 271:271 SAIL 59 left 24
+pietro d289.04 sea #0 105574G 25staff 94hull 271:271 NOTICE SightingReport 继续
+pietro d289.13 sea #0 105574G 25staff 94hull 271:271 NOTICE SightingReport 继续
+pietro d289.29 sea #0 105574G 25staff 94hull 271:271 NOTICE PortDockConfirm 停靠
+pietro d289.30 port_59 #59 105574G 25staff 94hull 271:271 DOCK 59 frames 1581 ticks 198
+pietro d289.33 sea #0 105314G 25staff 94hull 375:375 DEPART 59 to 61 MD true stores 260
+pietro d289.33 sea #0 105314G 25staff 94hull 375:375 ROUTE 197 to (254.0, 702.0)
+pietro d290.00 sea #0 105314G 25staff 94hull 349:349 SAIL 61 left 186
+pietro d291.00 sea #0 105314G 25staff 94hull 323:323 SAIL 61 left 146
+pietro d292.00 sea #0 105314G 25staff 94hull 297:297 SAIL 61 left 113
+pietro d293.00 sea #0 105314G 25staff 94hull 271:271 SAIL 61 left 79
+pietro d294.00 sea #0 105314G 25staff 94hull 245:245 SAIL 61 left 45
+pietro d294.45 sea #0 105314G 25staff 94hull 245:245 NOTICE SightingReport 继续
+pietro d295.00 sea #0 105314G 25staff 94hull 219:219 SAIL 61 left 10
+pietro d295.10 sea #0 105314G 25staff 94hull 219:219 NOTICE PortDockConfirm 停靠
+pietro d295.11 port_61 #61 105314G 25staff 94hull 219:219 DOCK 61 frames 2129 ticks 266
+pietro d295.12 sea #0 104934G 25staff 94hull 383:383 DEPART 61 to 102 MD true stores 380
+pietro d295.12 sea #0 104934G 25staff 94hull 383:383 ROUTE 215 to (286.0, 862.0)
+pietro d296.00 sea #0 104934G 25staff 94hull 357:357 SAIL 102 left 188
+pietro d297.00 sea #0 104934G 25staff 94hull 331:331 SAIL 102 left 156
+pietro d298.00 sea #0 104934G 25staff 94hull 305:305 SAIL 102 left 125
+pietro d299.00 sea #0 104934G 25staff 94hull 279:279 SAIL 102 left 94
+pietro d300.00 sea #0 104934G 25staff 94hull 253:253 SAIL 102 left 62
+pietro d301.00 sea #0 104934G 25staff 94hull 227:227 SAIL 102 left 28
+pietro d301.22 sea #0 104934G 25staff 94hull 227:227 NOTICE SightingReport 继续
+pietro d301.35 sea #0 104934G 25staff 94hull 227:227 NOTICE SightingReport 继续
+pietro d301.36 sea #0 104934G 25staff 94hull 227:227 NOTICE PortDockConfirm 停靠
+pietro d301.37 regional_pier #102 104934G 25staff 94hull 227:227 DOCK 102 frames 2500 ticks 313
+pietro d301.37 sea #0 104574G 25staff 94hull 381:381 DEPART 102 to 70 MD true stores 360
+pietro d301.37 sea #0 104574G 25staff 94hull 381:381 ROUTE 275 to (422.0, 734.0)
+pietro d302.00 sea #0 104574G 25staff 94hull 355:355 SAIL 70 left 267
+pietro d302.44 sea #0 104574G 25staff 94hull 355:355 NOTICE SightingReport 继续
+pietro d303.00 sea #0 104574G 25staff 94hull 329:329 SAIL 70 left 226
+pietro d304.00 sea #0 104574G 25staff 94hull 303:303 SAIL 70 left 188
+pietro d305.00 sea #0 104574G 25staff 94hull 277:277 SAIL 70 left 148
+pietro d306.00 sea #0 104574G 25staff 94hull 251:251 SAIL 70 left 110
+pietro d307.00 sea #0 104574G 25staff 94hull 225:225 SAIL 70 left 74
+pietro d307.10 sea #0 104574G 25staff 94hull 225:225 NOTICE SightingReport 继续
+pietro d307.34 sea #0 104574G 25staff 94hull 225:225 NOTICE SightingReport 继续
+pietro d308.00 sea #0 104574G 25staff 94hull 199:199 SAIL 70 left 43
+pietro d308.25 sea #0 104574G 25staff 94hull 199:199 NOTICE SightingReport 继续
+pietro d309.00 sea #0 104574G 25staff 94hull 173:173 SAIL 70 left 10
+pietro d309.14 sea #0 104574G 25staff 94hull 173:173 NOTICE PortDockConfirm 停靠
+pietro d309.15 port_70 #70 104574G 25staff 94hull 173:173 DOCK 70 frames 2898 ticks 362
+pietro d309.16 sea #0 104137G 25staff 94hull 377:377 DEPART 70 to 68 MD true stores 437
+pietro d309.16 sea #0 104137G 25staff 94hull 377:377 ROUTE 153 to (456.0, 615.0)
+pietro d310.00 sea #0 104137G 25staff 94hull 351:351 SAIL 68 left 135
+pietro d311.00 sea #0 104137G 25staff 94hull 325:325 SAIL 68 left 122
+pietro d312.00 sea #0 104137G 25staff 94hull 299:299 SAIL 68 left 105
+pietro d312.14 sea #0 104137G 25staff 94hull 299:299 NOTICE SightingReport 继续
+pietro d312.38 sea #0 104137G 25staff 94hull 299:299 NOTICE SightingReport 继续
+pietro d313.00 sea #0 104137G 25staff 94hull 273:273 SAIL 68 left 88
+pietro d313.46 sea #0 104137G 25staff 94hull 273:273 NOTICE SightingReport 继续
+pietro d314.00 sea #0 104137G 25staff 94hull 247:247 SAIL 68 left 72
+pietro d315.00 sea #0 104137G 25staff 94hull 221:221 SAIL 68 left 45
+pietro d315.33 sea #0 104137G 25staff 94hull 221:221 NOTICE SightingReport 继续
+pietro d316.00 sea #0 104137G 25staff 94hull 195:195 SAIL 68 left 12
+pietro d316.17 sea #0 104137G 25staff 94hull 195:195 NOTICE PortDockConfirm 停靠
+pietro d316.18 port_68 #68 104137G 25staff 94hull 195:195 DOCK 68 frames 2700 ticks 338
+pietro d316.21 sea #0 103717G 25staff 94hull 379:379 DEPART 68 to 85 MD true stores 420
+pietro d316.21 sea #0 103717G 25staff 94hull 379:379 ROUTE 243 to (620.0, 536.0)
+pietro d317.00 sea #0 103717G 25staff 94hull 353:353 SAIL 85 left 226
+pietro d318.00 sea #0 103717G 25staff 94hull 327:327 SAIL 85 left 192
+pietro d319.00 sea #0 103697G 25staff 94hull 301:301 SAIL 85 left 158
+pietro d319.00 sea #0 103697G 25staff 94hull 301:301 NOTICE MonthlyPay 继续
+pietro d320.00 sea #0 103697G 25staff 94hull 275:275 SAIL 85 left 119
+pietro d321.00 sea #0 103697G 25staff 94hull 249:249 SAIL 85 left 78
+pietro d322.00 sea #0 103697G 25staff 94hull 223:223 SAIL 85 left 37
+pietro d322.30 sea #0 103697G 25staff 94hull 223:223 NOTICE SightingReport 继续
+pietro d322.40 sea #0 103697G 25staff 94hull 223:223 NOTICE PortDockConfirm 停靠
+pietro d322.41 port_85 #85 103697G 25staff 94hull 223:223 DOCK 85 frames 2464 ticks 308
+pietro d323.04 port_85_room #85 102697G 25staff 94hull 223:223 OIL 8
+pietro d323.06 sea #0 102355G 25staff 94hull 377:377 DEPART 85 to 92 MD true stores 342
+pietro d323.06 sea #0 102355G 25staff 94hull 377:377 ROUTE 22 to (626.0, 552.0)
+pietro d323.06 sea #0 102355G 25staff 94hull 377:377 SAIL 92 left 22
+pietro d323.14 sea #0 102355G 25staff 94hull 377:377 NOTICE SightingReport 继续
+pietro d323.25 sea #0 102355G 25staff 94hull 377:377 NOTICE SightingReport 继续
+pietro d323.35 sea #0 102355G 25staff 94hull 377:377 NOTICE PortDockConfirm 停靠
+pietro d323.36 port_92 #92 102355G 25staff 94hull 377:377 DOCK 92 frames 237 ticks 30
+pietro d323.39 sea #0 102295G 25staff 94hull 381:381 DEPART 92 to 82 MD true stores 60
+pietro d323.39 sea #0 102295G 25staff 94hull 381:381 ROUTE 14 to (630.0, 562.0)
+pietro d324.00 sea #0 102295G 25staff 94hull 355:355 SAIL 82 left 8
+pietro d324.08 sea #0 102295G 25staff 94hull 355:355 NOTICE PortDockConfirm 停靠
+pietro d324.09 port_82 #82 102295G 25staff 94hull 355:355 DOCK 82 frames 139 ticks 18
+pietro d324.11 sea #0 102200G 25staff 94hull 379:379 DEPART 82 to 83 MD true stores 95
+pietro d324.11 sea #0 102200G 25staff 94hull 379:379 ROUTE 41 to (658.0, 575.0)
+pietro d325.00 sea #0 102200G 25staff 94hull 353:353 SAIL 83 left 12
+pietro d325.01 sea #0 102200G 25staff 94hull 353:353 NOTICE SightingReport 继续
+pietro d325.12 sea #0 102200G 25staff 94hull 353:353 NOTICE PortDockConfirm 停靠
+pietro d325.13 port_83 #83 102200G 25staff 94hull 353:353 DOCK 83 frames 398 ticks 50
+pietro d325.15 sea #0 102100G 25staff 94hull 377:377 DEPART 83 to 90 MD true stores 100
+pietro d325.15 sea #0 102100G 25staff 94hull 377:377 ROUTE 129 to (758.0, 604.0)
+pietro d325.34 sea #0 102100G 25staff 88hull 377:377 NOTICE StormHit 使用圣香油（余 8 瓶）
+pietro d326.00 sea #0 102100G 25staff 88hull 351:351 SAIL 90 left 112
+pietro d327.00 sea #0 102100G 25staff 88hull 325:325 SAIL 90 left 86
+pietro d328.00 sea #0 102100G 25staff 88hull 299:299 SAIL 90 left 60
+pietro d329.00 sea #0 102100G 25staff 88hull 273:273 SAIL 90 left 27
+pietro d329.22 sea #0 102100G 25staff 88hull 273:273 NOTICE SightingReport 继续
+pietro d329.33 sea #0 102100G 25staff 88hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d329.34 port_90 #90 102100G 25staff 88hull 273:273 DOCK 90 frames 1687 ticks 211
+pietro d329.34 port_90 #90 102100G 25staff 88hull 273:273 SAVE pasai
+pietro d329.37 sea #0 101840G 25staff 88hull 377:377 DEPART 90 to 90 MD true stores 260
+pietro d329.37 sea #0 101840G 25staff 88hull 377:377 SEARCH 黄金徽章藏宝图 (752, 586) from [(754, 584), (-1, 1)]
+pietro d329.37 sea #0 101840G 25staff 88hull 377:377 ROUTE 42 to (754.0, 584.0)
+pietro d330.00 sea #0 101840G 25staff 88hull 351:351 SAIL -1 left 33
+pietro d330.41 sea #0 101840G 25staff 88hull 351:351 RECOVERED 黄金徽章 (752, 586)
+pietro d330.41 sea #0 101840G 25staff 88hull 351:351 ROUTE 42 to (758.0, 604.0)
+pietro d331.00 sea #0 101840G 25staff 88hull 325:325 SAIL 90 left 37
+pietro d332.00 sea #0 101840G 25staff 88hull 299:299 SAIL 90 left 6
+pietro d332.06 sea #0 101840G 25staff 88hull 299:299 NOTICE PortDockConfirm 停靠
+pietro d332.07 port_90 #90 101840G 25staff 88hull 299:299 DOCK 90 frames 487 ticks 62
+pietro d332.07 port_90_room #90 101840G 25staff 88hull 299:299 EVENT medal #5 fame 10700
+pietro d332.07 port_90_room #90 101840G 25staff 88hull 299:299 SAVE medal
+pietro d332.07 port_90_room #90 101840G 25staff 88hull 299:299 FAME 11700
+pietro d332.09 sea #0 101620G 25staff 88hull 383:383 DEPART 90 to 83 MD true stores 220
+pietro d332.09 sea #0 101620G 25staff 88hull 383:383 ROUTE 129 to (658.0, 575.0)
+pietro d333.00 sea #0 101620G 25staff 88hull 357:357 SAIL 83 left 98
+pietro d334.00 sea #0 101620G 25staff 88hull 331:331 SAIL 83 left 62
+pietro d335.00 sea #0 101620G 25staff 88hull 305:305 SAIL 83 left 32
+pietro d335.45 sea #0 101620G 25staff 88hull 305:305 NOTICE PortDockConfirm 停靠
+pietro d335.46 port_83 #83 101620G 25staff 88hull 305:305 DOCK 83 frames 1445 ticks 181
+pietro d336.00 sea #0 101420G 25staff 88hull 379:379 DEPART 83 to 82 MD true stores 200
+pietro d336.00 sea #0 101420G 25staff 88hull 379:379 ROUTE 41 to (630.0, 562.0)
+pietro d336.00 sea #0 101420G 25staff 88hull 379:379 SAIL 82 left 41
+pietro d337.00 sea #0 101420G 25staff 88hull 353:353 SAIL 82 left 9
+pietro d337.11 sea #0 101420G 25staff 88hull 353:353 NOTICE PortDockConfirm 停靠
+pietro d337.12 port_82 #82 101420G 25staff 88hull 353:353 DOCK 82 frames 474 ticks 60
+pietro d337.13 sea #0 101325G 25staff 88hull 377:377 DEPART 82 to 92 MD true stores 95
+pietro d337.13 sea #0 101325G 25staff 88hull 377:377 ROUTE 14 to (626.0, 552.0)
+pietro d337.33 sea #0 101325G 25staff 88hull 377:377 NOTICE PortDockConfirm 停靠
+pietro d337.34 port_92 #92 101325G 25staff 88hull 377:377 DOCK 92 frames 163 ticks 21
+pietro d337.35 sea #0 101265G 25staff 88hull 381:381 DEPART 92 to 85 MD true stores 60
+pietro d337.35 sea #0 101265G 25staff 88hull 381:381 ROUTE 22 to (620.0, 536.0)
+pietro d338.00 sea #0 101265G 25staff 88hull 355:355 SAIL 85 left 13
+pietro d338.17 sea #0 101265G 25staff 88hull 355:355 NOTICE PortDockConfirm 停靠
+pietro d338.18 port_85 #85 101265G 25staff 88hull 355:355 DOCK 85 frames 243 ticks 31
+pietro d338.18 port_85_room #85 100265G 25staff 88hull 355:355 OIL 8
+pietro d338.23 sea #0 100170G 25staff 88hull 379:379 DEPART 85 to 68 MD true stores 95
+pietro d338.23 sea #0 100170G 25staff 88hull 379:379 ROUTE 243 to (456.0, 615.0)
+pietro d339.00 sea #0 100170G 25staff 88hull 353:353 SAIL 68 left 225
+pietro d340.00 sea #0 100170G 25staff 88hull 327:327 SAIL 68 left 195
+pietro d341.00 sea #0 100170G 25staff 88hull 301:301 SAIL 68 left 167
+pietro d342.00 sea #0 100170G 25staff 88hull 275:275 SAIL 68 left 136
+pietro d343.00 sea #0 100170G 25staff 88hull 249:249 SAIL 68 left 106
+pietro d344.00 sea #0 100170G 25staff 88hull 223:223 SAIL 68 left 73
+pietro d345.00 sea #0 100170G 25staff 88hull 197:197 SAIL 68 left 41
+pietro d346.00 sea #0 100170G 25staff 88hull 171:171 SAIL 68 left 8
+pietro d346.11 sea #0 100170G 25staff 88hull 171:171 NOTICE PortDockConfirm 停靠
+pietro d346.12 port_68 #68 100170G 25staff 88hull 171:171 DOCK 68 frames 2980 ticks 373
+pietro d346.15 sea #0 99710G 25staff 88hull 375:375 DEPART 68 to 70 MD true stores 460
+pietro d346.15 sea #0 99710G 25staff 88hull 375:375 ROUTE 153 to (422.0, 734.0)
+pietro d347.00 sea #0 99710G 25staff 88hull 349:349 SAIL 70 left 137
+pietro d348.00 sea #0 99710G 25staff 88hull 323:323 SAIL 70 left 105
+pietro d349.00 sea #0 99690G 25staff 88hull 297:297 SAIL 70 left 69
+pietro d349.00 sea #0 99690G 25staff 88hull 297:297 NOTICE MonthlyPay 继续
+pietro d350.00 sea #0 99690G 25staff 88hull 271:271 SAIL 70 left 33
+pietro d350.39 sea #0 99690G 25staff 88hull 271:271 NOTICE PortDockConfirm 停靠
+pietro d350.40 port_70 #70 99690G 25staff 88hull 271:271 DOCK 70 frames 1731 ticks 217
+pietro d350.42 sea #0 99430G 25staff 88hull 375:375 DEPART 70 to 102 MD true stores 260
+pietro d350.42 sea #0 99430G 25staff 88hull 375:375 ROUTE 274 to (286.0, 862.0)
+pietro d351.00 sea #0 99430G 25staff 88hull 349:349 SAIL 102 left 271
+pietro d352.00 sea #0 99430G 25staff 88hull 323:323 SAIL 102 left 234
+pietro d353.00 sea #0 99430G 25staff 88hull 297:297 SAIL 102 left 202
+pietro d354.00 sea #0 99430G 25staff 88hull 271:271 SAIL 102 left 171
+pietro d355.00 sea #0 99430G 25staff 88hull 245:245 SAIL 102 left 140
+pietro d356.00 sea #0 99430G 25staff 88hull 219:219 SAIL 102 left 101
+pietro d357.00 sea #0 99430G 25staff 88hull 193:193 SAIL 102 left 61
+pietro d358.00 sea #0 99430G 25staff 88hull 167:167 SAIL 102 left 23
+pietro d358.34 sea #0 99430G 25staff 88hull 167:167 NOTICE PortDockConfirm 停靠
+pietro d358.35 regional_pier #102 99430G 25staff 88hull 167:167 DOCK 102 frames 3006 ticks 377
+pietro d358.35 sea #0 98950G 25staff 88hull 381:381 DEPART 102 to 61 MD true stores 480
+pietro d358.35 sea #0 98950G 25staff 88hull 381:381 ROUTE 216 to (254.0, 702.0)
+pietro d359.00 sea #0 98950G 25staff 88hull 355:355 SAIL 61 left 205
+pietro d360.00 sea #0 98950G 25staff 88hull 329:329 SAIL 61 left 164
+pietro d361.00 sea #0 98950G 25staff 88hull 303:303 SAIL 61 left 123
+pietro d362.00 sea #0 98950G 25staff 88hull 277:277 SAIL 61 left 81
+pietro d363.00 sea #0 98950G 25staff 88hull 251:251 SAIL 61 left 39
+pietro d363.47 sea #0 98950G 25staff 88hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d364.00 port_61 #61 98950G 25staff 88hull 251:251 DOCK 61 frames 2019 ticks 253
+pietro d364.01 sea #0 98650G 25staff 88hull 375:375 DEPART 61 to 59 MD true stores 300
+pietro d364.01 sea #0 98650G 25staff 88hull 375:375 ROUTE 196 to (162.0, 598.0)
+pietro d364.01 sea #0 98650G 25staff 88hull 375:375 SAIL 59 left 196
+pietro d365.00 sea #0 98650G 25staff 88hull 349:349 SAIL 59 left 160
+pietro d366.00 sea #0 98650G 25staff 88hull 323:323 SAIL 59 left 122
+pietro d367.00 sea #0 98650G 25staff 88hull 297:297 SAIL 59 left 91
+pietro d368.00 sea #0 98650G 25staff 88hull 271:271 SAIL 59 left 59
+pietro d369.00 sea #0 98650G 25staff 88hull 245:245 SAIL 59 left 24
+pietro d369.30 sea #0 98650G 25staff 88hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d369.31 port_59 #59 98650G 25staff 88hull 245:245 DOCK 59 frames 2147 ticks 270
+pietro d369.33 sea #0 98330G 25staff 88hull 379:379 DEPART 59 to 63 MD true stores 320
+pietro d369.33 sea #0 98330G 25staff 88hull 379:379 ROUTE 154 to (70.0, 538.0)
+pietro d369.44 sea #0 98330G 25staff 83hull 379:379 NOTICE StormHit 使用圣香油（余 8 瓶）
+pietro d370.00 sea #0 98330G 25staff 83hull 353:353 SAIL 63 left 143
+pietro d371.00 sea #0 98330G 25staff 83hull 327:327 SAIL 63 left 107
+pietro d372.00 sea #0 98330G 25staff 83hull 301:301 SAIL 63 left 72
+pietro d373.00 sea #0 98330G 25staff 83hull 275:275 SAIL 63 left 43
+pietro d374.00 sea #0 98330G 25staff 83hull 249:249 SAIL 63 left 15
+pietro d374.21 sea #0 98330G 25staff 83hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d374.22 port_63 #63 98330G 25staff 83hull 249:249 DOCK 63 frames 1826 ticks 229
+pietro d374.23 sea #0 98010G 25staff 83hull 383:383 DEPART 63 to 57 MD true stores 320
+pietro d374.23 sea #0 98010G 25staff 83hull 383:383 ROUTE 150 to (76.0, 402.0)
+pietro d375.00 sea #0 98010G 25staff 83hull 357:357 SAIL 57 left 134
+pietro d376.00 sea #0 98010G 25staff 83hull 331:331 SAIL 57 left 105
+pietro d377.00 sea #0 98010G 25staff 83hull 305:305 SAIL 57 left 75
+pietro d378.00 sea #0 98010G 25staff 83hull 279:279 SAIL 57 left 46
+pietro d379.00 sea #0 98010G 25staff 83hull 253:253 SAIL 57 left 16
+pietro d379.21 sea #0 98010G 25staff 83hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d379.22 madeira #57 98010G 25staff 83hull 253:253 DOCK 57 frames 1907 ticks 239
+pietro d379.23 sea #0 97695G 25staff 83hull 377:377 DEPART 57 to 0 MD true stores 315
+pietro d379.23 sea #0 97695G 25staff 83hull 377:377 ROUTE 86 to (118.0, 358.0)
+pietro d380.00 sea #0 97675G 25staff 83hull 351:351 SAIL 0 left 74
+pietro d380.00 sea #0 97675G 25staff 83hull 351:351 NOTICE MonthlyPay 继续
+pietro d381.00 sea #0 97675G 25staff 83hull 325:325 SAIL 0 left 47
+pietro d382.00 sea #0 97675G 25staff 83hull 299:299 SAIL 0 left 8
+pietro d382.07 sea #0 97675G 25staff 83hull 299:299 NOTICE PortDockConfirm 停靠
+pietro d382.08 lisbon #0 97675G 25staff 83hull 299:299 DOCK 0 frames 1028 ticks 129
+pietro d382.08 lisbon_room #0 97675G 25staff 83hull 299:299 EVENT commission #6 fame 11700
+pietro d382.10 lisbon #0 97675G 25staff 83hull 299:299 SAVE commission
+pietro d382.10 lisbon_room #0 97675G 25staff 83hull 299:299 EVENT staff_departure #7 fame 11700
+pietro d382.10 lisbon_room #0 97675G 25staff 83hull 299:299 SAVE staff_departure
+pietro d382.12 sea #0 97455G 25staff 83hull 383:383 DEPART 0 to 57 MD true stores 220
+pietro d382.12 sea #0 97455G 25staff 83hull 383:383 ROUTE 86 to (76.0, 402.0)
+pietro d383.00 sea #0 97455G 25staff 83hull 357:357 SAIL 57 left 59
+pietro d384.00 sea #0 97455G 25staff 83hull 331:331 SAIL 57 left 19
+pietro d384.21 sea #0 97455G 25staff 83hull 331:331 NOTICE PortDockConfirm 停靠
+pietro d384.22 madeira #57 97455G 25staff 83hull 331:331 DOCK 57 frames 843 ticks 106
+pietro d384.24 sea #0 97315G 25staff 83hull 375:375 DEPART 57 to 63 MD true stores 140
+pietro d384.24 sea #0 97315G 25staff 83hull 375:375 ROUTE 150 to (70.0, 538.0)
+pietro d385.00 sea #0 97315G 25staff 83hull 349:349 SAIL 63 left 133
+pietro d386.00 sea #0 97315G 25staff 83hull 323:323 SAIL 63 left 93
+pietro d387.00 sea #0 97315G 25staff 83hull 297:297 SAIL 63 left 51
+pietro d388.00 sea #0 97315G 25staff 83hull 271:271 SAIL 63 left 8
+pietro d388.08 sea #0 97315G 25staff 83hull 271:271 NOTICE PortDockConfirm 停靠
+pietro d388.09 port_63 #63 97315G 25staff 83hull 271:271 DOCK 63 frames 1411 ticks 177
+pietro d388.11 sea #0 97055G 25staff 83hull 375:375 DEPART 63 to 59 MD true stores 260
+pietro d388.11 sea #0 97055G 25staff 83hull 375:375 ROUTE 154 to (162.0, 598.0)
+pietro d388.21 sea #0 97055G 25staff 79hull 375:375 NOTICE StormHit 使用圣香油（余 7 瓶）
+pietro d389.00 sea #0 97055G 25staff 79hull 349:349 SAIL 59 left 121
+pietro d390.00 sea #0 97055G 25staff 79hull 323:323 SAIL 59 left 82
+pietro d391.00 sea #0 97055G 25staff 79hull 297:297 SAIL 59 left 41
+pietro d391.45 sea #0 97055G 25staff 79hull 297:297 NOTICE PortDockConfirm 停靠
+pietro d391.46 port_59 #59 97055G 25staff 79hull 297:297 DOCK 59 frames 1431 ticks 179
+pietro d392.00 sea #0 96846G 25staff 79hull 381:381 DEPART 59 to 61 MD true stores 209
+pietro d392.00 sea #0 96846G 25staff 79hull 381:381 ROUTE 197 to (254.0, 702.0)
+pietro d392.00 sea #0 96846G 25staff 79hull 381:381 SAIL 61 left 197
+pietro d393.00 sea #0 96846G 25staff 79hull 355:355 SAIL 61 left 166
+pietro d394.00 sea #0 96846G 25staff 79hull 329:329 SAIL 61 left 134
+pietro d395.00 sea #0 96846G 25staff 79hull 303:303 SAIL 61 left 102
+pietro d396.00 sea #0 96846G 25staff 79hull 277:277 SAIL 61 left 68
+pietro d397.00 sea #0 96846G 25staff 79hull 251:251 SAIL 61 left 33
+pietro d397.43 sea #0 96846G 25staff 79hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d397.44 port_61 #61 96846G 25staff 79hull 251:251 DOCK 61 frames 2273 ticks 284
+pietro d397.47 sea #0 96546G 25staff 79hull 375:375 DEPART 61 to 102 MD true stores 300
+pietro d397.47 sea #0 96546G 25staff 79hull 375:375 ROUTE 215 to (286.0, 862.0)
+pietro d398.00 sea #0 96546G 25staff 79hull 349:349 SAIL 102 left 215
+pietro d399.00 sea #0 96546G 25staff 79hull 323:323 SAIL 102 left 181
+pietro d400.00 sea #0 96546G 25staff 79hull 297:297 SAIL 102 left 151
+pietro d401.00 sea #0 96546G 25staff 79hull 271:271 SAIL 102 left 122
+pietro d402.00 sea #0 96546G 25staff 79hull 245:245 SAIL 102 left 92
+pietro d403.00 sea #0 96546G 25staff 79hull 219:219 SAIL 102 left 63
+pietro d404.00 sea #0 96546G 25staff 79hull 193:193 SAIL 102 left 30
+pietro d404.37 sea #0 96546G 25staff 79hull 193:193 NOTICE PortDockConfirm 停靠
+pietro d404.38 regional_pier #102 96546G 25staff 79hull 193:193 DOCK 102 frames 2612 ticks 327
+pietro d404.38 sea #0 96126G 25staff 79hull 377:377 DEPART 102 to 70 MD true stores 420
+pietro d404.38 sea #0 96126G 25staff 79hull 377:377 ROUTE 275 to (422.0, 734.0)
+pietro d405.00 sea #0 96126G 25staff 79hull 351:351 SAIL 70 left 268
+pietro d406.00 sea #0 96126G 25staff 79hull 325:325 SAIL 70 left 226
+pietro d407.00 sea #0 96126G 25staff 79hull 299:299 SAIL 70 left 186
+pietro d408.00 sea #0 96126G 25staff 79hull 273:273 SAIL 70 left 145
+pietro d409.00 sea #0 96126G 25staff 79hull 247:247 SAIL 70 left 106
+pietro d410.00 sea #0 96106G 25staff 79hull 221:221 SAIL 70 left 69
+pietro d410.00 sea #0 96106G 25staff 79hull 221:221 NOTICE MonthlyPay 继续
+pietro d411.00 sea #0 96106G 25staff 79hull 195:195 SAIL 70 left 33
+pietro d411.45 sea #0 96106G 25staff 79hull 195:195 NOTICE PortDockConfirm 停靠
+pietro d411.46 port_70 #70 96106G 25staff 79hull 195:195 DOCK 70 frames 2751 ticks 344
+pietro d412.00 sea #0 95665G 25staff 79hull 379:379 DEPART 70 to 68 MD true stores 441
+pietro d412.00 sea #0 95665G 25staff 79hull 379:379 ROUTE 153 to (456.0, 615.0)
+pietro d412.00 sea #0 95665G 25staff 79hull 379:379 SAIL 68 left 153
+pietro d413.00 sea #0 95665G 25staff 79hull 353:353 SAIL 68 left 118
+pietro d414.00 sea #0 95665G 25staff 79hull 327:327 SAIL 68 left 81
+pietro d415.00 sea #0 95665G 25staff 79hull 301:301 SAIL 68 left 46
+pietro d416.00 sea #0 95665G 25staff 79hull 275:275 SAIL 68 left 11
+pietro d416.14 sea #0 95665G 25staff 79hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d416.15 port_68 #68 95665G 25staff 79hull 275:275 DOCK 68 frames 1651 ticks 207
+pietro d416.18 sea #0 95405G 25staff 79hull 379:379 DEPART 68 to 72 MD true stores 260
+pietro d416.18 sea #0 95405G 25staff 79hull 379:379 ROUTE 135 to (460.0, 540.0)
+pietro d417.00 sea #0 95405G 25staff 79hull 353:353 SAIL 72 left 117
+pietro d418.00 sea #0 95405G 25staff 79hull 327:327 SAIL 72 left 84
+pietro d419.00 sea #0 95405G 25staff 79hull 301:301 SAIL 72 left 46
+pietro d419.45 sea #0 95405G 25staff 79hull 301:301 NOTICE SightingReport 继续
+pietro d420.00 sea #0 95405G 25staff 79hull 275:275 SAIL 72 left 9
+pietro d420.11 sea #0 95405G 25staff 79hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d420.12 port_72 #72 95405G 25staff 79hull 275:275 DOCK 72 frames 1477 ticks 186
+pietro d420.16 port_72_room #72 95405G 25staff 79hull 275:275 EVENT rumor #8 fame 11800
+pietro d420.16 port_72_room #72 95405G 25staff 79hull 275:275 SAVE rumor
+pietro d420.16 port_72_room #72 95405G 25staff 79hull 275:275 TELLER 20
+pietro d420.21 sea #0 95145G 25staff 79hull 379:379 DEPART 72 to 68 MD true stores 260
+pietro d420.21 sea #0 95145G 25staff 79hull 379:379 ROUTE 135 to (456.0, 615.0)
+pietro d421.00 sea #0 95145G 25staff 79hull 353:353 SAIL 68 left 116
+pietro d422.00 sea #0 95145G 25staff 79hull 327:327 SAIL 68 left 82
+pietro d423.00 sea #0 95145G 25staff 79hull 301:301 SAIL 68 left 54
+pietro d424.00 sea #0 95145G 25staff 79hull 275:275 SAIL 68 left 24
+pietro d424.39 sea #0 95145G 25staff 79hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d424.40 port_68 #68 95145G 25staff 79hull 275:275 DOCK 68 frames 1682 ticks 211
+pietro d424.41 sea #0 94885G 25staff 79hull 379:379 DEPART 68 to 70 MD true stores 260
+pietro d424.41 sea #0 94885G 25staff 79hull 379:379 ROUTE 153 to (422.0, 734.0)
+pietro d425.00 sea #0 94885G 25staff 79hull 353:353 SAIL 70 left 151
+pietro d426.00 sea #0 94885G 25staff 79hull 327:327 SAIL 70 left 124
+pietro d427.00 sea #0 94885G 25staff 79hull 301:301 SAIL 70 left 89
+pietro d428.00 sea #0 94885G 25staff 79hull 275:275 SAIL 70 left 53
+pietro d429.00 sea #0 94885G 25staff 79hull 249:249 SAIL 70 left 14
+pietro d429.15 sea #0 94885G 25staff 79hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d429.16 port_70 #70 94885G 25staff 79hull 249:249 DOCK 70 frames 1715 ticks 215
+pietro d429.19 sea #0 94549G 25staff 79hull 383:383 DEPART 70 to 102 MD true stores 336
+pietro d429.19 sea #0 94549G 25staff 79hull 383:383 ROUTE 274 to (286.0, 862.0)
+pietro d430.00 sea #0 94549G 25staff 79hull 357:357 SAIL 102 left 254
+pietro d431.00 sea #0 94549G 25staff 79hull 331:331 SAIL 102 left 218
+pietro d432.00 sea #0 94549G 25staff 79hull 305:305 SAIL 102 left 188
+pietro d433.00 sea #0 94549G 25staff 79hull 279:279 SAIL 102 left 158
+pietro d434.00 sea #0 94549G 25staff 79hull 253:253 SAIL 102 left 122
+pietro d435.00 sea #0 94549G 25staff 79hull 227:227 SAIL 102 left 81
+pietro d436.00 sea #0 94549G 25staff 79hull 201:201 SAIL 102 left 40
+pietro d437.00 sea #0 94549G 25staff 79hull 175:175 SAIL 102 left 5
+pietro d437.06 sea #0 94549G 25staff 79hull 175:175 NOTICE PortDockConfirm 停靠
+pietro d437.07 regional_pier #102 94549G 25staff 79hull 175:175 DOCK 102 frames 2973 ticks 372
+pietro d437.07 sea #0 94089G 25staff 79hull 379:379 DEPART 102 to 61 MD true stores 460
+pietro d437.07 sea #0 94089G 25staff 79hull 379:379 ROUTE 216 to (254.0, 702.0)
+pietro d438.00 sea #0 94089G 25staff 79hull 353:353 SAIL 61 left 180
+pietro d439.00 sea #0 94089G 25staff 79hull 327:327 SAIL 61 left 138
+pietro d440.00 sea #0 94089G 25staff 79hull 301:301 SAIL 61 left 95
+pietro d441.00 sea #0 94069G 25staff 79hull 275:275 SAIL 61 left 52
+pietro d441.00 sea #0 94069G 25staff 79hull 275:275 NOTICE MonthlyPay 继续
+pietro d442.00 sea #0 94069G 25staff 79hull 249:249 SAIL 61 left 11
+pietro d442.12 sea #0 94069G 25staff 79hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d442.13 port_61 #61 94069G 25staff 79hull 249:249 DOCK 61 frames 1964 ticks 246
+pietro d442.16 sea #0 93749G 25staff 79hull 383:383 DEPART 61 to 59 MD true stores 320
+pietro d442.16 sea #0 93749G 25staff 79hull 383:383 ROUTE 195 to (162.0, 598.0)
+pietro d443.00 sea #0 93749G 25staff 79hull 357:357 SAIL 59 left 170
+pietro d444.00 sea #0 93749G 25staff 79hull 331:331 SAIL 59 left 131
+pietro d445.00 sea #0 93749G 25staff 79hull 305:305 SAIL 59 left 95
+pietro d446.00 sea #0 93749G 25staff 79hull 279:279 SAIL 59 left 62
+pietro d447.00 sea #0 93749G 25staff 79hull 253:253 SAIL 59 left 23
+pietro d447.28 sea #0 93749G 25staff 79hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d447.29 port_59 #59 93749G 25staff 79hull 253:253 DOCK 59 frames 2018 ticks 253
+pietro d447.31 sea #0 93449G 25staff 79hull 377:377 DEPART 59 to 63 MD true stores 300
+pietro d447.31 sea #0 93449G 25staff 79hull 377:377 ROUTE 154 to (70.0, 538.0)
+pietro d448.00 sea #0 93449G 25staff 79hull 351:351 SAIL 63 left 141
+pietro d449.00 sea #0 93449G 25staff 79hull 325:325 SAIL 63 left 105
+pietro d450.00 sea #0 93449G 25staff 79hull 299:299 SAIL 63 left 68
+pietro d451.00 sea #0 93449G 25staff 79hull 273:273 SAIL 63 left 40
+pietro d452.00 sea #0 93449G 25staff 79hull 247:247 SAIL 63 left 9
+pietro d452.08 sea #0 93449G 25staff 75hull 247:247 NOTICE StormHit 使用圣香油（余 6 瓶）
+pietro d452.15 sea #0 93449G 25staff 75hull 247:247 NOTICE PortDockConfirm 停靠
+pietro d452.16 port_63 #63 93449G 25staff 75hull 247:247 DOCK 63 frames 1794 ticks 225
+pietro d452.19 sea #0 93129G 25staff 75hull 381:381 DEPART 63 to 57 MD true stores 320
+pietro d452.19 sea #0 93129G 25staff 75hull 381:381 ROUTE 150 to (76.0, 402.0)
+pietro d453.00 sea #0 93129G 25staff 75hull 355:355 SAIL 57 left 132
+pietro d454.00 sea #0 93129G 25staff 75hull 329:329 SAIL 57 left 103
+pietro d455.00 sea #0 93129G 25staff 75hull 303:303 SAIL 57 left 75
+pietro d456.00 sea #0 93129G 25staff 75hull 277:277 SAIL 57 left 46
+pietro d457.00 sea #0 93129G 25staff 75hull 251:251 SAIL 57 left 17
+pietro d457.23 sea #0 93129G 25staff 75hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d457.24 madeira #57 93129G 25staff 75hull 251:251 DOCK 57 frames 1955 ticks 245
+pietro d457.25 sea #0 92844G 25staff 75hull 375:375 DEPART 57 to 26 MD true stores 285
+pietro d457.25 sea #0 92844G 25staff 75hull 375:375 ROUTE 88 to (144.0, 382.0)
+pietro d458.00 sea #0 92844G 25staff 75hull 349:349 SAIL 26 left 79
+pietro d459.00 sea #0 92844G 25staff 75hull 323:323 SAIL 26 left 48
+pietro d460.00 sea #0 92844G 25staff 75hull 297:297 SAIL 26 left 14
+pietro d460.16 sea #0 92844G 25staff 75hull 297:297 NOTICE PortDockConfirm 停靠
+pietro d460.17 port_26 #26 92844G 25staff 75hull 297:297 DOCK 26 frames 1084 ticks 136
+pietro d460.19 sea #0 92624G 25staff 75hull 381:381 DEPART 26 to 5 MD true stores 220
+pietro d460.19 sea #0 92624G 25staff 75hull 381:381 ROUTE 117 to (242.0, 370.0)
+pietro d461.00 sea #0 92624G 25staff 75hull 355:355 SAIL 5 left 107
+pietro d462.00 sea #0 92624G 25staff 75hull 329:329 SAIL 5 left 86
+pietro d463.00 sea #0 92624G 25staff 75hull 303:303 SAIL 5 left 67
+pietro d464.00 sea #0 92624G 25staff 75hull 277:277 SAIL 5 left 40
+pietro d465.00 sea #0 92624G 25staff 75hull 251:251 SAIL 5 left 13
+pietro d465.16 sea #0 92624G 25staff 75hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d465.17 port_05 #5 92624G 25staff 75hull 251:251 DOCK 5 frames 1900 ticks 238
+pietro d465.19 sea #0 92339G 25staff 75hull 375:375 DEPART 5 to 18 MD true stores 285
+pietro d465.19 sea #0 92339G 25staff 75hull 375:375 ROUTE 162 to (356.0, 416.0)
+pietro d466.00 sea #0 92339G 25staff 75hull 349:349 SAIL 18 left 152
+pietro d467.00 sea #0 92339G 25staff 75hull 323:323 SAIL 18 left 140
+pietro d468.00 sea #0 92339G 25staff 75hull 297:297 SAIL 18 left 126
+pietro d469.00 sea #0 92339G 25staff 75hull 271:271 SAIL 18 left 108
+pietro d470.00 sea #0 92339G 25staff 75hull 245:245 SAIL 18 left 80
+pietro d471.00 sea #0 92339G 25staff 75hull 219:219 SAIL 18 left 55
+pietro d472.00 sea #0 92319G 25staff 75hull 193:193 SAIL 18 left 34
+pietro d472.00 sea #0 92319G 25staff 75hull 193:193 NOTICE MonthlyPay 继续
+pietro d473.00 sea #0 92319G 25staff 75hull 167:167 SAIL 18 left 9
+pietro d473.12 sea #0 92319G 25staff 75hull 167:167 NOTICE PortDockConfirm 停靠
+pietro d473.13 port_18 #18 92319G 25staff 75hull 167:167 DOCK 18 frames 3020 ticks 378
+pietro d473.16 sea #0 91863G 25staff 75hull 381:381 DEPART 18 to 20 MD true stores 456
+pietro d473.16 sea #0 91863G 25staff 75hull 381:381 ROUTE 48 to (390.0, 402.0)
+pietro d474.00 sea #0 91863G 25staff 75hull 355:355 SAIL 20 left 38
+pietro d475.00 sea #0 91863G 25staff 75hull 329:329 SAIL 20 left 19
+pietro d475.19 sea #0 91863G 25staff 75hull 329:329 NOTICE SightingReport 继续
+pietro d475.26 sea #0 91863G 25staff 75hull 329:329 NOTICE SightingReport 继续
+pietro d475.42 sea #0 91863G 25staff 75hull 329:329 NOTICE PortDockConfirm 停靠
+pietro d475.43 port_20 #20 91863G 25staff 75hull 329:329 DOCK 20 frames 980 ticks 123
+pietro d475.43 port_20_room #20 91863G 25staff 75hull 329:329 EVENT fortune #9 fame 11800
+pietro d475.43 port_20_room #20 91863G 25staff 75hull 329:329 SAVE fortune
+pietro d475.43 port_20_room #20 91863G 25staff 75hull 329:329 GUARDIAN 79
+pietro d476.04 port_20_room #20 88863G 25staff 75hull 329:329 OIL 8
+pietro d476.09 sea #0 88703G 25staff 75hull 383:383 DEPART 20 to 5 MD true stores 160
+pietro d476.09 sea #0 88703G 25staff 75hull 383:383 ROUTE 182 to (242.0, 370.0)
+pietro d476.09 sea #0 88703G 25staff 75hull 383:383 SAIL 5 left 182
+pietro d476.24 sea #0 88703G 25staff 75hull 383:383 NOTICE SightingReport 继续
+pietro d477.00 sea #0 88703G 25staff 75hull 357:357 SAIL 5 left 168
+pietro d478.00 sea #0 88703G 25staff 75hull 331:331 SAIL 5 left 151
+pietro d479.00 sea #0 88703G 25staff 75hull 305:305 SAIL 5 left 132
+pietro d480.00 sea #0 88703G 25staff 75hull 279:279 SAIL 5 left 113
+pietro d481.00 sea #0 88703G 25staff 75hull 253:253 SAIL 5 left 86
+pietro d482.00 sea #0 88703G 25staff 75hull 227:227 SAIL 5 left 61
+pietro d483.00 sea #0 88703G 25staff 75hull 201:201 SAIL 5 left 36
+pietro d484.00 sea #0 88703G 25staff 75hull 175:175 SAIL 5 left 15
+pietro d484.28 sea #0 88703G 25staff 75hull 175:175 NOTICE PortDockConfirm 停靠
+pietro d484.29 port_05 #5 88703G 25staff 75hull 175:175 DOCK 5 frames 3226 ticks 404
+pietro d484.32 sea #0 88243G 25staff 75hull 379:379 DEPART 5 to 26 MD true stores 460
+pietro d484.32 sea #0 88243G 25staff 75hull 379:379 ROUTE 116 to (144.0, 382.0)
+pietro d485.00 sea #0 88243G 25staff 75hull 353:353 SAIL 26 left 111
+pietro d486.00 sea #0 88243G 25staff 75hull 327:327 SAIL 26 left 93
+pietro d487.00 sea #0 88243G 25staff 75hull 301:301 SAIL 26 left 71
+pietro d488.00 sea #0 88243G 25staff 75hull 275:275 SAIL 26 left 51
+pietro d489.00 sea #0 88243G 25staff 75hull 249:249 SAIL 26 left 30
+pietro d490.00 sea #0 88243G 25staff 75hull 223:223 SAIL 26 left 3
+pietro d490.05 sea #0 88243G 25staff 75hull 223:223 NOTICE PortDockConfirm 停靠
+pietro d490.06 port_26 #26 88243G 25staff 75hull 223:223 DOCK 26 frames 2090 ticks 262
+pietro d490.08 sea #0 87883G 25staff 75hull 377:377 DEPART 26 to 57 MD true stores 360
+pietro d490.08 sea #0 87883G 25staff 75hull 377:377 ROUTE 88 to (76.0, 402.0)
+pietro d491.00 sea #0 87883G 25staff 75hull 351:351 SAIL 57 left 61
+pietro d492.00 sea #0 87883G 25staff 75hull 325:325 SAIL 57 left 23
+pietro d492.25 sea #0 87883G 25staff 75hull 325:325 NOTICE PortDockConfirm 停靠
+pietro d492.26 madeira #57 87883G 25staff 75hull 325:325 DOCK 57 frames 908 ticks 114
+pietro d492.28 sea #0 87723G 25staff 75hull 379:379 DEPART 57 to 63 MD true stores 160
+pietro d492.28 sea #0 87723G 25staff 75hull 379:379 ROUTE 150 to (70.0, 538.0)
+pietro d493.00 sea #0 87723G 25staff 75hull 353:353 SAIL 63 left 137
+pietro d494.00 sea #0 87723G 25staff 75hull 327:327 SAIL 63 left 103
+pietro d495.00 sea #0 87723G 25staff 75hull 301:301 SAIL 63 left 65
+pietro d496.00 sea #0 87723G 25staff 75hull 275:275 SAIL 63 left 22
+pietro d496.21 sea #0 87723G 25staff 75hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d496.22 port_63 #63 87723G 25staff 75hull 275:275 DOCK 63 frames 1483 ticks 186
+pietro d496.25 sea #0 87476G 25staff 75hull 379:379 DEPART 63 to 59 MD true stores 247
+pietro d496.25 sea #0 87476G 25staff 75hull 379:379 ROUTE 154 to (162.0, 598.0)
+pietro d497.00 sea #0 87476G 25staff 75hull 353:353 SAIL 59 left 135
+pietro d498.00 sea #0 87476G 25staff 75hull 327:327 SAIL 59 left 93
+pietro d499.00 sea #0 87476G 25staff 75hull 301:301 SAIL 59 left 52
+pietro d500.00 sea #0 87476G 25staff 75hull 275:275 SAIL 59 left 11
+pietro d500.10 sea #0 87476G 25staff 75hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d500.11 port_59 #59 87476G 25staff 75hull 275:275 DOCK 59 frames 1423 ticks 178
+pietro d500.14 sea #0 87203G 25staff 75hull 379:379 DEPART 59 to 61 MD true stores 273
+pietro d500.14 sea #0 87203G 25staff 75hull 379:379 ROUTE 197 to (254.0, 702.0)
+pietro d500.45 sea #0 87203G 25staff 70hull 379:379 NOTICE StormHit 使用圣香油（余 8 瓶）
+pietro d501.00 sea #0 87203G 25staff 70hull 353:353 SAIL 61 left 176
+pietro d502.00 sea #0 87183G 25staff 70hull 327:327 SAIL 61 left 146
+pietro d502.00 sea #0 87183G 25staff 70hull 327:327 NOTICE MonthlyPay 继续
+pietro d503.00 sea #0 87183G 25staff 70hull 301:301 SAIL 61 left 116
+pietro d504.00 sea #0 87183G 25staff 70hull 275:275 SAIL 61 left 86
+pietro d505.00 sea #0 87183G 25staff 70hull 249:249 SAIL 61 left 51
+pietro d506.00 sea #0 87183G 25staff 70hull 223:223 SAIL 61 left 17
+pietro d506.19 sea #0 87183G 25staff 70hull 223:223 NOTICE PortDockConfirm 停靠
+pietro d506.20 port_61 #61 87183G 25staff 70hull 223:223 DOCK 61 frames 2349 ticks 294
+pietro d506.21 sea #0 86823G 25staff 70hull 377:377 DEPART 61 to 102 MD true stores 360
+pietro d506.21 sea #0 86823G 25staff 70hull 377:377 ROUTE 215 to (286.0, 862.0)
+pietro d507.00 sea #0 86823G 25staff 70hull 351:351 SAIL 102 left 198
+pietro d508.00 sea #0 86823G 25staff 70hull 325:325 SAIL 102 left 168
+pietro d509.00 sea #0 86823G 25staff 70hull 299:299 SAIL 102 left 141
+pietro d510.00 sea #0 86823G 25staff 70hull 273:273 SAIL 102 left 114
+pietro d511.00 sea #0 86823G 25staff 70hull 247:247 SAIL 102 left 87
+pietro d512.00 sea #0 86823G 25staff 70hull 221:221 SAIL 102 left 59
+pietro d513.00 sea #0 86823G 25staff 70hull 195:195 SAIL 102 left 29
+pietro d513.34 sea #0 86823G 25staff 70hull 195:195 NOTICE PortDockConfirm 停靠
+pietro d513.35 regional_pier #102 86823G 25staff 70hull 195:195 DOCK 102 frames 2795 ticks 350
+pietro d513.35 sea #0 86403G 25staff 70hull 379:379 DEPART 102 to 70 MD true stores 420
+pietro d513.35 sea #0 86403G 25staff 70hull 379:379 ROUTE 275 to (422.0, 734.0)
+pietro d514.00 sea #0 86403G 25staff 70hull 353:353 SAIL 70 left 265
+pietro d515.00 sea #0 86403G 25staff 70hull 327:327 SAIL 70 left 224
+pietro d516.00 sea #0 86403G 25staff 70hull 301:301 SAIL 70 left 185
+pietro d517.00 sea #0 86403G 25staff 70hull 275:275 SAIL 70 left 145
+pietro d518.00 sea #0 86403G 25staff 70hull 249:249 SAIL 70 left 107
+pietro d519.00 sea #0 86403G 25staff 70hull 223:223 SAIL 70 left 73
+pietro d520.00 sea #0 86403G 25staff 70hull 197:197 SAIL 70 left 44
+pietro d521.00 sea #0 86403G 25staff 70hull 171:171 SAIL 70 left 14
+pietro d521.20 sea #0 86403G 25staff 70hull 171:171 NOTICE PortDockConfirm 停靠
+pietro d521.21 port_70 #70 86403G 25staff 70hull 171:171 DOCK 70 frames 2958 ticks 370
+pietro d521.24 sea #0 85966G 25staff 70hull 375:375 DEPART 70 to 68 MD true stores 437
+pietro d521.24 sea #0 85966G 25staff 70hull 375:375 ROUTE 153 to (456.0, 615.0)
+pietro d522.00 sea #0 85966G 25staff 70hull 349:349 SAIL 68 left 139
+pietro d523.00 sea #0 85966G 25staff 70hull 323:323 SAIL 68 left 122
+pietro d524.00 sea #0 85966G 25staff 70hull 297:297 SAIL 68 left 108
+pietro d525.00 sea #0 85966G 25staff 70hull 271:271 SAIL 68 left 93
+pietro d526.00 sea #0 85966G 25staff 70hull 245:245 SAIL 68 left 75
+pietro d527.00 sea #0 85966G 25staff 70hull 219:219 SAIL 68 left 56
+pietro d528.00 sea #0 85966G 25staff 70hull 193:193 SAIL 68 left 26
+pietro d528.40 sea #0 85966G 25staff 70hull 193:193 NOTICE PortDockConfirm 停靠
+pietro d528.41 port_68 #68 85966G 25staff 70hull 193:193 DOCK 68 frames 2818 ticks 353
+pietro d528.42 sea #0 85546G 25staff 70hull 377:377 DEPART 68 to 72 MD true stores 420
+pietro d528.42 sea #0 85546G 25staff 70hull 377:377 ROUTE 135 to (460.0, 540.0)
+pietro d529.00 sea #0 85546G 25staff 70hull 351:351 SAIL 72 left 132
+pietro d530.00 sea #0 85546G 25staff 70hull 325:325 SAIL 72 left 100
+pietro d531.00 sea #0 85546G 25staff 70hull 299:299 SAIL 72 left 68
+pietro d532.00 sea #0 85546G 25staff 70hull 273:273 SAIL 72 left 36
+pietro d532.41 sea #0 85546G 25staff 70hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d532.42 port_72 #72 85546G 25staff 70hull 273:273 DOCK 72 frames 1525 ticks 192
+pietro d532.45 sea #0 85273G 25staff 70hull 377:377 DEPART 72 to 79 MD true stores 273
+pietro d532.45 sea #0 85273G 25staff 70hull 377:377 ROUTE 218 to (500.0, 450.0)
+pietro d533.00 sea #0 85253G 25staff 70hull 351:351 SAIL 79 left 216
+pietro d533.00 sea #0 85253G 25staff 70hull 351:351 NOTICE MonthlyPay 继续
+pietro d534.00 sea #0 85253G 25staff 70hull 325:325 SAIL 79 left 187
+pietro d535.00 sea #0 85253G 25staff 70hull 299:299 SAIL 79 left 158
+pietro d536.00 sea #0 85253G 25staff 70hull 273:273 SAIL 79 left 123
+pietro d537.00 sea #0 85253G 25staff 70hull 247:247 SAIL 79 left 90
+pietro d537.31 sea #0 85253G 25staff 70hull 247:247 NOTICE SightingReport 继续
+pietro d538.00 sea #0 85253G 25staff 70hull 221:221 SAIL 79 left 57
+pietro d538.17 sea #0 85253G 25staff 70hull 221:221 NOTICE SightingReport 继续
+pietro d538.45 sea #0 85253G 25staff 70hull 221:221 NOTICE SightingReport 继续
+pietro d539.00 sea #0 85253G 25staff 70hull 195:195 SAIL 79 left 17
+pietro d539.09 sea #0 85253G 25staff 70hull 195:195 NOTICE SightingReport 继续
+pietro d539.21 sea #0 85253G 25staff 70hull 195:195 NOTICE PortDockConfirm 停靠
+pietro d539.22 port_79 #79 85253G 25staff 70hull 195:195 DOCK 79 frames 2498 ticks 313
+pietro d539.22 port_79_room #79 85253G 25staff 70hull 195:195 EVENT guardian #10 fame 12200
+pietro d539.22 port_79_room #79 85253G 25staff 70hull 195:195 SAVE guardian
+pietro d539.22 port_79_room #79 85253G 25staff 70hull 195:195 MAP (244, 730)
+pietro d539.28 sea #0 84833G 25staff 70hull 379:379 DEPART 79 to 80 MD true stores 420
+pietro d539.28 sea #0 84833G 25staff 70hull 379:379 ROUTE 52 to (534.0, 464.0)
+pietro d540.00 sea #0 84833G 25staff 70hull 353:353 SAIL 80 left 46
+pietro d541.00 sea #0 84833G 25staff 70hull 327:327 SAIL 80 left 17
+pietro d541.24 sea #0 84833G 25staff 70hull 327:327 NOTICE PortDockConfirm 停靠
+pietro d541.25 port_80 #80 84833G 25staff 70hull 327:327 DOCK 80 frames 739 ticks 93
+pietro d541.27 sea #0 84681G 25staff 70hull 381:381 DEPART 80 to 68 MD true stores 152
+pietro d541.27 sea #0 84681G 25staff 70hull 381:381 ROUTE 246 to (456.0, 615.0)
+pietro d542.00 sea #0 84681G 25staff 70hull 355:355 SAIL 68 left 234
+pietro d543.00 sea #0 84681G 25staff 70hull 329:329 SAIL 68 left 196
+pietro d544.00 sea #0 84681G 25staff 70hull 303:303 SAIL 68 left 157
+pietro d545.00 sea #0 84681G 25staff 70hull 277:277 SAIL 68 left 118
+pietro d546.00 sea #0 84681G 25staff 70hull 251:251 SAIL 68 left 75
+pietro d547.00 sea #0 84681G 25staff 70hull 225:225 SAIL 68 left 30
+pietro d547.31 sea #0 84681G 25staff 70hull 225:225 NOTICE PortDockConfirm 停靠
+pietro d547.32 port_68 #68 84681G 25staff 70hull 225:225 DOCK 68 frames 2339 ticks 293
+pietro d547.33 sea #0 84321G 25staff 70hull 379:379 DEPART 68 to 70 MD true stores 360
+pietro d547.33 sea #0 84321G 25staff 70hull 379:379 ROUTE 153 to (422.0, 734.0)
+pietro d548.00 sea #0 84321G 25staff 70hull 353:353 SAIL 70 left 141
+pietro d549.00 sea #0 84321G 25staff 70hull 327:327 SAIL 70 left 101
+pietro d550.00 sea #0 84321G 25staff 70hull 301:301 SAIL 70 left 66
+pietro d551.00 sea #0 84321G 25staff 70hull 275:275 SAIL 70 left 26
+pietro d551.28 sea #0 84321G 25staff 70hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d551.29 port_70 #70 84321G 25staff 70hull 275:275 DOCK 70 frames 1500 ticks 188
+pietro d551.31 sea #0 84061G 25staff 70hull 379:379 DEPART 70 to 102 MD true stores 260
+pietro d551.31 sea #0 84061G 25staff 70hull 379:379 ROUTE 274 to (286.0, 862.0)
+pietro d552.00 sea #0 84061G 25staff 70hull 353:353 SAIL 102 left 260
+pietro d553.00 sea #0 84061G 25staff 70hull 327:327 SAIL 102 left 217
+pietro d554.00 sea #0 84061G 25staff 70hull 301:301 SAIL 102 left 178
+pietro d555.00 sea #0 84061G 25staff 70hull 275:275 SAIL 102 left 140
+pietro d556.00 sea #0 84061G 25staff 70hull 249:249 SAIL 102 left 98
+pietro d557.00 sea #0 84061G 25staff 70hull 223:223 SAIL 102 left 58
+pietro d558.00 sea #0 84061G 25staff 70hull 197:197 SAIL 102 left 20
+pietro d558.29 sea #0 84061G 25staff 70hull 197:197 NOTICE PortDockConfirm 停靠
+pietro d558.30 regional_pier #102 84061G 25staff 70hull 197:197 DOCK 102 frames 2677 ticks 335
+pietro d558.30 sea #0 83641G 25staff 70hull 381:381 DEPART 102 to 61 MD true stores 420
+pietro d558.30 sea #0 83641G 25staff 70hull 381:381 ROUTE 216 to (254.0, 702.0)
+pietro d559.00 sea #0 83641G 25staff 70hull 355:355 SAIL 61 left 201
+pietro d560.00 sea #0 83641G 25staff 70hull 329:329 SAIL 61 left 157
+pietro d561.00 sea #0 83641G 25staff 70hull 303:303 SAIL 61 left 113
+pietro d562.00 sea #0 83641G 25staff 70hull 277:277 SAIL 61 left 69
+pietro d563.00 sea #0 83621G 25staff 70hull 251:251 SAIL 61 left 25
+pietro d563.00 sea #0 83621G 25staff 70hull 251:251 NOTICE MonthlyPay 继续
+pietro d563.28 sea #0 83621G 25staff 70hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d563.29 port_61 #61 83621G 25staff 70hull 251:251 DOCK 61 frames 1907 ticks 239
+pietro d563.30 sea #0 83321G 25staff 70hull 375:375 DEPART 61 to 61 MD true stores 300
+pietro d563.30 sea #0 83321G 25staff 70hull 375:375 SEARCH 圣者之杖藏宝图 (244, 730) from [(243, 728), (0, 1)]
+pietro d563.30 sea #0 83321G 25staff 70hull 375:375 ROUTE 37 to (243.0, 728.0)
+pietro d564.00 sea #0 83321G 25staff 70hull 349:349 SAIL -1 left 24
+pietro d564.32 sea #0 83321G 25staff 70hull 349:349 RECOVERED 圣者之杖 (244, 730)
+pietro d564.32 sea #0 83321G 25staff 70hull 349:349 ROUTE 37 to (254.0, 702.0)
+pietro d565.00 sea #0 83321G 25staff 70hull 323:323 SAIL 61 left 23
+pietro d565.26 sea #0 83321G 25staff 70hull 323:323 NOTICE PortDockConfirm 停靠
+pietro d565.27 port_61 #61 83321G 25staff 70hull 323:323 DOCK 61 frames 338 ticks 43
+pietro d565.27 port_61 #61 83321G 25staff 70hull 323:323 SAVE relic
+pietro d565.30 sea #0 83161G 25staff 70hull 377:377 DEPART 61 to 102 MD true stores 160
+pietro d565.30 sea #0 83161G 25staff 70hull 377:377 ROUTE 215 to (286.0, 862.0)
+pietro d566.00 sea #0 83161G 25staff 70hull 351:351 SAIL 102 left 203
+pietro d567.00 sea #0 83161G 25staff 70hull 325:325 SAIL 102 left 171
+pietro d568.00 sea #0 83161G 25staff 70hull 299:299 SAIL 102 left 142
+pietro d569.00 sea #0 83161G 25staff 70hull 273:273 SAIL 102 left 113
+pietro d570.00 sea #0 83161G 25staff 70hull 247:247 SAIL 102 left 85
+pietro d571.00 sea #0 83161G 25staff 70hull 221:221 SAIL 102 left 56
+pietro d572.00 sea #0 83161G 25staff 70hull 195:195 SAIL 102 left 20
+pietro d572.24 sea #0 83161G 25staff 70hull 195:195 NOTICE PortDockConfirm 停靠
+pietro d572.25 regional_pier #102 83161G 25staff 70hull 195:195 DOCK 102 frames 2644 ticks 331
+pietro d572.25 sea #0 82741G 25staff 70hull 379:379 DEPART 102 to 70 MD true stores 420
+pietro d572.25 sea #0 82741G 25staff 70hull 379:379 ROUTE 275 to (422.0, 734.0)
+pietro d573.00 sea #0 82741G 25staff 70hull 353:353 SAIL 70 left 256
+pietro d574.00 sea #0 82741G 25staff 70hull 327:327 SAIL 70 left 214
+pietro d575.00 sea #0 82741G 25staff 70hull 301:301 SAIL 70 left 173
+pietro d576.00 sea #0 82741G 25staff 70hull 275:275 SAIL 70 left 133
+pietro d577.00 sea #0 82741G 25staff 70hull 249:249 SAIL 70 left 95
+pietro d578.00 sea #0 82741G 25staff 70hull 223:223 SAIL 70 left 65
+pietro d579.00 sea #0 82741G 25staff 70hull 197:197 SAIL 70 left 34
+pietro d580.00 sea #0 82741G 25staff 70hull 171:171 SAIL 70 left 3
+pietro d580.03 sea #0 82741G 25staff 70hull 171:171 NOTICE PortDockConfirm 停靠
+pietro d580.04 port_70 #70 82741G 25staff 70hull 171:171 DOCK 70 frames 2901 ticks 363
+pietro d580.06 sea #0 82281G 25staff 70hull 375:375 DEPART 70 to 68 MD true stores 460
+pietro d580.06 sea #0 82281G 25staff 70hull 375:375 ROUTE 153 to (456.0, 615.0)
+pietro d581.00 sea #0 82281G 25staff 70hull 349:349 SAIL 68 left 134
+pietro d582.00 sea #0 82281G 25staff 70hull 323:323 SAIL 68 left 121
+pietro d583.00 sea #0 82281G 25staff 70hull 297:297 SAIL 68 left 107
+pietro d584.00 sea #0 82281G 25staff 70hull 271:271 SAIL 68 left 92
+pietro d585.00 sea #0 82281G 25staff 70hull 245:245 SAIL 68 left 79
+pietro d586.00 sea #0 82281G 25staff 70hull 219:219 SAIL 68 left 61
+pietro d587.00 sea #0 82281G 25staff 70hull 193:193 SAIL 68 left 34
+pietro d588.00 sea #0 82281G 25staff 70hull 167:167 SAIL 68 left 3
+pietro d588.03 sea #0 82281G 25staff 70hull 167:167 NOTICE PortDockConfirm 停靠
+pietro d588.04 port_68 #68 82281G 25staff 70hull 167:167 DOCK 68 frames 3053 ticks 382
+pietro d588.05 sea #0 81825G 25staff 70hull 381:381 DEPART 68 to 72 MD true stores 456
+pietro d588.05 sea #0 81825G 25staff 70hull 381:381 ROUTE 135 to (460.0, 540.0)
+pietro d589.00 sea #0 81825G 25staff 70hull 355:355 SAIL 72 left 108
+pietro d590.00 sea #0 81825G 25staff 70hull 329:329 SAIL 72 left 78
+pietro d591.00 sea #0 81825G 25staff 70hull 303:303 SAIL 72 left 45
+pietro d592.00 sea #0 81825G 25staff 70hull 277:277 SAIL 72 left 7
+pietro d592.06 sea #0 81825G 25staff 70hull 277:277 NOTICE PortDockConfirm 停靠
+pietro d592.07 port_72 #72 81825G 25staff 70hull 277:277 DOCK 72 frames 1549 ticks 194
+pietro d592.10 sea #0 81565G 25staff 70hull 381:381 DEPART 72 to 74 MD true stores 260
+pietro d592.10 sea #0 81565G 25staff 70hull 381:381 ROUTE 52 to (428.0, 528.0)
+pietro d593.00 sea #0 81565G 25staff 70hull 355:355 SAIL 74 left 21
+pietro d593.01 sea #0 81565G 25staff 70hull 355:355 NOTICE SightingReport 继续
+pietro d593.24 sea #0 81565G 25staff 70hull 355:355 NOTICE PortDockConfirm 停靠
+pietro d593.25 massawa #74 81565G 25staff 70hull 355:355 DOCK 74 frames 492 ticks 63
+pietro d593.25 massawa_room #74 81565G 25staff 70hull 355:355 EVENT delivery #11 fame 12300
+pietro d593.25 massawa_room #74 81565G 25staff 70hull 355:355 SAVE delivery
+pietro d593.29 sea #0 81470G 25staff 70hull 379:379 DEPART 74 to 72 MD true stores 95
+pietro d593.29 sea #0 81470G 25staff 70hull 379:379 ROUTE 52 to (460.0, 540.0)
+pietro d594.00 sea #0 81450G 25staff 70hull 353:353 SAIL 72 left 38
+pietro d594.00 sea #0 81450G 25staff 70hull 353:353 NOTICE MonthlyPay 继续
+pietro d595.00 sea #0 81450G 25staff 70hull 327:327 SAIL 72 left 6
+pietro d595.08 sea #0 81450G 25staff 70hull 327:327 NOTICE PortDockConfirm 停靠
+pietro d595.09 port_72 #72 81450G 25staff 70hull 327:327 DOCK 72 frames 602 ticks 76
+pietro d595.11 sea #0 81290G 25staff 70hull 381:381 DEPART 72 to 68 MD true stores 160
+pietro d595.11 sea #0 81290G 25staff 70hull 381:381 ROUTE 135 to (456.0, 615.0)
+pietro d596.00 sea #0 81290G 25staff 70hull 355:355 SAIL 68 left 112
+pietro d597.00 sea #0 81290G 25staff 70hull 329:329 SAIL 68 left 78
+pietro d598.00 sea #0 81290G 25staff 70hull 303:303 SAIL 68 left 37
+pietro d598.38 sea #0 81290G 25staff 70hull 303:303 NOTICE PortDockConfirm 停靠
+pietro d598.39 port_68 #68 81290G 25staff 70hull 303:303 DOCK 68 frames 1371 ticks 172
+pietro d598.40 sea #0 81100G 25staff 70hull 377:377 DEPART 68 to 70 MD true stores 190
+pietro d598.40 sea #0 81100G 25staff 70hull 377:377 ROUTE 153 to (422.0, 734.0)
+pietro d599.00 sea #0 81100G 25staff 70hull 351:351 SAIL 70 left 147
+pietro d600.00 sea #0 81100G 25staff 70hull 325:325 SAIL 70 left 109
+pietro d601.00 sea #0 81100G 25staff 70hull 299:299 SAIL 70 left 74
+pietro d602.00 sea #0 81100G 25staff 70hull 273:273 SAIL 70 left 34
+pietro d602.39 sea #0 81100G 25staff 70hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d602.40 port_70 #70 81100G 25staff 70hull 273:273 DOCK 70 frames 1531 ticks 192
+pietro d602.42 sea #0 80853G 25staff 70hull 377:377 DEPART 70 to 102 MD true stores 247
+pietro d602.42 sea #0 80853G 25staff 70hull 377:377 ROUTE 274 to (286.0, 862.0)
+pietro d603.00 sea #0 80853G 25staff 70hull 351:351 SAIL 102 left 269
+pietro d604.00 sea #0 80853G 25staff 70hull 325:325 SAIL 102 left 227
+pietro d605.00 sea #0 80853G 25staff 70hull 299:299 SAIL 102 left 187
+pietro d606.00 sea #0 80853G 25staff 70hull 273:273 SAIL 102 left 149
+pietro d607.00 sea #0 80853G 25staff 70hull 247:247 SAIL 102 left 108
+pietro d608.00 sea #0 80853G 25staff 70hull 221:221 SAIL 102 left 66
+pietro d609.00 sea #0 80853G 25staff 70hull 195:195 SAIL 102 left 25
+pietro d609.37 sea #0 80853G 25staff 70hull 195:195 NOTICE PortDockConfirm 停靠
+pietro d609.38 regional_pier #102 80853G 25staff 70hull 195:195 DOCK 102 frames 2646 ticks 332
+pietro d609.38 sea #0 80433G 25staff 70hull 379:379 DEPART 102 to 61 MD true stores 420
+pietro d609.38 sea #0 80433G 25staff 70hull 379:379 ROUTE 216 to (254.0, 702.0)
+pietro d610.00 sea #0 80433G 25staff 70hull 353:353 SAIL 61 left 208
+pietro d611.00 sea #0 80433G 25staff 70hull 327:327 SAIL 61 left 165
+pietro d612.00 sea #0 80433G 25staff 70hull 301:301 SAIL 61 left 121
+pietro d613.00 sea #0 80433G 25staff 70hull 275:275 SAIL 61 left 78
+pietro d614.00 sea #0 80433G 25staff 70hull 249:249 SAIL 61 left 34
+pietro d614.38 sea #0 80433G 25staff 70hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d614.39 port_61 #61 80433G 25staff 70hull 249:249 DOCK 61 frames 1923 ticks 241
+pietro d614.41 sea #0 80129G 25staff 70hull 383:383 DEPART 61 to 59 MD true stores 304
+pietro d614.41 sea #0 80129G 25staff 70hull 383:383 ROUTE 195 to (162.0, 598.0)
+pietro d615.00 sea #0 80129G 25staff 70hull 357:357 SAIL 59 left 190
+pietro d616.00 sea #0 80129G 25staff 70hull 331:331 SAIL 59 left 151
+pietro d617.00 sea #0 80129G 25staff 70hull 305:305 SAIL 59 left 114
+pietro d618.00 sea #0 80129G 25staff 70hull 279:279 SAIL 59 left 79
+pietro d619.00 sea #0 80129G 25staff 70hull 253:253 SAIL 59 left 41
+pietro d619.32 sea #0 80129G 25staff 66hull 253:253 NOTICE StormHit 使用圣香油（余 7 瓶）
+pietro d620.00 sea #0 80129G 25staff 66hull 227:227 SAIL 59 left 2
+pietro d620.01 sea #0 80129G 25staff 66hull 227:227 NOTICE PortDockConfirm 停靠
+pietro d620.02 port_59 #59 80129G 25staff 66hull 227:227 DOCK 59 frames 1989 ticks 249
+pietro d620.04 sea #0 79769G 25staff 66hull 381:381 DEPART 59 to 63 MD true stores 360
+pietro d620.04 sea #0 79769G 25staff 66hull 381:381 ROUTE 154 to (70.0, 538.0)
+pietro d621.00 sea #0 79769G 25staff 66hull 355:355 SAIL 63 left 119
+pietro d622.00 sea #0 79769G 25staff 66hull 329:329 SAIL 63 left 83
+pietro d623.00 sea #0 79769G 25staff 66hull 303:303 SAIL 63 left 51
+pietro d624.00 sea #0 79769G 25staff 66hull 277:277 SAIL 63 left 20
+pietro d624.30 sea #0 79769G 25staff 66hull 277:277 NOTICE PortDockConfirm 停靠
+pietro d624.31 port_63 #63 79769G 25staff 66hull 277:277 DOCK 63 frames 1747 ticks 219
+pietro d624.32 sea #0 79509G 25staff 66hull 381:381 DEPART 63 to 57 MD true stores 260
+pietro d624.32 sea #0 79509G 25staff 66hull 381:381 ROUTE 150 to (76.0, 402.0)
+pietro d625.00 sea #0 79489G 25staff 66hull 355:355 SAIL 57 left 142
+pietro d625.00 sea #0 79489G 25staff 66hull 355:355 NOTICE MonthlyPay 继续
+pietro d626.00 sea #0 79489G 25staff 66hull 329:329 SAIL 57 left 115
+pietro d627.00 sea #0 79489G 25staff 66hull 303:303 SAIL 57 left 93
+pietro d628.00 sea #0 79489G 25staff 66hull 277:277 SAIL 57 left 68
+pietro d629.00 sea #0 79489G 25staff 66hull 251:251 SAIL 57 left 37
+pietro d630.00 sea #0 79489G 25staff 66hull 225:225 SAIL 57 left 25
+pietro d631.00 sea #0 79489G 25staff 66hull 199:199 SAIL 57 left 11
+pietro d631.18 sea #0 79489G 25staff 66hull 199:199 NOTICE PortDockConfirm 停靠
+pietro d631.19 madeira #57 79489G 25staff 66hull 199:199 DOCK 57 frames 2578 ticks 323
+pietro d631.21 sea #0 79090G 25staff 66hull 383:383 DEPART 57 to 26 MD true stores 399
+pietro d631.21 sea #0 79090G 25staff 66hull 383:383 ROUTE 88 to (144.0, 382.0)
+pietro d632.00 sea #0 79090G 25staff 66hull 357:357 SAIL 26 left 80
+pietro d633.00 sea #0 79090G 25staff 66hull 331:331 SAIL 26 left 60
+pietro d634.00 sea #0 79090G 25staff 66hull 305:305 SAIL 26 left 33
+pietro d635.00 sea #0 79090G 25staff 66hull 279:279 SAIL 26 left 2
+pietro d635.01 sea #0 79090G 25staff 66hull 279:279 NOTICE PortDockConfirm 停靠
+pietro d635.02 port_26 #26 79090G 25staff 66hull 279:279 DOCK 26 frames 1381 ticks 173
+pietro d635.05 sea #0 78830G 25staff 66hull 383:383 DEPART 26 to 3 MD true stores 260
+pietro d635.05 sea #0 78830G 25staff 66hull 383:383 ROUTE 89 to (194.0, 344.0)
+pietro d636.00 sea #0 78830G 25staff 66hull 357:357 SAIL 3 left 66
+pietro d637.00 sea #0 78830G 25staff 66hull 331:331 SAIL 3 left 43
+pietro d638.00 sea #0 78830G 25staff 66hull 305:305 SAIL 3 left 21
+pietro d638.39 sea #0 78830G 25staff 66hull 305:305 NOTICE PortDockConfirm 停靠
+pietro d638.40 port_03 #3 78830G 25staff 66hull 305:305 DOCK 3 frames 1429 ticks 179
+pietro d639.04 port_03_room #3 76830G 25staff 66hull 305:305 OIL 8
+pietro d639.08 sea #0 76640G 25staff 66hull 379:379 DEPART 3 to 11 MD true stores 190
+pietro d639.08 sea #0 76640G 25staff 66hull 379:379 ROUTE 111 to (272.0, 376.0)
+pietro d639.08 sea #0 76640G 25staff 66hull 379:379 SAIL 11 left 111
+pietro d640.00 sea #0 76640G 25staff 66hull 353:353 SAIL 11 left 91
+pietro d641.00 sea #0 76640G 25staff 66hull 327:327 SAIL 11 left 57
+pietro d642.00 sea #0 76640G 25staff 66hull 301:301 SAIL 11 left 25
+pietro d642.35 sea #0 76640G 25staff 66hull 301:301 NOTICE PortDockConfirm 停靠
+pietro d642.36 port_11 #11 76640G 25staff 66hull 301:301 DOCK 11 frames 1373 ticks 172
+pietro d642.37 sea #0 76430G 25staff 66hull 375:375 DEPART 11 to 13 MD true stores 210
+pietro d642.37 sea #0 76430G 25staff 66hull 375:375 ROUTE 109 to (258.0, 320.0)
+pietro d643.00 sea #0 76430G 25staff 66hull 349:349 SAIL 13 left 105
+pietro d644.00 sea #0 76430G 25staff 66hull 323:323 SAIL 13 left 80
+pietro d645.00 sea #0 76430G 25staff 66hull 297:297 SAIL 13 left 50
+pietro d646.00 sea #0 76430G 25staff 66hull 271:271 SAIL 13 left 23
+pietro d646.35 sea #0 76430G 25staff 66hull 271:271 NOTICE PortDockConfirm 停靠
+pietro d646.36 port_13 #13 76430G 25staff 66hull 271:271 DOCK 13 frames 1523 ticks 191
+pietro d646.36 port_13 #13 76430G 25staff 66hull 271:271 SAVE venice2
+pietro d648.20 sea #0 76183G 25staff 66hull 375:375 DEPART 13 to 14 MD true stores 247
+pietro d648.20 sea #0 76183G 25staff 66hull 375:375 ROUTE 46 to (286.0, 338.0)
+pietro d648.20 sea #0 76183G 25staff 66hull 375:375 SAIL 14 left 46
+pietro d649.00 sea #0 76183G 25staff 66hull 349:349 SAIL 14 left 32
+pietro d650.00 sea #0 76183G 25staff 66hull 323:323 SAIL 14 left 8
+pietro d650.09 sea #0 76183G 25staff 66hull 323:323 NOTICE PortDockConfirm 停靠
+pietro d650.10 port_14 #14 76183G 25staff 66hull 323:323 DOCK 14 frames 684 ticks 86
+pietro d650.18 sea #0 126026G 25staff 66hull 377:377 DEPART 14 to 13 MD true stores 152
+pietro d650.18 sea #0 126026G 25staff 66hull 377:377 ROUTE 46 to (258.0, 320.0)
+pietro d651.00 sea #0 126026G 25staff 66hull 351:351 SAIL 13 left 30
+pietro d651.45 sea #0 126026G 25staff 66hull 351:351 NOTICE PortDockConfirm 停靠
+pietro d651.46 port_13 #13 126026G 25staff 66hull 351:351 DOCK 13 frames 595 ticks 76
+pietro d652.08 port_13_room #13 81026G 25staff 66hull 351:351 JOB 31 fame 17600 (+300)
+pietro d658.20 sea #0 80911G 25staff 66hull 375:375 DEPART 13 to 5 MD true stores 95
+pietro d658.20 sea #0 80911G 25staff 66hull 375:375 ROUTE 140 to (242.0, 370.0)
+pietro d658.20 sea #0 80911G 25staff 66hull 375:375 SAIL 5 left 140
+pietro d659.00 sea #0 80911G 25staff 66hull 349:349 SAIL 5 left 126
+pietro d660.00 sea #0 80911G 25staff 66hull 323:323 SAIL 5 left 101
+pietro d661.00 sea #0 80911G 25staff 66hull 297:297 SAIL 5 left 77
+pietro d662.00 sea #0 80911G 25staff 66hull 271:271 SAIL 5 left 49
+pietro d663.00 sea #0 80911G 25staff 66hull 245:245 SAIL 5 left 17
+pietro d663.20 sea #0 80911G 25staff 66hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d663.21 port_05 #5 80911G 25staff 66hull 245:245 DOCK 5 frames 1922 ticks 241
+pietro d663.25 sea #0 130590G 25staff 66hull 379:379 DEPART 5 to 13 MD true stores 320
+pietro d663.25 sea #0 130590G 25staff 66hull 379:379 ROUTE 140 to (258.0, 320.0)
+pietro d664.00 sea #0 130590G 25staff 66hull 353:353 SAIL 13 left 128
+pietro d665.00 sea #0 130590G 25staff 66hull 327:327 SAIL 13 left 99
+pietro d666.00 sea #0 130590G 25staff 66hull 301:301 SAIL 13 left 73
+pietro d667.00 sea #0 130590G 25staff 66hull 275:275 SAIL 13 left 40
+pietro d668.00 sea #0 130590G 25staff 66hull 249:249 SAIL 13 left 12
+pietro d668.15 sea #0 130590G 25staff 66hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d668.16 port_13 #13 130590G 25staff 66hull 249:249 DOCK 13 frames 1846 ticks 231
+pietro d668.16 port_13_room #13 85590G 25staff 66hull 249:249 JOB 32 fame 17900 (+300)
+pietro d679.22 sea #0 85286G 25staff 66hull 383:383 DEPART 13 to 11 MD true stores 304
+pietro d679.22 sea #0 85286G 25staff 66hull 383:383 ROUTE 110 to (272.0, 376.0)
+pietro d679.22 sea #0 85286G 25staff 66hull 383:383 SAIL 11 left 110
+pietro d680.00 sea #0 85286G 25staff 66hull 357:357 SAIL 11 left 98
+pietro d681.00 sea #0 85286G 25staff 66hull 331:331 SAIL 11 left 72
+pietro d682.00 sea #0 85286G 25staff 66hull 305:305 SAIL 11 left 47
+pietro d683.00 sea #0 85286G 25staff 66hull 279:279 SAIL 11 left 23
+pietro d683.29 sea #0 85286G 25staff 66hull 279:279 NOTICE PortDockConfirm 停靠
+pietro d683.30 port_11 #11 85286G 25staff 66hull 279:279 DOCK 11 frames 1596 ticks 200
+pietro d683.35 sea #0 135022G 25staff 66hull 383:383 DEPART 11 to 13 MD true stores 260
+pietro d683.35 sea #0 135022G 25staff 66hull 383:383 ROUTE 110 to (258.0, 320.0)
+pietro d684.00 sea #0 135002G 25staff 66hull 357:357 SAIL 13 left 105
+pietro d684.00 sea #0 135002G 25staff 66hull 357:357 NOTICE MonthlyPay 继续
+pietro d685.00 sea #0 135002G 25staff 66hull 331:331 SAIL 13 left 85
+pietro d686.00 sea #0 135002G 25staff 66hull 305:305 SAIL 13 left 66
+pietro d687.00 sea #0 135002G 25staff 66hull 279:279 SAIL 13 left 40
+pietro d688.00 sea #0 135002G 25staff 66hull 253:253 SAIL 13 left 9
+pietro d688.12 sea #0 135002G 25staff 66hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d688.13 port_13 #13 135002G 25staff 66hull 253:253 DOCK 13 frames 1738 ticks 218
+pietro d688.13 port_13_room #13 90002G 25staff 66hull 253:253 JOB 33 fame 18200 (+300)
+pietro d698.19 sea #0 89702G 25staff 66hull 377:377 DEPART 13 to 16 MD true stores 300
+pietro d698.19 sea #0 89702G 25staff 66hull 377:377 ROUTE 142 to (322.0, 366.0)
+pietro d698.19 sea #0 89702G 25staff 66hull 377:377 SAIL 16 left 142
+pietro d699.00 sea #0 89702G 25staff 66hull 351:351 SAIL 16 left 128
+pietro d700.00 sea #0 89702G 25staff 66hull 325:325 SAIL 16 left 101
+pietro d701.00 sea #0 89702G 25staff 66hull 299:299 SAIL 16 left 72
+pietro d702.00 sea #0 89702G 25staff 66hull 273:273 SAIL 16 left 54
+pietro d703.00 sea #0 89702G 25staff 66hull 247:247 SAIL 16 left 37
+pietro d704.00 sea #0 89702G 25staff 66hull 221:221 SAIL 16 left 15
+pietro d704.38 sea #0 89702G 25staff 66hull 221:221 NOTICE PortDockConfirm 停靠
+pietro d704.39 port_16 #16 89702G 25staff 66hull 221:221 DOCK 16 frames 2458 ticks 308
+pietro d704.44 sea #0 139339G 25staff 66hull 375:375 DEPART 16 to 13 MD true stores 360
+pietro d704.44 sea #0 139339G 25staff 66hull 375:375 ROUTE 142 to (258.0, 320.0)
+pietro d705.00 sea #0 139339G 25staff 66hull 349:349 SAIL 13 left 141
+pietro d706.00 sea #0 139339G 25staff 66hull 323:323 SAIL 13 left 121
+pietro d707.00 sea #0 139339G 25staff 66hull 297:297 SAIL 13 left 100
+pietro d708.00 sea #0 139339G 25staff 66hull 271:271 SAIL 13 left 84
+pietro d709.00 sea #0 139339G 25staff 66hull 245:245 SAIL 13 left 66
+pietro d710.00 sea #0 139339G 25staff 66hull 219:219 SAIL 13 left 38
+pietro d711.00 sea #0 139339G 25staff 66hull 193:193 SAIL 13 left 2
+pietro d711.02 sea #0 139339G 25staff 66hull 193:193 NOTICE PortDockConfirm 停靠
+pietro d711.03 port_13 #13 139339G 25staff 66hull 193:193 DOCK 13 frames 2354 ticks 295
+pietro d711.08 port_13_room #13 94339G 25staff 66hull 193:193 JOB 34 fame 18500 (+300)
+pietro d724.19 sea #0 93920G 25staff 66hull 377:377 DEPART 13 to 16 MD true stores 399
+pietro d724.19 sea #0 93920G 25staff 66hull 377:377 ROUTE 142 to (322.0, 366.0)
+pietro d724.19 sea #0 93920G 25staff 66hull 377:377 SAIL 16 left 142
+pietro d725.00 sea #0 93920G 25staff 66hull 351:351 SAIL 16 left 127
+pietro d726.00 sea #0 93920G 25staff 66hull 325:325 SAIL 16 left 99
+pietro d727.00 sea #0 93920G 25staff 66hull 299:299 SAIL 16 left 71
+pietro d728.00 sea #0 93920G 25staff 66hull 273:273 SAIL 16 left 47
+pietro d729.00 sea #0 93920G 25staff 66hull 247:247 SAIL 16 left 30
+pietro d730.00 sea #0 93920G 25staff 66hull 221:221 SAIL 16 left 8
+pietro d730.16 sea #0 93920G 25staff 66hull 221:221 NOTICE PortDockConfirm 停靠
+pietro d730.17 port_16 #16 93920G 25staff 66hull 221:221 DOCK 16 frames 2282 ticks 286
+pietro d730.21 sea #0 143557G 25staff 66hull 375:375 DEPART 16 to 13 MD true stores 360
+pietro d730.21 sea #0 143557G 25staff 66hull 375:375 ROUTE 142 to (258.0, 320.0)
+pietro d731.00 sea #0 143557G 25staff 66hull 349:349 SAIL 13 left 132
+pietro d732.00 sea #0 143557G 25staff 66hull 323:323 SAIL 13 left 112
+pietro d733.00 sea #0 143557G 25staff 66hull 297:297 SAIL 13 left 93
+pietro d734.00 sea #0 143557G 25staff 66hull 271:271 SAIL 13 left 73
+pietro d735.00 sea #0 143557G 25staff 66hull 245:245 SAIL 13 left 47
+pietro d736.00 sea #0 143557G 25staff 66hull 219:219 SAIL 13 left 13
+pietro d736.19 sea #0 143557G 25staff 66hull 219:219 NOTICE PortDockConfirm 停靠
+pietro d736.20 port_13 #13 143557G 25staff 66hull 219:219 DOCK 13 frames 2291 ticks 287
+pietro d736.20 port_13_room #13 98557G 25staff 66hull 219:219 JOB 35 fame 18800 (+300)
+pietro d748.22 port_13_room #13 103533G 25staff 66hull 219:219 JOB 36 fame 19100 (+300)
+pietro d757.20 sea #0 103153G 25staff 66hull 383:383 DEPART 13 to 10 MD true stores 380
+pietro d757.20 sea #0 103153G 25staff 66hull 383:383 ROUTE 132 to (260.0, 350.0)
+pietro d757.20 sea #0 103153G 25staff 66hull 383:383 SAIL 10 left 132
+pietro d758.00 sea #0 103153G 25staff 66hull 357:357 SAIL 10 left 117
+pietro d759.00 sea #0 103153G 25staff 66hull 331:331 SAIL 10 left 89
+pietro d760.00 sea #0 103153G 25staff 66hull 305:305 SAIL 10 left 59
+pietro d761.00 sea #0 103153G 25staff 66hull 279:279 SAIL 10 left 30
+pietro d762.00 sea #0 103153G 25staff 66hull 253:253 SAIL 10 left 6
+pietro d762.07 sea #0 103153G 25staff 66hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d762.08 port_10 #10 103153G 25staff 66hull 253:253 DOCK 10 frames 1820 ticks 228
+pietro d762.21 sea #0 152849G 25staff 66hull 377:377 DEPART 10 to 13 MD true stores 300
+pietro d762.21 sea #0 152849G 25staff 66hull 377:377 ROUTE 132 to (258.0, 320.0)
+pietro d763.00 sea #0 152849G 25staff 66hull 351:351 SAIL 13 left 118
+pietro d764.00 sea #0 152849G 25staff 66hull 325:325 SAIL 13 left 96
+pietro d765.00 sea #0 152849G 25staff 66hull 299:299 SAIL 13 left 76
+pietro d766.00 sea #0 152849G 25staff 66hull 273:273 SAIL 13 left 49
+pietro d767.00 sea #0 152849G 25staff 66hull 247:247 SAIL 13 left 18
+pietro d767.24 sea #0 152849G 25staff 66hull 247:247 NOTICE PortDockConfirm 停靠
+pietro d767.25 port_13 #13 152849G 25staff 66hull 247:247 DOCK 13 frames 1949 ticks 244
+pietro d767.25 port_13_room #13 107849G 25staff 66hull 247:247 JOB 37 fame 19400 (+300)
+pietro d778.19 sea #0 107525G 25staff 66hull 381:381 DEPART 13 to 10 MD true stores 304
+pietro d778.19 sea #0 107525G 25staff 66hull 381:381 ROUTE 132 to (260.0, 350.0)
+pietro d778.19 sea #0 107525G 25staff 66hull 381:381 SAIL 10 left 132
+pietro d779.00 sea #0 107525G 25staff 66hull 355:355 SAIL 10 left 117
+pietro d780.00 sea #0 107525G 25staff 66hull 329:329 SAIL 10 left 88
+pietro d781.00 sea #0 107525G 25staff 66hull 303:303 SAIL 10 left 55
+pietro d782.00 sea #0 107525G 25staff 66hull 277:277 SAIL 10 left 30
+pietro d783.00 sea #0 107525G 25staff 66hull 251:251 SAIL 10 left 3
+pietro d783.04 sea #0 107525G 25staff 66hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d783.05 port_10 #10 107525G 25staff 66hull 251:251 DOCK 10 frames 1803 ticks 226
+pietro d783.11 sea #0 157206G 25staff 66hull 375:375 DEPART 10 to 13 MD true stores 315
+pietro d783.11 sea #0 157206G 25staff 66hull 375:375 ROUTE 132 to (258.0, 320.0)
+pietro d784.00 sea #0 157206G 25staff 66hull 349:349 SAIL 13 left 116
+pietro d785.00 sea #0 157206G 25staff 66hull 323:323 SAIL 13 left 94
+pietro d786.00 sea #0 157206G 25staff 66hull 297:297 SAIL 13 left 74
+pietro d787.00 sea #0 157206G 25staff 66hull 271:271 SAIL 13 left 48
+pietro d788.00 sea #0 157206G 25staff 66hull 245:245 SAIL 13 left 15
+pietro d788.21 sea #0 157206G 25staff 66hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d788.22 port_13 #13 157206G 25staff 66hull 245:245 DOCK 13 frames 2005 ticks 251
+pietro d788.22 port_13_room #13 112206G 25staff 66hull 245:245 JOB 38 fame 19700 (+300)
+pietro d797.19 sea #0 111902G 25staff 66hull 379:379 DEPART 13 to 16 MD true stores 304
+pietro d797.19 sea #0 111902G 25staff 66hull 379:379 ROUTE 142 to (322.0, 366.0)
+pietro d797.19 sea #0 111902G 25staff 66hull 379:379 SAIL 16 left 142
+pietro d798.00 sea #0 111902G 25staff 66hull 353:353 SAIL 16 left 126
+pietro d799.00 sea #0 111902G 25staff 66hull 327:327 SAIL 16 left 97
+pietro d800.00 sea #0 111902G 25staff 66hull 301:301 SAIL 16 left 63
+pietro d801.00 sea #0 111902G 25staff 66hull 275:275 SAIL 16 left 41
+pietro d802.00 sea #0 111902G 25staff 66hull 249:249 SAIL 16 left 20
+pietro d802.41 sea #0 111902G 25staff 66hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d802.42 port_16 #16 111902G 25staff 66hull 249:249 DOCK 16 frames 2099 ticks 263
+pietro d803.00 sea #0 161579G 25staff 66hull 383:383 DEPART 16 to 13 MD true stores 320
+pietro d803.00 sea #0 161579G 25staff 66hull 383:383 ROUTE 142 to (258.0, 320.0)
+pietro d803.00 sea #0 161579G 25staff 66hull 383:383 SAIL 13 left 142
+pietro d804.00 sea #0 161579G 25staff 66hull 357:357 SAIL 13 left 125
+pietro d805.00 sea #0 161579G 25staff 66hull 331:331 SAIL 13 left 105
+pietro d806.00 sea #0 161559G 25staff 66hull 305:305 SAIL 13 left 90
+pietro d806.00 sea #0 161559G 25staff 66hull 305:305 NOTICE MonthlyPay 继续
+pietro d807.00 sea #0 161559G 25staff 66hull 279:279 SAIL 13 left 68
+pietro d808.00 sea #0 161559G 25staff 66hull 253:253 SAIL 13 left 39
+pietro d809.00 sea #0 161559G 25staff 66hull 227:227 SAIL 13 left 7
+pietro d809.08 sea #0 161559G 25staff 66hull 227:227 NOTICE PortDockConfirm 停靠
+pietro d809.09 port_13 #13 161559G 25staff 66hull 227:227 DOCK 13 frames 2371 ticks 297
+pietro d809.09 port_13_room #13 116559G 25staff 66hull 227:227 JOB 39 fame 20000 (+300)
+pietro d817.19 port_13_room #13 121555G 25staff 66hull 227:227 JOB 40 fame 20300 (+300)
+pietro d817.19 port_13_room #13 121555G 25staff 66hull 227:227 SAVE debt40
+pietro d817.28 port_13_room #13 126551G 25staff 66hull 227:227 JOB 41 fame 20600 (+300)
+pietro d817.35 port_13_room #13 131547G 25staff 66hull 227:227 JOB 42 fame 20900 (+300)
+pietro d818.08 port_13_room #13 136543G 25staff 66hull 227:227 JOB 43 fame 21200 (+300)
+pietro d826.21 sea #0 136183G 25staff 66hull 381:381 DEPART 13 to 10 MD true stores 360
+pietro d826.21 sea #0 136183G 25staff 66hull 381:381 ROUTE 132 to (260.0, 350.0)
+pietro d826.21 sea #0 136183G 25staff 66hull 381:381 SAIL 10 left 132
+pietro d827.00 sea #0 136183G 25staff 66hull 355:355 SAIL 10 left 117
+pietro d828.00 sea #0 136183G 25staff 66hull 329:329 SAIL 10 left 88
+pietro d829.00 sea #0 136183G 25staff 66hull 303:303 SAIL 10 left 57
+pietro d830.00 sea #0 136183G 25staff 66hull 277:277 SAIL 10 left 33
+pietro d831.00 sea #0 136183G 25staff 66hull 251:251 SAIL 10 left 5
+pietro d831.06 sea #0 136183G 25staff 66hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d831.07 port_10 #10 136183G 25staff 66hull 251:251 DOCK 10 frames 1804 ticks 226
+pietro d831.13 sea #0 185879G 25staff 66hull 375:375 DEPART 10 to 13 MD true stores 300
+pietro d831.13 sea #0 185879G 25staff 66hull 375:375 ROUTE 132 to (258.0, 320.0)
+pietro d832.00 sea #0 185879G 25staff 66hull 349:349 SAIL 13 left 114
+pietro d833.00 sea #0 185879G 25staff 66hull 323:323 SAIL 13 left 93
+pietro d834.00 sea #0 185879G 25staff 66hull 297:297 SAIL 13 left 71
+pietro d835.00 sea #0 185879G 25staff 66hull 271:271 SAIL 13 left 46
+pietro d836.00 sea #0 185879G 25staff 66hull 245:245 SAIL 13 left 15
+pietro d836.24 sea #0 185879G 25staff 66hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d836.25 port_13 #13 185879G 25staff 66hull 245:245 DOCK 13 frames 2012 ticks 252
+pietro d836.25 port_13_room #13 140879G 25staff 66hull 245:245 JOB 44 fame 21500 (+300)
+pietro d843.21 sea #0 140539G 25staff 66hull 379:379 DEPART 13 to 5 MD true stores 320
+pietro d843.21 sea #0 140539G 25staff 66hull 379:379 ROUTE 140 to (242.0, 370.0)
+pietro d843.21 sea #0 140539G 25staff 66hull 379:379 SAIL 5 left 140
+pietro d844.00 sea #0 140539G 25staff 66hull 353:353 SAIL 5 left 126
+pietro d845.00 sea #0 140539G 25staff 66hull 327:327 SAIL 5 left 96
+pietro d846.00 sea #0 140539G 25staff 66hull 301:301 SAIL 5 left 70
+pietro d847.00 sea #0 140539G 25staff 66hull 275:275 SAIL 5 left 46
+pietro d848.00 sea #0 140539G 25staff 66hull 249:249 SAIL 5 left 18
+pietro d848.28 sea #0 140539G 25staff 66hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d848.29 port_05 #5 140539G 25staff 66hull 249:249 DOCK 5 frames 1980 ticks 248
+pietro d848.33 sea #0 190218G 25staff 66hull 383:383 DEPART 5 to 13 MD true stores 320
+pietro d848.33 sea #0 190218G 25staff 66hull 383:383 ROUTE 140 to (258.0, 320.0)
+pietro d849.00 sea #0 190218G 25staff 66hull 357:357 SAIL 13 left 134
+pietro d850.00 sea #0 190218G 25staff 66hull 331:331 SAIL 13 left 112
+pietro d851.00 sea #0 190218G 25staff 66hull 305:305 SAIL 13 left 89
+pietro d852.00 sea #0 190218G 25staff 66hull 279:279 SAIL 13 left 67
+pietro d853.00 sea #0 190218G 25staff 66hull 253:253 SAIL 13 left 41
+pietro d854.00 sea #0 190218G 25staff 66hull 227:227 SAIL 13 left 9
+pietro d854.11 sea #0 190218G 25staff 66hull 227:227 NOTICE PortDockConfirm 停靠
+pietro d854.12 port_13 #13 190218G 25staff 66hull 227:227 DOCK 13 frames 2130 ticks 267
+pietro d854.12 port_13_room #13 145218G 25staff 66hull 227:227 JOB 45 fame 21800 (+300)
+pietro d862.22 sea #0 144858G 25staff 66hull 381:381 DEPART 13 to 10 MD true stores 360
+pietro d862.22 sea #0 144858G 25staff 66hull 381:381 ROUTE 132 to (260.0, 350.0)
+pietro d862.22 sea #0 144858G 25staff 66hull 381:381 SAIL 10 left 132
+pietro d863.00 sea #0 144858G 25staff 66hull 355:355 SAIL 10 left 119
+pietro d864.00 sea #0 144858G 25staff 66hull 329:329 SAIL 10 left 88
+pietro d865.00 sea #0 144858G 25staff 66hull 303:303 SAIL 10 left 58
+pietro d866.00 sea #0 144858G 25staff 66hull 277:277 SAIL 10 left 34
+pietro d867.00 sea #0 144838G 25staff 66hull 251:251 SAIL 10 left 16
+pietro d867.00 sea #0 144838G 25staff 66hull 251:251 NOTICE MonthlyPay 继续
+pietro d867.23 sea #0 144838G 25staff 66hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d867.24 port_10 #10 144838G 25staff 66hull 251:251 DOCK 10 frames 1932 ticks 242
+pietro d867.29 sea #0 194549G 25staff 66hull 375:375 DEPART 10 to 13 MD true stores 285
+pietro d867.29 sea #0 194549G 25staff 66hull 375:375 ROUTE 132 to (258.0, 320.0)
+pietro d868.00 sea #0 194549G 25staff 66hull 349:349 SAIL 13 left 122
+pietro d869.00 sea #0 194549G 25staff 66hull 323:323 SAIL 13 left 94
+pietro d870.00 sea #0 194549G 25staff 66hull 297:297 SAIL 13 left 64
+pietro d871.00 sea #0 194549G 25staff 66hull 271:271 SAIL 13 left 34
+pietro d872.00 sea #0 194549G 25staff 66hull 245:245 SAIL 13 left 1
+pietro d872.00 sea #0 194549G 25staff 66hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d872.01 port_13 #13 194549G 25staff 66hull 245:245 DOCK 13 frames 1693 ticks 212
+pietro d872.08 port_13_room #13 149549G 25staff 66hull 245:245 JOB 46 fame 22100 (+300)
+pietro d879.18 sea #0 149245G 25staff 66hull 379:379 DEPART 13 to 16 MD true stores 304
+pietro d879.18 sea #0 149245G 25staff 66hull 379:379 ROUTE 142 to (322.0, 366.0)
+pietro d879.18 sea #0 149245G 25staff 66hull 379:379 SAIL 16 left 142
+pietro d880.00 sea #0 149245G 25staff 66hull 353:353 SAIL 16 left 125
+pietro d881.00 sea #0 149245G 25staff 66hull 327:327 SAIL 16 left 100
+pietro d882.00 sea #0 149245G 25staff 66hull 301:301 SAIL 16 left 70
+pietro d883.00 sea #0 149245G 25staff 66hull 275:275 SAIL 16 left 40
+pietro d884.00 sea #0 149245G 25staff 66hull 249:249 SAIL 16 left 10
+pietro d884.17 sea #0 149245G 25staff 66hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d884.18 port_16 #16 149245G 25staff 66hull 249:249 DOCK 16 frames 1908 ticks 240
+pietro d884.21 sea #0 198922G 25staff 66hull 383:383 DEPART 16 to 13 MD true stores 320
+pietro d884.21 sea #0 198922G 25staff 66hull 383:383 ROUTE 142 to (258.0, 320.0)
+pietro d885.00 sea #0 198922G 25staff 66hull 357:357 SAIL 13 left 127
+pietro d886.00 sea #0 198922G 25staff 66hull 331:331 SAIL 13 left 100
+pietro d887.00 sea #0 198922G 25staff 66hull 305:305 SAIL 13 left 72
+pietro d888.00 sea #0 198922G 25staff 66hull 279:279 SAIL 13 left 41
+pietro d889.00 sea #0 198922G 25staff 66hull 253:253 SAIL 13 left 10
+pietro d889.12 sea #0 198922G 25staff 66hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d889.13 port_13 #13 198922G 25staff 66hull 253:253 DOCK 13 frames 1851 ticks 232
+pietro d889.13 port_13_room #13 153922G 25staff 66hull 253:253 JOB 47 fame 22400 (+300)
+pietro d903.20 sea #0 153617G 25staff 66hull 377:377 DEPART 13 to 14 MD true stores 285
+pietro d903.20 sea #0 153617G 25staff 66hull 377:377 ROUTE 46 to (286.0, 338.0)
+pietro d903.20 sea #0 153617G 25staff 66hull 377:377 SAIL 14 left 46
+pietro d904.00 sea #0 153617G 25staff 66hull 351:351 SAIL 14 left 31
+pietro d904.44 sea #0 153617G 25staff 66hull 351:351 NOTICE PortDockConfirm 停靠
+pietro d904.45 port_14 #14 153617G 25staff 66hull 351:351 DOCK 14 frames 578 ticks 73
+pietro d904.47 sea #0 203517G 25staff 66hull 375:375 DEPART 14 to 13 MD true stores 95
+pietro d904.47 sea #0 203517G 25staff 66hull 375:375 ROUTE 46 to (258.0, 320.0)
+pietro d905.00 sea #0 203517G 25staff 66hull 349:349 SAIL 13 left 46
+pietro d906.00 sea #0 203517G 25staff 66hull 323:323 SAIL 13 left 15
+pietro d906.22 sea #0 203517G 25staff 66hull 323:323 NOTICE PortDockConfirm 停靠
+pietro d906.23 port_13 #13 203517G 25staff 66hull 323:323 DOCK 13 frames 570 ticks 72
+pietro d906.23 port_13_room #13 158517G 25staff 66hull 323:323 JOB 48 fame 22700 (+300)
+pietro d907.22 sea #0 158365G 25staff 66hull 377:377 DEPART 13 to 14 MD true stores 152
+pietro d907.22 sea #0 158365G 25staff 66hull 377:377 ROUTE 46 to (286.0, 338.0)
+pietro d907.22 sea #0 158365G 25staff 66hull 377:377 SAIL 14 left 46
+pietro d908.00 sea #0 158365G 25staff 66hull 351:351 SAIL 14 left 33
+pietro d908.46 sea #0 158365G 25staff 66hull 351:351 NOTICE PortDockConfirm 停靠
+pietro d908.47 port_14 #14 158365G 25staff 66hull 351:351 DOCK 14 frames 578 ticks 73
+pietro d909.02 sea #0 208265G 25staff 66hull 375:375 DEPART 14 to 13 MD true stores 95
+pietro d909.02 sea #0 208265G 25staff 66hull 375:375 ROUTE 46 to (258.0, 320.0)
+pietro d909.02 sea #0 208265G 25staff 66hull 375:375 SAIL 13 left 46
+pietro d910.00 sea #0 208265G 25staff 66hull 349:349 SAIL 13 left 19
+pietro d910.35 sea #0 208265G 25staff 66hull 349:349 NOTICE PortDockConfirm 停靠
+pietro d910.36 port_13 #13 208265G 25staff 66hull 349:349 DOCK 13 frames 651 ticks 82
+pietro d910.36 port_13_room #13 163265G 25staff 66hull 349:349 JOB 49 fame 23000 (+300)
+pietro d911.19 sea #0 163151G 25staff 66hull 383:383 DEPART 13 to 14 MD true stores 114
+pietro d911.19 sea #0 163151G 25staff 66hull 383:383 ROUTE 46 to (286.0, 338.0)
+pietro d911.19 sea #0 163151G 25staff 66hull 383:383 SAIL 14 left 46
+pietro d912.00 sea #0 163151G 25staff 66hull 357:357 SAIL 14 left 30
+pietro d912.45 sea #0 163151G 25staff 66hull 357:357 NOTICE PortDockConfirm 停靠
+pietro d912.46 port_14 #14 163151G 25staff 66hull 357:357 DOCK 14 frames 595 ticks 75
+pietro d913.00 sea #0 213051G 25staff 66hull 381:381 DEPART 14 to 13 MD true stores 95
+pietro d913.00 sea #0 213051G 25staff 66hull 381:381 ROUTE 46 to (258.0, 320.0)
+pietro d913.00 sea #0 213051G 25staff 66hull 381:381 SAIL 13 left 46
+pietro d914.00 sea #0 213051G 25staff 66hull 355:355 SAIL 13 left 17
+pietro d914.31 sea #0 213051G 25staff 66hull 355:355 NOTICE PortDockConfirm 停靠
+pietro d914.32 port_13 #13 213051G 25staff 66hull 355:355 DOCK 13 frames 635 ticks 80
+pietro d914.32 port_13_room #13 168051G 25staff 66hull 355:355 JOB 50 fame 23300 (+300)
+pietro d914.32 port_13_room #13 168051G 25staff 66hull 355:355 SAVE debt50
+pietro d924.19 sea #0 167956G 25staff 66hull 379:379 DEPART 13 to 16 MD true stores 95
+pietro d924.19 sea #0 167956G 25staff 66hull 379:379 ROUTE 142 to (322.0, 366.0)
+pietro d924.19 sea #0 167956G 25staff 66hull 379:379 SAIL 16 left 142
+pietro d925.00 sea #0 167956G 25staff 66hull 353:353 SAIL 16 left 127
+pietro d926.00 sea #0 167956G 25staff 66hull 327:327 SAIL 16 left 98
+pietro d927.00 sea #0 167956G 25staff 66hull 301:301 SAIL 16 left 71
+pietro d928.00 sea #0 167936G 25staff 66hull 275:275 SAIL 16 left 40
+pietro d928.00 sea #0 167936G 25staff 66hull 275:275 NOTICE MonthlyPay 继续
+pietro d929.00 sea #0 167936G 25staff 66hull 249:249 SAIL 16 left 6
+pietro d929.11 sea #0 167936G 25staff 66hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d929.12 port_16 #16 167936G 25staff 66hull 249:249 DOCK 16 frames 1858 ticks 233
+pietro d929.20 sea #0 217613G 25staff 66hull 383:383 DEPART 16 to 13 MD true stores 320
+pietro d929.20 sea #0 217613G 25staff 66hull 383:383 ROUTE 142 to (258.0, 320.0)
+pietro d930.00 sea #0 217613G 25staff 66hull 357:357 SAIL 13 left 127
+pietro d931.00 sea #0 217613G 25staff 66hull 331:331 SAIL 13 left 99
+pietro d932.00 sea #0 217613G 25staff 66hull 305:305 SAIL 13 left 70
+pietro d933.00 sea #0 217613G 25staff 66hull 279:279 SAIL 13 left 40
+pietro d934.00 sea #0 217613G 25staff 66hull 253:253 SAIL 13 left 8
+pietro d934.10 sea #0 217613G 25staff 66hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d934.11 port_13 #13 217613G 25staff 66hull 253:253 DOCK 13 frames 1845 ticks 231
+pietro d934.11 port_13_room #13 172613G 25staff 66hull 253:253 JOB 51 fame 23600 (+300)
+pietro d958.21 sea #0 172313G 25staff 66hull 377:377 DEPART 13 to 10 MD true stores 300
+pietro d958.21 sea #0 172313G 25staff 66hull 377:377 ROUTE 132 to (260.0, 350.0)
+pietro d958.21 sea #0 172313G 25staff 66hull 377:377 SAIL 10 left 132
+pietro d959.00 sea #0 172293G 25staff 66hull 351:351 SAIL 10 left 118
+pietro d959.00 sea #0 172293G 25staff 66hull 351:351 NOTICE MonthlyPay 继续
+pietro d960.00 sea #0 172293G 25staff 66hull 325:325 SAIL 10 left 89
+pietro d961.00 sea #0 172293G 25staff 66hull 299:299 SAIL 10 left 63
+pietro d962.00 sea #0 172293G 25staff 66hull 273:273 SAIL 10 left 33
+pietro d962.46 sea #0 172293G 25staff 66hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d962.47 port_10 #10 172293G 25staff 66hull 273:273 DOCK 10 frames 1739 ticks 218
+pietro d963.01 sea #0 222042G 25staff 66hull 377:377 DEPART 10 to 13 MD true stores 247
+pietro d963.01 sea #0 222042G 25staff 66hull 377:377 ROUTE 132 to (258.0, 320.0)
+pietro d963.01 sea #0 222042G 25staff 66hull 377:377 SAIL 13 left 132
+pietro d964.00 sea #0 222042G 25staff 66hull 351:351 SAIL 13 left 106
+pietro d965.00 sea #0 222042G 25staff 66hull 325:325 SAIL 13 left 78
+pietro d966.00 sea #0 222042G 25staff 66hull 299:299 SAIL 13 left 47
+pietro d967.00 sea #0 222042G 25staff 66hull 273:273 SAIL 13 left 18
+pietro d967.29 sea #0 222042G 25staff 66hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d967.30 port_13 #13 222042G 25staff 66hull 273:273 DOCK 13 frames 1756 ticks 221
+pietro d967.30 port_13_room #13 177042G 25staff 66hull 273:273 JOB 52 fame 23900 (+300)
+pietro d975.20 sea #0 176795G 25staff 66hull 377:377 DEPART 13 to 14 MD true stores 247
+pietro d975.20 sea #0 176795G 25staff 66hull 377:377 ROUTE 46 to (286.0, 338.0)
+pietro d975.20 sea #0 176795G 25staff 66hull 377:377 SAIL 14 left 46
+pietro d976.00 sea #0 176795G 25staff 66hull 351:351 SAIL 14 left 32
+pietro d976.46 sea #0 176795G 25staff 66hull 351:351 NOTICE PortDockConfirm 停靠
+pietro d976.47 port_14 #14 176795G 25staff 66hull 351:351 DOCK 14 frames 594 ticks 75
+pietro d977.01 sea #0 226690G 25staff 66hull 375:375 DEPART 14 to 13 MD true stores 100
+pietro d977.01 sea #0 226690G 25staff 66hull 375:375 ROUTE 46 to (258.0, 320.0)
+pietro d977.01 sea #0 226690G 25staff 66hull 375:375 SAIL 13 left 46
+pietro d978.00 sea #0 226690G 25staff 66hull 349:349 SAIL 13 left 18
+pietro d978.28 sea #0 226690G 25staff 66hull 349:349 NOTICE PortDockConfirm 停靠
+pietro d978.29 port_13 #13 226690G 25staff 66hull 349:349 DOCK 13 frames 595 ticks 76
+pietro d978.29 port_13_room #13 181690G 25staff 66hull 349:349 JOB 53 fame 24200 (+300)
+pietro d989.18 sea #0 181576G 25staff 66hull 383:383 DEPART 13 to 10 MD true stores 114
+pietro d989.18 sea #0 181576G 25staff 66hull 383:383 ROUTE 132 to (260.0, 350.0)
+pietro d989.18 sea #0 181576G 25staff 66hull 383:383 SAIL 10 left 132
+pietro d990.00 sea #0 181556G 25staff 66hull 357:357 SAIL 10 left 117
+pietro d990.00 sea #0 181556G 25staff 66hull 357:357 NOTICE MonthlyPay 继续
+pietro d991.00 sea #0 181556G 25staff 66hull 331:331 SAIL 10 left 91
+pietro d992.00 sea #0 181556G 25staff 66hull 305:305 SAIL 10 left 64
+pietro d993.00 sea #0 181556G 25staff 66hull 279:279 SAIL 10 left 40
+pietro d994.00 sea #0 181556G 25staff 66hull 253:253 SAIL 10 left 7
+pietro d994.07 sea #0 181556G 25staff 66hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d994.08 port_10 #10 181556G 25staff 66hull 253:253 DOCK 10 frames 1828 ticks 230
+pietro d994.19 sea #0 231252G 25staff 66hull 377:377 DEPART 10 to 13 MD true stores 300
+pietro d994.19 sea #0 231252G 25staff 66hull 377:377 ROUTE 132 to (258.0, 320.0)
+pietro d995.00 sea #0 231252G 25staff 66hull 351:351 SAIL 13 left 117
+pietro d996.00 sea #0 231252G 25staff 66hull 325:325 SAIL 13 left 86
+pietro d997.00 sea #0 231252G 25staff 66hull 299:299 SAIL 13 left 56
+pietro d998.00 sea #0 231252G 25staff 66hull 273:273 SAIL 13 left 24
+pietro d998.35 sea #0 231252G 25staff 66hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d998.36 port_13 #13 231252G 25staff 66hull 273:273 DOCK 13 frames 1669 ticks 209
+pietro d998.36 port_13_room #13 186252G 25staff 66hull 273:273 JOB 54 fame 24500 (+300)
+pietro d1008.19 sea #0 185992G 25staff 66hull 377:377 DEPART 13 to 9 MD true stores 260
+pietro d1008.19 sea #0 185992G 25staff 66hull 377:377 ROUTE 176 to (238.0, 328.0)
+pietro d1008.19 sea #0 185992G 25staff 66hull 377:377 SAIL 9 left 176
+pietro d1009.00 sea #0 185992G 25staff 66hull 351:351 SAIL 9 left 161
+pietro d1010.00 sea #0 185992G 25staff 66hull 325:325 SAIL 9 left 133
+pietro d1011.00 sea #0 185992G 25staff 66hull 299:299 SAIL 9 left 107
+pietro d1012.00 sea #0 185992G 25staff 66hull 273:273 SAIL 9 left 72
+pietro d1013.00 sea #0 185992G 25staff 66hull 247:247 SAIL 9 left 42
+pietro d1014.00 sea #0 185992G 25staff 66hull 221:221 SAIL 9 left 9
+pietro d1014.16 sea #0 185992G 25staff 66hull 221:221 NOTICE PortDockConfirm 停靠
+pietro d1014.17 port_09 #9 185992G 25staff 66hull 221:221 DOCK 9 frames 2282 ticks 286
+pietro d1014.23 sea #0 235650G 25staff 66hull 375:375 DEPART 9 to 13 MD true stores 342
+pietro d1014.23 sea #0 235650G 25staff 66hull 375:375 ROUTE 176 to (258.0, 320.0)
+pietro d1015.00 sea #0 235650G 25staff 66hull 349:349 SAIL 13 left 163
+pietro d1016.00 sea #0 235650G 25staff 66hull 323:323 SAIL 13 left 137
+pietro d1017.00 sea #0 235650G 25staff 66hull 297:297 SAIL 13 left 110
+pietro d1018.00 sea #0 235630G 25staff 66hull 271:271 SAIL 13 left 83
+pietro d1018.00 sea #0 235630G 25staff 66hull 271:271 NOTICE MonthlyPay 继续
+pietro d1019.00 sea #0 235630G 25staff 66hull 245:245 SAIL 13 left 48
+pietro d1020.00 sea #0 235630G 25staff 66hull 219:219 SAIL 13 left 19
+pietro d1020.25 sea #0 235630G 25staff 66hull 219:219 NOTICE PortDockConfirm 停靠
+pietro d1020.26 port_13 #13 235630G 25staff 66hull 219:219 DOCK 13 frames 2325 ticks 291
+pietro d1020.26 port_13_room #13 190630G 25staff 66hull 219:219 JOB 55 fame 24800 (+300)
+pietro d1028.20 sea #0 190250G 25staff 66hull 383:383 DEPART 13 to 10 MD true stores 380
+pietro d1028.20 sea #0 190250G 25staff 66hull 383:383 ROUTE 132 to (260.0, 350.0)
+pietro d1028.20 sea #0 190250G 25staff 66hull 383:383 SAIL 10 left 132
+pietro d1029.00 sea #0 190250G 25staff 66hull 357:357 SAIL 10 left 116
+pietro d1030.00 sea #0 190250G 25staff 66hull 331:331 SAIL 10 left 85
+pietro d1031.00 sea #0 190250G 25staff 66hull 305:305 SAIL 10 left 58
+pietro d1032.00 sea #0 190250G 25staff 66hull 279:279 SAIL 10 left 30
+pietro d1033.00 sea #0 190250G 25staff 66hull 253:253 SAIL 10 left 2
+pietro d1033.02 sea #0 190250G 25staff 66hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d1033.03 port_10 #10 190250G 25staff 66hull 253:253 DOCK 10 frames 1778 ticks 223
+pietro d1033.07 sea #0 239931G 25staff 66hull 377:377 DEPART 10 to 13 MD true stores 315
+pietro d1033.07 sea #0 239931G 25staff 66hull 377:377 ROUTE 132 to (258.0, 320.0)
+pietro d1034.00 sea #0 239931G 25staff 66hull 351:351 SAIL 13 left 111
+pietro d1035.00 sea #0 239931G 25staff 66hull 325:325 SAIL 13 left 79
+pietro d1036.00 sea #0 239931G 25staff 66hull 299:299 SAIL 13 left 44
+pietro d1037.00 sea #0 239931G 25staff 66hull 273:273 SAIL 13 left 12
+pietro d1037.18 sea #0 239931G 25staff 66hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d1037.19 port_13 #13 239931G 25staff 66hull 273:273 DOCK 13 frames 1629 ticks 204
+pietro d1037.19 port_13_room #13 194931G 25staff 66hull 273:273 JOB 56 fame 25100 (+300)
+pietro d1043.20 sea #0 194671G 25staff 66hull 377:377 DEPART 13 to 14 MD true stores 260
+pietro d1043.20 sea #0 194671G 25staff 66hull 377:377 ROUTE 46 to (286.0, 338.0)
+pietro d1043.20 sea #0 194671G 25staff 66hull 377:377 SAIL 14 left 46
+pietro d1044.00 sea #0 194671G 25staff 66hull 351:351 SAIL 14 left 30
+pietro d1044.43 sea #0 194671G 25staff 66hull 351:351 NOTICE PortDockConfirm 停靠
+pietro d1044.44 port_14 #14 194671G 25staff 66hull 351:351 DOCK 14 frames 571 ticks 72
+pietro d1045.00 sea #0 244566G 25staff 66hull 375:375 DEPART 14 to 13 MD true stores 100
+pietro d1045.00 sea #0 244566G 25staff 66hull 375:375 ROUTE 46 to (258.0, 320.0)
+pietro d1045.00 sea #0 244566G 25staff 66hull 375:375 SAIL 13 left 46
+pietro d1046.00 sea #0 244566G 25staff 66hull 349:349 SAIL 13 left 19
+pietro d1046.31 sea #0 244566G 25staff 66hull 349:349 NOTICE PortDockConfirm 停靠
+pietro d1046.32 port_13 #13 244566G 25staff 66hull 349:349 DOCK 13 frames 636 ticks 80
+pietro d1046.32 port_13_room #13 199566G 25staff 66hull 349:349 JOB 57 fame 25400 (+300)
+pietro d1047.21 port_13_room #13 204562G 25staff 66hull 349:349 JOB 58 fame 25700 (+300)
+pietro d1047.28 port_13_room #13 209558G 25staff 66hull 349:349 JOB 59 fame 26000 (+300)
+pietro d1047.34 port_13_room #13 214554G 25staff 66hull 349:349 JOB 60 fame 26300 (+300)
+pietro d1047.34 port_13_room #13 214554G 25staff 66hull 349:349 SAVE debt60
+pietro d1048.08 port_13_room #13 219550G 25staff 66hull 349:349 JOB 61 fame 26600 (+300)
+pietro d1056.20 port_13_room #13 224526G 25staff 66hull 349:349 JOB 62 fame 26900 (+300)
+pietro d1056.28 port_13_room #13 229522G 25staff 66hull 349:349 JOB 63 fame 27200 (+300)
+pietro d1056.34 port_13_room #13 234518G 25staff 66hull 349:349 JOB 64 fame 27500 (+300)
+pietro d1057.08 port_13_room #13 239514G 25staff 66hull 349:349 JOB 65 fame 27800 (+300)
+pietro d1063.22 sea #0 239388G 25staff 66hull 383:383 DEPART 13 to 14 MD true stores 126
+pietro d1063.22 sea #0 239388G 25staff 66hull 383:383 ROUTE 46 to (286.0, 338.0)
+pietro d1063.22 sea #0 239388G 25staff 66hull 383:383 SAIL 14 left 46
+pietro d1064.00 sea #0 239388G 25staff 66hull 357:357 SAIL 14 left 33
+pietro d1065.00 sea #0 239388G 25staff 66hull 331:331 SAIL 14 left 7
+pietro d1065.09 sea #0 239388G 25staff 66hull 331:331 NOTICE PortDockConfirm 停靠
+pietro d1065.10 port_14 #14 239388G 25staff 66hull 331:331 DOCK 14 frames 666 ticks 84
+pietro d1065.18 sea #0 289250G 25staff 66hull 375:375 DEPART 14 to 13 MD true stores 133
+pietro d1065.18 sea #0 289250G 25staff 66hull 375:375 ROUTE 46 to (258.0, 320.0)
+pietro d1066.00 sea #0 289250G 25staff 66hull 349:349 SAIL 13 left 28
+pietro d1066.47 sea #0 289250G 25staff 66hull 349:349 NOTICE PortDockConfirm 停靠
+pietro d1067.00 port_13 #13 289250G 25staff 66hull 349:349 DOCK 13 frames 611 ticks 78
+pietro d1067.08 port_13_room #13 244250G 25staff 66hull 349:349 JOB 66 fame 28100 (+300)
+pietro d1069.20 port_13_room #13 249246G 25staff 66hull 349:349 JOB 67 fame 28400 (+300)
+pietro d1078.21 sea #0 249120G 25staff 66hull 383:383 DEPART 13 to 10 MD true stores 126
+pietro d1078.21 sea #0 249120G 25staff 66hull 383:383 ROUTE 132 to (260.0, 350.0)
+pietro d1078.21 sea #0 249120G 25staff 66hull 383:383 SAIL 10 left 132
+pietro d1079.00 sea #0 249100G 25staff 66hull 357:357 SAIL 10 left 118
+pietro d1079.00 sea #0 249100G 25staff 66hull 357:357 NOTICE MonthlyPay 继续
+pietro d1080.00 sea #0 249100G 25staff 66hull 331:331 SAIL 10 left 89
+pietro d1081.00 sea #0 249100G 25staff 66hull 305:305 SAIL 10 left 63
+pietro d1082.00 sea #0 249100G 25staff 66hull 279:279 SAIL 10 left 32
+pietro d1083.00 sea #0 249100G 25staff 66hull 253:253 SAIL 10 left 6
+pietro d1083.09 sea #0 249100G 25staff 66hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d1083.10 port_10 #10 249100G 25staff 66hull 253:253 DOCK 10 frames 1828 ticks 229
+pietro d1083.19 sea #0 298796G 25staff 66hull 377:377 DEPART 10 to 13 MD true stores 300
+pietro d1083.19 sea #0 298796G 25staff 66hull 377:377 ROUTE 132 to (258.0, 320.0)
+pietro d1084.00 sea #0 298796G 25staff 66hull 351:351 SAIL 13 left 117
+pietro d1085.00 sea #0 298796G 25staff 66hull 325:325 SAIL 13 left 99
+pietro d1086.00 sea #0 298796G 25staff 66hull 299:299 SAIL 13 left 80
+pietro d1087.00 sea #0 298796G 25staff 66hull 273:273 SAIL 13 left 52
+pietro d1088.00 sea #0 298796G 25staff 66hull 247:247 SAIL 13 left 22
+pietro d1088.30 sea #0 298796G 25staff 66hull 247:247 NOTICE PortDockConfirm 停靠
+pietro d1088.31 port_13 #13 298796G 25staff 66hull 247:247 DOCK 13 frames 2014 ticks 252
+pietro d1088.31 port_13_room #13 253796G 25staff 66hull 247:247 JOB 68 fame 28700 (+300)
+pietro d1101.18 sea #0 253476G 25staff 66hull 381:381 DEPART 13 to 14 MD true stores 320
+pietro d1101.18 sea #0 253476G 25staff 66hull 381:381 ROUTE 46 to (286.0, 338.0)
+pietro d1101.18 sea #0 253476G 25staff 66hull 381:381 SAIL 14 left 46
+pietro d1102.00 sea #0 253476G 25staff 66hull 355:355 SAIL 14 left 30
+pietro d1102.41 sea #0 253476G 25staff 66hull 355:355 NOTICE PortDockConfirm 停靠
+pietro d1102.42 port_14 #14 253476G 25staff 66hull 355:355 DOCK 14 frames 563 ticks 72
+pietro d1102.47 sea #0 303376G 25staff 66hull 379:379 DEPART 14 to 13 MD true stores 95
+pietro d1102.47 sea #0 303376G 25staff 66hull 379:379 ROUTE 46 to (258.0, 320.0)
+pietro d1103.00 sea #0 303376G 25staff 66hull 353:353 SAIL 13 left 46
+pietro d1104.00 sea #0 303376G 25staff 66hull 327:327 SAIL 13 left 15
+pietro d1104.27 sea #0 303376G 25staff 66hull 327:327 NOTICE PortDockConfirm 停靠
+pietro d1104.28 port_13 #13 303376G 25staff 66hull 327:327 DOCK 13 frames 611 ticks 77
+pietro d1104.28 port_13_room #13 258376G 25staff 66hull 327:327 JOB 69 fame 29000 (+300)
+pietro d1112.20 sea #0 258204G 25staff 66hull 381:381 DEPART 13 to 5 MD true stores 152
+pietro d1112.20 sea #0 258204G 25staff 66hull 381:381 ROUTE 140 to (242.0, 370.0)
+pietro d1112.20 sea #0 258204G 25staff 66hull 381:381 SAIL 5 left 140
+pietro d1113.00 sea #0 258204G 25staff 66hull 355:355 SAIL 5 left 126
+pietro d1114.00 sea #0 258204G 25staff 66hull 329:329 SAIL 5 left 94
+pietro d1115.00 sea #0 258204G 25staff 66hull 303:303 SAIL 5 left 61
+pietro d1116.00 sea #0 258204G 25staff 66hull 277:277 SAIL 5 left 38
+pietro d1117.00 sea #0 258204G 25staff 66hull 251:251 SAIL 5 left 15
+pietro d1117.30 sea #0 258204G 25staff 66hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d1117.31 port_05 #5 258204G 25staff 66hull 251:251 DOCK 5 frames 2002 ticks 251
+pietro d1117.35 sea #0 307903G 25staff 66hull 375:375 DEPART 5 to 13 MD true stores 300
+pietro d1117.35 sea #0 307903G 25staff 66hull 375:375 ROUTE 140 to (258.0, 320.0)
+pietro d1118.00 sea #0 307903G 25staff 66hull 349:349 SAIL 13 left 136
+pietro d1119.00 sea #0 307903G 25staff 66hull 323:323 SAIL 13 left 115
+pietro d1120.00 sea #0 307903G 25staff 66hull 297:297 SAIL 13 left 92
+pietro d1121.00 sea #0 307903G 25staff 66hull 271:271 SAIL 13 left 69
+pietro d1122.00 sea #0 307903G 25staff 66hull 245:245 SAIL 13 left 44
+pietro d1123.00 sea #0 307903G 25staff 66hull 219:219 SAIL 13 left 11
+pietro d1123.12 sea #0 307903G 25staff 66hull 219:219 NOTICE PortDockConfirm 停靠
+pietro d1123.13 port_13 #13 307903G 25staff 66hull 219:219 DOCK 13 frames 2124 ticks 266
+pietro d1123.13 port_13_room #13 262903G 25staff 66hull 219:219 JOB 70 fame 29300 (+300)
+pietro d1123.13 port_13_room #13 262903G 25staff 66hull 219:219 SAVE debt70
+pietro d1132.22 sea #0 262542G 25staff 66hull 383:383 DEPART 13 to 16 MD true stores 361
+pietro d1132.22 sea #0 262542G 25staff 66hull 383:383 ROUTE 142 to (322.0, 366.0)
+pietro d1132.22 sea #0 262542G 25staff 66hull 383:383 SAIL 16 left 142
+pietro d1133.00 sea #0 262542G 25staff 66hull 357:357 SAIL 16 left 129
+pietro d1134.00 sea #0 262542G 25staff 66hull 331:331 SAIL 16 left 99
+pietro d1135.00 sea #0 262542G 25staff 66hull 305:305 SAIL 16 left 68
+pietro d1136.00 sea #0 262542G 25staff 66hull 279:279 SAIL 16 left 46
+pietro d1137.00 sea #0 262542G 25staff 66hull 253:253 SAIL 16 left 24
+pietro d1138.00 sea #0 262542G 25staff 66hull 227:227 SAIL 16 left 2
+pietro d1138.04 sea #0 262542G 25staff 66hull 227:227 NOTICE PortDockConfirm 停靠
+pietro d1138.05 port_16 #16 262542G 25staff 66hull 227:227 DOCK 16 frames 2162 ticks 271
+pietro d1138.08 sea #0 312179G 25staff 66hull 381:381 DEPART 16 to 13 MD true stores 360
+pietro d1138.08 sea #0 312179G 25staff 66hull 381:381 ROUTE 142 to (258.0, 320.0)
+pietro d1139.00 sea #0 312179G 25staff 66hull 355:355 SAIL 13 left 128
+pietro d1140.00 sea #0 312159G 25staff 66hull 329:329 SAIL 13 left 109
+pietro d1140.00 sea #0 312159G 25staff 66hull 329:329 NOTICE MonthlyPay 继续
+pietro d1141.00 sea #0 312159G 25staff 66hull 303:303 SAIL 13 left 92
+pietro d1142.00 sea #0 312159G 25staff 66hull 277:277 SAIL 13 left 71
+pietro d1143.00 sea #0 312159G 25staff 66hull 251:251 SAIL 13 left 48
+pietro d1144.00 sea #0 312159G 25staff 66hull 225:225 SAIL 13 left 17
+pietro d1144.26 sea #0 312159G 25staff 66hull 225:225 NOTICE PortDockConfirm 停靠
+pietro d1144.27 port_13 #13 312159G 25staff 66hull 225:225 DOCK 13 frames 2452 ticks 307
+pietro d1144.27 port_13_room #13 267159G 25staff 66hull 225:225 JOB 71 fame 29600 (+300)
+pietro d1155.21 sea #0 266799G 25staff 66hull 379:379 DEPART 13 to 16 MD true stores 360
+pietro d1155.21 sea #0 266799G 25staff 66hull 379:379 ROUTE 142 to (322.0, 366.0)
+pietro d1155.21 sea #0 266799G 25staff 66hull 379:379 SAIL 16 left 142
+pietro d1156.00 sea #0 266799G 25staff 66hull 353:353 SAIL 16 left 128
+pietro d1157.00 sea #0 266799G 25staff 66hull 327:327 SAIL 16 left 100
+pietro d1158.00 sea #0 266799G 25staff 66hull 301:301 SAIL 16 left 69
+pietro d1159.00 sea #0 266799G 25staff 66hull 275:275 SAIL 16 left 46
+pietro d1160.00 sea #0 266799G 25staff 66hull 249:249 SAIL 16 left 22
+pietro d1161.00 sea #0 266799G 25staff 66hull 223:223 SAIL 16 left 1
+pietro d1161.02 sea #0 266799G 25staff 66hull 223:223 NOTICE PortDockConfirm 停靠
+pietro d1161.03 port_16 #16 266799G 25staff 66hull 223:223 DOCK 16 frames 2155 ticks 270
+pietro d1161.07 sea #0 316436G 25staff 66hull 377:377 DEPART 16 to 13 MD true stores 360
+pietro d1161.07 sea #0 316436G 25staff 66hull 377:377 ROUTE 142 to (258.0, 320.0)
+pietro d1162.00 sea #0 316436G 25staff 66hull 351:351 SAIL 13 left 128
+pietro d1163.00 sea #0 316436G 25staff 66hull 325:325 SAIL 13 left 112
+pietro d1164.00 sea #0 316436G 25staff 66hull 299:299 SAIL 13 left 96
+pietro d1165.00 sea #0 316436G 25staff 66hull 273:273 SAIL 13 left 77
+pietro d1166.00 sea #0 316436G 25staff 66hull 247:247 SAIL 13 left 51
+pietro d1167.00 sea #0 316436G 25staff 66hull 221:221 SAIL 13 left 21
+pietro d1167.29 sea #0 316436G 25staff 66hull 221:221 NOTICE PortDockConfirm 停靠
+pietro d1167.30 port_13 #13 316436G 25staff 66hull 221:221 DOCK 13 frames 2483 ticks 311
+pietro d1167.30 port_13_room #13 271436G 25staff 66hull 221:221 JOB 72 fame 29900 (+300)
+pietro d1174.19 sea #0 271056G 25staff 66hull 375:375 DEPART 13 to 9 MD true stores 360
+pietro d1174.19 sea #0 271056G 25staff 66hull 375:375 ROUTE 176 to (238.0, 328.0)
+pietro d1174.19 sea #0 271056G 25staff 66hull 375:375 SAIL 9 left 176
+pietro d1175.00 sea #0 271056G 25staff 66hull 349:349 SAIL 9 left 161
+pietro d1176.00 sea #0 271056G 25staff 66hull 323:323 SAIL 9 left 134
+pietro d1177.00 sea #0 271056G 25staff 66hull 297:297 SAIL 9 left 108
+pietro d1178.00 sea #0 271056G 25staff 66hull 271:271 SAIL 9 left 83
+pietro d1179.00 sea #0 271056G 25staff 66hull 245:245 SAIL 9 left 61
+pietro d1180.00 sea #0 271056G 25staff 66hull 219:219 SAIL 9 left 26
+pietro d1180.38 sea #0 271056G 25staff 66hull 219:219 NOTICE PortDockConfirm 停靠
+pietro d1180.39 port_09 #9 271056G 25staff 66hull 219:219 DOCK 9 frames 2458 ticks 308
+pietro d1180.41 sea #0 320691G 25staff 66hull 383:383 DEPART 9 to 13 MD true stores 361
+pietro d1180.41 sea #0 320691G 25staff 66hull 383:383 ROUTE 176 to (258.0, 320.0)
+pietro d1181.00 sea #0 320691G 25staff 66hull 357:357 SAIL 13 left 172
+pietro d1182.00 sea #0 320691G 25staff 66hull 331:331 SAIL 13 left 148
+pietro d1183.00 sea #0 320691G 25staff 66hull 305:305 SAIL 13 left 124
+pietro d1184.00 sea #0 320691G 25staff 66hull 279:279 SAIL 13 left 99
+pietro d1185.00 sea #0 320691G 25staff 66hull 253:253 SAIL 13 left 77
+pietro d1186.00 sea #0 320691G 25staff 66hull 227:227 SAIL 13 left 50
+pietro d1187.00 sea #0 320691G 25staff 66hull 201:201 SAIL 13 left 16
+pietro d1187.23 sea #0 320691G 25staff 66hull 201:201 NOTICE PortDockConfirm 停靠
+pietro d1187.24 port_13 #13 320691G 25staff 66hull 201:201 DOCK 13 frames 2549 ticks 319
+pietro d1187.24 port_13_room #13 275691G 25staff 66hull 201:201 JOB 73 fame 30200 (+300)
+pietro d1195.19 sea #0 275291G 25staff 66hull 375:375 DEPART 13 to 9 MD true stores 400
+pietro d1195.19 sea #0 275291G 25staff 66hull 375:375 ROUTE 176 to (238.0, 328.0)
+pietro d1195.19 sea #0 275291G 25staff 66hull 375:375 SAIL 9 left 176
+pietro d1196.00 sea #0 275291G 25staff 66hull 349:349 SAIL 9 left 161
+pietro d1197.00 sea #0 275291G 25staff 66hull 323:323 SAIL 9 left 133
+pietro d1198.00 sea #0 275291G 25staff 66hull 297:297 SAIL 9 left 104
+pietro d1199.00 sea #0 275291G 25staff 66hull 271:271 SAIL 9 left 73
+pietro d1200.00 sea #0 275291G 25staff 66hull 245:245 SAIL 9 left 49
+pietro d1201.00 sea #0 275291G 25staff 66hull 219:219 SAIL 9 left 18
+pietro d1201.25 sea #0 275291G 25staff 66hull 219:219 NOTICE PortDockConfirm 停靠
+pietro d1201.26 port_09 #9 275291G 25staff 66hull 219:219 DOCK 9 frames 2356 ticks 295
+pietro d1201.29 sea #0 324926G 25staff 66hull 383:383 DEPART 9 to 13 MD true stores 361
+pietro d1201.29 sea #0 324926G 25staff 66hull 383:383 ROUTE 176 to (258.0, 320.0)
+pietro d1202.00 sea #0 324906G 25staff 66hull 357:357 SAIL 13 left 166
+pietro d1202.00 sea #0 324906G 25staff 66hull 357:357 NOTICE MonthlyPay 继续
+pietro d1203.00 sea #0 324906G 25staff 66hull 331:331 SAIL 13 left 139
+pietro d1204.00 sea #0 324906G 25staff 66hull 305:305 SAIL 13 left 114
+pietro d1205.00 sea #0 324906G 25staff 66hull 279:279 SAIL 13 left 92
+pietro d1206.00 sea #0 324906G 25staff 66hull 253:253 SAIL 13 left 68
+pietro d1207.00 sea #0 324906G 25staff 66hull 227:227 SAIL 13 left 40
+pietro d1208.00 sea #0 324906G 25staff 66hull 201:201 SAIL 13 left 8
+pietro d1208.08 sea #0 324906G 25staff 66hull 201:201 NOTICE PortDockConfirm 停靠
+pietro d1208.09 port_13 #13 324906G 25staff 66hull 201:201 DOCK 13 frames 2523 ticks 316
+pietro d1208.09 port_13_room #13 279906G 25staff 66hull 201:201 JOB 74 fame 30500 (+300)
+pietro d1219.19 sea #0 279506G 25staff 66hull 375:375 DEPART 13 to 11 MD true stores 400
+pietro d1219.19 sea #0 279506G 25staff 66hull 375:375 ROUTE 110 to (272.0, 376.0)
+pietro d1219.19 sea #0 279506G 25staff 66hull 375:375 SAIL 11 left 110
+pietro d1220.00 sea #0 279506G 25staff 66hull 349:349 SAIL 11 left 95
+pietro d1221.00 sea #0 279506G 25staff 66hull 323:323 SAIL 11 left 71
+pietro d1222.00 sea #0 279506G 25staff 66hull 297:297 SAIL 11 left 41
+pietro d1223.00 sea #0 279506G 25staff 66hull 271:271 SAIL 11 left 19
+pietro d1223.30 sea #0 279506G 25staff 66hull 271:271 NOTICE PortDockConfirm 停靠
+pietro d1223.31 port_11 #11 279506G 25staff 66hull 271:271 DOCK 11 frames 1626 ticks 204
+pietro d1223.34 sea #0 329246G 25staff 66hull 375:375 DEPART 11 to 13 MD true stores 260
+pietro d1223.34 sea #0 329246G 25staff 66hull 375:375 ROUTE 110 to (258.0, 320.0)
+pietro d1224.00 sea #0 329246G 25staff 66hull 349:349 SAIL 13 left 105
+pietro d1225.00 sea #0 329246G 25staff 66hull 323:323 SAIL 13 left 85
+pietro d1226.00 sea #0 329246G 25staff 66hull 297:297 SAIL 13 left 62
+pietro d1227.00 sea #0 329246G 25staff 66hull 271:271 SAIL 13 left 35
+pietro d1228.00 sea #0 329246G 25staff 66hull 245:245 SAIL 13 left 3
+pietro d1228.03 sea #0 329246G 25staff 66hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d1228.04 port_13 #13 329246G 25staff 66hull 245:245 DOCK 13 frames 1669 ticks 210
+pietro d1228.08 port_13_room #13 284246G 25staff 66hull 245:245 JOB 75 fame 30800 (+300)
+pietro d1233.20 port_13_room #13 289222G 25staff 66hull 245:245 JOB 76 fame 31100 (+300)
+pietro d1241.21 sea #0 288886G 25staff 66hull 379:379 DEPART 13 to 5 MD true stores 336
+pietro d1241.21 sea #0 288886G 25staff 66hull 379:379 ROUTE 140 to (242.0, 370.0)
+pietro d1241.21 sea #0 288886G 25staff 66hull 379:379 SAIL 5 left 140
+pietro d1242.00 sea #0 288886G 25staff 66hull 353:353 SAIL 5 left 126
+pietro d1243.00 sea #0 288886G 25staff 66hull 327:327 SAIL 5 left 98
+pietro d1244.00 sea #0 288886G 25staff 66hull 301:301 SAIL 5 left 72
+pietro d1245.00 sea #0 288886G 25staff 66hull 275:275 SAIL 5 left 41
+pietro d1246.00 sea #0 288886G 25staff 66hull 249:249 SAIL 5 left 6
+pietro d1246.07 sea #0 288886G 25staff 66hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d1246.08 port_05 #5 288886G 25staff 66hull 249:249 DOCK 5 frames 1812 ticks 227
+pietro d1246.20 sea #0 338565G 25staff 66hull 383:383 DEPART 5 to 13 MD true stores 320
+pietro d1246.20 sea #0 338565G 25staff 66hull 383:383 ROUTE 140 to (258.0, 320.0)
+pietro d1247.00 sea #0 338565G 25staff 66hull 357:357 SAIL 13 left 125
+pietro d1248.00 sea #0 338565G 25staff 66hull 331:331 SAIL 13 left 94
+pietro d1249.00 sea #0 338565G 25staff 66hull 305:305 SAIL 13 left 64
+pietro d1250.00 sea #0 338565G 25staff 66hull 279:279 SAIL 13 left 34
+pietro d1251.00 sea #0 338565G 25staff 66hull 253:253 SAIL 13 left 2
+pietro d1251.01 sea #0 338565G 25staff 66hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d1251.02 port_13 #13 338565G 25staff 66hull 253:253 DOCK 13 frames 1776 ticks 222
+pietro d1251.08 port_13_room #13 293565G 25staff 66hull 253:253 JOB 77 fame 31400 (+300)
+pietro d1256.19 port_13_room #13 298561G 25staff 66hull 253:253 JOB 78 fame 31700 (+300)
+pietro d1268.18 sea #0 298241G 25staff 66hull 377:377 DEPART 13 to 11 MD true stores 300
+pietro d1268.18 sea #0 298241G 25staff 66hull 377:377 ROUTE 110 to (272.0, 376.0)
+pietro d1268.18 sea #0 298241G 25staff 66hull 377:377 SAIL 11 left 110
+pietro d1269.00 sea #0 298241G 25staff 66hull 351:351 SAIL 11 left 93
+pietro d1270.00 sea #0 298241G 25staff 66hull 325:325 SAIL 11 left 65
+pietro d1271.00 sea #0 298241G 25staff 66hull 299:299 SAIL 11 left 33
+pietro d1271.46 sea #0 298241G 25staff 66hull 299:299 NOTICE PortDockConfirm 停靠
+pietro d1271.47 port_11 #11 298241G 25staff 66hull 299:299 DOCK 11 frames 1372 ticks 173
+pietro d1272.01 sea #0 348017G 25staff 66hull 383:383 DEPART 11 to 13 MD true stores 220
+pietro d1272.01 sea #0 348017G 25staff 66hull 383:383 ROUTE 110 to (258.0, 320.0)
+pietro d1272.01 sea #0 348017G 25staff 66hull 383:383 SAIL 13 left 110
+pietro d1273.00 sea #0 348017G 25staff 66hull 357:357 SAIL 13 left 83
+pietro d1274.00 sea #0 348017G 25staff 66hull 331:331 SAIL 13 left 49
+pietro d1275.00 sea #0 348017G 25staff 66hull 305:305 SAIL 13 left 22
+pietro d1275.30 sea #0 348017G 25staff 66hull 305:305 NOTICE PortDockConfirm 停靠
+pietro d1275.31 port_13 #13 348017G 25staff 66hull 305:305 DOCK 13 frames 1381 ticks 174
+pietro d1275.31 port_13_room #13 303017G 25staff 66hull 305:305 JOB 79 fame 32000 (+300)
+pietro d1285.21 sea #0 302817G 25staff 66hull 379:379 DEPART 13 to 4 MD true stores 200
+pietro d1285.21 sea #0 302817G 25staff 66hull 379:379 ROUTE 186 to (200.0, 374.0)
+pietro d1285.21 sea #0 302817G 25staff 66hull 379:379 SAIL 4 left 186
+pietro d1286.00 sea #0 302817G 25staff 66hull 353:353 SAIL 4 left 171
+pietro d1287.00 sea #0 302817G 25staff 66hull 327:327 SAIL 4 left 138
+pietro d1288.00 sea #0 302817G 25staff 66hull 301:301 SAIL 4 left 108
+pietro d1289.00 sea #0 302817G 25staff 66hull 275:275 SAIL 4 left 68
+pietro d1290.00 sea #0 302817G 25staff 66hull 249:249 SAIL 4 left 30
+pietro d1290.33 sea #0 302817G 25staff 66hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d1290.34 port_04 #4 302817G 25staff 66hull 249:249 DOCK 4 frames 2020 ticks 253
+pietro d1290.37 sea #0 352508G 25staff 66hull 383:383 DEPART 4 to 13 MD true stores 304
+pietro d1290.37 sea #0 352508G 25staff 66hull 383:383 ROUTE 186 to (258.0, 320.0)
+pietro d1291.00 sea #0 352508G 25staff 66hull 357:357 SAIL 13 left 181
+pietro d1292.00 sea #0 352508G 25staff 66hull 331:331 SAIL 13 left 142
+pietro d1293.00 sea #0 352488G 25staff 66hull 305:305 SAIL 13 left 101
+pietro d1293.00 sea #0 352488G 25staff 66hull 305:305 NOTICE MonthlyPay 继续
+pietro d1294.00 sea #0 352488G 25staff 66hull 279:279 SAIL 13 left 69
+pietro d1295.00 sea #0 352488G 25staff 66hull 253:253 SAIL 13 left 34
+pietro d1295.45 sea #0 352488G 25staff 66hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d1295.46 port_13 #13 352488G 25staff 66hull 253:253 DOCK 13 frames 1990 ticks 249
+pietro d1296.08 port_13_room #13 307488G 25staff 66hull 253:253 JOB 80 fame 32300 (+300)
+pietro d1296.08 port_13_room #13 307488G 25staff 66hull 253:253 SAVE debt80
+pietro d1304.19 sea #0 307203G 25staff 66hull 377:377 DEPART 13 to 10 MD true stores 285
+pietro d1304.19 sea #0 307203G 25staff 66hull 377:377 ROUTE 132 to (260.0, 350.0)
+pietro d1304.19 sea #0 307203G 25staff 66hull 377:377 SAIL 10 left 132
+pietro d1305.00 sea #0 307203G 25staff 66hull 351:351 SAIL 10 left 116
+pietro d1306.00 sea #0 307203G 25staff 66hull 325:325 SAIL 10 left 83
+pietro d1307.00 sea #0 307203G 25staff 66hull 299:299 SAIL 10 left 55
+pietro d1308.00 sea #0 307203G 25staff 66hull 273:273 SAIL 10 left 21
+pietro d1308.26 sea #0 307203G 25staff 66hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d1308.27 port_10 #10 307203G 25staff 66hull 273:273 DOCK 10 frames 1596 ticks 200
+pietro d1308.30 sea #0 356939G 25staff 66hull 377:377 DEPART 10 to 13 MD true stores 260
+pietro d1308.30 sea #0 356939G 25staff 66hull 377:377 ROUTE 132 to (258.0, 320.0)
+pietro d1309.00 sea #0 356939G 25staff 66hull 351:351 SAIL 13 left 122
+pietro d1310.00 sea #0 356939G 25staff 66hull 325:325 SAIL 13 left 88
+pietro d1311.00 sea #0 356939G 25staff 66hull 299:299 SAIL 13 left 54
+pietro d1312.00 sea #0 356939G 25staff 66hull 273:273 SAIL 13 left 21
+pietro d1312.28 sea #0 356939G 25staff 66hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d1312.29 port_13 #13 356939G 25staff 66hull 273:273 DOCK 13 frames 1523 ticks 191
+pietro d1312.29 port_13_room #13 311939G 25staff 66hull 273:273 JOB 81 fame 32600 (+300)
+pietro d1317.20 port_13_room #13 316935G 25staff 66hull 273:273 JOB 82 fame 32900 (+300)
+pietro d1317.30 port_13_room #13 321931G 25staff 66hull 273:273 JOB 83 fame 33200 (+300)
+pietro d1318.08 port_13_room #13 326927G 25staff 66hull 273:273 JOB 84 fame 33500 (+300)
+pietro d1324.21 sea #0 326647G 25staff 66hull 377:377 DEPART 13 to 4 MD true stores 260
+pietro d1324.21 sea #0 326647G 25staff 66hull 377:377 ROUTE 186 to (200.0, 374.0)
+pietro d1324.21 sea #0 326647G 25staff 66hull 377:377 SAIL 4 left 186
+pietro d1325.00 sea #0 326647G 25staff 66hull 351:351 SAIL 4 left 169
+pietro d1326.00 sea #0 326647G 25staff 66hull 325:325 SAIL 4 left 140
+pietro d1327.00 sea #0 326647G 25staff 66hull 299:299 SAIL 4 left 109
+pietro d1328.00 sea #0 326647G 25staff 66hull 273:273 SAIL 4 left 69
+pietro d1329.00 sea #0 326647G 25staff 66hull 247:247 SAIL 4 left 30
+pietro d1329.33 sea #0 326647G 25staff 66hull 247:247 NOTICE PortDockConfirm 停靠
+pietro d1329.34 port_04 #4 326647G 25staff 66hull 247:247 DOCK 4 frames 2020 ticks 253
+pietro d1329.37 sea #0 376343G 25staff 66hull 381:381 DEPART 4 to 13 MD true stores 304
+pietro d1329.37 sea #0 376343G 25staff 66hull 381:381 ROUTE 186 to (258.0, 320.0)
+pietro d1330.00 sea #0 376343G 25staff 66hull 355:355 SAIL 13 left 182
+pietro d1331.00 sea #0 376343G 25staff 66hull 329:329 SAIL 13 left 147
+pietro d1332.00 sea #0 376343G 25staff 66hull 303:303 SAIL 13 left 107
+pietro d1333.00 sea #0 376343G 25staff 66hull 277:277 SAIL 13 left 72
+pietro d1334.00 sea #0 376343G 25staff 66hull 251:251 SAIL 13 left 36
+pietro d1335.00 sea #0 376343G 25staff 66hull 225:225 SAIL 13 left 4
+pietro d1335.03 sea #0 376343G 25staff 66hull 225:225 NOTICE PortDockConfirm 停靠
+pietro d1335.04 port_13 #13 376343G 25staff 66hull 225:225 DOCK 13 frames 2042 ticks 255
+pietro d1335.08 port_13_room #13 331343G 25staff 66hull 225:225 JOB 85 fame 33800 (+300)
+pietro d1340.22 port_13_room #13 336339G 25staff 66hull 225:225 JOB 86 fame 34100 (+300)
+pietro d1340.29 port_13_room #13 341335G 25staff 66hull 225:225 JOB 87 fame 34400 (+300)
+pietro d1340.38 port_13_room #13 346331G 25staff 66hull 225:225 JOB 88 fame 34700 (+300)
+pietro d1354.20 sea #0 345971G 25staff 66hull 379:379 DEPART 13 to 10 MD true stores 360
+pietro d1354.20 sea #0 345971G 25staff 66hull 379:379 ROUTE 132 to (260.0, 350.0)
+pietro d1354.20 sea #0 345971G 25staff 66hull 379:379 SAIL 10 left 132
+pietro d1355.00 sea #0 345951G 25staff 66hull 353:353 SAIL 10 left 115
+pietro d1355.00 sea #0 345951G 25staff 66hull 353:353 NOTICE MonthlyPay 继续
+pietro d1356.00 sea #0 345951G 25staff 66hull 327:327 SAIL 10 left 83
+pietro d1357.00 sea #0 345951G 25staff 66hull 301:301 SAIL 10 left 53
+pietro d1358.00 sea #0 345951G 25staff 66hull 275:275 SAIL 10 left 20
+pietro d1358.28 sea #0 345951G 25staff 66hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d1358.29 port_10 #10 345951G 25staff 66hull 275:275 DOCK 10 frames 1603 ticks 201
+pietro d1358.34 sea #0 395687G 25staff 66hull 379:379 DEPART 10 to 13 MD true stores 260
+pietro d1358.34 sea #0 395687G 25staff 66hull 379:379 ROUTE 132 to (258.0, 320.0)
+pietro d1359.00 sea #0 395687G 25staff 66hull 353:353 SAIL 13 left 125
+pietro d1360.00 sea #0 395687G 25staff 66hull 327:327 SAIL 13 left 89
+pietro d1361.00 sea #0 395687G 25staff 66hull 301:301 SAIL 13 left 54
+pietro d1362.00 sea #0 395687G 25staff 66hull 275:275 SAIL 13 left 17
+pietro d1362.27 sea #0 395687G 25staff 66hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d1362.28 port_13 #13 395687G 25staff 66hull 275:275 DOCK 13 frames 1477 ticks 186
+pietro d1362.28 port_13_room #13 350687G 25staff 66hull 275:275 JOB 89 fame 35000 (+300)
+pietro d1364.19 port_13_room #13 355683G 25staff 66hull 275:275 JOB 90 fame 35300 (+300)
+pietro d1364.19 port_13_room #13 355683G 25staff 66hull 275:275 SAVE debt90
+pietro d1364.28 port_13_room #13 360679G 25staff 66hull 275:275 JOB 91 fame 35600 (+300)
+pietro d1364.35 port_13_room #13 365675G 25staff 66hull 275:275 JOB 92 fame 35900 (+300)
+pietro d1365.08 port_13_room #13 370671G 25staff 66hull 275:275 JOB 93 fame 36200 (+300)
+pietro d1373.19 sea #0 370411G 25staff 66hull 379:379 DEPART 13 to 10 MD true stores 260
+pietro d1373.19 sea #0 370411G 25staff 66hull 379:379 ROUTE 132 to (260.0, 350.0)
+pietro d1373.19 sea #0 370411G 25staff 66hull 379:379 SAIL 10 left 132
+pietro d1374.00 sea #0 370411G 25staff 66hull 353:353 SAIL 10 left 114
+pietro d1375.00 sea #0 370411G 25staff 66hull 327:327 SAIL 10 left 82
+pietro d1376.00 sea #0 370411G 25staff 66hull 301:301 SAIL 10 left 49
+pietro d1377.00 sea #0 370411G 25staff 66hull 275:275 SAIL 10 left 15
+pietro d1377.21 sea #0 370411G 25staff 66hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d1377.22 port_10 #10 370411G 25staff 66hull 275:275 DOCK 10 frames 1555 ticks 195
+pietro d1377.26 sea #0 420147G 25staff 66hull 379:379 DEPART 10 to 13 MD true stores 260
+pietro d1377.26 sea #0 420147G 25staff 66hull 379:379 ROUTE 132 to (258.0, 320.0)
+pietro d1378.00 sea #0 420147G 25staff 66hull 353:353 SAIL 13 left 120
+pietro d1379.00 sea #0 420147G 25staff 66hull 327:327 SAIL 13 left 87
+pietro d1380.00 sea #0 420147G 25staff 66hull 301:301 SAIL 13 left 49
+pietro d1381.00 sea #0 420147G 25staff 66hull 275:275 SAIL 13 left 16
+pietro d1381.23 sea #0 420147G 25staff 66hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d1381.24 port_13 #13 420147G 25staff 66hull 275:275 DOCK 13 frames 1509 ticks 190
+pietro d1381.24 port_13_room #13 375147G 25staff 66hull 275:275 JOB 94 fame 36500 (+300)
+pietro d1393.20 sea #0 374867G 25staff 66hull 379:379 DEPART 13 to 4 MD true stores 260
+pietro d1393.20 sea #0 374867G 25staff 66hull 379:379 ROUTE 186 to (200.0, 374.0)
+pietro d1393.20 sea #0 374867G 25staff 66hull 379:379 SAIL 4 left 186
+pietro d1394.00 sea #0 374867G 25staff 66hull 353:353 SAIL 4 left 169
+pietro d1395.00 sea #0 374867G 25staff 66hull 327:327 SAIL 4 left 137
+pietro d1396.00 sea #0 374867G 25staff 66hull 301:301 SAIL 4 left 111
+pietro d1397.00 sea #0 374867G 25staff 66hull 275:275 SAIL 4 left 75
+pietro d1398.00 sea #0 374867G 25staff 66hull 249:249 SAIL 4 left 37
+pietro d1398.42 sea #0 374867G 25staff 66hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d1398.43 port_04 #4 374867G 25staff 66hull 249:249 DOCK 4 frames 2098 ticks 263
+pietro d1398.46 sea #0 424526G 25staff 66hull 383:383 DEPART 4 to 13 MD true stores 336
+pietro d1398.46 sea #0 424526G 25staff 66hull 383:383 ROUTE 186 to (258.0, 320.0)
+pietro d1399.00 sea #0 424526G 25staff 66hull 357:357 SAIL 13 left 186
+pietro d1400.00 sea #0 424526G 25staff 66hull 331:331 SAIL 13 left 154
+pietro d1401.00 sea #0 424526G 25staff 66hull 305:305 SAIL 13 left 119
+pietro d1402.00 sea #0 424526G 25staff 66hull 279:279 SAIL 13 left 83
+pietro d1403.00 sea #0 424526G 25staff 66hull 253:253 SAIL 13 left 47
+pietro d1404.00 sea #0 424526G 25staff 66hull 227:227 SAIL 13 left 13
+pietro d1404.17 sea #0 424526G 25staff 66hull 227:227 NOTICE PortDockConfirm 停靠
+pietro d1404.18 port_13 #13 424526G 25staff 66hull 227:227 DOCK 13 frames 2079 ticks 260
+pietro d1404.18 port_13_room #13 379526G 25staff 66hull 227:227 JOB 95 fame 36800 (+300)
+pietro d1405.22 sea #0 379166G 25staff 66hull 381:381 DEPART 13 to 14 MD true stores 360
+pietro d1405.22 sea #0 379166G 25staff 66hull 381:381 ROUTE 46 to (286.0, 338.0)
+pietro d1405.22 sea #0 379166G 25staff 66hull 381:381 SAIL 14 left 46
+pietro d1406.00 sea #0 379166G 25staff 66hull 355:355 SAIL 14 left 31
+pietro d1406.38 sea #0 379166G 25staff 66hull 355:355 NOTICE PortDockConfirm 停靠
+pietro d1406.39 port_14 #14 379166G 25staff 66hull 355:355 DOCK 14 frames 516 ticks 65
+pietro d1406.41 sea #0 429066G 25staff 66hull 379:379 DEPART 14 to 13 MD true stores 95
+pietro d1406.41 sea #0 429066G 25staff 66hull 379:379 ROUTE 46 to (258.0, 320.0)
+pietro d1407.00 sea #0 429066G 25staff 66hull 353:353 SAIL 13 left 40
+pietro d1408.00 sea #0 429066G 25staff 66hull 327:327 SAIL 13 left 9
+pietro d1408.10 sea #0 429066G 25staff 66hull 327:327 NOTICE PortDockConfirm 停靠
+pietro d1408.11 port_13 #13 429066G 25staff 66hull 327:327 DOCK 13 frames 524 ticks 66
+pietro d1408.11 port_13_room #13 384066G 25staff 66hull 327:327 JOB 96 fame 37100 (+300)
+pietro d1420.20 port_13_room #13 389042G 25staff 66hull 327:327 JOB 97 fame 37400 (+300)
+pietro d1420.31 port_13_room #13 394038G 25staff 66hull 327:327 JOB 98 fame 37700 (+300)
+pietro d1421.08 port_13_room #13 399034G 25staff 66hull 327:327 JOB 99 fame 38000 (+300)
+pietro d1429.20 sea #0 398874G 25staff 66hull 381:381 DEPART 13 to 10 MD true stores 160
+pietro d1429.20 sea #0 398874G 25staff 66hull 381:381 ROUTE 132 to (260.0, 350.0)
+pietro d1429.20 sea #0 398874G 25staff 66hull 381:381 SAIL 10 left 132
+pietro d1430.00 sea #0 398874G 25staff 66hull 355:355 SAIL 10 left 116
+pietro d1431.00 sea #0 398874G 25staff 66hull 329:329 SAIL 10 left 86
+pietro d1432.00 sea #0 398874G 25staff 66hull 303:303 SAIL 10 left 54
+pietro d1433.00 sea #0 398874G 25staff 66hull 277:277 SAIL 10 left 28
+pietro d1433.45 sea #0 398874G 25staff 66hull 277:277 NOTICE PortDockConfirm 停靠
+pietro d1433.46 port_10 #10 398874G 25staff 66hull 277:277 DOCK 10 frames 1739 ticks 218
+pietro d1434.00 sea #0 448610G 25staff 66hull 381:381 DEPART 10 to 13 MD true stores 260
+pietro d1434.00 sea #0 448610G 25staff 66hull 381:381 ROUTE 132 to (258.0, 320.0)
+pietro d1434.00 sea #0 448610G 25staff 66hull 381:381 SAIL 13 left 132
+pietro d1435.00 sea #0 448610G 25staff 66hull 355:355 SAIL 13 left 105
+pietro d1436.00 sea #0 448610G 25staff 66hull 329:329 SAIL 13 left 86
+pietro d1437.00 sea #0 448610G 25staff 66hull 303:303 SAIL 13 left 58
+pietro d1438.00 sea #0 448610G 25staff 66hull 277:277 SAIL 13 left 26
+pietro d1438.35 sea #0 448610G 25staff 66hull 277:277 NOTICE PortDockConfirm 停靠
+pietro d1438.36 port_13 #13 448610G 25staff 66hull 277:277 DOCK 13 frames 1822 ticks 228
+pietro d1438.36 port_13_room #13 403610G 25staff 66hull 277:277 JOB 100 fame 38300 (+300)
+pietro d1438.36 port_13_room #13 403610G 25staff 66hull 277:277 SAVE debt100
+pietro d1446.21 sea #0 403343G 25staff 66hull 381:381 DEPART 13 to 9 MD true stores 247
+pietro d1446.21 sea #0 403343G 25staff 66hull 381:381 ROUTE 176 to (238.0, 328.0)
+pietro d1446.21 sea #0 403343G 25staff 66hull 381:381 SAIL 9 left 176
+pietro d1447.00 sea #0 403343G 25staff 66hull 355:355 SAIL 9 left 160
+pietro d1448.00 sea #0 403343G 25staff 66hull 329:329 SAIL 9 left 122
+pietro d1449.00 sea #0 403343G 25staff 66hull 303:303 SAIL 9 left 94
+pietro d1450.00 sea #0 403343G 25staff 66hull 277:277 SAIL 9 left 66
+pietro d1451.00 sea #0 403343G 25staff 66hull 251:251 SAIL 9 left 33
+pietro d1451.45 sea #0 403343G 25staff 66hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d1451.46 port_09 #9 403343G 25staff 66hull 251:251 DOCK 9 frames 2116 ticks 265
+pietro d1452.00 sea #0 453039G 25staff 66hull 375:375 DEPART 9 to 13 MD true stores 300
+pietro d1452.00 sea #0 453039G 25staff 66hull 375:375 ROUTE 176 to (258.0, 320.0)
+pietro d1452.00 sea #0 453039G 25staff 66hull 375:375 SAIL 13 left 176
+pietro d1453.00 sea #0 453039G 25staff 66hull 349:349 SAIL 13 left 150
+pietro d1454.00 sea #0 453039G 25staff 66hull 323:323 SAIL 13 left 118
+pietro d1455.00 sea #0 453039G 25staff 66hull 297:297 SAIL 13 left 94
+pietro d1456.00 sea #0 453039G 25staff 66hull 271:271 SAIL 13 left 66
+pietro d1457.00 sea #0 453039G 25staff 66hull 245:245 SAIL 13 left 38
+pietro d1458.00 sea #0 453039G 25staff 66hull 219:219 SAIL 13 left 2
+pietro d1458.01 sea #0 453039G 25staff 66hull 219:219 NOTICE PortDockConfirm 停靠
+pietro d1458.02 port_13 #13 453039G 25staff 66hull 219:219 DOCK 13 frames 2319 ticks 290
+pietro d1458.08 port_13_room #13 408039G 25staff 66hull 219:219 JOB 101 fame 38600 (+300)
+pietro d1465.21 sea #0 407678G 25staff 66hull 383:383 DEPART 13 to 16 MD true stores 361
+pietro d1465.21 sea #0 407678G 25staff 66hull 383:383 ROUTE 142 to (322.0, 366.0)
+pietro d1465.21 sea #0 407678G 25staff 66hull 383:383 SAIL 16 left 142
+pietro d1466.00 sea #0 407678G 25staff 66hull 357:357 SAIL 16 left 125
+pietro d1467.00 sea #0 407678G 25staff 66hull 331:331 SAIL 16 left 93
+pietro d1468.00 sea #0 407678G 25staff 66hull 305:305 SAIL 16 left 62
+pietro d1469.00 sea #0 407678G 25staff 66hull 279:279 SAIL 16 left 39
+pietro d1470.00 sea #0 407678G 25staff 66hull 253:253 SAIL 16 left 16
+pietro d1470.32 sea #0 407678G 25staff 66hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d1470.33 port_16 #16 407678G 25staff 66hull 253:253 DOCK 16 frames 2010 ticks 252
+pietro d1470.38 sea #0 457390G 25staff 66hull 377:377 DEPART 16 to 13 MD true stores 285
+pietro d1470.38 sea #0 457390G 25staff 66hull 377:377 ROUTE 142 to (258.0, 320.0)
+pietro d1471.00 sea #0 457390G 25staff 66hull 351:351 SAIL 13 left 138
+pietro d1472.00 sea #0 457390G 25staff 66hull 325:325 SAIL 13 left 119
+pietro d1473.00 sea #0 457390G 25staff 66hull 299:299 SAIL 13 left 98
+pietro d1474.00 sea #0 457390G 25staff 66hull 273:273 SAIL 13 left 76
+pietro d1475.00 sea #0 457370G 25staff 66hull 247:247 SAIL 13 left 47
+pietro d1475.00 sea #0 457370G 25staff 66hull 247:247 NOTICE MonthlyPay 继续
+pietro d1476.00 sea #0 457370G 25staff 66hull 221:221 SAIL 13 left 11
+pietro d1476.17 sea #0 457370G 25staff 66hull 221:221 NOTICE PortDockConfirm 停靠
+pietro d1476.18 port_13 #13 457370G 25staff 66hull 221:221 DOCK 13 frames 2139 ticks 268
+pietro d1476.18 port_13_room #13 412370G 25staff 66hull 221:221 JOB 102 fame 38900 (+300)
+pietro d1485.20 sea #0 412010G 25staff 66hull 375:375 DEPART 13 to 5 MD true stores 360
+pietro d1485.20 sea #0 412010G 25staff 66hull 375:375 ROUTE 140 to (242.0, 370.0)
+pietro d1485.20 sea #0 412010G 25staff 66hull 375:375 SAIL 5 left 140
+pietro d1486.00 sea #0 412010G 25staff 66hull 349:349 SAIL 5 left 124
+pietro d1487.00 sea #0 412010G 25staff 66hull 323:323 SAIL 5 left 91
+pietro d1488.00 sea #0 412010G 25staff 66hull 297:297 SAIL 5 left 55
+pietro d1489.00 sea #0 412010G 25staff 66hull 271:271 SAIL 5 left 22
+pietro d1489.38 sea #0 412010G 25staff 66hull 271:271 NOTICE PortDockConfirm 停靠
+pietro d1489.39 port_05 #5 412010G 25staff 66hull 271:271 DOCK 5 frames 1684 ticks 211
+pietro d1489.43 sea #0 461749G 25staff 66hull 375:375 DEPART 5 to 13 MD true stores 260
+pietro d1489.43 sea #0 461749G 25staff 66hull 375:375 ROUTE 140 to (258.0, 320.0)
+pietro d1490.00 sea #0 461749G 25staff 66hull 349:349 SAIL 13 left 139
+pietro d1491.00 sea #0 461749G 25staff 66hull 323:323 SAIL 13 left 117
+pietro d1492.00 sea #0 461749G 25staff 66hull 297:297 SAIL 13 left 93
+pietro d1493.00 sea #0 461749G 25staff 66hull 271:271 SAIL 13 left 66
+pietro d1494.00 sea #0 461749G 25staff 66hull 245:245 SAIL 13 left 36
+pietro d1494.47 sea #0 461749G 25staff 66hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d1495.00 port_13 #13 461749G 25staff 66hull 245:245 DOCK 13 frames 1956 ticks 245
+pietro d1495.08 port_13_room #13 416749G 25staff 66hull 245:245 JOB 103 fame 39200 (+300)
+pietro d1505.21 sea #0 416409G 25staff 66hull 379:379 DEPART 13 to 14 MD true stores 320
+pietro d1505.21 sea #0 416409G 25staff 66hull 379:379 ROUTE 46 to (286.0, 338.0)
+pietro d1505.21 sea #0 416409G 25staff 66hull 379:379 SAIL 14 left 46
+pietro d1506.00 sea #0 416409G 25staff 66hull 353:353 SAIL 14 left 30
+pietro d1506.40 sea #0 416409G 25staff 66hull 353:353 NOTICE PortDockConfirm 停靠
+pietro d1506.41 port_14 #14 416409G 25staff 66hull 353:353 DOCK 14 frames 538 ticks 68
+pietro d1506.45 sea #0 466309G 25staff 66hull 377:377 DEPART 14 to 13 MD true stores 100
+pietro d1506.45 sea #0 466309G 25staff 66hull 377:377 ROUTE 46 to (258.0, 320.0)
+pietro d1507.00 sea #0 466309G 25staff 66hull 351:351 SAIL 13 left 44
+pietro d1508.00 sea #0 466309G 25staff 66hull 325:325 SAIL 13 left 10
+pietro d1508.12 sea #0 466309G 25staff 66hull 325:325 NOTICE PortDockConfirm 停靠
+pietro d1508.13 port_13 #13 466309G 25staff 66hull 325:325 DOCK 13 frames 507 ticks 64
+pietro d1508.13 port_13_room #13 421309G 25staff 66hull 325:325 JOB 104 fame 39500 (+300)
+pietro d1509.21 port_13_room #13 426305G 25staff 66hull 325:325 JOB 105 fame 39800 (+300)
+pietro d1509.31 port_13_room #13 431301G 25staff 66hull 325:325 JOB 106 fame 40100 (+300)
+pietro d1509.31 port_13_room #13 431301G 25staff 66hull 325:325 SAVE achieved40000
+pietro d1509.34 port_13_room #13 431301G 25staff 66hull 325:325 EVENT ali #12 fame 40100
+pietro d1509.34 port_13_room #13 431301G 25staff 66hull 325:325 SAVE ali
+pietro d1509.37 sea #0 431141G 25staff 66hull 379:379 DEPART 13 to 11 MD true stores 160
+pietro d1509.37 sea #0 431141G 25staff 66hull 379:379 ROUTE 110 to (272.0, 376.0)
+pietro d1509.37 sea #0 431141G 25staff 66hull 379:379 SAIL 11 left 110
+pietro d1510.00 sea #0 431141G 25staff 66hull 353:353 SAIL 11 left 104
+pietro d1511.00 sea #0 431141G 25staff 66hull 327:327 SAIL 11 left 76
+pietro d1512.00 sea #0 431141G 25staff 66hull 301:301 SAIL 11 left 45
+pietro d1513.00 sea #0 431141G 25staff 66hull 275:275 SAIL 11 left 16
+pietro d1513.26 sea #0 431141G 25staff 66hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d1513.27 port_11 #11 431141G 25staff 66hull 275:275 DOCK 11 frames 1452 ticks 182
+pietro d1513.29 sea #0 430881G 25staff 66hull 379:379 DEPART 11 to 3 MD true stores 260
+pietro d1513.29 sea #0 430881G 25staff 66hull 379:379 ROUTE 110 to (194.0, 344.0)
+pietro d1514.00 sea #0 430881G 25staff 66hull 353:353 SAIL 3 left 104
+pietro d1515.00 sea #0 430881G 25staff 66hull 327:327 SAIL 3 left 82
+pietro d1516.00 sea #0 430881G 25staff 66hull 301:301 SAIL 3 left 54
+pietro d1517.00 sea #0 430881G 25staff 66hull 275:275 SAIL 3 left 29
+pietro d1517.34 sea #0 430881G 25staff 66hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d1517.35 port_03 #3 430881G 25staff 66hull 275:275 DOCK 3 frames 1579 ticks 198
+pietro d1517.37 sea #0 430621G 25staff 66hull 379:379 DEPART 3 to 26 MD true stores 260
+pietro d1517.37 sea #0 430621G 25staff 66hull 379:379 ROUTE 88 to (144.0, 382.0)
+pietro d1518.00 sea #0 430621G 25staff 66hull 353:353 SAIL 26 left 82
+pietro d1519.00 sea #0 430621G 25staff 66hull 327:327 SAIL 26 left 55
+pietro d1520.00 sea #0 430621G 25staff 66hull 301:301 SAIL 26 left 35
+pietro d1521.00 sea #0 430621G 25staff 66hull 275:275 SAIL 26 left 10
+pietro d1521.18 sea #0 430621G 25staff 66hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d1521.19 port_26 #26 430621G 25staff 66hull 275:275 DOCK 26 frames 1386 ticks 174
+pietro d1521.20 sea #0 430374G 25staff 66hull 379:379 DEPART 26 to 57 MD true stores 247
+pietro d1521.20 sea #0 430374G 25staff 66hull 379:379 ROUTE 88 to (76.0, 402.0)
+pietro d1522.00 sea #0 430374G 25staff 66hull 353:353 SAIL 57 left 66
+pietro d1523.00 sea #0 430374G 25staff 66hull 327:327 SAIL 57 left 21
+pietro d1523.20 sea #0 430374G 25staff 66hull 327:327 NOTICE PortDockConfirm 停靠
+pietro d1523.21 madeira #57 430374G 25staff 66hull 327:327 DOCK 57 frames 773 ticks 97
+pietro d1523.22 sea #0 430214G 25staff 66hull 381:381 DEPART 57 to 63 MD true stores 160
+pietro d1523.22 sea #0 430214G 25staff 66hull 381:381 ROUTE 150 to (70.0, 538.0)
+pietro d1524.00 sea #0 430214G 25staff 66hull 355:355 SAIL 63 left 129
+pietro d1525.00 sea #0 430214G 25staff 66hull 329:329 SAIL 63 left 87
+pietro d1526.00 sea #0 430214G 25staff 66hull 303:303 SAIL 63 left 41
+pietro d1526.40 sea #0 430214G 25staff 66hull 303:303 NOTICE PortDockConfirm 停靠
+pietro d1526.41 port_63 #63 430214G 25staff 66hull 303:303 DOCK 63 frames 1299 ticks 163
+pietro d1526.43 sea #0 430024G 25staff 66hull 377:377 DEPART 63 to 59 MD true stores 190
+pietro d1526.43 sea #0 430024G 25staff 66hull 377:377 ROUTE 154 to (162.0, 598.0)
+pietro d1527.00 sea #0 430024G 25staff 66hull 351:351 SAIL 59 left 151
+pietro d1528.00 sea #0 430024G 25staff 66hull 325:325 SAIL 59 left 105
+pietro d1529.00 sea #0 430024G 25staff 66hull 299:299 SAIL 59 left 60
+pietro d1530.00 sea #0 430024G 25staff 66hull 273:273 SAIL 59 left 14
+pietro d1530.13 sea #0 430024G 25staff 66hull 273:273 NOTICE PortDockConfirm 停靠
+pietro d1530.14 port_59 #59 430024G 25staff 66hull 273:273 DOCK 59 frames 1303 ticks 163
+pietro d1530.16 sea #0 429764G 25staff 66hull 377:377 DEPART 59 to 61 MD true stores 260
+pietro d1530.16 sea #0 429764G 25staff 66hull 377:377 ROUTE 197 to (254.0, 702.0)
+pietro d1531.00 sea #0 429764G 25staff 66hull 351:351 SAIL 61 left 177
+pietro d1531.32 sea #0 429764G 25staff 63hull 351:351 NOTICE StormHit 使用圣香油（余 8 瓶）
+pietro d1532.00 sea #0 429764G 25staff 63hull 325:325 SAIL 61 left 145
+pietro d1533.00 sea #0 429764G 25staff 63hull 299:299 SAIL 61 left 113
+pietro d1534.00 sea #0 429764G 25staff 63hull 273:273 SAIL 61 left 77
+pietro d1535.00 sea #0 429764G 25staff 63hull 247:247 SAIL 61 left 41
+pietro d1536.00 sea #0 429744G 25staff 63hull 221:221 SAIL 61 left 2
+pietro d1536.00 sea #0 429744G 25staff 63hull 221:221 NOTICE MonthlyPay 继续
+pietro d1536.00 sea #0 429744G 25staff 63hull 221:221 NOTICE PortDockConfirm 停靠
+pietro d1536.01 port_61 #61 429744G 25staff 63hull 221:221 DOCK 61 frames 2182 ticks 273
+pietro d1536.03 sea #0 429384G 25staff 63hull 375:375 DEPART 61 to 102 MD true stores 360
+pietro d1536.03 sea #0 429384G 25staff 63hull 375:375 ROUTE 215 to (286.0, 862.0)
+pietro d1537.00 sea #0 429384G 25staff 63hull 349:349 SAIL 102 left 182
+pietro d1538.00 sea #0 429384G 25staff 63hull 323:323 SAIL 102 left 152
+pietro d1539.00 sea #0 429384G 25staff 63hull 297:297 SAIL 102 left 122
+pietro d1540.00 sea #0 429384G 25staff 63hull 271:271 SAIL 102 left 93
+pietro d1541.00 sea #0 429384G 25staff 63hull 245:245 SAIL 102 left 63
+pietro d1542.00 sea #0 429384G 25staff 63hull 219:219 SAIL 102 left 29
+pietro d1542.31 sea #0 429384G 25staff 63hull 219:219 NOTICE PortDockConfirm 停靠
+pietro d1542.32 regional_pier #102 429384G 25staff 63hull 219:219 DOCK 102 frames 2532 ticks 317
+pietro d1542.32 sea #0 429004G 25staff 63hull 383:383 DEPART 102 to 70 MD true stores 380
+pietro d1542.32 sea #0 429004G 25staff 63hull 383:383 ROUTE 275 to (422.0, 734.0)
+pietro d1543.00 sea #0 429004G 25staff 63hull 357:357 SAIL 70 left 262
+pietro d1544.00 sea #0 429004G 25staff 63hull 331:331 SAIL 70 left 218
+pietro d1545.00 sea #0 429004G 25staff 63hull 305:305 SAIL 70 left 175
+pietro d1546.00 sea #0 429004G 25staff 63hull 279:279 SAIL 70 left 133
+pietro d1547.00 sea #0 429004G 25staff 63hull 253:253 SAIL 70 left 93
+pietro d1548.00 sea #0 429004G 25staff 63hull 227:227 SAIL 70 left 54
+pietro d1549.00 sea #0 429004G 25staff 63hull 201:201 SAIL 70 left 18
+pietro d1549.21 sea #0 429004G 25staff 63hull 201:201 NOTICE PortDockConfirm 停靠
+pietro d1549.22 port_70 #70 429004G 25staff 63hull 201:201 DOCK 70 frames 2606 ticks 326
+pietro d1549.25 sea #0 428604G 25staff 63hull 375:375 DEPART 70 to 68 MD true stores 400
+pietro d1549.25 sea #0 428604G 25staff 63hull 375:375 ROUTE 153 to (456.0, 615.0)
+pietro d1550.00 sea #0 428604G 25staff 63hull 349:349 SAIL 68 left 135
+pietro d1551.00 sea #0 428604G 25staff 63hull 323:323 SAIL 68 left 94
+pietro d1552.00 sea #0 428604G 25staff 63hull 297:297 SAIL 68 left 53
+pietro d1553.00 sea #0 428604G 25staff 63hull 271:271 SAIL 68 left 15
+pietro d1553.17 sea #0 428604G 25staff 63hull 271:271 NOTICE PortDockConfirm 停靠
+pietro d1553.18 port_68 #68 428604G 25staff 63hull 271:271 DOCK 68 frames 1476 ticks 185
+pietro d1553.19 sea #0 428344G 25staff 63hull 375:375 DEPART 68 to 85 MD true stores 260
+pietro d1553.19 sea #0 428344G 25staff 63hull 375:375 ROUTE 243 to (620.0, 536.0)
+pietro d1554.00 sea #0 428344G 25staff 63hull 349:349 SAIL 85 left 223
+pietro d1555.00 sea #0 428344G 25staff 63hull 323:323 SAIL 85 left 186
+pietro d1556.00 sea #0 428344G 25staff 63hull 297:297 SAIL 85 left 143
+pietro d1557.00 sea #0 428344G 25staff 63hull 271:271 SAIL 85 left 98
+pietro d1558.00 sea #0 428344G 25staff 63hull 245:245 SAIL 85 left 52
+pietro d1559.00 sea #0 428344G 25staff 63hull 219:219 SAIL 85 left 5
+pietro d1559.04 sea #0 428344G 25staff 63hull 219:219 NOTICE PortDockConfirm 停靠
+pietro d1559.05 port_85 #85 428344G 25staff 63hull 219:219 DOCK 85 frames 2194 ticks 274
+pietro d1559.05 port_85_room #85 427344G 25staff 63hull 219:219 OIL 8
+pietro d1559.08 sea #0 426983G 25staff 63hull 383:383 DEPART 85 to 92 MD true stores 361
+pietro d1559.08 sea #0 426983G 25staff 63hull 383:383 ROUTE 22 to (626.0, 552.0)
+pietro d1559.35 sea #0 426983G 25staff 63hull 383:383 NOTICE PortDockConfirm 停靠
+pietro d1559.36 port_92 #92 426983G 25staff 63hull 383:383 DOCK 92 frames 221 ticks 28
+pietro d1559.37 sea #0 426943G 25staff 63hull 377:377 DEPART 92 to 82 MD true stores 40
+pietro d1559.37 sea #0 426943G 25staff 63hull 377:377 ROUTE 14 to (630.0, 562.0)
+pietro d1560.00 sea #0 426943G 25staff 63hull 351:351 SAIL 82 left 7
+pietro d1560.07 sea #0 426943G 25staff 63hull 351:351 NOTICE PortDockConfirm 停靠
+pietro d1560.08 port_82 #82 426943G 25staff 63hull 351:351 DOCK 82 frames 147 ticks 19
+pietro d1560.10 sea #0 426843G 25staff 63hull 375:375 DEPART 82 to 83 MD true stores 100
+pietro d1560.10 sea #0 426843G 25staff 63hull 375:375 ROUTE 41 to (658.0, 575.0)
+pietro d1561.00 sea #0 426843G 25staff 63hull 349:349 SAIL 83 left 10
+pietro d1561.09 sea #0 426843G 25staff 63hull 349:349 NOTICE PortDockConfirm 停靠
+pietro d1561.10 port_83 #83 426843G 25staff 63hull 349:349 DOCK 83 frames 372 ticks 48
+pietro d1561.12 sea #0 426723G 25staff 63hull 383:383 DEPART 83 to 90 MD true stores 120
+pietro d1561.12 sea #0 426723G 25staff 63hull 383:383 ROUTE 129 to (758.0, 604.0)
+pietro d1561.45 sea #0 426723G 25staff 61hull 383:383 NOTICE StormHit 使用圣香油（余 8 瓶）
+pietro d1562.00 sea #0 426723G 25staff 61hull 357:357 SAIL 90 left 111
+pietro d1563.00 sea #0 426723G 25staff 61hull 331:331 SAIL 90 left 78
+pietro d1564.00 sea #0 426723G 25staff 61hull 305:305 SAIL 90 left 44
+pietro d1565.00 sea #0 426723G 25staff 61hull 279:279 SAIL 90 left 5
+pietro d1565.03 sea #0 426723G 25staff 61hull 279:279 NOTICE PortDockConfirm 停靠
+pietro d1565.04 port_90 #90 426723G 25staff 61hull 279:279 DOCK 90 frames 1473 ticks 184
+pietro d1565.07 sea #0 426476G 25staff 61hull 383:383 DEPART 90 to 86 MD true stores 247
+pietro d1565.07 sea #0 426476G 25staff 61hull 383:383 ROUTE 95 to (784.0, 607.0)
+pietro d1566.00 sea #0 426476G 25staff 61hull 357:357 SAIL 86 left 59
+pietro d1567.00 sea #0 426456G 25staff 61hull 331:331 SAIL 86 left 24
+pietro d1567.00 sea #0 426456G 25staff 61hull 331:331 NOTICE MonthlyPay 继续
+pietro d1567.09 sea #0 426456G 25staff 61hull 331:331 NOTICE SightingReport 继续
+pietro d1567.30 sea #0 426456G 25staff 61hull 331:331 NOTICE PortDockConfirm 停靠
+pietro d1567.31 port_86 #86 426456G 25staff 61hull 331:331 DOCK 86 frames 955 ticks 120
+pietro d1567.32 sea #0 426316G 25staff 61hull 375:375 DEPART 86 to 95 MD true stores 140
+pietro d1567.32 sea #0 426316G 25staff 61hull 375:375 ROUTE 237 to (864.0, 474.0)
+pietro d1568.00 sea #0 426316G 25staff 61hull 349:349 SAIL 95 left 227
+pietro d1568.28 sea #0 426316G 25staff 61hull 349:349 NOTICE SightingReport 继续
+pietro d1569.00 sea #0 426316G 25staff 61hull 323:323 SAIL 95 left 200
+pietro d1570.00 sea #0 426316G 25staff 61hull 297:297 SAIL 95 left 174
+pietro d1571.00 sea #0 426316G 25staff 61hull 271:271 SAIL 95 left 149
+pietro d1572.00 sea #0 426316G 25staff 61hull 245:245 SAIL 95 left 109
+pietro d1573.00 sea #0 426316G 25staff 61hull 219:219 SAIL 95 left 71
+pietro d1574.00 sea #0 426316G 25staff 61hull 193:193 SAIL 95 left 28
+pietro d1574.02 sea #0 426316G 25staff 61hull 193:193 NOTICE SightingReport 继续
+pietro d1574.33 sea #0 426316G 25staff 61hull 193:193 NOTICE PortDockConfirm 停靠
+pietro d1574.34 port_95 #95 426316G 25staff 61hull 193:193 DOCK 95 frames 2700 ticks 338
+pietro d1574.35 sea #0 425896G 25staff 61hull 377:377 DEPART 95 to 94 MD true stores 420
+pietro d1574.35 sea #0 425896G 25staff 61hull 377:377 ROUTE 58 to (896.0, 454.0)
+pietro d1575.00 sea #0 425896G 25staff 61hull 351:351 SAIL 94 left 52
+pietro d1575.39 sea #0 425896G 25staff 61hull 351:351 NOTICE SightingReport 继续
+pietro d1575.41 sea #0 425896G 25staff 61hull 351:351 NOTICE SightingReport 继续
+pietro d1576.00 sea #0 425896G 25staff 61hull 325:325 SAIL 94 left 14
+pietro d1576.14 sea #0 425896G 25staff 61hull 325:325 NOTICE SightingReport 继续
+pietro d1576.15 sea #0 425896G 25staff 61hull 325:325 NOTICE PortDockConfirm 停靠
+pietro d1576.16 port_94 #94 425896G 25staff 61hull 325:325 DOCK 94 frames 611 ticks 77
+pietro d1576.16 port_94_room #94 424896G 25staff 61hull 325:325 OIL 8
+pietro d1576.21 sea #0 424736G 25staff 61hull 379:379 DEPART 94 to 99 MD true stores 160
+pietro d1576.21 sea #0 424736G 25staff 61hull 379:379 ROUTE 110 to (954.0, 402.0)
+pietro d1577.00 sea #0 424736G 25staff 61hull 353:353 SAIL 99 left 93
+pietro d1578.00 sea #0 424736G 25staff 61hull 327:327 SAIL 99 left 56
+pietro d1579.00 sea #0 424736G 25staff 61hull 301:301 SAIL 99 left 14
+pietro d1579.11 sea #0 424736G 25staff 61hull 301:301 NOTICE SightingReport 继续
+pietro d1579.17 sea #0 424736G 25staff 61hull 301:301 NOTICE PortDockConfirm 停靠
+pietro d1579.18 nagasaki #99 424736G 25staff 61hull 301:301 DOCK 99 frames 1125 ticks 141
+pietro d1579.18 nagasaki_room #99 424736G 25staff 61hull 301:301 EVENT first_japan #13 fame 41025
+pietro d1579.18 nagasaki_room #99 424736G 25staff 61hull 301:301 SAVE first_japan
+pietro d1579.20 sea #0 424536G 25staff 61hull 375:375 DEPART 99 to 98 MD true stores 200
+pietro d1579.20 sea #0 424536G 25staff 61hull 375:375 ROUTE 86 to (994.0, 390.0)
+pietro d1580.00 sea #0 424536G 25staff 61hull 349:349 SAIL 98 left 71
+pietro d1581.00 sea #0 424536G 25staff 61hull 323:323 SAIL 98 left 34
+pietro d1581.24 sea #0 424536G 25staff 61hull 323:323 NOTICE SightingReport 继续
+pietro d1581.41 sea #0 424536G 25staff 61hull 323:323 NOTICE PortDockConfirm 停靠
+pietro d1581.42 sakai #98 424536G 25staff 61hull 323:323 DOCK 98 frames 940 ticks 118
+pietro d1581.42 sakai_room #98 424536G 25staff 61hull 323:323 EVENT ernst #13 fame 41200
+pietro d1581.42 sakai_room #98 424536G 25staff 61hull 323:323 SAVE ernst
+pietro d1581.42 sakai_room #98 424536G 25staff 61hull 323:323 RESCUE 45
+pietro d1581.44 sea #0 424376G 25staff 61hull 377:377 DEPART 98 to 99 MD true stores 160
+pietro d1581.44 sea #0 424376G 25staff 61hull 377:377 ROUTE 86 to (954.0, 402.0)
+pietro d1582.00 sea #0 424376G 25staff 61hull 351:351 SAIL 99 left 85
+pietro d1583.00 sea #0 424376G 25staff 61hull 325:325 SAIL 99 left 49
+pietro d1584.00 sea #0 424376G 25staff 61hull 299:299 SAIL 99 left 12
+pietro d1584.11 sea #0 424376G 25staff 61hull 299:299 NOTICE PortDockConfirm 停靠
+pietro d1584.12 nagasaki #99 424376G 25staff 61hull 299:299 DOCK 99 frames 890 ticks 112
+pietro d1584.13 sea #0 424156G 25staff 61hull 383:383 DEPART 99 to 94 MD true stores 220
+pietro d1584.13 sea #0 424156G 25staff 61hull 383:383 ROUTE 110 to (896.0, 454.0)
+pietro d1585.00 sea #0 424156G 25staff 61hull 357:357 SAIL 94 left 91
+pietro d1586.00 sea #0 424156G 25staff 61hull 331:331 SAIL 94 left 68
+pietro d1587.00 sea #0 424156G 25staff 61hull 305:305 SAIL 94 left 38
+pietro d1588.00 sea #0 424156G 25staff 61hull 279:279 SAIL 94 left 2
+pietro d1588.02 sea #0 424156G 25staff 61hull 279:279 NOTICE PortDockConfirm 停靠
+pietro d1588.03 port_94 #94 424156G 25staff 61hull 279:279 DOCK 94 frames 1450 ticks 182
+pietro d1588.04 sea #0 423896G 25staff 61hull 383:383 DEPART 94 to 95 MD true stores 260
+pietro d1588.04 sea #0 423896G 25staff 61hull 383:383 ROUTE 58 to (864.0, 474.0)
+pietro d1589.00 sea #0 423896G 25staff 61hull 357:357 SAIL 95 left 41
+pietro d1590.00 sea #0 423896G 25staff 61hull 331:331 SAIL 95 left 7
+pietro d1590.09 sea #0 423896G 25staff 61hull 331:331 NOTICE PortDockConfirm 停靠
+pietro d1590.10 port_95 #95 423896G 25staff 61hull 331:331 DOCK 95 frames 811 ticks 102
+pietro d1590.11 sea #0 423756G 25staff 61hull 375:375 DEPART 95 to 86 MD true stores 140
+pietro d1590.11 sea #0 423756G 25staff 61hull 375:375 ROUTE 237 to (784.0, 607.0)
+pietro d1591.00 sea #0 423756G 25staff 61hull 349:349 SAIL 86 left 224
+pietro d1592.00 sea #0 423756G 25staff 61hull 323:323 SAIL 86 left 204
+pietro d1593.00 sea #0 423756G 25staff 61hull 297:297 SAIL 86 left 185
+pietro d1594.00 sea #0 423756G 25staff 61hull 271:271 SAIL 86 left 168
+pietro d1595.00 sea #0 423756G 25staff 61hull 245:245 SAIL 86 left 149
+pietro d1596.00 sea #0 423756G 25staff 61hull 219:219 SAIL 86 left 126
+pietro d1597.00 sea #0 423736G 25staff 61hull 193:193 SAIL 86 left 101
+pietro d1597.00 sea #0 423736G 25staff 61hull 193:193 NOTICE MonthlyPay 继续
+pietro d1598.00 sea #0 423736G 25staff 61hull 167:167 SAIL 86 left 69
+pietro d1599.00 sea #0 423736G 25staff 61hull 141:141 SAIL 86 left 36
+pietro d1600.00 sea #0 423736G 25staff 61hull 115:115 SAIL 86 left 6
+pietro d1600.07 sea #0 423736G 25staff 61hull 115:115 NOTICE PortDockConfirm 停靠
+pietro d1600.08 port_86 #86 423736G 25staff 61hull 115:115 DOCK 86 frames 3810 ticks 477
+pietro d1600.10 sea #0 423185G 25staff 61hull 379:379 DEPART 86 to 90 MD true stores 551
+pietro d1600.10 sea #0 423185G 25staff 61hull 379:379 ROUTE 95 to (758.0, 604.0)
+pietro d1601.00 sea #0 423185G 25staff 61hull 353:353 SAIL 90 left 75
+pietro d1602.00 sea #0 423185G 25staff 61hull 327:327 SAIL 90 left 44
+pietro d1603.00 sea #0 423185G 25staff 61hull 301:301 SAIL 90 left 7
+pietro d1603.06 sea #0 423185G 25staff 61hull 301:301 NOTICE PortDockConfirm 停靠
+pietro d1603.07 port_90 #90 423185G 25staff 61hull 301:301 DOCK 90 frames 1115 ticks 141
+pietro d1603.10 sea #0 422985G 25staff 61hull 375:375 DEPART 90 to 83 MD true stores 200
+pietro d1603.10 sea #0 422985G 25staff 61hull 375:375 ROUTE 129 to (658.0, 575.0)
+pietro d1604.00 sea #0 422985G 25staff 61hull 349:349 SAIL 83 left 105
+pietro d1605.00 sea #0 422985G 25staff 61hull 323:323 SAIL 83 left 79
+pietro d1606.00 sea #0 422985G 25staff 61hull 297:297 SAIL 83 left 40
+pietro d1606.45 sea #0 422985G 25staff 61hull 297:297 NOTICE PortDockConfirm 停靠
+pietro d1606.46 port_83 #83 422985G 25staff 61hull 297:297 DOCK 83 frames 1427 ticks 180
+pietro d1606.47 sea #0 422776G 25staff 61hull 381:381 DEPART 83 to 82 MD true stores 209
+pietro d1606.47 sea #0 422776G 25staff 61hull 381:381 ROUTE 41 to (630.0, 562.0)
+pietro d1607.00 sea #0 422776G 25staff 61hull 355:355 SAIL 82 left 41
+pietro d1608.00 sea #0 422776G 25staff 61hull 329:329 SAIL 82 left 3
+pietro d1608.04 sea #0 422776G 25staff 61hull 329:329 NOTICE PortDockConfirm 停靠
+pietro d1608.05 port_82 #82 422776G 25staff 61hull 329:329 DOCK 82 frames 427 ticks 54
+pietro d1608.06 sea #0 422616G 25staff 61hull 383:383 DEPART 82 to 92 MD true stores 160
+pietro d1608.06 sea #0 422616G 25staff 61hull 383:383 ROUTE 14 to (626.0, 552.0)
+pietro d1608.26 sea #0 422616G 25staff 61hull 383:383 NOTICE PortDockConfirm 停靠
+pietro d1608.27 port_92 #92 422616G 25staff 61hull 383:383 DOCK 92 frames 162 ticks 21
+pietro d1608.28 sea #0 422576G 25staff 61hull 377:377 DEPART 92 to 85 MD true stores 40
+pietro d1608.28 sea #0 422576G 25staff 61hull 377:377 ROUTE 22 to (620.0, 536.0)
+pietro d1609.00 sea #0 422576G 25staff 61hull 351:351 SAIL 85 left 9
+pietro d1609.13 sea #0 422576G 25staff 61hull 351:351 NOTICE PortDockConfirm 停靠
+pietro d1609.14 port_85 #85 422576G 25staff 61hull 351:351 DOCK 85 frames 266 ticks 34
+pietro d1609.16 sea #0 422481G 25staff 61hull 375:375 DEPART 85 to 68 MD true stores 95
+pietro d1609.16 sea #0 422481G 25staff 61hull 375:375 ROUTE 243 to (456.0, 615.0)
+pietro d1610.00 sea #0 422481G 25staff 61hull 349:349 SAIL 68 left 213
+pietro d1611.00 sea #0 422481G 25staff 61hull 323:323 SAIL 68 left 168
+pietro d1612.00 sea #0 422481G 25staff 61hull 297:297 SAIL 68 left 120
+pietro d1613.00 sea #0 422481G 25staff 61hull 271:271 SAIL 68 left 72
+pietro d1614.00 sea #0 422481G 25staff 61hull 245:245 SAIL 68 left 25
+pietro d1614.25 sea #0 422481G 25staff 61hull 245:245 NOTICE PortDockConfirm 停靠
+pietro d1614.26 port_68 #68 422481G 25staff 61hull 245:245 DOCK 68 frames 1998 ticks 250
+pietro d1614.28 sea #0 422177G 25staff 61hull 379:379 DEPART 68 to 70 MD true stores 304
+pietro d1614.28 sea #0 422177G 25staff 61hull 379:379 ROUTE 153 to (422.0, 734.0)
+pietro d1615.00 sea #0 422177G 25staff 61hull 353:353 SAIL 70 left 136
+pietro d1616.00 sea #0 422177G 25staff 61hull 327:327 SAIL 70 left 91
+pietro d1617.00 sea #0 422177G 25staff 61hull 301:301 SAIL 70 left 49
+pietro d1618.00 sea #0 422177G 25staff 61hull 275:275 SAIL 70 left 4
+pietro d1618.04 sea #0 422177G 25staff 61hull 275:275 NOTICE PortDockConfirm 停靠
+pietro d1618.05 port_70 #70 422177G 25staff 61hull 275:275 DOCK 70 frames 1348 ticks 169
+pietro d1618.06 sea #0 421917G 25staff 61hull 379:379 DEPART 70 to 102 MD true stores 260
+pietro d1618.06 sea #0 421917G 25staff 61hull 379:379 ROUTE 274 to (286.0, 862.0)
+pietro d1619.00 sea #0 421917G 25staff 61hull 353:353 SAIL 102 left 235
+pietro d1620.00 sea #0 421917G 25staff 61hull 327:327 SAIL 102 left 191
+pietro d1621.00 sea #0 421917G 25staff 61hull 301:301 SAIL 102 left 150
+pietro d1622.00 sea #0 421917G 25staff 61hull 275:275 SAIL 102 left 105
+pietro d1623.00 sea #0 421917G 25staff 61hull 249:249 SAIL 102 left 61
+pietro d1624.00 sea #0 421917G 25staff 61hull 223:223 SAIL 102 left 21
+pietro d1624.32 sea #0 421917G 25staff 61hull 223:223 NOTICE PortDockConfirm 停靠
+pietro d1624.33 regional_pier #102 421917G 25staff 61hull 223:223 DOCK 102 frames 2515 ticks 315
+pietro d1624.33 sea #0 421557G 25staff 61hull 377:377 DEPART 102 to 61 MD true stores 360
+pietro d1624.33 sea #0 421557G 25staff 61hull 377:377 ROUTE 216 to (254.0, 702.0)
+pietro d1625.00 sea #0 421557G 25staff 61hull 351:351 SAIL 61 left 202
+pietro d1626.00 sea #0 421557G 25staff 61hull 325:325 SAIL 61 left 156
+pietro d1627.00 sea #0 421557G 25staff 61hull 299:299 SAIL 61 left 110
+pietro d1628.00 sea #0 421537G 25staff 61hull 273:273 SAIL 61 left 64
+pietro d1628.00 sea #0 421537G 25staff 61hull 273:273 NOTICE MonthlyPay 继续
+pietro d1629.00 sea #0 421537G 25staff 61hull 247:247 SAIL 61 left 18
+pietro d1629.18 sea #0 421537G 25staff 61hull 247:247 NOTICE PortDockConfirm 停靠
+pietro d1629.19 port_61 #61 421537G 25staff 61hull 247:247 DOCK 61 frames 1805 ticks 226
+pietro d1629.21 sea #0 421217G 25staff 61hull 381:381 DEPART 61 to 59 MD true stores 320
+pietro d1629.21 sea #0 421217G 25staff 61hull 381:381 ROUTE 195 to (162.0, 598.0)
+pietro d1630.00 sea #0 421217G 25staff 61hull 355:355 SAIL 59 left 172
+pietro d1631.00 sea #0 421217G 25staff 61hull 329:329 SAIL 59 left 133
+pietro d1632.00 sea #0 421217G 25staff 61hull 303:303 SAIL 59 left 96
+pietro d1633.00 sea #0 421217G 25staff 61hull 277:277 SAIL 59 left 60
+pietro d1633.32 sea #0 421217G 25staff 58hull 277:277 NOTICE StormHit 使用圣香油（余 8 瓶）
+pietro d1634.00 sea #0 421217G 25staff 58hull 251:251 SAIL 59 left 18
+pietro d1634.20 sea #0 421217G 25staff 58hull 251:251 NOTICE PortDockConfirm 停靠
+pietro d1634.21 port_59 #59 421217G 25staff 58hull 251:251 DOCK 59 frames 1915 ticks 240
+pietro d1634.23 sea #0 419517G 25staff 90hull 375:375 DEPART 59 to 63 MD true stores 300
+pietro d1634.23 sea #0 419517G 25staff 90hull 375:375 ROUTE 154 to (70.0, 538.0)
+pietro d1635.00 sea #0 419517G 25staff 90hull 349:349 SAIL 63 left 133
+pietro d1636.00 sea #0 419517G 25staff 90hull 323:323 SAIL 63 left 92
+pietro d1637.00 sea #0 419517G 25staff 90hull 297:297 SAIL 63 left 51
+pietro d1638.00 sea #0 419517G 25staff 90hull 271:271 SAIL 63 left 13
+pietro d1638.15 sea #0 419517G 25staff 90hull 271:271 NOTICE PortDockConfirm 停靠
+pietro d1638.16 port_63 #63 419517G 25staff 90hull 271:271 DOCK 63 frames 1474 ticks 185
+pietro d1638.19 sea #0 419257G 25staff 90hull 375:375 DEPART 63 to 57 MD true stores 260
+pietro d1638.19 sea #0 419257G 25staff 90hull 375:375 ROUTE 150 to (76.0, 402.0)
+pietro d1639.00 sea #0 419257G 25staff 90hull 349:349 SAIL 57 left 128
+pietro d1640.00 sea #0 419257G 25staff 90hull 323:323 SAIL 57 left 90
+pietro d1641.00 sea #0 419257G 25staff 90hull 297:297 SAIL 57 left 53
+pietro d1642.00 sea #0 419257G 25staff 90hull 271:271 SAIL 57 left 20
+pietro d1642.25 sea #0 419257G 25staff 90hull 271:271 NOTICE PortDockConfirm 停靠
+pietro d1642.26 madeira #57 419257G 25staff 90hull 271:271 DOCK 57 frames 1589 ticks 199
+pietro d1642.26 madeira #57 419257G 25staff 90hull 271:271 SAVE rescuebound
+pietro d1642.29 sea #0 419010G 25staff 90hull 375:375 DEPART 57 to 56 MD true stores 247
+pietro d1642.29 sea #0 419010G 25staff 90hull 375:375 ROUTE 478 to (1998.0, 642.0)
+pietro d1643.00 sea #0 419010G 25staff 90hull 349:349 SAIL 56 left 462
+pietro d1644.00 sea #0 419010G 25staff 90hull 323:323 SAIL 56 left 415
+pietro d1645.00 sea #0 419010G 25staff 90hull 297:297 SAIL 56 left 370
+pietro d1646.00 sea #0 419010G 25staff 90hull 271:271 SAIL 56 left 323
+pietro d1647.00 sea #0 419010G 25staff 90hull 245:245 SAIL 56 left 278
+pietro d1648.00 sea #0 419010G 25staff 90hull 219:219 SAIL 56 left 234
+pietro d1649.00 sea #0 419010G 25staff 90hull 193:193 SAIL 56 left 186
+pietro d1650.00 sea #0 419010G 25staff 90hull 167:167 SAIL 56 left 137
+pietro d1651.00 sea #0 419010G 25staff 90hull 141:141 SAIL 56 left 89
+pietro d1652.00 sea #0 419010G 25staff 90hull 115:115 SAIL 56 left 41
+pietro d1652.30 sea #0 419010G 25staff 90hull 115:115 NOTICE SightingReport 继续
+pietro d1652.40 sea #0 419010G 25staff 90hull 115:115 NOTICE PortDockConfirm 停靠
+pietro d1652.41 cayenne #56 419010G 25staff 90hull 115:115 DOCK 56 frames 3933 ticks 492
+pietro d1652.43 sea #0 418430G 25staff 90hull 379:379 DEPART 56 to 48 MD true stores 580
+pietro d1652.43 sea #0 418430G 25staff 90hull 379:379 ROUTE 203 to (1896.0, 541.0)
+pietro d1653.00 sea #0 418430G 25staff 90hull 353:353 SAIL 48 left 199
+pietro d1654.00 sea #0 418430G 25staff 90hull 327:327 SAIL 48 left 154
+pietro d1655.00 sea #0 418430G 25staff 90hull 301:301 SAIL 48 left 111
+pietro d1656.00 sea #0 418430G 25staff 90hull 275:275 SAIL 48 left 64
+pietro d1657.00 sea #0 418430G 25staff 90hull 249:249 SAIL 48 left 19
+pietro d1657.10 sea #0 418430G 25staff 90hull 249:249 NOTICE SightingReport 继续
+pietro d1657.19 sea #0 418430G 25staff 90hull 249:249 NOTICE PortDockConfirm 停靠
+pietro d1657.20 port_48 #48 418430G 25staff 90hull 249:249 DOCK 48 frames 1732 ticks 217
+pietro d1657.20 port_48_room #48 417430G 25staff 90hull 249:249 OIL 8
+pietro d1657.22 sea #0 417110G 25staff 90hull 383:383 DEPART 48 to 45 MD true stores 320
+pietro d1657.22 sea #0 417110G 25staff 90hull 383:383 ROUTE 67 to (1920.0, 584.0)
+pietro d1658.00 sea #0 417090G 25staff 90hull 357:357 SAIL 45 left 45
+pietro d1658.00 sea #0 417090G 25staff 90hull 357:357 NOTICE MonthlyPay 继续
+pietro d1658.16 sea #0 417090G 25staff 90hull 357:357 NOTICE SightingReport 继续
+pietro d1658.32 sea #0 417090G 25staff 90hull 357:357 NOTICE SightingReport 继续
+pietro d1659.00 sea #0 417090G 25staff 90hull 331:331 SAIL 45 left 8
+pietro d1659.03 sea #0 417090G 25staff 90hull 331:331 NOTICE SightingReport 继续
+pietro d1659.09 sea #0 417090G 25staff 90hull 331:331 NOTICE PortDockConfirm 停靠
+pietro d1659.10 port_45 #45 417090G 25staff 90hull 331:331 DOCK 45 frames 668 ticks 84
+pietro d1659.10 port_45_room #45 417090G 25staff 90hull 331:331 EVENT rescue #14 fame 41350
+pietro d1659.10 port_45_room #45 417090G 25staff 90hull 331:331 SAVE rescue
+pietro d1659.13 sea #0 416950G 25staff 90hull 375:375 DEPART 45 to 48 MD true stores 140
+pietro d1659.13 sea #0 416950G 25staff 90hull 375:375 ROUTE 67 to (1896.0, 541.0)
+pietro d1659.24 sea #0 416950G 25staff 88hull 375:375 NOTICE StormHit 使用圣香油（余 8 瓶）
+pietro d1660.00 sea #0 416950G 25staff 88hull 349:349 SAIL 48 left 36
+pietro d1660.39 sea #0 416950G 25staff 88hull 349:349 NOTICE PortDockConfirm 停靠
+pietro d1660.40 port_48 #48 416950G 25staff 88hull 349:349 DOCK 48 frames 595 ticks 75
+pietro d1661.04 port_48_room #48 415950G 25staff 88hull 349:349 OIL 8
+pietro d1661.09 sea #0 415836G 25staff 88hull 383:383 DEPART 48 to 56 MD true stores 114
+pietro d1661.09 sea #0 415836G 25staff 88hull 383:383 ROUTE 203 to (1998.0, 642.0)
+pietro d1661.09 sea #0 415836G 25staff 88hull 383:383 SAIL 56 left 203
+pietro d1662.00 sea #0 415836G 25staff 88hull 357:357 SAIL 56 left 170
+pietro d1663.00 sea #0 415836G 25staff 88hull 331:331 SAIL 56 left 136
+pietro d1663.22 sea #0 415836G 25staff 88hull 331:331 NOTICE SightingReport 继续
+pietro d1664.00 sea #0 415836G 25staff 88hull 305:305 SAIL 56 left 103
+pietro d1665.00 sea #0 415836G 25staff 88hull 279:279 SAIL 56 left 66
+pietro d1666.00 sea #0 415836G 25staff 88hull 253:253 SAIL 56 left 32
+pietro d1666.42 sea #0 415836G 25staff 88hull 253:253 NOTICE PortDockConfirm 停靠
+pietro d1666.43 cayenne #56 415836G 25staff 88hull 253:253 DOCK 56 frames 2191 ticks 274
+pietro d1666.46 sea #0 415551G 25staff 88hull 377:377 DEPART 56 to 57 MD true stores 285
+pietro d1666.46 sea #0 415551G 25staff 88hull 377:377 ROUTE 477 to (76.0, 402.0)
+pietro d1667.00 sea #0 415551G 25staff 88hull 351:351 SAIL 57 left 477
+pietro d1668.00 sea #0 415551G 25staff 88hull 325:325 SAIL 57 left 433
+pietro d1669.00 sea #0 415551G 25staff 88hull 299:299 SAIL 57 left 391
+pietro d1670.00 sea #0 415551G 25staff 88hull 273:273 SAIL 57 left 353
+pietro d1671.00 sea #0 415551G 25staff 88hull 247:247 SAIL 57 left 313
+pietro d1672.00 sea #0 415551G 25staff 88hull 221:221 SAIL 57 left 275
+pietro d1673.00 sea #0 415551G 25staff 88hull 195:195 SAIL 57 left 233
+pietro d1674.00 sea #0 415551G 25staff 88hull 169:169 SAIL 57 left 197
+pietro d1675.00 sea #0 415551G 25staff 88hull 143:143 SAIL 57 left 159
+pietro d1676.00 sea #0 415551G 25staff 88hull 117:117 SAIL 57 left 111
+pietro d1677.00 sea #0 415551G 25staff 88hull 91:91 SAIL 57 left 66
+pietro d1678.00 sea #0 415551G 25staff 88hull 65:65 SAIL 57 left 24
+pietro d1678.26 sea #0 415551G 25staff 88hull 65:65 NOTICE PortDockConfirm 停靠
+pietro d1678.27 madeira #57 415551G 25staff 88hull 65:65 DOCK 57 frames 4462 ticks 557
+pietro d1678.29 sea #0 414871G 25staff 88hull 379:379 DEPART 57 to 0 MD true stores 680
+pietro d1678.29 sea #0 414871G 25staff 88hull 379:379 ROUTE 86 to (118.0, 358.0)
+pietro d1679.00 sea #0 414871G 25staff 88hull 353:353 SAIL 0 left 76
+pietro d1680.00 sea #0 414871G 25staff 88hull 327:327 SAIL 0 left 40
+pietro d1680.41 sea #0 414871G 25staff 88hull 327:327 NOTICE PortDockConfirm 停靠
+pietro d1680.42 lisbon #0 414871G 25staff 88hull 327:327 DOCK 0 frames 868 ticks 109
+pietro d1680.42 lisbon_room #0 414871G 25staff 88hull 327:327 EVENT ending #15 fame 41400
+pietro d1680.42 lisbon_room #0 414871G 25staff 88hull 327:327 EVENT diary #15 fame 41400
+pietro d1680.42 lisbon_room #0 414871G 25staff 88hull 327:327 SAVE ending
+pietro d1680.42 lisbon_room #0 414871G 25staff 88hull 327:327 ENDING [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] 41400
+pietro d1680.42 lisbon_room #0 414871G 25staff 88hull 327:327 TITLE_OK pietro
+pietro d1680.42 lisbon_room #0 414871G 25staff 88hull 327:327 INPUT 3516 button pairs, 11315 heading changes
+pietro d1680.42 lisbon_room #0 414871G 25staff 88hull 327:327 QA_DONE 38 snapshots, 241 arrivals, 402281 helm frames, 206 pages

@@ -1,0 +1,4 @@
+FROM_TITLE otto 奥托·斯宾诺拉
+otto d3129.08 port_29_room #29 692539G 98staff 93hull 2209:2209 TITLE_OK otto
+otto d3129.08 port_29_room #29 692539G 98staff 93hull 2209:2209 INPUT 2771 button pairs, 10828 heading changes
+otto d3129.08 port_29_room #29 692539G 98staff 93hull 2209:2209 QA_DONE 55 snapshots, 190 arrivals, 764028 helm frames, 358 pages

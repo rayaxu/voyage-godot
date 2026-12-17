@@ -49,7 +49,8 @@ const LINES := {
 		"约翰　卡洛塔，下一趟航海，我们要送恩里科去日本的长崎。",
 		"恩里科　承蒙您多方照顾。",
 		"卡洛塔　是吗？那可真叫人舍不得。",
-		"恩里科　露琪亚小姐的事，我到了日本也会留心打听。一有消息，我就托过往的航海者捎信。",
+		"恩里科　露琪亚小姐的事，我到了日本也会留心打听。",
+		"恩里科　一有消息，我就托过往的航海者捎信。",
 		"卡洛塔　谢谢您还惦记着她。",
 	],
 	"captain_warning": [
@@ -61,6 +62,16 @@ const LINES := {
 		"恩里科　我这就踏上传教之旅。也许很久不能见面了，祝您一路顺风。",
 		"洛克　唉，他这就走了。",
 		"约翰　是啊。以后船上少了他，真会让人觉得寂寞。",
+	],
+	"home_blessing": [
+		"管家马尔科　少爷，欢迎回来。",
+		"法雷尔公爵夫人　千万别勉强自己。愿主保佑你。",
+	],
+	"lucia_inquiry": [
+		"卡洛塔　找到露琪亚了吗？",
+		"约翰　还没有……她一定会平安无事的。请打起精神来。",
+		"洛克　掌柜的，愁眉苦脸可不像您呀！",
+		"卡洛塔　露琪亚的事，拜托您了。",
 	],
 	"nagasaki_tavern": [
 		"约翰　这就是长崎啊。真是座有风情的港，住在这里想必也不错。",
@@ -83,7 +94,11 @@ func enter(port: int, slot: int, adventure_fame: int, massawa_complete: bool, en
 	var next_scene := ""
 	match stage:
 		WAITING:
-			if port > LISBON and port <= LAST_REQUEST_PORT and slot == TAVERN and adventure_fame >= FAME_REQUIRED:
+			if port == LISBON and slot == MANOR:
+				next_scene = "home_blessing"
+			elif port == LISBON and slot == TAVERN:
+				next_scene = "lucia_inquiry"
+			elif port > LISBON and port <= LAST_REQUEST_PORT and slot == TAVERN and adventure_fame >= FAME_REQUIRED:
 				next_scene = "request"
 		TO_NAGASAKI:
 			if port == NAGASAKI:
@@ -148,7 +163,7 @@ func advance(action: String) -> String:
 
 
 func save_state() -> Dictionary:
-	return {"stage": stage, "scene": scene, "page": page, "port": scene_port, "slot": scene_slot}
+	return {"lisbon_revision": 1, "stage": stage, "scene": scene, "page": page, "port": scene_port, "slot": scene_slot}
 
 
 func restore(data: Variant) -> bool:
@@ -163,6 +178,9 @@ func restore(data: Variant) -> bool:
 		return false
 	if not valid_integer(next_port, -1, 129) or not valid_integer(next_slot, -1, 11):
 		return false
+	if next_scene == "lisbon_tavern" and not data.has("lisbon_revision"):
+		if not valid_integer(next_page, 0, 5): return false
+		if int(next_page) == 5: next_page = 6
 	if next_scene.is_empty():
 		if not valid_integer(next_page, 0, 0) or next_port != -1 or next_slot != -1:
 			return false
@@ -181,6 +199,10 @@ func restore(data: Variant) -> bool:
 func valid_context(current_stage: int, current_scene: String, port: int, slot: int) -> bool:
 	if current_scene == "request":
 		return current_stage == WAITING and port > LISBON and port <= LAST_REQUEST_PORT and slot == TAVERN
+	if current_scene == "home_blessing":
+		return current_stage == WAITING and port == LISBON and slot == MANOR
+	if current_scene == "lucia_inquiry":
+		return current_stage == WAITING and port == LISBON and slot == TAVERN
 	if current_stage != TO_NAGASAKI:
 		return false
 	match current_scene:

@@ -1,6 +1,7 @@
 extends RefCounted
 
 # MD JP E040F0DA. See extract_lisbon_coast.py for the indexed world map and atlas.
+const CanalProjects := preload("res://canal_projects.gd")
 const WORLD := Vector2i(2160, 1080)
 const HULL_SIZE := Vector2i(2, 2)
 const CHUNK_CELLS := 24
@@ -17,12 +18,58 @@ var fog_active := false:
 			_chunks.clear()
 
 static var _indices := PackedByteArray()
+var canal_mask := 0
+var _chart_indices := PackedByteArray()
 var _chunks: Dictionary[Vector2i, ImageTexture] = {}
 
 
 func _init() -> void:
 	if _indices.is_empty():
 		_indices = WORLD_IMAGE.get_data()
+	_chart_indices = _indices
+
+
+func sync_canals(mask: int) -> bool:
+	if canal_mask == mask:
+		return false
+	canal_mask = mask
+	_chart_indices = _indices if mask == 0 else _indices.duplicate()
+	var cells := CanalProjects.water_cells(mask)
+	var affected := {}
+	for cell: Vector2i in cells:
+		_chart_indices[_tile_index(cell)] = 0
+		affected[cell] = true
+		for direction: Vector2i in CanalProjects.SHORE_NEIGHBORS:
+			affected[cell + direction] = true
+	for cell: Vector2i in affected:
+		var index := _tile_index(cell)
+		if _chart_indices[index] != 0:
+			continue
+		var shore := 0
+		for i in CanalProjects.SHORE_NEIGHBORS.size():
+			var direction: Vector2i = CanalProjects.SHORE_NEIGHBORS[i]
+			shore |= int(not raw_water(cell + direction)) << i
+		var climate: int = CLIMATE[cell.y / CHUNK_CELLS]
+		var region := climate + 1 if climate <= 4 else 9 - climate
+		_chart_indices[index + 1] = 15 if shore == 0 else 16 * region + shore
+	_chunks.clear()
+	return true
+
+
+func _tile_index(cell: Vector2i) -> int:
+	return 3 * (cell.y * WORLD.x + posmod(cell.x, WORLD.x))
+
+
+func raw_water(cell: Vector2i) -> bool:
+	return cell.y >= 0 and cell.y < WORLD.y and _chart_indices[_tile_index(cell)] < 128
+
+
+func canal_lines() -> Array:
+	var result := []
+	for project: Dictionary in CanalProjects.PROJECTS.values():
+		if (canal_mask & int(project.flag)) != 0:
+			result.append(project.line)
+	return result
 
 
 func is_water(cell: Vector2i) -> bool:
@@ -32,8 +79,8 @@ func is_water(cell: Vector2i) -> bool:
 	var next_x := (x + 1) % WORLD.x
 	var upper := cell.y * WORLD.x
 	var lower := upper + WORLD.x
-	return _indices[3 * (upper + x)] < 128 and _indices[3 * (upper + next_x)] < 128 \
-		and _indices[3 * (lower + x)] < 128 and _indices[3 * (lower + next_x)] < 128
+	return _chart_indices[3 * (upper + x)] < 128 and _chart_indices[3 * (upper + next_x)] < 128 \
+		and _chart_indices[3 * (lower + x)] < 128 and _chart_indices[3 * (lower + next_x)] < 128
 
 
 ## The top-left is continuous. Edges that lie on a tile boundary can touch the
@@ -53,7 +100,7 @@ func _is_water_rect(first: Vector2i, extent: Vector2i) -> bool:
 	for y in range(first.y, first.y + extent.y):
 		var row := y * WORLD.x
 		for x in range(first.x, first.x + extent.x):
-			if _indices[3 * (row + posmod(x, WORLD.x))] >= 128:
+			if _chart_indices[3 * (row + posmod(x, WORLD.x))] >= 128:
 				return false
 	return true
 
@@ -106,7 +153,35 @@ func fit_water_position(point: Vector2, anchor: Vector2) -> Vector2:
 
 func shore_tile(cell: Vector2i) -> int:
 	if cell.y < 0 or cell.y >= WORLD.y: return -1
-	return int(_indices[3 * (cell.y * WORLD.x + posmod(cell.x, WORLD.x)) + 1])
+	return int(_chart_indices[_tile_index(cell) + 1])
+
+
+# $08FA00, one climate code per 24 rows. Until sighted, a settlement
+# uses the local land pattern ($01223C). Collision and shore data stay intact.
+const CLIMATE := [0,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,6,6,6,6,6,7,7,7,7,8]
+var _landmark_state := []
+var _visible_landmarks := {}
+var _new_quays:={}
+
+
+
+func sync_landmarks(ledger: RefCounted) -> void:
+	var state := [] if ledger == null else [ledger.get_instance_id(), ledger.sighting_revision, ledger.japan_unlocked, ledger.changan_locked]
+	if state == _landmark_state: return
+	_landmark_state = state
+	_visible_landmarks = {} if ledger == null else ledger.visible_landmarks()
+	_new_quays.clear()
+	if ledger!=null and ledger.overseas_enabled:
+		for p in preload("res://data/overseas.json").data.ports:
+			var base:=Vector2i(p.x,p.y)
+			if not _visible_landmarks.has(base):continue
+			for i in 4:_new_quays[base+Vector2i(i%2,i>>1)]=188+i
+	if ledger != null:
+		for site: Dictionary in ledger.Expedition.villages:
+			var base := Vector2i(site.x, site.y)
+			if not _visible_landmarks.has(base): continue
+			for i in 4: _new_quays[base + Vector2i(i % 2, i >> 1)] = 196 + i
+	_chunks.clear()
 
 
 func chunk_texture(chunk: Vector2i) -> ImageTexture:
@@ -122,8 +197,19 @@ func chunk_texture(chunk: Vector2i) -> ImageTexture:
 	for y in CHUNK_CELLS:
 		for x in CHUNK_CELLS:
 			var index := 3 * ((first.y + y) * WORLD.x + first.x + x)
-			var tile := _indices[index + 1]
-			var palette := _indices[index + 2]
+			var tile := _chart_indices[index + 1]
+			var palette := _chart_indices[index + 2]
+			if tile >= 188 and tile <= 199 and not _landmark_state.is_empty():
+				var anchor := Vector2i(first.x + x - (tile & 1), first.y + y - ((tile >> 1) & 1))
+				if not _visible_landmarks.has(anchor):
+					var climate: int = CLIMATE[key.y]
+					tile = 128 + (climate + 1 if climate <= 4 else 9 - climate)
+					var row := mini(CLIMATE.size() - 1, key.y + int(y == CHUNK_CELLS - 1))
+					palette = 1 + int(CLIMATE[row]) % 2
+			var under:=first+Vector2i(x,y)
+			if _new_quays.has(under):
+				tile=_new_quays[under]
+				palette=0
 			var source := Vector2i(tile % 16, palette * 16 + tile / 16) * TILE_PX
 			image.blit_rect(atlas, Rect2i(source, Vector2i(TILE_PX, TILE_PX)), Vector2i(x, y) * TILE_PX)
 	var texture := ImageTexture.create_from_image(image)

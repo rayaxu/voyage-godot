@@ -1,0 +1,3 @@
+ming 147.20 port_86_room 86 port [220, 220, 20, 63] 3894 15.5 PURCHASE pepper 22 cost 22
+ming 166.16 port_85 85 port [101, 101, 20, 63] 3754 15.5 ORDER { "port": 85, "good": 2, "left": 20, "price": 5, "end": 190, "title": "南洋胡椒余货" }
+ming 166.16 port_85 85 port [101, 101, 20, 63] 3754 15.5 STOP mail hint pepper [{ "id": "door_0", "label": "去交易所" }, { "id": "door_1", "label": "去酒馆" }, { "id": "door_2", "label": "去造船厂" }, { "id": "door_3", "label": "去出港所" }, { "id": "door_4", "label": "去旅馆" }, { "id": "door_6", "label": "去公会" }, { "id": "door_8", "label": "去银行" }, { "id": "door_9", "label": "去道具店" }, { "id": "door_10", "label": "去教堂" }, { "id": "sail", "label": "离开果阿" }]

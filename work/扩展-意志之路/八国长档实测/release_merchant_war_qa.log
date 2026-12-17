@@ -1,0 +1,8 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PORT_CHANGE 3 1 -> 0 shares [75, 25, 0, 0, 0, 0, 0, 0, 0]
+BORDERS_10_9_49_50_OK
+UNIFICATION_OK { "title": "伊比利亚停战，葡萄牙与西班牙签署和约", "text": "当地商会争端升级，两国友好度降至 8。双方已派出护航舰队，争夺当地港口。葡萄牙控制了全区所有可争夺港口，双方议和。" }
+FRICTION_29_21_9_OK
+NATURAL_MONTHS 60 wars 11 transfers 75 diplomatic 3 territorial 6
+NATION_WAR_OK

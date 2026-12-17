@@ -1,4 +1,6 @@
 extends RefCounted
+const Mail=preload("res://regional_letters.gd")
+const CalendarState=preload("res://uw2_core/world_state.gd")
 
 # Terms and facilities verified in the Japanese MD game's ordinary guild jobs.
 # A referral goes to the lender or merchant before the actual job starts.
@@ -89,6 +91,15 @@ func available_at(port: int, date: Vector3i, navigation_total: int = 152) -> Dic
 	var result := {}
 	if not job.is_empty():
 		return result
+	# Preserve the original board sequences. Expansion guilds use the
+	# overseas three-letter board with distinct, sailable destinations.
+	if Mail.LETTERS.has(port):
+		var routes: Array = Mail.LETTERS[port].keys()
+		var postal_seed := _event_seed(date, navigation_total)
+		for id in ["letter","letter_2","letter_3"]:
+			postal_seed = _advance_rng(postal_seed)
+			result[id] = {"kind":"letter","port":routes.pop_at(_draw(postal_seed,routes.size()))}
+		return result
 	if port < 0 or port >= 100:
 		return result
 	var seen := {}
@@ -113,22 +124,27 @@ func accept_listing(id: String, port: int, date: Vector3i, day: int, deadline: i
 	var entry: Dictionary = available_at(port, date, navigation_total).get(id, {})
 	if entry.is_empty():
 		return false
+	job = preview(entry, port, day, deadline)
+	return true
+
+
+static func preview(entry: Dictionary, port: int, day: int, deadline: int) -> Dictionary:
 	var kind: String = entry.kind
 	var direct := kind in ["letter", "hunt"]
-	job = {"kind": kind, "phase": ACTIVE if direct else REFERRAL,
+	var pending := {"kind": kind, "phase": ACTIVE if direct else REFERRAL,
 		"day": day, "deadline": deadline if direct else -1, "units": 0, "late": false}
 	if direct:
-		job.issued = day
-	job.board = port
+		pending.issued = day
+	pending.board = port
 	if kind == "letter":
-		job.destination = entry.port
+		pending.destination = entry.port
 	if kind == "debt":
-		job.borrower = -1
+		pending.borrower = -1
 	if entry.has("order"):
-		job.order = entry.order.duplicate()
-		job.slot_seed = entry.slot_seed
-		job.counter_date = 0
-	return true
+		pending.order = entry.order.duplicate()
+		pending.slot_seed = entry.slot_seed
+		pending.counter_date = 0
+	return pending
 
 
 static func draw_borrower(date: Vector3i, navigation: int, xp: int, eligible: Dictionary) -> int:
@@ -240,7 +256,12 @@ func restore(data: Variant) -> bool:
 	if not pending.is_empty():
 		var kind: Variant = pending.get("kind")
 		var phase: Variant = pending.get("phase")
-		if pending.has("board") and (not _whole(pending.board, 0, 99) or (pending.board >= 42 and kind != "letter")): return false
+		var regional := false
+		if pending.has("board"):
+			if not _whole(pending.board, 0, 99):
+				if not _whole(pending.board, 130, 65535) or not Mail.LETTERS.has(int(pending.board)): return false
+				regional = true
+			if pending.board >= 42 and kind != "letter": return false
 		if not TEMPLATES.has(kind) or phase not in [REFERRAL, ACTIVE, CLAIM]:
 			return false
 		if pending.has("borrower") and (kind != "debt" or not _whole(pending.borrower, -1, 119) or (phase == REFERRAL and pending.borrower != -1) or (phase != REFERRAL and pending.borrower < 79)):
@@ -284,11 +305,14 @@ func restore(data: Variant) -> bool:
 				var month := stamp / 100
 				if month < 1 or month > 12 or stamp % 100 < 1 or stamp % 100 > months[month-1].size():
 					return false
-		if pending.has("destination") and (kind != "letter" or not _whole(pending.destination, 0, 99)):
+		if regional:
+			if not _whole(pending.get("destination"), 0, 65535) or Mail.note(int(pending.board),int(pending.destination)).is_empty():
+				return false
+		elif pending.has("destination") and (kind != "letter" or not _whole(pending.destination, 0, 99)):
 			return false
 		if (phase == REFERRAL and kind in ["letter", "hunt"]) or (phase == CLAIM and kind == "procure"):
 			return false
-		if not _whole(pending.get("day"), 0, 10000000) or not _whole(pending.get("deadline"), -1, 10000000) or not pending.get("late") is bool:
+		if not _whole(pending.get("day"), 0, CalendarState.MAX_DAYS) or not _whole(pending.get("deadline"), -1, CalendarState.MAX_DAYS+(TERM_MONTHS+1)*31) or not pending.get("late") is bool:
 			return false
 		if (phase == REFERRAL and pending.deadline != -1) or (phase != REFERRAL and pending.deadline < pending.day):
 			return false

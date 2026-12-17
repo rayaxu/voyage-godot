@@ -33,7 +33,7 @@ static func _valid_good(good: int) -> bool:
 
 
 static func _tax_exempt(state: State, port: Dictionary) -> bool:
-	return int(port.owner) < State.NATION_COUNT and 35 + int(port.owner) in state.inventory
+	return state.has_permit(int(port.owner),true)
 
 
 @warning_ignore("integer_division")
@@ -263,8 +263,8 @@ static func invest(state: State, port_id: int, sector: String, amount: int) -> D
 static func _apply_influence(shares: Array, nation: int, gain: int) -> void:
 	shares[nation] += gain
 	var rivals: Array[int] = []
-	for id in State.NATION_COUNT:
-		if id != nation and int(shares[id]) > 0:
+	for id in shares.size():
+		if id != State.NEUTRAL and id != nation and int(shares[id]) > 0:
 			rivals.append(id)
 	if rivals.is_empty():
 		return
@@ -287,8 +287,8 @@ static func _apply_influence(shares: Array, nation: int, gain: int) -> void:
 
 
 static func _majority_owner(port: Dictionary) -> int:
-	for id in State.NATION_COUNT:
-		if port.shares[id] >= MAJORITY:
+	for id in port.shares.size():
+		if id != State.NEUTRAL and port.shares[id] >= MAJORITY:
 			return id
 	return int(port.owner)
 
@@ -299,7 +299,7 @@ static func bank_limit(state: State, operation: String) -> int:
 	var account := state.bank_balance
 	match operation:
 		"deposit":
-			return mini(state.cash, State.BANK_CAP - account) if account >= 0 and state.cash > 1000 else 0
+			return mini(state.cash, State.SAVINGS_LIMIT - account) if account >= 0 and state.cash > 1000 else 0
 		"withdraw":
 			return mini(account, State.CASH_CAP - state.cash) if account > 0 and state.cash <= State.CASH_CAP - 100 else 0
 		"borrow":
@@ -333,9 +333,8 @@ static func bank_transaction(state: State, operation: String, amount: int) -> Di
 
 @warning_ignore("integer_division")
 static func settle_month(state: State) -> Dictionary:
-	var rate := 10 if state.bank_balance < 0 else 3
 	var before := state.bank_balance
-	state.bank_balance = clampi(before + before * rate / 100, -State.BANK_CAP, State.BANK_CAP)
+	state.bank_balance = State.balance_after_interest(before)
 	state.bank_counter_encoding = false
 	var transfers: Array[Dictionary] = []
 	for id in Catalog.PORT_COUNT:
@@ -350,7 +349,7 @@ static func settle_month(state: State) -> Dictionary:
 		if not port.protected and winner != owner:
 			port.owner = winner
 			transfers.append({"port_id": id, "previous_owner": owner, "owner": winner})
-			if owner < State.NATION_COUNT:
+			if owner != State.NEUTRAL:
 				state.nations[owner].standing = maxi(0, int(state.nations[owner].standing) - 5)
 			state.nations[winner].standing = mini(200, int(state.nations[winner].standing) + 5)
 			if invested > 0 and winner == state.nation_id:

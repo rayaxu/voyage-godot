@@ -1,0 +1,14 @@
+ming 0.19 port_94 94 port [240, 240, 20, 100] 640 1.0 WALK (16, 21) to (24, 23) 泉州 · 出港所
+ming 0.19 port_94_room 94 port [240, 240, 20, 100] 640 1.0 ARRIVED slot 3
+ming 0.20 sea 0 (896.0, 454.0) [219, 219, 20, 100] 640 1.0 DEPART 94 to 130 MD true stores 0
+ming 0.20 sea 0 (896.0, 454.0) [219, 219, 20, 100] 640 1.0 ROUTE 18 to (904.0, 444.0)
+ming 0.20 sea 0 (896.0, 454.0) [219, 219, 20, 100] 640 1.0 SAIL 130 left 18
+ming 0.21 sea 0 (896.4667, 454.0) [219, 219, 20, 100] 640 1.0 NOTICE SightingReport 继续
+ming 0.39 sea 0 (902.6, 449.2167) [219, 219, 20, 100] 640 1.0 NOTICE SightingReport 继续
+ming 1.00 sea 0 (904.2, 445.5333) [198, 198, 20, 100] 640 1.0 SAIL 130 left 2
+ming 1.02 sea 0 (904.2, 444.6333) [198, 198, 20, 100] 640 1.0 NOTICE PortDockConfirm 停靠
+ming 1.03 port_130 130 port [198, 198, 20, 100] 640 1.0 DOCK 130 frames 242 ticks 31
+ming 1.03 port_130 130 port [198, 198, 20, 100] 640 1.0 DECIDE m1 1 先救落水船户
+ming 1.03 port_130 130 port [198, 198, 20, 100] 640 2.0 STAGE m1
+ming 1.03 port_130 130 port [198, 198, 20, 100] 640 2.0 WALK (12, 23) to (8, 17) 福州 · 交易所
+ming 1.03 port_130 130 port [198, 198, 20, 100] 640 2.0 STOP cancel wait [{ "id": "door_0", "label": "去交易所" }, { "id": "door_1", "label": "去酒馆" }, { "id": "door_2", "label": "去造船厂" }, { "id": "door_3", "label": "去出港所" }, { "id": "door_4", "label": "去旅馆" }, { "id": "door_6", "label": "去公会" }, { "id": "sail", "label": "离开福州" }, { "id": "wait_open", "label": "等到开门" }]

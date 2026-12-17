@@ -1,0 +1,18 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+SURVEY 0 routes 435 cells 0 errors 0 ms 2899
+SURVEY 10 routes 4785 cells 0 errors 0 ms 19973
+SURVEY 20 routes 9135 cells 0 errors 0 ms 37342
+SURVEY 30 routes 13485 cells 0 errors 0 ms 54697
+SURVEY 40 routes 17835 cells 0 errors 0 ms 72592
+SURVEY 50 routes 22185 cells 57608 errors 0 ms 89890
+SURVEY 60 routes 26535 cells 137652 errors 0 ms 106416
+SURVEY 70 routes 30885 cells 348951 errors 0 ms 123535
+SURVEY 80 routes 35235 cells 838521 errors 0 ms 141113
+SURVEY 90 routes 39585 cells 1789208 errors 0 ms 157839
+SURVEY 100 routes 43935 cells 2913485 errors 0 ms 173891
+SURVEY 110 routes 48285 cells 3718495 errors 0 ms 189691
+SURVEY 120 routes 52635 cells 4993646 errors 0 ms 205947
+SURVEY 130 routes 56985 cells 5803053 errors 0 ms 223600
+SURVEY 140 routes 61335 cells 7550851 errors 0 ms 241319
+ALL_LOCKS 63510 routes, 8137067 hull steps, 50577 offshore starts, 8468 lock orders, 6716 inside, 5881442 steps, { (1, 1): 7584, (2, 2): 4832, (3, 2): 2428, (3, 1): 6622, (3, 3): 78 } local changes 0 errors 0

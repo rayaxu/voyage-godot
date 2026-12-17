@@ -2,14 +2,23 @@ class_name UW2WorldState
 extends RefCounted
 
 const Catalog := preload("res://uw2_core/catalog.gd")
+const Court := preload("res://court.gd")
+const Outfitter := preload("res://outfitter.gd")
+const EAST_ADMIRALS := {"ming":"east_captain_ming","urano":"east_captain_urano"}
 
 const SCHEMA_VERSION := 1
 const CASH_CAP := 600_000_000
+# The original ceiling still bounds loans and the interest-bearing principal.
 const BANK_CAP := 1_000_000
+const SAVINGS_LIMIT := 9_007_199_254_740_991 # Largest safe JSON integer.
 const FAME_CAP := 50_000
 const TICKS_PER_DAY := 48
 const START_MONTH := 1522 * 12 + 4
-const MAX_DAYS := 0x7fffffff
+# A campaign has no end year. Reserve only the conversion headroom needed
+# by Vector3i (year/month/day) and upcoming deadlines in the following year.
+const MAX_SEQUENCE := 0x7fffffff
+@warning_ignore("integer_division")
+const MAX_DAYS := ((0x7fffffff - 1500) / 400) * 146003 - (22 * 365 + 1 + 136) - 1
 const NATION_COUNT := 6
 const NEUTRAL := 6
 const FLEET_LIMIT := 10
@@ -112,6 +121,12 @@ func draw(stream: String, limit: int) -> int:
 	return ((next >> 16) & 0x7fff) % limit
 
 
+@warning_ignore("integer_division")
+static func balance_after_interest(account:int) -> int:
+	if account<0:return maxi(-BANK_CAP,account+account*10/100)
+	return mini(SAVINGS_LIMIT,account+mini(account,BANK_CAP)*3/100)
+
+
 func credit_cash(amount: int) -> int:
 	var credited := clampi(amount, 0, CASH_CAP - cash)
 	cash += credited
@@ -133,8 +148,24 @@ func vessel(id: String) -> Dictionary:
 	return {}
 
 
+func has_permit(nation: int, tax: bool) -> bool:
+	var permit := Outfitter.permit(nation,tax)
+	if permit.is_empty():
+		return false
+	if int(permit.id) in inventory:
+		return true
+	for entry in flags.get("legacy_inventory",[]):
+		if entry.name == permit.name:
+			return true
+	return false
+
+
 func admiral_id() -> String:
-	return "md_crew_%03d" % Catalog.CAPTAINS.find(captain_id)
+	return _admiral_for(captain_id)
+
+
+static func _admiral_for(captain: String) -> String:
+	return EAST_ADMIRALS.get(captain,"md_crew_%03d" % Catalog.CAPTAINS.find(captain))
 
 
 @warning_ignore("integer_division")
@@ -178,15 +209,17 @@ func from_dict(data: Dictionary) -> bool:
 
 
 static func _valid_header(data: Dictionary) -> bool:
-	if data.captain_id not in Catalog.CAPTAINS or not Catalog.integer(data.nation_id, 0, NATION_COUNT - 1):
+	if not (data.captain_id in Catalog.CAPTAINS or EAST_ADMIRALS.has(data.captain_id)) or not Catalog.integer(data.nation_id,0,Court.JAPAN) or not Court._nation_valid(int(data.nation_id)):
 		return false
-	if not Catalog.integer(data.port_id, -1, Catalog.HARBOR_COUNT - 1) or not Catalog.sea_cell(data.position):
+	var nations: Variant = data.get("nations",[])
+	var last_harbor := 145 if nations is Array and nations.size() == Court.JAPAN + 1 else Catalog.HARBOR_COUNT - 1
+	if not Catalog.integer(data.port_id, -1, last_harbor) or not Catalog.sea_cell(data.position):
 		return false
 	if not Catalog.integer(data.elapsed_days, 0, MAX_DAYS) or not Catalog.integer(data.tick, 0, TICKS_PER_DAY - 1):
 		return false
 	if not Catalog.integer(data.last_closed_month, START_MONTH - 1, MAX_DAYS):
 		return false
-	if not Catalog.integer(data.cash, 0, CASH_CAP) or not Catalog.integer(data.bank_balance, -BANK_CAP, BANK_CAP):
+	if not Catalog.integer(data.cash, 0, CASH_CAP) or not Catalog.integer(data.bank_balance, -BANK_CAP, SAVINGS_LIMIT):
 		return false
 	if not data.bank_counter_encoding is bool or (data.bank_counter_encoding and data.bank_balance >= 0):
 		return false
@@ -209,13 +242,16 @@ static func _valid_header(data: Dictionary) -> bool:
 static func _valid_ports(data: Dictionary) -> bool:
 	if not data.ports is Dictionary or data.ports.size() != Catalog.PORT_COUNT:
 		return false
+	var expanded: bool = data.nations is Array and data.nations.size() == Court.JAPAN + 1
+	var shares_size := Court.JAPAN + 1 if expanded else NATION_COUNT
 	for id in Catalog.PORT_COUNT:
 		var entry: Variant = data.ports.get(str(id))
-		if not entry is Dictionary or not Catalog.integer(entry.get("owner"), 0, NEUTRAL):
+		if not entry is Dictionary or not Catalog.integer(entry.get("owner"), 0, Court.JAPAN if expanded else NEUTRAL):
 			return false
-		if entry.get("protected") != Catalog.ECONOMY.data[id].protected:
+		var protected: bool = Catalog.ECONOMY.data[id].protected or (expanded and id == 98)
+		if entry.get("protected") != protected:
 			return false
-		if not Catalog.integer_row(entry.get("shares"), NATION_COUNT, 0, 100):
+		if not Catalog.integer_row(entry.get("shares"), shares_size, 0, 100) or (expanded and entry.shares[NEUTRAL] != 0):
 			return false
 		var support := 0
 		for share: int in entry.shares:
@@ -227,9 +263,9 @@ static func _valid_ports(data: Dictionary) -> bool:
 				return false
 			if not Catalog.integer(entry.get(sector + "_pending"), 0, 0 if entry.protected else 50_000):
 				return false
-	if not data.nations is Array or data.nations.size() != NATION_COUNT:
+	if not data.nations is Array or data.nations.size() != shares_size:
 		return false
-	for id in NATION_COUNT:
+	for id in shares_size:
 		var nation: Variant = data.nations[id]
 		if not nation is Dictionary or nation.get("id") != id or not nation.get("name") is String:
 			return false
@@ -238,10 +274,11 @@ static func _valid_ports(data: Dictionary) -> bool:
 				return false
 		if not Catalog.integer(nation.get("standing"), 0, 200) or not Catalog.integer_row(nation.get("regional_revenues"), 8, 0, 100_000):
 			return false
-	if not data.relations is Array or data.relations.size() != NATION_COUNT + 1:
+	var relation_size := shares_size if expanded else NATION_COUNT + 1
+	if not data.relations is Array or data.relations.size() != relation_size:
 		return false
 	for row: Variant in data.relations:
-		if not Catalog.integer_row(row, NATION_COUNT + 1, 0, 100):
+		if not Catalog.integer_row(row, relation_size, 0, 100):
 			return false
 	for id in data.relations.size():
 		for peer in id:
@@ -253,7 +290,7 @@ static func _valid_ports(data: Dictionary) -> bool:
 static func _valid_ships(data: Dictionary) -> bool:
 	if not data.ships is Array or data.ships.size() > FLEET_LIMIT or not data.flagship_id is String:
 		return false
-	if not Catalog.integer(data.next_ship_id, 1, MAX_DAYS):
+	if not Catalog.integer(data.next_ship_id, 1, MAX_SEQUENCE):
 		return false
 	var ids := {}
 	for ship: Variant in data.ships:
@@ -323,7 +360,7 @@ static func _valid_ship(ship: Variant) -> bool:
 	if not ship.get("cargo") is Dictionary or ship.cargo.size() > MANIFEST_SLOTS or not ship.get("supplies") is Dictionary:
 		return false
 	for good: String in ship.cargo:
-		if not good.is_valid_int() or str(int(good)) != good or not Catalog.integer(int(good), 0, Catalog.GOODS_COUNT - 1):
+		if not good.is_valid_int() or str(int(good)) != good or not Catalog.integer(int(good), 0, Catalog.cargo_names.size() - 1):
 			return false
 		if not Catalog.integer(ship.cargo[good], 1, ship.hold):
 			return false
@@ -341,7 +378,7 @@ static func _valid_people(data: Dictionary) -> bool:
 	for record in Catalog.OFFICER_RECORDS:
 		if not data.officers.has("md_crew_%03d" % record):
 			return false
-	var admiral := "md_crew_%03d" % Catalog.CAPTAINS.find(data.captain_id)
+	var admiral := _admiral_for(data.captain_id)
 	var vessels := {}
 	var posts := {}
 	for ship: Dictionary in data.ships:
@@ -397,6 +434,13 @@ static func _valid_ai(data: Dictionary) -> bool:
 		var fleet: Variant = data.ai_fleets.get(id)
 		if not fleet is Dictionary or fleet.get("slot") != slot or fleet.get("id") != id or not Catalog.sea_cell(fleet.get("position")):
 			return false
+		if fleet.has("dock_items"):
+			if not fleet.dock_items is Array or fleet.dock_items.size()!=4:return false
+			for item:Variant in fleet.dock_items:
+				if not Catalog.integer(item,50,69) and item!=255:return false
+			if fleet.get("loot_item")!=fleet.dock_items[0]:return false
+		if not Catalog.integer(fleet.get("dock_revenue",0),0,800000):return false
+		if not Catalog.integer(fleet.get("loot_item",255),0,255):return false
 		if fleet.get("mode") not in ["reserved", "at_sea", "docked", "inactive"] or not fleet.get("ships") is Array:
 			return false
 		if not Catalog.integer(fleet.get("home_port"), -1, Catalog.HARBOR_COUNT - 1) or not Catalog.integer(fleet.get("target_port"), -1, Catalog.HARBOR_COUNT - 1):
@@ -432,7 +476,7 @@ static func _valid_ai(data: Dictionary) -> bool:
 
 
 static func _valid_visit(data: Dictionary) -> bool:
-	if not Catalog.integer(data.visit_sequence, 0, MAX_DAYS):
+	if not Catalog.integer(data.visit_sequence, 0, MAX_SEQUENCE):
 		return false
 	var visit: Variant = data.facility_visit
 	if visit == null:

@@ -219,9 +219,9 @@ def town_menu(md, gd, _pixels):
         Finding("P1", VISUAL, "Readable touch overlay",
                 "MD keeps the live street bright and places five unlabeled icons in a cross. Godot dims the street and mounts a three-column paper grid with labels. The larger touch targets persist in the S23U layout.",
                 md=("icons",), godot=("icons", "icons_s23u")),
-        audit(5, MENU, "Independent A and Start roots",
-              f"MD A shows port information and Start offers {native_labels(md, 'system')}. Godot A opens port identity, economy and facility hours. Controller Start opens its own system root. Chart and port search open in place, and saving and loading restore the scratch voyage.",
-              {"mounted A information panel": state(gd, "info")["popup"] == "TownInfoPanel"
+        audit(5, MENU, "Independent information and Start roots",
+              f"MD A shows port information and Start offers {native_labels(md, 'system')}. Godot I opens port identity, economy and facility hours. Controller Start opens its own system root. Chart and port search open in place, and saving and loading restore the scratch voyage.",
+              {"mounted town information panel": state(gd, "info")["popup"] == "TownInfoPanel"
                and {"TownIdentity", "TownEconomy"} <= ui_by_name(gd, "info").keys(),
                "Start chart, places and save/load": system_restores(gd)},
               ((OPENING, "func _open_command_overlay("), (OPENING, "func _input(")),
@@ -494,7 +494,7 @@ def pier(md, gd, _pixels):
               ((OPENING, "func _open_mooring_panel("), (GAME, "func moor_ship("), (GAME, "func unmoor_ship(")),
               ("menu", "mooring"), ("menu", "mooring", *mooring_shots), resolved="P1"),
         audit(16, FLOW, "Ship information on the Sail confirmation",
-              "MD A opens the Hermes II readout at Sail confirmation. Godot A and the touch tile open the fleet sheet with crew, watches, ration rates, water and food. Both paths return to the same pending confirmation.",
+              "MD A opens the Hermes II readout at Sail confirmation. Godot I and the touch tile open the fleet sheet with crew, watches, ration rates, water and food. Both paths return to the same pending confirmation.",
               {"both entries return to the prompt": match["ship_info_returns_to_confirmation"],
                "ship, crew, watches and provisions rendered": all(text in visible_text(gd, "ship_info")
                 for text in ("赫尔墨斯二号", "船员", "值守", "配给 100%", "淡水", "粮食"))},
@@ -620,7 +620,7 @@ def sea(md, gd, pixels):
                "live flagship pixels": all(item["opaque"] > 0 and item["matched"] / item["opaque"] >= 0.94 for item in hulls.values())},
               ((SEA, "func _visible_chart("), (SEA, "func _ship_draw_rect(")), ("chart",), ("chart", "chart_s23u"), "P1"),
         Finding("P1", VISUAL, "Desktop sea HUD and shortcuts",
-                "MD's sampled base chart shows the year/date stamp. Godot overlays journey days, provisions, crew and input hints, with chart, observe, shore and dock buttons. Wind readout appears in the survey and under some other helm states. The screenshots at PC and phone-shaped viewport sizes both use the desktop profile. Native current/coordinate/minimap rendering and the remake's separate touch HUD lack a paired sample.",
+                "MD's sampled base chart shows the year/date stamp. Godot adds voyage days, provisions, crew and a wind rose. The desktop readout includes speed and heading. The touch HUD uses separate navigation instruments. No matching native minimap sample is available.",
                 md=("chart",), godot=("chart", "chart_s23u", "sea_survey")),
         audit(21, MENU, "Sea B, C and Start command roots",
               "MD uses B for information, C for sailing orders and Start for system commands. Godot opens all three independently. "
@@ -688,7 +688,8 @@ def seville(md, gd, _pixels):
               [remake["docked"]["state"]["town"]["cell"], remake["docked"]["state"]["port"], remake["docked"]["state"]["gold"], remake_gain],
               ((GAME, "func _enter_harbor("),), ("dock_prompt", "docked"), ("dock_prompt", "docked")),
         Finding("OPEN", FLOW, "Full river route and approach position",
-                "MD sailed from Lisbon and reached the prompt at (143,374) via controller input. Godot started at (130,376), recorded its independent river passage to about (142.03125,374), then used a berth reset to (142,374) before the successful Up bump. That reset limits the evidence to the sampled river steering and local docking behavior.",
+                "MD sailed from Lisbon. Godot tested the river section from (130,376). The two starts limit the comparison to local docking behavior. "
+                f"MD prompt cell {original['dock_prompt']['state']['ship_cell']}, Godot approach {gd['observed']['position_after_manual_route']}, berth reset {gd['observed']['reset_to_berth']}.",
                 md=("approach", "dock_prompt"), godot=("approach", "dock_prompt")),
         Finding("OPEN", STATE, "End-to-end route calendar and ration usage",
                 f"The original is at 06:30 on May 19 with 37/37 tenths at the prompt. The remake is at {remake['dock_prompt']['state']['clock']} on May 17 with 79/79. The separate routes, elapsed times and berth setup leave full-voyage timing and ration usage unverified. The docking step consumes no supplies in either trace.",

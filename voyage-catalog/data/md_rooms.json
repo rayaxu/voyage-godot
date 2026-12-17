@@ -681,6 +681,1811 @@
         "matched_unobscured_room_pixels": 33058
       }
     },
+    "seville_pier": {
+      "texture": "res://art/rooms/seville_pier.png",
+      "width_px": 192,
+      "height_px": 176,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        4,
+        10
+      ],
+      "entry_walk_path": [
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "port_officer",
+          "cell": [
+            4,
+            5
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            56,
+            72
+          ],
+          "sprite_id": "townsfolk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          4
+        ],
+        "max_cell": [
+          11,
+          10
+        ],
+        "rows": [
+          "#############",
+          "#############",
+          "#############",
+          "#############",
+          "#.....#######",
+          "#....#####..#",
+          "##########..#",
+          "#...........#",
+          "#...........#",
+          "#........####",
+          "#........####",
+          "#############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 1,
+        "port": "seville",
+        "door_slot": 3,
+        "stage_slot": 3,
+        "rom_map_index": 14,
+        "rom_map_address": "0x1436AE",
+        "viewport_crop_px": [
+          24,
+          24,
+          216,
+          200
+        ],
+        "capture_frame": 92864,
+        "matched_unobscured_room_pixels": 33058
+      }
+    },
+    "ceuta_pier": {
+      "texture": "res://art/rooms/ceuta_pier.png",
+      "width_px": 208,
+      "height_px": 176,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        7,
+        10
+      ],
+      "entry_walk_path": [
+        [
+          7,
+          10
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "port_officer",
+          "cell": [
+            7,
+            6
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            104,
+            88
+          ],
+          "sprite_id": "townsfolk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          2
+        ],
+        "max_cell": [
+          12,
+          10
+        ],
+        "rows": [
+          "##############",
+          "##############",
+          "####.####.####",
+          "##..#..####.##",
+          "#......####..#",
+          "#......####..#",
+          "#.....#.###..#",
+          "#....####....#",
+          "#............#",
+          "#............#",
+          "##..........##",
+          "##############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 26,
+        "port": "ceuta",
+        "door_slot": 3,
+        "stage_slot": 3,
+        "rom_map_index": 52,
+        "rom_map_address": "0x1444E2",
+        "viewport_crop_px": [
+          24,
+          24,
+          232,
+          200
+        ],
+        "capture_frame": 101787,
+        "matched_unobscured_room_pixels": 35782
+      }
+    },
+    "madeira_pier": {
+      "texture": "res://art/rooms/madeira_pier.png",
+      "width_px": 208,
+      "height_px": 176,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        10
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "port_officer",
+          "cell": [
+            6,
+            5
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            88,
+            72
+          ],
+          "sprite_id": "townsfolk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          12,
+          10
+        ],
+        "rows": [
+          "##############",
+          "##############",
+          "##############",
+          "##...#########",
+          "#.....########",
+          "#....#..#....#",
+          "#....####....#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "##############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 57,
+        "port": "madeira",
+        "door_slot": 3,
+        "stage_slot": 3,
+        "rom_map_index": 40,
+        "rom_map_address": "0x144040",
+        "viewport_crop_px": [
+          24,
+          24,
+          232,
+          200
+        ],
+        "capture_frame": 106483,
+        "matched_unobscured_room_pixels": 35834
+      }
+    },
+    "jorge_shipyard": {
+      "texture": "res://art/rooms/jorge_shipyard.png",
+      "width_px": 208,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        9,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          9,
+          12
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          9
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "shipwright",
+          "cell": [
+            9,
+            7
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            136,
+            104
+          ],
+          "sprite_id": "proprietor"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          12,
+          12
+        ],
+        "rows": [
+          "##############",
+          "##############",
+          "##############",
+          "##........####",
+          "####.........#",
+          "####..######.#",
+          "####..######.#",
+          "####...##.##.#",
+          "####...#####.#",
+          "##...........#",
+          "##...........#",
+          "#............#",
+          "#............#",
+          "##############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 59,
+        "port": "jorge",
+        "door_slot": 2,
+        "stage_slot": 2,
+        "rom_map_index": 49,
+        "rom_map_address": "0x1443D0",
+        "viewport_crop_px": [
+          24,
+          8,
+          232,
+          216
+        ],
+        "capture_frame": 136475,
+        "matched_unobscured_room_pixels": 42154
+      }
+    },
+    "jorge_market": {
+      "texture": "res://art/rooms/jorge_market.png",
+      "width_px": 208,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        3,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          3,
+          12
+        ],
+        [
+          3,
+          11
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "trader",
+          "cell": [
+            3,
+            9
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            40,
+            136
+          ],
+          "sprite_id": "townsfolk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          12,
+          12
+        ],
+        "rows": [
+          "##############",
+          "##############",
+          "##############",
+          "#######....###",
+          "#...###...#.##",
+          "#...###...#..#",
+          "#...###......#",
+          "##..###......#",
+          "##..###...#..#",
+          "#.....#...#..#",
+          "#######......#",
+          "#...........##",
+          "#........#####",
+          "##############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 59,
+        "port": "jorge",
+        "door_slot": 0,
+        "stage_slot": 0,
+        "rom_map_index": 46,
+        "rom_map_address": "0x14429E",
+        "viewport_crop_px": [
+          8,
+          8,
+          216,
+          216
+        ],
+        "capture_frame": 141739,
+        "matched_unobscured_room_pixels": 42428
+      }
+    },
+    "cod_pier": {
+      "texture": "res://art/rooms/cod_pier.png",
+      "width_px": 176,
+      "height_px": 160,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        9
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "port_officer",
+          "cell": [
+            7,
+            5
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            104,
+            72
+          ],
+          "sprite_id": "townsfolk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          2
+        ],
+        "max_cell": [
+          10,
+          9
+        ],
+        "rows": [
+          "############",
+          "############",
+          "####.#.#####",
+          "#..####.#.##",
+          "#..#.#.....#",
+          "#....#...#.#",
+          "#....####.##",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 127,
+        "port": "cod",
+        "door_slot": 3,
+        "stage_slot": 3,
+        "rom_map_index": 66,
+        "rom_map_address": "0x144A78",
+        "viewport_crop_px": [
+          40,
+          24,
+          216,
+          184
+        ],
+        "capture_frame": 332767,
+        "matched_unobscured_room_pixels": 27423
+      }
+    },
+    "havana_pier": {
+      "texture": "res://art/rooms/havana_pier.png",
+      "width_px": 192,
+      "height_px": 176,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        4,
+        10
+      ],
+      "entry_walk_path": [
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "port_officer",
+          "cell": [
+            4,
+            6
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            56,
+            88
+          ],
+          "sprite_id": "townsfolk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          4
+        ],
+        "max_cell": [
+          11,
+          10
+        ],
+        "rows": [
+          "#############",
+          "#############",
+          "#############",
+          "#############",
+          "#....#####.##",
+          "#....#####..#",
+          "#........#..#",
+          "##########..#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 44,
+        "port": "havana",
+        "door_slot": 3,
+        "stage_slot": 3,
+        "rom_map_index": 28,
+        "rom_map_address": "0x143BF8",
+        "viewport_crop_px": [
+          24,
+          24,
+          216,
+          200
+        ],
+        "capture_frame": 359500,
+        "matched_unobscured_room_pixels": 33067
+      }
+    },
+    "cartagena_shipyard": {
+      "texture": "res://art/rooms/cartagena_shipyard.png",
+      "width_px": 192,
+      "height_px": 192,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        11
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "shipwright",
+          "cell": [
+            6,
+            6
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            88,
+            88
+          ],
+          "sprite_id": "proprietor"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          11,
+          11
+        ],
+        "rows": [
+          "#############",
+          "#############",
+          "#############",
+          "####...######",
+          "##.....######",
+          "##....###.###",
+          "#....#.##...#",
+          "#....###....#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 43,
+        "port": "cartagena",
+        "door_slot": 2,
+        "stage_slot": 2,
+        "rom_map_index": 37,
+        "rom_map_address": "0x143F32",
+        "viewport_crop_px": [
+          40,
+          8,
+          232,
+          200
+        ],
+        "capture_frame": 377391,
+        "matched_unobscured_room_pixels": 35947
+      }
+    },
+    "sunda_shipyard": {
+      "texture": "res://art/rooms/sunda_shipyard.png",
+      "width_px": 208,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "shipwright",
+          "cell": [
+            5,
+            4
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            72,
+            56
+          ],
+          "sprite_id": "proprietor"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          12,
+          12
+        ],
+        "rows": [
+          "##############",
+          "##############",
+          "##############",
+          "####..#....###",
+          "##.##.#....###",
+          "#..#.......###",
+          "#..#.......###",
+          "#..........###",
+          "#..........###",
+          "#..........###",
+          "##.........###",
+          "##.........###",
+          "##.........#.#",
+          "##############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 91,
+        "port": "sunda",
+        "door_slot": 2,
+        "stage_slot": 2,
+        "rom_map_index": 75,
+        "rom_map_address": "0x144E9A",
+        "viewport_crop_px": [
+          24,
+          8,
+          232,
+          216
+        ],
+        "capture_frame": 176744,
+        "matched_unobscured_room_pixels": 42143
+      }
+    },
+    "quanzhou_pier": {
+      "texture": "res://art/rooms/quanzhou_pier.png",
+      "width_px": 208,
+      "height_px": 176,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        10
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          7,
+          5
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "port_officer",
+          "cell": [
+            7,
+            3
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            104,
+            40
+          ],
+          "sprite_id": "townsfolk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          12,
+          10
+        ],
+        "rows": [
+          "##############",
+          "##############",
+          "##############",
+          "##....#.#...##",
+          "#....####...##",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#...........##",
+          "#...........##",
+          "##..........##",
+          "##############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 94,
+        "port": "quanzhou",
+        "door_slot": 3,
+        "stage_slot": 3,
+        "rom_map_index": 90,
+        "rom_map_address": "0x145516",
+        "viewport_crop_px": [
+          24,
+          24,
+          232,
+          200
+        ],
+        "capture_frame": 2716,
+        "matched_unobscured_room_pixels": 35790
+      }
+    },
+    "nagasaki_pier": {
+      "texture": "res://art/rooms/nagasaki_pier.png",
+      "width_px": 208,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "port_officer",
+          "cell": [
+            7,
+            6
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            104,
+            88
+          ],
+          "sprite_id": "nagasaki_clerk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          12,
+          12
+        ],
+        "rows": [
+          "##############",
+          "##############",
+          "##############",
+          "##...........#",
+          "#............#",
+          "#......##....#",
+          "#.....#..#...#",
+          "#..##..##....#",
+          "#..##........#",
+          "#............#",
+          "#............#",
+          "##...........#",
+          "##..........##",
+          "##############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 99,
+        "port": "nagasaki",
+        "door_slot": 3,
+        "stage_slot": 3,
+        "rom_map_index": 102,
+        "rom_map_address": "0x145A50",
+        "viewport_crop_px": [
+          24,
+          8,
+          232,
+          216
+        ],
+        "capture_frame": 9700,
+        "matched_unobscured_room_pixels": 42130
+      }
+    },
+    "nagasaki_market": {
+      "texture": "res://art/rooms/nagasaki_market.png",
+      "width_px": 208,
+      "height_px": 176,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        7,
+        10
+      ],
+      "entry_walk_path": [
+        [
+          7,
+          10
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          7
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "trader",
+          "cell": [
+            3,
+            5
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            40,
+            72
+          ],
+          "sprite_id": "nagasaki_clerk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          12,
+          10
+        ],
+        "rows": [
+          "##############",
+          "##############",
+          "##############",
+          "#.........##.#",
+          "#.##.........#",
+          "##..#........#",
+          "#.##.........#",
+          "#............#",
+          "#..........#.#",
+          "##........#.##",
+          "###.........##",
+          "##############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 99,
+        "port": "nagasaki",
+        "door_slot": 0,
+        "stage_slot": 0,
+        "rom_map_index": 108,
+        "rom_map_address": "0x145CF8",
+        "viewport_crop_px": [
+          24,
+          24,
+          232,
+          200
+        ],
+        "capture_frame": 3572,
+        "matched_unobscured_room_pixels": 35802
+      }
+    },
+    "sakai_entry": {
+      "texture": "res://art/rooms/sakai_entry.png",
+      "width_px": 144,
+      "height_px": 168,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        0
+      ],
+      "door_cell": [
+        5,
+        9
+      ],
+      "entry_walk_path": [
+        [
+          5,
+          9
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "doorman",
+          "cell": [
+            4,
+            4
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            56,
+            64
+          ],
+          "sprite_id": "nagasaki_clerk"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          0
+        ],
+        "max_cell": [
+          8,
+          9
+        ],
+        "rows": [
+          "##.......#",
+          "##.......#",
+          "##.......#",
+          "##......##",
+          "##......##",
+          "##......##",
+          "#.......##",
+          "##......##",
+          "##......##",
+          "##......##",
+          "##########"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 98,
+        "port": "sakai",
+        "door_slot": 7,
+        "stage_slot": 7,
+        "rom_map_index": 112,
+        "rom_map_address": "0x145EB2",
+        "viewport_crop_px": [
+          56,
+          0,
+          200,
+          168
+        ],
+        "capture_frame": 216,
+        "matched_unobscured_room_pixels": 23552
+      }
+    },
+    "sakai_manor": {
+      "texture": "res://art/rooms/sakai_manor.png",
+      "width_px": 192,
+      "height_px": 200,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "interact_face": "left",
+      "npc_spots": [
+        {
+          "id": "enrico",
+          "cell": [
+            2,
+            6
+          ],
+          "face": "right",
+          "sat_index": 55,
+          "sprite_top_left_px": [
+            24,
+            88
+          ],
+          "sprite_id": "enrico"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          11,
+          12
+        ],
+        "rows": [
+          "#############",
+          "#############",
+          "#############",
+          "#####....####",
+          "#.##.#...##.#",
+          "#....#......#",
+          "#...........#",
+          "#.##........#",
+          "#.##........#",
+          "#.........###",
+          "#........#.##",
+          "#...........#",
+          "#...........#"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 98,
+        "port": "sakai",
+        "door_slot": 7,
+        "stage_slot": 12,
+        "rom_map_index": 113,
+        "rom_map_address": "0x145EE2",
+        "viewport_crop_px": [
+          40,
+          24,
+          232,
+          224
+        ],
+        "capture_frame": 430,
+        "matched_unobscured_room_pixels": 36100
+      }
+    },
+    "sakai_shipyard": {
+      "texture": "res://art/rooms/sakai_shipyard.png",
+      "width_px": 208,
+      "height_px": 176,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        7,
+        10
+      ],
+      "entry_walk_path": [
+        [
+          7,
+          10
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "shipwright",
+          "cell": [
+            3,
+            4
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            40,
+            56
+          ],
+          "sprite_id": "sakai_shipwright"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          10,
+          10
+        ],
+        "rows": [
+          "##############",
+          "##############",
+          "##############",
+          "###.#...#..###",
+          "#.#.#......###",
+          "#..........###",
+          "#..........###",
+          "#..........###",
+          "###........###",
+          "#..........###",
+          "###........###",
+          "##############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 98,
+        "port": "sakai",
+        "door_slot": 2,
+        "stage_slot": 2,
+        "rom_map_index": 111,
+        "rom_map_address": "0x145E4A",
+        "viewport_crop_px": [
+          24,
+          24,
+          232,
+          200
+        ],
+        "capture_frame": 1382,
+        "matched_unobscured_room_pixels": 35790
+      }
+    },
+    "sakai_inn": {
+      "texture": "res://art/rooms/sakai_inn.png",
+      "width_px": 208,
+      "height_px": 192,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        11
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          11
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "innkeeper",
+          "cell": [
+            3,
+            6
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            40,
+            88
+          ],
+          "sprite_id": "sakai_innkeeper"
+        },
+        {
+          "id": "lodger",
+          "cell": [
+            10,
+            4
+          ],
+          "face": "down",
+          "sat_index": 55,
+          "sprite_top_left_px": [
+            152,
+            56
+          ],
+          "sprite_id": "basra_patron"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          12,
+          11
+        ],
+        "rows": [
+          "##############",
+          "##############",
+          "##############",
+          "#........#.#.#",
+          "#........#.#.#",
+          "####.........#",
+          "##..#........#",
+          "#.##.........#",
+          "#............#",
+          "###..........#",
+          "#.#........###",
+          "#..........###",
+          "##############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 98,
+        "port": "sakai",
+        "door_slot": 4,
+        "stage_slot": 4,
+        "rom_map_index": 103,
+        "rom_map_address": "0x145ABA",
+        "viewport_crop_px": [
+          24,
+          8,
+          232,
+          200
+        ],
+        "capture_frame": 1107,
+        "matched_unobscured_room_pixels": 38718
+      }
+    },
+    "cayenne_inn": {
+      "texture": "res://art/rooms/cayenne_inn.png",
+      "width_px": 240,
+      "height_px": 176,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        3,
+        10
+      ],
+      "entry_walk_path": [
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "innkeeper",
+          "cell": [
+            3,
+            6
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            40,
+            88
+          ],
+          "sprite_id": "cayenne_innkeeper"
+        },
+        {
+          "id": "lodger",
+          "cell": [
+            14,
+            6
+          ],
+          "face": "down",
+          "sat_index": 55,
+          "sprite_top_left_px": [
+            216,
+            88
+          ],
+          "sprite_id": "cayenne_guest"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          4
+        ],
+        "max_cell": [
+          14,
+          10
+        ],
+        "rows": [
+          "################",
+          "################",
+          "################",
+          "################",
+          "#.....#.#.#.#.##",
+          "#.....#......###",
+          "#.....#......#.#",
+          "#######...######",
+          "#..............#",
+          "#..............#",
+          "#...........####",
+          "################"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 56,
+        "port": "cayenne",
+        "door_slot": 4,
+        "stage_slot": 4,
+        "rom_map_index": 29,
+        "rom_map_address": "0x143C52",
+        "viewport_crop_px": [
+          8,
+          24,
+          248,
+          200
+        ],
+        "capture_frame": 12235,
+        "matched_unobscured_room_pixels": 41152
+      }
+    },
+    "cayenne_tavern": {
+      "texture": "res://art/rooms/cayenne_tavern.png",
+      "width_px": 176,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "bartender",
+          "cell": [
+            4,
+            5
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            56,
+            72
+          ],
+          "sprite_id": "cayenne_host"
+        },
+        {
+          "id": "patron",
+          "cell": [
+            10,
+            10
+          ],
+          "face": "down",
+          "sat_index": 56,
+          "sprite_top_left_px": [
+            152,
+            152
+          ],
+          "sprite_id": "cayenne_guest"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          10,
+          12
+        ],
+        "rows": [
+          "############",
+          "############",
+          "############",
+          "####.###.###",
+          "####...#..##",
+          "#......#..##",
+          "########...#",
+          "#.........##",
+          "#.........##",
+          "#........#.#",
+          "#.###....#.#",
+          "#..........#",
+          "#.........##",
+          "############"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 56,
+        "port": "cayenne",
+        "door_slot": 1,
+        "stage_slot": 1,
+        "rom_map_index": 30,
+        "rom_map_address": "0x143CBA",
+        "viewport_crop_px": [
+          8,
+          8,
+          184,
+          216
+        ],
+        "capture_frame": 8610,
+        "matched_unobscured_room_pixels": 35712
+      }
+    },
     "bank": {
       "texture": "res://art/rooms/bank.png",
       "width_px": 224,
@@ -1481,6 +3286,369 @@
           6
         ]
       ]
+    },
+    "basra_tavern": {
+      "texture": "res://art/rooms/basra_tavern.png",
+      "width_px": 240,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        6,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "bartender",
+          "cell": [
+            5,
+            4
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            72,
+            56
+          ],
+          "sprite_id": "basra_host"
+        },
+        {
+          "id": "patron",
+          "cell": [
+            11,
+            7
+          ],
+          "face": "down",
+          "sat_index": 56,
+          "sprite_top_left_px": [
+            168,
+            104
+          ],
+          "sprite_id": "basra_patron"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          2
+        ],
+        "max_cell": [
+          14,
+          12
+        ],
+        "rows": [
+          "################",
+          "################",
+          "###..#####.#####",
+          "#########.#...##",
+          "#.....##......##",
+          "########......##",
+          "#.........###..#",
+          "#.........#.#..#",
+          "#.####..####...#",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "##............##",
+          "################"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 76,
+        "port": "basra",
+        "door_slot": 1,
+        "stage_slot": 1,
+        "rom_map_index": 54,
+        "rom_map_address": "0x1445B0",
+        "viewport_crop_px": [
+          8,
+          8,
+          248,
+          216
+        ],
+        "capture_frame": 15713,
+        "matched_unobscured_room_pixels": 48431
+      }
+    },
+    "basra_inn": {
+      "texture": "res://art/rooms/basra_inn.png",
+      "width_px": 240,
+      "height_px": 192,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        8,
+        11
+      ],
+      "entry_walk_path": [
+        [
+          8,
+          11
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          8,
+          9
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "innkeeper",
+          "cell": [
+            8,
+            7
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            120,
+            104
+          ],
+          "sprite_id": "gulf_innkeeper"
+        },
+        {
+          "id": "lodger",
+          "cell": [
+            3,
+            3
+          ],
+          "face": "down",
+          "sat_index": 55,
+          "sprite_top_left_px": [
+            40,
+            40
+          ],
+          "sprite_id": "basra_lodger"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          14,
+          11
+        ],
+        "rows": [
+          "################",
+          "################",
+          "################",
+          "#.#.#########..#",
+          "#.....#.#.#.#..#",
+          "#..............#",
+          "#.......###....#",
+          "#......#.##....#",
+          "#....######....#",
+          "#..............#",
+          "#..............#",
+          "##............##",
+          "################"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 76,
+        "port": "basra",
+        "door_slot": 4,
+        "stage_slot": 4,
+        "rom_map_index": 53,
+        "rom_map_address": "0x14454A",
+        "viewport_crop_px": [
+          8,
+          8,
+          248,
+          200
+        ],
+        "capture_frame": 8129,
+        "matched_unobscured_room_pixels": 44802
+      }
+    },
+    "barcelona_tavern": {
+      "texture": "res://art/rooms/barcelona_tavern.png",
+      "width_px": 240,
+      "height_px": 208,
+      "tile_size": 16,
+      "grid_origin_px": [
+        -8,
+        -8
+      ],
+      "door_cell": [
+        11,
+        12
+      ],
+      "entry_walk_path": [
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          11,
+          10
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          7
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          8,
+          7
+        ]
+      ],
+      "interact_face": "up",
+      "npc_spots": [
+        {
+          "id": "bartender",
+          "cell": [
+            8,
+            5
+          ],
+          "face": "down",
+          "sat_index": 54,
+          "sprite_top_left_px": [
+            120,
+            72
+          ],
+          "sprite_id": "barcelona_host"
+        },
+        {
+          "id": "server",
+          "cell": [
+            6,
+            5
+          ],
+          "face": "down",
+          "sat_index": 55,
+          "sprite_top_left_px": [
+            88,
+            72
+          ],
+          "sprite_id": "barcelona_server"
+        },
+        {
+          "id": "patron",
+          "cell": [
+            1,
+            10
+          ],
+          "face": "down",
+          "sat_index": 56,
+          "sprite_top_left_px": [
+            8,
+            152
+          ],
+          "sprite_id": "sailor"
+        }
+      ],
+      "walkable_bounds": {
+        "min_cell": [
+          1,
+          3
+        ],
+        "max_cell": [
+          14,
+          12
+        ],
+        "rows": [
+          "################",
+          "################",
+          "################",
+          "##.#....####.###",
+          "##.#.......#.###",
+          "##.#.......#.###",
+          "#..#########..##",
+          "#.............##",
+          "##.............#",
+          "##........#....#",
+          "#.#...#...#..#.#",
+          "#..............#",
+          "#..............#",
+          "################"
+        ],
+        "source": "native_walkable_tile_flags"
+      },
+      "source": {
+        "port_id": 3,
+        "port": "barcelona",
+        "door_slot": 1,
+        "stage_slot": 1,
+        "rom_map_index": 16,
+        "rom_map_address": "0x143774",
+        "viewport_crop_px": [
+          8,
+          8,
+          248,
+          216
+        ],
+        "capture_frame": 34886,
+        "matched_unobscured_room_pixels": 48179
+      }
     }
   }
 }

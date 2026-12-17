@@ -1,6 +1,7 @@
 extends RefCounted
 
 const MAX_SAVE_BYTES := 262144
+const East = preload("res://east_voyages.gd")
 # JSON numbers are read as doubles. Keep every generation exactly representable.
 const MAX_SEQUENCE := 9007199254740991
 
@@ -39,6 +40,24 @@ func candidates(slot: String, keep_text := false) -> Array[Dictionary]:
 		records.reverse()
 	return records
 
+# Keep the exact bytes of a displaced story from a different edition.
+# A failed copy must leave the rotating bank untouched.
+func _keep_edition(destination: String) -> bool:
+	var digest := FileAccess.get_sha256(destination)
+	if digest.is_empty():
+		return false
+	var archive := directory.path_join("other-editions")
+	if DirAccess.make_dir_recursive_absolute(archive) != OK:
+		return false
+	var copy := archive.path_join(destination.get_file().get_basename() + "-" + digest + ".json")
+	if not FileAccess.file_exists(copy):
+		var partial := copy + ".tmp"
+		if DirAccess.copy_absolute(destination, partial) != OK or FileAccess.get_sha256(partial) != digest:
+			return false
+		if DirAccess.rename_absolute(partial, copy) != OK:
+			return false
+	return FileAccess.get_sha256(copy) == digest
+
 func write(slot: String, game: Dictionary, sea: Dictionary) -> bool:
 	var previous := candidates(slot, true)
 	if not previous.is_empty():
@@ -59,6 +78,10 @@ func write(slot: String, game: Dictionary, sea: Dictionary) -> bool:
 	if data.size() > MAX_SAVE_BYTES:
 		return false
 	var destination := directory.path_join("joao-%s-%d.json" % [slot, bank])
+	for old in previous:
+		if old.bank == bank and East.incompatible_story(old.game.get("captain_id"), old.game.get("east")):
+			if not _keep_edition(destination):
+				return false
 	var pending := destination + ".tmp"
 	var file := FileAccess.open(pending, FileAccess.WRITE)
 	if file == null:

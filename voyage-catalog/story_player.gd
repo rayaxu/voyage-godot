@@ -110,13 +110,16 @@ static func span_narrative(captain: String, span: Array, player_name: String, su
 		inline_plates: Array = []) -> String:
 	var lines: Array[String] = []
 	var last_speaker := ""
-	for entry: Dictionary in span_records(captain, span, player_name, surname, names, speaker_aliases, numbers, inline_plates):
+	# JSON numbers load as floats. Array.has() distinguishes 906 from 906.0.
+	var plate_ids: Array[int] = []
+	plate_ids.assign(inline_plates)
+	for entry: Dictionary in span_records(captain, span, player_name, surname, names, speaker_aliases, numbers, plate_ids):
 		var body: String = entry.text
 		if body.is_empty():
 			lines.append(str(entry.plate))
 			last_speaker = ""
 			continue
-		if str(entry.id).to_int() in inline_plates:
+		if str(entry.id).to_int() in plate_ids:
 			body = "%s\n%s" % [entry.plate, body]
 		var speaker: String = entry.speaker
 		lines.append(body if speaker == last_speaker else "%s　%s" % [speaker, body])
@@ -129,6 +132,8 @@ static func span_records(captain: String, span: Array, player_name := "", surnam
 		names: Dictionary = {}, speaker_aliases: Dictionary = {}, numbers: Dictionary = {},
 		inline_plates: Array = []) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
+	var plate_ids: Array[int] = []
+	plate_ids.assign(inline_plates)
 	if span.size() < 2:
 		return rows
 	for id in range(int(span[0]), int(span[1]) + 1):
@@ -151,7 +156,7 @@ static func span_records(captain: String, span: Array, player_name := "", surnam
 				return []
 			body = "\n".join(segments.slice(first_segment, last_segment + 1)).strip_edges()
 		if not entry.name_only:
-			var rendered := "%s\n%s" % [entry.plate, body] if id in inline_plates else body
+			var rendered := "%s\n%s" % [entry.plate, body] if id in plate_ids else body
 			if rendered.is_empty() or not Story.pending_tokens(rendered).is_empty():
 				return []
 		var portrait: Texture2D = entry.portrait

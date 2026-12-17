@@ -1,0 +1,48 @@
+FROM_TITLE ming 李光缙
+PLAY ming_m0 一　空船回泉州
+FIGHT ming1 4 moves win pad inputs 34
+PLAY ming_m1 一　空船回泉州
+PLAY ming_m2 二　两本账
+PLAY ming_m3 二　两本账
+PLAY ming_m4 三　长崎夜雨
+FIGHT ming5 10 moves win pad inputs 79
+PLAY ming_m5 三　长崎夜雨
+PLAY ming_b6 过西兴借一盏灯
+PLAY ming_m6 四　奉命观海
+PLAY ming_b7 灯又回到她手里
+PLAY ming_m7 四　奉命观海
+PLAY ming_m8 四　奉命观海
+PLAY ming_b9 酒筹夹在信里
+PLAY ming_m9 四　奉命观海
+PLAY ming_m10 五　里斯本的旧纸
+PLAY ming_b11 一场唱席
+PLAY ming_m11 五　里斯本的旧纸
+PLAY ming_m12 六　两份通行证
+PLAY ming_b13 撤下来的招牌
+PLAY ming_m13 六　两份通行证
+FIGHT ming14 8 moves win pad inputs 58
+PLAY ming_m14 七　归帆
+ming 147.20 port_86 86 port [220, 220, 20, 63] 3916 15.5 LOG E20_first 海上传闻与行情　马六甲商会等你回话 · 胡椒堆到了门外
+ming 147.20 port_86 86 port [220, 220, 20, 63] 3916 15.5 MAIL E20_first 胡椒堆到了门外 看本港折价的胡椒，自己挑货
+ming 147.20 port_86 86 port [220, 220, 20, 63] 3916 15.5 MARKET Malacca pepper 2 to 1
+ming 147.20 port_86 86 port [220, 220, 20, 63] 3916 15.5 ANSWER E20_first 商会已按你的决定登记，约 19 日后可查回信。 马六甲胡椒降价二十四日。可自行买进，舱位与货款照算。
+ming 147.20 port_86_room 86 port [220, 220, 20, 63] 3894 15.5 PURCHASE pepper 22 cost 22
+ming 166.16 port_85 85 port [101, 101, 20, 63] 3754 15.5 LOG E20_reply 海上传闻与行情　果阿回信已到 · 一小包样货
+ming 166.16 port_85 85 port [101, 101, 20, 63] 3754 15.5 MAIL E20_reply 一小包样货 接果阿二十箱胡椒的限量收购
+ming 166.16 port_85 85 port [101, 101, 20, 63] 3754 15.5 ORDER { "port": 85, "good": 2, "left": 20, "price": 12, "end": 190, "title": "南洋胡椒余货" }
+ming 166.16 port_85 85 port [101, 101, 20, 63] 3754 15.5 ANSWER E20_reply 果阿另收二十箱胡椒，每箱 12 金。二十四日内，凭这张单子交货。
+ming 166.16 port_85 85 port [101, 101, 20, 63] 3754 15.5 LOG pepper 海上传闻与行情　果阿有信 · 可交胡椒 20 箱 · 余 24 日
+ming 166.16 port_85 85 port [101, 101, 20, 63] 3994 15.5 DELIVER 20 pepper at 12 paid 240 surplus 2
+ming 166.16 port_85 85 port [101, 101, 20, 63] 3994 15.5 LOG E11_first 海上传闻与行情　果阿商会等你回话 · 甲板上的婚礼
+ming 166.16 port_85 85 port [101, 101, 20, 63] 3994 15.5 MAIL E11_first 甲板上的婚礼 在果阿等三天
+ming 169.16 port_85 85 port [101, 101, 20, 63] 3994 15.5 ANSWER E11_first 等了三日，新娘的父亲也赶到了。他是这一带的领港人。印度沿岸领航人愿护送区内分舰队 60 日，遇袭率减 3 个百分点。
+ming 169.16 port_85_room 85 port [101, 101, 20, 63] 4004 15.5 CASH pepper change 88
+PLAY ming_b15 桥下说完的话
+PLAY ming_m15 七　归帆
+PLAY ming_b16 一拍给归人
+PLAY ming_m16 七　归帆
+ming 201.25 port_94 94 port [133, 133, 20, 57] 338 17.7 END 35 calls 69737 frames 8747 ticks 8537 cost elapsed 164.1s
+TITLE_OK ming 493 pages, 3 fights, 0 review
+STREETS ming doors 82 waits 12 strides 960 cancel true deferred 0
+INPUT pad button pairs 2434 stick changes 1120
+CROSS_TEST_OK

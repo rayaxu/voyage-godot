@@ -26,6 +26,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	preload("res://tests/replay_input.gd").isolate_helm()
 	create_timer(30.0).timeout.connect(func():
 		_check(false, "QA timed out")
 		_finish()
@@ -143,11 +144,11 @@ func _test_sailing_hud() -> void:
 	_check(sea.sail_level == 0 and hud.btn_sail_stop.button_pressed, "#19 HUD stop anchors the flagship")
 	var start := sea.ship_position()
 	_key(KEY_A, true)
-	sea._physics_process(1.0 / 60.0)
+	for frame in 8: sea._physics_process(1.0 / 60.0)
 	_key(KEY_A, false)
 	_check(sea.ship_position().x < start.x and sea.sail_level == 2 and hud.btn_sail_full.button_pressed
 		and not hud.btn_sail_stop.button_pressed and not hud.btn_sail_half.button_pressed,
-		"#19 a single keyboard tick raises full sail in the sea and HUD after a HUD tap")
+		"#19 a keyboard sailing tick raises full sail in the sea and HUD after a HUD tap")
 	_tap(hud.btn_dock.get_global_rect().get_center(), true)
 	_check(game.location == "pier", "#19 the SailingHUD dock button returns the live voyage to Lisbon")
 	await _settle()
@@ -194,8 +195,8 @@ func _test_helm() -> void:
 	_mouse_button(other, false)
 	start = sea.ship_position()
 	sea._step_helm(Vector2.ZERO, 0.08)
-	_check(start == sea.ship_position() and not sea._sailing_to_point and sea.ship_heading() == Vector2.DOWN,
-		"release ends manual motion and the 250 ms guard rejects stray mouse input")
+	_check(sea.ship_position().y > start.y and not sea._sailing_to_point and sea.ship_heading() == Vector2.DOWN,
+		"released touch keeps its course and the 250 ms guard rejects stray mouse input")
 
 	# Compute the projected points again after moving the ship.
 	origin = sea._project(waypoint, sea._map_rect())
@@ -206,7 +207,11 @@ func _test_helm() -> void:
 	_check(not sea._sailing_to_point and sea._pointer_course == Vector2.ZERO, "canceled touch cannot leave steering held")
 	_tap(origin, true)
 	_check(sea._sailing_to_point and sea._destination.is_equal_approx(waypoint), "short Android tap keeps its exact waypoint after release")
-	await create_timer(0.27).timeout
+	# The production guard uses wall time even with --fixed-fps.
+	var end_ms:=Time.get_ticks_msec()+270
+	while Time.get_ticks_msec()<end_ms:
+		OS.delay_msec(5)
+		await process_frame
 	_tap(other, false)
 	_check(sea._destination.is_equal_approx(other_waypoint), "physical PC mouse works again after the touch guard")
 	_test_coastal_route(sea)
@@ -266,17 +271,24 @@ func _test_pc_keyboard() -> void:
 			for key in chord:
 				names.append(OS.get_keycode_string(key))
 				_key(key, true)
+			for frame in 7: sea._physics_process(1.0 / 60.0)
+			_check(sea.ship_position().is_equal_approx(start), "#19 no sub-tick displacement")
 			sea._physics_process(1.0 / 60.0)
 			var travel := sea.ship_position() - start
 			var expected := direction.normalized()
 			_check(sea.sail_level == 2 and travel.length() > 0.001 and travel.normalized().dot(expected) > 0.999
 				and sea.ship_heading().is_equal_approx(expected) and chart_available and chart_button.has_focus(),
-				"#19 %s raises full sail and moves %s in one tick with GUI focus" % ["+".join(names), direction])
+				"#19 %s raises full sail and moves %s in one sailing tick with GUI focus" % ["+".join(names), direction])
 			for key in chord:
 				_key(key, false)
 	var released := sea.ship_position()
+	for frame in 8: sea._physics_process(1.0 / 60.0)
+	_check((sea.ship_position() - released).dot(sea.ship_heading()) > 0.0, "#19 neutral keys retain the last course")
+	_key(KEY_X, true)
+	_key(KEY_X, false)
+	released = sea.ship_position()
 	sea._physics_process(1.0 / 60.0)
-	_check(sea.ship_position() == released, "#19 releasing all keys ends keyboard steering")
+	_check(sea.ship_position() == released and sea.sail_level == 0, "X anchors the ship")
 	sea.sail_level = 0
 	sea.dialogue_paused = true
 	_key(KEY_W, true)
@@ -286,8 +298,7 @@ func _test_pc_keyboard() -> void:
 	sea.dialogue_paused = false
 	sea.set_physics_process(true)
 	_key(KEY_W, true)
-	await physics_frame
-	await physics_frame
+	for frame in 9: await physics_frame
 	_key(KEY_W, false)
 	sea.set_physics_process(false)
 	_check(sea.sail_level == 2 and sea.ship_position().y < released.y,
@@ -384,7 +395,7 @@ func _test_pc_ports_and_drag() -> void:
 	_mouse_button(drag, false)
 	var released := sea.ship_position()
 	sea._physics_process(0.08)
-	_check(sea.ship_position() == released and arrivals.size() == 6, "#19 releasing a drag stops steering and leaves the ship at sea")
+	_check(sea.ship_position().y > released.y and arrivals.size() == 6, "#19 releasing a drag maintains the last ordered course")
 	sea.sail_level = 0
 	var waypoint := Vector2(111.25, 365.25)
 	_tap(sea._project(waypoint, sea._map_rect()), false)

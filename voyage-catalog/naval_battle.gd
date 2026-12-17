@@ -5,8 +5,8 @@ const VoyageMusic := preload("res://voyage_music.gd")
 
 # Fleet mode supports escorts and selectable targets; the flagship mode retains
 # the established encounter rules. Damage and enemy steering are shared rules.
-const WIDTH := 15
-const HEIGHT := 13
+const WIDTH := 32
+const HEIGHT := 31
 const DIRECTIONS := {
 	"move_north": Vector2i(0, -1), "move_northeast": Vector2i(1, -1),
 	"move_east": Vector2i(1, 0), "move_south": Vector2i(0, 1),
@@ -48,11 +48,13 @@ var _duel_rules := {}
 var _win_by_flagship := false
 var _piracy_fame := 0
 var _gold := 0
+var _loot_item := 255
 var _settlement_claimed := false
 var _battle_clock := -1
 var _sunset_clock := -1
 var _clock_per_turn := 1
 var _combat_experience := 0
+var _attack_awards: Array[int] = []
 var _opponent_level := 0
 var _settlement_power := 0
 
@@ -81,6 +83,7 @@ func _init(profile: Dictionary = {}) -> void:
 		_win_by_flagship = profile.get("objective") == "flagship"
 		_piracy_fame = clampi(int(profile.get("piracy_fame", 0)), 0, MAX_PIRACY_FAME)
 		_gold = clampi(int(profile.get("gold", 0)), 0, 100000000)
+		_loot_item=int(profile.get("loot_item",255))
 		if _player.cell == _enemy.cell:
 			_enemy.cell = Vector2i(4, 5) if _player.cell != Vector2i(4, 5) else Vector2i(7, 9)
 		var occupied := {Vector2i(_player.cell): true, Vector2i(_enemy.cell): true}
@@ -90,6 +93,7 @@ func _init(profile: Dictionary = {}) -> void:
 	var default_level := 32 if _duel_variant == "hayreddin" else 16 if _duel_variant == "rudolf" else 0
 	_opponent_level = clampi(int(profile.get("duel_combat_level", default_level)), 0, 100)
 	_settlement_power = clampi(int(profile.get("settlement_power", _enemy_hull_total())), 0, MAX_TRACKED)
+	_deploy(profile)
 
 
 func _ship_profile(data: Dictionary, fallback: Vector2i, hull: int, crew: int, guns: int, ammo: int, movement: int) -> Dictionary:
@@ -191,14 +195,14 @@ func _fleet(friendly: bool) -> Array[Dictionary]:
 
 
 func _alive(ship: Dictionary) -> bool:
-	return ship.hull > 0 and ship.crew > 0
+	return ship.hull > 0 and ship.crew > 0 and not ship.get("escaped",false)
 
 
 func _occupied_except(ship: Dictionary) -> Dictionary:
 	var occupied := {}
 	for other: Dictionary in _fleet(true) + _fleet(false):
 		# Wrecks block neither maneuvering nor boardable adjacent prizes.
-		if other.hull > 0 and other.cell != ship.cell:
+		if other.hull > 0 and other.cell != ship.cell and not other.get("escaped",false):
 			occupied[other.cell] = true
 	return occupied
 
@@ -283,6 +287,7 @@ func act(action_id: String) -> bool:
 		return true
 	if _choose_heading:
 		_heading = action_id.trim_prefix("head_")
+		_station(_fleet(true)[_active_ship]).face = DIRECTIONS.keys().find(_heading)
 		_choose_heading = false
 		_log = "你的旗舰调整航向。"
 		_finish_turn()
@@ -344,6 +349,9 @@ func _act_on_ship(action_id: String) -> bool:
 		_log = "%s的船员登上%s。" % [_ship_name(player, _active_ship), _ship_name(enemy, index)]
 	if _active_ship == 0:
 		_award_attack_experience(enemy)
+	elif not player.id.is_empty():
+		if not _escort_awards.has(player.id): _escort_awards[player.id]=[]
+		_escort_awards[player.id].append(20 if _alive(enemy) else mini(65535,20*int(enemy.hull_max)))
 	_finish_turn()
 	return true
 
@@ -380,10 +388,11 @@ func _tick_sunset() -> bool:
 func _update_result() -> void:
 	if not _result.is_empty():
 		return
-	if _player.hull <= 0 or _player.crew <= 0:
+	var outcome := Tactics.outcome(int(not _alive(_player)),int(not _alive(_enemy)),0,false)
+	if outcome==5:
 		_result = "loss"
 		if _fleet_mode: _resolution = "flagship_sunk" if _player.hull <= 0 else "flagship_boarded"
-	elif (_win_by_flagship and not _alive(_enemy)) or not _fleet(false).any(_alive):
+	elif outcome==4:
 		_result = "win"
 		if _fleet_mode: _resolution = "surrender" if _win_by_flagship else "fleet_defeated"
 
@@ -432,36 +441,180 @@ func _enemy_turn() -> void:
 			_offer_challenge()
 
 
+# Per-ship battle values are separate from prize/cargo dictionaries.
+const Tactics := preload("res://jp_battle_ai.gd")
+const Damage := preload("res://jp_battle_damage.gd")
+const Form := preload("res://jp_battle_formation.gd")
+const Weather := preload("res://sailing_weather.gd")
+const LIMITS := {"face":5,"mode":255,"momentum":100,"level":100,"skill":100,
+	"rudder":100,"speed":100,"combat":100,"leadership":100,"sword":100,
+	"gunner":1,"troops":100,"stock":10000,"lock":10}
+const WEAR := {"hull_loss":10000,"rudder_loss":100,"speed_loss":100}
+var _escort_awards := {}
+var _combatants := []
+var _wind := 0
+var _force := 1
+var _dice := Damage.new(0)
+
+func _deploy(profile:Dictionary) -> void:
+	_dice = Damage.new(_duel_seed)
+	var berth_interception:=bool(profile.get("berth_interception",false))
+	var pursuit:=berth_interception and int(profile.get("world_slot",-1))==18
+	var orders: Array[int]=[]
+	if pursuit:
+		# JP $1FF2A..$1FFE6. Pursuit group 18 has the stock models
+		# 10 and 9. Each NPC draws its stores before its order.
+		if profile.has("setup_seed"):_dice.state=int(profile.setup_seed)
+		for enemy in _fleet(false):
+			var base:=14 if enemy.type=="md_ship_10" else 10
+			enemy.ammo=base+_dice.roll(base)
+			var command:=Tactics.order(_dice.state,profile.admiral.courage,18,enemy.ammo,true)
+			orders.append(int(command[0]))
+			_dice.state=int(command[1])
+	if not berth_interception:
+		_force = 1+_dice.roll(8)
+		_wind = _dice.roll(6)
+	_combatants = []
+	for friendly in [true,false]:
+		var fleet := _fleet(friendly)
+		var entries: Array = [profile.get("player" if friendly else "enemy",{})]+profile.get("player_escorts" if friendly else "enemy_escorts",[])
+		for i in fleet.size():
+			var source: Dictionary = entries[i] if i<entries.size() and entries[i] is Dictionary else {}
+			var ship: Dictionary = fleet[i]
+			var fit := Weather.fittings(ship.type,Battery.flagship(ship.type,""))
+			var info: Dictionary = source.get("tactics",{}).duplicate()
+			var admiral: Dictionary = {} if friendly else profile.get("admiral",{})
+			var order := Tactics.order(_dice.state,admiral.get("courage",70),profile.get("world_slot",0) if not friendly else 0,ship.ammo,not fit.oared)
+			if not pursuit or friendly:
+				_dice.state = int(order[1])
+			else:
+				order[0]=orders[i]
+			# JP $1FE68 sets each side's flagship mode after the orders.
+			if pursuit and i==0:order[0]=0x22
+			info.merge(admiral)
+			info.merge({"face":0 if friendly else 3,"momentum":0,"mode":order[0],
+				"skill":70,"level":1,"leadership":70,"sword":70,"combat":1 if friendly else maxi(1,_opponent_level),
+				"gunner":0,"troops":50 if fit.oared else 25,"rudder":fit.rudder,"speed":fit.propulsion,
+				"stock":mini(int(ship.hull_max),int(fit.stock_hull)),"lock":0})
+			if pursuit:info.stock=int(ship.hull_max)
+			var row := {}
+			for k in LIMITS: row[k]=clampi(int(info[k]),0,LIMITS[k])
+			for k in WEAR: row[k]=0
+			row.base_contact=clampi(int(info.get("base_contact",-1)),-1,150)
+			_combatants.append(row)
+	if berth_interception:
+		# JP pursuit has populated the orders before drawing weather.
+		# No per-ship rolls intervene between the wind and deployment.
+		if profile.has("wind_seed"):_dice.state=int(profile.wind_seed)
+		_force=1+_dice.roll(8)
+		_wind=_dice.roll(6)
+	if profile.has("relative_cell"):
+		var used:={}
+		var enemy_first:=bool(profile.get("enemy_first",false))
+		for friendly in [not enemy_first,enemy_first]:
+			var slot:=0 if friendly else _fleet(true).size()
+			var fleet:=_fleet(friendly)
+			var delta:Vector2i=-profile.relative_cell if enemy_first else profile.relative_cell
+			var center:=Form.anchor(delta if friendly!=enemy_first else Vector2i.ZERO)
+			var cells:=Form.place(_dice,used,center,fleet.size())
+			if cells.size()!=fleet.size(): return
+			var face:=Form.facing(profile.player_course if friendly else profile.enemy_course)
+			for i in fleet.size():
+				fleet[i].cell=cells[i]
+				_combatants[slot].face=face
+				slot+=1
+
+func _restore_formation(data:Dictionary,count:int) -> bool:
+	if not _valid_integer(data.get("wind"),0,5) or not _valid_integer(data.get("force"),1,8): return false
+	if not _valid_integer(data.get("rng"),0,0xffffffff): return false
+	if not data.get("ships") is Array or data.ships.size()!=count: return false
+	var rows := []
+	for ship in data.ships:
+		if not ship is Dictionary: return false
+		var row := {}
+		for k in LIMITS:
+			if not _valid_integer(ship.get(k),0,LIMITS[k]): return false
+			row[k]=int(ship[k])
+		for k in WEAR:
+			if not _valid_integer(ship.get(k,0),0,WEAR[k]): return false
+			row[k]=int(ship.get(k,0))
+		if not _valid_integer(ship.get("base_contact",-1),-1,150):return false
+		row.base_contact=int(ship.get("base_contact",-1))
+		rows.append(row)
+	_combatants=rows
+	_wind=int(data.wind)
+	_force=int(data.force)
+	_dice=Damage.new(data.rng)
+	return true
+
+func _station(ship:Dictionary) -> Dictionary:
+	var all := _fleet(true)+_fleet(false)
+	for i in all.size():
+		if is_same(ship,all[i]): return _combatants[i]
+	return {}
+
+func _unit(ship:Dictionary) -> Dictionary:
+	var stats := _station(ship).duplicate()
+	stats.merge(ship)
+	stats.cap=ship.crew_max
+	stats.contact=stats.base_contact if stats.base_contact>=0 else Damage.contact(stats.sword,stats.combat,_fleet(true).has(ship) or is_same(ship,_enemy))
+	stats.reach=_fire_range(ship) if ship.guns>0 else 0
+	if ship.guns<=0: stats.ammo=0
+	var power := int(Battery.CANNONS.get(ship.gun_kind,{}).get("power",14))
+	stats.ratings=Damage.ratings(power,stats.reach)
+	return stats
+
 func _enemy_fleet_turn() -> void:
-	var friendly := _fleet(true)
-	for ship: Dictionary in _fleet(false):
-		if not _alive(ship):
+	var fleet := _fleet(false)
+	for ship:Dictionary in fleet:
+		if not _alive(ship): continue
+		_dice.advance(Damage.SELECT_DRAWS) # select the acting ship
+		var own := fleet.filter(_alive)
+		var foes := _fleet(true).filter(_alive)
+		var actor := _station(ship)
+		# $14512 checks the flagship before dispatching on the low nibble.
+		if _enemy.crew*10<=_enemy.crew_max*4 or _enemy.hull*10<=_enemy.hull_max*4:
+			actor.mode |= 8
+		var ai := Tactics.new()
+		var index := own.find(ship)
+		var units := own.map(_unit)
+		var targets := foes.map(_unit)
+		var move := ai.plan(units,targets,index,_wind,_force,_occupied_except(ship))
+		if move[0]==-1:
+			if is_same(ship,_enemy):
+				_result="win"
+				_resolution="enemy_escaped"
+				_log="敌方旗舰已撤出战场。"
+				return
+			ship.escaped=true
 			continue
-		var target := _player
-		for candidate in friendly:
-			if _alive(candidate) and _distance(ship.cell, candidate.cell) < _distance(ship.cell, target.cell):
-				target = candidate
-		var gap := _distance(ship.cell, target.cell)
-		if gap > BOARD_RANGE and (gap > _fire_range(ship) or ship.ammo <= 0 or ship.guns <= 0):
-			var occupied := _occupied_except(ship)
-			var best: Vector2i = ship.cell
-			for direction: Vector2i in DIRECTIONS.values():
-				var candidate := _sail_around(ship.cell, direction, ship.movement, occupied)
-				if _distance(candidate, target.cell) < _distance(best, target.cell):
-					best = candidate
-			ship.cell = best
-			gap = _distance(ship.cell, target.cell)
-		if gap <= BOARD_RANGE:
-			if ship == _enemy and target == _player and not _duel_variant.is_empty():
+		var moving:bool = move[0]!=Tactics.key(ship.cell)
+		var dest:Vector2i = ship.cell
+		for f in move[1]:
+			if moving: dest=Tactics.step(dest,f)
+		if Tactics.key(dest)!=move[0] or (moving and _occupied_except(ship).has(dest)): continue
+		for f in move[1]:
+			actor.momentum=0 if moving and f!=actor.face else mini(100,actor.momentum+ai.turning)
+			actor.face=f
+		if moving: _dice.advance(Damage.STEP_DRAWS*move[1].size())
+		ship.cell=dest
+		if not (int(ai.mask.get(move[0],0))&128): continue
+		var attack := Tactics.choose(_unit(ship),targets,int(actor.lock)-1)
+		if attack[0]==0: continue
+		var target:Dictionary = foes[attack[1]]
+		if attack[0]==2:
+			if is_same(ship,_enemy) and is_same(target,_player) and not _duel_variant.is_empty():
 				_offer_challenge()
 				return
-			_board(ship, target)
-			_log += " 敌舰发起接舷。"
-		elif gap <= _fire_range(ship) and ship.ammo > 0 and ship.guns > 0:
-			_fire(ship, target)
-			_log += " 敌舰开火。"
-		if not _alive(_player):
-			return
+			_board(ship,target)
+			_dice.advance(Damage.BOARD_END)
+			_log+=" 敌舰发起接舷。"
+		else:
+			_dice.advance(Damage.SALVO_START)
+			_fire(ship,target)
+			_dice.advance(Damage.SALVO_END)
+			_log+=" 敌舰开火。"
+		if not _alive(_player) or not _alive(_enemy): return
 
 
 func _offer_challenge() -> void:
@@ -487,48 +640,68 @@ func take_fx_events() -> Array[Dictionary]:
 func _fire(attacker: Dictionary, defender: Dictionary) -> void:
 	attacker.ammo -= 1
 	VoyageMusic.sfx("cannon")
-	@warning_ignore("integer_division")
-	var power := int(Battery.CANNONS.get(attacker.get("gun_kind", ""), {}).get("power", 14))
-	var damage := maxi(1, mini(attacker.guns, attacker.crew) * power / 56)
-	defender.hull = maxi(0, defender.hull - damage)
+	var target := _unit(defender)
+	# Enemy actions follow the counter increment in _finish_turn.
+	var guard := (_turn-1) in [1,2,3] and str(_player.type)=="variant_it_2" and _alive(_player) and _fleet(true).has(defender)
+	_dice.fire(_unit(attacker),target,_distance(attacker.cell,defender.cell),guard)
+	var damaged := _station(defender)
+	damaged.hull_loss+=maxi(0,int(defender.hull_max)-int(target.hull_max))
+	damaged.rudder_loss+=maxi(0,int(damaged.rudder)-int(target.rudder))
+	damaged.speed_loss+=maxi(0,int(damaged.speed)-int(target.speed))
+	defender.hull=target.hull
+	defender.hull_max=target.hull_max
+	defender.crew=target.crew
+	var station := _station(defender)
+	station.rudder=target.rudder
+	station.speed=target.speed
 	if attacker.has("cell"):
 		fx_events.append({"kind": "muzzle", "cell": attacker.cell})
 	if defender.has("cell"):
 		fx_events.append({"kind": "sinking" if defender.hull <= 0 else "splash", "cell": defender.cell})
-	# The battery damages hulls. Crew casualties are resolved during boarding.
 
 
-@warning_ignore("integer_division")
 func _board(attacker: Dictionary, defender: Dictionary) -> void:
-	var strength := maxi(1, attacker.crew / 2)
-	defender.crew = maxi(0, defender.crew - strength)
-	if defender.crew > 0:
-		attacker.crew = maxi(0, attacker.crew - maxi(1, defender.crew / 4))
+	var first := _unit(attacker)
+	var second := _unit(defender)
+	var guarded:bool=_player.type=="golden_horn" and _alive(_player)
+	_dice.board(first,second,guarded and _fleet(true).has(attacker),guarded and _fleet(true).has(defender))
+	attacker.crew=first.crew
+	defender.crew=second.crew
 
 
 func claim_settlement(accept := Callable()) -> Dictionary:
 	if _result.is_empty() or _settlement_claimed:
 		return {}
-	var defeated := _fleet(false).duplicate(true) if _result == "win" else []
+	var taken := _result=="win" and _resolution!="enemy_escaped"
+	var defeated := _fleet(false).duplicate(true) if taken else []
 	var captures: Array[Dictionary] = []
 	for ship: Dictionary in defeated:
-		if ship.hull > 0 and (ship.crew == 0 or _resolution == "surrender"):
+		if ship.hull > 0 and not ship.get("escaped",false) and (ship.crew == 0 or _resolution == "surrender"):
 			captures.append(_serialize_ship(ship))
 	@warning_ignore("integer_division")
 	var settlement_experience := _settlement_power / 5 if _result == "win" else 0
+	var wear := {}
+	for vessel in _fleet(true):
+		var row:=_station(vessel)
+		var loss:={}
+		for k in WEAR: loss[k]=row[k]
+		wear[vessel.get("id","flagship")]=loss
 	var settlement := {
+		"wear":wear,
 		"result": _result, "resolution": _resolution,
 		"enemy_hulls": _fleet(false).map(func(ship): return int(ship.hull)),
 		"enemy_crews": _fleet(false).map(func(ship): return int(ship.crew)),
 		"player_fleet": _serialize_fleet(_fleet(true)), "defeated_fleet": _serialize_fleet(defeated),
-		"captured_ships": captures, "gold": _gold if _result == "win" else 0,
-		"piracy_fame": _piracy_fame if _result == "win" else 0,
+		"captured_ships": captures, "gold": _gold if taken else 0,
+		"loot_item":_loot_item if taken and _enemy.hull>0 else 255,
+		"piracy_fame": _piracy_fame if _result=="win" else 0,
+		"attack_awards": _attack_awards.duplicate(), "escort_awards":_escort_awards.duplicate(true),
 		"combat_experience": _combat_experience + settlement_experience,
+		"settlement_experience": settlement_experience,
 	}
 	if _result == "win" and _fleet_mode:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = _duel_seed
-		settlement.diplomacy_rolls = Vector3i(rng.randi_range(0, 4), rng.randi_range(0, 4), rng.randi_range(0, 4))
+		var rng := Damage.new(_dice.state)
+		settlement.diplomacy_rolls = Vector3i(rng.roll(5),rng.roll(5),rng.roll(5))
 	if not accept.is_null() and not accept.call(settlement):
 		return {}
 	_settlement_claimed = true
@@ -547,7 +720,10 @@ func resume_enemy_ships(hulls: Array, crews: Array) -> void:
 
 func _award_attack_experience(target: Dictionary) -> void:
 	var points := 20 if _alive(target) else 20 * int(target.hull_max)
-	_combat_experience = mini(65535, _combat_experience + points)
+	var credited := mini(points,65535 - _combat_experience)
+	if credited <= 0: return
+	_attack_awards.append(credited)
+	_combat_experience += credited
 
 
 func _enemy_hull_total() -> int:
@@ -564,15 +740,17 @@ func save_state() -> Dictionary:
 		"challenge": _challenge, "duel_score": _duel_score, "weapon": _weapon,
 		"duel_seed": _duel_seed, "resolution": _resolution,
 		"settlement_claimed": _settlement_claimed,
+		"attack_awards": _attack_awards.duplicate(), "escort_awards":_escort_awards.duplicate(true),
 		"combat_experience": _combat_experience, "duel_combat_level": _opponent_level,
 		"settlement_power": _settlement_power,
+		"formation":{"ships":_combatants.duplicate(true),"wind":_wind,"force":_force,"rng":_dice.state},
 	}
 	if _fleet_mode:
 		state.merge({"mode": "fleet", "player_escorts": _serialize_fleet(_player_escorts),
 			"enemy_escorts": _serialize_fleet(_enemy_escorts), "active_ship": _active_ship,
 			"duel_variant": _duel_variant, "duel_attributes": _duel_attributes.duplicate(),
 			"duel_enemy": _duel_enemy.duplicate(), "duel_rules": _duel_rules.duplicate(), "win_by_flagship": _win_by_flagship,
-			"piracy_fame": _piracy_fame, "gold": _gold})
+			"piracy_fame": _piracy_fame, "gold": _gold, "loot_item":_loot_item})
 	elif not _duel_attributes.is_empty():
 		state.duel_attributes = _duel_attributes.duplicate()
 	if _sunset_clock >= 0:
@@ -611,9 +789,10 @@ func restore_state(data: Dictionary) -> bool:
 		return false
 	var occupied := {}
 	for ship: Dictionary in [player, enemy] + player_escorts + enemy_escorts:
-		if not fleet_mode or ship.hull > 0:
+		if not fleet_mode or (ship.hull > 0 and not ship.get("escaped",false)):
 			if occupied.has(ship.cell): return false
 			occupied[ship.cell] = true
+	if player.has("escaped") or enemy.has("escaped") or player_escorts.any(func(unit):return unit.has("escaped")): return false
 	var reason: Variant = data.get("resolution", "")
 	var clock: Variant = data.get("battle_clock", -1)
 	var sunset: Variant = data.get("sunset_clock", -1)
@@ -626,13 +805,14 @@ func restore_state(data: Dictionary) -> bool:
 	var reasons := ["", "surrender", "duel_loss"]
 	if sunset >= 0: reasons.append("sunset")
 	if fleet_mode:
-		reasons.append_array(["escaped", "fleet_defeated", "flagship_sunk", "flagship_boarded"])
+		reasons.append_array(["escaped", "enemy_escaped", "fleet_defeated", "flagship_sunk", "flagship_boarded"])
 	if reason not in reasons or not _valid_integer(duel_seed, -1, 0xffffffff):
 		return false
 	if (result == "draw") != (reason == "sunset") or (result == "draw" and clock < sunset):
 		return false
 	var player_lost: bool = player.hull <= 0 or player.crew <= 0 or reason == "duel_loss"
-	var enemy_lost: bool = not ([enemy] + enemy_escorts).any(_alive) or reason == "surrender"
+	if reason=="enemy_escaped" and not _at_edge(enemy.cell): return false
+	var enemy_lost: bool = not player_lost and (not _alive(enemy) or reason in ["surrender","enemy_escaped"])
 	if (result == "loss") != player_lost or (result == "win") != enemy_lost:
 		return false
 	if result == "retreat" and not _at_edge(player.cell):
@@ -662,6 +842,8 @@ func restore_state(data: Dictionary) -> bool:
 	var win_by_flagship: Variant = data.get("win_by_flagship", false) if fleet_mode else false
 	var piracy_fame: Variant = data.get("piracy_fame") if fleet_mode else 0
 	var gold: Variant = data.get("gold") if fleet_mode else 0
+	var loot:Variant=data.get("loot_item",255)
+	if loot!=255 and not _valid_integer(loot,50,69):return false
 	if not _valid_integer(active_ship, 0, player_escorts.size()) or variant not in ["", "antonio", "catalina", "rudolf", "hayreddin", "generic"]:
 		return false
 	if (challenged or data.has("duel")) and variant == "":
@@ -682,6 +864,15 @@ func restore_state(data: Dictionary) -> bool:
 	var settlement_power = data.get("settlement_power", -1)
 	if not _valid_integer(opponent_level, 0, 100) or not _valid_integer(combat_experience, 0, 65535) or not _valid_integer(settlement_power, -1, MAX_TRACKED):
 		return false
+	var awards: Variant = data.get("attack_awards", [])
+	if not awards is Array or awards.size() > 3277: return false
+	var checked: Array[int] = []
+	var total := 0
+	for award in awards:
+		if not _valid_integer(award,1,65535): return false
+		total += int(award)
+		if total > int(combat_experience): return false
+		checked.append(int(award))
 	var restored_duel: Duel
 	if data.has("duel"):
 		if pending or challenged or not data.duel is Dictionary:
@@ -689,6 +880,16 @@ func restore_state(data: Dictionary) -> bool:
 		restored_duel = Duel.new(0, {}, variant, 100, enemy_attributes, duel_rules)
 		if not restored_duel.restore_state(data.duel) or not restored_duel.snapshot().result.is_empty() or restored_duel.snapshot().opponent_name != variant:
 			return false
+	var wing_xp:Variant=data.get("escort_awards",{})
+	if not wing_xp is Dictionary or wing_xp.size()>player_escorts.size(): return false
+	var escort_ids := player_escorts.map(func(ship): return ship.id)
+	for id in wing_xp:
+		if not id in escort_ids or not wing_xp[id] is Array or wing_xp[id].size()>MAX_TRACKED: return false
+		for points in wing_xp[id]:
+			if not _valid_integer(points,1,65535): return false
+	if data.has("formation"):
+		if not data.formation is Dictionary or not _restore_formation(data.formation,2+player_escorts.size()+enemy_escorts.size()): return false
+	_escort_awards=wing_xp.duplicate(true)
 	_player = player
 	_enemy = enemy
 	_turn = int(data.turn)
@@ -710,6 +911,7 @@ func restore_state(data: Dictionary) -> bool:
 	_duel_variant = variant
 	_opponent_level = int(opponent_level)
 	_combat_experience = int(combat_experience)
+	_attack_awards = checked
 	_settlement_power = int(settlement_power) if settlement_power >= 0 else mini(MAX_TRACKED, _enemy_hull_total())
 	_duel_attributes = _validated_duel_attributes(attributes)
 	_duel_enemy = _validated_duel_attributes(enemy_attributes)
@@ -717,17 +919,19 @@ func restore_state(data: Dictionary) -> bool:
 	_win_by_flagship = win_by_flagship
 	_piracy_fame = int(piracy_fame)
 	_gold = int(gold)
+	_loot_item=int(loot)
 	_settlement_claimed = data.get("settlement_claimed", false)
 	_battle_clock = int(clock)
 	_sunset_clock = int(sunset)
 	_clock_per_turn = int(clock_step)
+	if not data.has("formation"): _deploy(data)
 	return true
 
 
 func _expected_fleet_resolution(result: String, reason: String, player: Dictionary) -> String:
 	match result:
 		"win":
-			return "surrender" if reason == "surrender" else "fleet_defeated"
+			return reason if reason in ["surrender","enemy_escaped"] else "fleet_defeated"
 		"loss":
 			if reason == "duel_loss":
 				return reason
@@ -765,6 +969,9 @@ static func _restore_ship(data: Variant) -> Dictionary:
 		if not _valid_integer(data.get(field), 0, MAX_TRACKED):
 			return {}
 		ship[field] = int(data[field])
+	if data.has("escaped"):
+		if data.escaped!=true or not (ship.cell.x in [0,31] or ship.cell.y in [0,30]): return {}
+		ship.escaped=true
 	var crew_max: Variant = data.get("crew_max", maxi(1, ship.crew))
 	if not _valid_integer(crew_max, maxi(1, ship.crew), MAX_TRACKED):
 		return {}
@@ -814,7 +1021,7 @@ func _sail(start: Vector2i, direction: Vector2i, steps: int, occupied: Vector2i)
 func _sail_around(start: Vector2i, direction: Vector2i, steps: int, occupied: Dictionary) -> Vector2i:
 	var destination := start
 	for step in steps:
-		var next := destination + direction
+		var next := Tactics.step(destination,DIRECTIONS.values().find(direction))
 		if not _on_board(next) or occupied.has(next):
 			break
 		destination = next
@@ -822,8 +1029,7 @@ func _sail_around(start: Vector2i, direction: Vector2i, steps: int, occupied: Di
 
 
 func _distance(a: Vector2i, b: Vector2i) -> int:
-	var delta := a - b
-	return maxi(maxi(absi(delta.x), absi(delta.y)), absi(delta.x + delta.y))
+	return Tactics.distance(a,b)
 
 
 func _on_board(cell: Vector2i) -> bool:

@@ -1,0 +1,148 @@
+[
+ {
+  "frame": 6529,
+  "draw_frame": 6482,
+  "tick": 16,
+  "seed": 1130348251,
+  "after": 340602232,
+  "cost": 2,
+  "slot": 1,
+  "port": 2,
+  "valid": true
+ },
+ {
+  "frame": 12717,
+  "draw_frame": 12717,
+  "tick": 18,
+  "seed": 1645823893,
+  "after": 2865828010,
+  "cost": 3,
+  "slot": 2,
+  "port": 2,
+  "valid": true
+ },
+ {
+  "frame": 23288,
+  "draw_frame": 23288,
+  "tick": 21,
+  "seed": 3666093181,
+  "after": 1125109618,
+  "cost": 2,
+  "slot": 4,
+  "port": 2,
+  "valid": true
+ },
+ {
+  "frame": 27495,
+  "draw_frame": 27447,
+  "tick": 23,
+  "seed": 277287596,
+  "after": 1312525173,
+  "cost": 3,
+  "slot": 1,
+  "port": 2,
+  "valid": true
+ },
+ {
+  "frame": 31654,
+  "draw_frame": 31654,
+  "tick": 26,
+  "seed": 890572219,
+  "after": 499647192,
+  "cost": 2,
+  "slot": 3,
+  "port": 2,
+  "valid": true
+ },
+ {
+  "frame": 36144,
+  "draw_frame": 36144,
+  "tick": 28,
+  "seed": 2792204401,
+  "after": 1047090774,
+  "cost": 3,
+  "slot": 8,
+  "port": 2,
+  "valid": true
+ },
+ {
+  "frame": 44440,
+  "draw_frame": 44440,
+  "tick": 31,
+  "seed": 1048172548,
+  "after": 3502924269,
+  "cost": 1,
+  "slot": 2,
+  "port": 2,
+  "valid": true
+ },
+ {
+  "frame": 50121,
+  "draw_frame": 50074,
+  "tick": 32,
+  "seed": 3985003879,
+  "after": 1155657492,
+  "cost": 3,
+  "slot": 1,
+  "port": 2,
+  "valid": true
+ },
+ {
+  "frame": 57861,
+  "draw_frame": 57861,
+  "tick": 35,
+  "seed": 419335331,
+  "after": 1548598176,
+  "cost": 2,
+  "slot": 3,
+  "port": 2,
+  "valid": true
+ },
+ {
+  "frame": 61170,
+  "draw_frame": 61170,
+  "tick": 2,
+  "seed": 1970593468,
+  "after": 2684898885,
+  "cost": 2,
+  "slot": 3,
+  "port": 2,
+  "valid": true
+ },
+ {
+  "frame": 63485,
+  "draw_frame": 63438,
+  "tick": 4,
+  "seed": 597540636,
+  "after": 638392101,
+  "cost": 1,
+  "slot": 1
+ },
+ {
+  "frame": 65959,
+  "draw_frame": 65959,
+  "tick": 5,
+  "seed": 3899785225,
+  "after": 75690510,
+  "cost": 3,
+  "slot": 4
+ },
+ {
+  "frame": 69551,
+  "draw_frame": 69551,
+  "tick": 16,
+  "seed": 1285400082,
+  "after": 2879742435,
+  "cost": 2,
+  "slot": 8
+ },
+ {
+  "frame": 72387,
+  "draw_frame": 72387,
+  "tick": 18,
+  "seed": 2060315343,
+  "after": 844250204,
+  "cost": 1,
+  "slot": 2
+ }
+]

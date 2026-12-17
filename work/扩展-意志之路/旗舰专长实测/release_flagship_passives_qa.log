@@ -1,0 +1,11 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+CORAL_OK 133 -> 107 per kind, including escorts
+WIND_OK variant_pt_1 angles=24 home_improvements=0
+WIND_OK variant_ming_1 angles=32 home_improvements=0
+WIND_OK variant_jp_3 angles=24 home_improvements=21
+ECHO_OK same draw after save, damage / signal / damage
+CONTRACT_OK freight, mileage, return, 20 hull descriptions
+DETACHMENT_OK variant_jp_3 speed 34 -> 36 fee 24 -> 24
+DETACHMENT_OK variant_nl_2 speed 32 -> 32 fee 24 -> 20
+FLAGSHIP_PASSIVES_FINISHED

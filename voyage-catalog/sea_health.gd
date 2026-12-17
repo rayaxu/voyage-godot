@@ -2,10 +2,14 @@ extends RefCounted
 
 var rats := false
 var scurvy := false
+# Transient, per voyage. Loading an existing condition must not repeat the alarm.
+var notice := ""
 
 
 @warning_ignore("integer_division")
 func advance_day(day: int, luck: int, navigation_level: int, cat: bool, roll: Callable) -> void:
+	# $30FF6 increments the voyage byte before $30D98 checks both hazards.
+	day &= 0xff
 	if not rats and not cat and day > 30 and roll.call(2 + navigation_level / 5) == 0:
 		rats = roll.call(105) > luck
 	if not scurvy and day > 60:

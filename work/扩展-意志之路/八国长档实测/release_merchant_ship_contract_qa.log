@@ -1,0 +1,9 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+FULL_BILL { "serial": 1, "from": 1, "counter": 0, "model": "light_galley", "wood": "teak", "paid": 66001210, "days": 33, "finished": 0, "hull": 1120, "shipping": 66000000, "service": 90, "retained": 0, "total": 66001210, "bank": 42123567, "cash": 23877643, "pending": 0, "waiver": false, "can_settle": true }
+FULL_BILL { "serial": 1, "from": 1, "counter": 0, "model": "light_galley", "wood": "teak", "paid": 66001120, "days": 33, "finished": 0, "hull": 1120, "shipping": 66000000, "service": 0, "retained": 0, "total": 66001120, "bank": 42123567, "cash": 23877553, "pending": 0, "waiver": true, "can_settle": true }
+PARTIAL_BILL { "serial": 1, "from": 27, "counter": 0, "model": "light_galley", "wood": "teak", "paid": 1480, "days": 33, "finished": 1, "hull": 1086, "shipping": 360, "service": 0, "retained": 34, "total": 1446, "bank": 101, "cash": 1345, "pending": 0, "waiver": false, "can_settle": true }
+CAP_BILL { "serial": 1, "from": 1, "counter": 0, "model": "light_galley", "wood": "teak", "paid": 1450, "days": 33, "finished": 0, "hull": 1120, "shipping": 240, "service": 90, "retained": 0, "total": 1450, "bank": 5, "cash": 10, "pending": 1435, "waiver": false, "can_settle": true }
+CAP_BILL { "serial": 1, "from": 1, "counter": 0, "model": "light_galley", "wood": "teak", "paid": 1450, "days": 33, "finished": 0, "hull": 1120, "shipping": 240, "service": 90, "retained": 0, "total": 1450, "bank": 0, "cash": 10, "pending": 1440, "waiver": false, "can_settle": true }
+NO_REFUND_IN_TRANSIT_OR_LEGACY
+SHIP_REFUND_OK

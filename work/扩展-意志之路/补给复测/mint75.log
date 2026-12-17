@@ -1,0 +1,477 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+SESSION sample 129207 answer 0
+FROM_TITLE ming 李光缙
+ming 0.16 port_94 94 port [240, 240, 20, 100] 3600 0.0 START
+PLAY ming_m0 一　空船回泉州
+ming 0.16 port_94 94 port [240, 240, 20, 100] 3600 1.0 STAGE m0
+ming 0.16 port_94 94 port [240, 240, 20, 100] 3600 1.0 WALK (24, 23) to (19, 14) 泉州 · 道具店
+ming 0.16 port_94_room 94 port [240, 240, 20, 100] 3600 1.0 ARRIVED slot 9
+ming 0.16 port_94_room 94 port [240, 240, 20, 100] 3600 1.0 STEP IN [true, false, false, (7.0, 10.0), "up"]
+ming 0.16 port_94_room 94 port [240, 240, 20, 100] 3600 1.0 DESK [true, true, true, (7.0, 7.0), "up"]
+ming 0.16 port_94_room 94 port [240, 240, 20, 100] 2600 1.0 OUTFIT ["圣香油", 1000, 1]
+ming 0.16 port_94_room 94 port [240, 240, 20, 100] 1600 1.0 OUTFIT ["圣香油", 1000, 2]
+ming 0.18 port_94 94 port [240, 240, 20, 100] 1600 1.0 WALK (19, 14) to (16, 21) 泉州 · 交易所
+ming 0.18 port_94_room 94 port [240, 240, 20, 100] 1600 1.0 ARRIVED slot 0
+ming 0.18 port_94_room 94 port [240, 240, 20, 100] 1600 1.0 INTENT [17, 32]
+ming 0.18 port_94_room 94 port [240, 240, 20, 100] 1600 1.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+ming 0.18 port_94_room 94 port [240, 240, 20, 100] 1600 1.0 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 0.18 port_94_room 94 port [240, 240, 20, 100] 1600 1.0 CYCLE ["生姜　24", "茶　22", "鱼肉　12", "麻布　30", "珍珠　73", "美术品　140", "陶瓷器　33", "生丝　30", "返回柜台"]
+ming 0.18 port_94_room 94 port [240, 240, 20, 100] 640 1.0 COUNTER_PAID 生丝 32 x 30 = 960
+ming 0.18 port_94_room 94 port [240, 240, 20, 100] 640 1.0 BUY 32 生丝 cost 960 expected +640
+ming 0.18 port_94_room 94 port [240, 240, 20, 100] 640 1.0 BACK 2 port_94_room
+ming 0.21 port_94 94 port [240, 240, 20, 100] 640 1.0 WALK (16, 21) to (24, 23) 泉州 · 出港所
+ming 0.21 port_94_room 94 port [240, 240, 20, 100] 640 1.0 ARRIVED slot 3
+ming 0.21 port_94_room 94 port [240, 240, 20, 100] 640 1.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+ming 0.21 port_94_room 94 port [240, 240, 20, 100] 640 1.0 DESK [true, true, true, (7.0, 5.0), "up"]
+ming 0.22 sea 0 (896.0, 454.0) [219, 219, 20, 100] 640 1.0 DEPART 94 to 130 MD true stores 0
+ming 0.22 sea 0 (896.0, 454.0) [219, 219, 20, 100] 640 1.0 ROUTE 18 to (904.0, 444.0)
+ming 0.22 sea 0 (896.0, 454.0) [219, 219, 20, 100] 640 1.0 SAIL 130 left 18
+ming 0.23 sea 0 (896.4667, 454.0) [219, 219, 20, 100] 640 1.0 NOTICE SightingReport 继续
+ming 0.40 sea 0 (902.1334, 449.2167) [219, 219, 20, 100] 640 1.0 NOTICE SightingReport 继续
+ming 1.00 sea 0 (904.2, 446.9667) [198, 198, 20, 100] 640 1.0 SAIL 130 left 3
+ming 1.03 sea 0 (904.2, 444.8167) [198, 198, 20, 100] 640 1.0 NOTICE PortDockConfirm 停靠
+ming 1.04 port_130 130 port [198, 198, 20, 100] 640 1.0 DOCK 130 frames 234 ticks 30
+FIGHT ming1 4 moves win pad inputs 34
+ming 1.04 port_130 130 port [198, 198, 20, 100] 640 1.0 DECIDE m1 0 截住冒牌巡船
+PLAY ming_m1 一　空船回泉州
+ming 1.04 port_130 130 port [198, 198, 20, 100] 640 2.0 STAGE m1
+ming 1.04 port_130 130 port [198, 198, 20, 100] 640 2.0 WALK (12, 23) to (8, 17) 福州 · 交易所
+ming 1.04 port_130 130 port [198, 198, 20, 100] 640 2.0 WALK (8, 17) to (8, 17) 福州 · 交易所
+ming 1.04 port_130 130 port [198, 198, 20, 100] 640 2.0 WAIT 0 until 56
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 640 2.0 ARRIVED slot 0
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 640 2.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 640 2.0 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 2240 2.0 RECEIVED 生丝 32 x 50 = 1600
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 2240 2.0 BILL ["MDMarketDialogue", 1]
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 2240 2.0 BILL_CLOSED [true, "", 1]
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 2240 2.0 SOLD 32 units 1600 gold
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 2240 2.0 INTENT [47, 13]
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 2240 2.0 STEP IN [true, true, true, (11.0, 7.0), "up"]
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 2240 2.0 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 2240 2.0 BARGAIN ["琉球转口苏木", 132, 130, 125, 13]
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 615 2.0 COUNTER_PAID 琉球转口苏木 13 x 125 = 1625
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 615 2.0 BUY 13 琉球转口苏木 cost 1625 expected +624
+ming 1.08 port_130_room 130 port [198, 198, 20, 100] 615 2.0 BACK 2 port_130_room
+ming 1.09 port_130 130 port [198, 198, 20, 100] 615 2.0 WALK (8, 17) to (12, 23) 福州 · 出港所
+ming 1.09 port_130_room 130 port [198, 198, 20, 100] 615 2.0 ARRIVED slot 3
+ming 1.09 port_130_room 130 port [198, 198, 20, 100] 615 2.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+ming 1.09 port_130_room 130 port [198, 198, 20, 100] 615 2.0 DESK [true, true, true, (6.0, 7.0), "up"]
+ming 1.09 port_130_room 130 port [338, 338, 20, 100] 335 2.0 STORES [14, 14, 280]
+ming 1.09 port_130_room 130 port [338, 338, 20, 100] 335 2.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+ming 1.09 port_130_room 130 port [338, 338, 20, 100] 335 2.0 DESK [true, true, true, (6.0, 7.0), "up"]
+ming 1.11 sea 0 (904.2, 444.8167) [317, 317, 20, 100] 335 2.0 DEPART 130 to 94 MD true stores 280
+ming 1.11 sea 0 (904.2, 444.8167) [317, 317, 20, 100] 335 2.0 ROUTE 18 to (896.0, 454.0)
+ming 1.23 sea 0 (904.2, 452.1167) [317, 317, 20, 100] 335 2.0 NOTICE SightingReport 继续
+ming 1.38 sea 0 (896.55, 454.0167) [317, 317, 20, 100] 335 2.0 NOTICE PortDockConfirm 停靠
+ming 1.39 port_94 94 port [317, 317, 20, 100] 335 2.0 DOCK 94 frames 218 ticks 28
+ming 1.39 port_94 94 port [317, 317, 20, 100] 335 2.0 WALK (24, 23) to (9, 8) 泉州 · 公会
+ming 1.39 port_94_room 94 port [317, 317, 20, 100] 335 2.0 ARRIVED slot 6
+PLAY ming_m2 二　两本账
+ming 1.39 port_94_room 94 port [317, 317, 20, 100] 335 3.0 STAGE m2
+ming 1.41 port_94 94 port [317, 317, 20, 100] 335 3.0 WALK (9, 8) to (16, 21) 泉州 · 交易所
+ming 1.41 port_94 94 port [317, 317, 20, 100] 335 3.0 WAIT 0 until 104
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 335 3.0 ARRIVED slot 0
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 335 3.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 335 3.0 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 2584 3.0 RECEIVED 琉球转口苏木 13 x 173 = 2249
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 2584 3.0 BILL ["MDMarketDialogue", 2]
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 2584 3.0 BILL_CLOSED [true, "", 2]
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 2584 3.0 SOLD 13 units 2249 gold
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 2584 3.0 INTENT [17, 18]
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 2584 3.0 STEP IN [true, true, true, (11.0, 7.0), "up"]
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 2584 3.0 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 2080 3.0 COUNTER_PAID 生丝 18 x 28 = 504
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 2080 3.0 BUY 18 生丝 cost 504 expected +396
+ming 2.08 port_94_room 94 port [317, 317, 20, 100] 2080 3.0 BACK 2 port_94_room
+ming 2.09 port_94 94 port [317, 317, 20, 100] 2080 3.0 WALK (16, 21) to (24, 23) 泉州 · 出港所
+ming 2.09 port_94_room 94 port [317, 317, 20, 100] 2080 3.0 ARRIVED slot 3
+ming 2.09 port_94_room 94 port [317, 317, 20, 100] 2080 3.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+ming 2.09 port_94_room 94 port [317, 317, 20, 100] 2080 3.0 DESK [true, true, true, (7.0, 5.0), "up"]
+ming 2.12 sea 0 (896.55, 454.0167) [296, 296, 20, 100] 2080 3.0 DEPART 94 to 130 MD true stores 0
+ming 2.12 sea 0 (896.55, 454.0167) [296, 296, 20, 100] 2080 3.0 ROUTE 18 to (904.0, 444.0)
+ming 2.12 sea 0 (896.55, 454.0167) [296, 296, 20, 100] 2080 3.0 SAIL 130 left 18
+ming 2.42 sea 0 (904.1833, 444.9667) [296, 296, 20, 100] 2080 3.0 NOTICE PortDockConfirm 停靠
+ming 2.43 port_130 130 port [296, 296, 20, 100] 2080 3.0 DOCK 130 frames 243 ticks 31
+ming 2.43 port_130 130 port [296, 296, 20, 100] 2080 3.0 WALK (12, 23) to (22, 24) 福州 · 造船厂
+ming 2.43 port_130 130 port [296, 296, 20, 100] 2080 3.0 WAIT 2 until 152
+ming 3.08 port_130_room 130 port [296, 296, 20, 100] 2080 3.0 ARRIVED slot 2
+ming 3.08 port_130_room 130 port [296, 296, 20, 100] 2080 3.0 DECIDE m3 0 封船存证
+PLAY ming_m3 二　两本账
+ming 3.08 port_130_room 130 port [296, 296, 20, 100] 2080 4.0 STAGE m3
+ming 3.10 port_130 130 port [296, 296, 20, 100] 2080 4.0 WALK (22, 24) to (8, 17) 福州 · 交易所
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 2080 4.0 ARRIVED slot 0
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 2080 4.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 2080 4.0 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 2980 4.0 RECEIVED 生丝 18 x 50 = 900
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 2980 4.0 BILL ["MDMarketDialogue", 3]
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 2980 4.0 BILL_CLOSED [true, "", 3]
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 2980 4.0 SOLD 18 units 900 gold
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 2980 4.0 INTENT [47, 18]
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 2980 4.0 STEP IN [true, true, true, (11.0, 7.0), "up"]
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 2980 4.0 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 2980 4.0 BARGAIN ["琉球转口苏木", 135, 133, 128, 18]
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 676 4.0 COUNTER_PAID 琉球转口苏木 18 x 128 = 2304
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 676 4.0 BUY 18 琉球转口苏木 cost 2304 expected +1188
+ming 3.10 port_130_room 130 port [296, 296, 20, 100] 676 4.0 BACK 2 port_130_room
+ming 3.11 port_130 130 port [296, 296, 20, 100] 676 4.0 WALK (8, 17) to (12, 23) 福州 · 出港所
+ming 3.11 port_130_room 130 port [296, 296, 20, 100] 676 4.0 ARRIVED slot 3
+ming 3.11 port_130_room 130 port [296, 296, 20, 100] 676 4.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+ming 3.11 port_130_room 130 port [296, 296, 20, 100] 676 4.0 DESK [true, true, true, (6.0, 7.0), "up"]
+ming 3.11 port_130_room 130 port [316, 316, 20, 100] 636 4.0 STORES [2, 2, 40]
+ming 3.11 port_130_room 130 port [316, 316, 20, 100] 636 4.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+ming 3.11 port_130_room 130 port [316, 316, 20, 100] 636 4.0 DESK [true, true, true, (6.0, 7.0), "up"]
+ming 3.14 sea 0 (904.1833, 444.9667) [295, 295, 20, 100] 636 4.0 DEPART 130 to 99 MD true stores 40
+ming 3.14 sea 0 (904.1833, 444.9667) [295, 295, 20, 100] 636 4.0 ROUTE 92 to (954.0, 402.0)
+ming 3.14 sea 0 (904.1833, 444.9667) [295, 295, 20, 100] 636 4.0 SAIL 99 left 92
+ming 4.00 sea 0 (912.5167, 432.3333) [274, 274, 20, 100] 636 4.0 SAIL 99 left 73
+ming 4.02 sea 0 (912.5167, 431.3) [274, 274, 20, 100] 636 4.0 NOTICE SightingReport 继续
+ming 4.31 sea 0 (914.4833, 414.7167) [274, 274, 20, 100] 636 4.0 NOTICE SightingReport 继续
+ming 5.00 sea 0 (914.4833, 406.5833) [253, 253, 20, 100] 636 4.0 SAIL 99 left 45
+ming 6.00 sea 0 (949.2833, 406.5833) [232, 232, 20, 100] 636 4.0 SAIL 99 left 10
+ming 6.03 sea 0 (951.5333, 406.5833) [232, 232, 20, 100] 636 4.0 NOTICE SightingReport 继续
+ming 6.11 sea 0 (953.7833, 402.75) [232, 232, 20, 100] 636 4.0 NOTICE PortDockConfirm 停靠
+ming 6.12 nagasaki 99 port [232, 232, 20, 100] 636 4.0 DOCK 99 frames 1130 ticks 142
+PLAY ming_m4 三　长崎夜雨
+ming 6.12 nagasaki 99 port [232, 232, 20, 100] 636 5.0 STAGE m4
+FIGHT ming5 10 moves win pad inputs 79
+PLAY ming_m5 三　长崎夜雨
+ming 6.12 nagasaki 99 port [232, 232, 20, 100] 636 6.0 STAGE m5
+ming 6.12 nagasaki 99 port [232, 232, 20, 100] 636 6.0 WALK (4, 17) to (11, 16) 长崎 · 交易所
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 636 6.0 ARRIVED slot 0
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 636 6.0 STEP IN [true, false, false, (7.0, 10.0), "up"]
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 636 6.0 DESK [true, true, true, (3.0, 7.0), "up"]
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 4128 6.0 RECEIVED 琉球转口苏木 18 x 194 = 3492
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 4128 6.0 BILL ["MDMarketDialogue", 4]
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 4128 6.0 BILL_CLOSED [true, "", 4]
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 4128 6.0 SOLD 18 units 3492 gold
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 4128 6.0 INTENT [32, 34]
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 4128 6.0 STEP IN [true, true, true, (3.0, 7.0), "up"]
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 4128 6.0 DESK [true, true, true, (3.0, 7.0), "up"]
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 4128 6.0 CYCLE ["生姜　21", "茶　24", "鱼肉　10", "麻布　27", "珍珠　69", "白银　40", "返回柜台"]
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 2768 6.0 COUNTER_PAID 白银 34 x 40 = 1360
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 2768 6.0 BUY 34 白银 cost 1360 expected +5236
+ming 6.12 nagasaki_room 99 port [232, 232, 20, 100] 2768 6.0 BACK 2 nagasaki_room
+ming 6.13 nagasaki 99 port [232, 232, 20, 100] 2768 6.0 WALK (11, 16) to (4, 17) 长崎 · 出港所
+ming 6.13 nagasaki_room 99 port [232, 232, 20, 100] 2768 6.0 ARRIVED slot 3
+ming 6.13 nagasaki_room 99 port [232, 232, 20, 100] 2768 6.0 STEP IN [true, false, false, (6.0, 12.0), "up"]
+ming 6.13 nagasaki_room 99 port [232, 232, 20, 100] 2768 6.0 DESK [true, true, true, (7.0, 8.0), "up"]
+ming 6.14 sea 0 (954.0, 402.0) [211, 211, 20, 100] 2768 6.0 DEPART 99 to 135 MD true stores 0
+ming 6.14 sea 0 (954.0, 402.0) [211, 211, 20, 100] 2768 6.0 ROUTE 65 to (913.0, 426.0)
+ming 6.18 sea 0 (954.0, 404.6) [211, 211, 20, 92] 2768 6.0 NOTICE StormHit 使用圣香油（余 2 瓶）
+ming 7.00 sea 0 (954.0, 424.1) [190, 190, 20, 92] 2768 6.0 SAIL 135 left 44
+ming 8.00 sea 0 (926.9167, 426.05) [169, 169, 20, 92] 2768 6.0 SAIL 135 left 14
+ming 8.22 sea 0 (913.8167, 426.05) [169, 169, 20, 92] 2768 6.0 NOTICE PortDockConfirm 停靠
+ming 8.23 port_135 135 port [169, 169, 20, 92] 2768 6.0 DOCK 135 frames 834 ticks 105
+ming 8.23 port_135 135 port [169, 169, 20, 92] 2768 6.0 WALK (12, 24) to (14, 9) 宁波 · 转呈处（公会）
+ming 8.23 port_135_room 135 port [169, 169, 20, 92] 2768 6.0 ARRIVED slot 6
+ming 8.23 port_135_room 135 port [169, 169, 20, 92] 2768 6.0 DECIDE b6 0 报上姓名，改日还灯
+PLAY ming_b6 过西兴借一盏灯
+ming 8.23 port_135_room 135 port [169, 169, 20, 92] 2768 6.1 STAGE b6
+PLAY ming_m6 四　奉命观海
+ming 8.23 port_135_room 135 port [169, 169, 20, 92] 2768 7.1 STAGE m6
+ming 8.24 port_135 135 port [169, 169, 20, 92] 2768 7.1 WALK (14, 9) to (8, 13) 宁波 · 交易所
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 2768 7.1 ARRIVED slot 0
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 2768 7.1 STEP IN [true, false, false, (11.0, 12.0), "up"]
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 2768 7.1 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 9364 7.1 RECEIVED 白银 34 x 194 = 6596
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 9364 7.1 BILL ["MDMarketDialogue", 5]
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 9364 7.1 BILL_CLOSED [true, "", 5]
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 9364 7.1 SOLD 34 units 6596 gold
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 9364 7.1 INTENT [52, 42]
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 9364 7.1 STEP IN [true, true, true, (11.0, 7.0), "up"]
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 9364 7.1 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 9364 7.1 BARGAIN ["木版书", 60, 59, 57, 42]
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 6970 7.1 COUNTER_PAID 木版书 42 x 57 = 2394
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 6970 7.1 BUY 42 木版书 cost 2394 expected +546
+ming 8.24 port_135_room 135 port [169, 169, 20, 92] 6970 7.1 BACK 2 port_135_room
+ming 8.27 port_135 135 port [169, 169, 20, 92] 6970 7.1 WALK (8, 13) to (12, 24) 宁波 · 出港所
+ming 8.27 port_135_room 135 port [169, 169, 20, 92] 6970 7.1 ARRIVED slot 3
+ming 8.27 port_135_room 135 port [169, 169, 20, 92] 6970 7.1 STEP IN [true, false, false, (6.0, 10.0), "up"]
+ming 8.27 port_135_room 135 port [169, 169, 20, 92] 6970 7.1 DESK [true, true, true, (6.0, 7.0), "up"]
+ming 8.27 port_135_room 135 port [199, 199, 20, 92] 6913 7.1 STORES [3, 3, 57]
+ming 8.27 port_135_room 135 port [199, 199, 20, 92] 6913 7.1 STEP IN [true, true, true, (6.0, 7.0), "up"]
+ming 8.27 port_135_room 135 port [199, 199, 20, 92] 6913 7.1 DESK [true, true, true, (6.0, 7.0), "up"]
+ming 8.29 sea 0 (913.0, 426.0) [178, 178, 20, 92] 6913 7.1 DEPART 135 to 136 MD true stores 57
+ming 8.29 sea 0 (913.0, 426.0) [178, 178, 20, 92] 6913 7.1 ROUTE 30 to (907.0, 404.0)
+ming 9.00 sea 0 (914.0333, 417.6167) [157, 157, 20, 92] 6913 7.1 SAIL 136 left 21
+ming 9.29 sea 0 (912.6833, 404.9833) [157, 157, 20, 92] 6913 7.1 NOTICE SightingReport 继续
+ming 9.40 sea 0 (907.7333, 404.9833) [157, 157, 20, 92] 6913 7.1 NOTICE SightingReport 继续
+ming 9.40 sea 0 (907.7333, 404.9833) [157, 157, 20, 92] 6913 7.1 NOTICE PortDockConfirm 停靠
+ming 9.41 port_136 136 port [157, 157, 20, 92] 6913 7.1 DOCK 136 frames 474 ticks 60
+ming 9.41 port_136 136 port [157, 157, 20, 92] 6913 7.1 WALK (16, 24) to (10, 10) 应天 · 官署（公会）
+ming 9.41 port_136 136 port [157, 157, 20, 92] 6913 7.1 WAIT 6 until 488
+ming 10.08 port_136_room 136 port [157, 157, 20, 92] 6913 7.1 ARRIVED slot 6
+ming 10.08 port_136_room 136 port [157, 157, 20, 92] 6913 7.1 DECIDE b7 0 答应逢船便寄信
+PLAY ming_b7 灯又回到她手里
+ming 10.08 port_136_room 136 port [157, 157, 20, 92] 6913 7.2 STAGE b7
+PLAY ming_m7 四　奉命观海
+ming 10.08 port_136_room 136 port [157, 157, 20, 92] 6913 8.2 STAGE m7
+ming 10.10 port_136 136 port [157, 157, 20, 92] 6913 8.2 WALK (10, 10) to (17, 16) 应天 · 交易所
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 6913 8.2 ARRIVED slot 0
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 6913 8.2 STEP IN [true, false, false, (11.0, 12.0), "up"]
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 6913 8.2 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 9853 8.2 RECEIVED 木版书 42 x 70 = 2940
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 9853 8.2 BILL ["MDMarketDialogue", 6]
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 9853 8.2 BILL_CLOSED [true, "", 6]
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 9853 8.2 SOLD 42 units 2940 gold
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 9853 8.2 INTENT [53, 42]
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 9853 8.2 STEP IN [true, true, true, (11.0, 7.0), "up"]
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 9853 8.2 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 5149 8.2 COUNTER_PAID 云锦 42 x 112 = 4704
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 5149 8.2 BUY 42 云锦 cost 4704 expected +756
+ming 10.10 port_136_room 136 port [157, 157, 20, 92] 5149 8.2 BACK 2 port_136_room
+ming 10.13 port_136 136 port [157, 157, 20, 92] 5149 8.2 WALK (17, 16) to (16, 24) 应天 · 出港所
+ming 10.13 port_136_room 136 port [157, 157, 20, 92] 5149 8.2 ARRIVED slot 3
+ming 10.13 port_136_room 136 port [157, 157, 20, 92] 5149 8.2 STEP IN [true, false, false, (6.0, 10.0), "up"]
+ming 10.13 port_136_room 136 port [157, 157, 20, 92] 5149 8.2 DESK [true, true, true, (6.0, 7.0), "up"]
+ming 10.13 port_136_room 136 port [197, 197, 20, 92] 5073 8.2 STORES [4, 4, 76]
+ming 10.13 port_136_room 136 port [197, 197, 20, 92] 5073 8.2 STEP IN [true, true, true, (6.0, 7.0), "up"]
+ming 10.13 port_136_room 136 port [197, 197, 20, 92] 5073 8.2 DESK [true, true, true, (6.0, 7.0), "up"]
+ming 10.16 sea 0 (907.7333, 404.9833) [176, 176, 20, 92] 5073 8.2 DEPART 136 to 94 MD true stores 76
+ming 10.16 sea 0 (907.7333, 404.9833) [176, 176, 20, 92] 5073 8.2 ROUTE 75 to (896.0, 454.0)
+ming 10.16 sea 0 (907.7333, 404.9833) [176, 176, 20, 92] 5073 8.2 SAIL 94 left 75
+ming 11.00 sea 0 (914.2333, 416.5333) [155, 155, 20, 92] 5073 8.2 SAIL 94 left 57
+ming 12.00 sea 0 (914.2333, 441.7333) [134, 134, 20, 92] 5073 8.2 SAIL 94 left 31
+ming 13.00 sea 0 (899.6833, 454.3) [113, 113, 20, 92] 5073 8.2 SAIL 94 left 4
+ming 13.04 sea 0 (896.8834, 454.3) [113, 113, 20, 92] 5073 8.2 NOTICE PortDockConfirm 停靠
+ming 13.05 port_94 94 port [113, 113, 20, 92] 5073 8.2 DOCK 94 frames 1060 ticks 133
+ming 13.05 port_94 94 port [113, 113, 20, 92] 5073 8.2 WALK (24, 23) to (16, 21) 泉州 · 交易所
+ming 13.05 port_94 94 port [113, 113, 20, 92] 5073 8.2 WAIT 0 until 632
+ming 13.08 port_94_room 94 port [113, 113, 20, 92] 5073 8.2 ARRIVED slot 0
+ming 13.08 port_94_room 94 port [113, 113, 20, 92] 5073 8.2 STEP IN [true, false, false, (11.0, 12.0), "up"]
+ming 13.08 port_94_room 94 port [113, 113, 20, 92] 5073 8.2 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 13.08 port_94_room 94 port [113, 113, 20, 92] 10533 8.2 RECEIVED 云锦 42 x 130 = 5460
+ming 13.08 port_94_room 94 port [113, 113, 20, 92] 10533 8.2 BILL ["MDMarketDialogue", 7]
+ming 13.08 port_94_room 94 port [113, 113, 20, 92] 10533 8.2 BILL_CLOSED [true, "", 7]
+ming 13.08 port_94_room 94 port [113, 113, 20, 92] 10533 8.2 SOLD 42 units 5460 gold
+ming 13.08 port_94_room 94 port [113, 113, 20, 92] 10533 8.2 BACK 2 port_94_room
+ming 13.10 port_94 94 port [113, 113, 20, 92] 10533 8.2 WALK (16, 21) to (19, 14) 泉州 · 道具店
+ming 13.10 port_94 94 port [113, 113, 20, 92] 10533 8.2 WAIT 9 until 640
+ming 13.16 port_94_room 94 port [113, 113, 20, 92] 10533 8.2 ARRIVED slot 9
+ming 13.16 port_94_room 94 port [113, 113, 20, 92] 10533 8.2 STEP IN [true, false, false, (7.0, 10.0), "up"]
+ming 13.16 port_94_room 94 port [113, 113, 20, 92] 10533 8.2 DESK [true, true, true, (7.0, 7.0), "up"]
+ming 13.16 port_94_room 94 port [113, 113, 20, 92] 9533 8.2 OUTFIT ["圣香油", 1000, 2]
+ming 13.16 port_94_room 94 port [113, 113, 20, 92] 8533 8.2 OUTFIT ["圣香油", 1000, 3]
+ming 13.16 port_94_room 94 port [113, 113, 20, 92] 7533 8.2 OUTFIT ["圣香油", 1000, 4]
+ming 13.16 port_94_room 94 port [113, 113, 20, 92] 6533 8.2 OUTFIT ["圣香油", 1000, 5]
+ming 13.19 port_94 94 port [113, 113, 20, 92] 6533 8.2 WALK (19, 14) to (16, 21) 泉州 · 交易所
+ming 13.19 port_94_room 94 port [113, 113, 20, 92] 6533 8.2 ARRIVED slot 0
+ming 13.19 port_94_room 94 port [113, 113, 20, 92] 6533 8.2 INTENT [17, 42]
+ming 13.19 port_94_room 94 port [113, 113, 20, 92] 6533 8.2 STEP IN [true, false, false, (11.0, 12.0), "up"]
+ming 13.19 port_94_room 94 port [113, 113, 20, 92] 6533 8.2 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 13.19 port_94_room 94 port [113, 113, 20, 92] 5357 8.2 COUNTER_PAID 生丝 42 x 28 = 1176
+ming 13.19 port_94_room 94 port [113, 113, 20, 92] 5357 8.2 BUY 42 生丝 cost 1176 expected +924
+ming 13.19 port_94_room 94 port [113, 113, 20, 92] 5357 8.2 BACK 2 port_94_room
+ming 13.22 port_94 94 port [113, 113, 20, 92] 5357 8.2 WALK (16, 21) to (24, 23) 泉州 · 出港所
+ming 13.22 port_94_room 94 port [113, 113, 20, 92] 5357 8.2 ARRIVED slot 3
+ming 13.22 port_94_room 94 port [113, 113, 20, 92] 5357 8.2 STEP IN [true, false, false, (6.0, 10.0), "up"]
+ming 13.22 port_94_room 94 port [113, 113, 20, 92] 5357 8.2 DESK [true, true, true, (7.0, 5.0), "up"]
+ming 13.22 port_94_room 94 port [193, 193, 20, 92] 5205 8.2 STORES [8, 8, 152]
+ming 13.22 port_94_room 94 port [193, 193, 20, 92] 5205 8.2 STEP IN [true, true, true, (7.0, 5.0), "up"]
+ming 13.22 port_94_room 94 port [193, 193, 20, 92] 5205 8.2 DESK [true, true, true, (7.0, 5.0), "up"]
+ming 13.23 sea 0 (896.8834, 454.3) [172, 172, 20, 92] 5205 8.2 DEPART 94 to 95 MD true stores 152
+ming 13.23 sea 0 (896.8834, 454.3) [172, 172, 20, 92] 5205 8.2 ROUTE 58 to (864.0, 474.0)
+ming 14.00 sea 0 (896.8834, 467.2) [151, 151, 20, 92] 5205 8.2 SAIL 95 left 46
+ming 14.30 sea 0 (885.55, 474.0167) [151, 151, 20, 92] 5205 8.2 NOTICE SightingReport 继续
+ming 15.00 sea 0 (875.95, 474.0167) [130, 130, 20, 92] 5205 8.2 SAIL 95 left 18
+ming 15.25 sea 0 (865.8834, 476.6333) [130, 130, 20, 92] 5205 8.2 NOTICE SightingReport 继续
+ming 15.31 sea 0 (864.85, 474.6333) [130, 130, 20, 92] 5205 8.2 NOTICE PortDockConfirm 停靠
+ming 15.32 port_95 95 port [130, 130, 20, 92] 5205 8.2 DOCK 95 frames 834 ticks 105
+ming 15.32 port_95 95 port [130, 130, 20, 92] 5205 8.2 WALK (27, 21) to (19, 21) 澳门 · 交易所
+ming 15.32 port_95_room 95 port [130, 130, 20, 92] 5205 8.2 ARRIVED slot 0
+ming 15.32 port_95_room 95 port [130, 130, 20, 92] 5205 8.2 STEP IN [true, false, false, (11.0, 12.0), "up"]
+ming 15.32 port_95_room 95 port [130, 130, 20, 92] 5205 8.2 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 15.32 port_95_room 95 port [130, 130, 20, 92] 7389 8.2 RECEIVED 生丝 42 x 52 = 2184
+ming 15.32 port_95_room 95 port [130, 130, 20, 92] 7389 8.2 BILL ["MDMarketDialogue", 8]
+ming 15.32 port_95_room 95 port [130, 130, 20, 92] 7389 8.2 BILL_CLOSED [true, "", 8]
+ming 15.32 port_95_room 95 port [130, 130, 20, 92] 7389 8.2 SOLD 42 units 2184 gold
+ming 15.32 port_95_room 95 port [130, 130, 20, 92] 7389 8.2 BACK 2 port_95_room
+ming 15.35 port_95 95 port [130, 130, 20, 92] 7389 8.2 WALK (19, 21) to (27, 21) 澳门 · 出港所
+ming 15.35 port_95_room 95 port [130, 130, 20, 92] 7389 8.2 ARRIVED slot 3
+ming 15.35 port_95_room 95 port [130, 130, 20, 92] 7389 8.2 STEP IN [true, false, false, (6.0, 10.0), "up"]
+ming 15.35 port_95_room 95 port [130, 130, 20, 92] 7389 8.2 DESK [true, true, true, (7.0, 5.0), "up"]
+ming 15.35 port_95_room 95 port [400, 400, 20, 92] 6876 8.2 STORES [27, 27, 513]
+ming 15.35 port_95_room 95 port [400, 400, 20, 92] 6876 8.2 STEP IN [true, true, true, (7.0, 5.0), "up"]
+ming 15.35 port_95_room 95 port [400, 400, 20, 92] 6876 8.2 DESK [true, true, true, (7.0, 5.0), "up"]
+ming 15.38 sea 0 (864.85, 474.6333) [379, 379, 20, 92] 6876 8.2 DEPART 95 to 86 MD true stores 513
+ming 15.38 sea 0 (864.85, 474.6333) [379, 379, 20, 92] 6876 8.2 ROUTE 237 to (784.0, 607.0)
+ming 16.00 sea 0 (864.85, 479.75) [358, 358, 20, 92] 6876 8.2 SAIL 86 left 232
+PLAY ming_shoal 南海 · 一根测绳
+ming 16.44 sea 0 (864.85, 505.1) [358, 358, 20, 92] 6876 8.2 FIELD shoal { "route": 0, "origin": 136, "article": 53, "boxes": 0, "delivered": 12, "destination": 94 }
+ming 17.00 sea 0 (864.85, 507.5667) [337, 337, 20, 92] 6876 8.2 SAIL 86 left 205
+ming 18.00 sea 0 (864.85, 533.9667) [316, 316, 20, 92] 6876 8.2 SAIL 86 left 178
+ming 19.00 sea 0 (864.85, 562.7667) [295, 295, 20, 92] 6876 8.2 SAIL 86 left 149
+ming 20.00 sea 0 (863.85, 592.1334) [274, 274, 20, 92] 6876 8.2 SAIL 86 left 119
+ming 21.00 sea 0 (846.7167, 604.6833) [253, 253, 20, 92] 6876 8.2 SAIL 86 left 90
+ming 22.00 sea 0 (821.5, 607.0833) [232, 232, 20, 92] 6876 8.2 SAIL 86 left 62
+ming 23.00 sea 0 (800.8834, 619.0833) [211, 211, 20, 92] 6876 8.2 SAIL 86 left 29
+ming 23.32 sea 0 (789.4667, 611.6166) [211, 211, 20, 92] 6876 8.2 NOTICE SightingReport 继续
+ming 23.46 sea 0 (784.3834, 607.7667) [211, 211, 20, 92] 6876 8.2 NOTICE PortDockConfirm 停靠
+ming 23.47 port_86 86 port [211, 211, 20, 92] 6876 8.2 DOCK 86 frames 3140 ticks 393
+ming 23.47 port_86 86 port [211, 211, 20, 92] 6876 8.2 WALK (6, 20) to (22, 21) 马六甲 · 造船厂
+ming 23.47 port_86 86 port [211, 211, 20, 92] 6876 8.2 WAIT 2 until 1160
+ming 24.08 port_86_room 86 port [211, 211, 20, 92] 6876 8.2 ARRIVED slot 2
+PLAY ming_m8 四　奉命观海
+ming 24.08 port_86_room 86 port [211, 211, 20, 92] 6876 9.2 STAGE m8
+ming 24.10 port_86 86 port [211, 211, 20, 92] 6876 9.2 WALK (22, 21) to (6, 20) 马六甲 · 出港所
+ming 24.10 port_86_room 86 port [211, 211, 20, 92] 6876 9.2 ARRIVED slot 3
+ming 24.10 port_86_room 86 port [211, 211, 20, 92] 6876 9.2 STEP IN [true, false, false, (6.0, 9.0), "up"]
+ming 24.10 port_86_room 86 port [211, 211, 20, 92] 6876 9.2 DESK [true, true, true, (7.0, 7.0), "up"]
+ming 24.10 port_86_room 86 port [401, 401, 20, 92] 6515 9.2 STORES [19, 19, 361]
+ming 24.10 port_86_room 86 port [401, 401, 20, 92] 6515 9.2 STEP IN [true, true, true, (7.0, 7.0), "up"]
+ming 24.10 port_86_room 86 port [401, 401, 20, 92] 6515 9.2 DESK [true, true, true, (7.0, 7.0), "up"]
+ming 24.12 sea 0 (784.3834, 607.7667) [380, 380, 20, 92] 6515 9.2 DEPART 86 to 92 MD true stores 361
+ming 24.12 sea 0 (784.3834, 607.7667) [380, 380, 20, 92] 6515 9.2 ROUTE 217 to (626.0, 552.0)
+ming 24.12 sea 0 (784.3834, 607.7667) [380, 380, 20, 92] 6515 9.2 SAIL 92 left 217
+ming 25.00 sea 0 (779.7333, 591.7333) [359, 359, 20, 92] 6515 9.2 SAIL 92 left 197
+ming 26.00 sea 0 (760.2333, 582.5667) [338, 338, 20, 92] 6515 9.2 SAIL 92 left 168
+ming 26.05 sea 0 (757.7333, 582.5667) [338, 338, 20, 92] 6515 9.2 NOTICE SightingReport 继续
+ming 27.00 sea 0 (733.8333, 582.5667) [317, 317, 20, 92] 6515 9.2 SAIL 92 left 142
+ming 28.00 sea 0 (703.4333, 582.5667) [296, 296, 20, 92] 6515 9.2 SAIL 92 left 112
+ming 28.32 sea 0 (677.3, 582.5667) [296, 296, 20, 85] 6515 9.2 NOTICE StormHit 使用圣香油（余 5 瓶）
+ming 29.00 sea 0 (665.8666, 584.0667) [275, 275, 20, 85] 6515 9.2 SAIL 92 left 72
+ming 29.13 sea 0 (658.5167, 581.6667) [275, 275, 20, 85] 6515 9.2 NOTICE SightingReport 继续
+ming 30.00 sea 0 (644.2, 571.7667) [254, 254, 20, 85] 6515 9.2 SAIL 92 left 37
+ming 30.21 sea 0 (634.4, 567.9167) [254, 254, 20, 85] 6515 9.2 NOTICE SightingReport 继续
+ming 31.00 sea 0 (628.8, 557.4667) [233, 233, 20, 85] 6515 9.2 SAIL 92 left 8
+ming 31.04 sea 0 (626.7, 556.9167) [233, 233, 20, 85] 6515 9.2 NOTICE SightingReport 继续
+ming 31.12 sea 0 (626.7, 552.5167) [233, 233, 20, 85] 6515 9.2 NOTICE PortDockConfirm 停靠
+ming 31.13 port_92 92 port [233, 233, 20, 85] 6515 9.2 DOCK 92 frames 2690 ticks 337
+ming 31.13 port_92 92 port [233, 233, 20, 85] 6515 9.2 WALK (5, 14) to (12, 14) 卡利卡特 · 交易所
+ming 31.13 port_92_room 92 port [233, 233, 20, 85] 6515 9.2 ARRIVED slot 0
+ming 31.13 port_92_room 92 port [233, 233, 20, 85] 6515 9.2 DECIDE b9 0 告诉她想再坐那张旧桌
+PLAY ming_b9 酒筹夹在信里
+ming 31.13 port_92_room 92 port [233, 233, 20, 85] 6515 9.3 STAGE b9
+PLAY ming_m9 四　奉命观海
+ming 31.13 port_92_room 92 port [233, 233, 20, 85] 6515 10.3 STAGE m9
+ming 31.13 port_92_room 92 port [233, 233, 20, 85] 6515 10.3 INTENT [3, 34]
+ming 31.13 port_92_room 92 port [233, 233, 20, 85] 6515 10.3 STEP IN [true, false, false, (11.0, 12.0), "up"]
+ming 31.13 port_92_room 92 port [233, 233, 20, 85] 6515 10.3 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 31.13 port_92_room 92 port [233, 233, 20, 85] 5903 10.3 COUNTER_PAID 肉豆蔻 34 x 18 = 612
+ming 31.13 port_92_room 92 port [233, 233, 20, 85] 5903 10.3 BUY 34 肉豆蔻 cost 612 expected +816
+ming 31.13 port_92_room 92 port [233, 233, 20, 85] 5903 10.3 BACK 2 port_92_room
+ming 31.16 port_92 92 port [233, 233, 20, 85] 5903 10.3 WALK (12, 14) to (5, 14) 卡利卡特 · 出港所
+ming 31.16 port_92_room 92 port [233, 233, 20, 85] 5903 10.3 ARRIVED slot 3
+ming 31.16 port_92_room 92 port [233, 233, 20, 85] 5903 10.3 STEP IN [true, false, false, (6.0, 10.0), "up"]
+ming 31.16 port_92_room 92 port [233, 233, 20, 85] 5903 10.3 DESK [true, true, true, (6.0, 7.0), "up"]
+ming 31.19 sea 0 (626.7, 552.5167) [212, 212, 20, 85] 5903 10.3 DEPART 92 to 85 MD true stores 0
+ming 31.19 sea 0 (626.7, 552.5167) [212, 212, 20, 85] 5903 10.3 ROUTE 22 to (620.0, 536.0)
+ming 31.46 sea 0 (621.8, 541.5167) [212, 212, 20, 85] 5903 10.3 NOTICE SightingReport 继续
+ming 32.00 sea 0 (621.8, 540.4167) [191, 191, 20, 85] 5903 10.3 SAIL 85 left 5
+ming 32.09 sea 0 (620.4, 536.5667) [191, 191, 20, 85] 5903 10.3 NOTICE PortDockConfirm 停靠
+ming 32.10 port_85 85 port [191, 191, 20, 85] 5903 10.3 DOCK 85 frames 306 ticks 39
+ming 32.10 port_85 85 port [191, 191, 20, 85] 5903 10.3 WALK (2, 19) to (9, 18) 果阿 · 交易所
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 5903 10.3 ARRIVED slot 0
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 5903 10.3 STEP IN [true, false, false, (11.0, 12.0), "up"]
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 5903 10.3 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 7331 10.3 RECEIVED 肉豆蔻 34 x 42 = 1428
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 7331 10.3 BILL ["MDMarketDialogue", 9]
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 7331 10.3 BILL_CLOSED [true, "", 9]
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 7331 10.3 SOLD 34 units 1428 gold
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 7331 10.3 INTENT [13, 20]
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 7331 10.3 STEP IN [true, true, true, (11.0, 7.0), "up"]
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 7331 10.3 DESK [true, true, true, (11.0, 7.0), "up"]
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 7071 10.3 COUNTER_PAID 谷物 20 x 13 = 260
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 7071 10.3 PURCHASE grain 20 cost 260
+ming 32.10 port_85_room 85 port [191, 191, 20, 85] 7071 10.3 BACK 2 port_85_room
+ming 32.12 port_85 85 port [191, 191, 20, 85] 7071 10.3 WALK (9, 18) to (2, 19) 果阿 · 出港所
+ming 32.12 port_85_room 85 port [191, 191, 20, 85] 7071 10.3 ARRIVED slot 3
+ming 32.12 port_85_room 85 port [191, 191, 20, 85] 7071 10.3 STEP IN [true, false, false, (6.0, 10.0), "up"]
+ming 32.12 port_85_room 85 port [191, 191, 20, 85] 7071 10.3 DESK [true, true, true, (6.0, 7.0), "up"]
+ming 32.12 port_85_room 85 port [301, 301, 20, 85] 6862 10.3 STORES [11, 11, 209]
+ming 32.12 port_85_room 85 port [301, 301, 20, 85] 6862 10.3 STEP IN [true, true, true, (6.0, 7.0), "up"]
+ming 32.12 port_85_room 85 port [301, 301, 20, 85] 6862 10.3 DESK [true, true, true, (6.0, 7.0), "up"]
+ming 32.13 sea 0 (620.4, 536.5667) [280, 280, 20, 85] 6862 10.3 DEPART 85 to 86 MD true stores 209
+ming 32.13 sea 0 (620.4, 536.5667) [280, 280, 20, 85] 6862 10.3 ROUTE 239 to (784.0, 607.0)
+ming 33.00 sea 0 (620.4, 564.4833) [259, 259, 20, 85] 6862 10.3 SAIL 86 left 212
+ming 34.00 sea 0 (632.2833, 584.0333) [238, 238, 20, 85] 6862 10.3 SAIL 86 left 180
+ming 35.00 sea 0 (658.2833, 584.0333) [217, 217, 20, 85] 6862 10.3 SAIL 86 left 154
+ming 36.00 sea 0 (682.7333, 583.5833) [196, 196, 20, 85] 6862 10.3 SAIL 86 left 126
+ming 37.00 sea 0 (707.5333, 583.5833) [175, 175, 20, 85] 6862 10.3 SAIL 86 left 101
+ming 38.00 sea 0 (733.6667, 583.5833) [154, 154, 20, 85] 6862 10.3 SAIL 86 left 75
+ming 39.00 sea 0 (757.3, 585.2833) [133, 133, 20, 85] 6862 10.3 SAIL 86 left 50
+ming 40.00 sea 0 (773.95, 601.0333) [112, 112, 20, 85] 6862 10.3 SAIL 86 left 17
+ming 40.23 sea 0 (783.75, 607.3333) [112, 112, 20, 85] 6862 10.3 NOTICE PortDockConfirm 停靠
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 DOCK 86 frames 3157 ticks 395
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 LOG E05_first 海上传闻与行情　马六甲商会等你回话 · 码头最后六个泊位
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 READ log_E05_first [1, 96]
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 READ mail_E05_first [1, 60]
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 MAIL E05_first 码头最后六个泊位 把号牌借给运粮船
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 ANSWER E05_first 商会已按你的决定登记，约 12 日后可查回信。
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 BACK MerchantVoyageEvents
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 BACK VoyageLogPanel
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 BACK VoyageBookPanel
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 BACK CommandOverlay
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAIT_ORDER ["E05", { "E05_first": 40 }, [{ "id": "E05", "branch": 0, "due": 52, "announced": false, "lead": "" }]]
+ming 40.24 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (6, 20) to (16, 11) 马六甲 · 旅馆
+ming 40.24 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 40.24 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 40.24 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 41.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 1
+ming 41.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (16, 11) to (16, 11) 马六甲 · 旅馆
+ming 41.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 41.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 41.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 42.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 2
+ming 42.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (16, 11) to (16, 11) 马六甲 · 旅馆
+ming 42.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 42.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 42.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 43.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 3
+ming 43.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (16, 11) to (16, 11) 马六甲 · 旅馆
+ming 43.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 43.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 43.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 44.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 4
+ming 44.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (16, 11) to (16, 11) 马六甲 · 旅馆
+ming 44.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 44.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 44.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 45.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 5
+ming 45.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (16, 11) to (16, 11) 马六甲 · 旅馆
+ming 45.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 45.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 45.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 46.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 6
+ming 46.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (16, 11) to (16, 11) 马六甲 · 旅馆
+ming 46.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 46.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 46.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 47.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 7
+ming 47.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (16, 11) to (16, 11) 马六甲 · 旅馆
+ming 47.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 47.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 47.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 48.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 8
+ming 48.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (16, 11) to (16, 11) 马六甲 · 旅馆
+ming 48.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 48.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 48.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 49.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 9
+ming 49.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (16, 11) to (16, 11) 马六甲 · 旅馆
+ming 49.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 49.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 49.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 50.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 10
+ming 50.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (16, 11) to (16, 11) 马六甲 · 旅馆
+ming 50.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 50.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 50.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 51.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 11
+ming 51.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WALK (16, 11) to (16, 11) 马六甲 · 旅馆
+ming 51.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 ARRIVED slot 4
+ming 51.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 STEP IN [true, true, true, (4.0, 10.0), "up"]
+ming 51.16 port_86_room 86 port [112, 112, 20, 85] 6862 10.3 DESK [true, true, true, (4.0, 10.0), "up"]
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 WAKE 12
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 LOG E05_reply 海上传闻与行情　班达回信已到 · 被误认的投机者
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 READ log_E05_reply [1, 96]
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 READ mail_E05_reply [1, 102]
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 MAIL E05_reply 被误认的投机者 贴出字据，请粮商来谈
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 MARKET { "shift": 22, "end": 68, "title": "粮船到港前加购" }
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 ANSWER E05_reply 粮铺连夜换了价牌，十六日内加价收谷物。
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 BACK MerchantVoyageEvents
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 BACK VoyageLogPanel
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 BACK VoyageBookPanel
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 BACK CommandOverlay
+ming 52.16 port_86 86 port [112, 112, 20, 85] 6862 10.3 STOP missing stock grain [{ "id": "door_0", "label": "去交易所" }, { "id": "door_1", "label": "去酒馆" }, { "id": "door_2", "label": "去造船厂" }, { "id": "door_3", "label": "去出港所" }, { "id": "door_4", "label": "去旅馆" }, { "id": "door_6", "label": "去公会" }, { "id": "door_11", "label": "去占卜馆" }, { "id": "sail", "label": "离开马六甲" }]

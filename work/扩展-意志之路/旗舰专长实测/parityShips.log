@@ -1,0 +1,519 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+Unrecognized output string "misc2" in mapping:
+030000000d0f00000202000000000000,Horipad O Nintendo Switch 2 Controller,a:b1,b:b0,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,misc1:b13,misc2:b14,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b3,y:b2,platform:Windows,
+Unrecognized output string "misc2" in mapping:
+030000000d0f00009601000000000000,Horipad Steam,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,leftstick:b13,lefttrigger:b8,leftx:a0,lefty:a1,misc2:b2,paddle1:b5,paddle2:b15,paddle3:b18,paddle4:b19,rightshoulder:b7,rightstick:b14,righttrigger:b9,rightx:a3,righty:a4,start:b11,x:b3,y:b4,platform:Windows,
+Unrecognized output string "misc2" in mapping:
+030000007e0500006920000000000000,Nintendo Switch 2 Pro Controller,a:b0,b:b1,back:b14,dpdown:b8,dpleft:b10,dpright:b9,dpup:b11,guide:b16,leftshoulder:b12,leftstick:b15,lefttrigger:b13,leftx:a0,lefty:a1~,misc1:b17,misc2:b20,paddle1:b18,paddle2:b19,rightshoulder:b4,rightstick:b7,righttrigger:b5,rightx:a2,righty:a3~,start:b6,x:b2,y:b3,platform:Windows,
+Native OpenGL API detected: 3.3: NVIDIA - NVIDIA GeForce RTX 3080
+NVAPI: Init OK!
+NVAPI: Profile not found, creating...
+NVAPI: Application not found in profile, creating...
+NVAPI: Error creating application: NVAPI_EXECUTABLE_ALREADY_IN_USE(code -167)
+SDL: Gamepad DualSense Wireless Controller connected
+SDL: Init OK!
+Using "winink" pen tablet driver...
+Shader 'CanvasSdfShaderGLES3' SHA256: f5cdb004f95b707269f5bf0d667126ac9c68adc10a2c9ae15b9f7f0e04f8d712
+Shader 'SkeletonShaderGLES3' SHA256: 4fd4aeb816226b7194010d5ba82ea08dc0d5e2e9c669d5ec86e3702731b6b7eb
+Shader 'ParticlesShaderGLES3' SHA256: 8adcc4db2b5c99b155e78fed3d13d082e6955ffcc837daebe249819c3c9659c6
+Shader 'ParticlesCopyShaderGLES3' SHA256: 6338797e15588ab696cd3e92392e0ff20dc4cc4b616bacd1e9bff3ffadc9dd10
+Shader 'CopyShaderGLES3' SHA256: a920be27a37097f04d7b1e0222ec4c6c94711002096c2dbfd15ee2fc325c3b31
+Shader 'CubemapFilterShaderGLES3' SHA256: 5d534dc6962107b02af0415ccdc74876a187fd90daab56bf272dfeb4a19329e4
+Shader 'GlowShaderGLES3' SHA256: b4bd98987ec58a9ac56bd03ff0e33450cc363158c722e9897a5fcfd348402c8c
+Shader 'PostShaderGLES3' SHA256: 5ed363e69e2a3ef971867febc685ab64449659c90cebfdc0697cd06251531346
+Shader 'FeedShaderGLES3' SHA256: 17492b5f089cbed6f5f2334008331d7a41715c1f8fb8f641595a28238a8240e3
+Shader 'CanvasShaderGLES3' SHA256: 238b674c10ef5781c5c6f58eda9891f7678885eeaaa7563df8819dbce2917bb4
+Shader 'CanvasOcclusionShaderGLES3' SHA256: ed9b1e2a4fe674dbf39f1f6f52c172f5454a61a285528525409f3f08f86e743c
+Shader 'SceneShaderGLES3' SHA256: 462d6b7b96f174e47475e08e25ebfc0a977914eaf3dd0840acae1659b7277624
+Shader 'SkyShaderGLES3' SHA256: 2b4e0da9a65a0545a642e28776225656c383ec92d42f73c1698746cd79436fa6
+OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3080
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+Loading resource: res://fonts/NotoSansSC.ttf
+Loading resource: res://.godot/imported/NotoSansSC.ttf-ff973a0c5d0f84d2db7594b18fe2f063.fontdata
+CORE API HASH: 3758106041
+EDITOR API HASH: 1819551975
+Loading resource: res://tests/r10_sea_battle_parity_qa.gd
+Loading resource: res://opening.tscn
+Loading resource: res://opening_view.gd
+Loading resource: res://art/village_findings.png
+Loading resource: res://.godot/imported/village_findings.png-ff985f394268ea0e1a7f288128df4601.ctex
+Loading resource: res://port_ui/scenes/port_ui.tscn
+Loading resource: res://port_ui/scripts/port_ui.gd
+Loading resource: res://art/portraits_npc/harbormaster.png
+Loading resource: res://.godot/imported/harbormaster.png-b1d01840a281062a0c371b6d8fd08bd1.ctex
+Loading resource: res://data/east_cast.json
+Loading resource: res://data/panama_tiles.json
+Loading resource: res://data/panama_streets.json
+Loading resource: res://data/lisbon_doors.json
+Loading resource: res://data/guild_town_styles.json
+Loading resource: res://data/native_outfitter.json
+Loading resource: res://art/shop_items.png
+Loading resource: res://.godot/imported/shop_items.png-ba708577a54fc800943ef32617668ae4.ctex
+Loading resource: res://data/expansion.json
+Loading resource: res://data/adventure_ports.json
+Loading resource: res://data/overseas.json
+Loading resource: res://data/adventure_villages.json
+Loading resource: res://data/md_starting_discoveries.json
+Loading resource: res://data/md_market_rules.json
+Loading resource: res://data/md_markets.json
+Loading resource: res://data/md_harbors.json
+Loading resource: res://data/md_rooms.json
+Loading resource: res://data/native_weather.json
+Loading resource: res://data/md_economy.json
+Loading resource: res://data/native_shipyard.json
+Loading resource: res://data/md_tavern_hosts.json
+Loading resource: res://data/md_fleet_routes.json
+Loading resource: res://data/md_market_requirements.json
+Loading resource: res://data/md_encounter_ship_types.json
+Loading resource: res://data/recruit_candidates.json
+Loading resource: res://data/recruit_fleet_commanders.json
+Loading resource: res://data/md_story_officers.json
+Loading resource: res://data/native_shore.json
+Loading resource: res://data/regional_hulls.json
+Loading resource: res://data/recruit_name_pools.json
+Loading resource: res://data/otto_fleet_35.json
+Loading resource: res://data/world_sea_tiles.png
+Loading resource: res://.godot/imported/world_sea_tiles.png-d0b3d11223fc5d44820b1eaa120514d6.image
+Loading resource: res://data/world_sea_atlas.png
+Loading resource: res://.godot/imported/world_sea_atlas.png-cf38e7054caf7129ba7a9a0694201d0a.image
+Loading resource: res://data/world_sea_fog_atlas.png
+Loading resource: res://.godot/imported/world_sea_fog_atlas.png-dfb687a91058499a039e5a3358144437.image
+Loading resource: res://catalog.tscn
+Loading resource: res://catalog_view.gd
+Loading resource: res://opening_scale4x.gdshader
+Loading resource: res://opening_crt.gdshader
+Loading resource: res://art/captains/title_voyage.png
+Loading resource: res://.godot/imported/title_voyage.png-15cabb46a66649ad7fbaac1568d72c15.ctex
+Loading resource: res://data/merchant_companies.json
+Loading resource: res://data/joao_story_map.json
+Loading resource: res://data/east_voyages.json
+Loading resource: res://data/east_bonds.json
+Loading resource: res://data/story_zh.json
+Loading resource: res://data/story_stages.json
+Loading resource: res://art/officers/guild_senior.png
+Loading resource: res://.godot/imported/guild_senior.png-3abc6484fb7e0c0fd21926e2152870e6.ctex
+Loading resource: res://art/officers/generated_layers.png
+Loading resource: res://.godot/imported/generated_layers.png-c17dab0323a128d187525d9199f4e0ad.ctex
+Loading resource: res://data/ali_dialogue.json
+Loading resource: res://data/ali_story_map.json
+Loading resource: res://data/catalina_dialogue.json
+Loading resource: res://data/catalina_story_map.json
+Loading resource: res://data/md_town_music.json
+Loading resource: res://data/sfx.json
+Loading resource: res://data/ernst_dialogue.json
+Loading resource: res://data/ernst_story_map.json
+Loading resource: res://data/otto_dialogue.json
+Loading resource: res://data/otto_opening_map.json
+Loading resource: res://data/pietro_dialogue.json
+Loading resource: res://data/pietro_story_map.json
+Loading resource: res://data/joao_crown_story.json
+Loading resource: res://data/joao_fleet_05.json
+Loading resource: res://data/joao_fleet_06.json
+Loading resource: res://data/otto_fleet_36.json
+Loading resource: res://data/merchant_voyage_events.json
+Loading resource: res://data/merchant_tracks.json
+Loading resource: res://data/md_london_board.json
+Loading resource: res://data/md_london_letters.json
+Loading resource: res://data/md_london_procurement.json
+Loading resource: res://data/md_london_freight.json
+Loading resource: res://data/md_merchant_calendar.json
+Loading resource: res://data/md_guild_merchant_goods.json
+Loading resource: res://data/guild_court_map.json
+Loading resource: res://data/joao_daily.json
+Loading resource: res://data/port_122_doors.json
+Loading resource: res://data/istanbul_doors.json
+Loading resource: res://data/port_03_doors.json
+Loading resource: res://data/port_04_doors.json
+Loading resource: res://data/port_05_doors.json
+Loading resource: res://data/port_06_doors.json
+Loading resource: res://data/port_07_doors.json
+Loading resource: res://data/port_08_doors.json
+Loading resource: res://data/port_09_doors.json
+Loading resource: res://data/port_10_doors.json
+Loading resource: res://data/port_11_doors.json
+Loading resource: res://data/port_12_doors.json
+Loading resource: res://data/port_13_doors.json
+Loading resource: res://data/port_14_doors.json
+Loading resource: res://data/port_15_doors.json
+Loading resource: res://data/port_16_doors.json
+Loading resource: res://data/port_17_doors.json
+Loading resource: res://data/port_18_doors.json
+Loading resource: res://data/port_19_doors.json
+Loading resource: res://data/port_20_doors.json
+Loading resource: res://data/port_21_doors.json
+Loading resource: res://data/port_22_doors.json
+Loading resource: res://data/port_23_doors.json
+Loading resource: res://data/port_24_doors.json
+Loading resource: res://data/port_25_doors.json
+Loading resource: res://data/port_26_doors.json
+Loading resource: res://data/bordeaux_doors.json
+Loading resource: res://data/port_28_doors.json
+Loading resource: res://data/port_29_doors.json
+Loading resource: res://data/port_30_doors.json
+Loading resource: res://data/port_31_doors.json
+Loading resource: res://data/port_32_doors.json
+Loading resource: res://data/port_33_doors.json
+Loading resource: res://data/port_34_doors.json
+Loading resource: res://data/port_35_doors.json
+Loading resource: res://data/port_36_doors.json
+Loading resource: res://data/port_37_doors.json
+Loading resource: res://data/port_38_doors.json
+Loading resource: res://data/port_39_doors.json
+Loading resource: res://data/port_40_doors.json
+Loading resource: res://data/port_41_doors.json
+Loading resource: res://data/port_42_doors.json
+Loading resource: res://data/port_43_doors.json
+Loading resource: res://data/port_44_doors.json
+Loading resource: res://data/port_45_doors.json
+Loading resource: res://data/panama_doors.json
+Loading resource: res://data/port_47_doors.json
+Loading resource: res://data/port_48_doors.json
+Loading resource: res://data/port_49_doors.json
+Loading resource: res://data/port_50_doors.json
+Loading resource: res://data/port_51_doors.json
+Loading resource: res://data/pernambuco_doors.json
+Loading resource: res://data/rio_doors.json
+Loading resource: res://data/port_54_doors.json
+Loading resource: res://data/port_55_doors.json
+Loading resource: res://data/cayenne_doors.json
+Loading resource: res://data/madeira_doors.json
+Loading resource: res://data/port_58_doors.json
+Loading resource: res://data/port_59_doors.json
+Loading resource: res://data/port_60_doors.json
+Loading resource: res://data/port_61_doors.json
+Loading resource: res://data/port_62_doors.json
+Loading resource: res://data/port_63_doors.json
+Loading resource: res://data/port_64_doors.json
+Loading resource: res://data/port_65_doors.json
+Loading resource: res://data/port_66_doors.json
+Loading resource: res://data/port_67_doors.json
+Loading resource: res://data/port_68_doors.json
+Loading resource: res://data/port_69_doors.json
+Loading resource: res://data/port_70_doors.json
+Loading resource: res://data/port_71_doors.json
+Loading resource: res://data/port_72_doors.json
+Loading resource: res://data/port_73_doors.json
+Loading resource: res://data/massawa_doors.json
+Loading resource: res://data/port_75_doors.json
+Loading resource: res://data/basra_doors.json
+Loading resource: res://data/port_77_doors.json
+Loading resource: res://data/port_78_doors.json
+Loading resource: res://data/port_79_doors.json
+Loading resource: res://data/port_80_doors.json
+Loading resource: res://data/port_81_doors.json
+Loading resource: res://data/port_82_doors.json
+Loading resource: res://data/port_83_doors.json
+Loading resource: res://data/port_84_doors.json
+Loading resource: res://data/port_85_doors.json
+Loading resource: res://data/port_86_doors.json
+Loading resource: res://data/port_87_doors.json
+Loading resource: res://data/port_88_doors.json
+Loading resource: res://data/port_89_doors.json
+Loading resource: res://data/port_90_doors.json
+Loading resource: res://data/port_91_doors.json
+Loading resource: res://data/port_92_doors.json
+Loading resource: res://data/port_93_doors.json
+Loading resource: res://data/port_94_doors.json
+Loading resource: res://data/port_95_doors.json
+Loading resource: res://data/port_96_doors.json
+Loading resource: res://data/port_97_doors.json
+Loading resource: res://data/sakai_doors.json
+Loading resource: res://data/nagasaki_doors.json
+Loading resource: res://data/port_130_doors.json
+Loading resource: res://data/port_131_doors.json
+Loading resource: res://data/port_132_doors.json
+Loading resource: res://data/port_133_doors.json
+Loading resource: res://data/port_134_doors.json
+Loading resource: res://data/port_135_doors.json
+Loading resource: res://data/port_136_doors.json
+Loading resource: res://data/port_137_doors.json
+Loading resource: res://data/port_138_doors.json
+Loading resource: res://data/port_139_doors.json
+Loading resource: res://data/port_140_doors.json
+Loading resource: res://data/port_141_doors.json
+Loading resource: res://data/port_142_doors.json
+Loading resource: res://data/port_143_doors.json
+Loading resource: res://data/port_144_doors.json
+Loading resource: res://data/port_145_doors.json
+Loading resource: res://data/lisbon_ship.png
+Loading resource: res://.godot/imported/lisbon_ship.png-990970374a4183cc13be527d92712744.ctex
+Loading resource: res://port_ui/assets/ui/crest_portugal.png
+Loading resource: res://.godot/imported/crest_portugal.png-cca062496bb721ce4ab59979a86c3963.ctex
+Loading resource: res://port_ui/assets/ui/crest_spain.png
+Loading resource: res://.godot/imported/crest_spain.png-a9501508890c96f04fb3d8f88665e329.ctex
+Loading resource: res://port_ui/assets/ui/crest_ottoman.png
+Loading resource: res://.godot/imported/crest_ottoman.png-3e887a67296fb20375b582b1e5f68dad.ctex
+Loading resource: res://port_ui/assets/ui/crest_england.png
+Loading resource: res://.godot/imported/crest_england.png-129f49260f34ed3fd144322006867333.ctex
+Loading resource: res://port_ui/assets/ui/crest_italy.png
+Loading resource: res://.godot/imported/crest_italy.png-979f5008a4eed296c544940692f8b421.ctex
+Loading resource: res://port_ui/assets/ui/crest_netherlands.png
+Loading resource: res://.godot/imported/crest_netherlands.png-12669fbbfd2d809b857e57dd5bd00717.ctex
+Loading resource: res://port_ui/assets/ui/crest_ming.png
+Loading resource: res://.godot/imported/crest_ming.png-ac600e4648f0049a521c81b7a846736f.ctex
+Loading resource: res://port_ui/assets/ui/crest_japan.svg
+Loading resource: res://.godot/imported/crest_japan.svg-21d6e28035342795369d686310bd655f.ctex
+Loading resource: res://art/md_interface/anchor.res
+Loading resource: res://data/discovery_icons.json
+Loading resource: res://art/naval/water.png
+Loading resource: res://.godot/imported/water.png-91e5135d711d7b170b38a480838bd782.ctex
+Loading resource: res://art/naval/flagship.png
+Loading resource: res://.godot/imported/flagship.png-7b64e37e53782cd8d41deed4bf6f9c48.ctex
+Loading resource: res://art/naval/broadside.png
+Loading resource: res://.godot/imported/broadside.png-9a116b1a65a48d5f5f154c82846bc6d5.ctex
+Loading resource: res://art/naval/bow.png
+Loading resource: res://.godot/imported/bow.png-9468b353c9e1fc11d637699679a00220.ctex
+Loading resource: res://hud/assets/ui/compass_rose_bg.png
+Loading resource: res://.godot/imported/compass_rose_bg.png-596c840524c3a3527883e98b2f8b5fd6.ctex
+Loading resource: res://hud/assets/ui/compass_wind_needle.png
+Loading resource: res://.godot/imported/compass_wind_needle.png-9d0e884fb57415d47216c77023a2c6b6.ctex
+Loading resource: res://art/duel/antonio.png
+Loading resource: res://.godot/imported/antonio.png-3db424aee4822da83a85360e535dee92.ctex
+Loading resource: res://art/duel/wood.png
+Loading resource: res://.godot/imported/wood.png-b2624bcf2d57bef7324cd38543ab1d9d.ctex
+Loading resource: res://art/duel/brick.png
+Loading resource: res://.godot/imported/brick.png-7d78513bc3bd8d46346bbc5ab833575f.ctex
+Loading resource: res://port_ui/assets/ui/wax_seal_crimson.png
+Loading resource: res://.godot/imported/wax_seal_crimson.png-6be8e8af4692dfabfca8a45180f67672.ctex
+Loading resource: res://art/duel/thrust.png
+Loading resource: res://.godot/imported/thrust.png-c8e32d1771c1088c6a5b79f726d7aa28.ctex
+Loading resource: res://art/duel/slash.png
+Loading resource: res://.godot/imported/slash.png-a36480485c6fbc23f53a86a032673a97.ctex
+Loading resource: res://art/duel/heavy.png
+Loading resource: res://.godot/imported/heavy.png-630de829baca77e4905896ab48b73328.ctex
+Loading resource: res://art/duel/guard.png
+Loading resource: res://.godot/imported/guard.png-9cd41ff382b12850c2dc2dd6bfbe6b05.ctex
+Loading resource: res://art/duel/dodge.png
+Loading resource: res://.godot/imported/dodge.png-936f2ad9ad8acc9cc85cd63bcc56c06e.ctex
+Loading resource: res://art/duel/parry.png
+Loading resource: res://.godot/imported/parry.png-e8452fe7e285604b545a65d0d83b6c53.ctex
+Loading resource: res://art/story/catalina.png
+Loading resource: res://.godot/imported/catalina.png-54cc52549563af50bcddbcd9075fc8d3.ctex
+Loading resource: res://art/duel/sea.png
+Loading resource: res://.godot/imported/sea.png-9b9ec1276becee0dc098781508db6e29.ctex
+Loading resource: res://art/rooms/nagasaki_pier.png
+Loading resource: res://.godot/imported/nagasaki_pier.png-f23968dd414070084326df01b0c9fc47.ctex
+Loading resource: res://art/portraits_npc/east_expressions.png
+Loading resource: res://.godot/imported/east_expressions.png-461aaeebd31ecebb06be59003923fdb9.ctex
+Loading resource: res://art/portraits_npc/east_bonds.png
+Loading resource: res://.godot/imported/east_bonds.png-db46021201951ef1c518e9d88f7522b1.ctex
+Loading resource: res://art/story/joao_log_pages.png
+Loading resource: res://.godot/imported/joao_log_pages.png-dea0587557294529ba32d478d6f8822f.ctex
+Loading resource: res://art/story/joao_log_actors.png
+Loading resource: res://.godot/imported/joao_log_actors.png-da3a81dd27a34cab24c5f08a4d2fee94.ctex
+Loading resource: res://art/story/joao_log_tracks.json
+SceneTreeFTI: traversal method DEFAULT
+Loaded system CA certificates
+GPU: NVIDIA GeForce RTX 3080
+PASS  capture directory is available
+PASS  first Lisbon departure
+Loading resource: res://interior_ui/assets/ui/bg_walnut_desk.png
+Loading resource: res://.godot/imported/bg_walnut_desk.png-619b647c046be279568b92dbd3cccefb.ctex
+Loading resource: res://port_ui/assets/ui/panel_parchment_chart.png
+Loading resource: res://.godot/imported/panel_parchment_chart.png-3c2c05bebc30b6b5e573f21a1dc652c7.ctex
+Loading resource: res://interior_ui/assets/ui/panel_ledger_page.png
+Loading resource: res://.godot/imported/panel_ledger_page.png-7b6ee74e529fe308c9f9f47c24cd4736.ctex
+Loading resource: res://interior_ui/assets/ui/panel_scroll_rolled.png
+Loading resource: res://.godot/imported/panel_scroll_rolled.png-485c3be2605ca06f91e2e88bc6afee30.ctex
+Loading resource: res://interior_ui/assets/ui/frame_wood_brass_9slice.png
+Loading resource: res://.godot/imported/frame_wood_brass_9slice.png-55155b71e99d127ea3ac93b9a4423d5a.ctex
+Loading resource: res://interior_ui/assets/ui/plaque_hanging_9slice.png
+Loading resource: res://.godot/imported/plaque_hanging_9slice.png-86832270cacbf714f853a5aaf1affba3.ctex
+Loading resource: res://port_ui/assets/ui/panel_parchment_inset.png
+Loading resource: res://.godot/imported/panel_parchment_inset.png-082a7eb5b334bec96b2fcf5c4fc3c1a5.ctex
+Loading resource: res://port_ui/assets/ui/btn_normal.png
+Loading resource: res://.godot/imported/btn_normal.png-b95af3952c942d4a6da5d1dfdfb5f7ba.ctex
+Loading resource: res://port_ui/assets/ui/btn_hover.png
+Loading resource: res://.godot/imported/btn_hover.png-6969bf3ca3c2b41191892fa6bcd7d3aa.ctex
+Loading resource: res://port_ui/assets/ui/btn_pressed.png
+Loading resource: res://.godot/imported/btn_pressed.png-521ce4997d23b31e800bbb246b64cf0a.ctex
+Loading resource: res://port_ui/assets/ui/btn_closed.png
+Loading resource: res://.godot/imported/btn_closed.png-fcdd30dfc23f1d7f97667b681f63a0c3.ctex
+Loading resource: res://port_ui/assets/ui/btn_active.png
+Loading resource: res://.godot/imported/btn_active.png-875e5f9683449f6f86ffa6939a03eb36.ctex
+Loading resource: res://port_ui/assets/ui/btn_crimson_normal.png
+Loading resource: res://.godot/imported/btn_crimson_normal.png-33cd9d1b4b151b9e3ef6baec3b069a13.ctex
+Loading resource: res://port_ui/assets/ui/btn_crimson_hover.png
+Loading resource: res://.godot/imported/btn_crimson_hover.png-48d2f5f3abe686a05ad77a989f369cf4.ctex
+Loading resource: res://port_ui/assets/ui/btn_crimson_pressed.png
+Loading resource: res://.godot/imported/btn_crimson_pressed.png-fe8460700468b393072bf58fc080d990.ctex
+Loading resource: res://interior_ui/assets/ui/input_parchment_9slice.png
+Loading resource: res://.godot/imported/input_parchment_9slice.png-60d9cd4acf297135256e576965768c43.ctex
+Loading resource: res://interior_ui/assets/ui/spin_updown.png
+Loading resource: res://.godot/imported/spin_updown.png-e0b3e02d6ad4cb59e7bb1c8a3ce8449e.ctex
+Loading resource: res://interior_ui/assets/ui/arrow_brass_down.png
+Loading resource: res://.godot/imported/arrow_brass_down.png-49eacaba217bc562734c357f83d8f9c5.ctex
+Loading resource: res://interior_ui/assets/ui/scroll_track_walnut.png
+Loading resource: res://.godot/imported/scroll_track_walnut.png-4fc20f2ea59c2d9c49f566963f3059f9.ctex
+Loading resource: res://interior_ui/assets/ui/scroll_grabber_brass.png
+Loading resource: res://.godot/imported/scroll_grabber_brass.png-33e304c8006e71d2a2d4eb823cd0bd43.ctex
+Loading resource: res://music/sea_joao.ogg
+Loading resource: res://.godot/imported/sea_joao.ogg-bf9368423e1dda5da1d58bb0aaebae63.oggvorbisstr
+Loading resource: res://port_ui/assets/ui/panel_parchment_ornate.png
+Loading resource: res://.godot/imported/panel_parchment_ornate.png-46b63fe92ad2b8a9bd6c9194a5d9357e.ctex
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/nautical_chart_theme.tres
+Loading resource: res://hud/assets/ui/panel_parchment_9slice.png
+Loading resource: res://.godot/imported/panel_parchment_9slice.png-0d4c18ea4e88d93933a3ff6d97904f94.ctex
+Loading resource: res://hud/assets/ui/panel_button_9slice.png
+Loading resource: res://.godot/imported/panel_button_9slice.png-0d6e61d7337ecd1619a3694fd28e1314.ctex
+Loading resource: res://hud/assets/ui/panel_button_pressed_9slice.png
+Loading resource: res://.godot/imported/panel_button_pressed_9slice.png-254377058f3714d3589bc18806741560.ctex
+Loading resource: res://hud/assets/ui/panel_accent_9slice.png
+Loading resource: res://.godot/imported/panel_accent_9slice.png-9e2700f8c7626b31498c2aae434b7864.ctex
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+Loading resource: res://hud/assets/ui/icon_food.png
+Loading resource: res://.godot/imported/icon_food.png-f79e472fbeb3bc8a1beb467cdcf7b938.ctex
+Loading resource: res://hud/assets/ui/icon_water.png
+Loading resource: res://.godot/imported/icon_water.png-26803938f49d597efc043493cee5d293.ctex
+Loading resource: res://hud/assets/ui/icon_crew.png
+Loading resource: res://.godot/imported/icon_crew.png-d8f8102220339a428c2dfefa50d1c6a8.ctex
+Loading resource: res://hud/assets/ui/icon_hull.png
+Loading resource: res://.godot/imported/icon_hull.png-dfd5502f542f53b007fe23749384a6e2.ctex
+Loading resource: res://hud/assets/ui/icon_sun.png
+Loading resource: res://.godot/imported/icon_sun.png-19193271e1e4084af5d2948ccbf04dcc.ctex
+Loading resource: res://hud/assets/ui/icon_sail_stop.png
+Loading resource: res://.godot/imported/icon_sail_stop.png-8ee5b0bb679c68e453d31f7d1cda1435.ctex
+Loading resource: res://hud/assets/ui/icon_sail_half.png
+Loading resource: res://.godot/imported/icon_sail_half.png-bf6d0fba84dac382a727261c06d6150b.ctex
+Loading resource: res://hud/assets/ui/icon_sail_full.png
+Loading resource: res://.godot/imported/icon_sail_full.png-500c80a1c977aa93dfd1d33d138e96de.ctex
+Loading resource: res://hud/assets/ui/icon_spyglass.png
+Loading resource: res://.godot/imported/icon_spyglass.png-f28e25e7d9679b011ee20d83aa8b15df.ctex
+Loading resource: res://hud/assets/ui/icon_astrolabe.png
+Loading resource: res://.godot/imported/icon_astrolabe.png-0ce846d0f0b702a866ecf9305d13fe78.ctex
+Loading resource: res://hud/assets/ui/icon_chart.png
+Loading resource: res://.godot/imported/icon_chart.png-d696467fbf919f1b0d796c4d86c18de2.ctex
+Loading resource: res://hud/assets/ui/icon_shipyard.png
+Loading resource: res://.godot/imported/icon_shipyard.png-88086892faca30c830b93a914769088e.ctex
+Loading resource: res://hud/assets/ui/icon_anchor.png
+Loading resource: res://.godot/imported/icon_anchor.png-c9a266de687c45cfb02782e2945b0616.ctex
+Loading resource: res://art/story/joao.png
+Loading resource: res://.godot/imported/joao.png-f3b76ca8474af742c31b7d17e4c61cb9.ctex
+PASS  live Lisbon scene mounts the sea chart
+PASS  PC chart uses 24 rows and square world cells ((44.65574, 24.0))
+PASS  Lisbon's coast and harbor frame the first sailing cell
+PASS  16×16 flagship envelope is centered and at least 39 px tall ((40.66666, 40.66666))
+PASS  Lisbon chart returns a 960×540 GPU image
+PASS  flagship is sharp at the original sprite's opaque pixel centers
+PASS  saved C:/Users/rayax/Documents/Codex/2026-11-29/m-d/work/guild27/parityShips/Godot/app_userdata/大航海时代 II/qa/sea-battle/r10-sea-md-scale-pc.png
+PASS  19.3:9 adds longitude at the same scale
+PASS  the camera follows a fractional-cell helm move
+Loading resource: res://music/battle.ogg
+Loading resource: res://.godot/imported/battle.ogg-6228c865b3a250e83e50c2794d7666d7.oggvorbisstr
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+Loading resource: res://art/ships_battle/nao.png
+Loading resource: res://.godot/imported/nao.png-90a40ab2bdb9b6d33277fd260679ab61.ctex
+Loading resource: res://art/ships_battle/md_ship_10.png
+Loading resource: res://.godot/imported/md_ship_10.png-91c1192248e70d03ff0f13004b1ddfc6.ctex
+Loading resource: res://art/ships_battle/brigantine.png
+Loading resource: res://.godot/imported/brigantine.png-0e8b83f383bffc17ee8623f77d523dab.ctex
+Loading resource: res://art/ships_battle/barcha.png
+Loading resource: res://.godot/imported/barcha.png-85f1dea6852c48fd3f2ed079b20a490b.ctex
+Loading resource: res://art/ships_battle/caravela_latina.png
+Loading resource: res://.godot/imported/caravela_latina.png-75076f734caa05ab9848908f0200716f.ctex
+Loading resource: res://art/ships_battle/md_ship_06.png
+Loading resource: res://.godot/imported/md_ship_06.png-34025c6c67acf412e281e7298db09443.ctex
+PASS  live encounter mounts the tactical battle
+PASS  tactical category 移动 is visible
+PASS  tactical category 攻击 is visible
+PASS  tactical category 情报 is visible
+PASS  tactical category 作战 is visible
+PASS  parchment clock and compass read battle time and wind
+PASS  selected hull, crew, guns and ammunition appear on the panel
+PASS  direction buttons are hidden at the command root
+PASS  tactical command root returns a 960×540 GPU image
+PASS  GPU board has MD blue water and crisp wave texture
+PASS  root water has no movement marker at a legal destination
+PASS  all visible hulls carry numbered badges
+PASS  root ocean click cannot spend a move
+PASS  AttackTab is clickable
+PASS  Attack shows its out-of-range orders and withholds an ineligible duel
+PASS  MoveTab is clickable
+PASS  Move opens legal direction buttons
+PASS  Move category returns a 960×540 GPU image
+PASS  all legal destinations have gold marks in Move mode
+PASS  saved C:/Users/rayax/Documents/Codex/2026-11-29/m-d/work/guild27/parityShips/Godot/app_userdata/大航海时代 II/qa/sea-battle/r10-naval-battle-md-pc.png
+PASS  InformationTab is clickable
+PASS  information opens a modal fleet sheet
+PASS  own fleet lists every hull, max hull, crew, guns, ammo and commander
+PASS  EnemyFleetTab is clickable
+PASS  enemy fleet shows the same detail for every ship
+PASS  right-click closes inspection
+PASS  InformationTab is clickable
+PASS  CloseBattleInfo is clickable
+PASS  返回 closes inspection
+PASS  inspection switches sides and closes without emitting an order
+PASS  MoveTab is clickable
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+PASS  live board click dispatches the original move and opens heading selection
+PASS  the Move category preserves the heading step
+PASS  head_move_north is clickable
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+PASS  a completed maneuver advances the clock by half an hour
+PASS  ship commanders survive a battle save and restore
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+PASS  adjacent flagship battle mounts
+PASS  ten-ship formation returns a 960×540 GPU image
+PASS  all ten own hulls are visible and numbered, including 10
+PASS  InformationTab is clickable
+PASS  ten-ship inspection can scroll
+PASS  the last ship's commander scrolls fully into the inspection sheet
+PASS  CloseBattleInfo is clickable
+PASS  TacticsTab is clickable
+PASS  Tactics offers hold and shows the edge requirement for retreat
+PASS  AttackTab is clickable
+PASS  Attack presents cannon, boarding and an eligible flagship duel
+PASS  challenge_flagship is clickable
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+Loading resource: res://art/captains/joao.png
+Loading resource: res://.godot/imported/joao.png-d8e62567a4c171442e25b52eb8ab50ab.ctex
+Loading resource: res://art/duel/stage_sea.png
+Loading resource: res://.godot/imported/stage_sea.png-df7f53fd4c9e220fe151e7295e4c251f.ctex
+PASS  the live Duel command opens deck cards
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+PASS  MoveTab is clickable
+PASS  move_east is clickable
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+PASS  a direction button dispatches the same move as the board
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+PASS  TacticsTab is clickable
+PASS  hold is clickable
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+PASS  hold spends a turn without moving the flagship
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+PASS  TacticsTab is clickable
+PASS  retreat is clickable
+Loading resource: res://hud/scenes/SailingHUD.tscn
+Loading resource: res://hud/assets/ui/portrait_captain.png
+Loading resource: res://.godot/imported/portrait_captain.png-5416580b5b90d66928c55dfb0b79f12a.ctex
+PASS  edge retreat preserves the battle settlement action
+CHECKS: 69
+FAILURES: 0
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"

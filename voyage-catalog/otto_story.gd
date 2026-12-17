@@ -17,9 +17,16 @@ var scene := ""
 var page := 0
 var scene_port := -1
 var scene_slot := -1
+const StoryFleet := preload("res://jp_story_fleet.gd")
+var approach: Array = []
 var target := Vector2(-1,-1)
 var battle
 var duel: Duel
+# Optional pre-deal RNG state for a controlled input replay.
+var matthew_deal_seed:=-1
+# Optional replay entropy, sampled after orders but before the wind draw.
+var pursuit_wind_seed:=-1
+var pursuit_setup_seed:=-1
 var due := -1
 var meeting_port := -1
 var offer_paid := false
@@ -93,13 +100,15 @@ func enter(port: int, slot: int, g) -> void:
 func departure(port: int,g) -> void:
 	if not scene.is_empty():return
 	match stage:
-		SCOUT:_open("scout")
-		LAUNCH:_open("launch")
 		FIRST_BATTLE:target = Harbors.berth(port)
 		LAST_BATTLE:
 			if g._bank_elapsed_days >= due:target = Vector2(170,312)
 
-func sea_day(_continuous: int,_fame: int,g) -> void:
+func sea_day(continuous: int,_fame: int,g) -> void:
+	# JP 0082 and 0162 are read during the first midnight settlement.
+	if continuous == 1 and scene.is_empty():
+		if stage == SCOUT: _open("scout")
+		elif stage == LAUNCH: _open("launch")
 	if stage == LAST_BATTLE and g._bank_elapsed_days >= due and target.x < 0:target = Vector2(170,312)
 
 func text() -> String:
@@ -152,7 +161,8 @@ func advance(action_id: String,g) -> String:
 		"matthew":
 			var player:Dictionary=g.campaign_flagship_profile().duel_attributes
 			player.equipped_weapon=g.equipped_weapon
-			duel=Duel.new(-1,player,"matthew",100,MATTHEW_STATS)
+			duel=Duel.new(matthew_deal_seed,player,"matthew",100,MATTHEW_STATS)
+			matthew_deal_seed=-1
 		"matthew_win","matthew_loss","matthew_draw":
 			_open("matthew_joins",29,1)
 			return ""
@@ -213,7 +223,7 @@ func advance(action_id: String,g) -> String:
 		"deployment":
 			if not challenged:due = g._bank_elapsed_days
 			stage=LAST_BATTLE
-		"last_encounter":_start_battle(g)
+		"pursuit_contact","last_encounter":_start_battle(g)
 		"last_victory":stage=HOMECOMING
 		_:stage += 1
 	scene=""
@@ -246,7 +256,7 @@ func mission_name() -> String:
 		LAST_BATTLE:return "埃泽基尔的旗舰"
 	return ""
 
-func engage(g,position: Vector2) -> bool:
+func engage(g,position: Vector2, course:=8) -> bool:
 	if target.x < 0 or position.distance_to(target)>2.5 or scene!="" or battle!=null:return false
 	if stage == INTERCESSION:
 		_open("spare")
@@ -255,7 +265,15 @@ func engage(g,position: Vector2) -> bool:
 		_open("promise_warning" if promise_warnings<4 else "promise_penalty")
 		return true
 	if stage not in [FIRST_BATTLE,ARMADA_ONE,ARMADA_TWO,LAST_BATTLE]:return false
-	if stage == LAST_BATTLE:_open("last_encounter")
+	approach=StoryFleet.approach(position,target,course)
+	if stage == FIRST_BATTLE:
+		# The pursuer catches the departing ship at the berth. The
+		# visual proximity trigger can fire a cell short of the marker.
+		# Both JP fleet records are at the berth, flagship still stopped.
+		if target==Harbors.berth(1):
+			approach=StoryFleet.approach(target,target,8)
+		_open("pursuit_contact")
+	elif stage == LAST_BATTLE:_open("last_encounter")
 	else:_start_battle(g)
 	return true
 
@@ -264,6 +282,29 @@ func _start_battle(g) -> void:
 		"enemy":{"name":mission_name(),"hull":100,"guns":60,"ammo":70,"crew":150},"duel_variant":"generic",
 		"equipped_weapon":g.equipped_weapon,"duel_attributes":{"armor":g.duel_armor()},"duel_rules":{"player_defends_first":true,"draw_at_limit":true},
 		"piracy_fame":1652 if stage == FIRST_BATTLE else 0}
+	# JP guild issues the full co-located group. A first victory removes
+	# the lead group. Keep this story deployment separate from random traffic.
+	var slot:=18
+	if stage==LAST_BATTLE:
+		slot=60
+	elif stage in [ARMADA_ONE,ARMADA_TWO]:
+		var unavailable := []
+		if stage == ARMADA_TWO:
+			unavailable.append(StoryFleet.armada_contact([]))
+		slot = StoryFleet.armada_contact(unavailable)
+	StoryFleet.prepare(profile,slot,approach,true)
+	if stage==FIRST_BATTLE and approach==[0,0,8]:
+		profile.berth_interception=true
+		# Slot 18 officer record at the first Seville contact.
+		profile.admiral={"courage":51,"level":11,"combat":11,"skill":67,"leadership":65,"sword":86,"gunner":1}
+		if pursuit_setup_seed>=0:
+			profile.setup_seed=pursuit_setup_seed
+			pursuit_setup_seed=-1
+		if pursuit_wind_seed>=0:
+			profile.wind_seed=pursuit_wind_seed
+			pursuit_wind_seed=-1
+	if stage in [ARMADA_ONE,ARMADA_TWO]:
+		profile.enemy_course=0 # guild and relocation snapshots, before contact
 	battle=Battle.new(profile)
 
 func finish_battle(g) -> bool:
@@ -273,6 +314,7 @@ func finish_battle(g) -> bool:
 	battle=null
 	g.apply_campaign_ship_damage(settlement)
 	if settlement.result=="win":
+		g.credit_cash(int(settlement.gold))
 		g.credit_piracy_fame(settlement.piracy_fame)
 		target=Vector2(-1,-1)
 		_open({FIRST_BATTLE:"victory",ARMADA_ONE:"armada_one",ARMADA_TWO:"armada_two",LAST_BATTLE:"last_victory"}[stage])
@@ -281,15 +323,15 @@ func finish_battle(g) -> bool:
 func save_state() -> Dictionary:
 	return {"stage":stage,"scene":scene,"page":page,"port":scene_port,"slot":scene_slot,"due":due,"meeting":meeting_port,"paid":offer_paid,"informed":informed,"caribbean_tip_known":caribbean_tip_known,
 		"promise_warnings":promise_warnings,"promise_penalty":promise_penalty,
-		"challenged":challenged,"english":english,"target":[target.x,target.y],"battle":battle.save_state() if battle!=null else {},
+		"challenged":challenged,"english":english,"approach":approach.duplicate(),"target":[target.x,target.y],"battle":battle.save_state() if battle!=null else {},
 		"duel":duel.save_state() if duel!=null else {}}
 
 func restore(d: Variant) -> bool:
-	if not d is Dictionary:return false
+	if not d is Dictionary or not StoryFleet.valid(d.get("approach",[])):return false
 	for key: String in ["stage","page","port","slot","meeting","due"]:
 		var value: Variant = d.get(key)
 		if not (value is float or value is int) or not is_finite(value) or value!=floor(value):return false
-	if d.stage<0 or d.stage>COMPLETE or d.page<0 or d.port < -1 or d.port>=100 or d.slot < -1 or d.slot>12 or d.meeting < -1 or d.meeting>=100:return false
+	if d.stage<0 or d.stage>COMPLETE or d.page<0 or not Harbors.valid_story_port(d.port) or d.slot < -1 or d.slot>12 or not Harbors.valid_story_port(d.meeting):return false
 	if not d.get("scene") is String or (not d.scene.is_empty() and (not LINES.data.has(d.scene) or d.page>=LINES.data[d.scene].size())):return false
 	if d.scene.is_empty() and (d.page!=0 or d.port != -1 or d.slot != -1):return false
 	if not d.get("paid") is bool or not d.get("english") is bool or not d.get("challenged") is bool:return false
@@ -311,6 +353,7 @@ func restore(d: Variant) -> bool:
 		if int(d.stage) not in [FIRST_BATTLE,ARMADA_ONE,ARMADA_TWO,LAST_BATTLE] or d.scene!="":return false
 		battle=Battle.new()
 		if not battle.restore_state(d.battle):return false
+	approach=d.get("approach",[]).map(func(n): return int(n))
 	stage=int(d.stage)
 	page=int(d.page)
 	scene=d.scene

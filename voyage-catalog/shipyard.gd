@@ -1,4 +1,5 @@
 extends RefCounted
+const Regional = preload("res://regional_ships.gd")
 
 const INDUSTRY_CAP := 1000
 const INVESTMENT_STEP := 50
@@ -61,6 +62,7 @@ static func _read_campaign_models() -> Dictionary:
 
 
 static func campaign_model(ship_id: String) -> Dictionary:
+	if Regional.entries.has(ship_id):return Regional.build(ship_id,"teak",0)
 	return _campaign_models.get(ship_id, {})
 
 
@@ -75,7 +77,7 @@ static func native_shipyard_model(ship_id: String) -> Dictionary:
 static func used_pool(port: int, industry: int, commerce: int) -> Dictionary:
 	if campaign_industry(port) < 0:
 		return {"local": [], "common": []}
-	var regional: Array = _native.used_regions[int(_native.towns[port][1])]
+	var regional: Array = _native.used_regions[int(_native.towns[preload("res://overseas_registry.gd").model(port)][1])]
 	var regional_count := 0
 	for model in regional:
 		if int(_native.models[int(model)].industry) <= industry:
@@ -112,6 +114,7 @@ static func _construction_price(base: int, material_grade: int) -> int:
 
 @warning_ignore("integer_division")
 static func campaign_build(ship_id: String, material := "teak") -> Dictionary:
+	if Regional.entries.has(ship_id):return Regional.build(ship_id,material,CAMPAIGN_MATERIALS.keys().find(material))
 	var model := campaign_model(ship_id).duplicate()
 	if ship_id == "md_ship_22":
 		material = "ironclad"
@@ -119,12 +122,14 @@ static func campaign_build(ship_id: String, material := "teak") -> Dictionary:
 	if model.is_empty() or grade < 0:
 		return {}
 	model.price = _construction_price(int(model.base_price_unit), grade)
-	model.hull = int(model.duration) * (8 + grade) / 10
+	# JP $4943C–$49466 clamps the completed hull after the material bonus.
+	model.hull = mini(100, int(model.duration) * (8 + grade) / 10)
 	model.material = material
 	return model
 
 
 static func campaign_industry(port_id: int) -> int:
+	if port_id>=130 and port_id<146:return int(preload("res://data/overseas.json").data.ports[port_id-130].industry)
 	if port_id < 0 or port_id >= _native.towns.size():
 		return -1
 	return int(_native.towns[port_id][0])
@@ -135,7 +140,7 @@ static func campaign_models(port_id: int, industry_level := -1) -> Array[String]
 	if campaign_industry(port_id) < 0:
 		return result
 	var industry := campaign_industry(port_id) if industry_level < 0 else clampi(industry_level, 0, INDUSTRY_CAP)
-	for index: float in _native.regions[int(_native.towns[port_id][1])]:
+	for index: float in _native.regions[int(_native.towns[preload("res://overseas_registry.gd").model(port_id)][1])]:
 		var model: Dictionary = _native.models[int(index)]
 		if int(model.industry) <= industry:
 			result.append(model.id)
@@ -151,6 +156,10 @@ static func campaign_materials(industry: int) -> Array:
 
 
 @warning_ignore("integer_division")
+static func delivery_days(duration: int, industry: int) -> int:
+	return (100 - industry / 50) * duration / 100
+
+
 static func campaign_quote(port_id: int, ship_id: String, industry_level := -1, material := "teak") -> Dictionary:
 	if ship_id not in campaign_models(port_id, industry_level):
 		return {}
@@ -160,7 +169,7 @@ static func campaign_quote(port_id: int, ship_id: String, industry_level := -1, 
 	var quote := campaign_build(ship_id, material)
 	if quote.is_empty():
 		return quote
-	quote.days = (100 - industry / 50) * int(quote.duration) / 100
+	quote.days = delivery_days(int(quote.duration), industry)
 	return quote
 
 
@@ -226,7 +235,7 @@ func restore_used_yards(data: Variant) -> bool:
 	var visited := {}
 	var stock: Array[Dictionary] = []
 	for row: Variant in data.stock:
-		if not row is Dictionary or not _yard_integer(row.get("port"), 0, _native.towns.size() - 1):
+		if not row is Dictionary or not _yard_integer(row.get("port"), 0, 145) or campaign_industry(int(row.port))<0:
 			return false
 		var port := int(row.port)
 		if visited.has(port) or not row.get("lots") is Array or row.lots.size() != 5:
@@ -269,11 +278,40 @@ func contract(port_id: String) -> Dictionary:
 	return _contracts.get(port_id, {}).duplicate()
 
 
-func order(port_id: String, ship_id: String, day: int, days := -1, material := "teak") -> bool:
+static func valid_design(ship_id: String, design: Variant) -> bool:
+	if not design is Dictionary: return false
+	if design.is_empty(): return true
+	var model := campaign_model(ship_id)
+	if model.is_empty(): return false
+	for key in ["crew", "gunports"]:
+		var number: Variant = design.get(key)
+		if not (number is int or number is float) or not is_finite(number) or number != floor(number): return false
+	var ship_name: Variant = design.get("name", "")
+	if not ship_name is String or ship_name.length() > 24 or "\n" in ship_name or "\r" in ship_name: return false
+	return design.crew >= model.minimum_crew and design.crew <= model.crew and design.gunports >= 0 \
+		and design.gunports <= model.guns and design.crew + design.gunports <= model.volume
+
+
+static func ordered_ship(pending: Dictionary) -> Dictionary:
+	var spec := campaign_build(pending.id, pending.get("material", "teak"))
+	var design: Dictionary = pending.get("design", {})
+	if spec.is_empty() or not valid_design(pending.id, design): return {}
+	if not design.is_empty():
+		spec.crew = int(design.crew)
+		spec.guns = int(design.gunports)
+		spec.hold = Regional.hold(pending.id,spec.volume,spec.crew,spec.guns)
+		if not str(design.get("name", "")).strip_edges().is_empty():
+			spec.name = str(design.name).strip_edges()
+	return spec
+
+
+func order(port_id: String, ship_id: String, day: int, days := -1, material := "teak", design := {}) -> bool:
+	if not valid_design(ship_id, design): return false
 	if _contracts.has(port_id) or (days < 0 and not MODELS.has(ship_id)):
 		return false
 	var duration := int(MODELS[ship_id].days) if days < 0 else days
 	_contracts[port_id] = {"id": ship_id, "ready_day": day + duration}
+	if not design.is_empty(): _contracts[port_id].design = design.duplicate()
 	if material != "teak":
 		_contracts[port_id].material = material
 	return true
@@ -297,6 +335,8 @@ func restore_campaign_contracts(data: Variant) -> bool:
 		if not (ready is int or ready is float) or not is_finite(ready) or ready != floor(ready) or ready < 1 or ready > 10000000:
 			return false
 		contracts[port] = {"id": ship, "ready_day": int(ready)}
+		if not valid_design(ship, pending.get("design", {})): return false
+		if pending.has("design"): contracts[port].design = pending.design.duplicate()
 		var material: Variant = pending.get("material", "teak")
 		if not material is String or not CAMPAIGN_MATERIALS.has(material):
 			return false

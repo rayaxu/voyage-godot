@@ -1,4 +1,6 @@
 extends Control
+const ExpeditionPlates = preload("res://expedition_plates.gd")
+const Regional = preload("res://regional_ships.gd")
 
 const CatalogData = preload("res://catalog_data.gd")
 const PortMarket = preload("res://port_market.gd")
@@ -97,7 +99,14 @@ func _ready() -> void:
 func _show_category(index: int) -> void:
 	var category: String = CatalogData.CATEGORIES.keys()[index]
 	_category = category
-	_records = _catalog.records(category)
+	_records = _catalog.records(category).duplicate()
+	if category=="ships":
+		for h in Regional.entries.values():
+			if h.get("source","")=="新增设计" or h.has("company"):
+				var yards := PackedStringArray()
+				for yard in h.yards:yards.append(yard.name)
+				_records.append({"id":h.id,"name":h.name,"origin":"扩展船型 · "+str(h.production),"sources":[],
+					"description":"%s　工业 %d　柚木 %d 金\n货舱 %d　水手 %d　炮位 %d　推进 %d　转舵 %d\n%s"%["、".join(yards),h.industry,h.price,h.hold,h.crew,h.guns,h.propulsion,h.rudder,str(h.get("condition",""))+" "+str(h.get("ability",h.get("role","")))]})
 	_items.clear()
 	for record in _records:
 		if category == "ships" and record.has("md_base_price"):
@@ -119,7 +128,11 @@ func _show_item(index: int) -> void:
 	_detail.push_font_size(26)
 	_detail.add_text(record.name)
 	_detail.pop()
-	var plate := ShipArt.plate(str(record.get("id", "")))
+	var art_id:=str(record.get("id",""))
+	if _category=="ships" and record.has("md_base_price") and art_id.begins_with("md_ship_"):
+		var i:=art_id.trim_prefix("md_ship_").to_int()
+		if i>=0 and i<ShipArt.MODELS.size():art_id=ShipArt.MODELS[i]
+	var plate := ShipArt.plate(art_id)
 	if plate != null:
 		_detail.add_text("\n")
 		_detail.add_image(plate, 256, 192)
@@ -129,6 +142,11 @@ func _show_item(index: int) -> void:
 	if not cover_key.is_empty() and ResourceLoader.exists(cover_path):
 		_detail.add_text("\n")
 		_detail.add_image(load(cover_path), 320, 200)
+		_detail.add_text("\n")
+	var expedition_site:int=ExpeditionPlates.RECORDS.get(str(record.get("id","")),-1)
+	if expedition_site>=0 and _category in ["discoveries","villages"]:
+		_detail.add_text("\n")
+		_detail.add_image(ExpeditionPlates.icon(expedition_site),96,96)
 		_detail.add_text("\n")
 	# original discoveries carry their own art, keyed by MD id
 	if _category == "discoveries" and str(record.get("id", "")).begins_with("md_disc_"):

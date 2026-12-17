@@ -1,0 +1,9 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+LAYOUT (960, 720) CRT true bounds [P: (0.0, 0.0), S: (960.0, 720.0)] paper [P: (4.0, 619.0), S: (952.0, 100.0)]
+LAYOUT (960, 720) CRT false bounds [P: (0.0, 0.0), S: (960.0, 720.0)] paper [P: (4.0, 619.0), S: (952.0, 100.0)]
+LAYOUT (1280, 540) CRT true bounds [P: (34.0, 10.0), S: (1220.0, 516.0)] paper [P: (37.82222, 429.4889), S: (1211.689, 95.55556)]
+LAYOUT (1280, 540) CRT false bounds [P: (34.0, 10.0), S: (1220.0, 516.0)] paper [P: (37.82222, 429.4889), S: (1211.689, 95.55556)]
+LAYOUT (960, 540) CRT true bounds [P: (0.0, 0.0), S: (960.0, 540.0)] paper [P: (4.0, 439.0), S: (952.0, 100.0)]
+LAYOUT (960, 540) CRT false bounds [P: (0.0, 0.0), S: (960.0, 540.0)] paper [P: (4.0, 439.0), S: (952.0, 100.0)]
+EAST_LAYOUT_OK 3 resolutions x 2 modes, pad default/up, one bottle, manual and auto reload

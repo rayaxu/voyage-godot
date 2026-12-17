@@ -1,0 +1,1389 @@
+ernst d0.16 port_33 #33 0G 0staff 100hull 0:0 START ernst 恩斯特·洛佩斯
+ernst d0.16 port_33_room #33 0G 0staff 100hull 0:0 STREET ["ernst_amsterdam_opening_street"]
+ernst d0.16 port_33_room #33 0G 0staff 100hull 0:0 SAVE opening
+ernst d0.16 port_33_room #33 0G 0staff 100hull 0:0 EVENT contract #0 fame 0
+ernst d0.17 port_33_room #33 5000G 20staff 100hull 400:400 EVENT departure_reminder #1 fame 0
+ernst d0.18 port_33_room #33 5000G 20staff 100hull 400:400 EVENT first_pier #1 fame 0
+ernst d0.18 port_33_room #33 5000G 20staff 100hull 400:400 SAVE signed
+ernst d0.26 sea #0 4840G 24staff 100hull 375:375 DEPART 33 to 41 MD true stores 0
+ernst d0.26 sea #0 4840G 24staff 100hull 375:375 ROUTE 68 to (208.0, 192.0)
+ernst d0.26 sea #0 4840G 24staff 100hull 375:375 SAIL 41 left 68
+ernst d1.00 sea #0 4840G 24staff 100hull 350:350 SAIL 41 left 50
+ernst d2.00 sea #0 4840G 24staff 100hull 325:325 SAIL 41 left 9
+ernst d2.03 sea #0 4840G 24staff 100hull 325:325 NOTICE SightingReport 继续
+ernst d2.08 sea #0 4840G 24staff 100hull 325:325 NOTICE PortDockConfirm 停靠
+ernst d2.09 port_41 #41 4840G 24staff 100hull 325:325 DOCK 41 frames 618 ticks 79
+ernst d2.11 sea #0 4688G 24staff 100hull 380:380 DEPART 41 to 33 MD true stores 152
+ernst d2.11 sea #0 4688G 24staff 100hull 380:380 ROUTE 68 to (218.0, 248.0)
+ernst d3.00 sea #0 4688G 24staff 100hull 355:355 SAIL 33 left 40
+ernst d3.44 sea #0 4688G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d3.45 port_33 #33 4688G 24staff 100hull 355:355 DOCK 33 frames 652 ticks 82
+ernst d3.45 port_33_room #33 4688G 24staff 100hull 355:355 EVENT report #2 fame 0
+ernst d3.45 port_33_room #33 4928G 24staff 100hull 355:355 CHART 3 fame 15
+ernst d3.45 port_33_room #33 4928G 24staff 100hull 355:355 SAVE bergen
+ernst d4.11 sea #0 4828G 24staff 100hull 380:380 DEPART 33 to 29 MD true stores 100
+ernst d4.11 sea #0 4828G 24staff 100hull 380:380 ROUTE 66 to (180.0, 264.0)
+ernst d4.11 sea #0 4828G 24staff 100hull 380:380 SAIL 29 left 66
+ernst d5.00 sea #0 4828G 24staff 100hull 355:355 SAIL 29 left 37
+ernst d5.46 sea #0 4828G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d5.47 port_29 #29 4828G 24staff 100hull 355:355 DOCK 29 frames 667 ticks 84
+ernst d6.08 port_29_room #29 4318G 24staff 100hull 355:355 BUY 10 羊毛 cost 510 expected +100
+ernst d6.12 sea #0 4318G 24staff 100hull 330:330 DEPART 29 to 27 MD true stores 0
+ernst d6.12 sea #0 4318G 24staff 100hull 330:330 ROUTE 124 to (170.0, 312.0)
+ernst d6.12 sea #0 4318G 24staff 100hull 330:330 SAIL 27 left 124
+ernst d7.00 sea #0 4318G 24staff 100hull 305:305 SAIL 27 left 93
+ernst d8.00 sea #0 4318G 24staff 100hull 280:280 SAIL 27 left 56
+ernst d9.00 sea #0 4318G 24staff 100hull 255:255 SAIL 27 left 16
+ernst d9.16 sea #0 4318G 24staff 100hull 255:255 NOTICE PortDockConfirm 停靠
+ernst d9.17 bordeaux #27 4318G 24staff 100hull 255:255 DOCK 27 frames 1188 ticks 149
+ernst d9.17 bordeaux_room #27 4928G 24staff 100hull 255:255 SOLD 10 units 610 gold
+ernst d9.17 bordeaux_room #27 3998G 24staff 100hull 255:255 BUY 30 乳制品 cost 930 expected +90
+ernst d9.22 sea #0 3998G 24staff 100hull 230:230 DEPART 27 to 26 MD true stores 0
+ernst d9.22 sea #0 3998G 24staff 100hull 230:230 ROUTE 156 to (144.0, 382.0)
+ernst d10.00 sea #0 3998G 24staff 100hull 205:205 SAIL 26 left 134
+ernst d11.00 sea #0 3998G 24staff 100hull 180:180 SAIL 26 left 93
+ernst d12.00 sea #0 3998G 24staff 100hull 155:155 SAIL 26 left 52
+ernst d13.00 sea #0 3998G 24staff 100hull 130:130 SAIL 26 left 10
+ernst d13.06 sea #0 3998G 24staff 100hull 130:130 NOTICE SightingReport 继续
+ernst d13.10 sea #0 3998G 24staff 100hull 130:130 NOTICE PortDockConfirm 停靠
+ernst d13.11 port_26 #26 3998G 24staff 100hull 130:130 DOCK 26 frames 1446 ticks 181
+ernst d13.11 port_26_room #26 5018G 24staff 100hull 130:130 SOLD 30 units 1020 gold
+ernst d13.11 port_26_room #26 3302G 24staff 100hull 130:130 BUY 44 麻 cost 1716 expected +132
+ernst d13.13 sea #0 3207G 24staff 100hull 155:155 DEPART 26 to 11 MD true stores 95
+ernst d13.13 sea #0 3207G 24staff 100hull 155:155 ROUTE 156 to (272.0, 376.0)
+ernst d14.00 sea #0 3207G 24staff 100hull 130:130 SAIL 11 left 128
+ernst d14.32 sea #0 3207G 24staff 100hull 130:130 NOTICE SightingReport 继续
+ernst d15.00 sea #0 3187G 24staff 100hull 105:105 SAIL 11 left 87
+ernst d15.00 sea #0 3187G 24staff 100hull 105:105 NOTICE MonthlyPay 继续
+ernst d15.45 sea #0 3187G 24staff 100hull 105:105 NOTICE SightingReport 继续
+ernst d16.00 sea #0 3187G 24staff 100hull 80:80 SAIL 11 left 44
+ernst d16.43 sea #0 3187G 24staff 100hull 80:80 NOTICE SightingReport 继续
+ernst d17.00 sea #0 3187G 24staff 100hull 55:55 SAIL 11 left 3
+ernst d17.02 sea #0 3187G 24staff 100hull 55:55 NOTICE PortDockConfirm 停靠
+ernst d17.03 port_11 #11 3187G 24staff 100hull 55:55 DOCK 11 frames 1456 ticks 182
+ernst d17.08 port_11_room #11 5035G 24staff 100hull 55:55 SOLD 44 units 1848 gold
+ernst d17.10 sea #0 4370G 24staff 100hull 380:380 DEPART 11 to 13 MD true stores 665
+ernst d17.10 sea #0 4370G 24staff 100hull 380:380 ROUTE 110 to (258.0, 320.0)
+ernst d18.00 sea #0 4370G 24staff 100hull 355:355 SAIL 13 left 80
+ernst d18.29 sea #0 4370G 24staff 100hull 355:355 NOTICE SightingReport 继续
+ernst d19.00 sea #0 4370G 24staff 100hull 330:330 SAIL 13 left 39
+ernst d19.43 sea #0 4370G 24staff 100hull 330:330 NOTICE PortDockConfirm 停靠
+ernst d19.44 port_13 #13 4370G 24staff 100hull 330:330 DOCK 13 frames 1030 ticks 130
+ernst d20.08 port_13_room #13 4370G 24staff 100hull 330:330 SAVE venice
+ernst d33.20 sea #0 4230G 24staff 100hull 375:375 DEPART 13 to 9 MD true stores 140
+ernst d33.20 sea #0 4230G 24staff 100hull 375:375 ROUTE 176 to (238.0, 328.0)
+ernst d33.20 sea #0 4230G 24staff 100hull 375:375 SAIL 9 left 176
+ernst d34.00 sea #0 4230G 24staff 100hull 350:350 SAIL 9 left 153
+ernst d35.00 sea #0 4230G 24staff 100hull 325:325 SAIL 9 left 115
+ernst d36.00 sea #0 4230G 24staff 100hull 300:300 SAIL 9 left 76
+ernst d37.00 sea #0 4230G 24staff 100hull 275:275 SAIL 9 left 34
+ernst d37.38 sea #0 4230G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d37.39 port_09 #9 4230G 24staff 100hull 275:275 DOCK 9 frames 1683 ticks 211
+ernst d37.44 sea #0 53979G 24staff 100hull 380:380 DEPART 9 to 13 MD true stores 247
+ernst d37.44 sea #0 53979G 24staff 100hull 380:380 ROUTE 176 to (258.0, 320.0)
+ernst d38.00 sea #0 53979G 24staff 100hull 355:355 SAIL 13 left 173
+ernst d39.00 sea #0 53979G 24staff 100hull 330:330 SAIL 13 left 135
+ernst d40.00 sea #0 53979G 24staff 100hull 305:305 SAIL 13 left 94
+ernst d41.00 sea #0 53979G 24staff 100hull 280:280 SAIL 13 left 54
+ernst d42.00 sea #0 53979G 24staff 100hull 255:255 SAIL 13 left 12
+ernst d42.12 sea #0 53979G 24staff 100hull 255:255 NOTICE PortDockConfirm 停靠
+ernst d42.13 port_13 #13 53979G 24staff 100hull 255:255 DOCK 13 frames 1667 ticks 209
+ernst d42.13 port_13_room #13 8979G 24staff 100hull 255:255 JOB 1 fame 315 (+300)
+ernst d58.20 sea #0 8674G 24staff 100hull 380:380 DEPART 13 to 16 MD true stores 285
+ernst d58.20 sea #0 8674G 24staff 100hull 380:380 ROUTE 142 to (322.0, 366.0)
+ernst d58.20 sea #0 8674G 24staff 100hull 380:380 SAIL 16 left 142
+ernst d59.00 sea #0 8674G 24staff 100hull 355:355 SAIL 16 left 120
+ernst d60.00 sea #0 8674G 24staff 100hull 330:330 SAIL 16 left 81
+ernst d61.00 sea #0 8674G 24staff 100hull 305:305 SAIL 16 left 41
+ernst d61.46 sea #0 8674G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d61.47 port_16 #16 8674G 24staff 100hull 305:305 DOCK 16 frames 1362 ticks 171
+ernst d62.01 sea #0 58471G 24staff 100hull 380:380 DEPART 16 to 13 MD true stores 200
+ernst d62.01 sea #0 58471G 24staff 100hull 380:380 ROUTE 142 to (258.0, 320.0)
+ernst d62.01 sea #0 58471G 24staff 100hull 380:380 SAIL 13 left 142
+ernst d63.00 sea #0 58471G 24staff 100hull 355:355 SAIL 13 left 104
+ernst d64.00 sea #0 58471G 24staff 100hull 330:330 SAIL 13 left 67
+ernst d65.00 sea #0 58471G 24staff 100hull 305:305 SAIL 13 left 25
+ernst d65.28 sea #0 58471G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d65.29 port_13 #13 58471G 24staff 100hull 305:305 DOCK 13 frames 1363 ticks 172
+ernst d65.29 port_13_room #13 13471G 24staff 100hull 305:305 JOB 2 fame 615 (+300)
+ernst d70.22 port_13_room #13 18467G 24staff 100hull 305:305 JOB 3 fame 915 (+300)
+ernst d70.33 port_13_room #13 23463G 24staff 100hull 305:305 JOB 4 fame 1215 (+300)
+ernst d71.08 port_13_room #13 28459G 24staff 100hull 305:305 JOB 5 fame 1515 (+300)
+ernst d82.20 sea #0 28239G 24staff 100hull 380:380 DEPART 13 to 16 MD true stores 200
+ernst d82.20 sea #0 28239G 24staff 100hull 380:380 ROUTE 142 to (322.0, 366.0)
+ernst d82.20 sea #0 28239G 24staff 100hull 380:380 SAIL 16 left 142
+ernst d83.00 sea #0 28239G 24staff 100hull 355:355 SAIL 16 left 121
+ernst d84.00 sea #0 28239G 24staff 100hull 330:330 SAIL 16 left 81
+ernst d85.00 sea #0 28239G 24staff 100hull 305:305 SAIL 16 left 41
+ernst d85.46 sea #0 28239G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d85.47 port_16 #16 28239G 24staff 100hull 305:305 DOCK 16 frames 1363 ticks 171
+ernst d86.02 sea #0 78046G 24staff 100hull 380:380 DEPART 16 to 13 MD true stores 190
+ernst d86.02 sea #0 78046G 24staff 100hull 380:380 ROUTE 142 to (258.0, 320.0)
+ernst d86.02 sea #0 78046G 24staff 100hull 380:380 SAIL 13 left 142
+ernst d87.00 sea #0 78046G 24staff 100hull 355:355 SAIL 13 left 106
+ernst d88.00 sea #0 78046G 24staff 100hull 330:330 SAIL 13 left 68
+ernst d89.00 sea #0 78046G 24staff 100hull 305:305 SAIL 13 left 27
+ernst d89.29 sea #0 78046G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d89.30 port_13 #13 78046G 24staff 100hull 305:305 DOCK 13 frames 1372 ticks 172
+ernst d89.30 port_13_room #13 33046G 24staff 100hull 305:305 JOB 6 fame 1815 (+300)
+ernst d96.22 port_13_room #13 38042G 24staff 100hull 305:305 JOB 7 fame 2115 (+300)
+ernst d96.30 port_13_room #13 43038G 24staff 100hull 305:305 JOB 8 fame 2415 (+300)
+ernst d96.35 port_13_room #13 48034G 24staff 100hull 305:305 JOB 9 fame 2715 (+300)
+ernst d106.21 sea #0 47834G 24staff 100hull 380:380 DEPART 13 to 11 MD true stores 200
+ernst d106.21 sea #0 47834G 24staff 100hull 380:380 ROUTE 110 to (272.0, 376.0)
+ernst d106.21 sea #0 47834G 24staff 100hull 380:380 SAIL 11 left 110
+ernst d107.00 sea #0 47814G 24staff 100hull 355:355 SAIL 11 left 88
+ernst d107.00 sea #0 47814G 24staff 100hull 355:355 NOTICE MonthlyPay 继续
+ernst d108.00 sea #0 47814G 24staff 100hull 330:330 SAIL 11 left 49
+ernst d109.00 sea #0 47814G 24staff 100hull 305:305 SAIL 11 left 7
+ernst d109.08 sea #0 47814G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d109.09 port_11 #11 47814G 24staff 100hull 305:305 DOCK 11 frames 1051 ticks 132
+ernst d109.19 sea #0 97610G 24staff 100hull 380:380 DEPART 11 to 13 MD true stores 200
+ernst d109.19 sea #0 97610G 24staff 100hull 380:380 ROUTE 110 to (258.0, 320.0)
+ernst d110.00 sea #0 97610G 24staff 100hull 355:355 SAIL 13 left 86
+ernst d111.00 sea #0 97610G 24staff 100hull 330:330 SAIL 13 left 46
+ernst d112.00 sea #0 97610G 24staff 100hull 305:305 SAIL 13 left 4
+ernst d112.03 sea #0 97610G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d112.04 port_13 #13 97610G 24staff 100hull 305:305 DOCK 13 frames 1027 ticks 129
+ernst d112.08 port_13_room #13 52610G 24staff 100hull 305:305 JOB 10 fame 3015 (+300)
+ernst d112.08 port_13_room #13 52610G 24staff 100hull 305:305 SAVE debt10
+ernst d121.20 port_13_room #13 57606G 24staff 100hull 305:305 JOB 11 fame 3315 (+300)
+ernst d123.20 port_13_room #13 62602G 24staff 100hull 305:305 JOB 12 fame 3615 (+300)
+ernst d123.28 port_13_room #13 67598G 24staff 100hull 305:305 JOB 13 fame 3915 (+300)
+ernst d123.36 port_13_room #13 72594G 24staff 100hull 305:305 JOB 14 fame 4215 (+300)
+ernst d131.19 sea #0 72404G 24staff 100hull 380:380 DEPART 13 to 22 MD true stores 190
+ernst d131.19 sea #0 72404G 24staff 100hull 380:380 ROUTE 152 to (258.0, 404.0)
+ernst d131.19 sea #0 72404G 24staff 100hull 380:380 SAIL 22 left 152
+ernst d132.00 sea #0 72404G 24staff 100hull 355:355 SAIL 22 left 130
+ernst d133.00 sea #0 72404G 24staff 100hull 330:330 SAIL 22 left 91
+ernst d134.00 sea #0 72404G 24staff 100hull 305:305 SAIL 22 left 50
+ernst d135.00 sea #0 72404G 24staff 100hull 280:280 SAIL 22 left 10
+ernst d135.04 sea #0 72404G 24staff 100hull 280:280 NOTICE SightingReport 继续
+ernst d135.12 sea #0 72404G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d135.13 port_22 #22 72404G 24staff 100hull 280:280 DOCK 22 frames 1482 ticks 186
+ernst d135.16 sea #0 122176G 24staff 100hull 375:375 DEPART 22 to 13 MD true stores 228
+ernst d135.16 sea #0 122176G 24staff 100hull 375:375 ROUTE 152 to (258.0, 320.0)
+ernst d136.00 sea #0 122176G 24staff 100hull 350:350 SAIL 13 left 127
+ernst d137.00 sea #0 122156G 24staff 100hull 325:325 SAIL 13 left 86
+ernst d137.00 sea #0 122156G 24staff 100hull 325:325 NOTICE MonthlyPay 继续
+ernst d138.00 sea #0 122156G 24staff 100hull 300:300 SAIL 13 left 45
+ernst d139.00 sea #0 122156G 24staff 100hull 275:275 SAIL 13 left 3
+ernst d139.02 sea #0 122156G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d139.03 port_13 #13 122156G 24staff 100hull 275:275 DOCK 13 frames 1429 ticks 179
+ernst d139.08 port_13_room #13 77156G 24staff 100hull 275:275 JOB 15 fame 4515 (+300)
+ernst d149.22 sea #0 76896G 24staff 100hull 380:380 DEPART 13 to 5 MD true stores 260
+ernst d149.22 sea #0 76896G 24staff 100hull 380:380 ROUTE 140 to (242.0, 370.0)
+ernst d149.22 sea #0 76896G 24staff 100hull 380:380 SAIL 5 left 140
+ernst d150.00 sea #0 76896G 24staff 100hull 355:355 SAIL 5 left 120
+ernst d151.00 sea #0 76896G 24staff 100hull 330:330 SAIL 5 left 82
+ernst d152.00 sea #0 76896G 24staff 100hull 305:305 SAIL 5 left 41
+ernst d152.45 sea #0 76896G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d152.46 port_05 #5 76896G 24staff 100hull 305:305 DOCK 5 frames 1339 ticks 168
+ernst d153.00 sea #0 126706G 24staff 100hull 380:380 DEPART 5 to 13 MD true stores 190
+ernst d153.00 sea #0 126706G 24staff 100hull 380:380 ROUTE 140 to (258.0, 320.0)
+ernst d153.00 sea #0 126706G 24staff 100hull 380:380 SAIL 13 left 140
+ernst d154.00 sea #0 126706G 24staff 100hull 355:355 SAIL 13 left 100
+ernst d155.00 sea #0 126706G 24staff 100hull 330:330 SAIL 13 left 58
+ernst d156.00 sea #0 126706G 24staff 100hull 305:305 SAIL 13 left 16
+ernst d156.18 sea #0 126706G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d156.19 port_13 #13 126706G 24staff 100hull 305:305 DOCK 13 frames 1303 ticks 163
+ernst d156.19 port_13_room #13 81706G 24staff 100hull 305:305 JOB 16 fame 4815 (+300)
+ernst d164.18 sea #0 81506G 24staff 100hull 380:380 DEPART 13 to 16 MD true stores 200
+ernst d164.18 sea #0 81506G 24staff 100hull 380:380 ROUTE 142 to (322.0, 366.0)
+ernst d164.18 sea #0 81506G 24staff 100hull 380:380 SAIL 16 left 142
+ernst d165.00 sea #0 81506G 24staff 100hull 355:355 SAIL 16 left 119
+ernst d166.00 sea #0 81506G 24staff 100hull 330:330 SAIL 16 left 81
+ernst d167.00 sea #0 81506G 24staff 100hull 305:305 SAIL 16 left 39
+ernst d167.43 sea #0 81506G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d167.44 port_16 #16 81506G 24staff 100hull 305:305 DOCK 16 frames 1348 ticks 170
+ernst d168.00 sea #0 131293G 24staff 100hull 380:380 DEPART 16 to 13 MD true stores 190
+ernst d168.00 sea #0 131293G 24staff 100hull 380:380 ROUTE 142 to (258.0, 320.0)
+ernst d168.00 sea #0 131293G 24staff 100hull 380:380 SAIL 13 left 142
+ernst d169.00 sea #0 131293G 24staff 100hull 355:355 SAIL 13 left 103
+ernst d170.00 sea #0 131293G 24staff 100hull 330:330 SAIL 13 left 64
+ernst d171.00 sea #0 131293G 24staff 100hull 305:305 SAIL 13 left 22
+ernst d171.25 sea #0 131293G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d171.26 port_13 #13 131293G 24staff 100hull 305:305 DOCK 13 frames 1357 ticks 170
+ernst d171.26 port_13_room #13 86293G 24staff 100hull 305:305 JOB 17 fame 5115 (+300)
+ernst d171.26 port_13_room #13 86293G 24staff 100hull 305:305 SAVE achieved5000
+ernst d171.29 sea #0 86103G 24staff 100hull 380:380 DEPART 13 to 11 MD true stores 190
+ernst d171.29 sea #0 86103G 24staff 100hull 380:380 ROUTE 110 to (272.0, 376.0)
+ernst d172.00 sea #0 86103G 24staff 100hull 355:355 SAIL 11 left 96
+ernst d173.00 sea #0 86103G 24staff 100hull 330:330 SAIL 11 left 56
+ernst d174.00 sea #0 86103G 24staff 100hull 305:305 SAIL 11 left 17
+ernst d174.17 sea #0 86103G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d174.18 port_11 #11 86103G 24staff 100hull 305:305 DOCK 11 frames 1062 ticks 133
+ernst d174.19 sea #0 85903G 24staff 100hull 380:380 DEPART 11 to 26 MD true stores 200
+ernst d174.19 sea #0 85903G 24staff 100hull 380:380 ROUTE 156 to (144.0, 382.0)
+ernst d175.00 sea #0 85903G 24staff 100hull 355:355 SAIL 26 left 132
+ernst d176.00 sea #0 85903G 24staff 100hull 330:330 SAIL 26 left 89
+ernst d177.00 sea #0 85903G 24staff 100hull 305:305 SAIL 26 left 47
+ernst d178.00 sea #0 85903G 24staff 100hull 280:280 SAIL 26 left 5
+ernst d178.04 sea #0 85903G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d178.05 port_26 #26 85903G 24staff 100hull 280:280 DOCK 26 frames 1421 ticks 178
+ernst d178.06 sea #0 85663G 24staff 100hull 375:375 DEPART 26 to 27 MD true stores 240
+ernst d178.06 sea #0 85663G 24staff 100hull 375:375 ROUTE 156 to (170.0, 312.0)
+ernst d179.00 sea #0 85663G 24staff 100hull 350:350 SAIL 27 left 120
+ernst d180.00 sea #0 85663G 24staff 100hull 325:325 SAIL 27 left 84
+ernst d181.00 sea #0 85663G 24staff 100hull 300:300 SAIL 27 left 42
+ernst d181.45 sea #0 85663G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d181.46 bordeaux #27 85663G 24staff 100hull 300:300 DOCK 27 frames 1471 ticks 184
+ernst d182.00 sea #0 85463G 24staff 100hull 375:375 DEPART 27 to 29 MD true stores 200
+ernst d182.00 sea #0 85463G 24staff 100hull 375:375 ROUTE 124 to (180.0, 264.0)
+ernst d182.00 sea #0 85463G 24staff 100hull 375:375 SAIL 29 left 124
+ernst d182.22 sea #0 85463G 24staff 100hull 375:375 NOTICE SightingReport 继续
+ernst d183.00 sea #0 85463G 24staff 100hull 350:350 SAIL 29 left 85
+ernst d184.00 sea #0 85463G 24staff 100hull 325:325 SAIL 29 left 43
+ernst d184.47 sea #0 85463G 24staff 100hull 325:325 NOTICE PortDockConfirm 停靠
+ernst d185.00 port_29 #29 85463G 24staff 100hull 325:325 DOCK 29 frames 1147 ticks 144
+ernst d185.01 sea #0 85303G 24staff 100hull 380:380 DEPART 29 to 33 MD true stores 160
+ernst d185.01 sea #0 85303G 24staff 100hull 380:380 ROUTE 66 to (218.0, 248.0)
+ernst d185.01 sea #0 85303G 24staff 100hull 380:380 SAIL 33 left 66
+ernst d186.00 sea #0 85303G 24staff 100hull 355:355 SAIL 33 left 25
+ernst d186.26 sea #0 85303G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d186.27 port_33 #33 85303G 24staff 100hull 355:355 DOCK 33 frames 583 ticks 74
+ernst d186.27 port_33_room #33 85303G 24staff 100hull 355:355 EVENT report #2 fame 5115
+ernst d186.27 port_33_room #33 85703G 24staff 100hull 355:355 CHART 5 fame 5140
+ernst d186.29 port_33_room #33 85703G 24staff 100hull 355:355 EVENT paula #2 fame 5140
+ernst d186.31 port_33_room #33 85703G 24staff 100hull 355:355 EVENT report_with_paula #3 fame 5140
+ernst d186.31 port_33_room #33 85703G 24staff 100hull 355:355 CHART 0 fame 5140
+ernst d186.31 port_33_room #33 85703G 24staff 100hull 355:355 SAVE paula
+ernst d186.34 sea #0 85608G 24staff 100hull 380:380 DEPART 33 to 29 MD true stores 95
+ernst d186.34 sea #0 85608G 24staff 100hull 380:380 ROUTE 66 to (180.0, 264.0)
+ernst d187.00 sea #0 85608G 24staff 100hull 355:355 SAIL 29 left 55
+ernst d188.00 sea #0 85608G 24staff 100hull 330:330 SAIL 29 left 17
+ernst d188.20 sea #0 85608G 24staff 100hull 330:330 NOTICE PortDockConfirm 停靠
+ernst d188.21 port_29 #29 85608G 24staff 100hull 330:330 DOCK 29 frames 651 ticks 83
+ernst d188.24 sea #0 85468G 24staff 100hull 375:375 DEPART 29 to 27 MD true stores 140
+ernst d188.24 sea #0 85468G 24staff 100hull 375:375 ROUTE 124 to (170.0, 312.0)
+ernst d189.00 sea #0 85468G 24staff 100hull 350:350 SAIL 27 left 103
+ernst d190.00 sea #0 85468G 24staff 100hull 325:325 SAIL 27 left 67
+ernst d191.00 sea #0 85468G 24staff 100hull 300:300 SAIL 27 left 27
+ernst d191.28 sea #0 85468G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d191.29 bordeaux #27 85468G 24staff 100hull 300:300 DOCK 27 frames 1188 ticks 149
+ernst d191.31 sea #0 85268G 24staff 100hull 375:375 DEPART 27 to 26 MD true stores 200
+ernst d191.31 sea #0 85268G 24staff 100hull 375:375 ROUTE 156 to (144.0, 382.0)
+ernst d192.00 sea #0 85268G 24staff 100hull 350:350 SAIL 26 left 142
+ernst d193.00 sea #0 85268G 24staff 100hull 325:325 SAIL 26 left 99
+ernst d194.00 sea #0 85268G 24staff 100hull 300:300 SAIL 26 left 59
+ernst d195.00 sea #0 85268G 24staff 100hull 275:275 SAIL 26 left 16
+ernst d195.17 sea #0 85268G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d195.18 port_26 #26 85268G 24staff 100hull 275:275 DOCK 26 frames 1429 ticks 179
+ernst d195.21 sea #0 85008G 24staff 100hull 380:380 DEPART 26 to 57 MD true stores 260
+ernst d195.21 sea #0 85008G 24staff 100hull 380:380 ROUTE 87 to (76.0, 402.0)
+ernst d196.00 sea #0 85008G 24staff 100hull 355:355 SAIL 57 left 64
+ernst d197.00 sea #0 85008G 24staff 100hull 330:330 SAIL 57 left 19
+ernst d197.15 sea #0 85008G 24staff 100hull 330:330 NOTICE SightingReport 继续
+ernst d197.19 sea #0 85008G 24staff 100hull 330:330 NOTICE PortDockConfirm 停靠
+ernst d197.20 madeira #57 85008G 24staff 100hull 330:330 DOCK 57 frames 755 ticks 95
+ernst d197.20 madeira_room #57 85008G 24staff 100hull 330:330 EVENT atlas_reputation #3 fame 5190
+ernst d197.20 madeira_room #57 85008G 24staff 100hull 330:330 SAVE atlas
+ernst d197.22 sea #0 84868G 24staff 100hull 375:375 DEPART 57 to 26 MD true stores 140
+ernst d197.22 sea #0 84868G 24staff 100hull 375:375 ROUTE 88 to (144.0, 382.0)
+ernst d198.00 sea #0 84848G 24staff 100hull 350:350 SAIL 26 left 72
+ernst d198.00 sea #0 84848G 24staff 100hull 350:350 NOTICE MonthlyPay 继续
+ernst d199.00 sea #0 84848G 24staff 100hull 325:325 SAIL 26 left 32
+ernst d199.38 sea #0 84848G 24staff 100hull 325:325 NOTICE PortDockConfirm 停靠
+ernst d199.39 port_26 #26 84848G 24staff 100hull 325:325 DOCK 26 frames 901 ticks 113
+ernst d199.41 sea #0 84688G 24staff 100hull 380:380 DEPART 26 to 11 MD true stores 160
+ernst d199.41 sea #0 84688G 24staff 100hull 380:380 ROUTE 156 to (272.0, 376.0)
+ernst d200.00 sea #0 84688G 24staff 100hull 355:355 SAIL 11 left 151
+ernst d201.00 sea #0 84688G 24staff 100hull 330:330 SAIL 11 left 109
+ernst d202.00 sea #0 84688G 24staff 100hull 305:305 SAIL 11 left 67
+ernst d203.00 sea #0 84688G 24staff 100hull 280:280 SAIL 11 left 24
+ernst d203.27 sea #0 84688G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d203.28 port_11 #11 84688G 24staff 100hull 280:280 DOCK 11 frames 1431 ticks 179
+ernst d203.30 sea #0 84460G 24staff 100hull 375:375 DEPART 11 to 13 MD true stores 228
+ernst d203.30 sea #0 84460G 24staff 100hull 375:375 ROUTE 109 to (258.0, 320.0)
+ernst d204.00 sea #0 84460G 24staff 100hull 350:350 SAIL 13 left 96
+ernst d205.00 sea #0 84460G 24staff 100hull 325:325 SAIL 13 left 54
+ernst d206.00 sea #0 84460G 24staff 100hull 300:300 SAIL 13 left 13
+ernst d206.13 sea #0 84460G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d206.14 port_13 #13 84460G 24staff 100hull 300:300 DOCK 13 frames 1020 ticks 128
+ernst d206.14 port_13 #13 84460G 24staff 100hull 300:300 SAVE debtvenice
+ernst d217.22 sea #0 84260G 24staff 100hull 375:375 DEPART 13 to 11 MD true stores 200
+ernst d217.22 sea #0 84260G 24staff 100hull 375:375 ROUTE 110 to (272.0, 376.0)
+ernst d217.22 sea #0 84260G 24staff 100hull 375:375 SAIL 11 left 110
+ernst d218.00 sea #0 84260G 24staff 100hull 350:350 SAIL 11 left 90
+ernst d219.00 sea #0 84260G 24staff 100hull 325:325 SAIL 11 left 51
+ernst d220.00 sea #0 84260G 24staff 100hull 300:300 SAIL 11 left 11
+ernst d220.12 sea #0 84260G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d220.13 port_11 #11 84260G 24staff 100hull 300:300 DOCK 11 frames 1074 ticks 135
+ernst d220.20 sea #0 134066G 24staff 100hull 375:375 DEPART 11 to 13 MD true stores 190
+ernst d220.20 sea #0 134066G 24staff 100hull 375:375 ROUTE 110 to (258.0, 320.0)
+ernst d221.00 sea #0 134066G 24staff 100hull 350:350 SAIL 13 left 88
+ernst d222.00 sea #0 134066G 24staff 100hull 325:325 SAIL 13 left 46
+ernst d223.00 sea #0 134066G 24staff 100hull 300:300 SAIL 13 left 4
+ernst d223.03 sea #0 134066G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d223.04 port_13 #13 134066G 24staff 100hull 300:300 DOCK 13 frames 1019 ticks 128
+ernst d223.08 port_13_room #13 89066G 24staff 100hull 300:300 JOB 18 fame 5490 (+300)
+ernst d232.21 sea #0 88846G 24staff 100hull 375:375 DEPART 13 to 16 MD true stores 200
+ernst d232.21 sea #0 88846G 24staff 100hull 375:375 ROUTE 142 to (322.0, 366.0)
+ernst d232.21 sea #0 88846G 24staff 100hull 375:375 SAIL 16 left 142
+ernst d233.00 sea #0 88846G 24staff 100hull 350:350 SAIL 16 left 122
+ernst d234.00 sea #0 88846G 24staff 100hull 325:325 SAIL 16 left 83
+ernst d235.00 sea #0 88846G 24staff 100hull 300:300 SAIL 16 left 45
+ernst d236.00 sea #0 88846G 24staff 100hull 275:275 SAIL 16 left 4
+ernst d236.03 sea #0 88846G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d236.04 port_16 #16 88846G 24staff 100hull 275:275 DOCK 16 frames 1394 ticks 175
+ernst d236.08 sea #0 138583G 24staff 100hull 380:380 DEPART 16 to 13 MD true stores 260
+ernst d236.08 sea #0 138583G 24staff 100hull 380:380 ROUTE 142 to (258.0, 320.0)
+ernst d237.00 sea #0 138583G 24staff 100hull 355:355 SAIL 13 left 109
+ernst d238.00 sea #0 138583G 24staff 100hull 330:330 SAIL 13 left 70
+ernst d239.00 sea #0 138583G 24staff 100hull 305:305 SAIL 13 left 29
+ernst d239.32 sea #0 138583G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d239.33 port_13 #13 138583G 24staff 100hull 305:305 DOCK 13 frames 1349 ticks 169
+ernst d239.33 port_13_room #13 93583G 24staff 100hull 305:305 JOB 19 fame 5790 (+300)
+ernst d259.19 sea #0 93383G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 200
+ernst d259.19 sea #0 93383G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d259.19 sea #0 93383G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d260.00 sea #0 93363G 24staff 100hull 355:355 SAIL 10 left 110
+ernst d260.00 sea #0 93363G 24staff 100hull 355:355 NOTICE MonthlyPay 继续
+ernst d261.00 sea #0 93363G 24staff 100hull 330:330 SAIL 10 left 71
+ernst d262.00 sea #0 93363G 24staff 100hull 305:305 SAIL 10 left 31
+ernst d262.34 sea #0 93363G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d262.35 port_10 #10 93363G 24staff 100hull 305:305 DOCK 10 frames 1277 ticks 160
+ernst d262.40 sea #0 143159G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 200
+ernst d262.40 sea #0 143159G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d263.00 sea #0 143159G 24staff 100hull 355:355 SAIL 13 left 126
+ernst d264.00 sea #0 143159G 24staff 100hull 330:330 SAIL 13 left 87
+ernst d265.00 sea #0 143159G 24staff 100hull 305:305 SAIL 13 left 46
+ernst d266.00 sea #0 143159G 24staff 100hull 280:280 SAIL 13 left 3
+ernst d266.03 sea #0 143159G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d266.04 port_13 #13 143159G 24staff 100hull 280:280 DOCK 13 frames 1246 ticks 156
+ernst d266.08 port_13_room #13 98159G 24staff 100hull 280:280 JOB 20 fame 6090 (+300)
+ernst d266.08 port_13_room #13 98159G 24staff 100hull 280:280 SAVE debt20
+ernst d266.18 port_13_room #13 103155G 24staff 100hull 280:280 JOB 21 fame 6390 (+300)
+ernst d266.25 port_13_room #13 108151G 24staff 100hull 280:280 JOB 22 fame 6690 (+300)
+ernst d266.34 port_13_room #13 113147G 24staff 100hull 280:280 JOB 23 fame 6990 (+300)
+ernst d267.08 port_13_room #13 118143G 24staff 100hull 280:280 JOB 24 fame 7290 (+300)
+ernst d275.20 sea #0 117915G 24staff 100hull 375:375 DEPART 13 to 10 MD true stores 228
+ernst d275.20 sea #0 117915G 24staff 100hull 375:375 ROUTE 132 to (260.0, 350.0)
+ernst d275.20 sea #0 117915G 24staff 100hull 375:375 SAIL 10 left 132
+ernst d276.00 sea #0 117915G 24staff 100hull 350:350 SAIL 10 left 111
+ernst d277.00 sea #0 117915G 24staff 100hull 325:325 SAIL 10 left 72
+ernst d278.00 sea #0 117915G 24staff 100hull 300:300 SAIL 10 left 31
+ernst d278.34 sea #0 117915G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d278.35 port_10 #10 117915G 24staff 100hull 300:300 DOCK 10 frames 1268 ticks 159
+ernst d278.39 sea #0 167711G 24staff 100hull 375:375 DEPART 10 to 13 MD true stores 200
+ernst d278.39 sea #0 167711G 24staff 100hull 375:375 ROUTE 132 to (258.0, 320.0)
+ernst d279.00 sea #0 167711G 24staff 100hull 350:350 SAIL 13 left 126
+ernst d280.00 sea #0 167711G 24staff 100hull 325:325 SAIL 13 left 84
+ernst d281.00 sea #0 167711G 24staff 100hull 300:300 SAIL 13 left 43
+ernst d282.00 sea #0 167711G 24staff 100hull 275:275 SAIL 13 left 1
+ernst d282.00 sea #0 167711G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d282.01 port_13 #13 167711G 24staff 100hull 275:275 DOCK 13 frames 1230 ticks 154
+ernst d282.08 port_13_room #13 122711G 24staff 100hull 275:275 JOB 25 fame 7590 (+300)
+ernst d297.20 port_13_room #13 127687G 24staff 100hull 275:275 JOB 26 fame 7890 (+300)
+ernst d297.27 port_13_room #13 132683G 24staff 100hull 275:275 JOB 27 fame 8190 (+300)
+ernst d297.33 port_13_room #13 137679G 24staff 100hull 275:275 JOB 28 fame 8490 (+300)
+ernst d298.08 port_13_room #13 142675G 24staff 100hull 275:275 JOB 29 fame 8790 (+300)
+ernst d303.20 port_13_room #13 147671G 24staff 100hull 275:275 JOB 30 fame 9090 (+300)
+ernst d303.20 port_13_room #13 147671G 24staff 100hull 275:275 SAVE debt30
+ernst d303.27 port_13_room #13 152667G 24staff 100hull 275:275 JOB 31 fame 9390 (+300)
+ernst d303.33 port_13_room #13 157663G 24staff 100hull 275:275 JOB 32 fame 9690 (+300)
+ernst d304.08 port_13_room #13 162659G 24staff 100hull 275:275 JOB 33 fame 9990 (+300)
+ernst d309.20 port_13_room #13 167655G 24staff 100hull 275:275 JOB 34 fame 10290 (+300)
+ernst d315.21 port_13_room #13 172651G 24staff 100hull 275:275 JOB 35 fame 10590 (+300)
+ernst d321.21 port_13_room #13 177627G 24staff 100hull 275:275 JOB 36 fame 10890 (+300)
+ernst d330.20 port_13_room #13 182623G 24staff 100hull 275:275 JOB 37 fame 11190 (+300)
+ernst d330.29 port_13_room #13 187619G 24staff 100hull 275:275 JOB 38 fame 11490 (+300)
+ernst d330.34 port_13_room #13 192615G 24staff 100hull 275:275 JOB 39 fame 11790 (+300)
+ernst d330.39 port_13_room #13 197611G 24staff 100hull 275:275 JOB 40 fame 12090 (+300)
+ernst d330.39 port_13_room #13 197611G 24staff 100hull 275:275 SAVE debt40
+ernst d333.19 port_13_room #13 202607G 24staff 100hull 275:275 JOB 41 fame 12390 (+300)
+ernst d340.20 sea #0 202347G 24staff 100hull 380:380 DEPART 13 to 5 MD true stores 260
+ernst d340.20 sea #0 202347G 24staff 100hull 380:380 ROUTE 140 to (242.0, 370.0)
+ernst d340.20 sea #0 202347G 24staff 100hull 380:380 SAIL 5 left 140
+ernst d341.00 sea #0 202347G 24staff 100hull 355:355 SAIL 5 left 119
+ernst d342.00 sea #0 202347G 24staff 100hull 330:330 SAIL 5 left 80
+ernst d343.00 sea #0 202347G 24staff 100hull 305:305 SAIL 5 left 42
+ernst d344.00 sea #0 202347G 24staff 100hull 280:280 SAIL 5 left 8
+ernst d344.08 sea #0 202347G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d344.09 port_05 #5 202347G 24staff 100hull 280:280 DOCK 5 frames 1443 ticks 181
+ernst d344.20 sea #0 252106G 24staff 100hull 375:375 DEPART 5 to 13 MD true stores 240
+ernst d344.20 sea #0 252106G 24staff 100hull 375:375 ROUTE 140 to (258.0, 320.0)
+ernst d345.00 sea #0 252106G 24staff 100hull 350:350 SAIL 13 left 122
+ernst d346.00 sea #0 252106G 24staff 100hull 325:325 SAIL 13 left 86
+ernst d347.00 sea #0 252106G 24staff 100hull 300:300 SAIL 13 left 49
+ernst d348.00 sea #0 252106G 24staff 100hull 275:275 SAIL 13 left 6
+ernst d348.05 sea #0 252106G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d348.06 port_13 #13 252106G 24staff 100hull 275:275 DOCK 13 frames 1422 ticks 178
+ernst d348.08 port_13_room #13 207106G 24staff 100hull 275:275 JOB 42 fame 12690 (+300)
+ernst d356.21 sea #0 206839G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 247
+ernst d356.21 sea #0 206839G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d356.21 sea #0 206839G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d357.00 sea #0 206839G 24staff 100hull 355:355 SAIL 10 left 111
+ernst d358.00 sea #0 206839G 24staff 100hull 330:330 SAIL 10 left 72
+ernst d359.00 sea #0 206839G 24staff 100hull 305:305 SAIL 10 left 35
+ernst d359.41 sea #0 206839G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d359.42 port_10 #10 206839G 24staff 100hull 305:305 DOCK 10 frames 1316 ticks 165
+ernst d360.00 sea #0 256635G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 200
+ernst d360.00 sea #0 256635G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d360.00 sea #0 256635G 24staff 100hull 380:380 SAIL 13 left 132
+ernst d361.00 sea #0 256635G 24staff 100hull 355:355 SAIL 13 left 103
+ernst d362.00 sea #0 256635G 24staff 100hull 330:330 SAIL 13 left 68
+ernst d363.00 sea #0 256635G 24staff 100hull 305:305 SAIL 13 left 29
+ernst d363.32 sea #0 256635G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d363.33 port_13 #13 256635G 24staff 100hull 305:305 DOCK 13 frames 1413 ticks 177
+ernst d363.33 port_13_room #13 211635G 24staff 100hull 305:305 JOB 43 fame 12990 (+300)
+ernst d374.19 port_13_room #13 216631G 24staff 100hull 305:305 JOB 44 fame 13290 (+300)
+ernst d374.27 port_13_room #13 221627G 24staff 100hull 305:305 JOB 45 fame 13590 (+300)
+ernst d374.38 port_13_room #13 226623G 24staff 100hull 305:305 JOB 46 fame 13890 (+300)
+ernst d380.22 port_13_room #13 231599G 24staff 100hull 305:305 JOB 47 fame 14190 (+300)
+ernst d380.31 port_13_room #13 236595G 24staff 100hull 305:305 JOB 48 fame 14490 (+300)
+ernst d381.08 port_13_room #13 241591G 24staff 100hull 305:305 JOB 49 fame 14790 (+300)
+ernst d391.18 port_13_room #13 246587G 24staff 100hull 305:305 JOB 50 fame 15090 (+300)
+ernst d391.18 port_13_room #13 246587G 24staff 100hull 305:305 SAVE debt50
+ernst d391.24 port_13_room #13 251583G 24staff 100hull 305:305 JOB 51 fame 15390 (+300)
+ernst d391.28 port_13_room #13 256579G 24staff 100hull 305:305 JOB 52 fame 15690 (+300)
+ernst d391.36 port_13_room #13 261575G 24staff 100hull 305:305 JOB 53 fame 15990 (+300)
+ernst d397.22 port_13_room #13 266571G 24staff 100hull 305:305 JOB 54 fame 16290 (+300)
+ernst d397.31 port_13_room #13 271567G 24staff 100hull 305:305 JOB 55 fame 16590 (+300)
+ernst d398.08 port_13_room #13 276563G 24staff 100hull 305:305 JOB 56 fame 16890 (+300)
+ernst d410.20 sea #0 276353G 24staff 100hull 380:380 DEPART 13 to 5 MD true stores 190
+ernst d410.20 sea #0 276353G 24staff 100hull 380:380 ROUTE 140 to (242.0, 370.0)
+ernst d410.20 sea #0 276353G 24staff 100hull 380:380 SAIL 5 left 140
+ernst d411.00 sea #0 276353G 24staff 100hull 355:355 SAIL 5 left 119
+ernst d412.00 sea #0 276353G 24staff 100hull 330:330 SAIL 5 left 79
+ernst d413.00 sea #0 276353G 24staff 100hull 305:305 SAIL 5 left 46
+ernst d414.00 sea #0 276353G 24staff 100hull 280:280 SAIL 5 left 10
+ernst d414.13 sea #0 276353G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d414.14 port_05 #5 276353G 24staff 100hull 280:280 DOCK 5 frames 1483 ticks 186
+ernst d414.21 sea #0 326112G 24staff 100hull 375:375 DEPART 5 to 13 MD true stores 240
+ernst d414.21 sea #0 326112G 24staff 100hull 375:375 ROUTE 140 to (258.0, 320.0)
+ernst d415.00 sea #0 326112G 24staff 100hull 350:350 SAIL 13 left 121
+ernst d416.00 sea #0 326112G 24staff 100hull 325:325 SAIL 13 left 87
+ernst d417.00 sea #0 326112G 24staff 100hull 300:300 SAIL 13 left 55
+ernst d418.00 sea #0 326112G 24staff 100hull 275:275 SAIL 13 left 12
+ernst d418.13 sea #0 326112G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d418.14 port_13 #13 326112G 24staff 100hull 275:275 DOCK 13 frames 1480 ticks 185
+ernst d418.14 port_13_room #13 281112G 24staff 100hull 275:275 JOB 57 fame 17190 (+300)
+ernst d429.19 port_13_room #13 286108G 24staff 100hull 275:275 JOB 58 fame 17490 (+300)
+ernst d429.25 port_13_room #13 291104G 24staff 100hull 275:275 JOB 59 fame 17790 (+300)
+ernst d429.32 port_13_room #13 296100G 24staff 100hull 275:275 JOB 60 fame 18090 (+300)
+ernst d429.32 port_13_room #13 296100G 24staff 100hull 275:275 SAVE debt60
+ernst d430.08 port_13_room #13 301096G 24staff 100hull 275:275 JOB 61 fame 18390 (+300)
+ernst d437.18 sea #0 300849G 24staff 100hull 380:380 DEPART 13 to 22 MD true stores 247
+ernst d437.18 sea #0 300849G 24staff 100hull 380:380 ROUTE 152 to (258.0, 404.0)
+ernst d437.18 sea #0 300849G 24staff 100hull 380:380 SAIL 22 left 152
+ernst d438.00 sea #0 300849G 24staff 100hull 355:355 SAIL 22 left 129
+ernst d439.00 sea #0 300849G 24staff 100hull 330:330 SAIL 22 left 91
+ernst d440.00 sea #0 300849G 24staff 100hull 305:305 SAIL 22 left 59
+ernst d441.00 sea #0 300829G 24staff 100hull 280:280 SAIL 22 left 23
+ernst d441.00 sea #0 300829G 24staff 100hull 280:280 NOTICE MonthlyPay 继续
+ernst d441.24 sea #0 300829G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d441.25 port_22 #22 300829G 24staff 100hull 280:280 DOCK 22 frames 1580 ticks 199
+ernst d442.19 sea #0 300589G 24staff 100hull 375:375 DEPART 22 to 24 MD true stores 240
+ernst d442.19 sea #0 300589G 24staff 100hull 375:375 ROUTE 252 to (408.0, 302.0)
+ernst d442.19 sea #0 300589G 24staff 100hull 375:375 SAIL 24 left 252
+ernst d443.00 sea #0 300589G 24staff 100hull 350:350 SAIL 24 left 236
+ernst d444.00 sea #0 300589G 24staff 100hull 325:325 SAIL 24 left 203
+ernst d445.00 sea #0 300589G 24staff 100hull 300:300 SAIL 24 left 168
+ernst d446.00 sea #0 300589G 24staff 100hull 275:275 SAIL 24 left 135
+ernst d447.00 sea #0 300589G 24staff 100hull 250:250 SAIL 24 left 94
+ernst d448.00 sea #0 300589G 24staff 100hull 225:225 SAIL 24 left 54
+ernst d448.10 sea #0 300589G 24staff 100hull 225:225 NOTICE SightingReport 继续
+ernst d449.00 sea #0 300589G 24staff 100hull 200:200 SAIL 24 left 14
+ernst d449.12 sea #0 300589G 24staff 100hull 200:200 NOTICE SightingReport 继续
+ernst d449.14 sea #0 300589G 24staff 100hull 200:200 NOTICE PortDockConfirm 停靠
+ernst d449.15 port_24 #24 300589G 24staff 100hull 200:200 DOCK 24 frames 2655 ticks 332
+ernst d449.21 sea #0 350209G 24staff 100hull 375:375 DEPART 24 to 13 MD true stores 380
+ernst d449.21 sea #0 350209G 24staff 100hull 375:375 ROUTE 290 to (258.0, 320.0)
+ernst d450.00 sea #0 350209G 24staff 100hull 350:350 SAIL 13 left 268
+ernst d451.00 sea #0 350209G 24staff 100hull 325:325 SAIL 13 left 227
+ernst d452.00 sea #0 350209G 24staff 100hull 300:300 SAIL 13 left 186
+ernst d453.00 sea #0 350209G 24staff 100hull 275:275 SAIL 13 left 144
+ernst d454.00 sea #0 350209G 24staff 100hull 250:250 SAIL 13 left 109
+ernst d455.00 sea #0 350209G 24staff 100hull 225:225 SAIL 13 left 79
+ernst d456.00 sea #0 350209G 24staff 100hull 200:200 SAIL 13 left 39
+ernst d456.41 sea #0 350209G 24staff 100hull 200:200 NOTICE PortDockConfirm 停靠
+ernst d456.42 port_13 #13 350209G 24staff 100hull 200:200 DOCK 13 frames 2853 ticks 357
+ernst d457.08 port_13_room #13 305209G 24staff 100hull 200:200 JOB 62 fame 18690 (+300)
+ernst d465.19 sea #0 304809G 24staff 100hull 375:375 DEPART 13 to 10 MD true stores 400
+ernst d465.19 sea #0 304809G 24staff 100hull 375:375 ROUTE 132 to (260.0, 350.0)
+ernst d465.19 sea #0 304809G 24staff 100hull 375:375 SAIL 10 left 132
+ernst d466.00 sea #0 304809G 24staff 100hull 350:350 SAIL 10 left 110
+ernst d467.00 sea #0 304809G 24staff 100hull 325:325 SAIL 10 left 72
+ernst d468.00 sea #0 304809G 24staff 100hull 300:300 SAIL 10 left 35
+ernst d468.42 sea #0 304809G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d468.43 port_10 #10 304809G 24staff 100hull 300:300 DOCK 10 frames 1341 ticks 168
+ernst d468.47 sea #0 354605G 24staff 100hull 375:375 DEPART 10 to 13 MD true stores 200
+ernst d468.47 sea #0 354605G 24staff 100hull 375:375 ROUTE 132 to (258.0, 320.0)
+ernst d469.00 sea #0 354605G 24staff 100hull 350:350 SAIL 13 left 132
+ernst d470.00 sea #0 354605G 24staff 100hull 325:325 SAIL 13 left 99
+ernst d471.00 sea #0 354605G 24staff 100hull 300:300 SAIL 13 left 67
+ernst d472.00 sea #0 354585G 24staff 100hull 275:275 SAIL 13 left 27
+ernst d472.00 sea #0 354585G 24staff 100hull 275:275 NOTICE MonthlyPay 继续
+ernst d472.29 sea #0 354585G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d472.30 port_13 #13 354585G 24staff 100hull 275:275 DOCK 13 frames 1399 ticks 175
+ernst d472.30 port_13_room #13 309585G 24staff 100hull 275:275 JOB 63 fame 18990 (+300)
+ernst d479.18 sea #0 309338G 24staff 100hull 380:380 DEPART 13 to 9 MD true stores 247
+ernst d479.18 sea #0 309338G 24staff 100hull 380:380 ROUTE 176 to (238.0, 328.0)
+ernst d479.18 sea #0 309338G 24staff 100hull 380:380 SAIL 9 left 176
+ernst d480.00 sea #0 309338G 24staff 100hull 355:355 SAIL 9 left 153
+ernst d481.00 sea #0 309338G 24staff 100hull 330:330 SAIL 9 left 115
+ernst d482.00 sea #0 309338G 24staff 100hull 305:305 SAIL 9 left 81
+ernst d483.00 sea #0 309338G 24staff 100hull 280:280 SAIL 9 left 42
+ernst d483.47 sea #0 309338G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d484.00 port_09 #9 309338G 24staff 100hull 280:280 DOCK 9 frames 1763 ticks 222
+ernst d484.04 sea #0 359094G 24staff 100hull 375:375 DEPART 9 to 13 MD true stores 240
+ernst d484.04 sea #0 359094G 24staff 100hull 375:375 ROUTE 176 to (258.0, 320.0)
+ernst d484.04 sea #0 359094G 24staff 100hull 375:375 SAIL 13 left 176
+ernst d485.00 sea #0 359094G 24staff 100hull 350:350 SAIL 13 left 142
+ernst d486.00 sea #0 359094G 24staff 100hull 325:325 SAIL 13 left 105
+ernst d487.00 sea #0 359094G 24staff 100hull 300:300 SAIL 13 left 67
+ernst d488.00 sea #0 359094G 24staff 100hull 275:275 SAIL 13 left 26
+ernst d488.28 sea #0 359094G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d488.29 port_13 #13 359094G 24staff 100hull 275:275 DOCK 13 frames 1732 ticks 217
+ernst d488.29 port_13_room #13 314094G 24staff 100hull 275:275 JOB 64 fame 19290 (+300)
+ernst d495.18 port_13_room #13 319090G 24staff 100hull 275:275 JOB 65 fame 19590 (+300)
+ernst d495.28 port_13_room #13 324086G 24staff 100hull 275:275 JOB 66 fame 19890 (+300)
+ernst d495.36 port_13_room #13 329082G 24staff 100hull 275:275 JOB 67 fame 20190 (+300)
+ernst d506.21 sea #0 328802G 24staff 100hull 380:380 DEPART 13 to 16 MD true stores 260
+ernst d506.21 sea #0 328802G 24staff 100hull 380:380 ROUTE 142 to (322.0, 366.0)
+ernst d506.21 sea #0 328802G 24staff 100hull 380:380 SAIL 16 left 142
+ernst d507.00 sea #0 328802G 24staff 100hull 355:355 SAIL 16 left 121
+ernst d508.00 sea #0 328802G 24staff 100hull 330:330 SAIL 16 left 81
+ernst d509.00 sea #0 328802G 24staff 100hull 305:305 SAIL 16 left 40
+ernst d509.46 sea #0 328802G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d509.47 port_16 #16 328802G 24staff 100hull 305:305 DOCK 16 frames 1354 ticks 170
+ernst d510.03 sea #0 378609G 24staff 100hull 380:380 DEPART 16 to 13 MD true stores 190
+ernst d510.03 sea #0 378609G 24staff 100hull 380:380 ROUTE 142 to (258.0, 320.0)
+ernst d510.03 sea #0 378609G 24staff 100hull 380:380 SAIL 13 left 142
+ernst d511.00 sea #0 378609G 24staff 100hull 355:355 SAIL 13 left 106
+ernst d512.00 sea #0 378609G 24staff 100hull 330:330 SAIL 13 left 65
+ernst d513.00 sea #0 378609G 24staff 100hull 305:305 SAIL 13 left 24
+ernst d513.27 sea #0 378609G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d513.28 port_13 #13 378609G 24staff 100hull 305:305 DOCK 13 frames 1347 ticks 169
+ernst d513.28 port_13_room #13 333609G 24staff 100hull 305:305 JOB 68 fame 20490 (+300)
+ernst d517.19 port_13_room #13 338605G 24staff 100hull 305:305 JOB 69 fame 20790 (+300)
+ernst d529.20 port_13_room #13 343601G 24staff 100hull 305:305 JOB 70 fame 21090 (+300)
+ernst d529.20 port_13_room #13 343601G 24staff 100hull 305:305 SAVE debt70
+ernst d537.22 port_13_room #13 348577G 24staff 100hull 305:305 JOB 71 fame 21390 (+300)
+ernst d537.30 port_13_room #13 353573G 24staff 100hull 305:305 JOB 72 fame 21690 (+300)
+ernst d537.38 port_13_room #13 358569G 24staff 100hull 305:305 JOB 73 fame 21990 (+300)
+ernst d554.20 sea #0 358369G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 200
+ernst d554.20 sea #0 358369G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d554.20 sea #0 358369G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d555.00 sea #0 358369G 24staff 100hull 355:355 SAIL 10 left 111
+ernst d556.00 sea #0 358369G 24staff 100hull 330:330 SAIL 10 left 72
+ernst d557.00 sea #0 358369G 24staff 100hull 305:305 SAIL 10 left 32
+ernst d557.35 sea #0 358369G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d557.36 port_10 #10 358369G 24staff 100hull 305:305 DOCK 10 frames 1275 ticks 160
+ernst d557.38 sea #0 408165G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 200
+ernst d557.38 sea #0 408165G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d558.00 sea #0 408165G 24staff 100hull 355:355 SAIL 13 left 125
+ernst d559.00 sea #0 408165G 24staff 100hull 330:330 SAIL 13 left 84
+ernst d560.00 sea #0 408165G 24staff 100hull 305:305 SAIL 13 left 43
+ernst d561.00 sea #0 408165G 24staff 100hull 280:280 SAIL 13 left 1
+ernst d561.00 sea #0 408165G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d561.01 port_13 #13 408165G 24staff 100hull 280:280 DOCK 13 frames 1237 ticks 155
+ernst d561.08 port_13_room #13 363165G 24staff 100hull 280:280 JOB 74 fame 22290 (+300)
+ernst d564.22 port_13_room #13 368141G 24staff 100hull 280:280 JOB 75 fame 22590 (+300)
+ernst d576.19 port_13_room #13 373137G 24staff 100hull 280:280 JOB 76 fame 22890 (+300)
+ernst d585.19 sea #0 372897G 24staff 100hull 375:375 DEPART 13 to 10 MD true stores 240
+ernst d585.19 sea #0 372897G 24staff 100hull 375:375 ROUTE 132 to (260.0, 350.0)
+ernst d585.19 sea #0 372897G 24staff 100hull 375:375 SAIL 10 left 132
+ernst d586.00 sea #0 372897G 24staff 100hull 350:350 SAIL 10 left 110
+ernst d587.00 sea #0 372897G 24staff 100hull 325:325 SAIL 10 left 71
+ernst d588.00 sea #0 372897G 24staff 100hull 300:300 SAIL 10 left 31
+ernst d588.37 sea #0 372897G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d588.38 port_10 #10 372897G 24staff 100hull 300:300 DOCK 10 frames 1299 ticks 163
+ernst d588.43 sea #0 422703G 24staff 100hull 375:375 DEPART 10 to 13 MD true stores 190
+ernst d588.43 sea #0 422703G 24staff 100hull 375:375 ROUTE 132 to (258.0, 320.0)
+ernst d589.00 sea #0 422703G 24staff 100hull 350:350 SAIL 13 left 129
+ernst d590.00 sea #0 422703G 24staff 100hull 325:325 SAIL 13 left 87
+ernst d591.00 sea #0 422703G 24staff 100hull 300:300 SAIL 13 left 45
+ernst d592.00 sea #0 422703G 24staff 100hull 275:275 SAIL 13 left 2
+ernst d592.01 sea #0 422703G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d592.02 port_13 #13 422703G 24staff 100hull 275:275 DOCK 13 frames 1208 ticks 151
+ernst d592.08 port_13_room #13 377703G 24staff 100hull 275:275 JOB 77 fame 23190 (+300)
+ernst d600.21 sea #0 377436G 24staff 100hull 380:380 DEPART 13 to 11 MD true stores 247
+ernst d600.21 sea #0 377436G 24staff 100hull 380:380 ROUTE 110 to (272.0, 376.0)
+ernst d600.21 sea #0 377436G 24staff 100hull 380:380 SAIL 11 left 110
+ernst d601.00 sea #0 377436G 24staff 100hull 355:355 SAIL 11 left 89
+ernst d602.00 sea #0 377436G 24staff 100hull 330:330 SAIL 11 left 49
+ernst d603.00 sea #0 377436G 24staff 100hull 305:305 SAIL 11 left 11
+ernst d603.11 sea #0 377436G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d603.12 port_11 #11 377436G 24staff 100hull 305:305 DOCK 11 frames 1075 ticks 135
+ernst d603.18 sea #0 427232G 24staff 100hull 380:380 DEPART 11 to 13 MD true stores 200
+ernst d603.18 sea #0 427232G 24staff 100hull 380:380 ROUTE 110 to (258.0, 320.0)
+ernst d604.00 sea #0 427232G 24staff 100hull 355:355 SAIL 13 left 86
+ernst d605.00 sea #0 427232G 24staff 100hull 330:330 SAIL 13 left 44
+ernst d606.00 sea #0 427232G 24staff 100hull 305:305 SAIL 13 left 1
+ernst d606.00 sea #0 427232G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d606.01 port_13 #13 427232G 24staff 100hull 305:305 DOCK 13 frames 1006 ticks 127
+ernst d606.08 port_13_room #13 382232G 24staff 100hull 305:305 JOB 78 fame 23490 (+300)
+ernst d613.20 port_13_room #13 387228G 24staff 100hull 305:305 JOB 79 fame 23790 (+300)
+ernst d624.22 sea #0 387038G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 190
+ernst d624.22 sea #0 387038G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d624.22 sea #0 387038G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d625.00 sea #0 387018G 24staff 100hull 355:355 SAIL 10 left 112
+ernst d625.00 sea #0 387018G 24staff 100hull 355:355 NOTICE MonthlyPay 继续
+ernst d626.00 sea #0 387018G 24staff 100hull 330:330 SAIL 10 left 74
+ernst d627.00 sea #0 387018G 24staff 100hull 305:305 SAIL 10 left 35
+ernst d627.40 sea #0 387018G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d627.41 port_10 #10 387018G 24staff 100hull 305:305 DOCK 10 frames 1299 ticks 163
+ernst d627.46 sea #0 436824G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 190
+ernst d627.46 sea #0 436824G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d628.00 sea #0 436824G 24staff 100hull 355:355 SAIL 13 left 131
+ernst d629.00 sea #0 436824G 24staff 100hull 330:330 SAIL 13 left 91
+ernst d630.00 sea #0 436824G 24staff 100hull 305:305 SAIL 13 left 51
+ernst d631.00 sea #0 436824G 24staff 100hull 280:280 SAIL 13 left 9
+ernst d631.08 sea #0 436824G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d631.09 port_13 #13 436824G 24staff 100hull 280:280 DOCK 13 frames 1238 ticks 155
+ernst d631.09 port_13_room #13 391824G 24staff 100hull 280:280 JOB 80 fame 24090 (+300)
+ernst d631.09 port_13_room #13 391824G 24staff 100hull 280:280 SAVE debt80
+ernst d644.19 sea #0 391596G 24staff 100hull 375:375 DEPART 13 to 16 MD true stores 228
+ernst d644.19 sea #0 391596G 24staff 100hull 375:375 ROUTE 142 to (322.0, 366.0)
+ernst d644.19 sea #0 391596G 24staff 100hull 375:375 SAIL 16 left 142
+ernst d645.00 sea #0 391596G 24staff 100hull 350:350 SAIL 16 left 120
+ernst d646.00 sea #0 391596G 24staff 100hull 325:325 SAIL 16 left 80
+ernst d647.00 sea #0 391596G 24staff 100hull 300:300 SAIL 16 left 38
+ernst d647.43 sea #0 391596G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d647.44 port_16 #16 391596G 24staff 100hull 300:300 DOCK 16 frames 1346 ticks 169
+ernst d648.00 sea #0 441403G 24staff 100hull 375:375 DEPART 16 to 13 MD true stores 190
+ernst d648.00 sea #0 441403G 24staff 100hull 375:375 ROUTE 142 to (258.0, 320.0)
+ernst d648.00 sea #0 441403G 24staff 100hull 375:375 SAIL 13 left 142
+ernst d649.00 sea #0 441403G 24staff 100hull 350:350 SAIL 13 left 103
+ernst d650.00 sea #0 441403G 24staff 100hull 325:325 SAIL 13 left 64
+ernst d651.00 sea #0 441403G 24staff 100hull 300:300 SAIL 13 left 24
+ernst d651.26 sea #0 441403G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d651.27 port_13 #13 441403G 24staff 100hull 300:300 DOCK 13 frames 1365 ticks 171
+ernst d651.27 port_13_room #13 396403G 24staff 100hull 300:300 JOB 81 fame 24390 (+300)
+ernst d660.19 sea #0 396193G 24staff 100hull 375:375 DEPART 13 to 10 MD true stores 190
+ernst d660.19 sea #0 396193G 24staff 100hull 375:375 ROUTE 132 to (260.0, 350.0)
+ernst d660.19 sea #0 396193G 24staff 100hull 375:375 SAIL 10 left 132
+ernst d661.00 sea #0 396193G 24staff 100hull 350:350 SAIL 10 left 109
+ernst d662.00 sea #0 396193G 24staff 100hull 325:325 SAIL 10 left 71
+ernst d663.00 sea #0 396193G 24staff 100hull 300:300 SAIL 10 left 31
+ernst d663.35 sea #0 396193G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d663.36 port_10 #10 396193G 24staff 100hull 300:300 DOCK 10 frames 1286 ticks 161
+ernst d663.39 sea #0 445989G 24staff 100hull 375:375 DEPART 10 to 13 MD true stores 200
+ernst d663.39 sea #0 445989G 24staff 100hull 375:375 ROUTE 132 to (258.0, 320.0)
+ernst d664.00 sea #0 445989G 24staff 100hull 350:350 SAIL 13 left 126
+ernst d665.00 sea #0 445989G 24staff 100hull 325:325 SAIL 13 left 86
+ernst d666.00 sea #0 445989G 24staff 100hull 300:300 SAIL 13 left 44
+ernst d667.00 sea #0 445989G 24staff 100hull 275:275 SAIL 13 left 2
+ernst d667.01 sea #0 445989G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d667.02 port_13 #13 445989G 24staff 100hull 275:275 DOCK 13 frames 1240 ticks 155
+ernst d667.08 port_13_room #13 400989G 24staff 100hull 275:275 JOB 82 fame 24690 (+300)
+ernst d682.19 sea #0 400742G 24staff 100hull 380:380 DEPART 13 to 16 MD true stores 247
+ernst d682.19 sea #0 400742G 24staff 100hull 380:380 ROUTE 142 to (322.0, 366.0)
+ernst d682.19 sea #0 400742G 24staff 100hull 380:380 SAIL 16 left 142
+ernst d683.00 sea #0 400742G 24staff 100hull 355:355 SAIL 16 left 120
+ernst d684.00 sea #0 400722G 24staff 100hull 330:330 SAIL 16 left 80
+ernst d684.00 sea #0 400722G 24staff 100hull 330:330 NOTICE MonthlyPay 继续
+ernst d685.00 sea #0 400722G 24staff 100hull 305:305 SAIL 16 left 48
+ernst d686.00 sea #0 400722G 24staff 100hull 280:280 SAIL 16 left 11
+ernst d686.14 sea #0 400722G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d686.15 port_16 #16 400722G 24staff 100hull 280:280 DOCK 16 frames 1499 ticks 188
+ernst d686.20 sea #0 450479G 24staff 100hull 375:375 DEPART 16 to 13 MD true stores 240
+ernst d686.20 sea #0 450479G 24staff 100hull 375:375 ROUTE 142 to (258.0, 320.0)
+ernst d687.00 sea #0 450479G 24staff 100hull 350:350 SAIL 13 left 127
+ernst d688.00 sea #0 450479G 24staff 100hull 325:325 SAIL 13 left 96
+ernst d689.00 sea #0 450479G 24staff 100hull 300:300 SAIL 13 left 59
+ernst d690.00 sea #0 450479G 24staff 100hull 275:275 SAIL 13 left 17
+ernst d690.18 sea #0 450479G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d690.19 port_13 #13 450479G 24staff 100hull 275:275 DOCK 13 frames 1526 ticks 191
+ernst d690.19 port_13_room #13 405479G 24staff 100hull 275:275 JOB 83 fame 24990 (+300)
+ernst d700.19 sea #0 405219G 24staff 100hull 380:380 DEPART 13 to 16 MD true stores 260
+ernst d700.19 sea #0 405219G 24staff 100hull 380:380 ROUTE 142 to (322.0, 366.0)
+ernst d700.19 sea #0 405219G 24staff 100hull 380:380 SAIL 16 left 142
+ernst d701.00 sea #0 405219G 24staff 100hull 355:355 SAIL 16 left 119
+ernst d702.00 sea #0 405219G 24staff 100hull 330:330 SAIL 16 left 81
+ernst d703.00 sea #0 405219G 24staff 100hull 305:305 SAIL 16 left 44
+ernst d704.00 sea #0 405219G 24staff 100hull 280:280 SAIL 16 left 5
+ernst d704.08 sea #0 405219G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d704.09 port_16 #16 405219G 24staff 100hull 280:280 DOCK 16 frames 1450 ticks 182
+ernst d704.21 sea #0 454976G 24staff 100hull 375:375 DEPART 16 to 13 MD true stores 240
+ernst d704.21 sea #0 454976G 24staff 100hull 375:375 ROUTE 142 to (258.0, 320.0)
+ernst d705.00 sea #0 454976G 24staff 100hull 350:350 SAIL 13 left 126
+ernst d706.00 sea #0 454976G 24staff 100hull 325:325 SAIL 13 left 98
+ernst d707.00 sea #0 454976G 24staff 100hull 300:300 SAIL 13 left 67
+ernst d708.00 sea #0 454976G 24staff 100hull 275:275 SAIL 13 left 27
+ernst d708.29 sea #0 454976G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d708.30 port_13 #13 454976G 24staff 100hull 275:275 DOCK 13 frames 1604 ticks 201
+ernst d708.30 port_13_room #13 409976G 24staff 100hull 275:275 JOB 84 fame 25290 (+300)
+ernst d712.22 port_13_room #13 414972G 24staff 100hull 275:275 JOB 85 fame 25590 (+300)
+ernst d712.28 port_13_room #13 419968G 24staff 100hull 275:275 JOB 86 fame 25890 (+300)
+ernst d712.37 port_13_room #13 424964G 24staff 100hull 275:275 JOB 87 fame 26190 (+300)
+ernst d713.17 port_13_room #13 429960G 24staff 100hull 275:275 JOB 88 fame 26490 (+300)
+ernst d720.20 sea #0 429693G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 247
+ernst d720.20 sea #0 429693G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d720.20 sea #0 429693G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d721.00 sea #0 429693G 24staff 100hull 355:355 SAIL 10 left 111
+ernst d722.00 sea #0 429693G 24staff 100hull 330:330 SAIL 10 left 71
+ernst d723.00 sea #0 429693G 24staff 100hull 305:305 SAIL 10 left 33
+ernst d723.39 sea #0 429693G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d723.40 port_10 #10 429693G 24staff 100hull 305:305 DOCK 10 frames 1309 ticks 164
+ernst d723.44 sea #0 479489G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 200
+ernst d723.44 sea #0 479489G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d724.00 sea #0 479489G 24staff 100hull 355:355 SAIL 13 left 129
+ernst d725.00 sea #0 479489G 24staff 100hull 330:330 SAIL 13 left 95
+ernst d726.00 sea #0 479489G 24staff 100hull 305:305 SAIL 13 left 57
+ernst d727.00 sea #0 479489G 24staff 100hull 280:280 SAIL 13 left 15
+ernst d727.15 sea #0 479489G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d727.16 port_13 #13 479489G 24staff 100hull 280:280 DOCK 13 frames 1309 ticks 164
+ernst d727.16 port_13_room #13 434489G 24staff 100hull 280:280 JOB 89 fame 26790 (+300)
+ernst d735.19 sea #0 434261G 24staff 100hull 375:375 DEPART 13 to 10 MD true stores 228
+ernst d735.19 sea #0 434261G 24staff 100hull 375:375 ROUTE 132 to (260.0, 350.0)
+ernst d735.19 sea #0 434261G 24staff 100hull 375:375 SAIL 10 left 132
+ernst d736.00 sea #0 434261G 24staff 100hull 350:350 SAIL 10 left 110
+ernst d737.00 sea #0 434261G 24staff 100hull 325:325 SAIL 10 left 71
+ernst d738.00 sea #0 434261G 24staff 100hull 300:300 SAIL 10 left 33
+ernst d738.42 sea #0 434261G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d738.43 port_10 #10 434261G 24staff 100hull 300:300 DOCK 10 frames 1341 ticks 168
+ernst d738.46 sea #0 484057G 24staff 100hull 375:375 DEPART 10 to 13 MD true stores 200
+ernst d738.46 sea #0 484057G 24staff 100hull 375:375 ROUTE 132 to (258.0, 320.0)
+ernst d739.00 sea #0 484057G 24staff 100hull 350:350 SAIL 13 left 131
+ernst d740.00 sea #0 484057G 24staff 100hull 325:325 SAIL 13 left 97
+ernst d741.00 sea #0 484057G 24staff 100hull 300:300 SAIL 13 left 63
+ernst d742.00 sea #0 484057G 24staff 100hull 275:275 SAIL 13 left 22
+ernst d742.24 sea #0 484057G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d742.25 port_13 #13 484057G 24staff 100hull 275:275 DOCK 13 frames 1364 ticks 171
+ernst d742.25 port_13_room #13 439057G 24staff 100hull 275:275 JOB 90 fame 27090 (+300)
+ernst d742.25 port_13_room #13 439057G 24staff 100hull 275:275 SAVE debt90
+ernst d750.21 sea #0 438777G 24staff 100hull 380:380 DEPART 13 to 16 MD true stores 260
+ernst d750.21 sea #0 438777G 24staff 100hull 380:380 ROUTE 142 to (322.0, 366.0)
+ernst d750.21 sea #0 438777G 24staff 100hull 380:380 SAIL 16 left 142
+ernst d751.00 sea #0 438777G 24staff 100hull 355:355 SAIL 16 left 121
+ernst d752.00 sea #0 438777G 24staff 100hull 330:330 SAIL 16 left 82
+ernst d753.00 sea #0 438777G 24staff 100hull 305:305 SAIL 16 left 52
+ernst d754.00 sea #0 438777G 24staff 100hull 280:280 SAIL 16 left 19
+ernst d754.26 sea #0 438777G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d754.27 port_16 #16 438777G 24staff 100hull 280:280 DOCK 16 frames 1579 ticks 198
+ernst d754.31 sea #0 488546G 24staff 100hull 375:375 DEPART 16 to 13 MD true stores 228
+ernst d754.31 sea #0 488546G 24staff 100hull 375:375 ROUTE 142 to (258.0, 320.0)
+ernst d755.00 sea #0 488546G 24staff 100hull 350:350 SAIL 13 left 131
+ernst d756.00 sea #0 488546G 24staff 100hull 325:325 SAIL 13 left 99
+ernst d757.00 sea #0 488546G 24staff 100hull 300:300 SAIL 13 left 69
+ernst d758.00 sea #0 488546G 24staff 100hull 275:275 SAIL 13 left 29
+ernst d758.31 sea #0 488546G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d758.32 port_13 #13 488546G 24staff 100hull 275:275 DOCK 13 frames 1540 ticks 193
+ernst d758.32 port_13_room #13 443546G 24staff 100hull 275:275 JOB 91 fame 27390 (+300)
+ernst d764.18 sea #0 443286G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 260
+ernst d764.18 sea #0 443286G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d764.18 sea #0 443286G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d765.00 sea #0 443286G 24staff 100hull 355:355 SAIL 10 left 107
+ernst d766.00 sea #0 443286G 24staff 100hull 330:330 SAIL 10 left 69
+ernst d767.00 sea #0 443286G 24staff 100hull 305:305 SAIL 10 left 31
+ernst d767.42 sea #0 443286G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d767.43 port_10 #10 443286G 24staff 100hull 305:305 DOCK 10 frames 1341 ticks 169
+ernst d768.00 sea #0 493082G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 200
+ernst d768.00 sea #0 493082G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d768.00 sea #0 493082G 24staff 100hull 380:380 SAIL 13 left 132
+ernst d769.00 sea #0 493082G 24staff 100hull 355:355 SAIL 13 left 95
+ernst d770.00 sea #0 493082G 24staff 100hull 330:330 SAIL 13 left 62
+ernst d771.00 sea #0 493082G 24staff 100hull 305:305 SAIL 13 left 21
+ernst d771.22 sea #0 493082G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d771.23 port_13 #13 493082G 24staff 100hull 305:305 DOCK 13 frames 1335 ticks 167
+ernst d771.23 port_13_room #13 448082G 24staff 100hull 305:305 JOB 92 fame 27690 (+300)
+ernst d777.21 port_13_room #13 453058G 24staff 100hull 305:305 JOB 93 fame 27990 (+300)
+ernst d789.20 port_13_room #13 458054G 24staff 100hull 305:305 JOB 94 fame 28290 (+300)
+ernst d799.20 sea #0 457864G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 190
+ernst d799.20 sea #0 457864G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d799.20 sea #0 457864G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d800.00 sea #0 457864G 24staff 100hull 355:355 SAIL 10 left 110
+ernst d801.00 sea #0 457864G 24staff 100hull 330:330 SAIL 10 left 72
+ernst d802.00 sea #0 457864G 24staff 100hull 305:305 SAIL 10 left 35
+ernst d802.43 sea #0 457864G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d802.44 port_10 #10 457864G 24staff 100hull 305:305 DOCK 10 frames 1340 ticks 168
+ernst d803.00 sea #0 507650G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 210
+ernst d803.00 sea #0 507650G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d803.00 sea #0 507650G 24staff 100hull 380:380 SAIL 13 left 132
+ernst d804.00 sea #0 507650G 24staff 100hull 355:355 SAIL 13 left 99
+ernst d805.00 sea #0 507650G 24staff 100hull 330:330 SAIL 13 left 67
+ernst d806.00 sea #0 507630G 24staff 100hull 305:305 SAIL 13 left 29
+ernst d806.00 sea #0 507630G 24staff 100hull 305:305 NOTICE MonthlyPay 继续
+ernst d806.31 sea #0 507630G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d806.32 port_13 #13 507630G 24staff 100hull 305:305 DOCK 13 frames 1406 ticks 176
+ernst d806.32 port_13_room #13 462630G 24staff 100hull 305:305 JOB 95 fame 28590 (+300)
+ernst d820.20 sea #0 462430G 24staff 100hull 380:380 DEPART 13 to 16 MD true stores 200
+ernst d820.20 sea #0 462430G 24staff 100hull 380:380 ROUTE 142 to (322.0, 366.0)
+ernst d820.20 sea #0 462430G 24staff 100hull 380:380 SAIL 16 left 142
+ernst d821.00 sea #0 462430G 24staff 100hull 355:355 SAIL 16 left 119
+ernst d822.00 sea #0 462430G 24staff 100hull 330:330 SAIL 16 left 81
+ernst d823.00 sea #0 462430G 24staff 100hull 305:305 SAIL 16 left 45
+ernst d824.00 sea #0 462430G 24staff 100hull 280:280 SAIL 16 left 14
+ernst d824.20 sea #0 462430G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d824.21 port_16 #16 462430G 24staff 100hull 280:280 DOCK 16 frames 1539 ticks 193
+ernst d824.23 sea #0 512187G 24staff 100hull 375:375 DEPART 16 to 13 MD true stores 240
+ernst d824.23 sea #0 512187G 24staff 100hull 375:375 ROUTE 142 to (258.0, 320.0)
+ernst d825.00 sea #0 512187G 24staff 100hull 350:350 SAIL 13 left 128
+ernst d826.00 sea #0 512187G 24staff 100hull 325:325 SAIL 13 left 98
+ernst d827.00 sea #0 512187G 24staff 100hull 300:300 SAIL 13 left 64
+ernst d828.00 sea #0 512187G 24staff 100hull 275:275 SAIL 13 left 23
+ernst d828.25 sea #0 512187G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d828.26 port_13 #13 512187G 24staff 100hull 275:275 DOCK 13 frames 1556 ticks 195
+ernst d828.26 port_13_room #13 467187G 24staff 100hull 275:275 JOB 96 fame 28890 (+300)
+ernst d838.19 sea #0 466907G 24staff 100hull 380:380 DEPART 13 to 5 MD true stores 260
+ernst d838.19 sea #0 466907G 24staff 100hull 380:380 ROUTE 140 to (242.0, 370.0)
+ernst d838.19 sea #0 466907G 24staff 100hull 380:380 SAIL 5 left 140
+ernst d839.00 sea #0 466907G 24staff 100hull 355:355 SAIL 5 left 118
+ernst d840.00 sea #0 466907G 24staff 100hull 330:330 SAIL 5 left 79
+ernst d841.00 sea #0 466907G 24staff 100hull 305:305 SAIL 5 left 44
+ernst d842.00 sea #0 466907G 24staff 100hull 280:280 SAIL 5 left 11
+ernst d842.12 sea #0 466907G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d842.13 port_05 #5 466907G 24staff 100hull 280:280 DOCK 5 frames 1482 ticks 186
+ernst d842.20 sea #0 516666G 24staff 100hull 375:375 DEPART 5 to 13 MD true stores 240
+ernst d842.20 sea #0 516666G 24staff 100hull 375:375 ROUTE 140 to (258.0, 320.0)
+ernst d843.00 sea #0 516666G 24staff 100hull 350:350 SAIL 13 left 121
+ernst d844.00 sea #0 516666G 24staff 100hull 325:325 SAIL 13 left 82
+ernst d845.00 sea #0 516666G 24staff 100hull 300:300 SAIL 13 left 45
+ernst d846.00 sea #0 516666G 24staff 100hull 275:275 SAIL 13 left 3
+ernst d846.02 sea #0 516666G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d846.03 port_13 #13 516666G 24staff 100hull 275:275 DOCK 13 frames 1399 ticks 175
+ernst d846.08 port_13_room #13 471666G 24staff 100hull 275:275 JOB 97 fame 29190 (+300)
+ernst d861.20 sea #0 471406G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 260
+ernst d861.20 sea #0 471406G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d861.20 sea #0 471406G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d862.00 sea #0 471406G 24staff 100hull 355:355 SAIL 10 left 110
+ernst d863.00 sea #0 471406G 24staff 100hull 330:330 SAIL 10 left 71
+ernst d864.00 sea #0 471406G 24staff 100hull 305:305 SAIL 10 left 35
+ernst d864.46 sea #0 471406G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d864.47 port_10 #10 471406G 24staff 100hull 305:305 DOCK 10 frames 1364 ticks 171
+ernst d865.01 sea #0 521202G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 200
+ernst d865.01 sea #0 521202G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d865.01 sea #0 521202G 24staff 100hull 380:380 SAIL 13 left 132
+ernst d866.00 sea #0 521202G 24staff 100hull 355:355 SAIL 13 left 102
+ernst d867.00 sea #0 521182G 24staff 100hull 330:330 SAIL 13 left 67
+ernst d867.00 sea #0 521182G 24staff 100hull 330:330 NOTICE MonthlyPay 继续
+ernst d868.00 sea #0 521182G 24staff 100hull 305:305 SAIL 13 left 25
+ernst d868.28 sea #0 521182G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d868.29 port_13 #13 521182G 24staff 100hull 305:305 DOCK 13 frames 1365 ticks 172
+ernst d868.29 port_13_room #13 476182G 24staff 100hull 305:305 JOB 98 fame 29490 (+300)
+ernst d874.19 sea #0 475992G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 190
+ernst d874.19 sea #0 475992G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d874.19 sea #0 475992G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d875.00 sea #0 475992G 24staff 100hull 355:355 SAIL 10 left 110
+ernst d876.00 sea #0 475992G 24staff 100hull 330:330 SAIL 10 left 72
+ernst d877.00 sea #0 475992G 24staff 100hull 305:305 SAIL 10 left 33
+ernst d877.37 sea #0 475992G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d877.38 port_10 #10 475992G 24staff 100hull 305:305 DOCK 10 frames 1300 ticks 163
+ernst d877.43 sea #0 525798G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 190
+ernst d877.43 sea #0 525798G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d878.00 sea #0 525798G 24staff 100hull 355:355 SAIL 13 left 129
+ernst d879.00 sea #0 525798G 24staff 100hull 330:330 SAIL 13 left 90
+ernst d880.00 sea #0 525798G 24staff 100hull 305:305 SAIL 13 left 49
+ernst d881.00 sea #0 525798G 24staff 100hull 280:280 SAIL 13 left 6
+ernst d881.05 sea #0 525798G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d881.06 port_13 #13 525798G 24staff 100hull 280:280 DOCK 13 frames 1238 ticks 155
+ernst d881.08 port_13_room #13 480798G 24staff 100hull 280:280 JOB 99 fame 29790 (+300)
+ernst d887.20 port_13_room #13 485794G 24staff 100hull 280:280 JOB 100 fame 30090 (+300)
+ernst d887.20 port_13_room #13 485794G 24staff 100hull 280:280 SAVE debt100
+ernst d896.19 sea #0 485566G 24staff 100hull 375:375 DEPART 13 to 10 MD true stores 228
+ernst d896.19 sea #0 485566G 24staff 100hull 375:375 ROUTE 132 to (260.0, 350.0)
+ernst d896.19 sea #0 485566G 24staff 100hull 375:375 SAIL 10 left 132
+ernst d897.00 sea #0 485566G 24staff 100hull 350:350 SAIL 10 left 109
+ernst d898.00 sea #0 485546G 24staff 100hull 325:325 SAIL 10 left 69
+ernst d898.00 sea #0 485546G 24staff 100hull 325:325 NOTICE MonthlyPay 继续
+ernst d899.00 sea #0 485546G 24staff 100hull 300:300 SAIL 10 left 29
+ernst d899.33 sea #0 485546G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d899.34 port_10 #10 485546G 24staff 100hull 300:300 DOCK 10 frames 1270 ticks 159
+ernst d899.40 sea #0 535342G 24staff 100hull 375:375 DEPART 10 to 13 MD true stores 200
+ernst d899.40 sea #0 535342G 24staff 100hull 375:375 ROUTE 132 to (258.0, 320.0)
+ernst d900.00 sea #0 535342G 24staff 100hull 350:350 SAIL 13 left 126
+ernst d901.00 sea #0 535342G 24staff 100hull 325:325 SAIL 13 left 86
+ernst d902.00 sea #0 535342G 24staff 100hull 300:300 SAIL 13 left 44
+ernst d903.00 sea #0 535342G 24staff 100hull 275:275 SAIL 13 left 2
+ernst d903.02 sea #0 535342G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d903.03 port_13 #13 535342G 24staff 100hull 275:275 DOCK 13 frames 1238 ticks 155
+ernst d903.08 port_13_room #13 490342G 24staff 100hull 275:275 JOB 101 fame 30390 (+300)
+ernst d916.22 sea #0 490095G 24staff 100hull 380:380 DEPART 13 to 16 MD true stores 247
+ernst d916.22 sea #0 490095G 24staff 100hull 380:380 ROUTE 142 to (322.0, 366.0)
+ernst d916.22 sea #0 490095G 24staff 100hull 380:380 SAIL 16 left 142
+ernst d917.00 sea #0 490095G 24staff 100hull 355:355 SAIL 16 left 122
+ernst d918.00 sea #0 490095G 24staff 100hull 330:330 SAIL 16 left 84
+ernst d919.00 sea #0 490095G 24staff 100hull 305:305 SAIL 16 left 45
+ernst d920.00 sea #0 490095G 24staff 100hull 280:280 SAIL 16 left 4
+ernst d920.04 sea #0 490095G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d920.05 port_16 #16 490095G 24staff 100hull 280:280 DOCK 16 frames 1394 ticks 175
+ernst d920.09 sea #0 539840G 24staff 100hull 375:375 DEPART 16 to 13 MD true stores 252
+ernst d920.09 sea #0 539840G 24staff 100hull 375:375 ROUTE 142 to (258.0, 320.0)
+ernst d921.00 sea #0 539840G 24staff 100hull 350:350 SAIL 13 left 111
+ernst d922.00 sea #0 539840G 24staff 100hull 325:325 SAIL 13 left 70
+ernst d923.00 sea #0 539840G 24staff 100hull 300:300 SAIL 13 left 29
+ernst d923.32 sea #0 539840G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d923.33 port_13 #13 539840G 24staff 100hull 300:300 DOCK 13 frames 1339 ticks 168
+ernst d923.33 port_13_room #13 494840G 24staff 100hull 300:300 JOB 102 fame 30690 (+300)
+ernst d933.21 sea #0 494620G 24staff 100hull 375:375 DEPART 13 to 10 MD true stores 200
+ernst d933.21 sea #0 494620G 24staff 100hull 375:375 ROUTE 132 to (260.0, 350.0)
+ernst d933.21 sea #0 494620G 24staff 100hull 375:375 SAIL 10 left 132
+ernst d934.00 sea #0 494620G 24staff 100hull 350:350 SAIL 10 left 111
+ernst d935.00 sea #0 494620G 24staff 100hull 325:325 SAIL 10 left 72
+ernst d936.00 sea #0 494620G 24staff 100hull 300:300 SAIL 10 left 31
+ernst d936.35 sea #0 494620G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d936.36 port_10 #10 494620G 24staff 100hull 300:300 DOCK 10 frames 1267 ticks 159
+ernst d936.40 sea #0 544416G 24staff 100hull 375:375 DEPART 10 to 13 MD true stores 200
+ernst d936.40 sea #0 544416G 24staff 100hull 375:375 ROUTE 132 to (258.0, 320.0)
+ernst d937.00 sea #0 544416G 24staff 100hull 350:350 SAIL 13 left 127
+ernst d938.00 sea #0 544416G 24staff 100hull 325:325 SAIL 13 left 85
+ernst d939.00 sea #0 544416G 24staff 100hull 300:300 SAIL 13 left 44
+ernst d940.00 sea #0 544416G 24staff 100hull 275:275 SAIL 13 left 2
+ernst d940.01 sea #0 544416G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d940.02 port_13 #13 544416G 24staff 100hull 275:275 DOCK 13 frames 1233 ticks 154
+ernst d940.08 port_13_room #13 499416G 24staff 100hull 275:275 JOB 103 fame 30990 (+300)
+ernst d947.22 sea #0 499156G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 260
+ernst d947.22 sea #0 499156G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d947.22 sea #0 499156G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d948.00 sea #0 499156G 24staff 100hull 355:355 SAIL 10 left 113
+ernst d949.00 sea #0 499156G 24staff 100hull 330:330 SAIL 10 left 74
+ernst d950.00 sea #0 499156G 24staff 100hull 305:305 SAIL 10 left 34
+ernst d950.37 sea #0 499156G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d950.38 port_10 #10 499156G 24staff 100hull 305:305 DOCK 10 frames 1275 ticks 160
+ernst d950.40 sea #0 548952G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 200
+ernst d950.40 sea #0 548952G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d951.00 sea #0 548952G 24staff 100hull 355:355 SAIL 13 left 126
+ernst d952.00 sea #0 548952G 24staff 100hull 330:330 SAIL 13 left 87
+ernst d953.00 sea #0 548952G 24staff 100hull 305:305 SAIL 13 left 45
+ernst d954.00 sea #0 548952G 24staff 100hull 280:280 SAIL 13 left 4
+ernst d954.03 sea #0 548952G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d954.04 port_13 #13 548952G 24staff 100hull 280:280 DOCK 13 frames 1247 ticks 156
+ernst d954.08 port_13_room #13 503952G 24staff 100hull 280:280 JOB 104 fame 31290 (+300)
+ernst d962.21 sea #0 503704G 24staff 100hull 375:375 DEPART 13 to 16 MD true stores 228
+ernst d962.21 sea #0 503704G 24staff 100hull 375:375 ROUTE 142 to (322.0, 366.0)
+ernst d962.21 sea #0 503704G 24staff 100hull 375:375 SAIL 16 left 142
+ernst d963.00 sea #0 503704G 24staff 100hull 350:350 SAIL 16 left 122
+ernst d964.00 sea #0 503704G 24staff 100hull 325:325 SAIL 16 left 83
+ernst d965.00 sea #0 503704G 24staff 100hull 300:300 SAIL 16 left 42
+ernst d966.00 sea #0 503704G 24staff 100hull 275:275 SAIL 16 left 3
+ernst d966.03 sea #0 503704G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d966.04 port_16 #16 503704G 24staff 100hull 275:275 DOCK 16 frames 1395 ticks 175
+ernst d966.09 sea #0 553441G 24staff 100hull 380:380 DEPART 16 to 13 MD true stores 260
+ernst d966.09 sea #0 553441G 24staff 100hull 380:380 ROUTE 142 to (258.0, 320.0)
+ernst d967.00 sea #0 553441G 24staff 100hull 355:355 SAIL 13 left 111
+ernst d968.00 sea #0 553441G 24staff 100hull 330:330 SAIL 13 left 74
+ernst d969.00 sea #0 553441G 24staff 100hull 305:305 SAIL 13 left 33
+ernst d969.36 sea #0 553441G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d969.37 port_13 #13 553441G 24staff 100hull 305:305 DOCK 13 frames 1371 ticks 172
+ernst d969.37 port_13_room #13 508441G 24staff 100hull 305:305 JOB 105 fame 31590 (+300)
+ernst d975.22 sea #0 508251G 24staff 100hull 380:380 DEPART 13 to 14 MD true stores 190
+ernst d975.22 sea #0 508251G 24staff 100hull 380:380 ROUTE 46 to (286.0, 338.0)
+ernst d975.22 sea #0 508251G 24staff 100hull 380:380 SAIL 14 left 46
+ernst d976.00 sea #0 508251G 24staff 100hull 355:355 SAIL 14 left 26
+ernst d976.30 sea #0 508251G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d976.31 port_14 #14 508251G 24staff 100hull 355:355 DOCK 14 frames 451 ticks 57
+ernst d976.33 sea #0 558146G 24staff 100hull 380:380 DEPART 14 to 13 MD true stores 100
+ernst d976.33 sea #0 558146G 24staff 100hull 380:380 ROUTE 46 to (258.0, 320.0)
+ernst d977.00 sea #0 558146G 24staff 100hull 355:355 SAIL 13 left 34
+ernst d977.38 sea #0 558146G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d977.39 port_13 #13 558146G 24staff 100hull 355:355 DOCK 13 frames 429 ticks 54
+ernst d977.39 port_13_room #13 513146G 24staff 100hull 355:355 JOB 106 fame 31890 (+300)
+ernst d989.20 sea #0 513051G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 95
+ernst d989.20 sea #0 513051G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d989.20 sea #0 513051G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d990.00 sea #0 513031G 24staff 100hull 355:355 SAIL 10 left 110
+ernst d990.00 sea #0 513031G 24staff 100hull 355:355 NOTICE MonthlyPay 继续
+ernst d991.00 sea #0 513031G 24staff 100hull 330:330 SAIL 10 left 71
+ernst d992.00 sea #0 513031G 24staff 100hull 305:305 SAIL 10 left 31
+ernst d992.34 sea #0 513031G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d992.35 port_10 #10 513031G 24staff 100hull 305:305 DOCK 10 frames 1269 ticks 159
+ernst d992.40 sea #0 562827G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 200
+ernst d992.40 sea #0 562827G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d993.00 sea #0 562827G 24staff 100hull 355:355 SAIL 13 left 126
+ernst d994.00 sea #0 562827G 24staff 100hull 330:330 SAIL 13 left 86
+ernst d995.00 sea #0 562827G 24staff 100hull 305:305 SAIL 13 left 44
+ernst d996.00 sea #0 562827G 24staff 100hull 280:280 SAIL 13 left 1
+ernst d996.00 sea #0 562827G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d996.01 port_13 #13 562827G 24staff 100hull 280:280 DOCK 13 frames 1223 ticks 153
+ernst d996.08 port_13_room #13 517827G 24staff 100hull 280:280 JOB 107 fame 32190 (+300)
+ernst d1004.20 sea #0 517587G 24staff 100hull 375:375 DEPART 13 to 10 MD true stores 240
+ernst d1004.20 sea #0 517587G 24staff 100hull 375:375 ROUTE 132 to (260.0, 350.0)
+ernst d1004.20 sea #0 517587G 24staff 100hull 375:375 SAIL 10 left 132
+ernst d1005.00 sea #0 517587G 24staff 100hull 350:350 SAIL 10 left 111
+ernst d1006.00 sea #0 517587G 24staff 100hull 325:325 SAIL 10 left 72
+ernst d1007.00 sea #0 517587G 24staff 100hull 300:300 SAIL 10 left 30
+ernst d1007.33 sea #0 517587G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d1007.34 port_10 #10 517587G 24staff 100hull 300:300 DOCK 10 frames 1260 ticks 158
+ernst d1007.39 sea #0 567383G 24staff 100hull 375:375 DEPART 10 to 13 MD true stores 200
+ernst d1007.39 sea #0 567383G 24staff 100hull 375:375 ROUTE 132 to (258.0, 320.0)
+ernst d1008.00 sea #0 567383G 24staff 100hull 350:350 SAIL 13 left 126
+ernst d1009.00 sea #0 567383G 24staff 100hull 325:325 SAIL 13 left 83
+ernst d1010.00 sea #0 567383G 24staff 100hull 300:300 SAIL 13 left 42
+ernst d1010.45 sea #0 567383G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d1010.46 port_13 #13 567383G 24staff 100hull 300:300 DOCK 13 frames 1206 ticks 151
+ernst d1011.08 port_13_room #13 522383G 24staff 100hull 300:300 JOB 108 fame 32490 (+300)
+ernst d1014.18 port_13_room #13 527379G 24staff 100hull 300:300 JOB 109 fame 32790 (+300)
+ernst d1030.20 sea #0 527159G 24staff 100hull 375:375 DEPART 13 to 14 MD true stores 200
+ernst d1030.20 sea #0 527159G 24staff 100hull 375:375 ROUTE 46 to (286.0, 338.0)
+ernst d1030.20 sea #0 527159G 24staff 100hull 375:375 SAIL 14 left 46
+ernst d1031.00 sea #0 527159G 24staff 100hull 350:350 SAIL 14 left 24
+ernst d1031.28 sea #0 527159G 24staff 100hull 350:350 NOTICE PortDockConfirm 停靠
+ernst d1031.29 port_14 #14 527159G 24staff 100hull 350:350 DOCK 14 frames 452 ticks 57
+ernst d1031.34 sea #0 577054G 24staff 100hull 375:375 DEPART 14 to 13 MD true stores 100
+ernst d1031.34 sea #0 577054G 24staff 100hull 375:375 ROUTE 46 to (258.0, 320.0)
+ernst d1032.00 sea #0 577054G 24staff 100hull 350:350 SAIL 13 left 34
+ernst d1032.38 sea #0 577054G 24staff 100hull 350:350 NOTICE PortDockConfirm 停靠
+ernst d1032.39 port_13 #13 577054G 24staff 100hull 350:350 DOCK 13 frames 412 ticks 53
+ernst d1032.39 port_13_room #13 532054G 24staff 100hull 350:350 JOB 110 fame 33090 (+300)
+ernst d1032.39 port_13_room #13 532054G 24staff 100hull 350:350 SAVE debt110
+ernst d1066.19 sea #0 531929G 24staff 100hull 375:375 DEPART 13 to 10 MD true stores 105
+ernst d1066.19 sea #0 531929G 24staff 100hull 375:375 ROUTE 132 to (260.0, 350.0)
+ernst d1066.19 sea #0 531929G 24staff 100hull 375:375 SAIL 10 left 132
+ernst d1067.00 sea #0 531929G 24staff 100hull 350:350 SAIL 10 left 109
+ernst d1068.00 sea #0 531929G 24staff 100hull 325:325 SAIL 10 left 70
+ernst d1069.00 sea #0 531929G 24staff 100hull 300:300 SAIL 10 left 32
+ernst d1069.36 sea #0 531929G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d1069.37 port_10 #10 531929G 24staff 100hull 300:300 DOCK 10 frames 1292 ticks 162
+ernst d1069.41 sea #0 581725G 24staff 100hull 375:375 DEPART 10 to 13 MD true stores 200
+ernst d1069.41 sea #0 581725G 24staff 100hull 375:375 ROUTE 132 to (258.0, 320.0)
+ernst d1070.00 sea #0 581725G 24staff 100hull 350:350 SAIL 13 left 128
+ernst d1071.00 sea #0 581725G 24staff 100hull 325:325 SAIL 13 left 95
+ernst d1072.00 sea #0 581725G 24staff 100hull 300:300 SAIL 13 left 59
+ernst d1073.00 sea #0 581725G 24staff 100hull 275:275 SAIL 13 left 18
+ernst d1073.19 sea #0 581725G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d1073.20 port_13 #13 581725G 24staff 100hull 275:275 DOCK 13 frames 1366 ticks 171
+ernst d1073.20 port_13_room #13 536725G 24staff 100hull 275:275 JOB 111 fame 33390 (+300)
+ernst d1078.20 port_13_room #13 541721G 24staff 100hull 275:275 JOB 112 fame 33690 (+300)
+ernst d1084.20 sea #0 541441G 24staff 100hull 380:380 DEPART 13 to 14 MD true stores 260
+ernst d1084.20 sea #0 541441G 24staff 100hull 380:380 ROUTE 46 to (286.0, 338.0)
+ernst d1084.20 sea #0 541441G 24staff 100hull 380:380 SAIL 14 left 46
+ernst d1085.00 sea #0 541441G 24staff 100hull 355:355 SAIL 14 left 24
+ernst d1085.28 sea #0 541441G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d1085.29 port_14 #14 541441G 24staff 100hull 355:355 DOCK 14 frames 451 ticks 57
+ernst d1085.33 sea #0 591341G 24staff 100hull 380:380 DEPART 14 to 13 MD true stores 95
+ernst d1085.33 sea #0 591341G 24staff 100hull 380:380 ROUTE 46 to (258.0, 320.0)
+ernst d1086.00 sea #0 591341G 24staff 100hull 355:355 SAIL 13 left 33
+ernst d1086.36 sea #0 591341G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d1086.37 port_13 #13 591341G 24staff 100hull 355:355 DOCK 13 frames 411 ticks 52
+ernst d1086.37 port_13_room #13 546341G 24staff 100hull 355:355 JOB 113 fame 33990 (+300)
+ernst d1094.18 port_13_room #13 551337G 24staff 100hull 355:355 JOB 114 fame 34290 (+300)
+ernst d1094.26 port_13_room #13 556333G 24staff 100hull 355:355 JOB 115 fame 34590 (+300)
+ernst d1094.33 port_13_room #13 561329G 24staff 100hull 355:355 JOB 116 fame 34890 (+300)
+ernst d1095.08 port_13_room #13 566325G 24staff 100hull 355:355 JOB 117 fame 35190 (+300)
+ernst d1103.20 sea #0 566225G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 100
+ernst d1103.20 sea #0 566225G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d1103.20 sea #0 566225G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d1104.00 sea #0 566225G 24staff 100hull 355:355 SAIL 10 left 111
+ernst d1105.00 sea #0 566225G 24staff 100hull 330:330 SAIL 10 left 73
+ernst d1106.00 sea #0 566225G 24staff 100hull 305:305 SAIL 10 left 34
+ernst d1106.44 sea #0 566225G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d1106.45 port_10 #10 566225G 24staff 100hull 305:305 DOCK 10 frames 1348 ticks 169
+ernst d1107.00 sea #0 616021G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 200
+ernst d1107.00 sea #0 616021G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d1107.00 sea #0 616021G 24staff 100hull 380:380 SAIL 13 left 132
+ernst d1108.00 sea #0 616021G 24staff 100hull 355:355 SAIL 13 left 102
+ernst d1109.00 sea #0 616021G 24staff 100hull 330:330 SAIL 13 left 66
+ernst d1110.00 sea #0 616001G 24staff 100hull 305:305 SAIL 13 left 25
+ernst d1110.00 sea #0 616001G 24staff 100hull 305:305 NOTICE MonthlyPay 继续
+ernst d1110.28 sea #0 616001G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d1110.29 port_13 #13 616001G 24staff 100hull 305:305 DOCK 13 frames 1379 ticks 173
+ernst d1110.29 port_13_room #13 571001G 24staff 100hull 305:305 JOB 118 fame 35490 (+300)
+ernst d1115.18 sea #0 570811G 24staff 100hull 380:380 DEPART 13 to 14 MD true stores 190
+ernst d1115.18 sea #0 570811G 24staff 100hull 380:380 ROUTE 46 to (286.0, 338.0)
+ernst d1115.18 sea #0 570811G 24staff 100hull 380:380 SAIL 14 left 46
+ernst d1116.00 sea #0 570811G 24staff 100hull 355:355 SAIL 14 left 24
+ernst d1116.28 sea #0 570811G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d1116.29 port_14 #14 570811G 24staff 100hull 355:355 DOCK 14 frames 459 ticks 59
+ernst d1116.32 sea #0 620706G 24staff 100hull 380:380 DEPART 14 to 13 MD true stores 100
+ernst d1116.32 sea #0 620706G 24staff 100hull 380:380 ROUTE 46 to (258.0, 320.0)
+ernst d1117.00 sea #0 620706G 24staff 100hull 355:355 SAIL 13 left 32
+ernst d1117.36 sea #0 620706G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d1117.37 port_13 #13 620706G 24staff 100hull 355:355 DOCK 13 frames 419 ticks 53
+ernst d1117.37 port_13_room #13 575706G 24staff 100hull 355:355 JOB 119 fame 35790 (+300)
+ernst d1126.20 sea #0 575611G 24staff 100hull 380:380 DEPART 13 to 14 MD true stores 95
+ernst d1126.20 sea #0 575611G 24staff 100hull 380:380 ROUTE 46 to (286.0, 338.0)
+ernst d1126.20 sea #0 575611G 24staff 100hull 380:380 SAIL 14 left 46
+ernst d1127.00 sea #0 575611G 24staff 100hull 355:355 SAIL 14 left 26
+ernst d1127.29 sea #0 575611G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d1127.30 port_14 #14 575611G 24staff 100hull 355:355 DOCK 14 frames 459 ticks 58
+ernst d1127.34 sea #0 625506G 24staff 100hull 380:380 DEPART 14 to 13 MD true stores 100
+ernst d1127.34 sea #0 625506G 24staff 100hull 380:380 ROUTE 46 to (258.0, 320.0)
+ernst d1128.00 sea #0 625506G 24staff 100hull 355:355 SAIL 13 left 34
+ernst d1128.36 sea #0 625506G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d1128.37 port_13 #13 625506G 24staff 100hull 355:355 DOCK 13 frames 395 ticks 51
+ernst d1128.37 port_13_room #13 580506G 24staff 100hull 355:355 JOB 120 fame 36090 (+300)
+ernst d1128.37 port_13_room #13 580506G 24staff 100hull 355:355 SAVE debt120
+ernst d1134.20 port_13_room #13 585502G 24staff 100hull 355:355 JOB 121 fame 36390 (+300)
+ernst d1134.27 port_13_room #13 590498G 24staff 100hull 355:355 JOB 122 fame 36690 (+300)
+ernst d1134.32 port_13_room #13 595494G 24staff 100hull 355:355 JOB 123 fame 36990 (+300)
+ernst d1135.08 port_13_room #13 600490G 24staff 100hull 355:355 JOB 124 fame 37290 (+300)
+ernst d1140.22 port_13_room #13 605466G 24staff 100hull 355:355 JOB 125 fame 37590 (+300)
+ernst d1147.21 sea #0 605366G 24staff 100hull 380:380 DEPART 13 to 14 MD true stores 100
+ernst d1147.21 sea #0 605366G 24staff 100hull 380:380 ROUTE 46 to (286.0, 338.0)
+ernst d1147.21 sea #0 605366G 24staff 100hull 380:380 SAIL 14 left 46
+ernst d1148.00 sea #0 605366G 24staff 100hull 355:355 SAIL 14 left 24
+ernst d1148.27 sea #0 605366G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d1148.28 port_14 #14 605366G 24staff 100hull 355:355 DOCK 14 frames 436 ticks 55
+ernst d1148.34 sea #0 655261G 24staff 100hull 380:380 DEPART 14 to 13 MD true stores 100
+ernst d1148.34 sea #0 655261G 24staff 100hull 380:380 ROUTE 46 to (258.0, 320.0)
+ernst d1149.00 sea #0 655261G 24staff 100hull 355:355 SAIL 13 left 34
+ernst d1149.38 sea #0 655261G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d1149.39 port_13 #13 655261G 24staff 100hull 355:355 DOCK 13 frames 411 ticks 53
+ernst d1149.39 port_13_room #13 610261G 24staff 100hull 355:355 JOB 126 fame 37890 (+300)
+ernst d1157.21 sea #0 610161G 24staff 100hull 380:380 DEPART 13 to 5 MD true stores 100
+ernst d1157.21 sea #0 610161G 24staff 100hull 380:380 ROUTE 140 to (242.0, 370.0)
+ernst d1157.21 sea #0 610161G 24staff 100hull 380:380 SAIL 5 left 140
+ernst d1158.00 sea #0 610161G 24staff 100hull 355:355 SAIL 5 left 119
+ernst d1159.00 sea #0 610161G 24staff 100hull 330:330 SAIL 5 left 79
+ernst d1160.00 sea #0 610161G 24staff 100hull 305:305 SAIL 5 left 44
+ernst d1161.00 sea #0 610161G 24staff 100hull 280:280 SAIL 5 left 11
+ernst d1161.14 sea #0 610161G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d1161.15 port_05 #5 610161G 24staff 100hull 280:280 DOCK 5 frames 1482 ticks 186
+ernst d1161.22 sea #0 659932G 24staff 100hull 375:375 DEPART 5 to 13 MD true stores 228
+ernst d1161.22 sea #0 659932G 24staff 100hull 375:375 ROUTE 140 to (258.0, 320.0)
+ernst d1162.00 sea #0 659932G 24staff 100hull 350:350 SAIL 13 left 123
+ernst d1163.00 sea #0 659932G 24staff 100hull 325:325 SAIL 13 left 85
+ernst d1164.00 sea #0 659932G 24staff 100hull 300:300 SAIL 13 left 49
+ernst d1165.00 sea #0 659932G 24staff 100hull 275:275 SAIL 13 left 6
+ernst d1165.06 sea #0 659932G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d1165.07 port_13 #13 659932G 24staff 100hull 275:275 DOCK 13 frames 1413 ticks 177
+ernst d1165.08 port_13_room #13 614932G 24staff 100hull 275:275 JOB 127 fame 38190 (+300)
+ernst d1172.21 port_13_room #13 619908G 24staff 100hull 275:275 JOB 128 fame 38490 (+300)
+ernst d1181.21 sea #0 619648G 24staff 100hull 380:380 DEPART 13 to 10 MD true stores 260
+ernst d1181.21 sea #0 619648G 24staff 100hull 380:380 ROUTE 132 to (260.0, 350.0)
+ernst d1181.21 sea #0 619648G 24staff 100hull 380:380 SAIL 10 left 132
+ernst d1182.00 sea #0 619648G 24staff 100hull 355:355 SAIL 10 left 112
+ernst d1183.00 sea #0 619648G 24staff 100hull 330:330 SAIL 10 left 73
+ernst d1184.00 sea #0 619648G 24staff 100hull 305:305 SAIL 10 left 36
+ernst d1184.44 sea #0 619648G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d1184.45 port_10 #10 619648G 24staff 100hull 305:305 DOCK 10 frames 1340 ticks 168
+ernst d1185.00 sea #0 669444G 24staff 100hull 380:380 DEPART 10 to 13 MD true stores 200
+ernst d1185.00 sea #0 669444G 24staff 100hull 380:380 ROUTE 132 to (258.0, 320.0)
+ernst d1185.00 sea #0 669444G 24staff 100hull 380:380 SAIL 13 left 132
+ernst d1186.00 sea #0 669444G 24staff 100hull 355:355 SAIL 13 left 97
+ernst d1187.00 sea #0 669444G 24staff 100hull 330:330 SAIL 13 left 64
+ernst d1188.00 sea #0 669444G 24staff 100hull 305:305 SAIL 13 left 25
+ernst d1188.27 sea #0 669444G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d1188.28 port_13 #13 669444G 24staff 100hull 305:305 DOCK 13 frames 1372 ticks 172
+ernst d1188.28 port_13_room #13 624444G 24staff 100hull 305:305 JOB 129 fame 38790 (+300)
+ernst d1189.20 sea #0 624244G 24staff 100hull 380:380 DEPART 13 to 14 MD true stores 200
+ernst d1189.20 sea #0 624244G 24staff 100hull 380:380 ROUTE 46 to (286.0, 338.0)
+ernst d1189.20 sea #0 624244G 24staff 100hull 380:380 SAIL 14 left 46
+ernst d1190.00 sea #0 624244G 24staff 100hull 355:355 SAIL 14 left 25
+ernst d1190.26 sea #0 624244G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d1190.27 port_14 #14 624244G 24staff 100hull 355:355 DOCK 14 frames 436 ticks 55
+ernst d1190.31 sea #0 674144G 24staff 100hull 380:380 DEPART 14 to 13 MD true stores 95
+ernst d1190.31 sea #0 674144G 24staff 100hull 380:380 ROUTE 46 to (258.0, 320.0)
+ernst d1191.00 sea #0 674144G 24staff 100hull 355:355 SAIL 13 left 30
+ernst d1191.34 sea #0 674144G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d1191.35 port_13 #13 674144G 24staff 100hull 355:355 DOCK 13 frames 412 ticks 52
+ernst d1191.35 port_13_room #13 629144G 24staff 100hull 355:355 JOB 130 fame 39090 (+300)
+ernst d1191.35 port_13_room #13 629144G 24staff 100hull 355:355 SAVE debt130
+ernst d1196.20 port_13_room #13 634140G 24staff 100hull 355:355 JOB 131 fame 39390 (+300)
+ernst d1196.28 port_13_room #13 639136G 24staff 100hull 355:355 JOB 132 fame 39690 (+300)
+ernst d1196.38 port_13_room #13 644132G 24staff 100hull 355:355 JOB 133 fame 39990 (+300)
+ernst d1206.20 sea #0 644012G 24staff 100hull 380:380 DEPART 13 to 9 MD true stores 100
+ernst d1206.20 sea #0 644012G 24staff 100hull 380:380 ROUTE 176 to (238.0, 328.0)
+ernst d1206.20 sea #0 644012G 24staff 100hull 380:380 SAIL 9 left 176
+ernst d1207.00 sea #0 644012G 24staff 100hull 355:355 SAIL 9 left 154
+ernst d1208.00 sea #0 644012G 24staff 100hull 330:330 SAIL 9 left 116
+ernst d1209.00 sea #0 644012G 24staff 100hull 305:305 SAIL 9 left 80
+ernst d1210.00 sea #0 644012G 24staff 100hull 280:280 SAIL 9 left 42
+ernst d1210.46 sea #0 644012G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d1210.47 port_09 #9 644012G 24staff 100hull 280:280 DOCK 9 frames 1748 ticks 219
+ernst d1211.02 sea #0 693780G 24staff 100hull 375:375 DEPART 9 to 13 MD true stores 228
+ernst d1211.02 sea #0 693780G 24staff 100hull 375:375 ROUTE 176 to (258.0, 320.0)
+ernst d1211.02 sea #0 693780G 24staff 100hull 375:375 SAIL 13 left 176
+ernst d1212.00 sea #0 693780G 24staff 100hull 350:350 SAIL 13 left 140
+ernst d1213.00 sea #0 693780G 24staff 100hull 325:325 SAIL 13 left 102
+ernst d1214.00 sea #0 693780G 24staff 100hull 300:300 SAIL 13 left 62
+ernst d1215.00 sea #0 693780G 24staff 100hull 275:275 SAIL 13 left 20
+ernst d1215.23 sea #0 693780G 24staff 100hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d1215.24 port_13 #13 693780G 24staff 100hull 275:275 DOCK 13 frames 1712 ticks 214
+ernst d1215.24 port_13_room #13 648780G 24staff 100hull 275:275 JOB 134 fame 40290 (+300)
+ernst d1215.24 port_13_room #13 648780G 24staff 100hull 275:275 SAVE achieved40000
+ernst d1215.31 sea #0 616520G 24staff 100hull 380:380 DEPART 13 to 11 MD true stores 260
+ernst d1215.31 sea #0 616520G 24staff 100hull 380:380 ROUTE 110 to (272.0, 376.0)
+ernst d1216.00 sea #0 616520G 24staff 100hull 355:355 SAIL 11 left 98
+ernst d1217.00 sea #0 616520G 24staff 100hull 330:330 SAIL 11 left 59
+ernst d1218.00 sea #0 616520G 24staff 100hull 305:305 SAIL 11 left 26
+ernst d1218.32 sea #0 616520G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d1218.33 port_11 #11 616520G 24staff 100hull 305:305 DOCK 11 frames 1164 ticks 146
+ernst d1218.36 sea #0 616320G 24staff 100hull 380:380 DEPART 11 to 26 MD true stores 200
+ernst d1218.36 sea #0 616320G 24staff 100hull 380:380 ROUTE 156 to (144.0, 382.0)
+ernst d1219.00 sea #0 616320G 24staff 100hull 355:355 SAIL 26 left 149
+ernst d1220.00 sea #0 616320G 24staff 100hull 330:330 SAIL 26 left 112
+ernst d1221.00 sea #0 616320G 24staff 100hull 305:305 SAIL 26 left 74
+ernst d1222.00 sea #0 616320G 24staff 100hull 280:280 SAIL 26 left 40
+ernst d1222.45 sea #0 616320G 24staff 100hull 280:280 NOTICE PortDockConfirm 停靠
+ernst d1222.46 port_26 #26 616320G 24staff 100hull 280:280 DOCK 26 frames 1613 ticks 202
+ernst d1223.00 sea #0 616080G 24staff 100hull 375:375 DEPART 26 to 57 MD true stores 240
+ernst d1223.00 sea #0 616080G 24staff 100hull 375:375 ROUTE 88 to (76.0, 402.0)
+ernst d1223.00 sea #0 616080G 24staff 100hull 375:375 SAIL 57 left 88
+ernst d1224.00 sea #0 616080G 24staff 100hull 350:350 SAIL 57 left 45
+ernst d1224.47 sea #0 616080G 24staff 100hull 350:350 NOTICE PortDockConfirm 停靠
+ernst d1225.00 madeira #57 616080G 24staff 100hull 350:350 DOCK 57 frames 764 ticks 96
+ernst d1225.01 madeira_room #57 616080G 24staff 100hull 350:350 EVENT atlas_publication #4 fame 40290
+ernst d1225.01 madeira_room #57 616080G 24staff 100hull 350:350 SAVE stage5
+ernst d1225.03 madeira_room #57 616080G 24staff 100hull 350:350 EVENT academy #5 fame 40290
+ernst d1225.03 madeira_room #57 616080G 24staff 100hull 350:350 SAVE stage6
+ernst d1225.04 madeira_room #57 616080G 24staff 100hull 350:350 EVENT zipang_dream #6 fame 40290
+ernst d1225.05 madeira #57 616080G 24staff 100hull 350:350 SAVE stage7
+ernst d1225.06 sea #0 615980G 24staff 100hull 375:375 DEPART 57 to 63 MD true stores 100
+ernst d1225.06 sea #0 615980G 24staff 100hull 375:375 ROUTE 150 to (70.0, 538.0)
+ernst d1225.06 sea #0 615980G 24staff 100hull 375:375 SAIL 63 left 150
+ernst d1225.41 sea #0 615980G 24staff 100hull 375:375 NOTICE SightingReport 继续
+ernst d1226.00 sea #0 615980G 24staff 100hull 350:350 SAIL 63 left 111
+ernst d1227.00 sea #0 615980G 24staff 100hull 325:325 SAIL 63 left 66
+ernst d1227.10 sea #0 615980G 24staff 100hull 325:325 NOTICE SightingReport 继续
+ernst d1228.00 sea #0 615980G 24staff 100hull 300:300 SAIL 63 left 21
+ernst d1228.12 sea #0 615980G 24staff 100hull 300:300 NOTICE SightingReport 继续
+ernst d1228.21 sea #0 615980G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d1228.22 port_63 #63 615980G 24staff 100hull 300:300 DOCK 63 frames 1275 ticks 160
+ernst d1228.25 sea #0 615780G 24staff 100hull 375:375 DEPART 63 to 59 MD true stores 200
+ernst d1228.25 sea #0 615780G 24staff 100hull 375:375 ROUTE 154 to (162.0, 598.0)
+ernst d1228.27 sea #0 615780G 24staff 100hull 375:375 NOTICE SightingReport 继续
+ernst d1229.00 sea #0 615780G 24staff 100hull 350:350 SAIL 59 left 133
+ernst d1230.00 sea #0 615780G 24staff 100hull 325:325 SAIL 59 left 89
+ernst d1231.00 sea #0 615780G 24staff 100hull 300:300 SAIL 59 left 44
+ernst d1231.24 sea #0 615780G 24staff 100hull 300:300 NOTICE SightingReport 继续
+ernst d1231.41 sea #0 615780G 24staff 100hull 300:300 NOTICE SightingReport 继续
+ernst d1231.45 sea #0 615780G 24staff 100hull 300:300 NOTICE PortDockConfirm 停靠
+ernst d1231.46 port_59 #59 615780G 24staff 100hull 300:300 DOCK 59 frames 1319 ticks 165
+ernst d1232.00 sea #0 615570G 24staff 100hull 375:375 DEPART 59 to 61 MD true stores 190
+ernst d1232.00 sea #0 615570G 24staff 100hull 375:375 ROUTE 197 to (254.0, 702.0)
+ernst d1232.00 sea #0 615570G 24staff 100hull 375:375 SAIL 61 left 197
+ernst d1233.00 sea #0 615570G 24staff 100hull 350:350 SAIL 61 left 154
+ernst d1234.00 sea #0 615570G 24staff 100hull 325:325 SAIL 61 left 115
+ernst d1235.00 sea #0 615570G 24staff 100hull 300:300 SAIL 61 left 78
+ernst d1236.00 sea #0 615570G 24staff 100hull 275:275 SAIL 61 left 42
+ernst d1236.43 sea #0 615570G 24staff 100hull 275:275 NOTICE SightingReport 继续
+ernst d1237.00 sea #0 615570G 24staff 100hull 250:250 SAIL 61 left 2
+ernst d1237.00 sea #0 615570G 24staff 100hull 250:250 NOTICE PortDockConfirm 停靠
+ernst d1237.01 port_61 #61 615570G 24staff 100hull 250:250 DOCK 61 frames 1926 ticks 241
+ernst d1237.03 sea #0 615270G 24staff 100hull 375:375 DEPART 61 to 102 MD true stores 300
+ernst d1237.03 sea #0 615270G 24staff 100hull 375:375 ROUTE 215 to (286.0, 862.0)
+ernst d1238.00 sea #0 615270G 24staff 100hull 350:350 SAIL 102 left 177
+ernst d1239.00 sea #0 615270G 24staff 100hull 325:325 SAIL 102 left 141
+ernst d1240.00 sea #0 615270G 24staff 100hull 300:300 SAIL 102 left 105
+ernst d1241.00 sea #0 615270G 24staff 100hull 275:275 SAIL 102 left 69
+ernst d1242.00 sea #0 615270G 24staff 100hull 250:250 SAIL 102 left 32
+ernst d1242.29 sea #0 615270G 24staff 100hull 250:250 NOTICE SightingReport 继续
+ernst d1242.35 sea #0 615270G 24staff 100hull 250:250 NOTICE PortDockConfirm 停靠
+ernst d1242.36 regional_pier #102 615270G 24staff 100hull 250:250 DOCK 102 frames 2181 ticks 273
+ernst d1242.36 sea #0 614970G 24staff 100hull 375:375 DEPART 102 to 70 MD true stores 300
+ernst d1242.36 sea #0 614970G 24staff 100hull 375:375 ROUTE 275 to (422.0, 734.0)
+ernst d1242.46 sea #0 614970G 24staff 100hull 375:375 NOTICE SightingReport 继续
+ernst d1243.00 sea #0 614970G 24staff 100hull 350:350 SAIL 70 left 265
+ernst d1243.45 sea #0 614970G 24staff 100hull 350:350 NOTICE SightingReport 继续
+ernst d1244.00 sea #0 614970G 24staff 100hull 325:325 SAIL 70 left 220
+ernst d1245.00 sea #0 614970G 24staff 100hull 300:300 SAIL 70 left 176
+ernst d1246.00 sea #0 614970G 24staff 100hull 275:275 SAIL 70 left 134
+ernst d1247.00 sea #0 614970G 24staff 100hull 250:250 SAIL 70 left 91
+ernst d1248.00 sea #0 614970G 24staff 100hull 225:225 SAIL 70 left 54
+ernst d1248.08 sea #0 614970G 24staff 100hull 225:225 NOTICE SightingReport 继续
+ernst d1249.00 sea #0 614970G 24staff 100hull 200:200 SAIL 70 left 17
+ernst d1249.11 sea #0 614970G 24staff 100hull 200:200 NOTICE SightingReport 继续
+ernst d1249.20 sea #0 614970G 24staff 100hull 200:200 NOTICE PortDockConfirm 停靠
+ernst d1249.21 port_70 #70 614970G 24staff 100hull 200:200 DOCK 70 frames 2566 ticks 321
+ernst d1249.24 sea #0 614590G 24staff 100hull 375:375 DEPART 70 to 68 MD true stores 380
+ernst d1249.24 sea #0 614590G 24staff 100hull 375:375 ROUTE 153 to (456.0, 615.0)
+ernst d1250.00 sea #0 614590G 24staff 100hull 350:350 SAIL 68 left 136
+ernst d1251.00 sea #0 614590G 24staff 100hull 325:325 SAIL 68 left 107
+ernst d1252.00 sea #0 614590G 24staff 100hull 300:300 SAIL 68 left 79
+ernst d1252.19 sea #0 614590G 24staff 100hull 300:300 NOTICE SightingReport 继续
+ernst d1253.00 sea #0 614590G 24staff 100hull 275:275 SAIL 68 left 45
+ernst d1253.43 sea #0 614590G 24staff 100hull 275:275 NOTICE SightingReport 继续
+ernst d1254.00 sea #0 614590G 24staff 100hull 250:250 SAIL 68 left 7
+ernst d1254.08 sea #0 614590G 24staff 100hull 250:250 NOTICE PortDockConfirm 停靠
+ernst d1254.09 port_68 #68 614590G 24staff 100hull 250:250 DOCK 68 frames 1796 ticks 225
+ernst d1254.11 sea #0 614290G 24staff 100hull 375:375 DEPART 68 to 85 MD true stores 300
+ernst d1254.11 sea #0 614290G 24staff 100hull 375:375 ROUTE 243 to (620.0, 536.0)
+ernst d1255.00 sea #0 614290G 24staff 100hull 350:350 SAIL 85 left 215
+ernst d1256.00 sea #0 614290G 24staff 100hull 325:325 SAIL 85 left 178
+ernst d1257.00 sea #0 614290G 24staff 100hull 300:300 SAIL 85 left 137
+ernst d1258.00 sea #0 614290G 24staff 100hull 275:275 SAIL 85 left 98
+ernst d1259.00 sea #0 614290G 24staff 100hull 250:250 SAIL 85 left 58
+ernst d1260.00 sea #0 614290G 24staff 100hull 225:225 SAIL 85 left 17
+ernst d1260.14 sea #0 614290G 24staff 100hull 225:225 NOTICE SightingReport 继续
+ernst d1260.17 sea #0 614290G 24staff 100hull 225:225 NOTICE PortDockConfirm 停靠
+ernst d1260.18 port_85 #85 614290G 24staff 100hull 225:225 DOCK 85 frames 2361 ticks 295
+ernst d1260.18 port_85_room #85 609290G 24staff 100hull 225:225 OIL 5
+ernst d1260.21 port_85_room #85 609290G 24staff 100hull 225:225 EVENT zipang_unknown #7 fame 41190
+ernst d1260.22 sea #0 608948G 24staff 100hull 380:380 DEPART 85 to 92 MD true stores 342
+ernst d1260.22 sea #0 608948G 24staff 100hull 380:380 ROUTE 22 to (626.0, 552.0)
+ernst d1260.42 sea #0 608948G 24staff 100hull 380:380 NOTICE SightingReport 继续
+ernst d1260.45 sea #0 608948G 24staff 100hull 380:380 NOTICE PortDockConfirm 停靠
+ernst d1260.46 port_92 #92 608948G 24staff 100hull 380:380 DOCK 92 frames 188 ticks 24
+ernst d1260.46 port_92_room #92 608948G 24staff 100hull 380:380 EVENT zipang_unknown #7 fame 41315
+ernst d1261.00 sea #0 608910G 24staff 100hull 375:375 DEPART 92 to 82 MD true stores 38
+ernst d1261.00 sea #0 608910G 24staff 100hull 375:375 ROUTE 14 to (630.0, 562.0)
+ernst d1261.00 sea #0 608910G 24staff 100hull 375:375 SAIL 82 left 14
+ernst d1261.05 sea #0 608910G 24staff 100hull 375:375 NOTICE SightingReport 继续
+ernst d1261.15 sea #0 608910G 24staff 100hull 375:375 NOTICE PortDockConfirm 停靠
+ernst d1261.16 port_82 #82 608910G 24staff 100hull 375:375 DOCK 82 frames 123 ticks 16
+ernst d1261.16 port_82_room #82 608910G 24staff 100hull 375:375 EVENT zipang_unknown #7 fame 41440
+ernst d1261.16 port_82_room #82 608910G 24staff 100hull 375:375 SAVE india
+ernst d1261.18 sea #0 608850G 24staff 100hull 380:380 DEPART 82 to 83 MD true stores 60
+ernst d1261.18 sea #0 608850G 24staff 100hull 380:380 ROUTE 41 to (658.0, 575.0)
+ernst d1262.00 sea #0 608850G 24staff 100hull 355:355 SAIL 83 left 16
+ernst d1262.14 sea #0 608850G 24staff 100hull 355:355 NOTICE SightingReport 继续
+ernst d1262.17 sea #0 608850G 24staff 100hull 355:355 NOTICE PortDockConfirm 停靠
+ernst d1262.18 port_83 #83 608850G 24staff 100hull 355:355 DOCK 83 frames 370 ticks 48
+ernst d1262.18 port_83_room #83 608850G 24staff 100hull 355:355 EVENT zipang_unknown #7 fame 41565
+ernst d1262.20 sea #0 608750G 24staff 100hull 380:380 DEPART 83 to 90 MD true stores 100
+ernst d1262.20 sea #0 608750G 24staff 100hull 380:380 ROUTE 129 to (758.0, 604.0)
+ernst d1263.00 sea #0 608730G 24staff 100hull 355:355 SAIL 90 left 105
+ernst d1263.00 sea #0 608730G 24staff 100hull 355:355 NOTICE MonthlyPay 继续
+ernst d1264.00 sea #0 608730G 24staff 100hull 330:330 SAIL 90 left 71
+ernst d1265.00 sea #0 608730G 24staff 100hull 305:305 SAIL 90 left 37
+ernst d1265.38 sea #0 608730G 24staff 100hull 305:305 NOTICE SightingReport 继续
+ernst d1265.41 sea #0 608730G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d1265.42 port_90 #90 608730G 24staff 100hull 305:305 DOCK 90 frames 1328 ticks 166
+ernst d1265.42 port_90_room #90 608730G 24staff 100hull 305:305 EVENT zipang_unknown #7 fame 41715
+ernst d1265.44 sea #0 608540G 24staff 100hull 380:380 DEPART 90 to 86 MD true stores 190
+ernst d1265.44 sea #0 608540G 24staff 100hull 380:380 ROUTE 95 to (784.0, 607.0)
+ernst d1266.00 sea #0 608540G 24staff 100hull 355:355 SAIL 86 left 92
+ernst d1267.00 sea #0 608540G 24staff 100hull 330:330 SAIL 86 left 49
+ernst d1268.00 sea #0 608540G 24staff 100hull 305:305 SAIL 86 left 9
+ernst d1268.02 sea #0 608540G 24staff 100hull 305:305 NOTICE SightingReport 继续
+ernst d1268.08 sea #0 608540G 24staff 100hull 305:305 NOTICE PortDockConfirm 停靠
+ernst d1268.09 port_86 #86 608540G 24staff 100hull 305:305 DOCK 86 frames 867 ticks 109
+ernst d1268.09 port_86_room #86 608540G 24staff 100hull 305:305 EVENT zipang_unknown #7 fame 41865
+ernst d1268.11 sea #0 608330G 24staff 100hull 380:380 DEPART 86 to 95 MD true stores 210
+ernst d1268.11 sea #0 608330G 24staff 100hull 380:380 ROUTE 237 to (864.0, 474.0)
+ernst d1269.00 sea #0 608330G 24staff 100hull 355:355 SAIL 95 left 207
+ernst d1270.00 sea #0 608330G 24staff 100hull 330:330 SAIL 95 left 171
+ernst d1271.00 sea #0 608330G 24staff 100hull 305:305 SAIL 95 left 135
+ernst d1272.00 sea #0 608330G 24staff 100hull 280:280 SAIL 95 left 99
+ernst d1273.00 sea #0 608330G 24staff 100hull 255:255 SAIL 95 left 62
+ernst d1274.00 sea #0 608330G 24staff 100hull 230:230 SAIL 95 left 27
+ernst d1274.21 sea #0 608330G 24staff 100hull 230:230 NOTICE SightingReport 继续
+ernst d1274.40 sea #0 608330G 24staff 100hull 230:230 NOTICE PortDockConfirm 停靠
+ernst d1274.41 port_95 #95 608330G 24staff 100hull 230:230 DOCK 95 frames 2540 ticks 318
+ernst d1274.41 port_95_room #95 608330G 24staff 100hull 230:230 EVENT zipang_northeast #7 fame 42040
+ernst d1274.41 port_95_room #95 608330G 24staff 100hull 230:230 SAVE stage8
+ernst d1274.42 sea #0 607990G 24staff 100hull 375:375 DEPART 95 to 99 MD true stores 340
+ernst d1274.42 sea #0 607990G 24staff 100hull 375:375 ROUTE 168 to (954.0, 402.0)
+ernst d1275.00 sea #0 607990G 24staff 100hull 350:350 SAIL 99 left 164
+ernst d1276.00 sea #0 607990G 24staff 100hull 325:325 SAIL 99 left 124
+ernst d1276.04 sea #0 607990G 24staff 100hull 325:325 NOTICE SightingReport 继续
+ernst d1276.05 sea #0 607990G 24staff 100hull 325:325 NOTICE SightingReport 继续
+ernst d1276.26 sea #0 607990G 24staff 100hull 325:325 NOTICE SightingReport 继续
+ernst d1277.00 sea #0 607990G 24staff 100hull 300:300 SAIL 99 left 85
+ernst d1278.00 sea #0 607990G 24staff 100hull 275:275 SAIL 99 left 46
+ernst d1278.42 sea #0 607990G 24staff 100hull 275:275 NOTICE SightingReport 继续
+ernst d1279.00 sea #0 607990G 24staff 100hull 250:250 SAIL 99 left 3
+ernst d1279.02 sea #0 607990G 24staff 100hull 250:250 NOTICE PortDockConfirm 停靠
+ernst d1279.03 nagasaki #99 607990G 24staff 100hull 250:250 DOCK 99 frames 1599 ticks 201
+ernst d1279.03 nagasaki_room #99 607990G 24staff 100hull 250:250 EVENT zipang_arrival #8 fame 42490
+ernst d1279.04 nagasaki #99 607990G 24staff 100hull 250:250 SAVE stage9
+ernst d1279.04 nagasaki_room #99 607990G 24staff 100hull 250:250 EVENT paula_memory #9 fame 42490
+ernst d1279.05 nagasaki_room #99 607990G 24staff 100hull 250:250 EVENT yellow_sea_miss #10 fame 42490
+ernst d1279.08 nagasaki_room #99 607990G 24staff 100hull 250:250 EVENT yellow_sea_miss #10 fame 42490
+ernst d1279.09 nagasaki_room #99 607990G 24staff 100hull 250:250 EVENT yellow_sea_miss #10 fame 42490
+ernst d1279.11 nagasaki_room #99 607990G 24staff 100hull 250:250 EVENT yellow_sea_rumor #10 fame 42490
+ernst d1279.14 nagasaki_room #99 607990G 24staff 100hull 250:250 EVENT yellow_river #11 fame 42490
+ernst d1279.14 nagasaki_room #99 607990G 24staff 100hull 250:250 SAVE stage12
+ernst d1279.17 sea #0 607690G 24staff 100hull 375:375 DEPART 99 to 97 MD true stores 300
+ernst d1279.17 sea #0 607690G 24staff 100hull 375:375 ROUTE 182 to (840.0, 386.0)
+ernst d1279.30 sea #0 607690G 24staff 98hull 375:375 NOTICE StormHit 使用圣香油（余 5 瓶）
+ernst d1280.00 sea #0 607690G 24staff 98hull 350:350 SAIL 97 left 156
+ernst d1281.00 sea #0 607690G 24staff 98hull 325:325 SAIL 97 left 117
+ernst d1281.20 sea #0 607690G 24staff 98hull 325:325 NOTICE SightingReport 继续
+ernst d1282.00 sea #0 607690G 24staff 98hull 300:300 SAIL 97 left 79
+ernst d1283.00 sea #0 607690G 24staff 98hull 275:275 SAIL 97 left 39
+ernst d1283.17 sea #0 607690G 24staff 98hull 275:275 NOTICE SightingReport 继续
+ernst d1283.39 sea #0 607690G 24staff 98hull 275:275 NOTICE SightingReport 继续
+ernst d1283.45 sea #0 607690G 24staff 98hull 275:275 NOTICE PortDockConfirm 停靠
+ernst d1283.46 port_97 #97 607690G 24staff 98hull 275:275 DOCK 97 frames 1763 ticks 221
+ernst d1283.46 port_97_room #97 607690G 24staff 98hull 275:275 EVENT chang_an #12 fame 42765
+ernst d1283.46 port_97_room #97 607690G 24staff 98hull 275:275 EVENT epilogue #12 fame 42765
+ernst d1283.46 port_97_room #97 607690G 24staff 98hull 275:275 SAVE ending
+ernst d1283.46 port_97_room #97 607690G 24staff 98hull 275:275 ENDING [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] 42765
+ernst d1283.46 port_97_room #97 607690G 24staff 98hull 275:275 TITLE_OK ernst
+ernst d1283.46 port_97_room #97 607690G 24staff 98hull 275:275 INPUT 2116 button pairs, 8557 heading changes
+ernst d1283.46 port_97_room #97 607690G 24staff 98hull 275:275 QA_DONE 30 snapshots, 146 arrivals, 183975 helm frames, 153 pages

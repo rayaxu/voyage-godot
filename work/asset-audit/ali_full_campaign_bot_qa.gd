@@ -455,9 +455,14 @@ func _opening() -> bool:
 				return false
 		else:
 			await _frames()
-	if not _expect(view._completed_replays.has(opening), "Istanbul street replay did not finish.") or not await _speed_up():
+	if not _expect(view._completed_replays.has(opening), "Istanbul street replay did not finish."):
 		return false
 	_mark("New Game → Ali → confirmed name → Istanbul street → 2×")
+	if not _expect(view.game.ali.scene=="before_yard_tavern","Opening must reach the tavern automatically.") or not await _drain_story():
+		return false
+	if Game._room_slot(view.game.location,view.game.seville_slot)>=0 and not await _leave():
+		return false
+	if not await _speed_up():return false
 	for visit in [[2, "repairs"], [4, "lodging"], [1, "tavern"], [3, "office"], [8, "bank"], [2, "ship"]]:
 		if not await _scene(ISTANBUL, visit[0], visit[1]):
 			return false
@@ -560,7 +565,11 @@ func _talk_to_npc(id: String) -> bool:
 
 
 func _guild_action(id: String) -> bool:
-	return await _press_named(view._interior, "GuildJobsTile") and await _press_action(id, view._port_popup)
+	if not await _press_named(view._interior, "GuildJobsTile") or not await _press_action(id, view._port_popup):
+		return false
+	if id.begins_with("guild_job_list_") or id == "guild_job_start":
+		return await _press_named(view._port_popup, "GuildJobAccept")
+	return true
 
 
 func _stock_storm_oil() -> bool:

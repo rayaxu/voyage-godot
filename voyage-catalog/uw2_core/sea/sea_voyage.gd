@@ -1,5 +1,6 @@
 class_name UW2SeaVoyage
 extends RefCounted
+const Regional = preload("res://regional_ships.gd")
 
 const State := preload("res://uw2_core/world_state.gd")
 const Catalog := preload("res://uw2_core/catalog.gd")
@@ -23,10 +24,7 @@ const CAT_ID := 25
 const SPYGLASS_IDS := [24, 27]
 const PROVISIONS := ["food", "water"]
 const FRESH_CREW := {"morale": 100, "fatigue": 0.0, "shortage": 0, "mutiny": "none"}
-const SHORTAGE_GRACE := 6
-const WATER_SHORTAGE := [20, 17, 11, 6, 3, 1, 0]
-const FOOD_SHORTAGE := [20, 15, 8, 4, 2, 0]
-const BOTH_SHORTAGE := [20, 16, 9, 5, 2, 0]
+const SeaRations = preload("res://sea_rations.gd")
 const COASTAL_MODELS := [1, 3, 4, 18, 19, 20, 23, 24]
 const RNG_SALTS := {"weather": 0x9f87d429, "health": 0x532fc761, "shore": 0xc726a339, "negotiation": 0x6fb840d1}
 
@@ -377,6 +375,7 @@ static func depart(state: State, degrees := 0.0, sails := FULL_SAIL) -> Dictiona
 	state.flags.departed = true
 	state.discoveries.erase("landing")
 	var sea := voyage_data(state, true)
+	sea.departure_port=port
 	sea.merge({"heading": fposmod(degrees, 360.0), "sail_level": sails, "offset": [0, 0], "cell": state.position.duplicate(),
 		"days_at_sea": 0, "weather": {}, "health": {}}, true)
 	sea.erase("nearby_ids")
@@ -395,6 +394,8 @@ static func dock(state: State, port_id: int) -> Dictionary:
 		state.port_id = port_id
 		state.position = port.position.duplicate()
 		var sea := voyage_data(state, true)
+		if int(sea.get("departure_port",-1)) not in [-1,port_id]:sea.return_port=sea.departure_port
+		sea.erase("departure_port")
 		sea.merge({"sail_level": ANCHORED, "offset": [0, 0], "cell": state.position.duplicate(),
 			"days_at_sea": 0, "weather": {}, "health": {}}, true)
 		sea.erase("nearby_ids")
@@ -446,14 +447,15 @@ static func speed_at_heading(state: State, degrees: float, wind: Dictionary = {}
 		var condition := crew_condition(state, ship.id)
 		if ship.hull <= 0 or ship.crew <= 0 or condition.mutiny == "active":
 			return 0.0
-		var index := int(_model_indices[ship.model_id])
-		var fitting: Dictionary = Catalog.WEATHER.data.fittings[index]
+		var index := int(_model_indices.get(ship.model_id,-1))
+		var fitting: Dictionary = Regional.fittings(ship.model_id) if index<0 else Catalog.WEATHER.data.fittings[index]
 		var captain := skipper(state, ship)
 		var watch := minf(1.0, float(ship.crew) * int(ship.watch[0]) / (100.0 * int(ship.minimum_crew)))
 		var load_fraction := float(State.occupied_hold(ship) + int(ship.crew) + int(ship.guns)) / float(fitting.berth_capacity)
+		if index<0:load_fraction=minf(1.0,load_fraction)
 		var rig_class := int(Fleet.RIGS.get(ship.rig, -1))
 		var profile := {"rig": int(fitting.wind_class) if rig_class < 0 else rig_class,
-			"force": maxi(3, sample.strength) if index >= 18 else int(sample.strength), "watch": watch,
+			"force": maxi(3, sample.strength) if index >= 18 or fitting.get("oared",false) else int(sample.strength), "watch": watch,
 			"propulsion": maxi(0, int(fitting.propulsion) - int(ship.propulsion_wear)),
 			"rudder": maxi(0, int(fitting.rudder) - int(ship.rudder_wear)),
 			"load_factor": clampf(1.8 - load_fraction, 0.0, 1.5), "level": ability(captain, "航海等级", 1),
@@ -463,7 +465,20 @@ static func speed_at_heading(state: State, degrees: float, wind: Dictionary = {}
 		var ship_speed := lerpf(first, second, octant - lower)
 		speed = minf(speed, ship_speed)
 	# The native propulsion table is in half knots. Keep fractional knots for half sail.
-	return speed * float(SAIL_FACTORS[sail_level(state)]) * 0.5
+	var lead: String=state.vessel(state.flagship_id).get("model_id","")
+	var angle:=posmod(int(sample.direction)-roundi(octant),8)
+	var returning:=false
+	if lead=="variant_jp_3":
+		var sea:=voyage_data(state)
+		var last:=int(sea.get("return_port",-1))
+		returning=last!=int(sea.get("departure_port",-1)) and Regional.returning(last,position(state),posmod(roundi(octant),8))
+		if returning:
+			for hull in state.ships:
+				if not hull.cargo.is_empty():
+					returning=false
+					break
+	speed*=Regional.speed_multiplier(lead,angle,returning)
+	return minf(40.0,speed) * float(SAIL_FACTORS[sail_level(state)]) * 0.5
 
 
 static func speed_at_direction(state: State, direction: int, wind: Dictionary = {}) -> float:
@@ -490,13 +505,14 @@ static func _ration_cost(crew: int, percent: float, camped: bool) -> int:
 static func endurance(state: State) -> Dictionary:
 	var sea := voyage_data(state)
 	var camped := not landing(state).is_empty()
+	var frugal:bool=state.vessel(state.flagship_id).get("model_id","")=="variant_ot_2"
 	var result := {}
 	for kind: String in PROVISIONS:
 		var percent := float(sea.get(kind + "_percent", 100))
 		var daily := 0
 		for ship: Dictionary in state.ships:
 			if ship.hull > 0:
-				daily += _ration_cost(ship.crew, percent, camped)
+				daily += SeaRations.provision_cost(_ration_cost(ship.crew, percent, camped),frugal)
 		var supply := total_supply(state, kind)
 		result[kind] = {"stock": supply, "daily": daily, "days": floori(float(supply) / daily) if daily > 0 else 0,
 			"ratio": percent / 100.0, "percent": percent}
@@ -661,6 +677,7 @@ static func _step_weather(state: State, sea: Dictionary, events: Array[Dictionar
 		var end_chance: int = {"storm": 8, "calm": 20, "fog": 30}.get(condition, 1)
 		if local.risk != condition or roll(state, "weather", end_chance) == 0:
 			weather.condition = "clear"
+			weather.erase("signal_ready")
 			events.append({"type": "weather_cleared", "condition": condition})
 		elif condition == "storm":
 			_storm_damage(state, events)
@@ -692,21 +709,29 @@ static func _step_weather(state: State, sea: Dictionary, events: Array[Dictionar
 static func _storm_damage(state: State, events: Array[Dictionary]) -> void:
 	if not landing(state).is_empty():
 		return
+	var weather:Dictionary=voyage_data(state,true).get_or_add("weather",{})
+	var led:bool=state.vessel(state.flagship_id).get("model_id","")=="variant_en_2"
+	var shelter:bool=led and weather.get("signal_ready",false)
+	if led and not shelter:weather.signal_ready=true
+	else:weather.erase("signal_ready")
+	if shelter:events.append({"type":"storm_avoided","ship_id":state.flagship_id})
 	var sunk: Array[String] = []
 	for ship: Dictionary in state.ships:
 		if ship.hull <= 0:
 			continue
-		var index := int(_model_indices[ship.model_id])
+		var index := int(_model_indices.get(ship.model_id,-1))
 		var captain := skipper(state, ship)
 		var skill := ability(captain, "航海术")
 		var level := ability(captain, "航海等级", 1)
 		var damage := mini(10, 1 + (100 - skill) / (3 + level / 5)) + roll(state, "weather", 2)
-		if index in COASTAL_MODELS:
+		if shelter:continue
+		if index in COASTAL_MODELS or (index<0 and not Regional.fittings(ship.model_id).seaworthy):
 			damage *= 5
 		# Lightening the hold reduces hull damage and the associated wear.
 		damage = roundi(damage * (1.0 + float(State.occupied_hold(ship)) / maxi(1, ship.hold)))
 		var previous: int = ship.hull
-		var floor_hull := int(Catalog.WEATHER.data.fittings[index].stock_hull) / 4
+		var stock:Dictionary=Regional.fittings(ship.model_id) if index<0 else Catalog.WEATHER.data.fittings[index]
+		var floor_hull := int(stock.stock_hull) / 4
 		ship.hull_max = maxi(mini(floor_hull, ship.hull_max), int(ship.hull_max) - 1)
 		ship.hull = clampi(previous - damage, 0, ship.hull_max)
 		ship.propulsion_wear = mini(100, int(ship.propulsion_wear) + damage / 2)
@@ -732,59 +757,27 @@ static func _sea_day(state: State, sea: Dictionary, events: Array[Dictionary]) -
 	for ship: Dictionary in state.ships:
 		if ship.hull > 0 and ship.crew > 0:
 			staffed.append(ship)
-	var food_percent := float(sea.get("food_percent", 100))
-	var water_percent := float(sea.get("water_percent", 100))
-	var food := _feed_ships(state, staffed, "food", food_percent, camped)
-	var water := _feed_ships(state, staffed, "water", water_percent, camped)
+	var portions: Array[Dictionary] = []
+	for ship in staffed:
+		portions.append({"crew": ship.crew, "leader": ability(skipper(state, ship), "统率力"),
+			"morale": _crew_state(state, ship.id).morale, "food": ship.supplies.food, "water": ship.supplies.water})
+	SeaRations.issue(portions, {"food": sea.get("food_percent", 100), "water": sea.get("water_percent", 100)}, camped, state.vessel(state.flagship_id).get("model_id","")=="variant_ot_2")
 	for index in staffed.size():
 		var ship := staffed[index]
 		var crew := _crew_state(state, ship.id)
-		var leader := ability(skipper(state, ship), "统率力")
-		var modifier := _morale_shift(food_percent, leader, food[index]) + _morale_shift(water_percent, leader, water[index])
-		if float(crew.fatigue) >= 75.0:
-			modifier -= 3
-		crew.morale = clampi(int(crew.morale) + modifier, 0, 100)
-		if food[index] > 0 or water[index] > 0:
-			var deaths := _shortage_losses(ship, crew, food[index] > 0, water[index] > 0)
-			events.append({"type": "shortage", "ship_id": ship.id, "food_missing": food[index], "water_missing": water[index], "crew_lost": deaths})
-		else:
-			crew.shortage = 0
+		var result := portions[index]
+		var deaths := int(ship.crew) - int(result.crew)
+		ship.crew = result.crew
+		ship.supplies.food = result.food
+		ship.supplies.water = result.water
+		crew.morale = result.morale
+		var missing := int(result.has("food_missing")) + int(result.has("water_missing"))
+		crew.shortage = mini(11, int(crew.shortage) + missing) if missing else 0
+		if missing or deaths > 0:
+			events.append({"type": "shortage", "ship_id": ship.id, "food_missing": result.get("food_missing", 0),
+				"water_missing": result.get("water_missing", 0), "crew_lost": deaths})
 		_update_mutiny(ship, crew, events)
 	_health_day(state, sea, events)
-
-
-static func _feed_ships(state: State, ships: Array[Dictionary], kind: String, percent: float, camped: bool) -> Array[int]:
-	var deficits: Array[int] = []
-	for ship in ships:
-		var demand := _ration_cost(ship.crew, percent, camped)
-		deficits.append(demand - _take_from_ship(ship, kind, demand))
-	for index in deficits.size():
-		if deficits[index] > 0:
-			deficits[index] -= take_supply(state, kind, deficits[index])
-	return deficits
-
-
-static func _morale_shift(percent: float, leadership: int, deficit: int) -> int:
-	if deficit > 0:
-		return -16
-	var strain := 100.0 - floorf(leadership / 5.0) - percent
-	return -int(strain / (5.0 if strain > 0 else 10.0))
-
-
-static func _shortage_losses(ship: Dictionary, crew: Dictionary, no_food: bool, no_water: bool) -> int:
-	var both := no_food and no_water
-	var curve: Array = BOTH_SHORTAGE if both else (WATER_SHORTAGE if no_water else FOOD_SHORTAGE)
-	var progress := int(crew.shortage)
-	crew.shortage = mini(SHORTAGE_GRACE + WATER_SHORTAGE.size() - 2, progress + 1)
-	if both and progress < SHORTAGE_GRACE:
-		crew.shortage = mini(SHORTAGE_GRACE, progress + 2)
-	if crew.shortage < SHORTAGE_GRACE:
-		return 0
-	var stage := mini(int(crew.shortage) - SHORTAGE_GRACE + 1, curve.size() - 1)
-	var survivors := roundi(float(ship.crew) * float(curve[stage]) / float(curve[stage - 1]))
-	var losses := maxi(1, int(ship.crew) - survivors)
-	ship.crew -= losses
-	return losses
 
 
 static func _update_mutiny(ship: Dictionary, crew: Dictionary, events: Array[Dictionary]) -> void:

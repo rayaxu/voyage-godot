@@ -1,0 +1,68 @@
+FROM_TITLE urano 浦野新八郎
+PLAY urano_m0 一　半条船
+urano 4.08 port_130_room 130 port [205, 205, 20, 92] 476 1.0 DECIDE m1 0 抛下压舱的旧货救人
+PLAY urano_m1 一　半条船
+urano 4.11 port_130 130 port [205, 205, 20, 92] 476 2.0 DECIDE m2 1 只交船契
+PLAY urano_m2 二　空舱有声
+PLAY urano_m3 二　空舱有声
+PLAY urano_m4 三　断羽
+PLAY urano_m5 三　断羽
+PLAY urano_wake_approach 断羽 · 尾灯
+FIGHT wake 9 moves win pad inputs 101
+PLAY urano_wake_aftermath 断羽 · 尾灯
+urano 44.15 sea 0 (953.9333, 415.5333) [157, 157, 20, 68] 10998 6.0 ESCAPED wake 1
+PLAY urano_m6 四　西行客
+PLAY urano_bounty_approach 西行客 · 买命钱
+FIGHT bounty 15 moves win pad inputs 101
+PLAY urano_bounty_aftermath 西行客 · 买命钱
+urano 66.01 sea 0 (742.8333, 582.9333) [303, 303, 20, 68] 14474 7.0 ESCAPED bounty 3
+urano 70.35 port_82_room 82 port [219, 219, 20, 59] 14474 7.0 DECIDE m7 0 先赎工具
+PLAY urano_m7 四　西行客
+PLAY urano_m8 五　最后一次受雇
+FIGHT urano9 11 moves win pad inputs 89
+PLAY urano_m9 五　最后一次受雇
+PLAY urano_witness_approach 换海 · 无名的签押
+FIGHT witness 13 moves win pad inputs 143
+PLAY urano_witness_aftermath 换海 · 无名的签押
+urano 104.16 sea 0 (127.5833, 599.7333) [358, 358, 20, 53] 14157 10.0 ESCAPED witness 7
+urano 126.28 lisbon 0 port [125, 125, 20, 53] 13448 10.0 DECIDE b10 1 替她挡一挡穿堂风
+PLAY urano_b10 里斯本 · 纸背留名
+PLAY urano_turn1 六　回头风
+PLAY urano_turn2 六　回头风
+urano 126.30 lisbon_room 0 port [125, 125, 20, 53] 13448 10.1 DECIDE turn3 0 请燕子号同行
+PLAY urano_turn3 六　回头风
+PLAY urano_turn4 六　回头风
+FIGHT urano10 13 moves win pad inputs 88
+PLAY urano_turn5 六　回头风
+urano 251.08 port_63_room 63 port [253, 253, 20, 90] 11145 10.1 YARD_REPAIR [31, 90, 2500]
+urano 259.27 lisbon 0 port [193, 193, 20, 90] 10507 10.1 DECIDE m10 1 记沿岸的水源
+PLAY urano_m10 六　图外有家
+urano 278.08 port_44_room 44 port [173, 173, 20, 85] 7981 11.1 DECIDE b11 0 约好测水的手势
+PLAY urano_b11 哈瓦那 · 一张舱单
+PLAY urano_m11 六　换海
+urano 278.08 port_44_room 44 port [173, 173, 20, 85] 7981 12.2 ROUND SOUTH from Havana
+PLAY urano_drift 加利福尼亚 · 断桨
+urano 332.34 sea 0 (1679.783, 527.3666) [318, 318, 20, 80] 12163 12.2 FIELD drift { "route": 0, "origin": -1, "article": -1, "boxes": 0, "delivered": 0, "destination": -1 }
+urano 336.39 regional_pier 122 port [234, 234, 20, 80] 12163 12.2 DECIDE b12 1 把自己的扣带递给她
+PLAY urano_b12 圣巴巴拉外海 · 灯罩
+PLAY urano_m12 七　一盏岸灯
+urano 336.39 port_122_room 122 port [234, 234, 20, 80] 12163 13.3 DECIDE b13 0 说出博多那夜的事
+PLAY urano_b13 圣巴巴拉 · 只买了一程的船票
+PLAY urano_m13 七　一盏岸灯
+urano 337.08 port_122_room 122 port [234, 234, 20, 80] 12163 14.4 DECIDE b14 0 问她愿不愿一道安家
+PLAY urano_b14 圣巴巴拉 · 不写归期
+urano 337.08 port_122_room 122 port [234, 234, 20, 80] 12163 14.5 DECIDE m14 0 挂旗定居
+PLAY urano_m14 七　一盏岸灯
+urano 337.08 port_122_room 122 port [234, 234, 20, 80] 12163 15.5 DECIDE b15 1 给湾北再抄一册
+PLAY urano_b15 圣巴巴拉 · 装订时
+PLAY urano_m15 七　一盏岸灯
+MAIL_VERIFIED ["E01_first", "E01_reply"]
+urano 337.08 port_122_room 122 port [234, 234, 20, 80] 12163 16.6 NOTES_VERIFIED { "route": 0, "origin": -1, "article": -1, "boxes": 0, "delivered": 0, "destination": -1 }
+urano 337.08 port_122_room 122 port [234, 234, 20, 80] 12163 16.6 END 61 calls 125554 frames 15737 ticks 15657 cost elapsed 290.8s
+TITLE_OK urano 673 pages, 5 fights, 0 review
+STREETS urano doors 129 waits 21 strides 1614 cancel true deferred 1
+MAILDAYS { "E01_first": 28, "E01_reply": 47, "E05_first": 62, "E05_reply": 78, "E13_first": 200, "E03_first": 210, "E03_reply": 238, "E04_first": 277, "E04_reply": 302 }
+MD_MARKET urano bought 34 sold 34 haggled 3 saved 321
+MD_PIER urano out 61 stock 55 barrels 1610 oil 15 nights 0 crossings 0
+INPUT pad button pairs 6432 stick changes 2106
+CROSS_TEST_OK

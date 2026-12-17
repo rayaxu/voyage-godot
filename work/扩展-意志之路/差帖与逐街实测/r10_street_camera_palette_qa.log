@@ -1,0 +1,129 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PASS  ROM palette catalog loads
+PASS  JP MD ROM clock dispatch is preserved
+PASS  100 towns use nine VDP tilesets and ten ROM palette families
+PASS  dawn family 0 matches all 64 sampled CRAM words
+PASS  dawn family 0 swaps CRAM entries 22 and 23
+PASS  day family 0 matches all 64 sampled CRAM words
+PASS  day family 0 swaps CRAM entries 22 and 23
+PASS  dusk family 0 matches all 64 sampled CRAM words
+PASS  dusk family 0 swaps CRAM entries 22 and 23
+PASS  night family 0 matches all 64 sampled CRAM words
+PASS  night family 0 swaps CRAM entries 22 and 23
+PASS  family 0 contains four distinct palettes
+PASS  dawn family 1 matches all 64 sampled CRAM words
+PASS  dawn family 1 swaps CRAM entries 22 and 23
+PASS  day family 1 matches all 64 sampled CRAM words
+PASS  day family 1 swaps CRAM entries 22 and 23
+PASS  dusk family 1 matches all 64 sampled CRAM words
+PASS  dusk family 1 swaps CRAM entries 22 and 23
+PASS  night family 1 matches all 64 sampled CRAM words
+PASS  night family 1 swaps CRAM entries 22 and 23
+PASS  family 1 contains four distinct palettes
+PASS  dawn family 2 matches all 64 sampled CRAM words
+PASS  dawn family 2 swaps CRAM entries 22 and 23
+PASS  day family 2 matches all 64 sampled CRAM words
+PASS  day family 2 swaps CRAM entries 22 and 23
+PASS  dusk family 2 matches all 64 sampled CRAM words
+PASS  dusk family 2 swaps CRAM entries 22 and 23
+PASS  night family 2 matches all 64 sampled CRAM words
+PASS  night family 2 swaps CRAM entries 22 and 23
+PASS  family 2 contains four distinct palettes
+PASS  dawn family 3 matches all 64 sampled CRAM words
+PASS  dawn family 3 swaps CRAM entries 22 and 23
+PASS  day family 3 matches all 64 sampled CRAM words
+PASS  day family 3 swaps CRAM entries 22 and 23
+PASS  dusk family 3 matches all 64 sampled CRAM words
+PASS  dusk family 3 swaps CRAM entries 22 and 23
+PASS  night family 3 matches all 64 sampled CRAM words
+PASS  night family 3 swaps CRAM entries 22 and 23
+PASS  family 3 contains four distinct palettes
+PASS  dawn family 4 matches all 64 sampled CRAM words
+PASS  dawn family 4 swaps CRAM entries 22 and 23
+PASS  day family 4 matches all 64 sampled CRAM words
+PASS  day family 4 swaps CRAM entries 22 and 23
+PASS  dusk family 4 matches all 64 sampled CRAM words
+PASS  dusk family 4 swaps CRAM entries 22 and 23
+PASS  night family 4 matches all 64 sampled CRAM words
+PASS  night family 4 swaps CRAM entries 22 and 23
+PASS  family 4 contains four distinct palettes
+PASS  dawn family 5 matches all 64 sampled CRAM words
+PASS  dawn family 5 swaps CRAM entries 22 and 23
+PASS  day family 5 matches all 64 sampled CRAM words
+PASS  day family 5 swaps CRAM entries 22 and 23
+PASS  dusk family 5 matches all 64 sampled CRAM words
+PASS  dusk family 5 swaps CRAM entries 22 and 23
+PASS  night family 5 matches all 64 sampled CRAM words
+PASS  night family 5 swaps CRAM entries 22 and 23
+PASS  family 5 contains four distinct palettes
+PASS  dawn family 6 matches all 64 sampled CRAM words
+PASS  dawn family 6 swaps CRAM entries 22 and 23
+PASS  day family 6 matches all 64 sampled CRAM words
+PASS  day family 6 swaps CRAM entries 22 and 23
+PASS  dusk family 6 matches all 64 sampled CRAM words
+PASS  dusk family 6 swaps CRAM entries 22 and 23
+PASS  night family 6 matches all 64 sampled CRAM words
+PASS  night family 6 swaps CRAM entries 22 and 23
+PASS  family 6 contains four distinct palettes
+PASS  dawn family 7 matches all 64 sampled CRAM words
+PASS  dawn family 7 swaps CRAM entries 22 and 23
+PASS  day family 7 matches all 64 sampled CRAM words
+PASS  day family 7 swaps CRAM entries 22 and 23
+PASS  dusk family 7 matches all 64 sampled CRAM words
+PASS  dusk family 7 swaps CRAM entries 22 and 23
+PASS  night family 7 matches all 64 sampled CRAM words
+PASS  night family 7 swaps CRAM entries 22 and 23
+PASS  family 7 contains four distinct palettes
+PASS  dawn family 8 matches all 64 sampled CRAM words
+PASS  dawn family 8 swaps CRAM entries 22 and 23
+PASS  day family 8 matches all 64 sampled CRAM words
+PASS  day family 8 swaps CRAM entries 22 and 23
+PASS  dusk family 8 matches all 64 sampled CRAM words
+PASS  dusk family 8 swaps CRAM entries 22 and 23
+PASS  night family 8 matches all 64 sampled CRAM words
+PASS  night family 8 swaps CRAM entries 22 and 23
+PASS  family 8 contains four distinct palettes
+PASS  dawn family 9 matches all 64 sampled CRAM words
+PASS  dawn family 9 swaps CRAM entries 22 and 23
+PASS  day family 9 matches all 64 sampled CRAM words
+PASS  day family 9 swaps CRAM entries 22 and 23
+PASS  dusk family 9 matches all 64 sampled CRAM words
+PASS  dusk family 9 swaps CRAM entries 22 and 23
+PASS  night family 9 matches all 64 sampled CRAM words
+PASS  night family 9 swaps CRAM entries 22 and 23
+PASS  family 9 contains four distinct palettes
+PASS  water uses the native 16-VBlank cadence
+PASS  night cools the roof and masonry and keeps the tavern sign gold
+PASS  Lisbon caches four map and foreground texture pairs
+PASS  the bridge supplies dawn alongside its legacy phase
+PASS  dawn recolors the ground and preserves roof priority pixels
+PASS  the bridge supplies day alongside its legacy phase
+PASS  day recolors the ground and preserves roof priority pixels
+PASS  the bridge supplies dusk alongside its legacy phase
+PASS  dusk recolors the ground and preserves roof priority pixels
+PASS  the bridge supplies night alongside its legacy phase
+PASS  night recolors the ground and preserves roof priority pixels
+PASS  returning to day reuses the cached texture and dawn has its own texture
+PASS  legacy clients can still select dusk by time_phase
+PASS  960×540 mouse fills the viewport at 14 tiles high
+PASS  960×540 mouse centers the captain vertically at the tavern and clamps to the east edge
+PASS  960×540 mouse shares the crisp map transform with actors and the roof
+Camera 960×540 mouse spans (24.88889, 14.0) tiles at 38.571 px/tile. Captain 81.9% across, 50.0% down.
+PASS  960×540 mouse round-trips a point near two tile edges in the widened view
+PASS  960×540 mouse targets the visible street cell (8, 20)
+PASS  960×540 mouse eases toward the captain and centers horizontally away from map edges
+PASS  960×540 mouse clamps at the north and west edges
+PASS  960×540 mouse clamps at the south and east edges
+PASS  1158×540 touch fills the viewport at 14 tiles high
+PASS  1158×540 touch centers the captain vertically at the tavern and clamps to the east edge
+PASS  1158×540 touch shares the crisp map transform with actors and the roof
+Camera 1158×540 touch spans (30.02222, 14.0) tiles at 38.571 px/tile. Captain 85.0% across, 50.0% down.
+PASS  1158×540 touch round-trips a point near two tile edges in the widened view
+PASS  1158×540 touch targets the visible street cell (8, 20)
+PASS  touch drag still steers east at street zoom
+PASS  1158×540 touch eases toward the captain and centers horizontally away from map edges
+PASS  1158×540 touch clamps at the north and west edges
+PASS  1158×540 touch clamps at the south and east edges
+ASSERTIONS PASSED: 123/123
+FAILURES: 0

@@ -1,0 +1,14 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+SLOWEST_OK 10 / 14 / 18
+PANEL_OK { &"design": { "crew": 100, "gunports": 32, "name": "" } }
+DELIVERY_OK variant_pt_1
+MOOR_OK 2 -> 25
+ROUND 1 [19, 16]
+ROUND 2 [19, 16]
+ROUND 3 [19, 16]
+ROUND 4 [19, 19]
+HUNT_AND_TRANSPORT_OK
+GOLDEN_HORN [50, 43]
+RECORDS 74
+ART_AND_ORDER_OK 49

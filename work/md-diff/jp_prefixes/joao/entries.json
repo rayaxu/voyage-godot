@@ -1,0 +1,110 @@
+[
+ {
+  "frame": 5534,
+  "draw_frame": 5487,
+  "tick": 16,
+  "seed": 3112575860,
+  "after": 3164774557,
+  "cost": 1,
+  "slot": 1
+ },
+ {
+  "frame": 12062,
+  "draw_frame": 12062,
+  "tick": 17,
+  "seed": 1909693039,
+  "after": 2432746364,
+  "cost": 3,
+  "slot": 7
+ },
+ {
+  "frame": 19180,
+  "draw_frame": 19180,
+  "tick": 20,
+  "seed": 2942931103,
+  "after": 335361516,
+  "cost": 3,
+  "slot": 2
+ },
+ {
+  "frame": 25476,
+  "draw_frame": 25476,
+  "tick": 23,
+  "seed": 3406830551,
+  "after": 2107739332,
+  "cost": 2,
+  "slot": 10
+ },
+ {
+  "frame": 30794,
+  "draw_frame": 30794,
+  "tick": 25,
+  "seed": 2619358883,
+  "after": 568493472,
+  "cost": 2,
+  "slot": 10
+ },
+ {
+  "frame": 34715,
+  "draw_frame": 34668,
+  "tick": 27,
+  "seed": 4014106504,
+  "after": 3053565217,
+  "cost": 2,
+  "slot": 1
+ },
+ {
+  "frame": 40773,
+  "draw_frame": 40773,
+  "tick": 29,
+  "seed": 352219866,
+  "after": 2784068363,
+  "cost": 3,
+  "slot": 4
+ },
+ {
+  "frame": 44228,
+  "draw_frame": 44228,
+  "tick": 44,
+  "seed": 3308594962,
+  "after": 4084551395,
+  "cost": 2,
+  "slot": 7
+ },
+ {
+  "frame": 49163,
+  "draw_frame": 49163,
+  "tick": 46,
+  "seed": 2220892374,
+  "after": 1651728215,
+  "cost": 1,
+  "slot": 4
+ },
+ {
+  "frame": 52196,
+  "draw_frame": 52196,
+  "tick": 16,
+  "seed": 1297774542,
+  "after": 2002384623,
+  "cost": 2,
+  "slot": 9
+ },
+ {
+  "frame": 55670,
+  "draw_frame": 55670,
+  "tick": 18,
+  "seed": 1518355572,
+  "after": 53521821,
+  "cost": 1,
+  "slot": 3
+ },
+ {
+  "frame": 67869,
+  "draw_frame": 67822,
+  "tick": 29,
+  "seed": 2968774367,
+  "after": 3618336556,
+  "cost": 1,
+  "slot": 1
+ }
+]

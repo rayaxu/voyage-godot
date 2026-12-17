@@ -14,7 +14,7 @@ func _initialize() -> void:
 	var ali := game.ali
 	var allies := game.economy.allied_port_count(2)
 	ali.quotation = 731
-	qa.verify("ali", ali, DATA.data, MAP.data, Vector4i(75, 433, 69, 427), {}, {
+	qa.verify("ali", ali, DATA.data, MAP.data, Vector4i(75, 436, 69, 430), {}, {
 		"0297": "职员", "0381": "水手", "0325": "萨利姆",
 		"0645": "公爵夫人", "0648": "公爵夫人", "0650": "公爵夫人", "0652": "公爵夫人",
 		"0654": "公爵夫人", "0657": "公爵夫人", "0660": "公爵夫人", "0662": "公爵夫人",

@@ -1,0 +1,684 @@
+[
+  {
+    "id": 0,
+    "name": "伊比利亚",
+    "ports": [
+      {
+        "id": 0,
+        "name": "里斯本",
+        "locked": false
+      },
+      {
+        "id": 1,
+        "name": "塞维利亚",
+        "locked": false
+      },
+      {
+        "id": 3,
+        "name": "巴塞罗那",
+        "locked": false
+      },
+      {
+        "id": 6,
+        "name": "瓦伦西亚",
+        "locked": false
+      },
+      {
+        "id": 12,
+        "name": "帕尔马",
+        "locked": false
+      },
+      {
+        "id": 57,
+        "name": "马德拉",
+        "locked": false
+      },
+      {
+        "id": 58,
+        "name": "圣克鲁斯",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 1,
+    "name": "意大利与西地中海",
+    "ports": [
+      {
+        "id": 7,
+        "name": "马赛",
+        "locked": false
+      },
+      {
+        "id": 8,
+        "name": "热那亚",
+        "locked": false
+      },
+      {
+        "id": 9,
+        "name": "比萨",
+        "locked": false
+      },
+      {
+        "id": 10,
+        "name": "那不勒斯",
+        "locked": false
+      },
+      {
+        "id": 11,
+        "name": "锡拉库萨",
+        "locked": false
+      },
+      {
+        "id": 13,
+        "name": "威尼斯",
+        "locked": false
+      },
+      {
+        "id": 14,
+        "name": "拉古萨",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "北非",
+    "ports": [
+      {
+        "id": 4,
+        "name": "阿尔及尔",
+        "locked": false
+      },
+      {
+        "id": 5,
+        "name": "突尼斯",
+        "locked": false
+      },
+      {
+        "id": 18,
+        "name": "亚历山大",
+        "locked": false
+      },
+      {
+        "id": 22,
+        "name": "的黎波里",
+        "locked": false
+      },
+      {
+        "id": 26,
+        "name": "休达",
+        "locked": false
+      },
+      {
+        "id": 145,
+        "key": "safi",
+        "name": "萨菲",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "东地中海与黑海",
+    "ports": [
+      {
+        "id": 2,
+        "name": "伊斯坦布尔",
+        "locked": false
+      },
+      {
+        "id": 15,
+        "name": "干地亚",
+        "locked": false
+      },
+      {
+        "id": 16,
+        "name": "雅典",
+        "locked": false
+      },
+      {
+        "id": 17,
+        "name": "萨洛尼卡",
+        "locked": false
+      },
+      {
+        "id": 19,
+        "name": "雅法",
+        "locked": false
+      },
+      {
+        "id": 20,
+        "name": "贝鲁特",
+        "locked": false
+      },
+      {
+        "id": 21,
+        "name": "尼科西亚",
+        "locked": false
+      },
+      {
+        "id": 23,
+        "name": "卡法",
+        "locked": false
+      },
+      {
+        "id": 24,
+        "name": "塔纳",
+        "locked": false
+      },
+      {
+        "id": 25,
+        "name": "特拉布宗",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "英吉利海峡与低地",
+    "ports": [
+      {
+        "id": 27,
+        "name": "波尔多",
+        "locked": false
+      },
+      {
+        "id": 28,
+        "name": "南特",
+        "locked": false
+      },
+      {
+        "id": 29,
+        "name": "伦敦",
+        "locked": false
+      },
+      {
+        "id": 30,
+        "name": "布里斯托尔",
+        "locked": false
+      },
+      {
+        "id": 31,
+        "name": "都柏林",
+        "locked": false
+      },
+      {
+        "id": 32,
+        "name": "安特卫普",
+        "locked": false
+      },
+      {
+        "id": 33,
+        "name": "阿姆斯特丹",
+        "locked": false
+      },
+      {
+        "id": 141,
+        "key": "plymouth",
+        "name": "普利茅斯",
+        "locked": false
+      },
+      {
+        "id": 142,
+        "key": "larochelle",
+        "name": "拉罗谢尔",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "北海与波罗的海",
+    "ports": [
+      {
+        "id": 34,
+        "name": "哥本哈根",
+        "locked": false
+      },
+      {
+        "id": 35,
+        "name": "汉堡",
+        "locked": false
+      },
+      {
+        "id": 36,
+        "name": "奥斯陆",
+        "locked": false
+      },
+      {
+        "id": 37,
+        "name": "斯德哥尔摩",
+        "locked": false
+      },
+      {
+        "id": 38,
+        "name": "吕贝克",
+        "locked": false
+      },
+      {
+        "id": 39,
+        "name": "但泽",
+        "locked": false
+      },
+      {
+        "id": 40,
+        "name": "里加",
+        "locked": false
+      },
+      {
+        "id": 41,
+        "name": "卑尔根",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "加勒比",
+    "ports": [
+      {
+        "id": 42,
+        "name": "加拉加斯",
+        "locked": false
+      },
+      {
+        "id": 43,
+        "name": "卡塔赫纳",
+        "locked": false
+      },
+      {
+        "id": 44,
+        "name": "哈瓦那",
+        "locked": false
+      },
+      {
+        "id": 45,
+        "name": "玛格丽塔",
+        "locked": false
+      },
+      {
+        "id": 46,
+        "name": "巴拿马",
+        "locked": false
+      },
+      {
+        "id": 47,
+        "name": "波托韦洛",
+        "locked": false
+      },
+      {
+        "id": 48,
+        "name": "圣多明各",
+        "locked": false
+      },
+      {
+        "id": 49,
+        "name": "韦拉克鲁斯",
+        "locked": false
+      },
+      {
+        "id": 50,
+        "name": "牙买加",
+        "locked": false
+      },
+      {
+        "id": 51,
+        "name": "危地马拉",
+        "locked": false
+      },
+      {
+        "id": 54,
+        "name": "马拉开波",
+        "locked": false
+      },
+      {
+        "id": 55,
+        "name": "圣地亚哥",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "南美东岸",
+    "ports": [
+      {
+        "id": 52,
+        "name": "伯南布哥",
+        "locked": false
+      },
+      {
+        "id": 53,
+        "name": "里约热内卢",
+        "locked": false
+      },
+      {
+        "id": 56,
+        "name": "卡宴",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "西非",
+    "ports": [
+      {
+        "id": 59,
+        "name": "圣乔治",
+        "locked": false
+      },
+      {
+        "id": 60,
+        "name": "比绍",
+        "locked": false
+      },
+      {
+        "id": 61,
+        "name": "罗安达",
+        "locked": false
+      },
+      {
+        "id": 62,
+        "name": "阿尔金岛",
+        "locked": false
+      },
+      {
+        "id": 63,
+        "name": "巴瑟斯特",
+        "locked": false
+      },
+      {
+        "id": 64,
+        "name": "廷巴克图",
+        "locked": false
+      },
+      {
+        "id": 65,
+        "name": "阿比让",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "东非",
+    "ports": [
+      {
+        "id": 66,
+        "name": "索法拉",
+        "locked": false
+      },
+      {
+        "id": 67,
+        "name": "马林迪",
+        "locked": false
+      },
+      {
+        "id": 68,
+        "name": "摩加迪沙",
+        "locked": false
+      },
+      {
+        "id": 69,
+        "name": "蒙巴萨",
+        "locked": false
+      },
+      {
+        "id": 70,
+        "name": "莫桑比克",
+        "locked": false
+      },
+      {
+        "id": 71,
+        "name": "克利马内",
+        "locked": false
+      },
+      {
+        "id": 144,
+        "key": "zanzibar",
+        "name": "桑给巴尔",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "红海与波斯湾",
+    "ports": [
+      {
+        "id": 72,
+        "name": "亚丁",
+        "locked": false
+      },
+      {
+        "id": 73,
+        "name": "冈布伦",
+        "locked": false
+      },
+      {
+        "id": 74,
+        "name": "马萨瓦",
+        "locked": false
+      },
+      {
+        "id": 75,
+        "name": "开罗",
+        "locked": false
+      },
+      {
+        "id": 76,
+        "name": "巴士拉",
+        "locked": false
+      },
+      {
+        "id": 77,
+        "name": "麦加",
+        "locked": false
+      },
+      {
+        "id": 78,
+        "name": "卡塔尔",
+        "locked": false
+      },
+      {
+        "id": 79,
+        "name": "设拉夫",
+        "locked": false
+      },
+      {
+        "id": 80,
+        "name": "马斯喀特",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "印度沿岸",
+    "ports": [
+      {
+        "id": 81,
+        "name": "第乌",
+        "locked": false
+      },
+      {
+        "id": 82,
+        "name": "科钦",
+        "locked": false
+      },
+      {
+        "id": 83,
+        "name": "锡兰",
+        "locked": false
+      },
+      {
+        "id": 85,
+        "name": "果阿",
+        "locked": false
+      },
+      {
+        "id": 92,
+        "name": "卡利卡特",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "东南亚",
+    "ports": [
+      {
+        "id": 84,
+        "name": "安汶",
+        "locked": false
+      },
+      {
+        "id": 86,
+        "name": "马六甲",
+        "locked": false
+      },
+      {
+        "id": 87,
+        "name": "特尔纳特",
+        "locked": false
+      },
+      {
+        "id": 88,
+        "name": "班达",
+        "locked": false,
+        "key": "banda",
+        "upgrade": "班达肉豆蔻、班达肉豆蔻衣"
+      },
+      {
+        "id": 89,
+        "name": "帝力",
+        "locked": false
+      },
+      {
+        "id": 90,
+        "name": "巴赛",
+        "locked": false
+      },
+      {
+        "id": 91,
+        "name": "巽他",
+        "locked": false
+      },
+      {
+        "id": 93,
+        "name": "邦加",
+        "locked": false
+      },
+      {
+        "id": 96,
+        "name": "河内",
+        "locked": false
+      },
+      {
+        "id": 133,
+        "key": "cebu",
+        "name": "宿务",
+        "locked": false
+      },
+      {
+        "id": 134,
+        "key": "tidore",
+        "name": "蒂多雷",
+        "locked": false
+      },
+      {
+        "id": 143,
+        "key": "manila",
+        "name": "马尼拉",
+        "locked": false
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "东亚",
+    "ports": [
+      {
+        "id": 94,
+        "name": "泉州",
+        "locked": false
+      },
+      {
+        "id": 95,
+        "name": "澳门",
+        "locked": false
+      },
+      {
+        "id": 97,
+        "name": "长安",
+        "locked": false
+      },
+      {
+        "id": 98,
+        "name": "堺",
+        "locked": true
+      },
+      {
+        "id": 99,
+        "name": "长崎",
+        "locked": true
+      },
+      {
+        "id": 130,
+        "key": "fuzhou",
+        "name": "福州",
+        "locked": false
+      },
+      {
+        "id": 131,
+        "key": "hakata",
+        "name": "博多",
+        "locked": false
+      },
+      {
+        "id": 132,
+        "key": "jepo",
+        "name": "荠浦",
+        "locked": false
+      },
+      {
+        "id": 135,
+        "key": "ningbo",
+        "name": "宁波",
+        "locked": false
+      },
+      {
+        "id": 136,
+        "key": "yingtian",
+        "name": "应天",
+        "locked": false
+      },
+      {
+        "id": 137,
+        "key": "suzhou",
+        "name": "苏州",
+        "locked": false
+      },
+      {
+        "id": 138,
+        "key": "shuri",
+        "name": "首里",
+        "locked": false
+      },
+      {
+        "id": 139,
+        "key": "hanseong",
+        "name": "汉城",
+        "locked": false
+      },
+      {
+        "id": 140,
+        "key": "guangzhou",
+        "name": "广州",
+        "locked": false
+      }
+    ]
+  }
+]

@@ -32,12 +32,12 @@ func _run() -> void:
 	var catalog: Variant = JSON.parse_string(FileAccess.get_file_as_string(CATALOG_PATH))
 	if _check(catalog is Dictionary and catalog.get("rooms") is Dictionary, "room catalog loads"):
 		var rooms: Dictionary = catalog["rooms"]
-		_check(rooms.size() == REQUIRED_ROOMS.size(), "14 room records are registered")
+		_check(rooms.has_all(REQUIRED_ROOMS), "all 14 base rooms are registered")
 		var stage := Stage.new()
 		root.add_child(stage)
 		stage.size = Vector2(480, 500)
 		stage.set_process(false)
-		for id: String in REQUIRED_ROOMS:
+		for id: String in rooms:
 			var room: Variant = rooms.get(id)
 			if _check(room is Dictionary, "%s has a room record" % id):
 				_test_room(stage, id, room)
@@ -88,7 +88,7 @@ func _test_room(stage: Stage, id: String, room: Dictionary) -> void:
 
 
 func _test_live_room(stage: Stage, id: String, room: Dictionary, size: Vector2i, expected: Dictionary) -> void:
-	var setup := Choreography.facility_setup(expected.get("slot", id), expected.get("port", "lisbon"))
+	var setup := Choreography.facility_setup(expected.get("slot", id), expected.get("port", room.source.port))
 	if not _check(setup.get("room_id") == id, "%s resolves through facility_setup" % id):
 		return
 	var cast: Array = setup["npc_spots"]

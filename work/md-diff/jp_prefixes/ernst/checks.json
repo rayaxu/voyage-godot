@@ -1,0 +1,146 @@
+[
+ {
+  "frame": 4226,
+  "port": 33,
+  "xy": [
+   10,
+   24
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   0,
+   0
+  ],
+  "cash": 0,
+  "label": "name",
+  "messages": 0,
+  "sha256": "a55c8d2c88bf1b3a109557e92a446181c18c54405704c58067c5aa01e22cf8d4"
+ },
+ {
+  "frame": 11954,
+  "port": 33,
+  "xy": [
+   7,
+   13
+  ],
+  "inside": 1,
+  "phase": [
+   0,
+   0,
+   0
+  ],
+  "cash": 5000,
+  "label": "first-stop",
+  "messages": 27,
+  "sha256": "b89a1c8dbe12850a7f4f2c188197230149d23c441ea49921c72e80e0549f4a1c"
+ },
+ {
+  "frame": 19182,
+  "port": 33,
+  "xy": [
+   29,
+   14
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   1,
+   0
+  ],
+  "cash": 5000,
+  "label": "stop",
+  "messages": 38,
+  "sha256": "616bdb0fffc83737d748eb13c1e24f9caf395f5eb8b4821d3f34297684349a36"
+ },
+ {
+  "frame": 20631,
+  "port": 33,
+  "xy": [
+   29,
+   14
+  ],
+  "inside": 0,
+  "phase": [
+   0,
+   1,
+   0
+  ],
+  "cash": 5000,
+  "label": "visit",
+  "messages": 40,
+  "sha256": "930e8424d493adae8ed53d71340bad19c3fce7a540bb28732cbab2a2982bcada"
+ },
+ {
+  "frame": 26854,
+  "port": 255,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   1,
+   0,
+   0
+  ],
+  "cash": 5000,
+  "label": "stop",
+  "messages": 62,
+  "sha256": "79b85c828c6d4411560bdb37b1ff9f25bc68c2d8831c69ada1fbf7d5e8fb023e"
+ },
+ {
+  "frame": 26914,
+  "port": 255,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   1,
+   0,
+   0
+  ],
+  "cash": 5000,
+  "label": "stop",
+  "messages": 62,
+  "sha256": "7ce5d017b461a893f2d4c69ea000b92f33445b5d5fc6bf006b360d782032f54c"
+ },
+ {
+  "frame": 27244,
+  "port": 255,
+  "xy": [
+   7,
+   7
+  ],
+  "inside": 1,
+  "phase": [
+   1,
+   0,
+   0
+  ],
+  "cash": 5000,
+  "label": "stop",
+  "messages": 62,
+  "sha256": "3acb4a4c9ea94eb36c736e3e9f730f0884dc9b3914e526594d409cfc036380c7"
+ },
+ {
+  "frame": 29638,
+  "port": 33,
+  "xy": [
+   7,
+   5
+  ],
+  "inside": 1,
+  "phase": [
+   1,
+   0,
+   0
+  ],
+  "cash": 5000,
+  "label": "stop",
+  "messages": 63,
+  "sha256": "59ce916279e838e24cc9e2bfb1f75304100c23bca6854628a81064d85700cb45"
+ }
+]

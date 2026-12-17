@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>日版 MD 与 Godot · 同步航海记录</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:20px;max-width:1350px;background:#132b30;color:#f4e5c9;font:16px/1.5 "Microsoft Yahei",sans-serif}h1{font:700 24px Georgia,serif;margin:0 0 12px}header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}section{align-items:stretch;display:grid;grid-template-columns:34fr 53fr}figure{margin:0;display:flex;align-items:center;background:#101b1e;position:relative;padding-top:33px}img{width:100%;image-rendering:pixelated}figcaption{position:absolute;left:10px;top:5px;color:#f7cb85;font-weight:bold}button,select{font:inherit;color:inherit;cursor:pointer;background:#21454b;border:1px solid #708b88;border-radius:5px;padding:6px 14px}button:hover{background:#386269}button:disabled{opacity:.4}input{width:100%;accent-color:#f2c477;margin:14px auto}table{width:100%;background:#f5e7c9;color:#3a2c22;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:4px 14px;border-bottom:1px solid #dbc9a9;width:33%}.diff{background:#ffca9e;color:#812909;font-weight:bold}p{margin:10px 0}a{color:#ffd69c}small{color:#b4cfc6}#notes{color:#ffcf89} @media(max-width:700px){section{grid-template-columns:1fr}figure:first-child img{max-width:300px;margin:auto}body{font-size:14px;padding:10px}}
+</style>
+<header><h1>日版 MD 与 Godot · 同步航海记录</h1><a href="pairs.jsonl">逐帧原始记录 ↗</a></header>
+<nav><select id="sel"></select><button id="prev">← 上一组</button><button id="next">下一组 →</button><span id="count"></span></nav>
+<input type="range" id="slider" min="0" aria-label="截图序号">
+<section><figure><figcaption>MD 日版 · Genesis Plus GX</figcaption><img id="md" alt="日版画面"></figure>
+<figure><figcaption>Godot 4.5.2 · Windows</figcaption><img id="gd" alt="重制版画面"></figure></section>
+<p id="notes"></p><table id="data"></table>
+<p><small>菜单按操作结果配对。海上采用相同方向序列，双方每推进一帧均等候对方完成。两版没有锁定相同风场。日版是整数坐标，Godot 保留小数，微小差值不足以断定航速不同。橙色标出记录值不同的字段。标题与人物档案仅供看图。补给和航行各组均从独立起点重跑。</small></p>
+<script>
+const shots=__SHOTS__, el=id=>document.getElementById(id)
+const terms={dock:"确认靠港 · 塞维利亚",title:"标题",select:"选择主角",profile_joao:"约翰",profile_ali:"阿里",profile_catalina:"卡特琳娜",profile_otto:"奥托",profile_pietro:"皮耶特罗",profile_ernst:"恩斯特",cancel_profile:"返回选人",market:"交易所",buy_offer:"买入报价",buy:"买入乳制品",sell_offer:"卖出报价",sell:"卖出乳制品",pier:"出港所",food:"补粮",water:"补水",idle:"静止",tap:"按南 8 帧后松开",hold:"持续向南",route:"前往塞维利亚"}
+const labels={town_cell:"城内坐标",port:"港口编号",xy:"坐标",tick:"时钟计数（半小时）",cash:"金币",crew:"水手",dairy:"乳制品（箱）",food:"粮食（桶）",water:"水（桶）",at_sea:"海上航行"}
+const fmt=(v,k)=>["xy","town_cell"].includes(k)?v.map(x=>+x.toFixed(3)).join(", "):["water","food"].includes(k)?(v/10).toFixed(1):k=="at_sea"?v?"是":"否":v
+function caption(r){return r.frame===null?(r.op=="pier"?terms[r.group]+"前":terms[r.op]):terms[r.group]+" · 第 "+r.frame+" 帧"}
+let i=0
+shots.forEach((r,k)=>el("sel").add(new Option(caption(r),k)))
+el("slider").max=shots.length-1
+function show(k){
+ i=Math.min(shots.length-1,Math.max(k,0))
+ let r=shots[i], num=String(r.seq).padStart(4,"0")
+ el("sel").value=el("slider").value=i
+ el("prev").disabled=!i
+ el("next").disabled=i===shots.length-1
+ el("count").textContent=(i+1)+" / "+shots.length+"  ·  记录 #"+num
+ el("md").src="md-"+num+".png"
+ el("gd").src="godot-"+num+".png"
+ el("notes").textContent=!r.compared.length?"仅画面对照，无共同数值。":r.group==="route"&&r.godot.dock_prompt?"Godot 已显示停靠询问。请对照日版画面和两版时钟。":r.group==="tap"&&r.frame===64?"向南 8 帧，松开 56 帧。请对照纵坐标和长按组。":r.differences.length?"记录值有差异，请结合输入和时钟判断。":"本次采集的共同字段一致。"
+ el("data").innerHTML=r.compared.length?"<tr><th>项目</th><th>日版 MD</th><th>Godot</th></tr>"+Object.keys(labels).filter(k=>r.compared.includes(k)).map(k=>"<tr class='"+(r.differences.includes(k)?"diff":"")+"'><td>"+labels[k]+"</td><td>"+fmt(r.md[k],k)+"</td><td>"+fmt(r.godot[k],k)+"</td></tr>").join(""):""
+}
+el("sel").onchange=el("slider").oninput=e=>show(+e.target.value)
+el("prev").onclick=()=>show(i-1)
+el("next").onclick=()=>show(i+1)
+document.onkeydown=e=>{if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();show(i+(e.key==="ArrowRight"?1:-1))}}
+show(shots.length-1)
+</script></html>

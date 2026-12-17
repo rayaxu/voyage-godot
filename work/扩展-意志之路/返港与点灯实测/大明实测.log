@@ -1,0 +1,32 @@
+SESSION C:/Users/rayax/Documents/Codex/2026-11-29/m-d/work/guild27/newM32/Godot/app_userdata/大航海时代 II/continuous_ming_26276 sample 129174 answer 1
+FROM_TITLE ming 李光缙
+PLAY ming_m0 一　空船回泉州
+FIGHT ming1 4 moves win pad inputs 34
+PLAY ming_m1 一　空船回泉州
+PLAY ming_m2 二　两本账
+PLAY ming_m3 二　两本账
+PLAY ming_m4 三　长崎夜雨
+FIGHT ming5 10 moves win pad inputs 79
+PLAY ming_m5 三　长崎夜雨
+PLAY ming_b6 过西兴借一盏灯
+PLAY ming_m6 四　奉命观海
+PLAY ming_b7 灯又回到她手里
+PLAY ming_m7 四　奉命观海
+PLAY ming_m8 四　奉命观海
+PLAY ming_b9 酒筹夹在信里
+PLAY ming_m9 四　奉命观海
+PLAY ming_m10 五　里斯本的旧纸
+PLAY ming_b11 一场唱席
+PLAY ming_m11 五　里斯本的旧纸
+PLAY ming_m12 六　两份通行证
+PLAY ming_b13 撤下来的招牌
+PLAY ming_m13 六　两份通行证
+FIGHT ming14 8 moves win pad inputs 58
+PLAY ming_m14 七　归帆
+PLAY ming_b15 桥下说完的话
+PLAY ming_m15 七　归帆
+PLAY ming_b16 一拍给归人
+PLAY ming_m16 七　归帆
+TITLE_OK ming 493 pages, 3 fights, 0 review
+INPUT pad button pairs 1209 stick changes 1008
+CROSS_TEST_OK

@@ -32,6 +32,9 @@ class OpeningFlow:
 	func text() -> String:
 		var game := Game.new()
 		game.player_names = player_names.duplicate()
+		if scene == "church_first_visit":
+			# opening_view plays these spans directly, before recruiting Enrico.
+			return Dialogue.text("opening", scene, page, "", player_names)
 		if scene == "stowaway":
 			game.location = "sea"
 			game._stowaway_step = page
@@ -80,16 +83,32 @@ func _initialize() -> void:
 	for row: Array in Game.STOWAWAY_LINES:
 		opening_legacy.stowaway.append("%s　%s" % [row[0], row[2]])
 
+	# Each span must resolve to real text, even if a fallback is later added.
+	opening_legacy["church_first_visit"] = ["", "", "", "", "", "", "", "", "", ""]
+	# Only the prize prompt is dynamic. Verify the original line independently.
+	var pursuit_pages: Dictionary = Game.Pursuit.LINES.duplicate(true)
+	game.pursuit.scene = "catalina_win"
+	game.pursuit.page = 4
+	qa.check(game.pursuit.text() == "洛克　要把拉·雷亚尔号编入舰队吗？", "original prize question")
+	pursuit_pages.catalina_win[4] = "洛克　没有空余船位或可以任命的船长了。"
+	qa.check(game.narrative_text() == pursuit_pages.catalina_win[4], "no officer for a prize")
+	game._commissioned = true
+	game._enrico = true
+	qa.check(game.narrative_text() == "洛克　还能收编 2 艘皇家桨帆船。每艘耐久 60，火炮 30，货舱 260，随船水手 32 名。", "prize prompt reflects available officers")
+	game._commissioned = false
+	game._enrico = false
+	game.pursuit.scene = ""
+	game.pursuit.page = 0
 	var modules: Dictionary = MAP.data.modules
 	var used_messages := {}
-	_verify(qa, "opening", opening, opening_legacy, opening.text, opening, Vector4i(33, 108, 21, 96), used_messages)
+	_verify(qa, "opening", opening, opening_legacy, opening.text, opening, Vector4i(34, 118, 22, 106), used_messages)
 	_verify(qa, "crown", game.crown, Game.Crown.TEXT.data, game.narrative_text, game, Vector4i(16, 125, 16, 125), used_messages)
-	_verify(qa, "pursuit", game.pursuit, Game.Pursuit.LINES, game.narrative_text, game, Vector4i(13, 64, 10, 55), used_messages)
-	_verify(qa, "massawa", game.massawa, Game.Massawa.LINES, game.narrative_text, game, Vector4i(22, 252, 21, 251), used_messages)
-	_verify(qa, "nagasaki", game.nagasaki, Game.Nagasaki.LINES, game.narrative_text, game, Vector4i(7, 38, 7, 38), used_messages)
-	_verify(qa, "finale", game.finale, Game.Finale.LINES, game.narrative_text, game, Vector4i(26, 157, 19, 127), used_messages)
-	qa.check(modules.size() == 6 and Story.lines("joao").size() == 1179 and used_messages.size() == 776,
-		"all six modules reference 776 distinct source messages in the 1,179-message catalog")
+	_verify(qa, "pursuit", game.pursuit, pursuit_pages, game.narrative_text, game, Vector4i(14, 66, 11, 57), used_messages)
+	_verify(qa, "massawa", game.massawa, Game.Massawa.LINES, game.narrative_text, game, Vector4i(35, 347, 34, 346), used_messages)
+	_verify(qa, "nagasaki", game.nagasaki, Game.Nagasaki.LINES, game.narrative_text, game, Vector4i(9, 45, 9, 45), used_messages)
+	_verify(qa, "finale", game.finale, Game.Finale.LINES, game.narrative_text, game, Vector4i(30, 244, 23, 207), used_messages)
+	qa.check(modules.size() == 6 and Story.lines("joao").size() == 1179 and used_messages.size() == 857,
+		"all six modules reference 857 distinct source messages in the 1,179-message catalog")
 
 	opening.player_names = CUSTOM_NAMES
 	opening.scene = "mother"

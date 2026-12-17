@@ -57,7 +57,9 @@ static func _initialize_economy(state: State) -> void:
 		state.ports[str(port.id)] = port
 	for index in State.NATION_COUNT:
 		state.nations.append({"id": index, "name": NATIONS[index], "standing": Diplomacy.INITIAL_STANDING})
-	state.relations = Diplomacy.INITIAL_RELATIONS.duplicate(true)
+	state.relations = Diplomacy.INITIAL_RELATIONS.slice(0,State.NATION_COUNT+1)
+	for id in state.relations.size():
+		state.relations[id] = state.relations[id].slice(0,State.NATION_COUNT+1)
 	Economy.recompute_nations(state)
 
 
@@ -104,7 +106,7 @@ static func _initialize_people(state: State, start: Dictionary) -> void:
 		candidate.nation = int(candidate.flags) & 15
 		candidate.wage = Fleet.officer_wage(candidate)
 	for entry: Dictionary in Catalog.STORY_OFFICERS.data.values():
-		var person: Dictionary = state.officers[entry.id]
+		var person: Dictionary = state.officers.get_or_add(entry.id,{"id":entry.id,"stats":{},"role":"story","port":-1,"vessel_id":"","loyalty":0,"wage":0,"portrait_id":entry.id})
 		person.merge(Catalog.plain(entry), true)
 
 	var officer: Dictionary = state.officers[state.admiral_id()]

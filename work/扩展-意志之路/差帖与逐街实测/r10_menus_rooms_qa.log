@@ -1,0 +1,375 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PASS  QA save banks are isolated
+PASS  open new game
+PASS  P0-01 the captain selector is a four-column grid
+PASS  P0-01 order is João, Catalina, Otto, Ernst / Pietro, Ali, Ming, Urano
+PASS  joao card is present
+PASS  CaptainConfirmDialog is mounted
+PASS  P0-02 joao has its portrait, complete biography, age, nationality and default name
+PASS  P0-02 Start is focused for joao
+PASS  P0-02 keyboard or right-click cancellation returns to the same grid
+PASS  catalina card is present
+PASS  open captain profile for catalina
+PASS  CaptainConfirmDialog is mounted
+PASS  P0-02 catalina has its portrait, complete biography, age, nationality and default name
+PASS  P0-02 Start is focused for catalina
+PASS  P0-02 keyboard or right-click cancellation returns to the same grid
+PASS  otto card is present
+PASS  open captain profile for otto
+PASS  CaptainConfirmDialog is mounted
+PASS  P0-02 otto has its portrait, complete biography, age, nationality and default name
+PASS  P0-02 Start is focused for otto
+PASS  P0-02 keyboard or right-click cancellation returns to the same grid
+PASS  ernst card is present
+PASS  open captain profile for ernst
+PASS  CaptainConfirmDialog is mounted
+PASS  P0-02 ernst has its portrait, complete biography, age, nationality and default name
+PASS  P0-02 Start is focused for ernst
+PASS  P0-02 keyboard or right-click cancellation returns to the same grid
+PASS  pietro card is present
+PASS  open captain profile for pietro
+PASS  CaptainConfirmDialog is mounted
+PASS  P0-02 pietro has its portrait, complete biography, age, nationality and default name
+PASS  P0-02 Start is focused for pietro
+PASS  P0-02 keyboard or right-click cancellation returns to the same grid
+PASS  ali card is present
+PASS  open captain profile for ali
+PASS  CaptainConfirmDialog is mounted
+PASS  P0-02 ali has its portrait, complete biography, age, nationality and default name
+PASS  P0-02 Start is focused for ali
+PASS  P0-02 keyboard or right-click cancellation returns to the same grid
+PASS  ming card is present
+PASS  open captain profile for ming
+PASS  CaptainConfirmDialog is mounted
+PASS  P0-02 ming has its portrait, complete biography, age, nationality and default name
+PASS  P0-02 Start is focused for ming
+PASS  P0-02 keyboard or right-click cancellation returns to the same grid
+PASS  urano card is present
+PASS  open captain profile for urano
+PASS  CaptainConfirmDialog is mounted
+PASS  P0-02 urano has its portrait, complete biography, age, nationality and default name
+PASS  P0-02 Start is focused for urano
+PASS  P0-02 keyboard or right-click cancellation returns to the same grid
+PASS  choose the João default
+PASS  P0-02 focused Start begins João’s campaign with the default name
+PASS  select a new captain with an existing autosave
+PASS  open Otto’s dossier
+PASS  activate ConfirmCaptain
+PASS  ReplaceSaveDialog is mounted
+PASS  P0-02 the existing autosave stays intact until replacement is confirmed
+PASS  activate CancelReplaceSave
+PASS  CaptainConfirmDialog is mounted
+PASS  P0-02 returning from save replacement preserves the edited name
+PASS  activate ConfirmCaptain
+PASS  activate ConfirmReplaceSave
+PASS  P0-02 confirming replacement starts the edited campaign and saves its name
+PASS  reload the renamed captain
+PASS  P0-02 the edited name survives a continue from title
+PASS  open gameplay menu
+PASS  activate CommandCargoTile
+PASS  CargoMenuPanel is mounted
+PASS  P0-06 cargo entries have dark ink in keyboard focus
+PASS  activate CargoFormationButton
+PASS  CargoFormationPanel is mounted
+PASS  P0-06 single-ship formation explains why no transfer is available
+PASS  CargoMenuPanel is mounted
+PASS  A stays available for walking
+PASS  TownInfoPanel is mounted
+PASS  P0-05 I opens the live port economy and facility hours
+PASS  P0-05 returning from town information preserves tile and clock
+PASS  CommandOverlay is mounted
+PASS  P0-06 B opens the town command branches
+PASS  activate CommandTownInfoTile
+PASS  TownInfoPanel is mounted
+PASS  open gameplay menu
+PASS  activate CommandBookTile
+PASS  VoyageBookPanel is mounted
+PASS  activate BookDiscoveriesButton
+PASS  DiscoveriesPanel is mounted
+PASS  P0-06 Book shows a live discovery
+PASS  VoyageBookPanel is mounted
+PASS  activate BookEquipmentButton
+PASS  P0-06 Book opens the equipment drawer with held items
+PASS  VoyageBookPanel is mounted
+PASS  activate BookVoyageLogButton
+PASS  VoyageLogPanel is mounted
+PASS  P0-06 Book opens the voyage progress, guild and fame ledger
+PASS  open gameplay menu
+PASS  activate CommandCargoTile
+PASS  CargoMenuPanel is mounted
+PASS  activate CargoInfoButton
+PASS  CargoInfoPanel is mounted
+PASS  P0-06 cargo information breaks down stock and hold space across both ships
+PASS  CargoMenuPanel is mounted
+PASS  activate CargoListButton
+PASS  CargoListPanel is mounted
+PASS  P0-06 cargo list reads both ship manifests
+PASS  CargoMenuPanel is mounted
+PASS  activate CargoFormationButton
+PASS  CargoFormationPanel is mounted
+PASS  P0-06 two ships enable live transfer controls in town
+PASS  P0-06 cannot move cargo to the same ship
+PASS  CargoFormationPanel is mounted
+PASS  activate CargoTransferConfirm
+PASS  P0-06 two commodity units move from the flagship to the escort
+PASS  CargoFormationPanel is mounted
+PASS  activate CargoTransferConfirm
+PASS  P0-06 water transfers without losing or creating any stock
+PASS  CargoFormationPanel is mounted
+PASS  activate CargoTransferConfirm
+PASS  P0-06 food transfers without losing or creating any stock
+PASS  CargoFormationPanel is mounted
+PASS  activate CargoTransferConfirm
+PASS  P0-06 materials transfers without losing or creating any stock
+PASS  CargoFormationPanel is mounted
+PASS  activate CargoTransferConfirm
+PASS  P0-06 ammo transfers without losing or creating any stock
+PASS  CargoFormationPanel is mounted
+PASS  CargoFormationPanel is mounted
+PASS  activate CargoTransferConfirm
+PASS  P0-06 the escort can transfer its entire stock back to the flagship
+PASS  P0-06 a full hold refuses cargo without debiting the source
+PASS  P0-06 town cargo transfers preserve the street position, gold and clock
+PASS  CargoMenuPanel is mounted
+PASS  activate CargoListButton
+PASS  CargoListPanel is mounted
+PASS  P0-06 right-click returns to the cargo menu and the list shows the new distribution
+PASS  open gameplay menu
+PASS  activate CommandFleetTile
+PASS  FleetOverviewPanel is mounted
+PASS  P0-06 Fleet opens specifications for every vessel
+PASS  open gameplay menu
+PASS  activate CommandOfficersTile
+PASS  P0-06 Officers exposes appointments, profiles and wages
+PASS  activate OfficerWagesButton
+PASS  OfficerWagesPanel is mounted
+PASS  P0-06 officer wages use the live roster
+PASS  open gameplay menu
+PASS  activate CommandCrewTile
+PASS  P0-06 Crew opens allocation and ration settings
+PASS  activate CrewRationsButton
+PASS  CrewRationsPanel is mounted
+PASS  activate ApplyCrewRations
+PASS  P0-06 ration changes apply to the current fleet
+PASS  open gameplay menu
+PASS  activate CommandSystemTile
+PASS  CommandOverlay is mounted
+PASS  P0-05 the System branch contains the full Start menu and preferences
+PASS  activate CommandSpeedTile
+PASS  P0-05 System applies 2× speed immediately
+PASS  activate CommandSpeedTile
+PASS  activate CommandDisplayTile
+PASS  P0-05 System toggles CRT mode
+PASS  activate CommandDisplayTile
+PASS  activate CommandDpadTile
+PASS  P0-05 System changes the D-pad preference
+PASS  activate CommandDpadTile
+PASS  activate CommandMusicTile
+PASS  P0-05 System toggles music
+PASS  activate CommandMusicTile
+PASS  activate CommandPortLookupTile
+PASS  PortLookupPanel is mounted
+PASS  PortLookupPanel scrolls through known and discovered ports
+PASS  PortLookupPanel searches 阿尔及尔 and returns the region and coordinates
+PASS  CommandOverlay is mounted
+PASS  activate CommandChartTile
+PASS  P0-05 Start opens the live voyage chart from town
+PASS  QA prepares an earlier automatic checkpoint
+PASS  CommandOverlay is mounted
+PASS  activate CommandSaveTile
+PASS  P0-05 Start writes the manual slot in gameplay
+PASS  CommandOverlay is mounted
+PASS  activate CommandLoadTile
+PASS  LoadSavePanel is mounted
+PASS  activate LoadManualSave
+PASS  P0-05 manual load restores gameplay and the stored crew ration
+PASS  CommandOverlay is mounted
+PASS  activate CommandLoadTile
+PASS  LoadSavePanel is mounted
+PASS  activate LoadAutomaticSave
+PASS  P0-05 automatic load restores its own checkpoint in place
+PASS  P0-17 the live town door mounts inn with its own ROM backdrop and cast
+PASS  P0-17 the live town door mounts fortune_teller with its own ROM backdrop and cast
+PASS  P0-17 the live town door mounts mosque with its own ROM backdrop and cast
+PASS  Palma resolves the numbered port through the MD catalogue
+PASS  open the inn's political information
+PASS  PortSupportPanel is mounted
+PASS  the support ledger lists all eight nations
+PASS  MD daily rations for 10 sailors
+PASS  MD daily rations for 20 sailors
+PASS  MD daily rations for 30 sailors
+PASS  MD escorts draw locally first and borrow only an empty store
+PASS  P0-18 the guild groups its three top-level services
+PASS  activate GuildJobsTile
+PASS  GuildJobsPanel is mounted
+PASS  P0-18 job listings remain reachable through the guild root
+PASS  read the first commission
+PASS  GuildJobDetails is mounted
+PASS  preview reveals terms without accepting the job
+PASS  return to the guild list
+PASS  preview cancellation leaves the board untouched
+PASS  activate GuildNationInfoTile
+PASS  NationInfoPanel is mounted
+PASS  P0-18 the nation ledger shows all eight countries, relations and allegiance
+PASS  activate GuildPortLocationTile
+PASS  PortLocationPanel is mounted
+PASS  PortLocationPanel scrolls through known and discovered ports
+PASS  PortLocationPanel searches 里斯本 and returns the region and coordinates
+PASS  P0-19 the item shop starts at distinct Buy and Sell roots
+PASS  P0-19 the prologue Rapier gift stays at the root with its pixel icon
+PASS  claim the prologue Rapier
+PASS  P0-19 the Rapier gift still settles
+PASS  activate ShopSellTile
+PASS  ShopSellPanel is mounted
+PASS  P0-19 a held item with a legal sale has an authentic atlas icon
+PASS  sell the held spyglass
+PASS  P0-19 selling through the category updates inventory
+PASS  activate ShopBuyTile
+PASS  ShopBuyPanel is mounted
+PASS  P0-19 all four 02:00 stock cards have authentic atlas icons
+PASS  inspect Seville’s night-only item
+PASS  P0-19 the night slot opens its real item details
+PASS  P0-19 the night item can be purchased from the details screen
+PASS  appoint the Lisbon accountant
+PASS  Lisbon ledger lists salt at 45
+PASS  ledger opens the bid control
+PASS  offer 40 for salt
+PASS  verify quoted price 44
+PASS  advance salt negotiation
+PASS  verify quoted price 42
+PASS  advance salt negotiation
+PASS  verify quoted price 42
+PASS  advance salt negotiation
+PASS  quotation does not spend money
+PASS  select flagship
+PASS  ledger opens quantity after ship selection
+PASS  buy ten salt crates
+PASS  ledger settles only once
+PASS  sale quantity has no markup control
+PASS  buy page restores bidding
+PASS  P0-15 fixture appoints an escort captain and sets its watch
+PASS  decline changing officers
+PASS  pier lesson completed before using the counters
+PASS  activate MooringTile
+PASS  MooringPanel is mounted
+PASS  P0-15 the berth and fleet counters protect the flagship
+PASS  P0-15 a loaded escort cannot be stored
+PASS  P0-15 even a partial barrel must be transferred before mooring
+PASS  activate MooringTile
+PASS  MooringPanel is mounted
+PASS  activate MoorShip0
+PASS  MooringPanel is mounted
+PASS  P0-15 the dock button stores the escort and refreshes both counts
+PASS  P0-15 the escort's captain returns to the officer roster
+PASS  P0-15 write the mooring to a real save slot
+PASS  P0-15 read the persisted save slot
+PASS  P0-15 old saves load with an empty dock register
+PASS  P0-15 the escort is moored at Lisbon after loading
+PASS  P0-15 new battle prizes reserve the ID of a stored capture after reload
+PASS  activate MooringTile
+PASS  MooringPanel is mounted
+PASS  P0-15 other ports list the stored escort without retrieving it
+PASS  activate MooringTile
+PASS  MooringPanel is mounted
+PASS  activate UnmoorShip0
+PASS  MooringPanel is mounted
+PASS  P0-15 retrieval restores the ship, layout and watch with the captain still available for assignment
+PASS  P0-15 occupy dock berth 1
+PASS  P0-15 occupy dock berth 2
+PASS  P0-15 occupy dock berth 3
+PASS  P0-15 occupy dock berth 4
+PASS  P0-15 occupy dock berth 5
+PASS  P0-15 occupy dock berth 6
+PASS  P0-15 occupy dock berth 7
+PASS  P0-15 occupy dock berth 8
+PASS  P0-15 occupy dock berth 9
+PASS  P0-15 occupy dock berth 10
+PASS  decline changing officers
+PASS  pier lesson completed before using the counters
+PASS  activate MooringTile
+PASS  MooringPanel is mounted
+PASS  P0-15 full dock and active fleet capacities prevent further storage and retrieval
+PASS  P0-15 all berths persist and stored vessel IDs stay distinct from new ones
+PASS  decline changing officers
+PASS  pier lesson completed before using the counters
+PASS  P0-15 sail, mooring and the right-wing supply counter coexist
+PASS  activate MooringTile
+PASS  MooringPanel is mounted
+PASS  P0-15 mooring lists the fleet and protects the flagship
+PASS  open the sail confirmation
+PASS  P0-16 sail confirmation is active
+PASS  SailShipInfoPanel is mounted
+PASS  P0-16 I opens the flagship crew, watches, rates and supply endurance
+PASS  activate SailFleetInfoTile
+PASS  SailShipInfoPanel is mounted
+PASS  P0-16 either information entry returns to the same uncommitted sail prompt
+PASS  confirm sailing after viewing ship information
+PASS  P0-16 the original confirmation still launches the voyage
+PASS  CommandOverlay is mounted
+PASS  system / 航海图
+PASS  P0-05 Start opens the chart and pauses the helm at sea
+PASS  P0-05 closing the voyage chart resumes the same sea position
+PASS  CommandOverlay is mounted
+PASS  system / 即时存档
+PASS  CommandOverlay is mounted
+PASS  system / 读取存档
+PASS  LoadSavePanel is mounted
+PASS  activate LoadManualSave
+PASS  P0-05 loading at sea restores the stored balance and helm position
+PASS  P0-21 C opens a dedicated sea command panel
+PASS  PC uses the MD sea order panel
+PASS  P0-23 chart and Sea Commands both display voyage day 1
+PASS  P0-23 chart and Sea Commands both display voyage day 3
+PASS  CommandOverlay is mounted
+PASS  activate sail
+PASS  CommandOverlay is mounted
+PASS  classic orders / 瞭望
+PASS  classic orders / 测量
+PASS  classic orders / 入港
+PASS  classic orders / 水粮配给
+PASS  classic orders / 编队
+PASS  classic orders / 道具
+PASS  classic orders / 船员分工
+PASS  classic orders / 航海士
+PASS  classic orders / 抛锚休整
+PASS  classic orders / 入港
+PASS  PortDockConfirm is mounted
+PASS  single nearby port goes straight to confirmation
+PASS  PortDockConfirm is mounted
+PASS  P0-21 Port Travel opens the existing nearby-port dock prompt
+PASS  activate CancelPortDock
+PASS  P0-21 cancelling the dock prompt releases the helm
+PASS  CommandOverlay is mounted
+PASS  activate sail
+PASS  CommandOverlay is mounted
+PASS  classic orders / 瞭望
+PASS  classic orders / 测量
+PASS  classic orders / 入港
+PASS  classic orders / 水粮配给
+PASS  classic orders / 编队
+PASS  classic orders / 道具
+PASS  classic orders / 船员分工
+PASS  classic orders / 航海士
+PASS  classic orders / 抛锚休整
+PASS  classic orders / 入港
+PASS  PortDockConfirm is mounted
+PASS  single nearby port goes straight to confirmation
+PASS  activate ConfirmPortDock
+PASS  P0-21 confirming Port Travel actually returns the fleet to Lisbon
+PASS  QA locates a live nearby vessel eligible for signal and attack
+PASS  CommandOverlay is mounted
+PASS  activate talk
+PASS  CommandOverlay is mounted
+PASS  classic orders / 信号
+PASS  activate SignalFleet
+PASS  P0-21 Signal hails the selected live fleet through negotiation
+PASS  CommandOverlay is mounted
+PASS  activate fight
+PASS  CommandOverlay is mounted
+PASS  classic fleet inspection
+PASS  classic orders / 攻击
+PASS  activate AttackFleet
+PASS  P0-21 Attack hands the chosen fleet off to the live battle
+R10 Menus and Rooms: 371/371 passed
+FAILURES: 0

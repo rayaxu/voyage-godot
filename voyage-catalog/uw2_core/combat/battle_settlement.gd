@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Contacts := preload("res://fleet_contacts_catalog.gd")
 const State := preload("res://uw2_core/world_state.gd")
 const Fleet := preload("res://uw2_core/fleet_service.gd")
 const Shipyard := preload("res://fleet_shipyard.gd")
@@ -25,6 +26,13 @@ static func apply(state: State, start: Dictionary, outcome: Dictionary, vessels:
 		var prizes := _award_prizes(draft, vessels, outcome.captured_ids, choices, report)
 		if not prizes.ok:
 			return prizes
+		var item:=int(start.get("loot_item",255))
+		var occupied:int=draft.inventory.size()+draft.flags.get("legacy_inventory",[]).size()
+		var enemy:Dictionary=vessels[enemy_ids[0]]
+		if outcome.reason!="enemy_withdrew" and Contacts.can_take_loot(occupied,
+				item>=0 and item<Contacts.Outfitter.DATA.data.items.size(),128 if enemy.status=="sunk" else 0):
+			draft.inventory.append(item)
+			report["loot_item"]=item
 		seized = mini(gold, State.CASH_CAP - draft.cash)
 		report["gold"] = draft.credit_cash(seized + int(prizes.sales))
 		_award_reputation(draft, enemy_nation, vessels[enemy_ids[0]], rolls, report)
@@ -102,7 +110,7 @@ static func _award_prizes(state: State, vessels: Dictionary, captures: Array, ch
 
 @warning_ignore("integer_division")
 static func _recruit_prize(state: State, ship: Dictionary, choice: Dictionary) -> Dictionary:
-	if state.ships.size() >= State.FLEET_LIMIT or state.next_ship_id >= State.MAX_DAYS:
+	if state.ships.size() >= State.FLEET_LIMIT or state.next_ship_id >= State.MAX_SEQUENCE:
 		return _error("fleet_full")
 	var id := "vessel-%d" % state.next_ship_id
 	var vessel := Fleet.make_ship(id, ship.model_id, {
@@ -161,7 +169,8 @@ static func _apply_enemy(state: State, fleet_id: String, vessels: Dictionary, en
 		survivors.append(original)
 	fleet.ships = survivors
 	if seized > 0:
-		var remaining := fleet_gold(fleet) - seized
+		# JP victory money may include a bonus beyond the actual purse.
+		var remaining := maxi(0, fleet_gold(fleet) - seized)
 		fleet["treasury"] = remaining / 100
 		fleet["treasury_coins"] = remaining % 100
 	if fleet.has("flagship_id") and not survivors.any(func(ship: Dictionary) -> bool: return ship.get("id") == fleet.flagship_id):
@@ -184,7 +193,7 @@ static func _award_reputation(state: State, enemy: int, flagship: Dictionary, ro
 	var relation := maxi(0, int(state.relations[flag][enemy]) - 3 - rolls.x)
 	state.relations[flag][enemy] = relation
 	state.relations[enemy][flag] = relation
-	var privateer := (29 + flag) in state.inventory and flag < State.NATION_COUNT
+	var privateer := state.has_permit(flag,false)
 	var classification := _privateer_class(flag, enemy, relation) if privateer else 0
 	var level := int(flagship.captain.get("combat_level", 1))
 	var multiplier: int = 3 if flag == State.NEUTRAL else [1, 1, 2, 3, 4, 1, 1][classification]
@@ -193,9 +202,9 @@ static func _award_reputation(state: State, enemy: int, flagship: Dictionary, ro
 	report.piracy_fame = mini(State.FAME_CAP - int(state.fame.piracy), 200 + victory_factor * base * multiplier)
 	state.fame.piracy += int(report.piracy_fame)
 	var weight: int = [30, 30, 10, 6, 3, 90, 60][classification]
-	if enemy < State.NATION_COUNT:
+	if State.Court._nation_valid(enemy) and enemy < state.nations.size():
 		state.nations[enemy].standing = maxi(0, int(state.nations[enemy].standing) - (10 + rolls.y) * weight / 30)
-	if flag < State.NATION_COUNT:
+	if State.Court._nation_valid(flag) and flag < state.nations.size():
 		var change: int = -10 - rolls.z if flag == enemy else (5 + rolls.z) * int([1, 1, 2, 3, 4, -1, -1][classification])
 		state.nations[flag].standing = clampi(int(state.nations[flag].standing) + change, 0, 200)
 		if flag == enemy and state.nations[flag].standing <= 70:

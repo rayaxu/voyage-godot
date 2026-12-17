@@ -1,0 +1,14 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+SESSION C:/Users/rayax/Documents/Codex/2026-11-29/m-d/work/guild27/Godot/app_userdata/大航海时代 II/captain_ernst_2612 sample 129174
+ernst d0.16 port_33 #33 0G 0staff 100hull 0:0 START ernst 恩斯特·洛佩斯
+ernst d0.16 port_33_room #33 0G 0staff 100hull 0:0 STREET ["ernst_amsterdam_opening_street"]
+ernst d0.16 port_33_room #33 0G 0staff 100hull 0:0 EVENT contract #0 fame 0
+ernst d0.17 port_33_room #33 5000G 20staff 100hull 400:400 EVENT departure_reminder #1 fame 0
+ernst d0.18 port_33_room #33 5000G 20staff 100hull 400:400 EVENT first_pier #1 fame 0
+ernst d0.21 sea #0 5000G 20staff 100hull 379:379 DEPART 33 to 32 MD true stores 0
+ernst d0.21 sea #0 5000G 20staff 100hull 379:379 HELM_RESUME 0
+ernst d1.23 port_32 #32 5000G 20staff 100hull 358:358 DOCK 32 frames 395 ticks 50
+ernst d1.23 port_32 #32 5000G 20staff 100hull 358:358 RESUME_OK
+ernst d1.23 port_32 #32 5000G 20staff 100hull 358:358 INPUT 0 button pairs, 0 heading changes
+ernst d1.23 port_32 #32 5000G 20staff 100hull 358:358 QA_DONE 0 snapshots, 1 arrivals, 395 helm frames, 42 pages

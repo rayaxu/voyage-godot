@@ -1,5 +1,6 @@
 class_name ShipyardMenuPanel
 extends HBoxContainer
+const Regional = preload("res://regional_ships.gd")
 
 signal action_requested(action_id: String, payload: Dictionary)
 
@@ -182,6 +183,15 @@ func _render_submenu(category: Dictionary) -> void:
 	back.name = "BackToShipyardMenu"
 	back.pressed.connect(_open_category.bind(""))
 	_label(_menu, category.title, 17, InteriorSkin.COL_CRIMSON)
+	if category.id=="build" and _data.has("regional_mode"):
+		var mode:=int(_data.regional_mode)
+		var toggle:=_button(_menu,Regional.MODES[mode]+"  ›",40)
+		toggle.name="RegionalMode"
+		toggle.tooltip_text="切换本存档的船型目录。图纸试航暂免商会及特产条件，保留工业、金价、工期与限购。"
+		toggle.pressed.connect(func():_emit_action("regional_mode",{}))
+		if mode>0 and _data.port_id==2:
+			_note(_menu,"金角湾号 · 工业 950 · "+("已获引荐" if _data.horn_unlocked else "完成讨伐海盗委托"))
+		if mode==2:_note(_menu,"试航 · 暂免商会和特产条件",InteriorSkin.COL_CRIMSON)
 	var items: Array = category.items
 	if items.is_empty():
 		_note(_detail, category.reason)
@@ -264,7 +274,7 @@ func _select_refit(id: String) -> void:
 
 
 func _render_details(category: String, item: Dictionary) -> void:
-	if category in ["build", "buy_used", "remodel", "repair"]:
+	if category in ["build", "buy_used", "remodel", "repair", "ming_treasure"]:
 		_render_hull(item)
 	else:
 		_label(_detail, item.name, 20, InteriorSkin.COL_CRIMSON)
@@ -275,7 +285,21 @@ func _render_details(category: String, item: Dictionary) -> void:
 			if not materials.is_empty() and str(item.get("material", "")) != "ironclad":
 				var material := _choices(_detail, "船材", materials, _data.material)
 				material.item_selected.connect(func(index: int): _emit_action(str(materials[index].action), {}))
+			if str(item.action).begins_with("fleet_yard_build_"):
+				_name_input = _line_edit(_detail, "船名（可选）", "", 24)
+				_number(_detail, "berths", "水手上限", item.minimum_crew, item.crew_max, item.crew_max)
+				_number(_detail, "ports", "炮门", 0, item.gunports, item.gunports)
+				var cargo := _button(_detail, "最大货舱", 40)
+				cargo.pressed.connect(func():
+					_amounts.berths.text = str(int(item.minimum_crew))
+					_amounts.ports.text = "0"
+					_refresh_quote()
+				)
 		"remodel": _render_refit_fields(item)
+		"ming_treasure":
+			_metric(_detail, "进度", str(item.status))
+			_metric(_detail, "最低水手", str(item.minimum_crew))
+			_note(_detail, str(item.progress))
 		"sell":
 			if item.has("successors") and not item.successors.is_empty():
 				_option = _choices(_detail, "接任旗舰", item.successors, item.successors[0].id)
@@ -313,6 +337,7 @@ func _render_hull(item: Dictionary) -> void:
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(identity)
 	var name_label := _note(identity, item.name, InteriorSkin.COL_CRIMSON, 17)
+	if item.has("ship_note"):_note(identity,item.ship_note,InteriorSkin.COL_SEPIA,13)
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var grid := _grid(_detail, 8)
@@ -355,6 +380,15 @@ func _refresh_quote() -> void:
 	var option: Dictionary = {} if _option == null or _option.selected < 0 else _option.get_selected_metadata()
 	var name_input := _name_input.text.strip_edges() if _name_input != null else ""
 	match _category_id:
+		"build":
+			if _action_id.begins_with("fleet_yard_build_"):
+				var berths := _amount("berths")
+				var ports := _amount("ports")
+				var hold := Regional.hold(item.model,item.capacity,berths,ports)
+				_payload.design = {"crew":berths, "gunports":ports, "name":name_input}
+				description = "水手上限 %d · 炮门 %d · 货舱 %d" % [berths, ports, hold]
+				if berths < item.minimum_crew or berths > item.crew_max or ports < 0 or ports > item.gunports or hold < 0:
+					reason = "水手上限 %d–%d，炮门 0–%d" % [item.minimum_crew, item.crew_max, item.gunports]
 		"buy_used": _payload.ship_name = name_input
 		"repair": _payload = {"vessel_id": item.id, "service": "repair"}
 		"sell":
@@ -376,7 +410,7 @@ func _refresh_quote() -> void:
 			if reason.is_empty():
 				match _service_id:
 					"layout":
-						var hold := int(service.volume) - first - second
+						var hold := Regional.hold(item.model,service.volume,first,second)
 						description = "新货舱 %d · 已占 %d" % [maxi(0, hold), item.occupied]
 						if (first < maxi(item.minimum_crew, item.crew) or first > int(item.maximum_crew)
 								or second < 0 or second > int(item.maximum_gunports) or hold < int(item.occupied)):

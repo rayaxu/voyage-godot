@@ -1,6 +1,7 @@
 extends CanvasLayer
 class_name SailingHUD
 
+const WindRose := preload("res://hud/scripts/wind_rose.gd")
 const PortLayout := preload("res://port_ui/scripts/responsive_layout.gd")
 const InteriorTheme := preload("res://interior_ui/scripts/interior_ui_theme.gd")
 const SAFE_AREA_POLL_SECONDS := 0.25
@@ -30,7 +31,7 @@ signal minimap_tapped
 @onready var log_banner: PanelContainer = %LogBanner
 @onready var log_label: Label = %LogLabel
 
-@onready var wind_needle: TextureRect = %WindNeedle
+@onready var wind_rose: WindRose = %CompassDial
 @onready var wind_label: Label = %WindLabel
 @onready var coord_label: Label = %CoordLabel
 @onready var minimap_canvas: Control = %MinimapCanvas
@@ -96,12 +97,11 @@ func _ready() -> void:
 	minimap_canvas.draw.connect(_on_minimap_draw)
 	minimap_canvas.mouse_filter = Control.MOUSE_FILTER_STOP
 	minimap_canvas.gui_input.connect(_on_minimap_input)
-	wind_needle.pivot_offset = wind_needle.custom_minimum_size * 0.5
-	wind_needle.rotation = _wind_target_rad
+	wind_rose.set_wind(_wind_target_rad, false)
 	set_sail_level(_sail_level, false)
 
 func _process(delta: float) -> void:
-	wind_needle.rotation = lerp_angle(wind_needle.rotation, _wind_target_rad, clampf(delta * 6.0, 0.0, 1.0))
+	wind_rose.needle.rotation = lerp_angle(wind_rose.needle.rotation, _wind_target_rad, clampf(delta * 6.0, 0.0, 1.0))
 	minimap_canvas.queue_redraw()
 	if OS.has_feature("mobile"):
 		_safe_area_elapsed += delta
@@ -170,11 +170,11 @@ func set_captain_portrait(texture: Texture2D) -> void:
 	portrait_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 
 
-func update_voyage_status(date_str: String, days: int, food: int, water: int, crew: int, hull: int) -> void:
+func update_voyage_status(date_str: String, days: int, food: float, water: float, crew: int, hull: int) -> void:
 	date_label.text = date_str
 	days_label.text = "第%d日" % days
-	food_label.text = str(food)
-	water_label.text = str(water)
+	food_label.text = String.num(food, 1).trim_suffix(".0")
+	water_label.text = String.num(water, 1).trim_suffix(".0")
 	crew_label.text = str(crew)
 	hull_label.text = str(hull)
 
@@ -188,6 +188,8 @@ func update_navigation(heading_rad: float, knots: float, lat_deg: int, lon_deg: 
 
 func set_wind(wind_angle_rad: float, force_level: int) -> void:
 	_wind_target_rad = wind_angle_rad
+	if not wind_rose.needle.visible or force_level == 0:
+		wind_rose.set_wind(wind_angle_rad, force_level > 0)
 	wind_label.text = "风力 %d" % force_level
 
 func show_wind_report(force_level: int) -> void:

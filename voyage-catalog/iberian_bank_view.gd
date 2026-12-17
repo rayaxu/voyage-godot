@@ -65,7 +65,7 @@ func _refresh() -> void:
 			"withdraw": detail = "没有可提取的存款。" if account <= 0 else "现款已接近携带上限。"
 			"borrow": detail = "取完存款后可借款。" if account > 0 else "当前没有可借额度。"
 			"repay": detail = "目前没有欠款。" if account >= 0 else "现款不足，无法还款。"
-	_terms.text = "%s\n每月结息 · 存款 3%% · 借款 10%%" % detail
+	_terms.text = "%s\n月息 · 存款 3%%，借款 10%%\n存款超过 100 万金的部分不计息。" % detail
 	_refresh_submit()
 
 

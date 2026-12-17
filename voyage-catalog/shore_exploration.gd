@@ -17,20 +17,45 @@ var _wait_elapsed := 0.0
 var _waiting := false
 var _wait_clock: Label
 
-func open(model, position: Vector2) -> void:
+var controller := false
+var _aiming := false
+var _choice := false
+var _bearing := 0
+var _village := -1
+var _flag: Control
+var _landing_button: Button
+var _return_to: Callable
+
+
+func open(model, position: Vector2, pad_mode := false) -> void:
+	controller = pad_mode
 	VoyageMusic.sfx("land")
 	game = model
 	ship = Vector2i(position.floor())
 	contents = VBoxContainer.new()
 	add_child(contents)
-	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	if controller:
+		set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+		grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		grow_vertical = Control.GROW_DIRECTION_BOTH
+		offset_right = -20
+		offset_left = -20
+	else:
+		set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	if game.camp_cell != game.NO_CAMP:
 		selection = game.camp_cell
 		site_menu()
+	elif controller:
+		_bearing = get_parent().landing_bearing
+		aim()
 	else:
 		menu()
 
 func _clear() -> void:
+	_aiming = false
+	_choice = false
+	_return_to = Callable()
+	if is_instance_valid(_flag): _flag.hide()
 	for node in contents.get_children():
 		contents.remove_child(node)
 		node.queue_free()
@@ -41,12 +66,145 @@ func _button(text: String, command: Callable) -> void:
 	button.custom_minimum_size.y = 38
 	contents.add_child(button)
 	button.pressed.connect(command)
+	if controller:
+		var current := get_viewport().gui_get_focus_owner()
+		if current == null or not is_ancestor_of(current): button.grab_focus()
 
 func _caption(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
 	contents.add_child(label)
 	return label
+
+func aim() -> void:
+	_clear()
+	_aiming = true
+	_button("", _choose_shore)
+	_landing_button = contents.get_child(0)
+	if not is_instance_valid(_flag):
+		_flag = Control.new()
+		_flag.z_index = 1
+		_flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_flag.draw.connect(_draw_flag)
+		add_child(_flag)
+	_flag.show()
+	set_notify_transform(true)
+	turn_cursor(Vector2.ZERO)
+	_return_to = func(): closed.emit()
+
+
+func _draw_flag() -> void:
+	var sea = get_parent()
+	var chart: Rect2 = sea._map_rect()
+	var cell := Vector2(selection) + Vector2(0.5,0.5)
+	var pole: Vector2 = sea._project_chart_position(cell, chart, sea._visible_chart()) - position - _flag.position
+	var top := pole - Vector2(0,30)
+	_flag.draw_line(pole,top,Color("382110"),5)
+	_flag.draw_line(pole,top,Color("e7be70"),2)
+	var cloth := PackedVector2Array([top,top+Vector2(23,5),top+Vector2(0,13),top])
+	_flag.draw_colored_polygon(cloth,Color("cf3822"))
+	_flag.draw_polyline(cloth,Color("572113"),2)
+
+
+func turn_cursor(axis: Vector2) -> bool:
+	if _choice:
+		# The MD yes/no choices run horizontally and ignore up/down.
+		if axis.x != 0:
+			var current := get_viewport().gui_get_focus_owner()
+			contents.get_child(2 if current == contents.get_child(1) else 1).grab_focus()
+		return true
+	if not _aiming: return false
+	_bearing = posmod(_bearing + int(axis.x), DIRECTIONS.size())
+	get_parent().landing_bearing = _bearing
+	var direction: Vector2i = DIRECTIONS.values()[_bearing]
+	selection = ship + Vector2i(game.NATIVE_LANDING_CURSORS[direction])
+	selection.x = posmod(selection.x,Terrain.WORLD.x)
+	_village = -1
+	for site: Dictionary in game.discoveries.village_records():
+		if not game.discoveries.has_sighted(int(site.id)) or game.discoveries.site_locked(site): continue
+		var survey_cell := Vector2i(site.x, site.y)
+		var offset := survey_cell - ship
+		offset.x = posmod(offset.x + 1080, Terrain.WORLD.x) - 1080
+		var expedition_approach: bool = site.get("expedition_village", false) and offset.abs().x <= 2 \
+			and offset.abs().y <= 2 and offset.sign() == direction
+		if expedition_approach or (posmod(selection.x - int(site.x), Terrain.WORLD.x) < 2 and selection.y - int(site.y) in [0,1]):
+			_village = int(site.id)
+			if expedition_approach: selection = survey_cell
+			break
+	var sounded := false
+	if _village < 0:
+		var target: Vector2i = game.shore_target(ship, direction)
+		sounded = target == Vector2i(posmod(ship.x + direction.x * 3, Terrain.WORLD.x), ship.y + direction.y * 3) \
+			and game.Outfitter.Expedition.LEAD_LINE in game.inventory
+		if sounded or target in game._active_treasure_sites(): selection = target
+	_landing_button.text = ("测深后上陆" if sounded else "上陆") + "　◀ %s ▶" % DIRECTIONS.keys()[_bearing]
+	_flag.queue_redraw()
+	return true
+
+
+func _choose_shore() -> void:
+	_clear()
+	if _village < 0 and not game.shore_landing_allowed(ship, selection):
+		_caption("提督，这里无法上陆。")
+		_button("继续", _close_cursor)
+		_return_to = _close_cursor
+		return
+	_choice = true
+	_caption("要到村落上陆吗？" if _village >= 0 else "要上陆吗？")
+	_button("上陆",_visit if _village >= 0 else land.bind(selection))
+	_button("取消",aim)
+	_return_to = aim
+
+
+func _visit() -> void:
+	var helm = get_parent()
+	var site := _village
+	closed.emit()
+	# The JP controller resumes the previous heading when leaving a village.
+	# Clear held inputs, but retain the sailing order during the visit.
+	helm._release_helm(controller)
+	helm._cancel_destination()
+	helm.village_landing.emit(site)
+
+
+func _close_cursor() -> void:
+	closed.emit()
+
+
+func back() -> bool:
+	if not controller: return false
+	if _waiting:
+		# The voyage log remains accessible during a camp wait.
+		var parent := get_parent()
+		while parent != null and not parent.has_method("_open_command_overlay"):
+			parent = parent.get_parent()
+		if parent != null: parent.md_ui.commands(false, "", true)
+	elif _return_to.is_valid():
+		_return_to.call()
+	elif game.camp_cell != game.NO_CAMP:
+		site_menu()
+	else:
+		closed.emit()
+	return true
+
+
+func _confirm_depart() -> void:
+	_clear()
+	_choice = true
+	_caption("要出航吗？")
+	_button("出航",depart)
+	_button("取消",site_menu)
+	_return_to = site_menu
+
+
+func storm_over(ended := true) -> void:
+	if not _waiting: return
+	_waiting = false
+	_clear()
+	_caption("提督，总算熬过这场风暴了。" if ended else "提督，风暴来了！幸好我们已经上岸了。")
+	_button("继续",start_wait)
+	_return_to = start_wait
+
 
 func menu() -> void:
 	_clear()
@@ -92,6 +250,9 @@ func shore() -> void:
 
 func land(cell: Vector2i) -> void:
 	if not game.begin_camp(ship,cell): return
+	if controller and get_parent().has_method("_release_helm"):
+		get_parent()._release_helm()
+		get_parent()._cancel_destination()
 	selection = cell
 	site_menu()
 	searched.emit()
@@ -100,10 +261,15 @@ func site_menu(note := "") -> void:
 	_waiting = false
 	_clear()
 	_caption(note if not note.is_empty() else "船队已抛锚，水手乘小艇上岸。")
-	_button("出航", depart)
+	_button("出航", _confirm_depart if controller else depart)
 	_button("应急修理", repair_menu)
 	_button("探索海岸", search)
 	_button("待机", start_wait)
+	if controller:
+		var first := contents.get_child(1)
+		var last := contents.get_child(-1)
+		first.focus_neighbor_top = first.get_path_to(last)
+		last.focus_neighbor_bottom = last.get_path_to(first)
 	_add_maps()
 
 func depart() -> void:
@@ -211,7 +377,15 @@ func start_wait() -> void:
 	_button("停止待机", site_menu)
 
 func _physics_process(delta: float) -> void:
-	if _waiting and get_window().has_focus(): wait_frames(delta)
+	if not _waiting: return
+	var sea = get_parent()
+	if sea.has_method("ship_position"):
+		if not sea._application_suspended: wait_frames(delta)
+	elif get_window().has_focus(): wait_frames(delta)
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_RESIZED, NOTIFICATION_TRANSFORM_CHANGED] and is_instance_valid(_flag):
+		_flag.queue_redraw()
 
 func wait_frames(delta: float) -> void:
 	if not _waiting: return

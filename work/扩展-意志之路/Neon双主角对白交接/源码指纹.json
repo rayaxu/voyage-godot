@@ -1,0 +1,19 @@
+{
+  "voyage-catalog/data/east_voyages.json": "64e0c2dbfd7076aa043d4af50b260af8ebbf23d516f30c4897ec2b27bf333e5b",
+  "voyage-catalog/data/east_bonds.json": "cf6b19d46a464b2e8adbaa14c3daf2ecab837a5e21fb213d1678c3c0a49cfeb8",
+  "voyage-catalog/east_voyages.gd": "86ba1b1e45ffd9ac3774983c74e2cc85ad17373ce2c90191e5c351a0e7b05f96",
+  "voyage-catalog/east_bonds.gd": "bdb8cff43523ec14951fdfb1688a8d2fe328915b8bd63e2bbc51ec9f9b796b9e",
+  "voyage-catalog/east_inquiries.gd": "8e1006101bcb59f059daee5f184b5fcdd5e61e78c1eec6025248b5c0f979179b",
+  "voyage-catalog/east_visits.gd": "d21b75326b882f75d2d94926867a594d7be7f4faf0442558a606e8d936ec45de",
+  "voyage-catalog/east_return.gd": "c3cda71f6de128aedc3b462662e0acb11bb5225eaa55006857689cb08e452174",
+  "voyage-catalog/east_armada.gd": "5776c94dc340838ce55c4c0f54cde24dffbc48d89653a98dae06ad21ad66ce3d",
+  "voyage-catalog/east_pursuit.gd": "b92d416ecb69d37447f1384c7367f0773be436912439a8ced23fcb537ed4b8b2",
+  "voyage-catalog/east_fieldwork.gd": "2bce11214b8e022029ae8b5bb98d76f69bb8cfb91a933b61388f08e429eb255c",
+  "voyage-catalog/east_conflict.gd": "88b340e6d083d27c66297973608fb9e76dcbcff6fcc168aa69b6594cecc44c97",
+  "voyage-catalog/east_stage.gd": "71580fb32e75faceebb597648fe95b50fee09270029e0760a56ef88a6c7866ab",
+  "voyage-catalog/east_isthmus.gd": "d11d68f0f0c97d0a6f51d4c093ca12eeb2c5c9a0d56914fc5e4436ba2fd268b3",
+  "voyage-catalog/east_waters.gd": "3dc7b6584fe890e277c8837953a052408ebba6b632507ab78eca0fbf5e85d169",
+  "voyage-catalog/east_channel.gd": "32b60ebd80b2c72d349d8c075f81a074cca78546138d912abd0692c6195bd6d1",
+  "voyage-catalog/epilogue_view.gd": "dcd095136c9718f6b2b167b272c7032bc8b8bc46a49093dd5ab9fa0902c28bd6",
+  "voyage-catalog/captain_profiles.gd": "6412a22eb8242f7ecdb8d84f90091e3c763c8e3063cda4a646d0a08fddd60032"
+}

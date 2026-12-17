@@ -1,13 +1,22 @@
 extends RefCounted
 
-const CAPITALS := {0:0, 1:1, 2:2, 8:4, 29:3, 33:5}
-const COUNTRY_NAMES := ["葡萄牙","西班牙","奥斯曼","英格兰","意大利","荷兰"]
+const Registry = preload("res://overseas_registry.gd")
+const MING := 7
+const JAPAN := 8
+const COUNTRY_IDS := [0,1,2,3,4,5,MING,JAPAN]
+const COUNTRY_NAMES := ["葡萄牙","西班牙","奥斯曼","英格兰","意大利","荷兰","海盗旗","大明","日本"]
+const COUNTRY_FLAGS := ["pt","es","ot","en","it","nl","pirate","ming","jp"]
+const CAPITALS := {0:0, 1:1, 2:2, 8:4, 29:3, 33:5, 136:MING, 98:JAPAN}
 const MAX_RANK := 9
 const Discovery := preload("res://adventure_fame.gd")
 
 var rank := 0
 var invitation := -1
 var commission: Dictionary = {}
+
+
+static func country_name(nation: int) -> String:
+	return COUNTRY_NAMES[nation] if nation in range(COUNTRY_NAMES.size()) else "未登记"
 
 
 static func issuer_at(port: int) -> int:
@@ -63,7 +72,7 @@ func begin_commission(issuer: int, nation: int, fame: Dictionary, allied_ports: 
 		if prefer_alliance and allied_ports<=97:
 			commission={"kind":"alliance","nation":issuer,"target":allied_ports+2,"good":-1}
 		else:
-			if good<0 or good>=46:return false
+			if good<0 or good>=Registry.markets.data.names.size():return false
 			commission={"kind":"cargo","nation":issuer,"target":int(objective.get("cargo_units",10+rank*5)),"good":good}
 	else:
 		commission={"kind":category,"nation":issuer,"target":mini(50000,current_fame+100*(rank+1)),"good":-1}
@@ -137,22 +146,22 @@ func restore(data: Dictionary) -> bool:
 	var title: Variant=data.get("rank",0)
 	var notice: Variant=data.get("invitation",-1)
 	var pending: Variant=data.get("commission",{})
-	if not _integer_between(title,0,MAX_RANK) or not _integer_between(notice,-1,5) or not pending is Dictionary:
+	if not _integer_between(title,0,MAX_RANK) or not (notice == -1 or _valid_nation_value(notice)) or not pending is Dictionary:
 		return false
 	if not pending.is_empty():
-		if pending.get("kind") not in ["alliance","cargo","adventure","piracy","discovery","naval","letter","treaty","treasure"] or not _integer_between(pending.get("nation"),0,5):
+		if pending.get("kind") not in ["alliance","cargo","adventure","piracy","discovery","naval","letter","treaty","treasure"] or not _valid_nation_value(pending.get("nation")):
 			return false
-		if not _integer_between(pending.get("target"),1,50000) or not _integer_between(pending.get("good"),-1,45):
+		if not _integer_between(pending.get("target"),1,50000) or not _integer_between(pending.get("good"),-1,Registry.markets.data.names.size()-1):
 			return false
 		if (pending.kind=="cargo")!=(int(pending.good)>=0) or int(title)>=MAX_RANK or int(notice)!=-1:
 			return false
-		if pending.kind=="naval" and (not _integer_between(pending.get("adversary"),0,5) or pending.adversary==pending.nation or pending.target!=1 or not _integer_between(pending.get("victories"),0,1)):
+		if pending.kind=="naval" and (not _valid_nation_value(pending.get("adversary")) or pending.adversary==pending.nation or pending.target!=1 or not _integer_between(pending.get("victories"),0,1)):
 			return false
 		if pending.kind=="treasure" and (not _integer_between(pending.get("treasure"),90,96) or not _integer_between(pending.get("guild"),0,99) or not _integer_between(pending.get("seller"),79,118) or not _integer_between(pending.get("phase"),0,5)):
 			return false
-		if pending.kind in ["letter","treaty"] and (int(title)==0 or not _integer_between(pending.get("adversary"),0,5) or pending.adversary==pending.nation or pending.target!=1 or not pending.get("delivered") is bool):
+		if pending.kind in ["letter","treaty"] and (int(title)==0 or not _valid_nation_value(pending.get("adversary")) or pending.adversary==pending.nation or pending.target!=1 or not pending.get("delivered") is bool):
 			return false
-		if pending.has("finding_id") and (pending.kind != "discovery" or not _integer_between(pending.finding_id, Discovery.FIRST_VILLAGE_ID, Discovery.FIRST_VILLAGE_ID + Discovery.VILLAGES.data.size() - 1)):
+		if pending.has("finding_id") and (pending.kind != "discovery" or not _integer_between(pending.finding_id, Discovery.FIRST_VILLAGE_ID, 9999) or not Discovery.village_exists(int(pending.finding_id))):
 			return false
 	rank=int(title)
 	invitation=int(notice)
@@ -161,7 +170,11 @@ func restore(data: Dictionary) -> bool:
 
 
 static func _nation_valid(nation: int) -> bool:
-	return nation>=0 and nation<COUNTRY_NAMES.size()
+	return nation in COUNTRY_IDS
+
+
+static func _valid_nation_value(value: Variant) -> bool:
+	return _integer_between(value,0,JAPAN) and _nation_valid(int(value))
 
 
 static func _integer_between(value: Variant, lower: int, upper: int) -> bool:

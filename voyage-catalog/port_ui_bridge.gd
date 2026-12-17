@@ -12,15 +12,12 @@ const LISBON_SQUARE_SPAWN := Vector2i(20, 13)
 const SUPPLY_SCALE := 10
 const Outfitter := preload("res://outfitter.gd")
 const Court := preload("res://court.gd")
+const Harbors := preload("res://md_harbors.gd")
+const SANTA_LAYOUT := {"atlas":"panama","tiles":preload("res://data/panama_tiles.json"),"streets":preload("res://data/panama_streets.json")}
 const LisbonDoors := preload("res://data/lisbon_doors.json")
+const GuildTownStyles := preload("res://data/guild_town_styles.json")
 const SpriteBank := preload("res://rpg_stage/actor_sprite_bank.gd")
 const Choreography := preload("res://rpg_stage/opening_choreography.gd")
-const PORT_NAMES := {
-	"lisbon": "里斯本", "seville": "塞维利亚", "bordeaux": "波尔多", "madeira": "马德拉",
-	"massawa": "马萨瓦", "basra": "巴士拉", "istanbul": "伊斯坦布尔", "nagasaki": "长崎",
-	"sakai": "堺", "rio": "里约", "cayenne": "卡宴", "panama": "巴拿马",
-	"pernambuco": "伯南布哥", "ceuta": "休达", "alexandria": "亚历山大",
-}
 
 
 static func facade_id(facility_id: String) -> String:
@@ -42,10 +39,38 @@ static func facility_action(facility_id: String, foreign := false) -> String:
 	return str(LISBON_SLOTS.find_key(slot)) if slot < 11 else ""
 
 
+static var _quays := {}
+
+static func _quay_data() -> Dictionary:
+	if _quays.is_empty():
+		_quays = JSON.parse_string(FileAccess.get_file_as_string("res://data/supply_quays.json"))
+	return _quays
+
+
+static func pier_map(port: int) -> int:
+	var maps: Array = _quay_data().pier_maps
+	return int(maps[port]) if port >= 0 and port < maps.size() else -1
+
+
+static func supply_quay(game) -> Dictionary:
+	if not game.can_name_harbor(): return {}
+	var index := int(_quay_data().ports[game.regional_id - 100])
+	return _quays.maps[index]
+
+
+static func settlement_layout(game) -> Dictionary:
+	if game.foreign_port()!=Harbors.SANTA_TOWN:return {}
+	return {"atlas":SANTA_LAYOUT.atlas,"tiles":preload("res://east_landmarks.gd").settlement_rows(SANTA_LAYOUT.tiles.data),"streets":SANTA_LAYOUT.streets.data}
+
+
 ## Which MD town dataset drives the map for this location.
 static func port_id(game) -> String:
 	var foreign := str(game.foreign_port())
 	return foreign if not foreign.is_empty() else "lisbon"
+
+
+static func town_style(id: String) -> Dictionary:
+	return GuildTownStyles.data.get(id, {})
 
 
 ## Town clock and lighting come from the voyage clock (seville_tick is in
@@ -178,7 +203,12 @@ static func town_cutscene_steps(scene_id: String) -> Array:
 
 ## MD 原版行走图：art/actors/<captain>_{up,down,left,right}.png（16×16，四向）。
 static func walk_poses(game) -> Dictionary:
-	return _directional_poses(str(game.captain_id))
+	var id:=str(game.captain_id)
+	if id not in ["ming","urano"]:return _directional_poses(id)
+	var poses:={}
+	for direction in SpriteBank.DIRECTIONS:
+		poses[direction]=SpriteBank.get_frame(id,direction,-1)
+	return poses
 
 
 static func _directional_poses(actor_id: String) -> Dictionary:
@@ -215,11 +245,8 @@ static func npc_poses() -> Dictionary:
 	return out
 
 
-## Port display name. `game.port_display_name()` only works for foreign towns
-## (it indexes the discovery port table), so the bridge keeps its own table.
 static func port_name(game) -> String:
-	var pid := port_id(game)
-	return str(PORT_NAMES.get(pid, pid))
+	return game._snapshot_port_name()
 
 
 ## The prologue's go_home command is its own scripted admission.
@@ -249,12 +276,12 @@ static func focus_text(game) -> String:
 ## 国别纹章：按港口所属国换（Court.COUNTRY_NAMES 的顺序），中立/无主港留空。
 ## 只有葡萄牙那枚是港口 UI 原带的，其余五枚是按同一规格画的（make_crests.py）。
 const CRESTS := ["crest_portugal", "crest_spain", "crest_ottoman",
-	"crest_england", "crest_italy", "crest_netherlands"]
+	"crest_england", "crest_italy", "crest_netherlands", "", "crest_ming", "crest_japan.svg"]
 
 
 static func port_crest(pstate: Dictionary) -> String:
 	var owner := int(pstate.get("owner", -1))
-	if owner < 0 or owner >= CRESTS.size():
+	if not Court._nation_valid(owner):
 		return ""
 	return CRESTS[owner]
 
@@ -263,12 +290,12 @@ static func port_crest(pstate: Dictionary) -> String:
 ## 中立港（无主）没有关系可言，返回空串。
 static func port_relation(game, pstate: Dictionary) -> String:
 	var owner := int(pstate.get("owner", -1))
-	if owner < 0 or owner >= CRESTS.size():
+	if not Court._nation_valid(owner):
 		return ""
 	if owner == int(game.fleet_flag()):
 		return "本国"
-	if owner == 6:  # 海盗旗
-		return "敌对"
+	if game.merchant_board.World.Wars.fighting(game.merchant_board,game.country_id,owner):
+		return "交战中"
 	var score := int(game.diplomacy.relation(int(game.fleet_flag()), owner))
 	if score >= 80:
 		return "同盟"
@@ -284,14 +311,14 @@ static func port_status(game, pstate: Dictionary) -> String:
 	if str(game.foreign_port()).is_empty():
 		return "本国首都"
 	var owner_id := int(pstate.get("owner", -1))
-	if owner_id >= 0 and owner_id < Court.COUNTRY_NAMES.size():
+	if Court._nation_valid(owner_id):
 		return "%s港口" % str(Court.COUNTRY_NAMES[owner_id])
 	return "外港"
 
 
 ## Spawn the prologue at the manor and an unpositioned Lisbon free-roam visit on the street.
 static func _spawn_cell(game, doors: Dictionary) -> Vector2i:
-	if str(game.foreign_port()).is_empty() and doors.has("home"):
+	if game.location != "regional_pier" and str(game.foreign_port()).is_empty() and doors.has("home"):
 		return doors["home"]["approach_cell"] if game.location == "street" else LISBON_SQUARE_SPAWN
 	if doors.has("pier"):
 		return doors["pier"]["approach_cell"]
@@ -303,8 +330,26 @@ static func _spawn_cell(game, doors: Dictionary) -> Vector2i:
 static func live_state(game, spawn_override := Vector2i(-1, -1)) -> Dictionary:
 	var date: Vector3i = game.calendar_date(int(game._bank_elapsed_days))
 	var pid := port_id(game)
-	var pstate: Dictionary = game.economy.port_state(int(game.current_port_id()))
-	var doors := town_doors(game)
+	var quay := supply_quay(game)
+	var shore := not quay.is_empty()
+	var santa: bool = game.current_port_id()==Harbors.SANTA_BARBARA
+	var supply := shore or santa
+	var pstate: Dictionary = {} if supply else game.economy.port_state(int(game.current_port_id()))
+	var doors := {} if shore else town_doors(game)
+	if shore:
+		pid = "quay_%d" % game.regional_id
+		var pier := Vector2i(quay.approach[0], quay.approach[1])
+		doors.pier = {"rom_slot": 3, "door_cell": pier + Vector2i.UP, "approach_cell": pier,
+			"action_id": "enter_supply_office", "label": "出港所"}
+		if santa:
+			# Keep the entire one-tile wharf open, including old saved positions.
+			doors.home={"rom_slot":7,"door_cell":Vector2i(18,1),"approach_cell":Vector2i(18,2),
+				"action_id":"enter_harbor_town","label":"聚落小径"}
+	elif santa:
+		doors.home={"rom_slot":7,"door_cell":Vector2i(10,25),"approach_cell":Vector2i(10,24),
+			"action_id":"santa_return_shore","label":"返回补给岸"}
+	var door_hours := {"pier":true,"home":true} if shore else facility_open_map(game,doors)
+	if santa:door_hours.home=true
 	var spawn := spawn_override if spawn_override.x >= 0 and spawn_override.y >= 0 else _spawn_cell(game, doors)
 	return {
 		"captain_name": str(game.captain_name),
@@ -314,7 +359,7 @@ static func live_state(game, spawn_override := Vector2i(-1, -1)) -> Dictionary:
 		"day": date.z,
 		"voyage_day": maxi(0, int(game._sea_days) - int(game._departure_day)),
 		"focus": focus_text(game),
-		"facility_open": facility_open_map(game, doors),
+		"facility_open": door_hours,
 		"time_phase": time_phase(game),
 		"lighting_period": lighting_period(int(game.seville_tick)),
 		"clock_tick": int(game.seville_tick),
@@ -334,21 +379,22 @@ static func live_state(game, spawn_override := Vector2i(-1, -1)) -> Dictionary:
 		"doors": doors,
 		"location": str(game.location),
 		"street_conversations": game.street_conversations(),
+		"company_news": [] if supply else game.merchant_realm.local_news(game),
 		"spawn_cell": spawn,
 		"walk_poses": walk_poses(game),
 		"walk_animation": SpriteBank.get_animation(str(game.captain_id)),
 		"captain_portrait": captain_portrait(game),
 		"npc_poses": npc_poses(),
 		"npc_animation": SpriteBank.get_animation("townsfolk"),
-		"items": shop_items(game),
+		"items": [] if supply else shop_items(game),
 		"port": {
 			"id": pid,
 			"name": port_name(game),
-			"status": port_status(game, pstate),
+			"status": "补给港" if supply else port_status(game, pstate),
 			"relation": port_relation(game, pstate),
 			"crest": port_crest(pstate),
 			"commerce": int(pstate.get("commerce", 0)),
 			"industry": int(pstate.get("industry", 0)),
-			"market_index": int(game.market_rates.average_percent(int(game.current_port_id()))),
+			"market_index": 100 if supply else int(game.market_rates.average_percent(int(game.current_port_id()))),
 		},
 	}

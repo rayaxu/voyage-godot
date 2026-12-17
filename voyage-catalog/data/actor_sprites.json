@@ -15,6 +15,24 @@
     }
   },
   "actors": {
+    "ming": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "urano": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "sumi": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "rustem": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "tang": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "ines": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "yuxi": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "xu_dong": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "zhou_ke": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "chen_laowu": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "lin_zhiyuan": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "vargas": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "meihua": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "yangxin": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "shiina": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "magistrate": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "miram": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
+    "guide": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
     "joao": {
       "sheet": "res://art/actors/joao_sheet.png",
       "frame_w": 16,
@@ -647,6 +665,390 @@
         "decoded_offset": "0x0000",
         "capture_scene": "Lord Gilbert during Otto's London palace audience",
         "vram_tile": "0x560"
+      }
+    },
+    "basra_host": {
+      "sheet": "res://art/actors/basra_host_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x159444",
+        "rom_lz_block": "0x1592D0",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Basra tavern bartender",
+        "vram_tile": "0x518"
+      }
+    },
+    "basra_patron": {
+      "sheet": "res://art/actors/basra_patron_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x15F6CA",
+        "rom_lz_block": "0x15EF90",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Basra tavern patron",
+        "vram_tile": "0x548"
+      }
+    },
+    "safa": {
+      "sheet": "res://art/actors/safa_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x162840",
+        "rom_lz_block": "0x1626DC",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Safa meets Joao at the Basra tavern",
+        "vram_tile": "0x7E8"
+      }
+    },
+    "gulf_innkeeper": {
+      "sheet": "res://art/actors/gulf_innkeeper_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x159440",
+        "rom_lz_block": "0x15914C",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Innkeeper at Basra and Istanbul",
+        "vram_tile": "0x518"
+      }
+    },
+    "basra_lodger": {
+      "sheet": "res://art/actors/basra_lodger_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x15F6D6",
+        "rom_lz_block": "0x15F37A",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Basra inn guest",
+        "vram_tile": "0x530"
+      }
+    },
+    "istanbul_lodger": {
+      "sheet": "res://art/actors/istanbul_lodger_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x15F6C6",
+        "rom_lz_block": "0x15EE16",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Istanbul inn guest",
+        "vram_tile": "0x530"
+      }
+    },
+    "istanbul_server": {
+      "sheet": "res://art/actors/istanbul_server_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x1617DE",
+        "rom_lz_block": "0x16144E",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Istanbul tavern server",
+        "vram_tile": "0x530"
+      }
+    },
+    "istanbul_officer": {
+      "sheet": "res://art/actors/istanbul_officer_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x15943C",
+        "rom_lz_block": "0x158FB4",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Istanbul harbor officer",
+        "vram_tile": "0x518"
+      }
+    },
+    "barcelona_host": {
+      "sheet": "res://art/actors/barcelona_host_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x157D26",
+        "rom_lz_block": "0x157BA8",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Barcelona tavern bartender",
+        "vram_tile": "0x518"
+      }
+    },
+    "barcelona_server": {
+      "sheet": "res://art/actors/barcelona_server_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x15E260",
+        "rom_lz_block": "0x15DD0A",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Barcelona tavern server",
+        "vram_tile": "0x530"
+      }
+    },
+    "nagasaki_clerk": {
+      "sheet": "res://art/actors/nagasaki_clerk_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x15A5F8",
+        "rom_lz_block": "0x15A19C",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Nagasaki market and port office",
+        "vram_tile": "0x518"
+      }
+    },
+    "sakai_innkeeper": {
+      "sheet": "res://art/actors/sakai_innkeeper_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x15A5FC",
+        "rom_lz_block": "0x15A314",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Sakai inn",
+        "vram_tile": "0x518"
+      }
+    },
+    "sakai_shipwright": {
+      "sheet": "res://art/actors/sakai_shipwright_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x15A600",
+        "rom_lz_block": "0x15A47E",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Sakai shipyard",
+        "vram_tile": "0x518"
+      }
+    },
+    "cayenne_innkeeper": {
+      "sheet": "res://art/actors/cayenne_innkeeper_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x158ADE",
+        "rom_lz_block": "0x1587D8",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Cayenne inn",
+        "vram_tile": "0x518"
+      }
+    },
+    "cayenne_host": {
+      "sheet": "res://art/actors/cayenne_host_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x158AE2",
+        "rom_lz_block": "0x158982",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Cayenne tavern",
+        "vram_tile": "0x518"
+      }
+    },
+    "cayenne_guest": {
+      "sheet": "res://art/actors/cayenne_guest_sheet.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "dirs": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "idle_col": 0,
+      "walk_cols": [
+        0,
+        1
+      ],
+      "fps": 14.981,
+      "source": {
+        "rom_pointer": "0x15F6D2",
+        "rom_lz_block": "0x15F21E",
+        "decoded_offset": "0x0000",
+        "capture_scene": "Cayenne inn guest and tavern patron",
+        "vram_tile": "0x530"
       }
     }
   }

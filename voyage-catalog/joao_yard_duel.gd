@@ -16,6 +16,11 @@ const CATALINA := {"strength": 92, "fencing": 10, "weapon": 20, "family": 2, "ar
 const HAYREDDIN := {"strength": 93, "fencing": 32, "weapon": 25, "family": 1, "armor": 40}
 const EXCHANGES := 20
 
+# The MD hit flash lasts eight frames and advances the shared generator
+# twice per frame. A blocked blow skips the flash. Keep this independent
+# of rendering speed, including when combat animations are skipped.
+const HIT_RANDOM_DRAWS := 16
+var _advance_hit_rng := true
 var _player: Array = []
 var _opponent: Array = []
 var _opponent_card: Array = []
@@ -111,12 +116,16 @@ func choose(index: int) -> bool:
 	if _score == 0 or _score == 200 or _step == EXCHANGES:
 		_result = _outcome(_score)
 	else:
+		if damage > 0 and _advance_hit_rng:
+			for draw in HIT_RANDOM_DRAWS:
+				_random_below(1)
 		_opponent_card = _choose_enemy_card(not player_attacks)
 	return true
 
 
 func save_state() -> Dictionary:
 	return {
+		"advance_hit_rng": _advance_hit_rng,
 		"player": _player.duplicate(true), "opponent": _opponent.duplicate(true),
 		"opponent_card": _opponent_card.duplicate(),
 		"joao": _joao.duplicate(), "step": _step, "score": _score, "rng": _rng,
@@ -155,10 +164,16 @@ func restore_state(data: Dictionary) -> bool:
 		result = _outcome(score)
 	if data.get("result") != result:
 		return false
-	_player = player.duplicate(true)
-	_opponent = opponent.duplicate(true)
-	_opponent_card = opponent_card.duplicate()
-	_joao = joao.duplicate()
+	# A duel saved before this change must finish on its old card sequence.
+	if not data.get("advance_hit_rng", false) is bool:
+		return false
+	_advance_hit_rng = data.get("advance_hit_rng", false)
+	_player = player.map(func(card): return [int(card[0]), int(card[1])])
+	_opponent = opponent.map(func(card): return [int(card[0]), int(card[1])])
+	_opponent_card = [int(opponent_card[0]), int(opponent_card[1])]
+	_joao = JOAO.duplicate()
+	for key in JOAO:
+		_joao[key] = int(joao[key])
 	_weapon_name = weapon_name
 	_step = step
 	_score = score

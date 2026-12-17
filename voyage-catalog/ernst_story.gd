@@ -37,10 +37,43 @@ var scene_slot := -1
 var paula_intro_reported := false
 var voyage_rng := randi()
 
+# The JP pier scripts choose a conversation before testing fame.
+# The original scene names also identify saves made before variant tracking.
+const PIER_MESSAGES := {
+	"atlas_reputation":[[108,110],[111,114],[115,117]],
+	"atlas_publication":[[123,127],[128,133],[134,138]],
+	"academy":[[151,153],[154,160],[161,166]]
+}
+var pier_variant := -1
+var pier_progress := true
 
-func enter(port: int, slot: int, adventure_fame := 0, map_client_is_mercator := true) -> bool:
+# $5742A..$57484 seeds the story VM at dispatch, including the local tick.
+static func event_seed(date:Vector3i, tick:int, level:int, xp:int) -> int:
+	var signed_xp:=xp-65536 if xp>=32768 else xp
+	return (((date.x-1501)*(date.y-1)*(level+signed_xp)+date.z-1+tick)<<8)&0xffffffff
+
+func _pier_scene(name:String, port:int, slot:int, enough_fame:bool) -> bool:
+	pier_variant=roll(3)
+	pier_progress=enough_fame
+	return open_scene(name,port,slot)
+
+func page_span() -> Array:
+	if pier_variant>=0 and PIER_MESSAGES.has(scene):
+		var msg:=int(PIER_MESSAGES[scene][pier_variant][0])+page
+		return [msg,msg]
+	return StoryPlayer.page_span(STORY_MAP.data["scenes"], scene, page)
+
+static func _length(key:String, variant:int) -> int:
+	if variant<0:return LINES.data[key].size()
+	var span:Array=PIER_MESSAGES[key][variant]
+	return int(span[1])-int(span[0])+1
+
+
+func enter(port: int, slot: int, adventure_fame := 0, map_client_is_mercator := true, dispatch_seed:=-1) -> bool:
 	if port < 0 or port > LAST_JAPANESE_PORT or not scene.is_empty() or slot < 0 or slot > 10:
 		return false
+	if dispatch_seed>=0 and slot==PIER and stage in [WITH_PAULA,ATLAS_REPUTATION,ROYAL_ACADEMY]:
+		voyage_rng=dispatch_seed
 	if port == AMSTERDAM and slot == WORKSHOP:
 		match stage:
 			SEEK_MERCATOR:
@@ -66,14 +99,14 @@ func enter(port: int, slot: int, adventure_fame := 0, map_client_is_mercator := 
 			if port == AMSTERDAM and slot == PIER and adventure_fame >= PAULA_FAME:
 				return open_scene("paula", port, slot)
 		WITH_PAULA:
-			if slot == PIER and port >= FIRST_FAR_PORT and adventure_fame >= ATLAS_FAME:
-				return open_scene("atlas_reputation", port, slot)
+			if slot == PIER and port >= FIRST_FAR_PORT:
+				return _pier_scene("atlas_reputation", port, slot, adventure_fame >= ATLAS_FAME)
 		ATLAS_REPUTATION:
-			if slot == PIER and port >= FIRST_FAR_PORT and adventure_fame >= ACADEMY_FAME and roll(2) == 0:
-				return open_scene("atlas_publication", port, slot)
+			if slot == PIER and port >= FIRST_FAR_PORT and roll(2) == 0:
+				return _pier_scene("atlas_publication", port, slot, adventure_fame >= ACADEMY_FAME)
 		ROYAL_ACADEMY:
-			if slot == PIER and port >= FIRST_FAR_PORT and adventure_fame >= ZIPANG_FAME and roll(2) == 0:
-				return open_scene("academy", port, slot)
+			if slot == PIER and port >= FIRST_FAR_PORT and roll(2) == 0:
+				return _pier_scene("academy", port, slot, adventure_fame >= ZIPANG_FAME)
 		ZIPANG_READY:
 			if slot == PIER and port < FIRST_EAST_ASIAN_PORT:
 				return open_scene("zipang_dream", port, slot)
@@ -81,11 +114,11 @@ func enter(port: int, slot: int, adventure_fame := 0, map_client_is_mercator := 
 			if slot == PIER and port >= FIRST_ASIAN_PORT and port <= CHANG_AN:
 				var hint := "zipang_northeast" if port >= FIRST_EAST_ASIAN_PORT else "zipang_unknown"
 				return open_scene(hint, port, slot)
-		VISIT_ZIPANG:
-			if slot == PIER and port >= FIRST_JAPANESE_PORT:
-				return open_scene("zipang_arrival", port, slot)
-		ASK_PAULA:
-			if port >= FIRST_JAPANESE_PORT and slot not in [PIER, WORKSHOP]:
+		VISIT_ZIPANG, ASK_PAULA:
+			# JP phase 4/2 repeats the pier inquiry even after the first arrival.
+			if slot == PIER and port >= FIRST_EAST_ASIAN_PORT:
+				return open_scene("zipang_arrival" if port >= FIRST_JAPANESE_PORT else "zipang_repeat", port, slot)
+			if stage == ASK_PAULA and port >= FIRST_JAPANESE_PORT and slot not in [PIER, WORKSHOP]:
 				return open_scene("paula_memory", port, slot)
 		ASK_YELLOW_SEA:
 			if port >= FIRST_EAST_ASIAN_PORT and slot != WORKSHOP:
@@ -104,7 +137,7 @@ func advance(action: String) -> String:
 	if action != "ernst_next" or scene.is_empty():
 		return ""
 	page += 1
-	if page < LINES.data[scene].size():
+	if page < _length(scene,pier_variant):
 		return ""
 	var completed := scene
 	var finished_port := scene_port
@@ -113,6 +146,10 @@ func advance(action: String) -> String:
 	page = 0
 	scene_port = -1
 	scene_slot = -1
+	var can_progress:=pier_progress
+	pier_progress=true
+	pier_variant=-1
+	if not can_progress:return ""
 	match completed:
 		"contract":
 			stage = AT_FIRST_PIER
@@ -170,7 +207,7 @@ func is_complete() -> bool:
 func text() -> String:
 	if scene.is_empty():
 		return ""
-	var span := StoryPlayer.page_span(STORY_MAP.data["scenes"], scene, page)
+	var span := page_span()
 	var mapped := StoryPlayer.span_narrative("ernst", span, player_names[0], player_names[1])
 	if not mapped.is_empty():
 		return mapped
@@ -179,7 +216,7 @@ func text() -> String:
 
 ## 当前页对应的消息编号（没接入就返回空串）。
 func script_message_id() -> String:
-	var span := StoryPlayer.page_span(STORY_MAP.data["scenes"], scene, page)
+	var span := page_span()
 	return "" if span.is_empty() else "%04d" % int(span[0])
 
 
@@ -191,7 +228,8 @@ func actions() -> Array[Dictionary]:
 
 func save_state() -> Dictionary:
 	return {"stage": stage, "scene": scene, "page": page, "port": scene_port,
-		"slot": scene_slot, "paula_intro_reported": paula_intro_reported, "voyage_rng": voyage_rng}
+		"slot": scene_slot, "paula_intro_reported": paula_intro_reported, "voyage_rng": voyage_rng,
+		"contract_split":true,"pier_intro":true,"pier_variant":pier_variant,"pier_progress":pier_progress}
 
 
 func restore(data: Variant) -> bool:
@@ -210,10 +248,20 @@ func restore(data: Variant) -> bool:
 		return false
 	if not valid_integer(next_rng, 0, 0xFFFFFFFF):
 		return false
+	var variant:Variant=data.get("pier_variant",-1)
+	var progress:Variant=data.get("pier_progress",true)
+	if not valid_integer(variant,-1,2) or not progress is bool:return false
+	if (variant>=0 and not PIER_MESSAGES.has(next_scene)) or (variant<0 and not progress):return false
+	if next_scene=="contract" and not data.has("contract_split"):
+		if not valid_integer(next_page,0,_length(next_scene,-1)-2):return false
+		if next_page>14:next_page=int(next_page)+1
+	if next_scene == "zipang_arrival" and not data.has("pier_intro"):
+		if not valid_integer(next_page, 0, 3): return false
+		next_page = int(next_page) + 1
 	if next_scene.is_empty():
 		if next_page != 0 or next_port != -1 or next_slot != -1:
 			return false
-	elif not LINES.data.has(next_scene) or not valid_integer(next_page, 0, LINES.data[next_scene].size() - 1):
+	elif not LINES.data.has(next_scene) or not valid_integer(next_page, 0, _length(next_scene,int(variant)) - 1):
 		return false
 	elif not valid_integer(next_port, 0, LAST_JAPANESE_PORT) or not valid_integer(next_slot, 0, 10):
 		return false
@@ -226,6 +274,8 @@ func restore(data: Variant) -> bool:
 	scene_slot = int(next_slot)
 	paula_intro_reported = next_paula
 	voyage_rng = int(next_rng)
+	pier_variant=int(variant)
+	pier_progress=progress
 	return true
 
 
@@ -266,7 +316,9 @@ func valid_scene(name: String, current_stage: int, port: int, slot: int) -> bool
 		"zipang_northeast":
 			return current_stage == SEEK_ZIPANG and port >= FIRST_EAST_ASIAN_PORT and port <= CHANG_AN and slot == PIER
 		"zipang_arrival":
-			return current_stage == VISIT_ZIPANG and port >= FIRST_JAPANESE_PORT and slot == PIER
+			return current_stage in [VISIT_ZIPANG, ASK_PAULA] and port >= FIRST_JAPANESE_PORT and slot == PIER
+		"zipang_repeat":
+			return current_stage in [VISIT_ZIPANG, ASK_PAULA] and port >= FIRST_EAST_ASIAN_PORT and port < FIRST_JAPANESE_PORT and slot == PIER
 		"paula_memory":
 			return current_stage == ASK_PAULA and port >= FIRST_JAPANESE_PORT and slot not in [PIER, WORKSHOP]
 		"yellow_sea_rumor", "yellow_sea_miss":

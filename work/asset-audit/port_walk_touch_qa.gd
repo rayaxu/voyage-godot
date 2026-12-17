@@ -366,7 +366,10 @@ func _test_drawer_input(ui: PortUI) -> void:
 
 
 func _test_pc_mouse(ui: PortUI) -> void:
-	await create_timer(0.27).timeout
+	# The touch guard uses a monotonic clock, independent of game delta.
+	var ready_at := Time.get_ticks_msec() + PortUI.TOUCH_MOUSE_GUARD_MS
+	while Time.get_ticks_msec() < ready_at:
+		await process_frame
 	_place_player(ui, WALK_START)
 	var point := _at_cell(ui, WALK_START)
 	_mouse_button(point, true, 0)

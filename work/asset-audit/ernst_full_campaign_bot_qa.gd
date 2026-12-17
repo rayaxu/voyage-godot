@@ -159,9 +159,10 @@ func _opening() -> bool:
 			"Ernst must play the opening street dialogue."):
 		return false
 	_mark("Title → Ernst → default name confirmed → Amsterdam street")
-	if not await _speed_up() or not await _story_visit(1, Ernst.SEEK_MERCATOR):
+	if not _expect(view.game.ernst.scene=="contract","Amsterdam street must lead directly to Mercator.") or not await _drain_story():
 		return false
-	if not await _story_visit(7, Ernst.AT_FIRST_PIER):
+	if not await _speed_up():return false
+	if not _expect(view.game.ernst.stage==Ernst.AT_FIRST_PIER,"The contract must open the pier."):
 		return false
 	var game := view.game
 	if not _expect(game.chart.trained and game.chart.client == AMSTERDAM and game._ship
@@ -334,7 +335,11 @@ func _talk_to_npc(id: String) -> bool:
 
 
 func _guild_action(id: String) -> bool:
-	return await _press_named(view._interior, "GuildJobsTile") and await _press_action(id, view._port_popup)
+	if not await _press_named(view._interior, "GuildJobsTile") or not await _press_action(id, view._port_popup):
+		return false
+	if id.begins_with("guild_job_list_") or id == "guild_job_start":
+		return await _press_named(view._port_popup, "GuildJobAccept")
+	return true
 
 
 func _stock_storm_oil() -> bool:
@@ -467,7 +472,7 @@ func _start_nearby_debt() -> bool:
 		if port >= 0 and _has_action("guild_job_start"):
 			var distance := route_finder._find_route(berth, Vector2i(Game.Harbors.berth(port))).size()
 			if port == VENICE or (distance > 0 and distance <= (165 if visit < 8 else 250)):
-				return await _press_action("guild_job_start")
+				return await _press_action("guild_job_start") and await _press_named(view._port_popup, "GuildJobAccept")
 		if not await _leave() or not await _sleep(8):
 			return false
 	return _expect(false, "The bank offered no debt collection within a practical round trip.")

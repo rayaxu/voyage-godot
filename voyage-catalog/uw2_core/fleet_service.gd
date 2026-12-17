@@ -1,5 +1,6 @@
 class_name UW2FleetService
 extends RefCounted
+const Regional = preload("res://regional_ships.gd")
 
 const State := preload("res://uw2_core/world_state.gd")
 const Catalog := preload("res://uw2_core/catalog.gd")
@@ -225,17 +226,17 @@ static func quote_refit(state: State, port_id: int, ship_id: String, service: St
 		"rig":
 			var model := ship_model(ship.model_id)
 			var native_index: int = model.native_index
-			var fitting: Dictionary = Catalog.WEATHER.data.fittings[native_index]
-			if not RIGS.has(detail) or native_index >= 18 or detail == ship.rig:
+			var fitting: Dictionary = Regional.fittings(ship.model_id) if native_index<0 else Catalog.WEATHER.data.fittings[native_index]
+			if not RIGS.has(detail) or native_index >= 18 or fitting.get("oared",false) or detail == ship.rig:
 				return {}
 			if detail != "original" and int(RIGS[detail]) == int(fitting.wind_class):
 				return {}
 			quote = {"price": int(model.base_price_unit), "rig": detail}
 		"repair":
-			var damage := maxi(int(ship.hull_max) - int(ship.hull), maxi(ship.rudder_wear, ship.propulsion_wear))
-			if damage == 0:
+			var price := LegacyYard.repair_price(int(ship.hull_max) - int(ship.hull), ship.rudder_wear, ship.propulsion_wear)
+			if price == 0:
 				return {}
-			quote = {"price": damage * LegacyYard.REPAIR_PRICE, "hull": ship.hull_max, "rudder_wear": 0, "propulsion_wear": 0}
+			quote = {"price": price, "hull": ship.hull_max, "rudder_wear": 0, "propulsion_wear": 0}
 		"rename":
 			var name := detail.strip_edges()
 			if name.is_empty() or not _valid_name(detail) or name == ship.name:

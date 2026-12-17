@@ -1,0 +1,789 @@
+FROM_TITLE urano 浦野新八郎
+urano 0.16 port_131 131 port [240, 240, 20, 100] 2200 0.0 START
+PLAY urano_m0 一　半条船
+urano 0.16 port_131 131 port [240, 240, 20, 100] 2200 1.0 STAGE m0
+urano 0.16 port_131 131 port [240, 240, 20, 100] 2200 1.0 WALK (17, 24) to (12, 15) 博多 · 交易所
+urano 0.16 port_131_room 131 port [240, 240, 20, 100] 2200 1.0 ARRIVED slot 0
+urano 0.16 port_131_room 131 port [240, 240, 20, 100] 2200 1.0 INTENT [48, 18]
+urano 0.16 port_131_room 131 port [240, 240, 20, 100] 2200 1.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 0.16 port_131_room 131 port [240, 240, 20, 100] 2200 1.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 0.16 port_131_room 131 port [240, 240, 20, 100] 2200 1.0 CYCLE ["生姜　22", "茶　24", "鱼肉　12", "麻布　28", "珍珠　72", "美术品　145", "陶瓷器　36", "博多纹织　93", "返回柜台"]
+urano 0.16 port_131_room 131 port [240, 240, 20, 100] 2200 1.0 BARGAIN ["博多纹织", 93, 92, 88, 18]
+urano 0.16 port_131_room 131 port [240, 240, 20, 100] 616 1.0 COUNTER_PAID 博多纹织 18 x 88 = 1584
+urano 0.16 port_131_room 131 port [240, 240, 20, 100] 616 1.0 BUY 18 博多纹织 cost 1584 expected +468
+urano 0.16 port_131_room 131 port [240, 240, 20, 100] 616 1.0 BACK 2 port_131_room
+urano 0.17 port_131 131 port [240, 240, 20, 100] 616 1.0 WALK (12, 15) to (17, 24) 博多 · 出港所
+urano 0.17 port_131_room 131 port [240, 240, 20, 100] 616 1.0 ARRIVED slot 3
+urano 0.17 port_131_room 131 port [240, 240, 20, 100] 616 1.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 0.17 port_131_room 131 port [240, 240, 20, 100] 616 1.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 0.17 port_131_room 131 port [310, 310, 20, 100] 476 1.0 STORES [7, 7, 140]
+urano 0.17 port_131_room 131 port [310, 310, 20, 100] 476 1.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 0.17 port_131_room 131 port [310, 310, 20, 100] 476 1.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 0.19 sea 0 (964.0, 392.0) [289, 289, 20, 100] 476 1.0 DEPART 131 to 130 MD true stores 140
+urano 0.19 sea 0 (964.0, 392.0) [289, 289, 20, 100] 476 1.0 ROUTE 112 to (904.0, 444.0)
+urano 0.20 sea 0 (963.3333, 392.0) [289, 289, 20, 100] 476 1.0 NOTICE SightingReport 继续
+urano 0.21 sea 0 (962.6667, 392.0) [289, 289, 20, 92] 476 1.0 NOTICE StormHit 使用圣香油（余 1 瓶）
+urano 0.43 sea 0 (953.45, 397.3333) [289, 289, 20, 92] 476 1.0 NOTICE SightingReport 继续
+urano 2.05 sea 0 (953.45, 435.0333) [247, 247, 20, 92] 476 1.0 NOTICE SightingReport 继续
+urano 3.41 sea 0 (909.3167, 444.5333) [226, 226, 20, 92] 476 1.0 NOTICE SightingReport 继续
+urano 4.03 sea 0 (904.55, 444.5333) [205, 205, 20, 92] 476 1.0 NOTICE PortDockConfirm 停靠
+urano 4.04 port_130 130 port [205, 205, 20, 92] 476 1.0 DOCK 130 frames 1410 ticks 177
+urano 4.04 port_130 130 port [205, 205, 20, 92] 476 1.0 WALK (12, 23) to (8, 17) 福州 · 交易所
+urano 4.04 port_130 130 port [205, 205, 20, 92] 476 1.0 WALK (8, 17) to (8, 17) 福州 · 交易所
+urano 4.04 port_130 130 port [205, 205, 20, 92] 476 1.0 WAIT 0 until 200
+urano 4.08 port_130_room 130 port [205, 205, 20, 92] 476 1.0 ARRIVED slot 0
+urano 4.08 port_130_room 130 port [205, 205, 20, 92] 476 1.0 DECIDE m1 0 抛下压舱的旧货救人
+PLAY urano_m1 一　半条船
+urano 4.08 port_130_room 130 port [205, 205, 20, 92] 476 2.0 STAGE m1
+urano 4.10 port_130 130 port [205, 205, 20, 92] 476 2.0 DECIDE m2 1 只交船契
+PLAY urano_m2 二　空舱有声
+urano 4.10 port_130 130 port [205, 205, 20, 92] 476 3.0 STAGE m2
+urano 4.10 port_130 130 port [205, 205, 20, 92] 476 3.0 WALK (8, 17) to (8, 17) 福州 · 交易所
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 476 3.0 ARRIVED slot 0
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 476 3.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 476 3.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 2528 3.0 RECEIVED 博多纹织 18 x 114 = 2052
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 2528 3.0 SOLD 18 units 2052 gold
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 2528 3.0 INTENT [47, 15]
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 2528 3.0 STEP IN [true, true, true, (11.0, 7.0), "up"]
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 2528 3.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 2528 3.0 BARGAIN ["琉球转口苏木", 130, 128, 123, 15]
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 683 3.0 COUNTER_PAID 琉球转口苏木 15 x 123 = 1845
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 683 3.0 BUY 15 琉球转口苏木 cost 1845 expected +750
+urano 4.10 port_130_room 130 port [205, 205, 20, 92] 683 3.0 BACK 2 port_130_room
+urano 4.13 port_130 130 port [205, 205, 20, 92] 683 3.0 WALK (8, 17) to (12, 23) 福州 · 出港所
+urano 4.13 port_130_room 130 port [205, 205, 20, 92] 683 3.0 ARRIVED slot 3
+urano 4.13 port_130_room 130 port [205, 205, 20, 92] 683 3.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 4.13 port_130_room 130 port [205, 205, 20, 92] 683 3.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 4.13 port_130_room 130 port [325, 325, 20, 92] 455 3.0 STORES [12, 12, 228]
+urano 4.13 port_130_room 130 port [325, 325, 20, 92] 455 3.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 4.13 port_130_room 130 port [325, 325, 20, 92] 455 3.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 4.15 sea 0 (904.55, 444.5333) [304, 304, 20, 92] 455 3.0 DEPART 130 to 94 MD true stores 228
+urano 4.15 sea 0 (904.55, 444.5333) [304, 304, 20, 92] 455 3.0 ROUTE 18 to (896.0, 454.0)
+urano 4.30 sea 0 (904.55, 451.15) [304, 304, 20, 92] 455 3.0 NOTICE SightingReport 继续
+urano 4.46 sea 0 (899.9167, 454.3) [304, 304, 20, 92] 455 3.0 NOTICE SightingReport 继续
+urano 5.04 sea 0 (896.6334, 454.3) [283, 283, 20, 92] 455 3.0 NOTICE PortDockConfirm 停靠
+urano 5.05 port_94 94 port [283, 283, 20, 92] 455 3.0 DOCK 94 frames 298 ticks 38
+urano 5.05 port_94 94 port [283, 283, 20, 92] 455 3.0 WALK (24, 23) to (16, 21) 泉州 · 交易所
+urano 5.05 port_94 94 port [283, 283, 20, 92] 455 3.0 WAIT 0 until 248
+urano 5.08 port_94_room 94 port [283, 283, 20, 92] 455 3.0 ARRIVED slot 0
+urano 5.08 port_94_room 94 port [283, 283, 20, 92] 455 3.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 5.08 port_94_room 94 port [283, 283, 20, 92] 455 3.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 5.08 port_94_room 94 port [283, 283, 20, 92] 3050 3.0 RECEIVED 琉球转口苏木 15 x 173 = 2595
+urano 5.08 port_94_room 94 port [283, 283, 20, 92] 3050 3.0 SOLD 15 units 2595 gold
+urano 5.08 port_94_room 94 port [283, 283, 20, 92] 3050 3.0 BACK 2 port_94_room
+urano 5.10 port_94 94 port [283, 283, 20, 92] 3050 3.0 WALK (16, 21) to (19, 14) 泉州 · 道具店
+urano 5.10 port_94 94 port [283, 283, 20, 92] 3050 3.0 WAIT 9 until 256
+urano 5.16 port_94_room 94 port [283, 283, 20, 92] 3050 3.0 ARRIVED slot 9
+urano 5.16 port_94_room 94 port [283, 283, 20, 92] 3050 3.0 STEP IN [true, false, false, (7.0, 10.0), "up"]
+urano 5.16 port_94_room 94 port [283, 283, 20, 92] 3050 3.0 DESK [true, true, true, (7.0, 7.0), "up"]
+urano 5.16 port_94_room 94 port [283, 283, 20, 92] 2050 3.0 OUTFIT ["圣香油", 1000, 1]
+urano 5.18 port_94 94 port [283, 283, 20, 92] 2050 3.0 WALK (19, 14) to (16, 21) 泉州 · 交易所
+urano 5.18 port_94_room 94 port [283, 283, 20, 92] 2050 3.0 ARRIVED slot 0
+urano 5.18 port_94_room 94 port [283, 283, 20, 92] 2050 3.0 INTENT [17, 24]
+urano 5.18 port_94_room 94 port [283, 283, 20, 92] 2050 3.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 5.18 port_94_room 94 port [283, 283, 20, 92] 2050 3.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 5.18 port_94_room 94 port [283, 283, 20, 92] 1378 3.0 COUNTER_PAID 生丝 24 x 28 = 672
+urano 5.18 port_94_room 94 port [283, 283, 20, 92] 1378 3.0 BUY 24 生丝 cost 672 expected +456
+urano 5.18 port_94_room 94 port [283, 283, 20, 92] 1378 3.0 BACK 2 port_94_room
+urano 5.21 port_94 94 port [283, 283, 20, 92] 1378 3.0 WALK (16, 21) to (24, 23) 泉州 · 出港所
+urano 5.21 port_94_room 94 port [283, 283, 20, 92] 1378 3.0 ARRIVED slot 3
+urano 5.21 port_94_room 94 port [283, 283, 20, 92] 1378 3.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 5.21 port_94_room 94 port [283, 283, 20, 92] 1378 3.0 DESK [true, true, true, (7.0, 5.0), "up"]
+urano 5.24 sea 0 (896.6334, 454.3) [262, 262, 20, 92] 1378 3.0 DEPART 94 to 99 MD true stores 0
+urano 5.24 sea 0 (896.6334, 454.3) [262, 262, 20, 92] 1378 3.0 ROUTE 110 to (954.0, 402.0)
+urano 7.10 sea 0 (912.4833, 431.7833) [220, 220, 20, 92] 1378 3.0 NOTICE SightingReport 继续
+urano 8.04 sea 0 (914.2833, 415.5833) [199, 199, 20, 92] 1378 3.0 NOTICE SightingReport 继续
+urano 10.02 sea 0 (954.25, 402.9) [157, 157, 20, 92] 1378 3.0 NOTICE PortDockConfirm 停靠
+urano 10.03 nagasaki 99 port [157, 157, 20, 92] 1378 3.0 DOCK 99 frames 1746 ticks 219
+PLAY urano_m3 二　空舱有声
+urano 10.03 nagasaki 99 port [157, 157, 20, 92] 1378 4.0 STAGE m3
+urano 10.03 nagasaki 99 port [157, 157, 20, 92] 1378 4.0 WALK (4, 17) to (11, 16) 长崎 · 交易所
+urano 10.03 nagasaki 99 port [157, 157, 20, 92] 1378 4.0 WAIT 0 until 488
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 1378 4.0 ARRIVED slot 0
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 1378 4.0 STEP IN [true, false, false, (7.0, 10.0), "up"]
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 1378 4.0 DESK [true, true, true, (3.0, 7.0), "up"]
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 2506 4.0 RECEIVED 生丝 24 x 47 = 1128
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 2506 4.0 SOLD 24 units 1128 gold
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 2506 4.0 INTENT [32, 42]
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 2506 4.0 STEP IN [true, true, true, (3.0, 7.0), "up"]
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 2506 4.0 DESK [true, true, true, (3.0, 7.0), "up"]
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 2506 4.0 CYCLE ["生姜　22", "茶　24", "鱼肉　12", "麻布　28", "珍珠　72", "白银　42", "返回柜台"]
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 2506 4.0 BARGAIN ["白银", 42, 41, 39, 42]
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 868 4.0 COUNTER_PAID 白银 42 x 39 = 1638
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 868 4.0 BUY 42 白银 cost 1638 expected +6342
+urano 10.08 nagasaki_room 99 port [157, 157, 20, 92] 868 4.0 BACK 2 nagasaki_room
+urano 10.11 nagasaki 99 port [157, 157, 20, 92] 868 4.0 WALK (11, 16) to (4, 17) 长崎 · 出港所
+urano 10.11 nagasaki_room 99 port [157, 157, 20, 92] 868 4.0 ARRIVED slot 3
+urano 10.11 nagasaki_room 99 port [157, 157, 20, 92] 868 4.0 STEP IN [true, false, false, (6.0, 12.0), "up"]
+urano 10.11 nagasaki_room 99 port [157, 157, 20, 92] 868 4.0 DESK [true, true, true, (7.0, 8.0), "up"]
+urano 10.11 nagasaki_room 99 port [197, 197, 20, 92] 788 4.0 STORES [4, 4, 80]
+urano 10.11 nagasaki_room 99 port [197, 197, 20, 92] 788 4.0 STEP IN [true, true, true, (7.0, 8.0), "up"]
+urano 10.11 nagasaki_room 99 port [197, 197, 20, 92] 788 4.0 DESK [true, true, true, (7.0, 8.0), "up"]
+urano 10.12 sea 0 (954.25, 402.9) [176, 176, 20, 92] 788 4.0 DEPART 99 to 94 MD true stores 80
+urano 10.12 sea 0 (954.25, 402.9) [176, 176, 20, 92] 788 4.0 ROUTE 110 to (896.0, 454.0)
+urano 12.08 sea 0 (947.65, 453.3167) [134, 134, 20, 84] 788 4.0 NOTICE StormHit 使用圣香油（余 1 瓶）
+urano 14.12 sea 0 (896.5833, 454.35) [92, 92, 20, 84] 788 4.0 NOTICE PortDockConfirm 停靠
+urano 14.13 port_94 94 port [92, 92, 20, 84] 788 4.0 DOCK 94 frames 1539 ticks 193
+urano 14.13 port_94 94 port [92, 92, 20, 84] 788 4.0 WALK (24, 23) to (16, 21) 泉州 · 交易所
+urano 14.13 port_94_room 94 port [92, 92, 20, 84] 788 4.0 ARRIVED slot 0
+urano 14.13 port_94_room 94 port [92, 92, 20, 84] 788 4.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 14.13 port_94_room 94 port [92, 92, 20, 84] 788 4.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 14.13 port_94_room 94 port [92, 92, 20, 84] 8768 4.0 RECEIVED 白银 42 x 190 = 7980
+urano 14.13 port_94_room 94 port [92, 92, 20, 84] 8768 4.0 SOLD 42 units 7980 gold
+urano 14.13 port_94_room 94 port [92, 92, 20, 84] 8768 4.0 BACK 2 port_94_room
+urano 14.14 port_94 94 port [92, 92, 20, 84] 8768 4.0 WALK (16, 21) to (19, 14) 泉州 · 道具店
+urano 14.14 port_94 94 port [92, 92, 20, 84] 8768 4.0 WAIT 9 until 688
+urano 14.16 port_94_room 94 port [92, 92, 20, 84] 8768 4.0 ARRIVED slot 9
+urano 14.16 port_94_room 94 port [92, 92, 20, 84] 8768 4.0 STEP IN [true, false, false, (7.0, 10.0), "up"]
+urano 14.16 port_94_room 94 port [92, 92, 20, 84] 8768 4.0 DESK [true, true, true, (7.0, 7.0), "up"]
+urano 14.16 port_94_room 94 port [92, 92, 20, 84] 7768 4.0 OUTFIT ["圣香油", 1000, 1]
+urano 14.16 port_94_room 94 port [92, 92, 20, 84] 6768 4.0 OUTFIT ["圣香油", 1000, 2]
+urano 14.16 port_94_room 94 port [92, 92, 20, 84] 5768 4.0 OUTFIT ["圣香油", 1000, 3]
+urano 14.16 port_94_room 94 port [92, 92, 20, 84] 4768 4.0 OUTFIT ["圣香油", 1000, 4]
+urano 14.16 port_94_room 94 port [92, 92, 20, 84] 3768 4.0 OUTFIT ["圣香油", 1000, 5]
+urano 14.18 port_94 94 port [92, 92, 20, 84] 3768 4.0 WALK (19, 14) to (16, 21) 泉州 · 交易所
+urano 14.18 port_94_room 94 port [92, 92, 20, 84] 3768 4.0 ARRIVED slot 0
+urano 14.18 port_94_room 94 port [92, 92, 20, 84] 3768 4.0 INTENT [17, 42]
+urano 14.18 port_94_room 94 port [92, 92, 20, 84] 3768 4.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 14.18 port_94_room 94 port [92, 92, 20, 84] 3768 4.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 14.18 port_94_room 94 port [92, 92, 20, 84] 2592 4.0 COUNTER_PAID 生丝 42 x 28 = 1176
+urano 14.18 port_94_room 94 port [92, 92, 20, 84] 2592 4.0 BUY 42 生丝 cost 1176 expected +798
+urano 14.18 port_94_room 94 port [92, 92, 20, 84] 2592 4.0 BACK 2 port_94_room
+urano 14.20 port_94 94 port [92, 92, 20, 84] 2592 4.0 WALK (16, 21) to (24, 23) 泉州 · 出港所
+urano 14.20 port_94_room 94 port [92, 92, 20, 84] 2592 4.0 ARRIVED slot 3
+urano 14.20 port_94_room 94 port [92, 92, 20, 84] 2592 4.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 14.20 port_94_room 94 port [92, 92, 20, 84] 2592 4.0 DESK [true, true, true, (7.0, 5.0), "up"]
+urano 14.20 port_94_room 94 port [192, 192, 20, 84] 2402 4.0 STORES [10, 10, 190]
+urano 14.20 port_94_room 94 port [192, 192, 20, 84] 2402 4.0 STEP IN [true, true, true, (7.0, 5.0), "up"]
+urano 14.20 port_94_room 94 port [192, 192, 20, 84] 2402 4.0 DESK [true, true, true, (7.0, 5.0), "up"]
+urano 14.22 sea 0 (896.5833, 454.35) [171, 171, 20, 84] 2402 4.0 DEPART 94 to 99 MD true stores 190
+urano 14.22 sea 0 (896.5833, 454.35) [171, 171, 20, 84] 2402 4.0 ROUTE 110 to (954.0, 402.0)
+urano 19.13 sea 0 (953.6334, 402.3667) [66, 66, 20, 84] 2402 4.0 NOTICE PortDockConfirm 停靠
+urano 19.14 nagasaki 99 port [66, 66, 20, 84] 2402 4.0 DOCK 99 frames 1852 ticks 232
+urano 19.14 nagasaki 99 port [66, 66, 20, 84] 2402 4.0 WALK (4, 17) to (11, 16) 长崎 · 交易所
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 2402 4.0 ARRIVED slot 0
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 2402 4.0 STEP IN [true, false, false, (7.0, 10.0), "up"]
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 2402 4.0 DESK [true, true, true, (3.0, 7.0), "up"]
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 4376 4.0 RECEIVED 生丝 42 x 47 = 1974
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 4376 4.0 SOLD 42 units 1974 gold
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 4376 4.0 INTENT [32, 42]
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 4376 4.0 STEP IN [true, true, true, (3.0, 7.0), "up"]
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 4376 4.0 DESK [true, true, true, (3.0, 7.0), "up"]
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 4376 4.0 CYCLE ["生姜　22", "茶　22", "鱼肉　10", "麻布　28", "珍珠　69", "白银　39", "返回柜台"]
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 2738 4.0 COUNTER_PAID 白银 42 x 39 = 1638
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 2738 4.0 BUY 42 白银 cost 1638 expected +5754
+urano 19.14 nagasaki_room 99 port [66, 66, 20, 84] 2738 4.0 BACK 2 nagasaki_room
+urano 19.15 nagasaki 99 port [66, 66, 20, 84] 2738 4.0 WALK (11, 16) to (4, 17) 长崎 · 出港所
+urano 19.15 nagasaki_room 99 port [66, 66, 20, 84] 2738 4.0 ARRIVED slot 3
+urano 19.15 nagasaki_room 99 port [66, 66, 20, 84] 2738 4.0 STEP IN [true, false, false, (6.0, 12.0), "up"]
+urano 19.15 nagasaki_room 99 port [66, 66, 20, 84] 2738 4.0 DESK [true, true, true, (7.0, 8.0), "up"]
+urano 19.15 nagasaki_room 99 port [196, 196, 20, 84] 2491 4.0 STORES [13, 13, 247]
+urano 19.15 nagasaki_room 99 port [196, 196, 20, 84] 2491 4.0 STEP IN [true, true, true, (7.0, 8.0), "up"]
+urano 19.15 nagasaki_room 99 port [196, 196, 20, 84] 2491 4.0 DESK [true, true, true, (7.0, 8.0), "up"]
+urano 19.18 sea 0 (954.0, 402.0) [175, 175, 20, 84] 2491 4.0 DEPART 99 to 94 MD true stores 247
+urano 19.18 sea 0 (954.0, 402.0) [175, 175, 20, 84] 2491 4.0 ROUTE 110 to (896.0, 454.0)
+urano 23.19 sea 0 (896.95, 454.1167) [91, 91, 20, 84] 2491 4.0 NOTICE PortDockConfirm 停靠
+urano 23.20 port_94 94 port [91, 91, 20, 84] 2491 4.0 DOCK 94 frames 1540 ticks 194
+urano 23.20 port_94 94 port [91, 91, 20, 84] 2491 4.0 WALK (24, 23) to (16, 21) 泉州 · 交易所
+urano 23.20 port_94_room 94 port [91, 91, 20, 84] 2491 4.0 ARRIVED slot 0
+urano 23.20 port_94_room 94 port [91, 91, 20, 84] 2491 4.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 23.20 port_94_room 94 port [91, 91, 20, 84] 2491 4.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 23.20 port_94_room 94 port [91, 91, 20, 84] 9883 4.0 RECEIVED 白银 42 x 176 = 7392
+urano 23.20 port_94_room 94 port [91, 91, 20, 84] 9883 4.0 SOLD 42 units 7392 gold
+urano 23.20 port_94_room 94 port [91, 91, 20, 84] 9883 4.0 INTENT [17, 42]
+urano 23.20 port_94_room 94 port [91, 91, 20, 84] 9883 4.0 STEP IN [true, true, true, (11.0, 7.0), "up"]
+urano 23.20 port_94_room 94 port [91, 91, 20, 84] 9883 4.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 23.20 port_94_room 94 port [91, 91, 20, 84] 8623 4.0 COUNTER_PAID 生丝 42 x 30 = 1260
+urano 23.20 port_94_room 94 port [91, 91, 20, 84] 8623 4.0 BUY 42 生丝 cost 1260 expected +672
+urano 23.20 port_94_room 94 port [91, 91, 20, 84] 8623 4.0 BACK 2 port_94_room
+urano 23.22 port_94 94 port [91, 91, 20, 84] 8623 4.0 WALK (16, 21) to (24, 23) 泉州 · 出港所
+urano 23.22 port_94_room 94 port [91, 91, 20, 84] 8623 4.0 ARRIVED slot 3
+urano 23.22 port_94_room 94 port [91, 91, 20, 84] 8623 4.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 23.22 port_94_room 94 port [91, 91, 20, 84] 8623 4.0 DESK [true, true, true, (7.0, 5.0), "up"]
+urano 23.22 port_94_room 94 port [191, 191, 20, 84] 8433 4.0 STORES [10, 10, 190]
+urano 23.22 port_94_room 94 port [191, 191, 20, 84] 8433 4.0 STEP IN [true, true, true, (7.0, 5.0), "up"]
+urano 23.22 port_94_room 94 port [191, 191, 20, 84] 8433 4.0 DESK [true, true, true, (7.0, 5.0), "up"]
+urano 23.25 sea 0 (896.95, 454.1167) [170, 170, 20, 84] 8433 4.0 DEPART 94 to 99 MD true stores 190
+urano 23.25 sea 0 (896.95, 454.1167) [170, 170, 20, 84] 8433 4.0 ROUTE 110 to (954.0, 402.0)
+urano 28.19 sea 0 (953.5167, 402.55) [65, 65, 20, 84] 8433 4.0 NOTICE PortDockConfirm 停靠
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 8433 4.0 DOCK 99 frames 1874 ticks 235
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 8433 4.0 LOG E01_first 海上传闻与行情　长崎商会等你回话 · 三个银号，一只箱子
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 8433 4.0 READ mail_E01_first [1, 60]
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 8433 4.0 MAIL E01_first 三个银号，一只箱子 替船工垫上工钱 · 支付 180 金
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 8253 4.0 ANSWER E01_first 商会已按你的决定登记，约 15 日后可查回信。 已付 180 金。
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 8253 4.0 BACK MerchantVoyageEvents
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 8253 4.0 BACK VoyageLogPanel
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 8253 4.0 BACK VoyageBookPanel
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 8253 4.0 BACK CommandOverlay
+urano 28.20 nagasaki 99 port [65, 65, 20, 84] 8253 4.0 WALK (4, 17) to (11, 16) 长崎 · 交易所
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 8253 4.0 ARRIVED slot 0
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 8253 4.0 STEP IN [true, false, false, (7.0, 10.0), "up"]
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 8253 4.0 DESK [true, true, true, (3.0, 7.0), "up"]
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 10185 4.0 RECEIVED 生丝 42 x 46 = 1932
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 10185 4.0 SOLD 42 units 1932 gold
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 10185 4.0 INTENT [32, 42]
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 10185 4.0 STEP IN [true, true, true, (3.0, 7.0), "up"]
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 10185 4.0 DESK [true, true, true, (3.0, 7.0), "up"]
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 10185 4.0 CYCLE ["生姜　22", "茶　22", "鱼肉　10", "麻布　28", "珍珠　69", "白银　40", "返回柜台"]
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 8505 4.0 COUNTER_PAID 白银 42 x 40 = 1680
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 8505 4.0 BUY 42 白银 cost 1680 expected +4956
+urano 28.20 nagasaki_room 99 port [65, 65, 20, 84] 8505 4.0 BACK 2 nagasaki_room
+urano 28.22 nagasaki 99 port [65, 65, 20, 84] 8505 4.0 WALK (11, 16) to (4, 17) 长崎 · 出港所
+urano 28.22 nagasaki_room 99 port [65, 65, 20, 84] 8505 4.0 ARRIVED slot 3
+urano 28.22 nagasaki_room 99 port [65, 65, 20, 84] 8505 4.0 STEP IN [true, false, false, (6.0, 12.0), "up"]
+urano 28.22 nagasaki_room 99 port [65, 65, 20, 84] 8505 4.0 DESK [true, true, true, (7.0, 8.0), "up"]
+urano 28.22 nagasaki_room 99 port [195, 195, 20, 84] 8258 4.0 STORES [13, 13, 247]
+urano 28.22 nagasaki_room 99 port [195, 195, 20, 84] 8258 4.0 STEP IN [true, true, true, (7.0, 8.0), "up"]
+urano 28.22 nagasaki_room 99 port [195, 195, 20, 84] 8258 4.0 DESK [true, true, true, (7.0, 8.0), "up"]
+urano 28.24 sea 0 (954.0, 402.0) [174, 174, 20, 84] 8258 4.0 DEPART 99 to 94 MD true stores 247
+urano 28.24 sea 0 (954.0, 402.0) [174, 174, 20, 84] 8258 4.0 ROUTE 110 to (896.0, 454.0)
+urano 28.27 sea 0 (954.0, 404.0) [174, 174, 20, 75] 8258 4.0 NOTICE StormHit 使用圣香油（余 5 瓶）
+urano 32.25 sea 0 (896.85, 454.2) [90, 90, 20, 75] 8258 4.0 NOTICE PortDockConfirm 停靠
+urano 32.26 port_94 94 port [90, 90, 20, 75] 8258 4.0 DOCK 94 frames 1546 ticks 194
+urano 32.26 port_94 94 port [90, 90, 20, 75] 8258 4.0 WALK (24, 23) to (16, 21) 泉州 · 交易所
+urano 32.26 port_94_room 94 port [90, 90, 20, 75] 8258 4.0 ARRIVED slot 0
+urano 32.26 port_94_room 94 port [90, 90, 20, 75] 8258 4.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 32.26 port_94_room 94 port [90, 90, 20, 75] 8258 4.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 32.26 port_94_room 94 port [90, 90, 20, 75] 14894 4.0 RECEIVED 白银 42 x 158 = 6636
+urano 32.26 port_94_room 94 port [90, 90, 20, 75] 14894 4.0 SOLD 42 units 6636 gold
+urano 32.26 port_94_room 94 port [90, 90, 20, 75] 14894 4.0 BACK 2 port_94_room
+urano 32.29 port_94 94 port [90, 90, 20, 75] 14894 4.0 WALK (16, 21) to (19, 14) 泉州 · 道具店
+urano 32.29 port_94_room 94 port [90, 90, 20, 75] 14894 4.0 ARRIVED slot 9
+urano 32.29 port_94_room 94 port [90, 90, 20, 75] 14894 4.0 STEP IN [true, false, false, (7.0, 10.0), "up"]
+urano 32.29 port_94_room 94 port [90, 90, 20, 75] 14894 4.0 DESK [true, true, true, (7.0, 7.0), "up"]
+urano 32.29 port_94_room 94 port [90, 90, 20, 75] 13894 4.0 OUTFIT ["圣香油", 1000, 5]
+urano 32.32 port_94 94 port [90, 90, 20, 75] 13894 4.0 WALK (19, 14) to (16, 21) 泉州 · 交易所
+urano 32.32 port_94_room 94 port [90, 90, 20, 75] 13894 4.0 ARRIVED slot 0
+urano 32.32 port_94_room 94 port [90, 90, 20, 75] 13894 4.0 INTENT [17, 42]
+urano 32.32 port_94_room 94 port [90, 90, 20, 75] 13894 4.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 32.32 port_94_room 94 port [90, 90, 20, 75] 13894 4.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 32.32 port_94_room 94 port [90, 90, 20, 75] 12718 4.0 COUNTER_PAID 生丝 42 x 28 = 1176
+urano 32.32 port_94_room 94 port [90, 90, 20, 75] 12718 4.0 BUY 42 生丝 cost 1176 expected +966
+urano 32.32 port_94_room 94 port [90, 90, 20, 75] 12718 4.0 BACK 2 port_94_room
+urano 32.33 port_94 94 port [90, 90, 20, 75] 12718 4.0 WALK (16, 21) to (24, 23) 泉州 · 出港所
+urano 32.33 port_94_room 94 port [90, 90, 20, 75] 12718 4.0 ARRIVED slot 3
+urano 32.33 port_94_room 94 port [90, 90, 20, 75] 12718 4.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 32.33 port_94_room 94 port [90, 90, 20, 75] 12718 4.0 DESK [true, true, true, (7.0, 5.0), "up"]
+urano 32.33 port_94_room 94 port [190, 190, 20, 75] 12528 4.0 STORES [10, 10, 190]
+urano 32.33 port_94_room 94 port [190, 190, 20, 75] 12528 4.0 STEP IN [true, true, true, (7.0, 5.0), "up"]
+urano 32.33 port_94_room 94 port [190, 190, 20, 75] 12528 4.0 DESK [true, true, true, (7.0, 5.0), "up"]
+urano 32.36 sea 0 (896.85, 454.2) [169, 169, 20, 75] 12528 4.0 DEPART 94 to 98 MD true stores 190
+urano 32.36 sea 0 (896.85, 454.2) [169, 169, 20, 75] 12528 4.0 ROUTE 162 to (994.0, 390.0)
+urano 38.14 sea 0 (991.25, 395.9667) [43, 43, 20, 75] 12528 4.0 NOTICE SightingReport 继续
+urano 38.26 sea 0 (994.3167, 390.3667) [43, 43, 20, 75] 12528 4.0 NOTICE PortDockConfirm 停靠
+urano 38.27 sakai 98 port [43, 43, 20, 75] 12528 4.0 DOCK 98 frames 2228 ticks 279
+urano 38.27 sakai 98 port [43, 43, 20, 75] 12528 4.0 WALK (7, 20) to (20, 14) 堺 · 公会
+urano 38.27 sakai_room 98 port [43, 43, 20, 75] 12528 4.0 ARRIVED slot 6
+PLAY urano_m4 三　断羽
+urano 38.27 sakai_room 98 port [43, 43, 20, 75] 12528 5.0 DEFERRED 堺公会替你收了封引见帖。带上它，便能见到奉行。
+urano 38.27 sakai_room 98 port [43, 43, 20, 75] 12528 5.0 STAGE m4
+urano 38.30 sakai 98 port [43, 43, 20, 75] 12528 5.0 WALK (20, 14) to (6, 12) 堺 · 交易所
+urano 38.30 sakai_room 98 port [43, 43, 20, 75] 12528 5.0 ARRIVED slot 0
+urano 38.30 sakai_room 98 port [43, 43, 20, 75] 12528 5.0 STEP IN [true, false, false, (7.0, 10.0), "up"]
+urano 38.30 sakai_room 98 port [43, 43, 20, 75] 12528 5.0 DESK [true, true, true, (3.0, 7.0), "up"]
+urano 38.30 sakai_room 98 port [43, 43, 20, 75] 14670 5.0 RECEIVED 生丝 42 x 51 = 2142
+urano 38.30 sakai_room 98 port [43, 43, 20, 75] 14670 5.0 SOLD 42 units 2142 gold
+urano 38.30 sakai_room 98 port [43, 43, 20, 75] 14670 5.0 INTENT [22, 42]
+urano 38.30 sakai_room 98 port [43, 43, 20, 75] 14670 5.0 STEP IN [true, true, true, (3.0, 7.0), "up"]
+urano 38.30 sakai_room 98 port [43, 43, 20, 75] 14670 5.0 DESK [true, true, true, (3.0, 7.0), "up"]
+urano 38.30 sakai_room 98 port [43, 43, 20, 75] 13998 5.0 COUNTER_PAID 丝织品 42 x 16 = 672
+urano 38.30 sakai_room 98 port [43, 43, 20, 75] 13998 5.0 BUY 42 丝织品 cost 672 expected +588
+urano 38.30 sakai_room 98 port [43, 43, 20, 75] 13998 5.0 BACK 2 sakai_room
+urano 38.33 sakai 98 port [43, 43, 20, 75] 13998 5.0 WALK (6, 12) to (7, 20) 堺 · 出港所
+urano 38.33 sakai_room 98 port [43, 43, 20, 75] 13998 5.0 ARRIVED slot 3
+urano 38.33 sakai_room 98 port [43, 43, 20, 75] 13998 5.0 STEP IN [true, false, false, (6.0, 12.0), "up"]
+urano 38.33 sakai_room 98 port [43, 43, 20, 75] 13998 5.0 DESK [true, true, true, (7.0, 8.0), "up"]
+urano 38.33 sakai_room 98 port [193, 193, 20, 75] 13698 5.0 STORES [15, 15, 300]
+urano 38.33 sakai_room 98 port [193, 193, 20, 75] 13698 5.0 STEP IN [true, true, true, (7.0, 8.0), "up"]
+urano 38.33 sakai_room 98 port [193, 193, 20, 75] 13698 5.0 DESK [true, true, true, (7.0, 8.0), "up"]
+urano 38.35 sea 0 (994.3167, 390.3667) [172, 172, 20, 75] 13698 5.0 DEPART 98 to 131 MD true stores 300
+urano 38.35 sea 0 (994.3167, 390.3667) [172, 172, 20, 75] 13698 5.0 ROUTE 108 to (964.0, 392.0)
+urano 38.45 sea 0 (991.9167, 394.3667) [172, 172, 20, 67] 13698 5.0 NOTICE StormHit 使用圣香油（余 5 瓶）
+urano 42.12 sea 0 (963.1667, 392.3833) [88, 88, 20, 67] 13698 5.0 NOTICE PortDockConfirm 停靠
+urano 42.17 port_131 131 port [88, 88, 20, 67] 13698 5.0 DOCK 131 frames 1357 ticks 170
+urano 42.17 port_131 131 port [88, 88, 20, 67] 13698 5.0 WALK (17, 24) to (4, 21) 博多 · 船行（造船厂）
+urano 42.17 port_131_room 131 port [88, 88, 20, 67] 13698 5.0 ARRIVED slot 2
+PLAY urano_m5 三　断羽
+urano 42.17 port_131_room 131 port [88, 88, 20, 67] 13698 6.0 STAGE m5
+urano 42.19 port_131 131 port [88, 88, 20, 67] 13698 6.0 WALK (4, 21) to (12, 15) 博多 · 交易所
+urano 42.19 port_131_room 131 port [88, 88, 20, 67] 13698 6.0 ARRIVED slot 0
+urano 42.19 port_131_room 131 port [88, 88, 20, 67] 13698 6.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 42.19 port_131_room 131 port [88, 88, 20, 67] 13698 6.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 42.19 port_131_room 131 port [88, 88, 20, 67] 14958 6.0 RECEIVED 丝织品 42 x 30 = 1260
+urano 42.19 port_131_room 131 port [88, 88, 20, 67] 14958 6.0 SOLD 42 units 1260 gold
+urano 42.19 port_131_room 131 port [88, 88, 20, 67] 14958 6.0 INTENT [48, 42]
+urano 42.19 port_131_room 131 port [88, 88, 20, 67] 14958 6.0 STEP IN [true, true, true, (11.0, 7.0), "up"]
+urano 42.19 port_131_room 131 port [88, 88, 20, 67] 14958 6.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 42.19 port_131_room 131 port [88, 88, 20, 67] 11178 6.0 COUNTER_PAID 博多纹织 42 x 90 = 3780
+urano 42.19 port_131_room 131 port [88, 88, 20, 67] 11178 6.0 BUY 42 博多纹织 cost 3780 expected +714
+urano 42.19 port_131_room 131 port [88, 88, 20, 67] 11178 6.0 BACK 2 port_131_room
+urano 42.21 port_131 131 port [88, 88, 20, 67] 11178 6.0 WALK (12, 15) to (17, 24) 博多 · 出港所
+urano 42.21 port_131_room 131 port [88, 88, 20, 67] 11178 6.0 ARRIVED slot 3
+urano 42.21 port_131_room 131 port [88, 88, 20, 67] 11178 6.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 42.21 port_131_room 131 port [88, 88, 20, 67] 11178 6.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 42.21 port_131_room 131 port [198, 198, 20, 67] 10958 6.0 STORES [11, 11, 220]
+urano 42.21 port_131_room 131 port [198, 198, 20, 67] 10958 6.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 42.21 port_131_room 131 port [198, 198, 20, 67] 10958 6.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 42.24 sea 0 (963.1667, 392.3833) [177, 177, 20, 67] 10958 6.0 DEPART 131 to 94 MD true stores 220
+urano 42.24 sea 0 (963.1667, 392.3833) [177, 177, 20, 67] 10958 6.0 ROUTE 129 to (896.0, 454.0)
+urano 47.08 sea 0 (896.6667, 454.2667) [72, 72, 20, 67] 10958 6.0 NOTICE PortDockConfirm 停靠
+urano 47.09 port_94 94 port [72, 72, 20, 67] 10958 6.0 DOCK 94 frames 1794 ticks 225
+urano 47.09 port_94 94 port [72, 72, 20, 67] 10958 6.0 LOG E01_reply 海上传闻与行情　博多回信已到 · 工钱送错了人
+urano 47.09 port_94 94 port [72, 72, 20, 67] 10958 6.0 READ log_E01_reply [1, 47]
+urano 47.09 port_94 94 port [72, 72, 20, 67] 10958 6.0 READ mail_E01_reply [1, 123]
+urano 47.09 port_94 94 port [72, 72, 20, 67] 10958 6.0 MAIL E01_reply 工钱送错了人 请他悄悄指认私仓
+urano 47.09 port_94 94 port [72, 72, 20, 67] 11138 6.0 ANSWER E01_reply 证人交出私仓收据。追回垫款 180 金。
+urano 47.09 port_94 94 port [72, 72, 20, 67] 11138 6.0 BACK MerchantVoyageEvents
+urano 47.09 port_94 94 port [72, 72, 20, 67] 11138 6.0 BACK VoyageLogPanel
+urano 47.09 port_94 94 port [72, 72, 20, 67] 11138 6.0 BACK VoyageBookPanel
+urano 47.09 port_94 94 port [72, 72, 20, 67] 11138 6.0 BACK CommandOverlay
+urano 47.09 port_94 94 port [72, 72, 20, 67] 11138 6.0 WALK (24, 23) to (16, 21) 泉州 · 交易所
+urano 47.09 port_94_room 94 port [72, 72, 20, 67] 11138 6.0 ARRIVED slot 0
+urano 47.09 port_94_room 94 port [72, 72, 20, 67] 11138 6.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 47.09 port_94_room 94 port [72, 72, 20, 67] 11138 6.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 47.09 port_94_room 94 port [72, 72, 20, 67] 15674 6.0 RECEIVED 博多纹织 42 x 108 = 4536
+urano 47.09 port_94_room 94 port [72, 72, 20, 67] 15674 6.0 SOLD 42 units 4536 gold
+urano 47.09 port_94_room 94 port [72, 72, 20, 67] 15674 6.0 BACK 2 port_94_room
+urano 47.11 port_94 94 port [72, 72, 20, 67] 15674 6.0 WALK (16, 21) to (19, 14) 泉州 · 道具店
+urano 47.11 port_94 94 port [72, 72, 20, 67] 15674 6.0 WAIT 9 until 2272
+urano 47.16 port_94_room 94 port [72, 72, 20, 67] 15674 6.0 ARRIVED slot 9
+urano 47.16 port_94_room 94 port [72, 72, 20, 67] 15674 6.0 STEP IN [true, false, false, (7.0, 10.0), "up"]
+urano 47.16 port_94_room 94 port [72, 72, 20, 67] 15674 6.0 DESK [true, true, true, (7.0, 7.0), "up"]
+urano 47.16 port_94_room 94 port [72, 72, 20, 67] 14674 6.0 OUTFIT ["圣香油", 1000, 5]
+urano 47.17 port_94 94 port [72, 72, 20, 67] 14674 6.0 WALK (19, 14) to (16, 21) 泉州 · 交易所
+urano 47.17 port_94_room 94 port [72, 72, 20, 67] 14674 6.0 ARRIVED slot 0
+urano 47.17 port_94_room 94 port [72, 72, 20, 67] 14674 6.0 INTENT [17, 42]
+urano 47.17 port_94_room 94 port [72, 72, 20, 67] 14674 6.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 47.17 port_94_room 94 port [72, 72, 20, 67] 14674 6.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 47.17 port_94_room 94 port [72, 72, 20, 67] 13540 6.0 COUNTER_PAID 生丝 42 x 27 = 1134
+urano 47.17 port_94_room 94 port [72, 72, 20, 67] 13540 6.0 BUY 42 生丝 cost 1134 expected +966
+urano 47.17 port_94_room 94 port [72, 72, 20, 67] 13540 6.0 BACK 2 port_94_room
+urano 47.19 port_94 94 port [72, 72, 20, 67] 13540 6.0 WALK (16, 21) to (24, 23) 泉州 · 出港所
+urano 47.19 port_94_room 94 port [72, 72, 20, 67] 13540 6.0 ARRIVED slot 3
+urano 47.19 port_94_room 94 port [72, 72, 20, 67] 13540 6.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 47.19 port_94_room 94 port [72, 72, 20, 67] 13540 6.0 DESK [true, true, true, (7.0, 5.0), "up"]
+urano 47.19 port_94_room 94 port [192, 192, 20, 67] 13312 6.0 STORES [12, 12, 228]
+urano 47.19 port_94_room 94 port [192, 192, 20, 67] 13312 6.0 STEP IN [true, true, true, (7.0, 5.0), "up"]
+urano 47.19 port_94_room 94 port [192, 192, 20, 67] 13312 6.0 DESK [true, true, true, (7.0, 5.0), "up"]
+urano 47.21 sea 0 (896.6667, 454.2667) [171, 171, 20, 67] 13312 6.0 DEPART 94 to 95 MD true stores 228
+urano 47.21 sea 0 (896.6667, 454.2667) [171, 171, 20, 67] 13312 6.0 ROUTE 58 to (864.0, 474.0)
+urano 48.45 sea 0 (887.8666, 474.0333) [150, 150, 20, 67] 13312 6.0 NOTICE SightingReport 继续
+urano 50.03 sea 0 (867.8333, 477.25) [108, 108, 20, 67] 13312 6.0 NOTICE SightingReport 继续
+urano 50.14 sea 0 (864.4333, 474.9167) [108, 108, 20, 67] 13312 6.0 NOTICE PortDockConfirm 停靠
+urano 50.15 port_95 95 port [108, 108, 20, 67] 13312 6.0 DOCK 95 frames 1098 ticks 138
+urano 50.15 port_95 95 port [108, 108, 20, 67] 13312 6.0 WALK (27, 21) to (19, 21) 澳门 · 交易所
+urano 50.15 port_95_room 95 port [108, 108, 20, 67] 13312 6.0 ARRIVED slot 0
+urano 50.15 port_95_room 95 port [108, 108, 20, 67] 13312 6.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 50.15 port_95_room 95 port [108, 108, 20, 67] 13312 6.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 50.15 port_95_room 95 port [108, 108, 20, 67] 15412 6.0 RECEIVED 生丝 42 x 50 = 2100
+urano 50.15 port_95_room 95 port [108, 108, 20, 67] 15412 6.0 SOLD 42 units 2100 gold
+urano 50.15 port_95_room 95 port [108, 108, 20, 67] 15412 6.0 BACK 2 port_95_room
+urano 50.16 port_95 95 port [108, 108, 20, 67] 15412 6.0 WALK (19, 21) to (27, 21) 澳门 · 出港所
+urano 50.16 port_95_room 95 port [108, 108, 20, 67] 15412 6.0 ARRIVED slot 3
+urano 50.16 port_95_room 95 port [108, 108, 20, 67] 15412 6.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 50.16 port_95_room 95 port [108, 108, 20, 67] 15412 6.0 DESK [true, true, true, (7.0, 5.0), "up"]
+urano 50.16 port_95_room 95 port [408, 408, 20, 67] 14872 6.0 STORES [30, 30, 540]
+urano 50.16 port_95_room 95 port [408, 408, 20, 67] 14872 6.0 STEP IN [true, true, true, (7.0, 5.0), "up"]
+urano 50.16 port_95_room 95 port [408, 408, 20, 67] 14872 6.0 DESK [true, true, true, (7.0, 5.0), "up"]
+urano 50.18 sea 0 (864.4333, 474.9167) [387, 387, 20, 67] 14872 6.0 DEPART 95 to 86 MD true stores 540
+urano 50.18 sea 0 (864.4333, 474.9167) [387, 387, 20, 67] 14872 6.0 ROUTE 237 to (784.0, 607.0)
+urano 61.16 sea 0 (789.5, 611.7333) [156, 156, 20, 67] 14872 6.0 NOTICE SightingReport 继续
+urano 61.35 sea 0 (784.8834, 607.45) [156, 156, 20, 67] 14872 6.0 NOTICE PortDockConfirm 停靠
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14872 6.0 DOCK 86 frames 4355 ticks 546
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14872 6.0 LOG E05_first 海上传闻与行情　马六甲商会等你回话 · 码头最后六个泊位
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14872 6.0 READ log_E05_first [1, 47]
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14872 6.0 READ mail_E05_first [1, 175]
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14872 6.0 MAIL E05_first 码头最后六个泊位 请香料船先照约卸货
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14872 6.0 ANSWER E05_first 商会已按你的决定登记，约 14 日后可查回信。
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14872 6.0 BACK MerchantVoyageEvents
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14872 6.0 BACK VoyageLogPanel
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14872 6.0 BACK VoyageBookPanel
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14872 6.0 BACK CommandOverlay
+urano 61.36 port_86 86 port [156, 156, 20, 67] 14872 6.0 WALK (6, 20) to (22, 21) 马六甲 · 造船厂
+urano 61.36 port_86_room 86 port [156, 156, 20, 67] 14872 6.0 ARRIVED slot 2
+PLAY urano_m6 四　西行客
+urano 61.36 port_86_room 86 port [156, 156, 20, 67] 14872 7.0 STAGE m6
+urano 61.37 port_86 86 port [156, 156, 20, 67] 14872 7.0 WALK (22, 21) to (6, 20) 马六甲 · 出港所
+urano 61.37 port_86_room 86 port [156, 156, 20, 67] 14872 7.0 ARRIVED slot 3
+urano 61.37 port_86_room 86 port [156, 156, 20, 67] 14872 7.0 STEP IN [true, false, false, (6.0, 9.0), "up"]
+urano 61.37 port_86_room 86 port [156, 156, 20, 67] 14872 7.0 DESK [true, true, true, (7.0, 7.0), "up"]
+urano 61.37 port_86_room 86 port [406, 406, 20, 67] 14397 7.0 STORES [25, 25, 475]
+urano 61.37 port_86_room 86 port [406, 406, 20, 67] 14397 7.0 STEP IN [true, true, true, (7.0, 7.0), "up"]
+urano 61.37 port_86_room 86 port [406, 406, 20, 67] 14397 7.0 DESK [true, true, true, (7.0, 7.0), "up"]
+urano 61.40 sea 0 (784.8834, 607.45) [385, 385, 20, 67] 14397 7.0 DEPART 86 to 82 MD true stores 475
+urano 61.40 sea 0 (784.8834, 607.45) [385, 385, 20, 67] 14397 7.0 ROUTE 203 to (630.0, 562.0)
+urano 64.35 sea 0 (756.9833, 582.7333) [322, 322, 20, 67] 14397 7.0 NOTICE SightingReport 继续
+urano 67.08 sea 0 (705.55, 582.7333) [259, 259, 20, 59] 14397 7.0 NOTICE StormHit 使用圣香油（余 5 瓶）
+urano 68.24 sea 0 (658.3, 581.6833) [238, 238, 20, 59] 14397 7.0 NOTICE SightingReport 继续
+urano 69.34 sea 0 (634.95, 567.9333) [217, 217, 20, 59] 14397 7.0 NOTICE SightingReport 继续
+urano 70.03 sea 0 (630.65, 562.8) [196, 196, 20, 59] 14397 7.0 NOTICE PortDockConfirm 停靠
+urano 70.04 port_82 82 port [196, 196, 20, 59] 14397 7.0 DOCK 82 frames 3165 ticks 396
+urano 70.04 port_82 82 port [196, 196, 20, 59] 14397 7.0 WALK (27, 20) to (3, 20) 科钦 · 造船厂
+urano 70.04 port_82 82 port [196, 196, 20, 59] 14397 7.0 WAIT 2 until 3368
+urano 70.08 port_82_room 82 port [196, 196, 20, 59] 14397 7.0 ARRIVED slot 2
+urano 70.08 port_82_room 82 port [196, 196, 20, 59] 14397 7.0 DECIDE m7 0 先赎工具
+PLAY urano_m7 四　西行客
+urano 70.08 port_82_room 82 port [196, 196, 20, 59] 14397 8.0 STAGE m7
+urano 70.09 port_82 82 port [196, 196, 20, 59] 14397 8.0 WALK (3, 20) to (10, 20) 科钦 · 交易所
+urano 70.09 port_82_room 82 port [196, 196, 20, 59] 14397 8.0 ARRIVED slot 0
+urano 70.09 port_82_room 82 port [196, 196, 20, 59] 14397 8.0 INTENT [116, 42]
+urano 70.09 port_82_room 82 port [196, 196, 20, 59] 14397 8.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 70.09 port_82_room 82 port [196, 196, 20, 59] 14397 8.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 70.09 port_82_room 82 port [196, 196, 20, 59] 10491 8.0 COUNTER_PAID 马拉巴尔小豆蔻 42 x 93 = 3906
+urano 70.09 port_82_room 82 port [196, 196, 20, 59] 10491 8.0 BUY 42 马拉巴尔小豆蔻 cost 3906 expected +1638
+urano 70.09 port_82_room 82 port [196, 196, 20, 59] 10491 8.0 BACK 2 port_82_room
+urano 70.11 port_82 82 port [196, 196, 20, 59] 10491 8.0 WALK (10, 20) to (27, 20) 科钦 · 出港所
+urano 70.11 port_82_room 82 port [196, 196, 20, 59] 10491 8.0 ARRIVED slot 3
+urano 70.11 port_82_room 82 port [196, 196, 20, 59] 10491 8.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 70.11 port_82_room 82 port [196, 196, 20, 59] 10491 8.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 70.13 sea 0 (630.65, 562.8) [175, 175, 20, 59] 10491 8.0 DEPART 82 to 92 MD true stores 0
+urano 70.13 sea 0 (630.65, 562.8) [175, 175, 20, 59] 10491 8.0 ROUTE 14 to (626.0, 552.0)
+urano 70.26 sea 0 (628.4833, 557.9833) [175, 175, 20, 59] 10491 8.0 NOTICE SightingReport 继续
+urano 70.40 sea 0 (626.4, 552.6833) [175, 175, 20, 59] 10491 8.0 NOTICE PortDockConfirm 停靠
+urano 70.41 port_92 92 port [175, 175, 20, 59] 10491 8.0 DOCK 92 frames 218 ticks 28
+urano 70.41 port_92 92 port [175, 175, 20, 59] 10491 8.0 WALK (5, 14) to (25, 5) 卡利卡特 · 公会
+urano 70.41 port_92 92 port [175, 175, 20, 59] 10491 8.0 WAIT 6 until 3416
+urano 71.08 port_92_room 92 port [175, 175, 20, 59] 10491 8.0 ARRIVED slot 6
+PLAY urano_m8 五　最后一次受雇
+urano 71.08 port_92_room 92 port [175, 175, 20, 59] 10491 9.0 STAGE m8
+FIGHT urano9 11 moves win pad inputs 89
+PLAY urano_m9 五　最后一次受雇
+urano 71.09 port_92 92 port [175, 175, 20, 59] 10491 10.0 STAGE m9
+urano 71.09 port_92 92 port [175, 175, 20, 59] 10491 10.0 WALK (25, 5) to (12, 14) 卡利卡特 · 交易所
+urano 71.09 port_92_room 92 port [175, 175, 20, 59] 10491 10.0 ARRIVED slot 0
+urano 71.09 port_92_room 92 port [175, 175, 20, 59] 10491 10.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 71.09 port_92_room 92 port [175, 175, 20, 59] 10491 10.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 71.09 port_92_room 92 port [175, 175, 20, 59] 16035 10.0 RECEIVED 马拉巴尔小豆蔻 42 x 132 = 5544
+urano 71.09 port_92_room 92 port [175, 175, 20, 59] 16035 10.0 SOLD 42 units 5544 gold
+urano 71.09 port_92_room 92 port [175, 175, 20, 59] 16035 10.0 INTENT [3, 46]
+urano 71.09 port_92_room 92 port [175, 175, 20, 59] 16035 10.0 STEP IN [true, true, true, (11.0, 7.0), "up"]
+urano 71.09 port_92_room 92 port [175, 175, 20, 59] 16035 10.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 71.09 port_92_room 92 port [175, 175, 20, 59] 15345 10.0 COUNTER_PAID 肉豆蔻 46 x 15 = 690
+urano 71.09 port_92_room 92 port [175, 175, 20, 59] 15345 10.0 BUY 46 肉豆蔻 cost 690 expected +1196
+urano 71.09 port_92_room 92 port [175, 175, 20, 59] 15345 10.0 BACK 2 port_92_room
+urano 71.12 port_92 92 port [175, 175, 20, 59] 15345 10.0 WALK (12, 14) to (5, 14) 卡利卡特 · 出港所
+urano 71.12 port_92_room 92 port [175, 175, 20, 59] 15345 10.0 ARRIVED slot 3
+urano 71.12 port_92_room 92 port [175, 175, 20, 59] 15345 10.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 71.12 port_92_room 92 port [175, 175, 20, 59] 15345 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 71.15 sea 0 (626.4, 552.6833) [154, 154, 20, 59] 15345 10.0 DEPART 92 to 85 MD true stores 0
+urano 71.15 sea 0 (626.4, 552.6833) [154, 154, 20, 59] 15345 10.0 ROUTE 22 to (620.0, 536.0)
+urano 71.45 sea 0 (621.4833, 541.8834) [154, 154, 20, 59] 15345 10.0 NOTICE SightingReport 继续
+urano 72.08 sea 0 (620.7333, 536.9333) [133, 133, 20, 59] 15345 10.0 NOTICE PortDockConfirm 停靠
+urano 72.09 port_85 85 port [133, 133, 20, 59] 15345 10.0 DOCK 85 frames 330 ticks 42
+urano 72.09 port_85 85 port [133, 133, 20, 59] 15345 10.0 WALK (2, 19) to (9, 18) 果阿 · 交易所
+urano 72.09 port_85_room 85 port [133, 133, 20, 59] 15345 10.0 ARRIVED slot 0
+urano 72.09 port_85_room 85 port [133, 133, 20, 59] 15345 10.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 72.09 port_85_room 85 port [133, 133, 20, 59] 15345 10.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 72.09 port_85_room 85 port [133, 133, 20, 59] 17231 10.0 RECEIVED 肉豆蔻 46 x 41 = 1886
+urano 72.09 port_85_room 85 port [133, 133, 20, 59] 17231 10.0 SOLD 46 units 1886 gold
+urano 72.09 port_85_room 85 port [133, 133, 20, 59] 17231 10.0 BACK 2 port_85_room
+urano 72.12 port_85 85 port [133, 133, 20, 59] 17231 10.0 WALK (9, 18) to (3, 6) 果阿 · 道具店
+urano 72.12 port_85 85 port [133, 133, 20, 59] 17231 10.0 WAIT 9 until 3472
+urano 72.16 port_85_room 85 port [133, 133, 20, 59] 17231 10.0 ARRIVED slot 9
+urano 72.16 port_85_room 85 port [133, 133, 20, 59] 17231 10.0 STEP IN [true, false, false, (7.0, 10.0), "up"]
+urano 72.16 port_85_room 85 port [133, 133, 20, 59] 17231 10.0 DESK [true, true, true, (7.0, 7.0), "up"]
+urano 72.16 port_85_room 85 port [133, 133, 20, 59] 16231 10.0 OUTFIT ["圣香油", 1000, 5]
+urano 72.19 port_85 85 port [133, 133, 20, 59] 16231 10.0 WALK (3, 6) to (2, 19) 果阿 · 出港所
+urano 72.19 port_85_room 85 port [133, 133, 20, 59] 16231 10.0 ARRIVED slot 3
+urano 72.19 port_85_room 85 port [133, 133, 20, 59] 16231 10.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 72.19 port_85_room 85 port [133, 133, 20, 59] 16231 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 72.19 port_85_room 85 port [403, 403, 20, 59] 15718 10.0 STORES [27, 27, 513]
+urano 72.19 port_85_room 85 port [403, 403, 20, 59] 15718 10.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 72.19 port_85_room 85 port [403, 403, 20, 59] 15718 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 72.22 sea 0 (620.7333, 536.9333) [382, 382, 20, 59] 15718 10.0 DEPART 85 to 68 MD true stores 513
+urano 72.22 sea 0 (620.7333, 536.9333) [382, 382, 20, 59] 15718 10.0 ROUTE 243 to (456.0, 615.0)
+urano 78.20 sea 0 (459.75, 615.0333) [256, 256, 20, 59] 15718 10.0 NOTICE SightingReport 继续
+urano 78.24 sea 0 (456.35, 615.0333) [256, 256, 20, 59] 15718 10.0 NOTICE PortDockConfirm 停靠
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 DOCK 68 frames 2324 ticks 291
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 LOG E05_reply 海上传闻与行情　马六甲回信已到 · 从来没有过的返程货
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 READ log_E05_reply [1, 72]
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 READ mail_E05_reply [1, 175]
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 MAIL E05_reply 从来没有过的返程货 请粮仓先定十八箱
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 MARKET { "shift": 10, "end": 94, "title": "粮船到港前加购" }
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 ANSWER E05_reply 马六甲粮仓收十八箱谷物，每箱 30 金，连水脚在内。十六日内送到。
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 BACK MerchantVoyageEvents
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 BACK VoyageLogPanel
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 BACK VoyageBookPanel
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 BACK CommandOverlay
+urano 78.25 port_68 68 port [256, 256, 20, 59] 15718 10.0 WALK (17, 9) to (17, 9) 摩加迪沙 · 出港所
+urano 78.25 port_68_room 68 port [256, 256, 20, 59] 15718 10.0 ARRIVED slot 3
+urano 78.25 port_68_room 68 port [256, 256, 20, 59] 15718 10.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 78.25 port_68_room 68 port [256, 256, 20, 59] 15718 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 78.25 port_68_room 68 port [406, 406, 20, 59] 15418 10.0 STORES [15, 15, 300]
+urano 78.25 port_68_room 68 port [406, 406, 20, 59] 15418 10.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 78.25 port_68_room 68 port [406, 406, 20, 59] 15418 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 78.27 sea 0 (456.35, 615.0333) [385, 385, 20, 59] 15418 10.0 DEPART 68 to 70 MD true stores 300
+urano 78.27 sea 0 (456.35, 615.0333) [385, 385, 20, 59] 15418 10.0 ROUTE 153 to (422.0, 734.0)
+urano 83.20 sea 0 (425.75, 734.35) [280, 280, 20, 59] 15418 10.0 NOTICE SightingReport 继续
+urano 83.25 sea 0 (422.6667, 734.35) [280, 280, 20, 59] 15418 10.0 NOTICE PortDockConfirm 停靠
+urano 83.26 port_70 70 port [280, 280, 20, 59] 15418 10.0 DOCK 70 frames 1906 ticks 239
+urano 83.26 port_70 70 port [280, 280, 20, 59] 15418 10.0 WALK (17, 18) to (17, 18) 莫桑比克 · 出港所
+urano 83.26 port_70_room 70 port [280, 280, 20, 59] 15418 10.0 ARRIVED slot 3
+urano 83.26 port_70_room 70 port [280, 280, 20, 59] 15418 10.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 83.26 port_70_room 70 port [280, 280, 20, 59] 15418 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 83.26 port_70_room 70 port [400, 400, 20, 59] 15190 10.0 STORES [12, 12, 228]
+urano 83.26 port_70_room 70 port [400, 400, 20, 59] 15190 10.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 83.26 port_70_room 70 port [400, 400, 20, 59] 15190 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 83.29 sea 0 (422.6667, 734.35) [379, 379, 20, 59] 15190 10.0 DEPART 70 to 102 MD true stores 228
+urano 83.29 sea 0 (422.6667, 734.35) [379, 379, 20, 59] 15190 10.0 ROUTE 274 to (286.0, 862.0)
+urano 90.28 sea 0 (301.5167, 864.4333) [232, 232, 20, 59] 15190 10.0 NOTICE SightingReport 继续
+urano 91.11 sea 0 (289.9667, 865.2333) [211, 211, 20, 59] 15190 10.0 NOTICE SightingReport 继续
+urano 91.22 sea 0 (286.5667, 862.8333) [211, 211, 20, 59] 15190 10.0 NOTICE PortDockConfirm 停靠
+urano 91.23 regional_pier 102 port [211, 211, 20, 59] 15190 10.0 DOCK 102 frames 3021 ticks 378
+urano 91.23 regional_pier 102 port [211, 211, 20, 59] 15190 10.0 WALK (21, 6) to (21, 6) 开普敦 · 出港所
+urano 91.23 regional_pier 102 port [211, 211, 20, 59] 15190 10.0 QUAY 102
+urano 91.23 regional_pier 102 port [211, 211, 20, 59] 15190 10.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 91.23 regional_pier 102 port [211, 211, 20, 59] 15190 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 91.23 regional_pier 102 port [401, 401, 20, 59] 14810 10.0 STORES [19, 19, 380]
+urano 91.23 regional_pier 102 port [401, 401, 20, 59] 14810 10.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 91.23 regional_pier 102 port [401, 401, 20, 59] 14810 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 91.23 sea 0 (286.5667, 862.8333) [380, 380, 20, 59] 14810 10.0 DEPART 102 to 61 MD true stores 380
+urano 91.23 sea 0 (286.5667, 862.8333) [380, 380, 20, 59] 14810 10.0 ROUTE 216 to (254.0, 702.0)
+urano 95.34 sea 0 (242.2667, 735.3333) [296, 296, 20, 59] 14810 10.0 NOTICE SightingReport 继续
+urano 96.38 sea 0 (250.5167, 702.3834) [275, 275, 20, 59] 14810 10.0 NOTICE SightingReport 继续
+urano 96.42 sea 0 (253.5167, 702.3834) [275, 275, 20, 59] 14810 10.0 NOTICE PortDockConfirm 停靠
+urano 96.43 port_61 61 port [275, 275, 20, 59] 14810 10.0 DOCK 61 frames 2074 ticks 260
+urano 96.43 port_61 61 port [275, 275, 20, 59] 14810 10.0 WALK (15, 13) to (15, 13) 罗安达 · 出港所
+urano 96.43 port_61_room 61 port [275, 275, 20, 59] 14810 10.0 ARRIVED slot 3
+urano 96.43 port_61_room 61 port [275, 275, 20, 59] 14810 10.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 96.43 port_61_room 61 port [275, 275, 20, 59] 14810 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 96.43 port_61_room 61 port [405, 405, 20, 59] 14550 10.0 STORES [13, 13, 260]
+urano 96.43 port_61_room 61 port [405, 405, 20, 59] 14550 10.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 96.43 port_61_room 61 port [405, 405, 20, 59] 14550 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 96.45 sea 0 (253.5167, 702.3834) [384, 384, 20, 59] 14550 10.0 DEPART 61 to 59 MD true stores 260
+urano 96.45 sea 0 (253.5167, 702.3834) [384, 384, 20, 59] 14550 10.0 ROUTE 195 to (162.0, 598.0)
+urano 97.09 sea 0 (253.5167, 693.3834) [363, 363, 20, 59] 14550 10.0 NOTICE SightingReport 继续
+urano 102.00 sea 0 (188.4667, 598.5167) [258, 258, 20, 54] 14550 10.0 NOTICE StormHit 使用圣香油（余 5 瓶）
+urano 102.28 sea 0 (167.4667, 598.5167) [258, 258, 20, 54] 14550 10.0 NOTICE SightingReport 继续
+urano 102.34 sea 0 (162.9667, 598.5167) [258, 258, 20, 54] 14550 10.0 NOTICE PortDockConfirm 停靠
+urano 102.35 port_59 59 port [258, 258, 20, 54] 14550 10.0 DOCK 59 frames 2222 ticks 278
+urano 102.35 port_59 59 port [258, 258, 20, 54] 14550 10.0 WALK (22, 23) to (4, 17) 圣乔治 · 交易所
+urano 102.35 port_59_room 59 port [258, 258, 20, 54] 14550 10.0 ARRIVED slot 0
+urano 102.38 port_59 59 port [258, 258, 20, 54] 14550 10.0 WALK (4, 17) to (22, 23) 圣乔治 · 出港所
+urano 102.38 port_59_room 59 port [258, 258, 20, 54] 14550 10.0 ARRIVED slot 3
+urano 102.38 port_59_room 59 port [258, 258, 20, 54] 14550 10.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 102.38 port_59_room 59 port [258, 258, 20, 54] 14550 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 102.38 port_59_room 59 port [408, 408, 20, 54] 14265 10.0 STORES [15, 15, 285]
+urano 102.38 port_59_room 59 port [408, 408, 20, 54] 14265 10.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 102.38 port_59_room 59 port [408, 408, 20, 54] 14265 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 102.39 sea 0 (162.9667, 598.5167) [387, 387, 20, 54] 14265 10.0 DEPART 59 to 63 MD true stores 285
+urano 102.39 sea 0 (162.9667, 598.5167) [387, 387, 20, 54] 14265 10.0 ROUTE 154 to (70.0, 538.0)
+urano 103.06 sea 0 (153.9667, 599.1833) [366, 366, 20, 54] 14265 10.0 NOTICE SightingReport 继续
+urano 107.29 sea 0 (77.41666, 551.9167) [282, 282, 20, 54] 14265 10.0 NOTICE SightingReport 继续
+urano 108.09 sea 0 (71.36667, 543.6833) [261, 261, 20, 54] 14265 10.0 NOTICE SightingReport 继续
+urano 108.21 sea 0 (70.61667, 538.55) [261, 261, 20, 54] 14265 10.0 NOTICE PortDockConfirm 停靠
+urano 108.22 port_63 63 port [261, 261, 20, 54] 14265 10.0 DOCK 63 frames 2162 ticks 271
+urano 108.22 port_63 63 port [261, 261, 20, 54] 14265 10.0 WALK (13, 13) to (15, 21) 巴瑟斯特 · 交易所
+urano 108.22 port_63_room 63 port [261, 261, 20, 54] 14265 10.0 ARRIVED slot 0
+urano 108.22 port_63_room 63 port [261, 261, 20, 54] 14265 10.0 INTENT [101, 28]
+urano 108.22 port_63_room 63 port [261, 261, 20, 54] 14265 10.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 108.22 port_63_room 63 port [261, 261, 20, 54] 14265 10.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 108.22 port_63_room 63 port [261, 261, 20, 54] 13005 10.0 COUNTER_PAID 河口晒盐 28 x 45 = 1260
+urano 108.22 port_63_room 63 port [261, 261, 20, 54] 13005 10.0 BUY 28 河口晒盐 cost 1260 expected +168
+urano 108.22 port_63_room 63 port [261, 261, 20, 54] 13005 10.0 BACK 2 port_63_room
+urano 108.23 port_63 63 port [261, 261, 20, 54] 13005 10.0 WALK (15, 21) to (13, 13) 巴瑟斯特 · 出港所
+urano 108.23 port_63_room 63 port [261, 261, 20, 54] 13005 10.0 ARRIVED slot 3
+urano 108.23 port_63_room 63 port [261, 261, 20, 54] 13005 10.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 108.23 port_63_room 63 port [261, 261, 20, 54] 13005 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 108.25 sea 0 (70.61667, 538.55) [240, 240, 20, 54] 13005 10.0 DEPART 63 to 57 MD true stores 0
+urano 108.25 sea 0 (70.61667, 538.55) [240, 240, 20, 54] 13005 10.0 ROUTE 150 to (76.0, 402.0)
+urano 110.29 sea 0 (66.88333, 499.8333) [198, 198, 20, 54] 13005 10.0 NOTICE SightingReport 继续
+urano 118.04 sea 0 (69.88333, 404.9167) [30, 30, 20, 54] 13005 10.0 NOTICE SightingReport 继续
+urano 118.24 sea 0 (76.55, 402.8167) [30, 30, 20, 54] 13005 10.0 NOTICE PortDockConfirm 停靠
+urano 118.25 madeira 57 port [30, 30, 20, 54] 13005 10.0 DOCK 57 frames 3834 ticks 480
+urano 118.25 madeira 57 port [30, 30, 20, 54] 13005 10.0 WALK (23, 10) to (16, 16) 马德拉 · 交易所
+urano 118.25 madeira_room 57 port [30, 30, 20, 54] 13005 10.0 ARRIVED slot 0
+urano 118.25 madeira_room 57 port [30, 30, 20, 54] 13005 10.0 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 118.25 madeira_room 57 port [30, 30, 20, 54] 13005 10.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 118.25 madeira_room 57 port [30, 30, 20, 54] 14433 10.0 RECEIVED 河口晒盐 28 x 51 = 1428
+urano 118.25 madeira_room 57 port [30, 30, 20, 54] 14433 10.0 SOLD 28 units 1428 gold
+urano 118.25 madeira_room 57 port [30, 30, 20, 54] 14433 10.0 INTENT [10, 30]
+urano 118.25 madeira_room 57 port [30, 30, 20, 54] 14433 10.0 STEP IN [true, true, true, (11.0, 7.0), "up"]
+urano 118.25 madeira_room 57 port [30, 30, 20, 54] 14433 10.0 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 118.25 madeira_room 57 port [30, 30, 20, 54] 14043 10.0 COUNTER_PAID 砂糖 30 x 13 = 390
+urano 118.25 madeira_room 57 port [30, 30, 20, 54] 14043 10.0 BUY 30 砂糖 cost 390 expected +930
+urano 118.25 madeira_room 57 port [30, 30, 20, 54] 14043 10.0 BACK 2 madeira_room
+urano 118.26 madeira 57 port [30, 30, 20, 54] 14043 10.0 WALK (16, 16) to (23, 10) 马德拉 · 出港所
+urano 118.26 madeira_room 57 port [30, 30, 20, 54] 14043 10.0 ARRIVED slot 3
+urano 118.26 madeira_room 57 port [30, 30, 20, 54] 14043 10.0 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 118.26 madeira_room 57 port [30, 30, 20, 54] 14043 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 118.26 madeira_room 57 port [250, 250, 20, 54] 13625 10.0 STORES [22, 22, 418]
+urano 118.26 madeira_room 57 port [250, 250, 20, 54] 13625 10.0 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 118.26 madeira_room 57 port [250, 250, 20, 54] 13625 10.0 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 118.27 sea 0 (76.55, 402.8167) [229, 229, 20, 54] 13625 10.0 DEPART 57 to 0 MD true stores 418
+urano 118.27 sea 0 (76.55, 402.8167) [229, 229, 20, 54] 13625 10.0 ROUTE 86 to (118.0, 358.0)
+urano 124.04 sea 0 (117.35, 358.9833) [103, 103, 20, 54] 13625 10.0 NOTICE PortDockConfirm 停靠
+urano 124.05 lisbon 0 port [103, 103, 20, 54] 13625 10.0 DOCK 0 frames 2125 ticks 266
+urano 124.05 lisbon 0 port [103, 103, 20, 54] 13625 10.0 DECIDE b10 1 替她挡一挡穿堂风
+PLAY urano_b10 里斯本 · 纸背留名
+urano 124.05 lisbon 0 port [103, 103, 20, 54] 13625 10.1 STAGE b10
+urano 124.05 lisbon 0 port [103, 103, 20, 54] 13625 10.1 DECIDE m10 1 记沿岸的水源
+PLAY urano_m10 六　换海
+urano 124.05 lisbon 0 port [103, 103, 20, 54] 13625 11.1 STAGE m10
+urano 124.05 lisbon 0 port [103, 103, 20, 54] 13625 11.1 WALK (19, 25) to (11, 22) 里斯本 · 交易所
+urano 124.05 lisbon 0 port [103, 103, 20, 54] 13625 11.1 WAIT 0 until 5960
+urano 124.08 lisbon_room 0 port [103, 103, 20, 54] 13625 11.1 ARRIVED slot 0
+urano 124.08 lisbon_room 0 port [103, 103, 20, 54] 13625 11.1 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 124.08 lisbon_room 0 port [103, 103, 20, 54] 13625 11.1 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 124.08 lisbon_room 0 port [103, 103, 20, 54] 14945 11.1 RECEIVED 砂糖 30 x 44 = 1320
+urano 124.08 lisbon_room 0 port [103, 103, 20, 54] 14945 11.1 SOLD 30 units 1320 gold
+urano 124.08 lisbon_room 0 port [103, 103, 20, 54] 14945 11.1 INTENT [14, 30]
+urano 124.08 lisbon_room 0 port [103, 103, 20, 54] 14945 11.1 STEP IN [true, true, true, (11.0, 7.0), "up"]
+urano 124.08 lisbon_room 0 port [103, 103, 20, 54] 14945 11.1 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 124.08 lisbon_room 0 port [103, 103, 20, 54] 13985 11.1 COUNTER_PAID 橄榄油 30 x 32 = 960
+urano 124.08 lisbon_room 0 port [103, 103, 20, 54] 13985 11.1 BUY 30 橄榄油 cost 960 expected +780
+urano 124.08 lisbon_room 0 port [103, 103, 20, 54] 13985 11.1 BACK 2 lisbon_room
+urano 124.09 lisbon 0 port [103, 103, 20, 54] 13985 11.1 WALK (11, 22) to (19, 25) 里斯本 · 出港所
+urano 124.09 lisbon_room 0 port [103, 103, 20, 54] 13985 11.1 ARRIVED slot 3
+urano 124.09 lisbon_room 0 port [103, 103, 20, 54] 13985 11.1 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 124.09 lisbon_room 0 port [103, 103, 20, 54] 13985 11.1 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 124.09 lisbon_room 0 port [253, 253, 20, 54] 13700 11.1 STORES [15, 15, 285]
+urano 124.09 lisbon_room 0 port [253, 253, 20, 54] 13700 11.1 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 124.09 lisbon_room 0 port [253, 253, 20, 54] 13700 11.1 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 124.10 sea 0 (118.0, 358.0) [232, 232, 20, 54] 13700 11.1 DEPART 0 to 57 MD true stores 285
+urano 124.10 sea 0 (118.0, 358.0) [232, 232, 20, 54] 13700 11.1 ROUTE 86 to (76.0, 402.0)
+urano 126.09 sea 0 (115.6833, 402.3333) [190, 190, 20, 54] 13700 11.1 NOTICE SightingReport 继续
+urano 127.32 sea 0 (76.55, 402.3333) [169, 169, 20, 54] 13700 11.1 NOTICE PortDockConfirm 停靠
+urano 127.33 madeira 57 port [169, 169, 20, 54] 13700 11.1 DOCK 57 frames 1322 ticks 167
+urano 127.33 madeira 57 port [169, 169, 20, 54] 13700 11.1 WALK (23, 10) to (16, 16) 马德拉 · 交易所
+urano 127.33 madeira_room 57 port [169, 169, 20, 54] 13700 11.1 ARRIVED slot 0
+urano 127.33 madeira_room 57 port [169, 169, 20, 54] 13700 11.1 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 127.33 madeira_room 57 port [169, 169, 20, 54] 13700 11.1 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 127.33 madeira_room 57 port [169, 169, 20, 54] 15440 11.1 RECEIVED 橄榄油 30 x 58 = 1740
+urano 127.33 madeira_room 57 port [169, 169, 20, 54] 15440 11.1 SOLD 30 units 1740 gold
+urano 127.33 madeira_room 57 port [169, 169, 20, 54] 15440 11.1 BACK 2 madeira_room
+urano 127.36 madeira 57 port [169, 169, 20, 54] 15440 11.1 WALK (16, 16) to (23, 10) 马德拉 · 出港所
+urano 127.36 madeira_room 57 port [169, 169, 20, 54] 15440 11.1 ARRIVED slot 3
+urano 127.36 madeira_room 57 port [169, 169, 20, 54] 15440 11.1 STEP IN [true, false, false, (6.0, 10.0), "up"]
+urano 127.36 madeira_room 57 port [169, 169, 20, 54] 15440 11.1 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 127.36 madeira_room 57 port [409, 409, 20, 54] 15008 11.1 STORES [24, 24, 432]
+urano 127.36 madeira_room 57 port [409, 409, 20, 54] 15008 11.1 STEP IN [true, true, true, (6.0, 7.0), "up"]
+urano 127.36 madeira_room 57 port [409, 409, 20, 54] 15008 11.1 DESK [true, true, true, (6.0, 7.0), "up"]
+urano 127.37 sea 0 (76.55, 402.3333) [388, 388, 20, 54] 15008 11.1 DEPART 57 to 48 MD true stores 432
+urano 127.37 sea 0 (76.55, 402.3333) [388, 388, 20, 54] 15008 11.1 ROUTE 479 to (1896.0, 541.0)
+urano 129.12 sea 0 (76.55, 433.0333) [346, 346, 20, 54] 15008 11.1 NOTICE SightingReport 继续
+urano 132.40 sea 0 (68.9, 519.5333) [283, 283, 20, 49] 15008 11.1 NOTICE StormHit 使用圣香油（余 4 瓶）
+urano 141.29 sea 0 (1899.683, 541.2833) [94, 94, 20, 49] 15008 11.1 NOTICE SightingReport 继续
+urano 141.33 sea 0 (1896.483, 541.2833) [94, 94, 20, 49] 15008 11.1 NOTICE PortDockConfirm 停靠
+urano 141.34 port_48 48 port [94, 94, 20, 49] 15008 11.1 DOCK 48 frames 5353 ticks 669
+urano 141.34 port_48 48 port [94, 94, 20, 49] 15008 11.1 WALK (19, 20) to (6, 17) 圣多明各 · 道具店
+urano 141.34 port_48_room 48 port [94, 94, 20, 49] 15008 11.1 ARRIVED slot 9
+urano 141.34 port_48_room 48 port [94, 94, 20, 49] 15008 11.1 STEP IN [true, false, false, (7.0, 10.0), "up"]
+urano 141.34 port_48_room 48 port [94, 94, 20, 49] 15008 11.1 DESK [true, true, true, (7.0, 7.0), "up"]
+urano 141.34 port_48_room 48 port [94, 94, 20, 49] 14008 11.1 OUTFIT ["圣香油", 1000, 4]
+urano 141.34 port_48_room 48 port [94, 94, 20, 49] 13008 11.1 OUTFIT ["圣香油", 1000, 5]
+urano 141.36 port_48 48 port [94, 94, 20, 49] 13008 11.1 WALK (6, 17) to (24, 19) 圣多明各 · 交易所
+urano 141.36 port_48_room 48 port [94, 94, 20, 49] 13008 11.1 ARRIVED slot 0
+urano 141.36 port_48_room 48 port [94, 94, 20, 49] 13008 11.1 INTENT [89, 30]
+urano 141.36 port_48_room 48 port [94, 94, 20, 49] 13008 11.1 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 141.36 port_48_room 48 port [94, 94, 20, 49] 13008 11.1 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 141.36 port_48_room 48 port [94, 94, 20, 49] 11118 11.1 COUNTER_PAID 蔗糖锥 30 x 63 = 1890
+urano 141.36 port_48_room 48 port [94, 94, 20, 49] 11118 11.1 BUY 30 蔗糖锥 cost 1890 expected +60
+urano 141.36 port_48_room 48 port [94, 94, 20, 49] 11118 11.1 BACK 2 port_48_room
+urano 141.37 port_48 48 port [94, 94, 20, 49] 11118 11.1 WALK (24, 19) to (19, 20) 圣多明各 · 出港所
+urano 141.37 port_48_room 48 port [94, 94, 20, 49] 11118 11.1 ARRIVED slot 3
+urano 141.37 port_48_room 48 port [94, 94, 20, 49] 11118 11.1 STEP IN [true, false, false, (4.0, 10.0), "up"]
+urano 141.37 port_48_room 48 port [94, 94, 20, 49] 11118 11.1 DESK [true, true, true, (4.0, 8.0), "up"]
+urano 141.37 port_48_room 48 port [254, 254, 20, 49] 10782 11.1 STORES [16, 16, 336]
+urano 141.37 port_48_room 48 port [254, 254, 20, 49] 10782 11.1 STEP IN [true, true, true, (4.0, 8.0), "up"]
+urano 141.37 port_48_room 48 port [254, 254, 20, 49] 10782 11.1 DESK [true, true, true, (4.0, 8.0), "up"]
+urano 141.39 sea 0 (1896.483, 541.2833) [233, 233, 20, 49] 10782 11.1 DEPART 48 to 44 MD true stores 336
+urano 141.39 sea 0 (1896.483, 541.2833) [233, 233, 20, 49] 10782 11.1 ROUTE 135 to (1816.0, 500.0)
+urano 145.00 sea 0 (1855.95, 501.75) [149, 149, 20, 43] 10782 11.1 NOTICE StormHit 使用圣香油（余 5 瓶）
+urano 146.22 sea 0 (1821.583, 500.85) [128, 128, 20, 43] 10782 11.1 NOTICE SightingReport 继续
+urano 146.32 sea 0 (1816.65, 500.85) [128, 128, 20, 43] 10782 11.1 NOTICE PortDockConfirm 停靠
+urano 146.33 port_44 44 port [128, 128, 20, 43] 10782 11.1 DOCK 44 frames 1866 ticks 234
+urano 146.33 port_44 44 port [128, 128, 20, 43] 10782 11.1 WALK (2, 21) to (10, 6) 哈瓦那 · 公会
+urano 146.33 port_44_room 44 port [128, 128, 20, 43] 10782 11.1 ARRIVED slot 6
+urano 146.33 port_44_room 44 port [128, 128, 20, 43] 10782 11.1 DECIDE b11 0 约好测水的手势
+PLAY urano_b11 哈瓦那 · 一张舱单
+urano 146.33 port_44_room 44 port [128, 128, 20, 43] 10782 11.2 STAGE b11
+PLAY urano_m11 六　换海
+urano 146.33 port_44_room 44 port [128, 128, 20, 43] 10782 12.2 STAGE m11
+urano 146.36 port_44 44 port [128, 128, 20, 43] 10782 12.2 WALK (10, 6) to (8, 21) 哈瓦那 · 交易所
+urano 146.36 port_44_room 44 port [128, 128, 20, 43] 10782 12.2 ARRIVED slot 0
+urano 146.36 port_44_room 44 port [128, 128, 20, 43] 10782 12.2 STEP IN [true, false, false, (11.0, 12.0), "up"]
+urano 146.36 port_44_room 44 port [128, 128, 20, 43] 10782 12.2 DESK [true, true, true, (11.0, 7.0), "up"]
+urano 146.36 port_44_room 44 port [128, 128, 20, 43] 12732 12.2 RECEIVED 蔗糖锥 30 x 65 = 1950
+urano 146.36 port_44_room 44 port [128, 128, 20, 43] 12732 12.2 SOLD 30 units 1950 gold
+urano 146.36 port_44_room 44 port [128, 128, 20, 43] 12732 12.2 BACK 2 port_44_room
+urano 146.37 port_44 44 port [128, 128, 20, 43] 12732 12.2 WALK (8, 21) to (2, 21) 哈瓦那 · 出港所
+urano 146.37 port_44_room 44 port [128, 128, 20, 43] 12732 12.2 ARRIVED slot 3
+urano 146.37 port_44_room 44 port [128, 128, 20, 43] 12732 12.2 STEP IN [true, false, false, (4.0, 10.0), "up"]
+urano 146.37 port_44_room 44 port [128, 128, 20, 43] 12732 12.2 DESK [true, true, true, (4.0, 8.0), "up"]
+urano 146.37 port_44_room 44 port [408, 408, 20, 43] 12228 12.2 STORES [28, 28, 504]
+urano 146.37 port_44_room 44 port [408, 408, 20, 43] 12228 12.2 STEP IN [true, true, true, (4.0, 8.0), "up"]
+urano 146.37 port_44_room 44 port [408, 408, 20, 43] 12228 12.2 DESK [true, true, true, (4.0, 8.0), "up"]
+urano 146.39 sea 0 (1816.65, 500.85) [387, 387, 20, 43] 12228 12.2 DEPART 44 to 47 MD true stores 504
+urano 146.39 sea 0 (1816.65, 500.85) [387, 387, 20, 43] 12228 12.2 ROUTE 138 to (1824.0, 596.0)
+urano 151.15 sea 0 (1821.05, 596.0167) [282, 282, 20, 43] 12228 12.2 NOTICE SightingReport 继续
+urano 151.20 sea 0 (1823.55, 596.0167) [282, 282, 20, 43] 12228 12.2 NOTICE PortDockConfirm 停靠
+urano 151.21 port_47 47 port [282, 282, 20, 43] 12228 12.2 DOCK 47 frames 1773 ticks 222
+urano 151.21 port_47 47 port [282, 282, 20, 43] 12228 12.2 WALK (27, 23) to (27, 23) 波托韦洛 · 出港所
+urano 151.21 port_47_room 47 port [282, 282, 20, 43] 12228 12.2 ARRIVED slot 3
+urano 151.21 port_47_room 47 port [282, 282, 20, 43] 12228 12.2 STEP IN [true, false, false, (4.0, 10.0), "up"]
+urano 151.21 port_47_room 47 port [282, 282, 20, 43] 12228 12.2 DESK [true, true, true, (4.0, 8.0), "up"]
+urano 155.22 panama 46 port [300, 300, 16, 27] 11628 12.2 PASS [false, "白鹭号", -600]
+urano 155.22 panama 46 port [300, 300, 16, 27] 11628 12.2 WALK (4, 22) to (4, 22) 巴拿马 · 出港所
+urano 155.22 panama_room 46 port [300, 300, 16, 27] 11628 12.2 ARRIVED slot 3
+urano 155.22 panama_room 46 port [300, 300, 16, 27] 11628 12.2 STEP IN [true, false, false, (4.0, 10.0), "up"]
+urano 155.22 panama_room 46 port [300, 300, 16, 27] 11628 12.2 DESK [true, true, true, (4.0, 8.0), "up"]
+urano 159.24 port_47 47 port [282, 282, 20, 43] 11628 12.2 PASS [true, "片羽丸", 0]
+urano 159.24 port_47 47 port [282, 282, 20, 43] 11628 12.2 WALK (27, 23) to (27, 23) 波托韦洛 · 出港所
+urano 159.24 port_47_room 47 port [282, 282, 20, 43] 11628 12.2 ARRIVED slot 3
+urano 159.24 port_47_room 47 port [282, 282, 20, 43] 11628 12.2 STEP IN [true, false, false, (4.0, 10.0), "up"]
+urano 159.24 port_47_room 47 port [282, 282, 20, 43] 11628 12.2 DESK [true, true, true, (4.0, 8.0), "up"]
+urano 163.25 panama 46 port [300, 300, 16, 27] 11028 12.2 PASS [false, "白鹭号", -600]
+urano 163.25 panama 46 port [300, 300, 16, 27] 11028 12.2 CROSS 47 to 46
+urano 163.25 panama 46 port [300, 300, 16, 27] 11028 12.2 WALK (4, 22) to (4, 22) 巴拿马 · 出港所
+urano 163.25 panama_room 46 port [300, 300, 16, 27] 11028 12.2 ARRIVED slot 3
+urano 163.25 panama_room 46 port [300, 300, 16, 27] 11028 12.2 STEP IN [true, false, false, (4.0, 10.0), "up"]
+urano 163.25 panama_room 46 port [300, 300, 16, 27] 11028 12.2 DESK [true, true, true, (4.0, 8.0), "up"]
+urano 163.25 panama_room 46 port [400, 400, 16, 27] 10838 12.2 STORES [10, 10, 190]
+urano 163.25 panama_room 46 port [400, 400, 16, 27] 10838 12.2 STEP IN [true, true, true, (4.0, 8.0), "up"]
+urano 163.25 panama_room 46 port [400, 400, 16, 27] 10838 12.2 DESK [true, true, true, (4.0, 8.0), "up"]
+urano 163.27 sea 0 (1828.0, 602.0) [383, 383, 16, 27] 10838 12.2 DEPART 46 to 122 MD true stores 190
+urano 163.27 sea 0 (1828.0, 602.0) [383, 383, 16, 27] 10838 12.2 ROUTE 384 to (1614.0, 450.0)
+urano 166.02 sea 0 (1783.7, 580.7667) [332, 332, 16, 27] 10838 12.2 NOTICE SightingReport 继续
+urano 166.37 sea 0 (1769.85, 568.7667) [332, 332, 16, 27] 10838 12.2 NOTICE SightingReport 继续
+urano 167.29 sea 0 (1749.75, 556.5667) [315, 315, 16, 27] 10838 12.2 NOTICE SightingReport 继续
+urano 170.13 sea 0 (1682.667, 529.4833) [264, 264, 16, 27] 10838 12.2 NOTICE SightingReport 继续
+urano 174.46 sea 0 (1618.35, 452.4) [196, 196, 16, 27] 10838 12.2 NOTICE SightingReport 继续
+urano 175.06 sea 0 (1614.483, 450.45) [179, 179, 16, 27] 10838 12.2 NOTICE PortDockConfirm 停靠
+urano 175.07 regional_pier 122 port [179, 179, 16, 27] 10838 12.2 DOCK 122 frames 4443 ticks 556
+urano 175.07 regional_pier 122 port [179, 179, 16, 27] 10838 12.2 DECIDE b12 1 把自己的扣带递给她
+PLAY urano_b12 圣巴巴拉外海 · 灯罩
+urano 175.07 regional_pier 122 port [179, 179, 16, 27] 10838 12.3 STAGE b12
+PLAY urano_m12 七　一盏岸灯
+urano 175.07 regional_pier 122 port [179, 179, 16, 27] 10838 13.3 STAGE m12
+urano 175.07 regional_pier 122 port [179, 179, 16, 27] 10838 13.3 WALK (12, 5) to (18, 2) 圣巴巴拉 · 聚落小径
+urano 175.07 port_122 122 port [179, 179, 16, 27] 10838 13.3 PATH quay to settlement
+urano 175.07 port_122 122 port [179, 179, 16, 27] 10838 13.3 WALK (4, 22) to (7, 15) 圣巴巴拉 · 聚落会客处
+urano 175.07 port_122_room 122 port [179, 179, 16, 27] 10838 13.3 ARRIVED slot 4
+urano 175.07 port_122_room 122 port [179, 179, 16, 27] 10838 13.3 DECIDE b13 0 说出博多那夜的事
+PLAY urano_b13 圣巴巴拉 · 只买了一程的船票
+urano 175.07 port_122_room 122 port [179, 179, 16, 27] 10838 13.4 STAGE b13
+PLAY urano_m13 七　一盏岸灯
+urano 175.07 port_122_room 122 port [179, 179, 16, 27] 10838 14.4 STAGE m13
+urano 175.10 port_122 122 port [179, 179, 16, 27] 10838 14.4 WALK (7, 15) to (15, 24) 圣巴巴拉 · 滩边船坞
+urano 175.10 port_122_room 122 port [179, 179, 16, 27] 10838 14.4 ARRIVED slot 2
+urano 175.10 port_122_room 122 port [179, 179, 16, 27] 10838 14.4 DECIDE b14 0 问她愿不愿一道安家
+PLAY urano_b14 圣巴巴拉 · 不写归期
+urano 175.10 port_122_room 122 port [179, 179, 16, 27] 10838 14.5 STAGE b14
+urano 175.10 port_122_room 122 port [179, 179, 16, 27] 10838 14.5 DECIDE m14 0 挂旗定居
+PLAY urano_m14 七　一盏岸灯
+urano 175.10 port_122_room 122 port [179, 179, 16, 27] 10838 15.5 STAGE m14
+urano 175.10 port_122_room 122 port [179, 179, 16, 27] 10838 15.5 DECIDE b15 1 给湾北再抄一册
+PLAY urano_b15 圣巴巴拉 · 装订时
+urano 175.10 port_122_room 122 port [179, 179, 16, 27] 10838 15.6 STAGE b15
+PLAY urano_m15 七　一盏岸灯
+urano 175.10 port_122_room 122 port [179, 179, 16, 27] 10838 16.6 STAGE m15
+urano 175.10 port_122_room 122 port [179, 179, 16, 27] 10838 16.6 END 29 calls 60775 frames 7617 ticks 7406 cost elapsed 160.7s
+TITLE_OK urano 496 pages, 1 fights, 0 review
+STREETS urano doors 74 waits 10 strides 910 cancel true deferred 1
+MAILDAYS { "E01_first": 28, "E01_reply": 47, "E05_first": 61, "E05_reply": 78 }
+MD_MARKET urano bought 18 sold 18 haggled 3 saved 321
+MD_PIER urano out 29 stock 25 barrels 776 oil 11 nights 0 crossings 3
+INPUT pad button pairs 3495 stick changes 969
+CROSS_TEST_OK

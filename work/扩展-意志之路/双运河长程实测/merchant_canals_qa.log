@@ -1,0 +1,18 @@
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+CANAL_WATER 18→75 path 42
+CANAL_WATER 47→46 path 12
+FIRST 18→72 day 120 duration 19 freight 16
+FIRST 51→43 day 156 duration 13 freight 92
+NPC_CANALS 12 passages, 339 vessel-days
+CANAL_ROUTE 47→46 reference days 52 -> 2
+CONVOY_CANAL 2 from day 91 to 96 profit 2112
+CANAL_ROUTE 18→75 reference days 62 -> 2
+CONVOY_CANAL 1 from day 121 to 126 profit 11292
+LEG_UNCHANGED return via Panama
+RESIDENT_CANAL 18 wide=true crossings=42 calls={ 75: 17, 18: 24, 77: 3, 72: 1, 22: 2, 5: 1 }
+RESIDENT_CANAL 75 wide=true crossings=52 calls={ 18: 6, 75: 26, 19: 7, 20: 5, 21: 3, 17: 2, 2: 1, 15: 1, 22: 1 }
+RESIDENT_CANAL 47 wide=false crossings=24 calls={ 46: 11, 47: 23, 50: 6, 42: 1, 44: 1, 45: 1, 51: 1, 54: 1, 55: 1 }
+RESIDENT_CANAL 46 wide=false crossings=38 calls={ 47: 5, 46: 20, 55: 5, 42: 2, 43: 1, 45: 3, 48: 1, 50: 1, 51: 1, 54: 1 }
+RESIDENT_CANAL 18 wide=false crossings=0 calls={ 22: 8, 18: 16, 4: 4, 5: 4 }
+CANAL_MERCHANT_OK

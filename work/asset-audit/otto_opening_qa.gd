@@ -13,7 +13,7 @@ func _initialize() -> void:
 	game.start_otto()
 	var otto := game.otto
 	var names := {"名称3": "奥尔特加", "名称4": "埃斯特万"}
-	qa.verify("otto", otto, DATA.data, MAP.data, Vector4i(54, 410, 48, 386),
+	qa.verify("otto", otto, DATA.data, MAP.data, Vector4i(55, 414, 49, 390),
 		{"full_price": names, "bargain": names}, {
 			"0427": "陌生人", "0429": "陌生人", "0431": "陌生人", "0432": "陌生人",
 			"0436": "陌生人", "0437": "陌生人", "0442": "陌生人",

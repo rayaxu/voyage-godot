@@ -1,0 +1,12 @@
+merchant_year_qa  OFFICE_YEAR failures=0
+merchant_pair_qa  MARKET_PAIR_OK
+resident_trade_qa  RESIDENT_OK 4 ships, spent 25720.0 payout 292440
+merchant_canals_qa  CANAL_MERCHANT_OK
+merchant_canals_view_qa  CANAL_DISPATCH_UI_OK
+trade_convoy_qa  TRADE_CONVOY_QA_OK
+convoy_guard_qa  LOSS_OK 第 18 日 · 常规航路遇袭，损失 18 / 141 箱橄榄油。 在罗安达售出 123 箱橄榄油，成交 6642 金。
+regional_markets_qa  NEW_GOOD_OK 巴西红木
+merchant_board_qa  PANELS_OK
+regional_shipyard_qa  ART_AND_ORDER_OK 49
+company_commission_qa  SPECIAL_OK 夜潮号
+merchant_traffic_qa  VIEWPORT_OK 64 / 64, PEER_QUOTA_BYPASS_OK

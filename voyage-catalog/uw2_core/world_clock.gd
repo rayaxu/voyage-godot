@@ -68,7 +68,7 @@ static func begin_facility_visit(state: State, port_id: int, slot: int, forced_c
 		return {"ok": false, "code": "invalid_cost", "ticks": 0}
 	if state.port_id != port_id or port_id < 0 or port_id >= Catalog.HARBOR_COUNT or slot < 0 or slot > 11:
 		return {"ok": false, "code": "invalid_facility", "ticks": 0}
-	if state.visit_sequence == State.MAX_DAYS:
+	if state.visit_sequence == State.MAX_SEQUENCE:
 		return {"ok": false, "code": "visit_limit", "ticks": 0}
 	var approach := Catalog.door_approach(port_id, slot)
 	if approach.is_empty() and not (port_id >= Catalog.PORT_COUNT and slot == 3):

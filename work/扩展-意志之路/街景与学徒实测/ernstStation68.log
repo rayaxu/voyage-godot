@@ -1,0 +1,17 @@
+FROM_TITLE ernst 恩斯特·洛佩斯
+ernst d228.19 lisbon_room #0 49892G 24staff 100hull 300:300 STATION ["yard-0-228", "md_crew_106", 18]
+ernst d281.02 lisbon #0 45186G 24staff 100hull 330:330 LOG E18_first 海上传闻与行情　里斯本商会等你回话 · 分舰队的学徒簿
+ernst d281.02 lisbon #0 45046G 24staff 100hull 330:330 REPLY E18_first 商会已按你的决定登记，约 27 日后可查回信。 已付 140 金。
+ernst d281.02 lisbon #0 45046G 24staff 100hull 330:330 SAVE E18_first
+ernst d308.16 lisbon #0 44986G 24staff 100hull 330:330 LOG E18_reply 海上传闻与行情　里斯本回信已到 · 学徒交回的值班簿
+ernst d308.16 lisbon #0 44986G 24staff 100hull 330:330 REPLY E18_reply 纳奥帆船添了帮手，分舰队士气 +14。学徒簿尚在船厂。取得首张商会船图后，老船长会替你引荐一人。
+ernst d308.16 lisbon #0 44986G 24staff 100hull 330:330 SAVE E18_reply
+ernst d308.16 lisbon_room #0 44986G 24staff 100hull 330:330 CONTRACT [-1, "已承接联测海图。下一站　马德拉 · 领马德拉西岸测深册", { "pt_1": 0 }, {  }]
+ernst d310.20 madeira_room #57 44832G 24staff 100hull 325:325 CONTRACT [0, "已办妥。下一站　圣克鲁斯 · 补记圣克鲁斯潮差", { "pt_1": 1 }, {  }]
+ernst d311.19 port_58_room #58 44680G 24staff 100hull 355:355 CONTRACT [1, "已办妥。下一站　里斯本 · 向制图师交回双港水文图", { "pt_1": 2 }, {  }]
+ernst d315.08 lisbon_room #0 44585G 24staff 100hull 305:305 CONTRACT [2, "已取得信天翁号图纸，可到里斯本船厂订造，要求工业 650。", {  }, { "variant_pt_1": true }]
+ernst d315.16 lisbon_room #0 44545G 24staff 100hull 305:305 APPRENTICE ["guild_es_1_4", "佩德罗·加尔萨", "佩德罗·加尔萨加入船队，支付聘金 40 金。", 4]
+ernst d1312.18 port_97_room #97 564507G 24staff 97hull 250:250 ENDING [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] 42465
+ernst d1312.18 port_97_room #97 564507G 24staff 97hull 250:250 STREETS ernst doors 2081 waits 55 strides 42892
+ernst d1312.18 port_97_room #97 564507G 24staff 97hull 250:250 INPUT 49224 button pairs, 8329 heading changes
+ernst d1312.18 port_97_room #97 564507G 24staff 97hull 250:250 QA_DONE 41 snapshots, 188 arrivals, 196940 helm frames, 155 pages

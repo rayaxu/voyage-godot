@@ -85,7 +85,15 @@ func open_over(background: Control, initial_page := "") -> void:
 	show()
 	if PAGES.has(initial_page) and initial_page != "close":
 		_select_page(initial_page)
-	_tiles[_page].grab_focus()
+	var mission := _body.get_node_or_null("MissionFleetContact") as Button
+	if is_instance_valid(mission) and _page == initial_page:
+		mission.grab_focus()
+	elif classic:
+		var target:=_body.find_child("FleetTarget",true,false) as Button
+		if is_instance_valid(target):target.grab_focus()
+		else:_md_close.grab_focus()
+	else:
+		_tiles[_page].grab_focus()
 
 
 func _ready() -> void:
@@ -121,7 +129,134 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_select_page("close")
 
 
+# PC uses the campaign's MD cross menu. Only the selected command floats over the sea.
+var classic := false
+const CompanyCrests=preload("res://merchant_crests.gd")
+const Paper=preload("res://interior_ui/scripts/md_parchment.gd")
+const OCHRE=Color("#8b2812")
+var _md_close: Button
+
+func _build_md() -> void:
+	_sheet=PanelContainer.new()
+	_sheet.name="MDSeaOrders"
+	_sheet.add_theme_stylebox_override("panel",Paper.paper())
+	add_child(_sheet)
+	var stack:=_column(_sheet,5)
+	var top:=_row(stack)
+	var art:=_icon(load("res://art/md_interface/fight.res"),Vector2(32,32))
+	art.name="Medallion"
+	top.add_child(art)
+	_heading=_label("",20,OCHRE)
+	_heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	top.add_child(_heading)
+	_md_close=_button("返回")
+	_md_close.custom_minimum_size=Vector2(60,28)
+	_md_close.pressed.connect(_select_page.bind("close"))
+	top.add_child(_md_close)
+	_voyage_line=_label("",14,InteriorSkin.COL_SEPIA)
+	stack.add_child(_voyage_line)
+	stack.add_child(HSeparator.new())
+	_scroll=ScrollContainer.new()
+	_scroll.follow_focus=true
+	_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	stack.add_child(_scroll)
+	_body=_column(_scroll,4)
+	_body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_receipt=_label("",15,OCHRE)
+	_receipt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_receipt.max_lines_visible=2
+	_receipt.custom_minimum_size.y=38
+	stack.add_child(_receipt)
+	resized.connect(_fit_md)
+	_fit_md()
+
+func _fit_md() -> void:
+	var small:bool=_page in ["attack","signal","fleets"]
+	var width:=minf(size.x-20,342 if small else 485)
+	var height:=minf(size.y-86,350 if small else 424)
+	_sheet.position=Vector2(size.x-width-10,roundf((size.y-height)*0.5))
+	_sheet.size=Vector2(width,height)
+
+func _md_update() -> void:
+	var key: String={"attack":"fight","fleets":"fleet","signal":"talk","formation":"cargo","rest":"anchor","port_travel":"anchor","survey":"helm"}.get(_page,"sail")
+	var art:=_sheet.find_child("Medallion",true,false) as TextureRect
+	art.texture=load("res://art/md_interface/"+key+".res")
+	_fit_md()
+
+func _md_pick(targets: Array, index: int) -> void:
+	_selected_fleet=str(targets[posmod(index,targets.size())].id)
+	_render_page()
+	var next:=_body.find_child("FleetTarget",true,false) as Button
+	if is_instance_valid(next):next.grab_focus()
+
+func _md_fleets(targets: Array,direct: String) -> void:
+	var index:=maxi(0,targets.find_custom(func(row):return str(row.id)==_selected_fleet))
+	var row:Dictionary=targets[index]
+	_selected_fleet=str(row.id)
+	var payload:={"fleet_id":_selected_fleet}
+	var picker:=_row(_body,2)
+	if targets.size()>1:
+		var prev:=_button("◀")
+		prev.custom_minimum_size.x=32
+		prev.pressed.connect(_md_pick.bind(targets,index-1))
+		picker.add_child(prev)
+	var choice:=_button(str(row.get("name",row.id)))
+	choice.name="FleetTarget"
+	var firm:=CompanyCrests.at_sea(row)
+	if CompanyCrests.texture(firm)!=null:
+		choice.icon=CompanyCrests.texture(firm)
+		choice.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		choice.add_theme_constant_override("h_separation",6)
+		choice.add_theme_constant_override("icon_max_width",22)
+		choice.tooltip_text=CompanyCrests.tip(firm)
+	choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	choice.clip_text=true
+	choice.pressed.connect(_md_pick.bind(targets,index+1))
+	picker.add_child(choice)
+	if targets.size()>1:
+		var next:=_button("▶")
+		next.custom_minimum_size.x=32
+		next.pressed.connect(_md_pick.bind(targets,index+1))
+		picker.add_child(next)
+	var identity:=_row(_body)
+	var captain:Dictionary=row.get("captain",{"id":row.get("commander_id",""),"name":row.get("commander_name","")})
+	if str(captain.id).begins_with("md_crew_"):captain.md_record=str(captain.id).get_slice("_",2).to_int()
+	var portrait:=Portraits.for_officer(captain)
+	if portrait!=null:identity.add_child(_icon(portrait,Vector2(40,48)))
+	var who:=_column(identity,1)
+	who.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	who.add_child(_label(row.get("nation_name","国籍不明"),15,InteriorSkin.COL_SEPIA))
+	who.add_child(_label(row.get("commander_name","指挥官不明"),17))
+	if row.get("merchant",false):
+		_body.add_child(_label("往%s　距离 %.1f 格"%[row.target_port_name,row.distance],16))
+		_body.add_child(_label(row.freight,16))
+		_body.add_child(HSeparator.new())
+		var text:=_label(row.warning,16,OCHRE)
+		text.custom_minimum_size.y=42
+		text.name="MerchantConsequences"
+		text.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
+		text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		_body.add_child(text)
+		if "engage_battle" in row.actions:
+			_command(_body,"AttackFleet","确认攻击商船","merchant_attack",payload,true)
+		elif not row.warning.contains("已交战"):_body.add_child(_label("须靠近至 2.5 格内才能接战。",15))
+		return
+	_body.add_child(_label("%s　%s　%d 艘"%[_direction(row.get("direction")),_distance(row),row.get("ship_count",0)],16))
+	if not str(row.get("target_port_name","")).is_empty():_body.add_child(_label("往"+str(row.target_port_name),16))
+	if not direct.is_empty():
+		_command(_body,"SignalFleet" if direct=="greet" else "AttackFleet","发送信号" if direct=="greet" else "攻击舰队",FLEET_ACTIONS[direct][1],payload,true)
+		return
+	_command(_body,"InspectFleet","侦察舰队","inspect_fleet",payload)
+	for action: String in row.get("actions",[]):
+		if not FLEET_ACTIONS.has(action):continue
+		var label: Array=FLEET_ACTIONS[action]
+		_command(_body,action,label[0],label[1],payload)
+
 func _build() -> void:
+	if classic:
+		_build_md()
+		return
 	var shade := ColorRect.new()
 	shade.color = Color(InteriorSkin.COL_INK, 0.40)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -242,10 +377,11 @@ func _render_page() -> void:
 	var summary := str(_snapshot.get("ship_name", ship.get("name", "舰队")))
 	if status.has("days_at_sea"):
 		summary += "   ·   航海 %d 天" % maxi(1, int(status.days_at_sea))
-	if status.has("speed_knots"):
+	if status.has("speed_knots") and not classic:
 		summary += "   ·   %.1f 节" % status.speed_knots
 	_voyage_line.text = summary
 	_heading.text = PAGES[_page][0]
+	if classic:_md_update()
 	_receipt.text = str(_snapshot.get("message", ""))
 	_receipt.visible = not _receipt.text.is_empty()
 	_receipt.tooltip_text = _receipt.text
@@ -277,12 +413,12 @@ func _show_lookout() -> void:
 		_contact_row(_body, [
 			str(CONTACT_KINDS.get(contact.get("kind"), "目标")), str(contact.get("name", "未知目标")),
 			_direction(contact.get("direction")), _distance(contact),
-		])
+		],false,CompanyCrests.at_sea(contact))
 	if contacts.is_empty():
 		_body.add_child(_label("视野内暂无港口、村落或舰队。", 16, InteriorSkin.COL_SEPIA))
 
 
-func _contact_row(parent: VBoxContainer, cells: Array[String], heading := false) -> void:
+func _contact_row(parent: VBoxContainer, cells: Array[String], heading := false, firm:="") -> void:
 	var well: Container
 	if heading:
 		well = MarginContainer.new()
@@ -298,6 +434,7 @@ func _contact_row(parent: VBoxContainer, cells: Array[String], heading := false)
 		var label := _label(cells[index], 13 if heading else 16, InteriorSkin.COL_SEPIA if heading else InteriorSkin.COL_INK)
 		label.custom_minimum_size.x = widths[index]
 		if index == 1:
+			if CompanyCrests.texture(firm)!=null:row.add_child(CompanyCrests.icon(firm))
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif index == 3:
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -433,7 +570,7 @@ func _show_formation() -> void:
 			var qty := int(ship.cargo[good])
 			if qty > 0:
 				var good_id := int(good)
-				var usual := str(Catalog.MARKETS.data.names[good_id]) if good_id in range(Catalog.GOODS_COUNT) else "货物 %s" % good
+				var usual := str(Catalog.cargo_names[good_id]) if good_id in range(Catalog.cargo_names.size()) else "货物 %s" % good
 				var good_name := str(names.get(good_id, names.get(str(good_id), usual)))
 				_add_option(manifest, "%s  ·  %d 箱" % [good_name, qty],
 					{"kind": "cargo", "key": str(good), "quantity": qty, "unit": "箱"})
@@ -535,6 +672,9 @@ func _show_fleets(direct_action := "") -> void:
 				message = "附近没有可接战的舰队。"
 			_body.add_child(_label(message, 16))
 		return
+	if classic:
+		_md_fleets(targets,direct_action)
+		return
 	var selector_row := _row(_body)
 	var picker := _picker(selector_row, "FleetTarget", "附近舰队")
 	var selected := 0
@@ -542,6 +682,10 @@ func _show_fleets(direct_action := "") -> void:
 		if str(fleet.id) == _selected_fleet:
 			selected = picker.item_count
 		_add_option(picker, str(fleet.get("name", fleet.id)), fleet)
+		var id:=CompanyCrests.at_sea(fleet)
+		if CompanyCrests.texture(id)!=null:
+			picker.set_item_icon(picker.item_count-1,CompanyCrests.texture(id))
+			picker.get_popup().set_item_tooltip(picker.item_count-1,CompanyCrests.tip(id))
 	picker.select(selected)
 	var contact := _picked(picker)
 	_selected_fleet = str(contact.id)
@@ -552,6 +696,7 @@ func _show_fleets(direct_action := "") -> void:
 	var payload := {"fleet_id": _selected_fleet}
 	var scout := _command(selector_row, "InspectFleet", "侦察舰队", "inspect_fleet", payload)
 	scout.size_flags_vertical = Control.SIZE_SHRINK_END
+	scout.visible = not contact.get("merchant",false)
 	var profile := _column(_inset(_body), 5)
 	var identity := _row(profile)
 	if contact.has("commander_id"):
@@ -563,9 +708,20 @@ func _show_fleets(direct_action := "") -> void:
 			identity.add_child(_icon(portrait, Vector2(Portraits.SIZE)))
 	var person := _column(identity, 1)
 	person.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	person.add_child(_label(str(contact.get("name", "舰队")), 19))
+	var company:=CompanyCrests.at_sea(contact)
+	var company_line:=_row(person,4)
+	if CompanyCrests.texture(company)!=null:company_line.add_child(CompanyCrests.icon(company))
+	company_line.add_child(_label(str(contact.get("name", "舰队")), 19))
 	person.add_child(_label("%s  ·  %s" % [contact.get("nation_name", "国籍不明"), contact.get("commander_name", "指挥官不明")],
 		15, InteriorSkin.COL_SEPIA))
+	if contact.get("merchant",false):
+		_fact(profile,"航向","%s · 距离 %.1f 格"%[contact.target_port_name,contact.distance])
+		_fact(profile,"货单",contact.freight)
+		_fact(profile,"后果",contact.warning)
+		if "engage_battle" in contact.actions:
+			_command(_body,"AttackFleet","确认攻击商船","merchant_attack",payload,true)
+		else: _body.add_child(_label("须在 2.5 格内接战，每航次仅一次。",14,InteriorSkin.COL_SEPIA))
+		return
 	_fact(profile, "方位距离", "%s  ·  %s" % [_direction(contact.get("direction")), _distance(contact)])
 	var attitude := str(ATTITUDES.get(contact.get("attitude"), "待侦察"))
 	var intent := str(INTENTS.get(contact.get("intent"), "行动不明"))
@@ -779,6 +935,7 @@ func _fact(parent: Container, caption: String, data: String, warning := false) -
 
 
 func _distance(contact: Dictionary) -> String:
+	if contact.get("merchant",false):return "%.1f 格"%contact.distance
 	return "%.1f 海里" % float(contact.distance_nm) if contact.has("distance_nm") else "—"
 
 
@@ -816,6 +973,14 @@ func _command(parent: Container, node_name: String, caption: String, id: String,
 func _button(caption: String, primary := false) -> Button:
 	var button := Button.new()
 	button.text = caption
+	if classic:
+		button.custom_minimum_size=Vector2(80,32)
+		button.add_theme_font_size_override("font_size",18)
+		for state in ["normal","focus","hover","pressed","disabled"]:
+			button.add_theme_stylebox_override(state,StyleBoxEmpty.new() if state in ["normal","disabled"] else Paper.selection())
+		_ink(button,Color("#ffefbf"))
+		button.add_theme_color_override("font_color",OCHRE if primary else Color("#352314"))
+		return button
 	button.custom_minimum_size = Vector2(96, 44)
 	button.add_theme_font_size_override("font_size", 16)
 	button.theme_type_variation = "CrimsonButton" if primary else ""

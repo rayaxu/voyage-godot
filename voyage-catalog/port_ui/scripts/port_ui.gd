@@ -101,7 +101,14 @@ var _auto_talk_target: String = ""
 var _door_press_latched := false
 var nearby_building: Dictionary = {}
 var nearby_npc: Dictionary = {}
+var _company_chat := {}
 var dpad_vec: Vector2 = Vector2.ZERO
+var _md_top: Control
+var _md_bottom: Control
+var gamepad_direction := Vector2.ZERO
+# The original finishes a street tile even if the D-pad is released mid-step.
+const PAD_STEP_SECONDS := 8.0 / 60.0
+var _pad_goal := Vector2.INF
 var street_conversations: Dictionary = {}
 
 var _theme_ref: Theme
@@ -125,6 +132,7 @@ var _minimap_tex_rect: TextureRect
 ## MD original town data (art/towns/<port>.png + data/<port>_tiles.json) drives
 ## the map when it exists; the bundled redrawn town is only a fallback.
 var port_id := "lisbon"
+var quay_layout := {}
 var _md_town_tex: ImageTexture
 var _md_foreground_tex: ImageTexture
 var _md_tiles := PackedByteArray()
@@ -245,10 +253,11 @@ func _load_md_town(id: String) -> bool:
 
 
 func _md_build_town(id: String) -> Dictionary:
-	var atlas_path := "res://art/towns/%s.png" % id
-	if not ResourceLoader.exists(atlas_path) or not FileAccess.file_exists("res://data/%s_streets.json" % id):
+	var atlas_id := str(quay_layout.get("atlas", id))
+	var atlas_path := "res://art/towns/%s.png" % atlas_id
+	if not ResourceLoader.exists(atlas_path) or (quay_layout.is_empty() and not FileAccess.file_exists("res://data/%s_streets.json" % id)):
 		return {}
-	var rows: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s_tiles.json" % id))
+	var rows: Variant = quay_layout.tiles if not quay_layout.is_empty() else JSON.parse_string(FileAccess.get_file_as_string("res://data/%s_tiles.json" % id))
 	if not rows is Array or rows.size() != MD_SIDE:
 		return {}
 	var tile_ids := PackedByteArray()
@@ -261,9 +270,10 @@ func _md_build_town(id: String) -> Dictionary:
 		var palette_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(MD_PALETTES_PATH))
 		if palette_data is Dictionary:
 			_md_palette_data = palette_data
+	var style_id := str(PortUIBridge.town_style(atlas_id).get("atlas", atlas_id))
 	var occlusion: Variant = JSON.parse_string(FileAccess.get_file_as_string(MD_FOREGROUND_PATH))
-	var masks: Dictionary = occlusion.get("towns", {}).get(id, {}).get("tiles", {}) if occlusion is Dictionary else {}
-	var town: Dictionary = _md_palette_data.get("towns", {}).get(id, {})
+	var masks: Dictionary = occlusion.get("towns", {}).get(style_id, {}).get("tiles", {}) if occlusion is Dictionary else {}
+	var town: Dictionary = _md_palette_data.get("towns", {}).get(style_id, {})
 	var atlases: Dictionary = _md_palette_data.get("index_atlases", {})
 	var compressed := str(atlases.get(str(int(town.get("tileset", -1))), ""))
 	var periods := {}
@@ -278,7 +288,7 @@ func _md_build_town(id: String) -> Dictionary:
 				var bank: Dictionary = family["periods"][period]
 				var rgb: PackedByteArray = str(bank["rgb"]).hex_decode()
 				var atlas := _md_palette_atlas(indices, rgb, backdrop)
-				var textures := _md_period_images(atlas, masks, tile_ids)
+				var textures := _md_period_images(atlas, masks, tile_ids, id,period)
 				var water: Array = bank["water_rgb"]
 				var water_rgb: PackedByteArray = (str(water[0]) + str(water[1])).hex_decode()
 				textures["water"] = ImageTexture.create_from_image(
@@ -293,7 +303,7 @@ func _md_build_town(id: String) -> Dictionary:
 		if atlas == null or atlas.get_size() != Vector2i(MD_ATLAS_SIDE, MD_ATLAS_SIDE):
 			return {}
 		atlas.convert(Image.FORMAT_RGB8)
-		periods["day"] = _md_period_images(atlas, masks, tile_ids)
+		periods["day"] = _md_period_images(atlas, masks, tile_ids,id,"day")
 	return result
 
 
@@ -323,8 +333,9 @@ func _md_water_mask(indices: PackedByteArray, water: Array, tile_ids: PackedByte
 	return ImageTexture.create_from_image(_md_blit_layout(atlas, tile_ids))
 
 
-func _md_period_images(atlas: Image, masks: Dictionary, tile_ids: PackedByteArray) -> Dictionary:
+func _md_period_images(atlas: Image, masks: Dictionary, tile_ids: PackedByteArray, id:String, period:String) -> Dictionary:
 	var map_image := _md_blit_layout(atlas, tile_ids)
+	preload("res://east_landmarks.gd").render(map_image,id,period)
 	var foreground := _md_blit_layout(_md_foreground_atlas(atlas, masks), tile_ids)
 	map_image.resize(map_image.get_width() * 2, map_image.get_height() * 2, Image.INTERPOLATE_NEAREST)
 	return {"map": ImageTexture.create_from_image(map_image),
@@ -367,7 +378,7 @@ func _md_foreground_atlas(atlas: Image, masks: Dictionary) -> Image:
 
 ## lisbon_streets.json uses '#' for blocked and '.' for walkable.
 func _md_walkable() -> Array[String]:
-	var rows: Variant = JSON.parse_string(
+	var rows: Variant = quay_layout.streets if not quay_layout.is_empty() else JSON.parse_string(
 		FileAccess.get_file_as_string("res://data/%s_streets.json" % port_id))
 	var out: Array[String] = []
 	if not rows is Array:
@@ -410,6 +421,8 @@ var _npc_poses: Array[Dictionary] = []
 var _npc_animation: Dictionary = {}
 var _npc_cells: Array[Vector2i] = []
 var _npc_dirs: Array[String] = []
+# 路人每帧照常走动，但不能推进进店计时、天气与战斗共用的随机序列。
+var _pedestrian_rng := RandomNumberGenerator.new()
 var _npc_timers: Array[float] = []
 var _npc_positions: Array[Vector2] = []
 var _npc_anim_times: Array[float] = []
@@ -498,6 +511,7 @@ const NPC_ANCHORS := {
 
 func _realign_npcs_to_streets() -> void:
 	var use_anchors := _md_mode and port_id == "lisbon"
+	var regional_anchors: Array = PortUIBridge.town_style(port_id).get("npc_anchors", [])
 	var occupied := {}
 	var rebuilt: Array = []
 	for entry: Dictionary in _base_npcs:
@@ -505,10 +519,14 @@ func _realign_npcs_to_streets() -> void:
 		var anchor := Vector2i(int(copy.get("tx", 16)), int(copy.get("ty", 16)))
 		if use_anchors:
 			anchor = NPC_ANCHORS.get(str(copy.get("id", "")), anchor)
+		elif rebuilt.size() < regional_anchors.size():
+			var pair: Array = regional_anchors[rebuilt.size()]
+			anchor = Vector2i(int(pair[0]), int(pair[1]))
 		var cell := _nearest_npc_walkable(anchor, occupied)
 		occupied[cell] = true
 		copy["tx"] = cell.x
 		copy["ty"] = cell.y
+		preload("res://harbor_residents.gd").assign(copy,port_id,rebuilt.size())
 		rebuilt.append(copy)
 	npcs = rebuilt
 
@@ -547,7 +565,7 @@ func _ready() -> void:
 	buildings = map_data.get("buildings", [])
 	_base_buildings = buildings.duplicate(true)
 	npcs = map_data.get("npcs", [])
-	_base_npcs = npcs.duplicate(true)
+	_base_npcs = npcs.duplicate(true) if quay_layout.is_empty() else []
 
 	# MD original town wins over the bundled redrawn map whenever it exists.
 	var md_loaded := _load_md_town(port_id)
@@ -681,7 +699,7 @@ func _sync_npc_nodes() -> void:
 		_npc_cells[index] = Vector2i(int(npc["tx"]), int(npc["ty"]))
 		_npc_positions[index] = _cell_center(_npc_cells[index])
 		_npc_anim_times[index] = 0.0
-		_npc_timers[index] = randf_range(0.4, 2.2)
+		_npc_timers[index] = _pedestrian_rng.randf_range(0.4, 2.2)
 		_place_npc(index)
 
 
@@ -709,11 +727,14 @@ func _process(delta: float) -> void:
 
 	var move_vec := _read_movement_input()
 	var previous := player_pos
-	var door_consumed := try_enter_ahead(move_vec)
+	var pad_step := _host_bound and (_pad_goal.is_finite() or not gamepad_direction.is_zero_approx())
+	var door_consumed := _step_pad(delta) if pad_step else try_enter_ahead(move_vec)
 	if not is_visible_in_tree():
 		return
 	if door_consumed:
 		walk_anim_t = 0.0
+	elif pad_step:
+		pass # Already moved by _step_pad.
 	elif move_vec.length_squared() > 0.01:
 		_cancel_walk_path()
 		_close_speech()
@@ -1083,7 +1104,35 @@ func _follow_walk_path(distance: float) -> void:
 			return
 
 
+func _step_pad(delta: float) -> bool:
+	var distance := tile_size * delta / PAD_STEP_SECONDS
+	while distance > 0.001:
+		if not _pad_goal.is_finite():
+			var axis := gamepad_direction
+			if axis.is_zero_approx():
+				_door_press_latched = false
+				break
+			var dir := Vector2(signf(axis.x), 0) if absf(axis.x) > absf(axis.y) else Vector2(0, signf(axis.y))
+			_cancel_walk_path()
+			_close_speech()
+			_update_facing(dir)
+			if try_enter_ahead(dir):
+				return true
+			var goal := player_cell() + Vector2i(dir)
+			if not _is_player_street_cell(goal):
+				break
+			_pad_goal = _cell_center(goal)
+		var remaining := player_pos.distance_to(_pad_goal)
+		player_pos = player_pos.move_toward(_pad_goal, distance)
+		distance -= remaining
+		if remaining <= 0.001 or player_pos.is_equal_approx(_pad_goal):
+			player_pos = _pad_goal
+			_pad_goal = Vector2.INF
+	return false
+
+
 func _cancel_walk_path() -> void:
+	_pad_goal = Vector2.INF
 	walk_path.clear()
 	auto_enter_target = ""
 	_auto_talk_target = ""
@@ -1091,15 +1140,15 @@ func _cancel_walk_path() -> void:
 
 ## An upward intent is eligible at the approach tile and within the doorway width.
 func _door_ahead(direction: Vector2) -> Dictionary:
-	if direction.y > -0.1 or absf(direction.x) > absf(direction.y):
+	if absf(direction.y) < 0.1 or absf(direction.x) > absf(direction.y):
 		return {}
 	var cell := player_cell()
-	var door := _building_at_door(cell + Vector2i.UP)
+	var door := _building_at_door(cell + (Vector2i.DOWN if direction.y>0 else Vector2i.UP))
 	if not door.is_empty() and _approach_cell(door) == cell:
 		var center := _cell_center(cell)
 		if absf(player_pos.x - center.x) <= tile_size * 0.5 - FOOT_HALF_WIDTH:
 			return door
-	if not _host_bound:
+	if not _host_bound and direction.y<0:
 		# The standalone demo also opens from the square below its approach marker.
 		return _building_at_door(cell + Vector2i.UP * 2)
 	return {}
@@ -1112,12 +1161,13 @@ func _building_at_door(cell: Vector2i) -> Dictionary:
 	return {}
 
 
-## Walking up into a door enters the building, like the Mega Drive original.
+## Building thresholds face north. A southbound path can also end at a
+## transition, but it is only entered from its marked approach cell.
 ## Returns true when the press was consumed by a door.
 func try_enter_ahead(direction: Vector2) -> bool:
 	if is_cutscene_active():
 		return false
-	if direction.y > -0.1 or absf(direction.x) > absf(direction.y):
+	if absf(direction.y) < 0.1 or absf(direction.x) > absf(direction.y):
 		if not _door_input_held():
 			_door_press_latched = false
 		return false
@@ -1129,7 +1179,7 @@ func try_enter_ahead(direction: Vector2) -> bool:
 	_door_press_latched = true
 	_cancel_walk_path()
 	player_pos = _cell_center(_approach_cell(door))
-	player_dir = "up"
+	player_dir = "down" if direction.y>0 else "up"
 	walk_anim_t = 0.0
 	_update_player_sprite()
 	_sort_actors()
@@ -1139,18 +1189,18 @@ func try_enter_ahead(direction: Vector2) -> bool:
 
 func _push_door_once() -> void:
 	_door_press_latched = false
-	try_enter_ahead(Vector2.UP)
+	if not try_enter_ahead(Vector2.UP):try_enter_ahead(Vector2.DOWN)
 	_door_press_latched = false
 
 
 func _door_input_held() -> bool:
-	return _drag_moved or _pointer_on_dpad or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
+	return _drag_moved or _pointer_on_dpad or absf(gamepad_direction.y) > 0.5 or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
 
 
 func _read_movement_input() -> Vector2:
 	if _drag_moved:
 		return dpad_vec
-	var v := dpad_vec
+	var v := dpad_vec + gamepad_direction
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
 		v.y -= 1.0
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
@@ -1366,7 +1416,7 @@ func _build_scene_tree() -> void:
 		_npc_poses.append({})
 		_npc_cells.append(Vector2i(int(n["tx"]), int(n["ty"])))
 		_npc_dirs.append("down")
-		_npc_timers.append(randf_range(0.4, 2.2))
+		_npc_timers.append(_pedestrian_rng.randf_range(0.4, 2.2))
 		_npc_positions.append(Vector2.ZERO)
 		_npc_anim_times.append(0.0)
 
@@ -1419,6 +1469,7 @@ func _build_scene_tree() -> void:
 	top_row.add_theme_constant_override("separation", 8)
 	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_vbox.add_child(top_row)
+	_md_top = top_row
 
 	top_row.add_child(_build_captain_card())
 
@@ -1452,6 +1503,7 @@ func _build_scene_tree() -> void:
 	bottom_row.add_theme_constant_override("separation", 8)
 	bottom_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_vbox.add_child(bottom_row)
+	_md_bottom = bottom_row
 
 	var left_wrap := VBoxContainer.new()
 	left_wrap.alignment = BoxContainer.ALIGNMENT_END
@@ -1945,14 +1997,16 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey:
-		if active_modal.is_empty() and event.keycode in [KEY_UP, KEY_W]:
+		if active_modal.is_empty() and event.keycode in [KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
 			if not event.pressed:
 				if not _door_input_held():
 					_door_press_latched = false
 			elif not event.echo:
-				if try_enter_ahead(Vector2.UP):
+				var south:bool=event.keycode in [KEY_DOWN,KEY_S]
+				if try_enter_ahead(Vector2.DOWN if south else Vector2.UP):
 					get_viewport().set_input_as_handled()
 					return
+				if south:return
 				var action_id := _nearby_street_action()
 				if action_id.is_empty():
 					return
@@ -2325,7 +2379,7 @@ func _update_npcs(delta: float) -> void:
 		_npc_timers[index] -= delta
 		if _npc_timers[index] > 0.0:
 			continue
-		_npc_timers[index] = randf_range(1.0, 2.8)
+		_npc_timers[index] = _pedestrian_rng.randf_range(1.0, 2.8)
 		var choices: Array[Vector2i] = []
 		for step: Vector2i in STREET_STEPS:
 			var cell := _npc_cells[index] + step
@@ -2333,7 +2387,7 @@ func _update_npcs(delta: float) -> void:
 				choices.append(step)
 		if choices.is_empty():
 			continue
-		var step: Vector2i = choices.pick_random()
+		var step: Vector2i = choices[_pedestrian_rng.randi_range(0, choices.size() - 1)]
 		var next: Vector2i = _npc_cells[index] + step
 		_npc_cells[index] = next
 		_npc_dirs[index] = _dir_name(step)
@@ -2350,7 +2404,8 @@ func _dir_name(step: Vector2i) -> String:
 func _place_npc(index: int) -> void:
 	var node: TextureRect = _npc_nodes[index]
 	var direction := _npc_dirs[index]
-	var pose := _animated_pose(_npc_animation, direction, _npc_anim_times[index])
+	var walker:=str(npcs[index].get("walker","townsfolk"))
+	var pose := _animated_pose(SpriteBank.get_animation(walker), direction, _npc_anim_times[index])
 	if pose == null:
 		pose = _npc_poses[index].get(direction)
 	if pose == null:
@@ -2552,7 +2607,7 @@ func _highlight_context_button() -> void:
 		_btn_context.add_theme_stylebox_override("normal", _context_highlight)
 
 
-func _trigger_context_action() -> void:
+func _trigger_context_action(allow_directory := true) -> void:
 	var action_id := _nearby_street_action()
 	if not action_id.is_empty():
 		street_action_requested.emit(action_id)
@@ -2560,12 +2615,21 @@ func _trigger_context_action() -> void:
 		open_facility(nearby_building["id"])
 	elif _street_pedestrians_visible() and not nearby_npc.is_empty():
 		_close_speech()
-		_speech_portrait.texture = load(str(nearby_npc["portrait"])) as Texture2D
+		var portrait:=str(nearby_npc.get("portrait",""))
+		_speech_portrait.texture = SpriteBank.load_texture(portrait) if portrait.begins_with("res://art/portraits_npc/") else null
+		_speech_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_speech_portrait.visible = _speech_portrait.texture != null
 		_speech_name.text = nearby_npc["name"]
 		_speech_text.text = nearby_npc["dialog"]
+		var news:Array=state.get("company_news",[])
+		if not news.is_empty():
+			var key:=str(port_id)+"/"+str(nearby_npc["name"])
+			var count:=int(_company_chat.get(key,0))
+			if count%2==0:
+				_speech_text.text=news[posmod(key.hash()+floori(count/2.0),news.size())]
+			_company_chat[key]=count+1
 		_speech_panel.visible = true
-	else:
+	elif allow_directory:
 		open_quick_directory()
 
 
@@ -2732,6 +2796,11 @@ func cycle_time_phase() -> void:
 		PortData.TimePhase.NIGHT:
 			state["hour_text"] = "02:00"
 	_refresh_all()
+
+
+func set_md_interface(active: bool) -> void:
+	_md_top.visible = not active
+	_md_bottom.visible = not active
 
 
 func open_quick_directory() -> void:
