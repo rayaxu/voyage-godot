@@ -11,8 +11,26 @@ const NAVIGATOR := {
     "skills": 28,
     "wage": 0
   }
+const MEIHUA := {
+	"name": "李美华", "id": "meihua", "nationality": "大明",
+	"stats": {
+		"统率力": 66, "航海术": 65, "知识": 55, "直觉": 63,
+		"勇气": 73, "剑术": 51, "魅力": 65, "运气": 60,
+		"航海等级": 4, "战斗等级": 2,
+	},
+	"loyalty": 100, "skills": 0, "wage": 0,
+}
+# The signed deed opens her coastal posting. The Yingtian farewell ends it.
+const MEIHUA_FIRST_CHAPTER := 1
+const MEIHUA_WESTBOUND_CHAPTER := 5
+
 const IDS := ["ming","urano"]
 const EDITION := 2
+const MING_FIRST_BATTLE_GOLD := 30000
+# Persist the briefing, never a button press. Reloading before a victory
+# leaves the captain in port, free to refit or decline the sortie.
+var ming_briefed := false
+var ming_sortie := false
 
 # The first release did not mark its saves. Its chapter 13 is still mid-voyage.
 # Step zero has no completed chapter to reinterpret and is safe to start.
@@ -50,6 +68,10 @@ const OUTCOMES = {
 	"urano1":[["ming",3],["sea",45]], "urano2":[["ming",2],["trade",60]]
 }
 
+func meihua_aboard(id: String) -> bool:
+	return id == "ming" and step >= MEIHUA_FIRST_CHAPTER and step < MEIHUA_WESTBOUND_CHAPTER
+
+
 func complete(id: String) -> bool:
 	return id in IDS and step == BOOK.data[id].size()
 
@@ -57,6 +79,7 @@ func save_state() -> Dictionary:
 	var data:={"bonds":bonds.path,"deferred":deferred,"sign_pending":sign_pending,"step":step,"choices":choices,"meetings":meetings.duplicate()}
 	if step or first_choice>=0:data.edition=EDITION
 	if first_choice>=0:data.first_choice=first_choice
+	if ming_briefed:data.ming_briefed=true
 	if armada:data.armada=true
 	if malacca_invested:data.malacca_invested=true
 	if field.route!=-1 or field.origin!=-1:data.field=field.save_state()
@@ -184,6 +207,10 @@ func restore(id: String, saved: Variant) -> bool:
 	if id=="urano" and x==12 and first_choice<0 and field.route!=-1:return false
 	pursuits=int(saved.get("pursuits",0))
 	if not bonds.restore(id,int(x),saved.get("bonds",""),first_choice>=0):return false
+	if not saved.get("ming_briefed",false) is bool:return false
+	ming_briefed=saved.get("ming_briefed",false)
+	if ming_briefed and (id!="ming" or x!=1):return false
+	ming_sortie=false
 	step=int(x)
 	choices=path
 	meetings=saved.get("meetings",{}).duplicate()
@@ -195,10 +222,33 @@ func current(g) -> Dictionary:
 	var chapter:Dictionary=BOOK.data[g.captain_id][step]
 	return chapter.continuation if first_choice>=0 else chapter
 
+func _escort_port(g)->bool:
+	return g.captain_id=="ming" and step==1 and not g.is_at_sea() and not g.voyage_lost and g.current_port_id()==int(current(g).port)
+
+func needs_muster(g)->bool:
+	return _escort_port(g) and not ming_briefed and g.balance>=MING_FIRST_BATTLE_GOLD and not g.location.ends_with("_room") and not g._departure_confirmation
+
+func finish_muster(g)->bool:
+	if not needs_muster(g):return false
+	ming_briefed=true
+	return true
+
+func can_escort(g)->bool:
+	return _escort_port(g) and ming_briefed and not ming_sortie and not g._departure_confirmation and g._ready_to_depart()
+
+func begin_escort(g)->bool:
+	if not can_escort(g):return false
+	ming_sortie=true
+	return true
+
 func hint(g) -> String:
 	var s:=current(g)
 	if deferred: return "再次出海，回到牙买加后决定去留。"
 	if s.is_empty(): return "航海记完"
+	if s.get("battle", "") == "ming1":
+		if ming_sortie:return "闽江口 · 护送粮船驶向北方。"
+		if ming_briefed:return "福州 · 出港后有海战。换船、补员、备足水粮和炮弹后，在码头选「出航」→「出港护粮」。"
+		return "近海经商，携金达到 %d 后入福州港，与李美华商议护粮。随身 %d，存款不计。" % [MING_FIRST_BATTLE_GOLD,g.balance]
 	var note:=""
 	for id:String in VISITS.Inquiries.FILES:
 		if VISITS.Inquiries.eligible(id,g.captain_id,step) and not meetings.has("visit/"+id):
@@ -208,6 +258,7 @@ func hint(g) -> String:
 func ready(g) -> bool:
 	var s:=current(g)
 	if deferred or s.is_empty() or g.is_at_sea() or g.voyage_lost: return false
+	if s.get("battle", "") == "ming1":return ming_sortie and _escort_port(g)
 	if s.has("armada"):return Armada.ready(g)
 	if g.current_port_id()!=int(s.port): return false
 	if s.has("slot"):return g._open_facility_slot()==int(s.slot)
@@ -238,14 +289,23 @@ func finish(g,choice: int) -> bool:
 		choice=first_choice
 		first_choice=-1
 	if key=="ming9":armada=true
-	if key=="ming0":g.merchant_board._note("泉州长风商会开张。李寓西管账，李美华领船队。")
-	if key=="ming10":g.merchant_board._note("林致远登上长风号，加入航海士名册。许栋封锁东海商路。")
-	if key=="ming11":g.merchant_board._note("许栋被擒，长风商会恢复东海航运。")
+	if key=="ming0":
+		g.receive_longwind()
+		g.merchant_board._note("泉州长风商会开张。李寓西管账，李美华随长风号跑近海，可在航海士名册中任命为副官。")
+	if key=="ming4":
+		g.clear_officer_appointments(MEIHUA.id)
+		g.merchant_board._note(aboard(g,"李美华在应天离船，回泉州独领长风船队。长风号将西行。"))
+	if key=="ming10":g.merchant_board._note(aboard(g,"林致远登上长风号，加入航海士名册。许栋封锁东海商路。"))
+	if key=="ming11":g.merchant_board._note("许栋被擒。李美华仍在泉州统领本地船队，长风商会恢复东海航运。")
 	if key=="urano12":
 		if choices[11]=="0":g.chart.fame+=maxi(0,mini(85,50000-int(g.adventure_fame)))
 		else:g.economy.grant_trade_fame(85)
+	if key=="ming1":
+		ming_sortie=false
+		ming_briefed=false
 	choices+=str(choice)
 	step+=1
+	if key=="urano5": g.leave_japanese_service()
 	return true
 
 func _resolve_choices(lines:Array)->void:
@@ -257,12 +317,28 @@ func _resolve_choices(lines:Array)->void:
 			var at:=int(body.substr(1,mark-1))
 			line[2]=body.substr(mark).split("/")[int(choices[at])]
 
+# Apply to the speaker's present ship only. The forged name on White Feather
+# records and the other protagonist's ship remain historical references.
+func aboard(g,words:String)->String:
+	var vessel:String=g.ship_name
+	if vessel.is_empty():return words
+	if g.captain_id=="ming" and step>=1 and vessel!="长风号":
+		return words.replace("长风号李光缙！","泉州长风商会李光缙！").replace("长风号",vessel)
+	if g.captain_id=="urano" and step>=4 and vessel!="片羽丸":
+		return words.replace("片羽丸吃水浅，跑得过他们。","我熟悉这片浅滩，能甩掉他们。").replace("片羽丸",vessel)
+	return words
+
+func _aboard_lines(g,lines:Array)->void:
+	for line:Array in lines:
+		line[2]=aboard(g,line[2])
+
 func scene_data(g) -> Dictionary:
 	var s:=current(g).duplicate(true)
 	if s.is_empty():return {}
 	var key:String=g.captain_id+str(step)
 	s.voyage_key=key
 	if first_choice>=0:s.second_port=true
+	if key=="ming0" and first_choice<0:s.voyage_key="ming_tavern"
 	_resolve_choices(s.lines)
 	if key in ["ming8","urano11"] and meetings.has("visit/ernst"):
 		for line:Array in s.lines:
@@ -274,9 +350,9 @@ func scene_data(g) -> Dictionary:
 		s.lines=[
 			["阿澄","来","哥，进门低头！"],
 			["浦野新八郎","趋","嘶……谁把招牌挂得这么低？"],
-			["阿澄","交","你呀。上回你说，省得我踩凳子。"],
+			["阿澄","交","你呀。上回你说省得我踩凳子，我照你的高度先挂上去试了试。"],
 			["浦野新八郎","交","上面怎么还是空的？"],
-			["阿澄","趋","说好了，头一笔归你。看，墨都替你磨好了。"],
+			["阿澄","趋","头一笔说好了归你。你看，墨都替你磨好了。"],
 			["浦野新八郎","来","我比画比画。浦野……阿澄。"],
 			["阿澄","交","慢着，哥。这字写得这么大，你的名字往哪里放？"],
 			["浦野新八郎","交","我写底下。你把木牌扶稳些。"],
@@ -289,15 +365,21 @@ func scene_data(g) -> Dictionary:
 		s.lines[6][2]="你看西滩。长风出钱修的泊位，头一批小艇已经来接我了。"
 	if key=="ming5" and field.delivered>=Fieldwork.GOAL:
 		s.lines[9][2]="收条在这里。十二箱货我们已经交清了，回程再替他们带米。"
+	if key=="ming12" and first_choice>=0:
+		# At the printer's, after the orders and before the boatman's correction.
+		var offer:Array=s.appointments[first_choice]
+		s.lines=s.lines.slice(0,4)+offer+s.lines.slice(4)
+		s.patrol=first_choice==0
 	if key=="ming12" and first_choice<0:
 		if field.route>=0:s.lines[10][2]="这本给船户。南海退潮时的水深，下官亲手量过。" if field.route==0 else "这本给船户。南海候潮的泊地，下官亲自去过。"
-		if field.delivered>=Fieldwork.GOAL:s.lines.insert(11,["李寓西","交","大人请看，同是十二箱%s，一买一卖，两地收条全贴在这里。"%g.MARKET_DATA.data.names[field.article]])
+		if field.delivered>=Fieldwork.GOAL:s.lines.insert(11,["李寓西","交","大人请看。同是十二箱%s，买价卖价差多少？两地收条一对便知。"%g.MARKET_DATA.data.names[field.article]])
 	if key=="urano10":s.basket=choices[9]=="0"
-	if key=="urano11" and pursuits&4:s.lines[0][2]="两张同行船契都销了。奥托签的那张，正反两面我都替你抄好了。"
+	if key=="urano11" and pursuits&4:s.lines[0][2]="两张船契都销了。奥托签的那张和马六甲带回的旧契抄件，我也替你公证抄好了。"
 	if key=="urano12" and first_choice>=0:
 		if field.route>=0:s.lines.append(["浦野新八郎","来","对了，断桨那条船上的兄弟我们也救上来了，小艇就泊在湾口。"])
 		s.lines[-1][2]+="（%s声望＋85）"%("冒险" if choices[11]=="0" else "贸易")
 	VISITS.Inquiries.followup(s,key,meetings)
+	_aboard_lines(g,s.lines)
 	# Story variants may replace a receipt. Append the stat change last.
 	if OUTCOMES.has(key) and first_choice<0:
 		for i in 2:
@@ -320,6 +402,7 @@ func approach(g)->Dictionary:
 	var s:={"title":src.title,"port":src.port,"lines":src.before.duplicate(true),
 		"room":src.get("before_room",src.room),"approach":true,"voyage_key":g.captain_id+str(step)}
 	_resolve_choices(s.lines)
+	_aboard_lines(g,s.lines)
 	if encounter(g)=="urano10":
 		s.receipt=choices[2]=="0"
 		s.lines[-1][2]=s.lines[-1][2]%turnabout.second()

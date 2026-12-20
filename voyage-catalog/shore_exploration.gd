@@ -1,5 +1,9 @@
 extends PanelContainer
 
+const Flag := preload("res://md_camp_flag.gd")
+const Paper := preload("res://interior_ui/scripts/md_parchment.gd")
+const Type := preload("res://fonts/md_type.gd")
+const Report := preload("res://md_sea_report.gd")
 const Terrain = preload("res://lisbon_terrain.gd")
 const VoyageMusic := preload("res://voyage_music.gd")
 const Charts = preload("res://treasure_charts.gd")
@@ -22,14 +26,22 @@ var _aiming := false
 var _choice := false
 var _bearing := 0
 var _village := -1
+var _host
+var _flag_frame := 0
+var _flag_ticks := 0.0
+var _at_site := false
 var _flag: Control
 var _landing_button: Button
 var _return_to: Callable
 
 
-func open(model, position: Vector2, pad_mode := false) -> void:
+func _classic() -> bool:
+	return controller and is_instance_valid(_host)
+
+
+func open(model, position: Vector2, pad_mode := false, view = null) -> void:
+	_host = view
 	controller = pad_mode
-	VoyageMusic.sfx("land")
 	game = model
 	ship = Vector2i(position.floor())
 	contents = VBoxContainer.new()
@@ -44,6 +56,7 @@ func open(model, position: Vector2, pad_mode := false) -> void:
 		set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	if game.camp_cell != game.NO_CAMP:
 		selection = game.camp_cell
+		if _classic(): _show_flag()
 		site_menu()
 	elif controller:
 		_bearing = get_parent().landing_bearing
@@ -55,7 +68,9 @@ func _clear() -> void:
 	_aiming = false
 	_choice = false
 	_return_to = Callable()
-	if is_instance_valid(_flag): _flag.hide()
+	_at_site = false
+	_set_paper()
+	if is_instance_valid(_flag) and not _classic(): _flag.hide()
 	for node in contents.get_children():
 		contents.remove_child(node)
 		node.queue_free()
@@ -64,6 +79,12 @@ func _button(text: String, command: Callable) -> void:
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size.y = 38
+	if _classic() and not _aiming:
+		Paper.choice(button)
+		Type.apply(button)
+		button.custom_minimum_size.x = 136
+	if is_instance_valid(_host):
+		_host.music.bind_choice(button, command.get_method() in [&"site_menu", &"_close_cursor"] and text.begins_with("返回"))
 	contents.add_child(button)
 	button.pressed.connect(command)
 	if controller:
@@ -73,47 +94,124 @@ func _button(text: String, command: Callable) -> void:
 func _caption(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
+	if _classic():
+		label.add_theme_color_override("font_color", Paper.INK)
+		Type.apply(label)
 	contents.add_child(label)
 	return label
+
+func _set_paper() -> void:
+	if not _classic(): return
+	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	offset_left = -20
+	offset_right = -20
+	offset_top = -18
+	offset_bottom = -18
+	add_theme_stylebox_override("panel", Paper.inset(22, 20))
+	contents.add_theme_constant_override("separation", 4)
+
+
+func _question(text: String, yes: String, confirm: Callable, no: String, decline: Callable, delay := 12) -> void:
+	_choice = true
+	_return_to = decline
+	if not _classic():
+		_caption(text)
+		_button(yes, confirm)
+		_button(no, decline)
+		return
+	# In the MD version the red flag remains on the chart while the
+	# officer and the two hands occupy the bottom of the screen.
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	Report.pin_bottom(self)
+	_host.md_ui.binary(contents, yes, confirm, no, decline, false, delay)
+	Report.officer(_host, contents, text)
+
+
+func _show_flag() -> void:
+	if not is_instance_valid(_flag):
+		_flag = Control.new()
+		_flag.name = "LandingFlag"
+		_flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_flag.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_flag.draw.connect(_draw_flag)
+		add_child(_flag)
+		move_child(_flag, 0)
+	_flag.show()
+	_flag.queue_redraw()
+	set_notify_transform(true)
+
+
+func _flag_pole() -> Vector2:
+	var sea = get_parent()
+	var chart: Rect2 = sea._map_rect()
+	var cell := Vector2(selection) + Vector2(0.5,0.5)
+	return sea._project_chart_position(cell, chart, sea._visible_chart()).round()
+
+
+func _draw_flag() -> void:
+	# Align the foot of the pole with the selected landing cell.
+	var corner := (_flag_pole() - position - _flag.position - Vector2(6,30)).round()
+	_flag.draw_texture_rect(
+		Flag.texture(_flag_frame), Rect2(corner, Vector2(32,32)), false)
+
+
+func _input(event: InputEvent) -> void:
+	if not _classic() or is_instance_valid(_host._port_popup) or _choice: return
+	if not event.is_pressed(): return
+	var vp := get_viewport()
+	if event is InputEventKey:
+		var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+		if _aiming and key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
+			if key in [KEY_LEFT, KEY_RIGHT]: turn_cursor(Vector2.LEFT if key == KEY_LEFT else Vector2.RIGHT)
+			vp.set_input_as_handled()
+		elif key in [KEY_ESCAPE, KEY_B] and not event.echo:
+			if back(): vp.set_input_as_handled()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		if back(): vp.set_input_as_handled()
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(_flag) or not _flag.visible: return
+	_flag_ticks = fmod(_flag_ticks + delta * VoyageMusic.NTSC_HZ, 8.0)
+	var frame := int(_flag_ticks / 4.0)
+	if frame != _flag_frame:
+		_flag_frame = frame
+		_flag.queue_redraw()
+
 
 func aim() -> void:
 	_clear()
 	_aiming = true
 	_button("", _choose_shore)
 	_landing_button = contents.get_child(0)
-	if not is_instance_valid(_flag):
-		_flag = Control.new()
-		_flag.z_index = 1
-		_flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_flag.draw.connect(_draw_flag)
-		add_child(_flag)
-	_flag.show()
-	set_notify_transform(true)
+	if _classic():
+		set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		grow_horizontal = Control.GROW_DIRECTION_END
+		grow_vertical = Control.GROW_DIRECTION_END
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		_landing_button.custom_minimum_size = Vector2(44,44)
+		_landing_button.clip_text = true
+		_landing_button.add_theme_font_size_override("font_size", 1)
+		_landing_button.set_meta(&"own_focus_style", true)
+		for state in ["normal","hover","focus","pressed","hover_pressed"]:
+			_landing_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	_show_flag()
 	turn_cursor(Vector2.ZERO)
-	_return_to = func(): closed.emit()
-
-
-func _draw_flag() -> void:
-	var sea = get_parent()
-	var chart: Rect2 = sea._map_rect()
-	var cell := Vector2(selection) + Vector2(0.5,0.5)
-	var pole: Vector2 = sea._project_chart_position(cell, chart, sea._visible_chart()) - position - _flag.position
-	var top := pole - Vector2(0,30)
-	_flag.draw_line(pole,top,Color("382110"),5)
-	_flag.draw_line(pole,top,Color("e7be70"),2)
-	var cloth := PackedVector2Array([top,top+Vector2(23,5),top+Vector2(0,13),top])
-	_flag.draw_colored_polygon(cloth,Color("cf3822"))
-	_flag.draw_polyline(cloth,Color("572113"),2)
+	_return_to = _close_cursor
 
 
 func turn_cursor(axis: Vector2) -> bool:
 	if _choice:
+		if _classic(): return true
 		# The MD yes/no choices run horizontally and ignore up/down.
 		if axis.x != 0:
 			var current := get_viewport().gui_get_focus_owner()
 			contents.get_child(2 if current == contents.get_child(1) else 1).grab_focus()
 		return true
 	if not _aiming: return false
+	if axis.x != 0 and is_instance_valid(_host): _host.music.menu_chime("ui_cursor")
 	_bearing = posmod(_bearing + int(axis.x), DIRECTIONS.size())
 	get_parent().landing_bearing = _bearing
 	var direction: Vector2i = DIRECTIONS.values()[_bearing]
@@ -137,7 +235,13 @@ func turn_cursor(axis: Vector2) -> bool:
 		sounded = target == Vector2i(posmod(ship.x + direction.x * 3, Terrain.WORLD.x), ship.y + direction.y * 3) \
 			and game.Outfitter.Expedition.LEAD_LINE in game.inventory
 		if sounded or target in game._active_treasure_sites(): selection = target
-	_landing_button.text = ("测深后上陆" if sounded else "上陆") + "　◀ %s ▶" % DIRECTIONS.keys()[_bearing]
+	var action := ("测深后上陆" if sounded else "上陆") + "　◀ %s ▶" % DIRECTIONS.keys()[_bearing]
+	if _classic():
+		_landing_button.tooltip_text = action
+		_landing_button.accessibility_name = action
+		position = _flag_pole() - Vector2(12,36)
+	else:
+		_landing_button.text = action
 	_flag.queue_redraw()
 	return true
 
@@ -149,11 +253,8 @@ func _choose_shore() -> void:
 		_button("继续", _close_cursor)
 		_return_to = _close_cursor
 		return
-	_choice = true
-	_caption("要到村落上陆吗？" if _village >= 0 else "要上陆吗？")
-	_button("上陆",_visit if _village >= 0 else land.bind(selection))
-	_button("取消",aim)
-	_return_to = aim
+	_question("要到村落上陆吗？" if _village >= 0 else "要上陆吗？",
+		"上陆", _visit if _village >= 0 else land.bind(selection), "取消", _close_cursor if _classic() else aim)
 
 
 func _visit() -> void:
@@ -173,6 +274,8 @@ func _close_cursor() -> void:
 
 func back() -> bool:
 	if not controller: return false
+	if _classic() and _at_site: return true
+	if _classic() and not _waiting: _host.music.menu_chime("ui_cancel")
 	if _waiting:
 		# The voyage log remains accessible during a camp wait.
 		var parent := get_parent()
@@ -190,19 +293,24 @@ func back() -> bool:
 
 func _confirm_depart() -> void:
 	_clear()
-	_choice = true
-	_caption("要出航吗？")
-	_button("出航",depart)
-	_button("取消",site_menu)
-	_return_to = site_menu
+	_question("要出航吗？", "出航", depart, "取消", site_menu, 11)
 
 
 func storm_over(ended := true) -> void:
 	if not _waiting: return
 	_waiting = false
 	_clear()
-	_caption("提督，总算熬过这场风暴了。" if ended else "提督，风暴来了！幸好我们已经上岸了。")
-	_button("继续",start_wait)
+	var notice := "提督，总算熬过这场风暴了。" if ended else "提督，风暴来了！幸好我们已经上岸了。"
+	if _classic():
+		if ended:
+			get_parent().hold_storm_chart = true
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		Report.pin_bottom(self)
+		var strip := Report.officer(_host, contents, notice)
+		Report.advance(_host, strip, start_wait)
+	else:
+		_caption(notice)
+		_button("继续", start_wait)
 	_return_to = start_wait
 
 
@@ -255,18 +363,26 @@ func land(cell: Vector2i) -> void:
 		get_parent()._cancel_destination()
 	selection = cell
 	site_menu()
+	if is_instance_valid(_host):
+		# 7–8 VBlanks between the C-button tone and the camp menu.
+		_host.music.menu_opened(contents, 8, "shore_camp")
+	else:
+		VoyageMusic.sfx("shore_camp")
 	searched.emit()
 
 func site_menu(note := "") -> void:
 	_waiting = false
 	_clear()
-	_caption(note if not note.is_empty() else "船队已抛锚，水手乘小艇上岸。")
+	_at_site = true
+	if not _classic() or not note.is_empty():
+		_caption(note if not note.is_empty() else "船队已抛锚，水手乘小艇上岸。")
+	var first_index := contents.get_child_count()
 	_button("出航", _confirm_depart if controller else depart)
 	_button("应急修理", repair_menu)
 	_button("探索海岸", search)
 	_button("待机", start_wait)
 	if controller:
-		var first := contents.get_child(1)
+		var first := contents.get_child(first_index)
 		var last := contents.get_child(-1)
 		first.focus_neighbor_top = first.get_path_to(last)
 		last.focus_neighbor_bottom = last.get_path_to(first)
@@ -280,6 +396,7 @@ func depart() -> void:
 func search() -> void:
 	var result: String = game.search_shore(ship,selection)
 	if not result.is_empty():
+		VoyageMusic.sfx("land")
 		site_menu("找到了%s！" % result)
 		# Existing treasure routes can still return straight to the ship.
 		_button("返回船上", depart)
@@ -335,9 +452,8 @@ func review_fleet_repair() -> void:
 		repair_menu("无需修理。" if needed <= 0 else "资材不足。")
 		return
 	_clear()
-	_caption("将使用 %d 桶资材%s。" % [mini(needed,available),"，资材耗尽时停止修理" if needed > available else ""])
-	_button("确认全部修理", repair_fleet)
-	_button("返回修理", repair_menu)
+	_question("将使用 %d 桶资材%s。" % [mini(needed,available),"，资材耗尽时停止修理" if needed > available else ""],
+		"确认全部修理", repair_fleet, "返回修理", repair_menu)
 
 func repair_fleet() -> void:
 	var restored := 0
@@ -370,6 +486,9 @@ func repair(index: int, part: String, amount: SpinBox) -> void:
 	if restored > 0: searched.emit()
 
 func start_wait() -> void:
+	if _classic() and get_parent().hold_storm_chart:
+		get_parent().hold_storm_chart = false
+		get_parent().sync_weather_chart()
 	_clear()
 	_waiting = true
 	_wait_elapsed = 0.0
@@ -394,5 +513,9 @@ func wait_frames(delta: float) -> void:
 	var ticks := floori((_wait_elapsed + 1e-9) / HALF_HOUR)
 	if ticks <= 0: return
 	_wait_elapsed = maxf(0.0, _wait_elapsed - ticks * HALF_HOUR)
-	waited.emit(ticks)
+	# A slow render can span a weather boundary. Stop at the first
+	# half-hour that opens a report rather than jumping over its trigger.
+	for i in ticks:
+		waited.emit(1)
+		if not _waiting or is_queued_for_deletion() or not is_inside_tree(): return
 	if is_instance_valid(_wait_clock): _wait_clock.text = game.Seville.clock_text(game.seville_tick)

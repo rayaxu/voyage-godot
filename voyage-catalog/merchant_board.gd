@@ -26,6 +26,7 @@ var firms := {}
 var people := {}
 var registry := {}
 var region_of := {}
+var _saved_world_features: Array[String] = []
 var state := {"start":-1,"day":0,"scores":{},"chairs":{},"grace":{},"batch":{},"jobs":[],
 	"partners":{},"routes":{},"licenses":{},"hires":{},"invitations":{},"news":[],"last":{},"fleets":{},"expeditions":{},"exports":{},"incidents":{},"engagement":{},"branch_credit":{},"overseas_standing":{},"world":World.initial()}
 
@@ -112,7 +113,7 @@ func _dispatch(z:int,tick:int,private_run:=false,eligible:Array=[],mask:=0) -> v
 		var captain:Dictionary={}
 		for p in people.values():
 			if p.company!=id or state.hires.has(p.id) or state.invitations.has(p.id):continue
-			if captain.is_empty() or captain.navigation<p.navigation:captain=p
+			if captain.is_empty() or World.Growth.navigation(self,captain)<World.Growth.navigation(self,p):captain=p
 		if captain.is_empty():
 			for owner in registry.values():
 				if owner.company==id and not owner.transfer:
@@ -120,7 +121,7 @@ func _dispatch(z:int,tick:int,private_run:=false,eligible:Array=[],mask:=0) -> v
 					break
 		if captain.is_empty():continue
 		var design:Dictionary=Ships.entries[firms[id].ship]
-		var speed:float=float(design.fair)*(1.0+0.005*captain.navigation)
+		var speed:float=float(design.fair)*(1.0+0.005*World.Growth.navigation(self,captain))
 		var days:=1+ceili(distance/(speed*1.55))
 		var back:=1+ceili(distance/(speed*1.55*(1.15 if design.perk=="home" else 1.0)))
 		var units:=mini(int(design.hold)-10,40+20*((tick+z)%5))
@@ -147,6 +148,7 @@ func _arrive() -> void:
 		if fleet.get("paid",true) or fleet.due>state.day:continue
 		fleet.profit+=fleet.net
 		fleet.trips+=1
+		World.Growth.arrive(self,fleet)
 		var office:Dictionary=state.world.offices.get(fleet.id,{})
 		if office.get("zone",-1)==fleet.zone:office.calls+=1
 		fleet.paid=true
@@ -163,6 +165,9 @@ func reports(z:int) -> Array[String]:
 		var when:="已回港"
 		if state.day<f.due:when="预计 %d 天后交货"%[f.due-state.day]
 		elif state.day<f.ready:when="已交货，%d 天后返港"%[f.ready-state.day]
+		var bonus:=World.Growth.navigation_bonus(self,str(f.captain))
+		if bonus>0 and f.ready>state.day:when+=" · 航海经验 +%d"%bonus
+		if World.Growth.rebuilding(self,id)>=World.Growth.EXPANSION_LIMIT:when+=" · 战损整编中"
 		var via:="经苏伊士运河" if f.get("passage",0)==1 else "经巴拿马运河" if f.get("passage",0)==2 else ""
 		lines.append("%s商会的%s带船从%s%s去%s，%s。"%[label(id),registry[f.captain].name,Map.data[f.source].name,via,Map.data[f.to].name,when])
 	return lines
@@ -217,6 +222,7 @@ func advance(today:int,game=null) -> void:
 			else:next=mini(next,int(j.deadline)+1)
 		for fleet in state.fleets.values():
 			if not fleet.get("paid",true):next=mini(next,int(fleet.due))
+		if game!=null:next=World.Living.next_event(self,next)
 		var ring:Dictionary=state.world.coalition
 		if not ring.is_empty():next=mini(next,int(state.day)+1+posmod(5-int(state.day),30))
 		var prior:=int(state.day)
@@ -253,6 +259,7 @@ func advance(today:int,game=null) -> void:
 			World.open_issue(self,game,absolute)
 			World.Wars.month(self,game,absolute)
 			month_day=_next_month(game,absolute)-int(state.start)
+		if game!=null:World.Living.advance(self,game)
 	if rates != null: rates.expire_bulletins(today)
 	if game != null: Voyage.expire(game,today)
 
@@ -456,9 +463,28 @@ func _num(n:Variant,limit:=2147483647) -> bool:
 func _zone(key:Variant) -> bool:
 	return key is String and str(int(key))==key and int(key)>=0 and int(key)<Data.data.regions.size()
 
+func save_state() -> Dictionary:
+	var saved := state.duplicate(true)
+	# These two ledgers were introduced together. Keep the older wire shape
+	# until either ledger has real entries, while retaining explicit saved fields.
+	var defaults := {"living": World.Living.initial(), "growth": World.Growth.initial()}
+	for field in defaults:
+		if field not in _saved_world_features and saved.world[field] == defaults[field]:
+			saved.world.erase(field)
+	return saved
+
+func _remember_world_fields(raw: Variant) -> void:
+	_saved_world_features.clear()
+	if raw is Dictionary:
+		for field in ["living", "growth"]:
+			if raw.has(field): _saved_world_features.append(field)
+
 func restore(d:Variant,today:int,month:=CalendarState.MAX_DAYS,projects=null) -> bool:
 	if not d is Dictionary:return false
-	if d.is_empty() or d.get("start")==-1:return true
+	var original_world: Variant = d.get("world")
+	if d.is_empty() or d.get("start")==-1:
+		_remember_world_fields(original_world)
+		return true
 	d=d.duplicate(true)
 	d.get_or_add("expeditions",{})
 	d.get_or_add("exports",{})
@@ -547,4 +573,5 @@ func restore(d:Variant,today:int,month:=CalendarState.MAX_DAYS,projects=null) ->
 	if not Voyage.Rare.valid_trainee(self,d):return false
 	if not OldHull.valid(self,d):return false
 	state=d.duplicate(true)
+	_remember_world_fields(original_world)
 	return true

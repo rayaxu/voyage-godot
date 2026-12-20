@@ -185,16 +185,13 @@ static func _set_gold(fleet: Dictionary, coins: int) -> void:
 
 
 static func _anger_fleet(state: State, opponent: int, penalty: int) -> int:
-	var flag := State.NEUTRAL if state.flags.get("pirate_colors", false) else state.nation_id
+	var flag := state.fleet_flag()
 	if opponent == flag:
 		if opponent < State.NATION_COUNT:
 			var nation: Dictionary = state.nations[opponent]
 			nation.standing = maxi(0, int(nation.standing) - penalty)
-		return int(state.relations[flag][opponent])
-	var relation := maxi(0, int(state.relations[flag][opponent]) - penalty)
-	state.relations[flag][opponent] = relation
-	state.relations[opponent][flag] = relation
-	return relation
+		return state.flag_relation(flag, opponent)
+	return state.adjust_flag_relation(flag, opponent, -penalty)
 
 
 static func _relative_strength(state: State, fleet: Dictionary) -> float:

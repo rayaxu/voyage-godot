@@ -11,6 +11,7 @@ signal door_exited
 enum Mode { FACILITY, STORY }
 
 const SpriteBank := preload("res://rpg_stage/actor_sprite_bank.gd")
+const PortPeople := preload("res://port_people.gd")
 const Choreography := preload("res://rpg_stage/opening_choreography.gd")
 const Navigation := preload("res://rpg_stage/room_navigation.gd")
 const WalkInput := preload("res://rpg_stage/stage_walk_input.gd")
@@ -86,6 +87,19 @@ var _steer_contact := false
 var _last_steer := Vector2i.ZERO
 
 
+const MDGrid = preload("res://md_pixel_display.gd")
+func _ready() -> void:
+	MDGrid.register(self, _refresh_pixels)
+	_layout_room()
+
+func _md_raster() -> Vector3:
+	if _backdrop.texture == null or not _room_layer.is_visible_in_tree(): return Vector3.ZERO
+	return MDGrid.raster(_room_layer, 1.0, Vector2.ZERO, 30.0)
+
+func _refresh_pixels() -> void:
+	_layout_room()
+	for actor: Actor in _actors.values(): _update_actor(actor)
+
 func _init() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -119,6 +133,8 @@ func _load_room(room_id: String, reset_steps: bool) -> bool:
 	var texture := SpriteBank.load_texture(str(room["texture"]))
 	if texture == null:
 		return false
+	if room_id == "temple":
+		texture = PortPeople.temple_backdrop(texture)
 	_set_room(room, texture, reset_steps)
 	return true
 
@@ -270,7 +286,7 @@ func resume_beat() -> void:
 
 func skip_active_walk() -> void:
 	if not _motion_busy and not _has_timed_motion():
-		_try_guild_shortcut()
+		_try_guild_shortcut(true)
 		return
 	_finish_timed_motion()
 	_advance_steps(true)
@@ -648,7 +664,7 @@ func _apply_actor_pose(actor: Actor, frame: int) -> void:
 		# Use the last visible row of its feet for the floor check.
 		var support := (foot - Vector2.DOWN - _grid_origin) / _tile_size - Vector2(0.5, 0.5)
 		foot = _foot_at(_navigation.clamp_to_floor(support)) + Vector2.DOWN
-	actor.sprite.position = foot
+	actor.sprite.position = foot.round() if MDGrid.enabled(self) else foot
 
 
 func _foot_at(cell: Vector2) -> Vector2:
@@ -673,8 +689,19 @@ func _layout_room() -> void:
 		return
 	var art_size := _backdrop.texture.get_size()
 	var zoom := maxf(1.0, minf((size.x - 8.0) / art_size.x, (size.y - 8.0) / art_size.y))
-	_room_layer.scale = Vector2.ONE * zoom
-	_room_layer.position = ((size - art_size * zoom) * 0.5).round()
+	if MDGrid.enabled(self):
+		var physical := MDGrid.target_scale(self)
+		var native_size := art_size * MDGrid.equal_axes(self, 1.0)
+		var entire := minf(size.x / native_size.x, size.y / native_size.y) * physical
+		var whole := floorf(entire + .0001)
+		# A 224-line palace can miss 2x by a few lines on a small monitor.
+		# Fit the complete floor there rather than reducing it to a thumbnail.
+		if whole >= 2.0 or (whole == 1.0 and whole >= entire * .72): zoom = whole / physical
+		_room_layer.scale = MDGrid.equal_axes(self, zoom)
+		_room_layer.position = MDGrid.align((size - art_size * _room_layer.scale) * .5, self)
+	else:
+		_room_layer.position = ((size - art_size * zoom) * 0.5).round()
+		_room_layer.scale = Vector2.ONE * zoom
 
 
 func _can_free_walk() -> bool:
@@ -682,7 +709,7 @@ func _can_free_walk() -> bool:
 		and not _has_timed_motion() and _actors.has(_player_id) and _actors[_player_id].sprite.visible
 
 
-func _try_guild_shortcut() -> bool:
+func _try_guild_shortcut(skip := false) -> bool:
 	if not _guild_quick_entry or mode != Mode.FACILITY or _player_id != PLAYER \
 			or not _can_free_walk() or _free_route != null \
 			or actor_cell(PLAYER) != _point(_room.get("door_cell")):
@@ -692,7 +719,9 @@ func _try_guild_shortcut() -> bool:
 		{"op": "walk", "actor": PLAYER, "path": _room["interaction_walk_path"]},
 		{"op": "face", "actor": PLAYER, "face": _room["interact_face"]},
 	], true)
-	skip_active_walk()
+	# Confirm at the door walks to the clerk. Only a separate skip
+	# request may snap the actor to the end of that route.
+	if skip: skip_active_walk()
 	return true
 
 

@@ -180,8 +180,16 @@ static func deliver_order(game, port: int, good: int) -> String:
 
 static func dock(game, passage: int) -> void:
 	var b = game.merchant_board
-	if not b.active() or passage < 1 or game.is_at_sea(): return
+	if not b.active() or passage < 0 or game.is_at_sea(): return
 	var s := _state(game)
+	# A channel crossing may finish before midnight. It earns the pilot fee
+	# and soundings, without creating a sea day or rolling the daily events.
+	if passage==0:
+		var arrival:int=game.current_port_id()
+		if int(s.voyage_origin)>=0 and arrival!=int(s.voyage_origin) and _port_open(game,arrival):
+			Rare.Passages.dock(game,s,arrival,passage)
+			s.voyage_origin=-1
+		return
 	if int(s.last_sea) == int(game._sea_days): return
 	s.last_sea = game._sea_days
 	s.sailing_days = int(s.sailing_days) + passage

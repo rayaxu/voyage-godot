@@ -8,6 +8,8 @@ const Bridge := preload("res://uw2_core/runtime_bridge.gd")
 const Duel := preload("res://joao_yard_duel.gd")
 const Terrain := preload("res://lisbon_terrain.gd")
 const Shore := preload("res://shore_exploration.gd")
+const Catalog := preload("res://catalog_data.gd")
+const Plates := preload("res://expedition_plates.gd")
 
 var failures := 0
 
@@ -23,6 +25,7 @@ func check(value: bool, message: String) -> void:
 
 
 func run() -> void:
+	check_legacy_findings()
 	var game := Game.new()
 	game.location = "square"
 	game.seville_tick = 18
@@ -124,7 +127,7 @@ func run() -> void:
 			check(game.entertain_village(),"share food")
 			check(game.discoveries.hospitality==5*servings and before_food-game.ship_supply(0,"food")==20*servings,"food price")
 			result=game.explore_village()
-		var picture=preload("res://expedition_plates.gd").icon(id)
+		var picture := Plates.icon(id)
 		check(picture!=null and picture.get_size()==Vector2(32,32),"finding plate %d"%id)
 		check(result.status == "found" and result.finding == Ledger.village_data(id).finding, "new native-style finding %d" % id)
 		check(game.explore_village().status == "already_found", "site cannot award twice")
@@ -164,3 +167,45 @@ func run() -> void:
 	sea.queue_free()
 	print("EXPEDITION CATALOG QA failures=", failures)
 	quit(failures)
+
+
+func check_legacy_findings() -> void:
+	var catalog := Catalog.new()
+	var error := catalog.load_file("res://data/expansion.json")
+	check(error.is_empty(), "catalog source and link validation " + error)
+	if not error.is_empty():
+		return
+	var displays := catalog.records("discoveries")
+	var original := displays.filter(func(row: Dictionary) -> bool: return str(row.id).begins_with("md_disc_"))
+	check(original.size() == 98 and displays.size() == 101, "98 original findings and three additional plates")
+	var amazon := displays.filter(func(row: Dictionary) -> bool: return row.name == "波罗罗卡涌潮")
+	check(amazon.size() == 1 and amazon[0].id == "md_disc_177", "single original Amazon catalog listing")
+	check(catalog.record("discoveries", "pororoca").alias_of == "md_disc_177", "legacy Amazon catalog link")
+	check(catalog.record("villages", "houzhu_settlement").name == "台湾西北岸村落", "Taiwan village catalog label")
+	check(catalog.record("discoveries", "watertight_bulkheads").name == "台湾蓝鹊", "legacy Taiwan catalog link")
+	check(catalog.record("discoveries", "luoyang_bridge").name == "泉州洛阳桥", "Quanzhou catalog name")
+
+	var names := {301:"台湾蓝鹊", 302:"泉州洛阳桥"}
+	var gold := {301:10500, 302:7000}
+	for id: int in names:
+		var ledger := Ledger.new()
+		var saved := {"sightings":[id], "findings":[id], "reports":[], "village":id}
+		check(ledger.restore_state(saved), "restore pending legacy finding %d" % id)
+		check(ledger.explore(30).status == "already_found", "restored finding cannot be awarded twice %d" % id)
+		var quote := ledger.report_quote(id, 27)
+		check(quote.get("finding") == names[id] and quote.get("gold") == gold[id],
+			"updated pending report preserves gold %d" % id)
+		saved.reports = [id]
+		check(ledger.restore_state(saved) and ledger.pending_reports().is_empty() and ledger.report(id, 27).is_empty(),
+			"already reported legacy finding cannot pay again %d" % id)
+		check(ledger.export_state().findings == [id] and ledger.export_state().reports == [id],
+			"unchanged save IDs %d" % id)
+
+	for found: int in [177, 303]:
+		var other := 303 if found == 177 else 177
+		var ledger := Ledger.new()
+		check(ledger.restore_state({"sightings":[177,303], "findings":[found], "reports":[found], "village":other}),
+			"either original Amazon save ID restores %d" % found)
+		var result := ledger.explore(30)
+		check(result.status == "already_found" and result.finding == "波罗罗卡涌潮"
+			and ledger.pending_reports().is_empty(), "same Amazon discovery cannot pay twice %d" % found)

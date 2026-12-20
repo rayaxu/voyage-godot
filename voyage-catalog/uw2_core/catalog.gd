@@ -1,5 +1,7 @@
 extends RefCounted
 const Regional = preload("res://regional_ships.gd")
+const Court := preload("res://court.gd")
+const ExpandedHarbors := preload("res://md_harbors.gd")
 
 const PORTS := preload("res://data/adventure_ports.json")
 const HARBORS := preload("res://data/md_harbors.json")
@@ -47,14 +49,34 @@ static func has_ship_model(id: String) -> bool:
 	return _models.has(id) or Regional.entries.has(id)
 
 
+static func palace_slot(port_id: int) -> int:
+	var issuer := Court.issuer_at(port_id)
+	if issuer < 0:
+		return -1
+	return 6 if issuer >= Court.MING else 5
+
+
+static func facility_port_valid(port_id: int, slot: int) -> bool:
+	return port_id >= 0 and (port_id < HARBOR_COUNT or (port_id < ExpandedHarbors.HARBORS.data.size()
+		and slot >= 0 and slot == palace_slot(port_id)))
+
+
+static func facility_harbor(port_id: int) -> Dictionary:
+	return HARBORS.data[port_id] if port_id < HARBOR_COUNT else ExpandedHarbors.HARBORS.data[port_id]
+
+
 static func door_approach(port_id: int, slot: int) -> Array:
-	if port_id < 0 or port_id >= PORT_COUNT or slot < 0 or slot >= 12:
+	if slot < 0 or slot >= 12 or not facility_port_valid(port_id, slot):
+		return []
+	if port_id >= PORT_COUNT and slot != palace_slot(port_id):
 		return []
 	if port_id == 1:
 		var step: Vector2i = Seville.STEPS[slot]
 		return [step.x, step.y]
 	if not _doors.has(port_id):
-		var town: String = HARBORS.data[port_id].town
+		var town := str(facility_harbor(port_id).get("town", ""))
+		if town.is_empty():
+			return []
 		var table := load("res://data/%s_doors.json" % town) as JSON
 		_doors[port_id] = table.data if table != null else {}
 	return plain(_doors[port_id].get(str(slot), []))

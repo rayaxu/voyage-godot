@@ -138,44 +138,77 @@ static func _voyage_act(view,id:String,choice:int,letter:bool,from_log:bool) -> 
 	if not result.is_empty(): view._save_receipt("",false)
 	show_voyage_events(view,result if not result.is_empty() else "当前无法办理。",from_log)
 
-static func show_commissions(view, message := "") -> void:
+static func commission_parties(game, terms: Dictionary) -> String:
+	var enemy: String = Realm.Court.COUNTRY_NAMES[int(terms.enemy)]
+	var sponsor: String = game.merchant_board.label("self")
+	if terms.has("issuer"):
+		sponsor = Realm.Court.COUNTRY_NAMES[int(terms.issuer)] + "商会"
+	return "委托方 · %s　　交战目标 · %s" % [sponsor, enemy]
+
+
+static func show_commissions(view, message := "", selected := "") -> void:
 	var game = view.game
 	var realm: Realm = game.merchant_realm
 	var body: VBoxContainer = view._open_ledger("商会联合委托", "MerchantRealmCommissions")
-	var rows: VBoxContainer = view._ledger_rows(body, 270)
 	var port: int = game.current_port_id()
 	var counter: bool = game._can_use_merchant_counter(6)
-	if not message.is_empty(): view._ledger_text(rows,message)
-	if realm.state.contract.is_empty() and not realm.state.last.is_empty() and realm.state.last != message: view._ledger_text(rows,realm.state.last)
 	var active: Dictionary = realm.state.contract
-	var licensed: bool = game.has_privateer_permit(game.fleet_flag())
-	if active.is_empty():
-		var offers:=realm.offers(game)
+	var offers := realm.offers(game) if active.is_empty() else {}
+	if not offers.is_empty():
+		if not offers.has(selected):
+			selected = offers.keys()[0]
+			if counter:
+				for id: String in offers:
+					if realm.can_accept(game, id):
+						selected = id
+						break
+		var tabs := HFlowContainer.new()
+		tabs.name = "ReadingTabs"
+		tabs.set_meta("page", offers.keys().find(selected))
+		body.add_child(tabs)
 		for id: String in offers:
 			var offer: Dictionary = offers[id]
+			var nation: String = Realm.Court.COUNTRY_NAMES[int(offer.enemy)]
+			var caption := nation + ("战区" if offer.has("issuer") else "争端")
+			var tab: Button = view._menu_button(tabs, caption, show_commissions.bind(view, "", id), 33, id == selected)
+			tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tab.tooltip_text = offer.name
+	var rows: VBoxContainer = view._ledger_rows(body, 270)
+	if not message.is_empty(): view._ledger_text(rows,message)
+	if realm.state.contract.is_empty() and not realm.state.last.is_empty() and realm.state.last != message: view._ledger_text(rows,realm.state.last)
+	var licensed: bool = game.has_privateer_permit(game.fleet_flag())
+	if active.is_empty():
+		if offers.has(selected):
+			var offer: Dictionary = offers[selected]
 			var days:=maxi(0,int(realm.state.cooldown.get(str(offer.enemy),0))-int(game._bank_elapsed_days))
 			var pause:="　停火余 %d 天"%days if days else ""
+			view._ledger_text(rows, offer.name + pause, 18, view.InteriorTheme.COL_CRIMSON)
+			view._ledger_text(rows, commission_parties(game, offer), 16)
 			if offer.has("issuer"):
-				view._ledger_text(rows,"%s　%s与%s交战%s"%[offer.name,Realm.Court.COUNTRY_NAMES[offer.issuer],Realm.Court.COUNTRY_NAMES[offer.enemy],pause],18,view.InteriorTheme.COL_CRIMSON)
 				view._company_text(rows,Realm.Fronts.sponsors(game.merchant_board,offer.issuer)+"联合征援",16)
 				view._ledger_text(rows,"签约地　%s（首都）或%s（接应港）\n援助或参战均可促成议和。两国停战后联署随即结束。"%[Realm.port_name(offer.ports[0]),Realm.port_name(offer.ports[1])])
 			else:
-				view._ledger_text(rows,"%s　对方%s　签约地%s%s" % [offer.name,Realm.Court.COUNTRY_NAMES[int(offer.enemy)],Realm.port_name(int(offer.ports[0])),pause],16)
-			if counter and realm.can_accept(game,id):
-				view._button(rows,"民间援助 · 保持正常通航",_act.bind(view,"aid",id))
+				view._ledger_text(rows, "签约地 · %s公会" % Realm.port_name(int(offer.ports[0])), 16)
+			if counter and realm.can_accept(game, selected):
+				view._button(rows,"民间援助 · 保持正常通航",_act.bind(view, "aid", selected))
 				if int(game.country_id) != int(offer.enemy) and game.realm_port_nation(port) != int(offer.enemy):
-					view._button(rows,"自愿参战 · 预览影响",_preview.bind(view,id))
+					view._button(rows, "参战对抗%s · 预览影响" % Realm.Court.COUNTRY_NAMES[int(offer.enemy)], _preview.bind(view, selected))
 		view._ledger_text(rows,"两国友好度低于 10 开战，回升到 50 或一方控制全区可争港口后议和。地方争端的约期单独计算。")
 		view._ledger_text(rows,"本国私掠证已生效。" if licensed else "当前旗帜无有效私掠证。正式参战期间仍获准截断指定敌国商运。")
 	else:
 		var terms: Dictionary = realm.terms(active.id)
+		view._ledger_text(rows, commission_parties(game, terms), 18, view.InteriorTheme.COL_CRIMSON)
 		view._ledger_text(rows,"%s　%s　余 %d 天\n战果 %d　互信 %d　已办 %d 类" % [terms.name,"正式参战" if active.mode == "war" else "民间援助",int(active.deadline)-int(game._bank_elapsed_days),active.progress,active.trust,active.counts.size()],17)
 		if terms.has("issuer"):
 			view._company_text(rows,Realm.Fronts.sponsors(game.merchant_board,terms.issuer)+"联署　接应港　"+Realm.port_name(active.station),16)
 			view._ledger_text(rows,"达标后回%s公会议和。接应港失守时差遣自动改道，两国停战时联署结束。"%Realm.port_name(terms.ports[0]))
 		if active.mode == "war":
-			var fleet_type := "武装护航舰" if int(terms.enemy) >= Realm.Court.MING else "巡航舰"
-			view._ledger_text(rows,"%s港口封锁中。截断商运下次计 %d 点。%s与商船各计前两次，战舰须来自不同舰队。" % [Realm.Court.COUNTRY_NAMES[int(terms.enemy)],realm.shipping_points(),fleet_type])
+			var nation: String = Realm.Court.COUNTRY_NAMES[int(terms.enemy)]
+			var fleet_type := "武装商团护航舰" if int(terms.enemy) >= Realm.Court.MING else "海军巡航舰"
+			view._ledger_text(rows, "在海上截断%s旗商船的航运，或击退%s的%s，均可计入委托。两类目标各计两次，战舰须来自不同舰队。" % [nation, nation, fleet_type])
+			view._ledger_text(rows, "%s港口封锁中。下次截断商运计 %d 点战果。" % [nation, realm.shipping_points()])
+		else:
+			view._ledger_text(rows, "民间援助通过下面的差遣累积战果与互信。", 16)
 		view._ledger_text(rows,"战果 70、互信 30 且完成两类差遣可议和。" + ("参战时战果达 100 也可议和。" if active.mode=="war" else ""),16)
 		if active.task != "":
 			var dest := int(realm.task_ports(active.id,active.task)[1])
@@ -207,18 +240,19 @@ static func _preview(view, id: String) -> void:
 		return
 	var nation: String = Realm.Court.COUNTRY_NAMES[int(terms.enemy)]
 	var body: VBoxContainer = view._open_ledger(terms.name, "MerchantRealmWarPreview")
+	view._ledger_text(body, commission_parties(view.game, terms), 18, view.InteriorTheme.COL_CRIMSON)
 	var threat := "敌方商团增派武装护航舰" if int(terms.enemy) >= Realm.Court.MING else "敌军巡航舰会拦截"
 	view._ledger_text(body,"参战后 %s 与你的舰队临时敌对，%s，敌港停办进港和异地订造。期限 %d 天，可选择退出或达成和约。" % [nation,threat,Realm.TERM])
 	if terms.has("issuer"):view._ledger_text(body,"两国提前停战，联署也会结束。主动退出只解除本会敌对，国家战争继续。")
 	var licensed: bool = view.game.has_privateer_permit(view.game.fleet_flag())
 	view._ledger_text(body,"截断商运前两次分别计 10、5 点战果。"+("持证袭击扣对方好感 10，获胜后本国好感加 5，海盗声望额外增加一半。" if licensed else "无证也可凭委托截断商运，不享有持证奖励。"))
-	view._button(body,"确认接受参战委托",_act.bind(view,"war",id),true)
-	view._ledger_back(body,show_commissions.bind(view))
+	view._button(body, "确认参战 · 对抗%s" % nation, _act.bind(view, "war", id), true)
+	view._ledger_back(body, show_commissions.bind(view, "", id))
 
 static func _act(view, key: String, arg := "") -> void:
 	var receipt: String = view.game.merchant_realm.action(view.game,key,arg)
 	if not receipt.is_empty(): view._save_receipt("",false)
-	show_commissions(view,receipt if not receipt.is_empty() else "无法办理，请核对公会、条件与舰队货物。")
+	show_commissions(view, receipt if not receipt.is_empty() else "无法办理，请核对公会、条件与舰队货物。", arg)
 
 static func _agent(game,id:String) -> String:
 	return "本商会分号" if id=="self" else game.merchant_board.label(id)+"商会"

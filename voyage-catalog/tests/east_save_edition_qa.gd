@@ -19,11 +19,19 @@ func run() -> void:
 	await process_frame
 	for id in ["ming", "urano"]:
 		var g := Game.new()
-		g.start_east(id)
+		g.start_east(id, true)
 		g.generate_new_treasure_layout(1011)
 		var fresh: Dictionary = JSON.parse_string(JSON.stringify(g.to_save()))
 		assert(Game.new().restore(fresh))
 		assert(g.east.finish(g, 0))
+		if id=="ming":
+			assert(g.east.step==0 and g.east.first_choice==0 and not g._ship)
+			var mid:Dictionary=JSON.parse_string(JSON.stringify(g.to_save()))
+			var half=Game.new()
+			assert(half.restore(mid) and half.east.first_choice==0 and not half._ship)
+			assert(g.act("door_2") and g.east.finish(g,0))
+			assert(g._ship and g.act("to_street"))
+		assert(g.east.step==1)
 		var saved: Dictionary = JSON.parse_string(JSON.stringify(g.to_save()))
 		assert(saved.east.edition == Game.East.EDITION)
 		assert(Game.new().restore(saved))

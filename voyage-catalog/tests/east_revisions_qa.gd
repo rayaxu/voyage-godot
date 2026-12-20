@@ -99,11 +99,17 @@ func _check_ming()->void:
 			assert(g.east.current(g).lines.size()==14)
 	var ming=_at("ming",11,"0".repeat(11))
 	var panel:=Stage.new()
-	panel.setup(ming.east.approach(ming))
+	var warning:Dictionary=ming.east.approach(ming)
+	assert(warning.lines.size()==8 and Stage.Props.prop(warning,2)=="chart")
+	for i in warning.lines.size():
+		assert(warning.lines[i][0]!="沈棠" and not Stage.Props.prop(warning,i) in ["letter","open"])
+	panel.setup(ming.east.scene_data(ming))
 	root.add_child(panel)
-	for i in 7:
-		panel._process(.9)
-		if i in [4,5]:
+	assert(panel.scene.lines.size()==10)
+	for i in 10:
+		panel._process(1.8)
+		assert(panel.place==("sea" if i<6 else "quanzhou_pier"))
+		if i in [7,8]:
 			assert(panel.who.text=="沈棠　〔杭州来信〕" and panel.speaker=="李光缙")
 			assert(not panel.actors.has("沈棠") and panel.actors.has("李光缙"))
 			assert(Stage.Props.prop(panel.scene,i)=="open")

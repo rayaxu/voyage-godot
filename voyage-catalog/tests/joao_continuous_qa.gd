@@ -158,7 +158,15 @@ func second_trip()->bool:
 func bordeaux()->bool:
 	for port in [11,3,26,27,29,34]:
 		if not await travel(port):return false
-	if not await purchase(19):return false
+	# The ordinary route buys plate mail in the daytime. The outfitter's
+	# fourth slot opens at 02:00. This branch pays for better protection
+	# rather than changing a duel roll or retrying the same fight.
+	if "--night-armor" in options:
+		var before = g.balance
+		if not await sleep_to(2) or not await purchase(78):return false
+		if g.equipped_armor != Game.Outfitter.item(78).name or before - g.balance < Game.Outfitter.item(78).price:return fail("night purchase")
+		note("NIGHT ARMOR "+str(g.equipped_armor)+" "+str(before-g.balance))
+	elif not await purchase(19):return false
 	for port in [29,27]:
 		if not await travel(port):return false
 	if not await enter(3) or g.pursuit.stage!=2:return fail("ambush")
@@ -361,7 +369,10 @@ func rendezvous()->bool:
 		if not await enter(2) or not g.fleet_yard_service("flagship","repair"):return fail("repairs")
 	if not await enter(1) or not g.hire_sailors(400-g.sailors):return fail("recruit")
 	if not await room(3) or g.finale.stage!=F.DEPARTURE:return fail("council")
-	if not await sleep_to(11) or not await enter(3):return false
+	var departure_hour := 11
+	for opt in options:
+		if opt.begins_with("--cayenne-hour="):departure_hour=clampi(int(opt.get_slice("=",1)),6,17)
+	if not await sleep_to(departure_hour) or not await enter(3):return false
 	if not g.set_crew_watch("flagship",8,2):return fail("watch")
 	if not checkpoint("rally"):return false
 	return await amazon()
@@ -491,7 +502,10 @@ func resume_helm()->bool:
 	for step in 240:
 		trace_stages()
 		if is_instance_valid(host.sea):host.sea.set_physics_process(false)
-		if g.voyage_lost:return fail("lost at sea")
+		if g.voyage_lost:
+			note("LOSS at "+str(g.pursuit.stage)+" cue "+host.music.current)
+			await snap("lost")
+			return fail("lost at sea")
 		if is_instance_valid(host._negotiated_battle):
 			if not await hex_battle():return false
 			continue

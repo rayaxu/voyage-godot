@@ -34,7 +34,7 @@ const MESSAGES := {
 static func try_enter(state: State, port_id: int, slot: int, forced_cost := -1) -> Dictionary:
 	if state.has_active_visit():
 		return _denied(state, "visit_active")
-	if port_id != state.port_id or port_id < 0 or port_id >= Catalog.HARBOR_COUNT or slot < 0 or slot >= KINDS.size():
+	if port_id != state.port_id or not Catalog.facility_port_valid(port_id, slot) or slot < 0 or slot >= KINDS.size():
 		return _denied(state, "invalid_facility")
 	if forced_cost != -1 and forced_cost not in range(1, 4):
 		return _denied(state, "invalid_cost")
@@ -43,7 +43,7 @@ static func try_enter(state: State, port_id: int, slot: int, forced_cost := -1) 
 	var approach := Catalog.door_approach(port_id, slot)
 	if approach.is_empty() and not (port_id >= Catalog.PORT_COUNT and slot == Services.WHARF):
 		return _denied(state, "missing_door")
-	var exterior: Array = Catalog.plain(Catalog.HARBORS.data[port_id].get("exterior_doors", []))
+	var exterior: Array = Catalog.plain(Catalog.facility_harbor(port_id).get("exterior_doors", []))
 	if slot in exterior:
 		return _denied(state, "exterior_only", approach)
 	if not Catalog.Seville.is_open(slot, state.tick):
@@ -51,15 +51,19 @@ static func try_enter(state: State, port_id: int, slot: int, forced_cost := -1) 
 	var story := _story_lock(state, port_id, slot)
 	if not story.is_empty():
 		return _denied(state, "story_locked", approach, story)
-	if slot == GuildPalace.PALACE_SLOT:
-		var gate := GuildPalace.palace_gate(state, port_id)
-		if not gate.ok:
-			return _denied(state, gate.code, approach, gate.message)
+	var palace_gate := {}
+	if slot == GuildPalace.PALACE_SLOT or slot == Catalog.palace_slot(port_id):
+		palace_gate = GuildPalace.palace_gate(state, port_id)
+		if not palace_gate.ok and slot == GuildPalace.PALACE_SLOT:
+			return _denied(state, palace_gate.code, approach, palace_gate.message)
 	elif _guarded(state, port_id, slot):
 		return _denied(state, "enemy_guard", approach)
 	var result := Clock.begin_facility_visit(state, port_id, slot, forced_cost)
 	if not result.ok:
 		return _denied(state, result.code, approach)
+	# The eastern court and ordinary guild services share a physical counter.
+	if not palace_gate.is_empty() and not palace_gate.ok:
+		state.facility_visit.context.palace_denied = palace_gate.code
 	return _entered(state, "entered")
 
 
@@ -88,10 +92,10 @@ static func _guarded(state: State, port_id: int, slot: int) -> bool:
 	if port_id >= Catalog.PORT_COUNT or slot in [Services.WHARF, Services.RESIDENCE, Services.WORSHIP]:
 		return false
 	var owner: int = state.ports[str(port_id)].owner
-	var flag := State.NEUTRAL if state.flags.get("pirate_colors", false) else state.nation_id
+	var flag := state.fleet_flag()
 	if owner >= State.NATION_COUNT or owner == flag:
 		return false
-	return int(state.relations[owner][flag]) <= GuildPalace.ENEMY_RELATION and int(state.nations[owner].standing) <= 80
+	return state.flag_relation(owner, flag) <= GuildPalace.ENEMY_RELATION and int(state.nations[owner].standing) <= 80
 
 
 ## Rebind a saved visit without repeating the door roll or its effects.

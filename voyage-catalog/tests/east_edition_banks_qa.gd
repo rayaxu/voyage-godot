@@ -50,4 +50,4 @@ func expected_save(saved:Dictionary,game)->Dictionary:
 	if old.get("pursuits",0)!=0:story.pursuits=old.pursuits
 	result.east=JSON.parse_string(JSON.stringify(story))
 	print("BOOK_MIGRATION ",label," ",n," -> ",dest," part ",part," complete ",game.has_reached_ending())
-	return result
+	return _with_oath_fields(result,game)

@@ -37,6 +37,7 @@ const ACTION_ICONS := {
 signal dock_command(id: String)
 signal top_command(id: String)
 signal story_advance_requested()
+signal story_input()
 signal tab_selected(tab_id: String)
 signal equipment_action_requested(action_id: String)
 
@@ -52,7 +53,7 @@ var top_actions: Dictionary = {}
 var top_buttons: Dictionary = {}
 
 var _theme_ref: Theme
-var _action_tile_font: FontVariation
+var _action_tile_font: Font
 var _safe_root: MarginContainer
 var _overlay_guide: _SafeOverlay
 var _top_ribbon: HBoxContainer
@@ -150,7 +151,10 @@ var _is_touch: bool = false
 var _safe_insets: Vector4 = Vector4.ZERO # L, T, R, B
 
 
+const MDGrid = preload("res://md_pixel_display.gd")
+
 func _ready() -> void:
+	MDGrid.register(self, _apply_responsive)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Read walking and wait states after the room's own process callback.
 	process_priority = 1
@@ -404,9 +408,7 @@ func _style_action_tile(button: Button, icon_key := "", subtitle := "") -> void:
 	if button.has_node("ActionTileContent"):
 		return
 	if _action_tile_font == null:
-		_action_tile_font = FontVariation.new()
-		_action_tile_font.base_font = InteriorUITheme.get_font()
-		_action_tile_font.variation_embolden = 0.62
+		_action_tile_font = InteriorUITheme.get_font()
 	button.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.clip_text = true
@@ -478,6 +480,7 @@ func set_story_dialogue(speaker: String, raw_text: String, portrait: Texture2D, 
 
 
 func _run_story_choice(callback: Callable) -> void:
+	story_input.emit()
 	if not _advance_story_page() and callback.is_valid():
 		callback.call()
 
@@ -595,6 +598,16 @@ func left_wing_body() -> VBoxContainer:
 
 
 
+## Keep the amount due above the scrolling form.
+func ledger_header() -> VBoxContainer:
+	var header := VBoxContainer.new()
+	header.name = "LedgerTotals"
+	var column := _fac_notice_panel.get_parent()
+	column.add_child(header)
+	column.move_child(header,_fac_notice_panel.get_index()+1)
+	return header
+
+
 func right_wing_body() -> VBoxContainer:
 	return _fac_right_body
 
@@ -653,6 +666,7 @@ func set_md_interface(active: bool) -> void:
 		return
 	md_interface = active
 	md_detail = false
+	_apply_responsive()
 	# Move the original live ledgers into one centered sheet. Signal connections,
 	# current quantities, item selection and the floor stage survive hot-plugging.
 	if active:
@@ -676,11 +690,7 @@ func set_md_interface(active: bool) -> void:
 	for panel in [_fac_ledger_panel,_fac_right_panel,_fac_dialogue,_story_dialogue]:
 		if active:
 			panel.set_meta("normal_paper",panel.get_theme_stylebox("panel"))
-			var paper := StyleBoxFlat.new()
-			paper.bg_color = Color("#f6efb2")
-			paper.border_color = Color("#9c572b")
-			paper.set_border_width_all(2)
-			paper.set_content_margin_all(9)
+			var paper := Parchment.inset(9,9)
 			panel.add_theme_stylebox_override("panel", Parchment.paper() if panel in [_fac_dialogue, _story_dialogue] else paper)
 		elif panel.has_meta("normal_paper"):
 			panel.add_theme_stylebox_override("panel",panel.get_meta("normal_paper"))
@@ -688,7 +698,7 @@ func set_md_interface(active: bool) -> void:
 	show_md_counter(false)
 	_fac_dialogue.get_parent().custom_minimum_size.y = 94 if active else FACILITY_DIALOGUE_HEIGHT
 	_fac_npc_name.add_theme_font_size_override("font_size", 16 if active else 14)
-	_fac_npc_quote.add_theme_font_size_override("font_size", 15 if active else 13)
+	_fac_npc_quote.add_theme_font_size_override("font_size", 16 if active else 13)
 	_refresh_facility_pages.call_deferred()
 	_top_ribbon.get_parent().visible = not active
 	_refresh_stage_chrome()
@@ -723,7 +733,11 @@ func _refresh_stage_chrome() -> void:
 			_md_sheet.offset_bottom = -reserved
 	_fac_plaque_lbl.get_parent().visible = not md_interface
 	_story_plaque_lbl.get_parent().visible = not md_interface
-	_fac_dialogue.get_parent().visible = not md_interface or _fac_dialogue.visible
+	# Hold the room at the same scale while its occupants walk to the counter.
+	_fac_dialogue.get_parent().visible = not md_interface or walkable or _fac_dialogue.visible
+	if md_interface and walkable:
+		md_counter_slot.visible=not md_detail
+		_fit_md_counter()
 	_fac_return_to_counter.visible = away and not moving
 	_update_wings(_wings_visible and (view_mode != Mode.FACILITY or (not moving and not away)))
 
@@ -1253,7 +1267,7 @@ func _build_story_stage() -> VBoxContainer:
 	_story_page_next.theme_type_variation = "CrimsonButton"
 	_story_page_next.custom_minimum_size = Vector2(114, 44)
 	_story_page_next.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_story_page_next.pressed.connect(_advance_story_page)
+	_story_page_next.pressed.connect(_run_story_choice.bind(Callable()))
 	_story_page_next.hide()
 	action_column.add_child(_story_page_next)
 	_story_words.resized.connect(_refresh_story_pages)
@@ -1304,7 +1318,7 @@ func _fit_md_counter() -> void:
 
 
 func show_md_counter(active: bool) -> void:
-	md_counter_slot.visible = active and md_interface
+	md_counter_slot.visible = md_interface and (active or (view_mode==Mode.FACILITY and not md_detail and is_instance_valid(_live_stage) and _live_stage.has_actor("captain")))
 	_fit_md_counter()
 
 
@@ -1607,6 +1621,14 @@ func _apply_responsive() -> void:
 	var metrics := Layout.compute(vp, int(layout_profile))
 	_is_touch = metrics.is_touch_profile
 	_safe_insets = Vector4(metrics.safe_left, metrics.safe_top, metrics.safe_right, metrics.safe_bottom)
+	# Recover twelve layout pixels for 208-line interiors without moving
+	# the clerk's counter, trimming the art or reducing the dialogue area.
+	var compact := md_interface and MDGrid.enabled(self) and not _is_touch
+	if compact:
+		_safe_insets.y = maxf(4.0, _safe_insets.y - 4.0)
+		_safe_insets.w = maxf(4.0, _safe_insets.w - 4.0)
+	if is_instance_valid(_counter_row):
+		_counter_row.get_parent().add_theme_constant_override("separation", 4 if compact else 8)
 	for btn in _fac_dock_buttons:
 		btn.custom_minimum_size = Vector2(50, 56) if _is_touch else Vector2(46, 48)
 	for btn: Button in top_buttons.values():

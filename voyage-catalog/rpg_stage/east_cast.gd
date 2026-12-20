@@ -2,6 +2,7 @@ extends RefCounted
 ## Original 16 x 16 cast. The top and front are lit. Shoulder, hem and foot
 ## travel are applied to indexed rows to keep the left/right gait in sync.
 const DRAWINGS=preload("res://data/east_cast.json")
+const RESIDENTS=preload("res://data/street_cast.json")
 const DIRS:=["down","up","left","right"]
 
 # The two stride poses are drawn as contiguous rows. The loose sleeve
@@ -28,8 +29,13 @@ static func _stride(row:String, y:int, lead:bool, profile:bool, long_skirt:bool)
 	return row
 
 static func sheet(id:String)->Texture2D:
-	var actor:Dictionary=DRAWINGS.data[id]
+	var actor: Dictionary = RESIDENTS.data[id] if id.begins_with("street_") else DRAWINGS.data[id]
+	var long_skirt := id in ["ines","tang"] or bool(actor.get("skirt",false))
 	var palette:={"k":Color("#242424"),"W":Color.WHITE,"p":Color("#ffda91"),"t":Color("#da9149")}
+	if actor.has("skin"):
+		var sun: PackedStringArray = actor.skin.split(" ")
+		palette.p = Color(sun[0])
+		palette.t = Color(sun[1])
 	var tones:PackedStringArray=actor.palette.split(" ")
 	for i in tones.size():palette["hlABCgGfF"[i]]=Color(tones[i])
 	var atlas:=Image.create(48,64,false,Image.FORMAT_RGBA8)
@@ -42,7 +48,7 @@ static func sheet(id:String)->Texture2D:
 			var offset:=Vector2i(col*16,n*16)
 			for y in 16:
 				var row:String=rows[y]
-				if step:row=_stride(row,y,lead,profile,id in ["ines","tang"])
+				if step:row=_stride(row,y,lead,profile,long_skirt)
 				assert(row.length()==16,id+" row "+str(y))
 				for x in 16:
 					var ink:=row[x]

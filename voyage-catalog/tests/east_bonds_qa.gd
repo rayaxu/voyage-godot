@@ -20,6 +20,11 @@ func _dock(g,step:int,part:=false)->void:
 		g.location=str(Game.TOWN_IDS.find_key(g.regional_id))+"_room"
 		g.seville_slot=int(scene.slot)
 		g.seville_tick=20
+	g.east.ming_briefed=false
+	g.east.ming_sortie=false
+	if scene.get("battle","")=="ming1":
+		g.balance=30000
+		assert(g.east.finish_muster(g) and g.east.begin_escort(g))
 	assert(g.east.ready(g))
 
 func _reading(g,s:Dictionary,pick:int)->void:

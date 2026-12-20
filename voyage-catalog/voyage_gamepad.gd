@@ -1,5 +1,9 @@
 extends CanvasLayer
 ## Shared controller adapter. Capture before the stage, then dispatch to the live controls.
+# The controller consumes pad events before a sheet can receive _input.
+# Allow transient receipt displays to finish first, without dropping the key.
+signal command_started
+
 const PAD_DIR := {JOY_BUTTON_DPAD_UP: Vector2.UP, JOY_BUTTON_DPAD_DOWN: Vector2.DOWN,
 	JOY_BUTTON_DPAD_LEFT: Vector2.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2.RIGHT}
 const MOVE_KEYS := {Vector2.UP: KEY_W, Vector2.DOWN: KEY_S, Vector2.LEFT: KEY_A, Vector2.RIGHT: KEY_D}
@@ -8,6 +12,10 @@ const DEAD_ZONE := 0.32
 const AXIS_NOISE := 0.10
 
 var host
+var circle_accept := true
+var _stick_sector := -1
+var _pending_turn := -1
+var _turn_delay := 0.0
 var device := -1
 var left := Vector2.ZERO
 var wait_for_neutral := false
@@ -93,6 +101,8 @@ func _reset() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventJoypadMotion or event is InputEventJoypadButton):
+		# A keyboard dismissal must not lose a still-deflected stick.
+		if is_instance_valid(host._port_popup) and host._port_popup.name==&"SightingReport": return
 		if engaged and (event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventKey) and event.device >= 0 and event.is_pressed():
 			_reset()
 		return
@@ -109,6 +119,7 @@ func _input(event: InputEvent) -> void:
 		device = event.device
 		# Reject cross-axis jitter even when the other axis is fully deflected.
 		var value := 0.0 if absf(event.axis_value) < AXIS_NOISE else float(event.axis_value)
+		if absf(value)>DEAD_ZONE:command_started.emit()
 		if event.axis in [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]:
 			right[event.axis - JOY_AXIS_RIGHT_X] = value
 			if right.length() > DEAD_ZONE:
@@ -125,7 +136,16 @@ func _input(event: InputEvent) -> void:
 		_direction()
 		return
 	device = event.device
+	if event.pressed:command_started.emit()
 	var code: int = event.button_index
+	# Map the physical east/south pair once, before popup, pointer and menu handling.
+	if circle_accept and code in [JOY_BUTTON_A,JOY_BUTTON_B]:
+		code = JOY_BUTTON_B if code == JOY_BUTTON_A else JOY_BUTTON_A
+	if is_instance_valid(host._port_popup) and host._port_popup.name==&"SightingReport":
+		if not event.pressed:buttons.erase(code)
+		elif code in [JOY_BUTTON_A,JOY_BUTTON_B]:host._close_port_popup()
+		held=Vector2.ZERO
+		return
 	if PAD_DIR.has(code):
 		if event.pressed: buttons[code] = true
 		else: buttons.erase(code)
@@ -149,6 +169,16 @@ func _input(event: InputEvent) -> void:
 		if code == JOY_BUTTON_B: return
 	_move(Vector2.ZERO)
 	held = Vector2.ZERO
+	var hands = host.md_ui.Gestures.focused(host)
+	if hands != null:
+		match code:
+			JOY_BUTTON_A: hands.accept()
+			JOY_BUTTON_B: hands.cancel()
+			JOY_BUTTON_LEFT_SHOULDER: hands.step(-1)
+			JOY_BUTTON_RIGHT_SHOULDER: hands.step(1)
+			JOY_BUTTON_Y:
+				if not hands.cancelling and host.page == "play" and not host._has_gameplay_modal() and host._sail_info_available(): host._open_sail_ship_info()
+		return
 	match code:
 		JOY_BUTTON_A: _accept()
 		JOY_BUTTON_B:
@@ -156,6 +186,8 @@ func _input(event: InputEvent) -> void:
 				if host._east_page.has_method("back_to_orders"):host._east_page.back_to_orders()
 				return
 			if _shore() != null and _shore().back(): return
+			var fight = _cursor_battle()
+			if fight != null and fight.has_method("cancel_cursor") and fight.cancel_cursor():return
 			if host.md_ui.battle_back(): return
 			if focus_mode and not host._has_gameplay_modal():
 				focus_mode = false
@@ -174,6 +206,7 @@ func _input(event: InputEvent) -> void:
 				return
 			elif is_instance_valid(host.sea) and not host._has_gameplay_modal():
 				if host.md_ui.enabled:
+					host.music.menu_chime("ui_cursor")
 					host.md_ui.commands(false, "", true)
 				else:
 					host.sea.stop_sailing()
@@ -194,9 +227,90 @@ func _input(event: InputEvent) -> void:
 		JOY_BUTTON_BACK:
 			if host.page == "play" and host._commands_available(): host.toggle_speed()
 		JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
-			if host._fleet_page(-1 if code==JOY_BUTTON_LEFT_SHOULDER else 1):return
+			if _turn_page(-1 if code==JOY_BUTTON_LEFT_SHOULDER else 1):return
 			focus_mode = true
 			_focus_step(Vector2.ZERO, -1 if code == JOY_BUTTON_LEFT_SHOULDER else 1)
+
+
+func _cursor_battle():
+	if is_instance_valid(host._port_popup):return null
+	var east=host._east_page.get("_chart") if is_instance_valid(host._east_page) else null
+	for fight in [east,host._negotiated_battle,host.md_ui.battle]:
+		if not is_instance_valid(fight) or not fight.is_visible_in_tree():continue
+		if is_instance_valid(fight.get("_inspection")):return null
+		if fight.has_method("steer_cursor"):return fight
+	return null
+
+
+func _catalog():
+	if host.page!="catalog" or is_instance_valid(host._port_popup):return null
+	return host._body.get_node_or_null("Catalog")
+
+
+func _turn_page(step:int)->bool:
+	if host._fleet_page(step) or host.md_ui.change_course_page(Vector2(step,0)):return true
+	var catalog=_catalog()
+	if catalog!=null:
+		catalog.pad_category(step)
+		return true
+	var scope:=_focus_scope()
+	if not is_instance_valid(scope):return false
+	# Fleet inspection is a two-page book over the battle map. Shoulders
+	# change the table and the focused tab together, including story battles.
+	var sheet := scope if scope.name == "BattleInfoSheet" else scope.find_child("BattleInfoSheet",true,false)
+	if is_instance_valid(sheet) and sheet.is_visible_in_tree() and sheet.get_parent().has_method("turn_inspection_page"):
+		sheet.get_parent().turn_inspection_page()
+		return true
+	var quote_board=scope.find_child("MarketBulletin",true,false)
+	if is_instance_valid(quote_board) and quote_board.is_visible_in_tree():
+		return quote_board.turn(step)
+	if host._turn_paper_page(step): return true
+	if scope == host._sea_commands_panel: return scope.turn_page(step)
+	if scope == host._port_popup:
+		var crew := scope.find_child("CrewAllocationPanel",true,false)
+		if is_instance_valid(crew) and crew.is_visible_in_tree() and crew.has_method("turn_page"):
+			return crew.turn_page(step)
+	elif scope == host and is_instance_valid(host._market_panel):
+		if host._market_panel.turn_page(step): return true
+	var atlas=scope.find_child("ChartAtlas",true,false)
+	if is_instance_valid(atlas) and atlas.is_visible_in_tree():
+		var i:=posmod(int(atlas.layer)+step,atlas.tabs.size())
+		atlas.tabs[i].pressed.emit()
+		atlas.tabs[i].grab_focus()
+		return true
+	var strip:=scope.find_child("ReadingTabs",true,false)
+	if is_instance_valid(strip) and strip.is_visible_in_tree() and strip.get_child_count()>0:
+		var index:=posmod(int(strip.get_meta("page",0))+step,strip.get_child_count())
+		var tab:=strip.get_child(index) as Button
+		if is_instance_valid(tab) and not tab.disabled:tab.pressed.emit()
+		return true
+	var roster=scope.find_child("OfficerAssignmentPanel", true, false)
+	var active:=get_viewport().gui_get_focus_owner()
+	if is_instance_valid(roster) and roster.is_visible_in_tree() and roster.has_method("cycle_dossier_page"):
+		var dossier: Control = roster.find_child("OfficerDossier", true, false)
+		if is_instance_valid(active) and is_instance_valid(dossier) and dossier.is_ancestor_of(active):
+			if roster.cycle_dossier_page(step): return true
+		return roster.cycle_roster_page(step)
+	var fight=_cursor_battle()
+	if fight!=null and is_instance_valid(fight.get("_command_tabs")):
+		var row=fight._command_tabs
+		var focus:=get_viewport().gui_get_focus_owner()
+		var base:=maxi(0,int(fight._command_page)-1)
+		if is_instance_valid(focus) and focus.get_parent()==row:base=focus.get_index()
+		# Only page through categories. Observation and waiting are commands.
+		var target:=row.get_child(posmod(base+step,fight.COMMAND_TABS.size())) as Button
+		if target!=null and not target.disabled:
+			target.grab_focus()
+			target.pressed.emit()
+		return true
+	return host._turn_journal(step,true)
+
+
+func release_report_input() -> void:
+	buttons.clear()
+	held = Vector2.ZERO
+	wait_for_neutral = left.length()>DEAD_ZONE
+	_move(Vector2.ZERO)
 
 
 func _direction() -> void:
@@ -212,6 +326,7 @@ func _direction() -> void:
 		held = axis
 		return
 	var prev := _cardinal(held)
+	var previous := held
 	held = axis
 	if axis == Vector2.ZERO:
 		_move(Vector2.ZERO)
@@ -219,13 +334,16 @@ func _direction() -> void:
 	engaged = true
 	if pointer_down: _click(false)
 	pointer_mode = false
-	# JP also dismisses a lookout's report with a fresh helm input.
-	# Do not steer through a yes/no choice or a held direction.
-	if host.md_ui.enabled and is_instance_valid(host._port_popup) and host._port_popup.name == &"SightingReport":
-		host._close_port_popup()
+	if is_instance_valid(host._port_popup) and host._port_popup.name in [&"SightingReport",&"ArrivalNotice",&"NavigationPromotion"]:
+		held=Vector2.ZERO
+		return
 	if _walking():
 		owner_id = _context_id()
 		_move(axis.normalized())
+	elif _cursor_battle()!=null and _cursor_battle().has_method("is_cursor_active") and _cursor_battle().is_cursor_active():
+		if axis.sign()!=previous.sign():
+			repeat_delay=0.36
+			_focus_step(axis.sign())
 	elif _cardinal(axis) != prev:
 		repeat_delay = 0.36
 		_focus_step(_cardinal(axis))
@@ -257,7 +375,27 @@ func _move(axis: Vector2) -> void:
 	if is_instance_valid(host.port_ui):
 		host.port_ui.gamepad_direction = axis
 	if is_instance_valid(host.sea):
-		host.sea.set_gamepad_course(axis)
+		if axis.is_zero_approx():
+			_stick_sector=-1
+			_pending_turn=-1
+		elif host.sea.md_interface:
+			# The MD movement clock advances in eight sectors. Keep its bearing
+			# stable while a stick crosses the boundary by a few degrees.
+			var sector:=roundi(axis.angle()/(PI/4.0))
+			if buttons.is_empty() and _stick_sector>=0 and absf(angle_difference(axis.angle(),_stick_sector*PI/4.0))<deg_to_rad(25.0):
+				sector=_stick_sector
+			# Pads report diagonal releases as two events. Don't latch the
+			# remaining axis as a fresh heading when both return to neutral.
+			sector=posmod(sector,8)
+			if buttons.is_empty() and _stick_sector>=0 and _stick_sector%2==1 and sector%2==0 and posmod(sector-_stick_sector,8) in [1,7]:
+				if _pending_turn!=sector:
+					_pending_turn=sector
+					_turn_delay=0.035
+				return
+			_pending_turn=-1
+			_stick_sector=sector
+			axis=Vector2.from_angle(_stick_sector*PI/4.0).snapped(Vector2(0.0001,0.0001)).normalized()
+		host.sea.set_gamepad_course(axis, not buttons.is_empty())
 	var stage = host._live_stage
 	var key: Key = MOVE_KEYS.get(_cardinal(axis), KEY_NONE) if is_instance_valid(stage) else KEY_NONE
 	if key == stage_key and stage == moving_stage: return
@@ -313,7 +451,8 @@ func _draw_choices() -> void:
 		var marker := "▶ " if i == choice_cursor else "　"
 		var suffix := "（不可选）" if choice_field.is_item_disabled(i) else ""
 		rows.append(marker + choice_field.get_item_text(i) + suffix)
-	rows.append("─  %d / %d    A 确定    B 返回" % [choice_cursor + 1, total])
+	var legend := "○ 确定    × 返回" if circle_accept else "× 确定    ○ 返回"
+	rows.append("─  %d / %d    %s" % [choice_cursor + 1, total,legend])
 	var label := choice_list.get_node("Choices") as Label
 	label.text = "\n".join(rows)
 	choice_list.reset_size()
@@ -344,7 +483,12 @@ func _accept() -> void:
 		if is_instance_valid(host._epilogue) and host._epilogue.is_visible_in_tree():
 			host._skip_ending_scene()
 			return
-	if is_instance_valid(host._negotiated_battle) and not is_instance_valid(host._port_popup) and host._negotiated_battle.confirm_cursor(): return
+	var catalog=_catalog()
+	if catalog!=null:
+		catalog.pad_confirm()
+		return
+	var fight=_cursor_battle()
+	if fight!=null and fight.confirm_cursor():return
 	if _walking():
 		if is_instance_valid(host.port_ui):
 			host.port_ui._trigger_context_action(false)
@@ -371,6 +515,7 @@ func _accept() -> void:
 	if target == null:
 		_focus_step(Vector2.ZERO)
 		target = _focused()
+	if target != null and target.has_meta("read_only_item"): return
 	if target is BaseButton and not target.disabled:
 		# The mouse wheel may have moved the selected row out of the window.
 		# Reveal it on the first A press. Only a visible button can commit.
@@ -428,17 +573,32 @@ func _focused() -> Control:
 
 
 func _focus_step(axis: Vector2, cycle := 0) -> void:
+	var hands = host.md_ui.Gestures.focused(host)
+	if hands != null:
+		hands.step(int(_cardinal(axis).x))
+		return
 	if axis.x != 0 and host._turn_journal(int(axis.x)): return
 	if is_instance_valid(host._port_popup) and host._port_popup.name==&"FleetOverviewPanel" and axis.y!=0:
 		var scroll:=host._port_popup.find_child("OverviewScroll",true,false) as ScrollContainer
 		if is_instance_valid(scroll):
 			scroll.scroll_vertical+=roundi(axis.y*100.0)
 			return
-	if is_instance_valid(host._negotiated_battle) and not is_instance_valid(host._port_popup) and host._negotiated_battle.steer_cursor(axis): return
+	var catalog=_catalog()
+	if catalog!=null:
+		catalog.pad_browse(axis)
+		return
+	var fight=_cursor_battle()
+	if fight!=null and axis!=Vector2.ZERO and fight.steer_cursor(axis):return
+	if axis.x!=0 and axis.y!=0:axis=_cardinal(axis)
 	if _shore() != null and _shore().turn_cursor(axis): return
+	if host.md_ui.provision and host.md_ui.provision.adjust(axis): return
 	if host.md_ui.market_order and host.md_ui.market_order.adjust(axis): return
+	if axis==Vector2.LEFT and is_instance_valid(host._market_panel) and host._market_panel.maximize_at_left():return
 	if host.md_ui.adjust_raid(axis): return
 	if host.md_ui.adjust_ration(axis): return
+	if is_instance_valid(host._port_popup) and host._port_popup.name == &"CrewCommandsPanel":
+		var watch = host._port_popup.find_child("CrewAllocationPanel",true,false)
+		if is_instance_valid(watch) and watch.has_method("adjust") and watch.adjust(axis): return
 	if host.md_ui.adjust_hire(axis): return
 	if host.md_ui.change_course_page(axis): return
 	if host.md_ui.adjust_lodging(axis): return
@@ -530,17 +690,26 @@ func _process(delta: float) -> void:
 	if owner_id != _context_id():
 		# A held helm direction belongs to the voyage. Releasing the D-pad
 		# in a new panel must not replay that direction as a menu command.
-		wait_for_neutral = left.length() > DEAD_ZONE and is_instance_valid(host._east_page)
+		wait_for_neutral = left.length() > DEAD_ZONE and (wait_for_neutral or is_instance_valid(host._east_page))
 		_move(Vector2.ZERO)
 		focus_mode = false
 		held = Vector2.ZERO
 		owner_id = _context_id()
+	if _pending_turn>=0:
+		_turn_delay-=dt
+		if not is_instance_valid(host.sea) or not _walking() or held.is_zero_approx():
+			_pending_turn=-1
+		elif _turn_delay<=0:
+			_stick_sector=_pending_turn
+			_pending_turn=-1
+			_move(held.normalized())
 	if not pointer_mode and not _walking() and _focused() == null and host.page in ["title", "select"]:
 		_focus_step(Vector2.ZERO)
 	if not _walking() and held != Vector2.ZERO:
 		repeat_delay -= dt
 		if repeat_delay <= 0:
-			_focus_step(_cardinal(held))
+			var fight=_cursor_battle()
+			_focus_step(held.sign() if fight!=null and fight.has_method("is_cursor_active") and fight.is_cursor_active() else _cardinal(held))
 			repeat_delay = 0.15
 	pointer.visible = pointer_mode
 	ring.hide()

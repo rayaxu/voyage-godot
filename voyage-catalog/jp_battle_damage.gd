@@ -5,9 +5,18 @@ extends RefCounted
 const SELECT_DRAWS := 18
 const STEP_DRAWS := 9
 const SALVO_START := 12
-const SALVO_END := 77
+const SALVO_RECOVERY := 45
 const BOARD_END := 98
 var state: int
+
+# Measured between damage and selection of the next vessel. The slow
+# part follows the longer screen axis of the 16x16 staggered grid.
+# Equal hex ranges need not take the same number of presentation draws.
+static func salvo_end(source: Vector2i, target: Vector2i) -> int:
+	var x := 16 * absi(source.x - target.x)
+	var y := 8 * absi(2 * (source.y - target.y) + (source.x & 1) - (target.x & 1))
+	return SALVO_RECOVERY + maxi(x, y)
+
 
 # JP $1D710/$1D7A0/$1D81A. Only the admiral can draw on posts 3 and 5.
 # The boarding coefficient was already set at deployment ($1FFFA).

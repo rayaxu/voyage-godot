@@ -6,6 +6,8 @@ const HEIGHT := 45
 const SECTOR_SIZE := 24
 const MASTERS := {3: "里贝罗", 12: "奥利韦斯", 13: "韦拉扎诺", 32: "杰拉德·德约德", 33: "墨卡托"}
 const WORLD_CELLS := WIDTH * HEIGHT
+const HOME_EUROPE := Rect2i(4, 8, 13, 10)
+const HOME_EAST_ASIA := Rect2i(31, 13, 13, 10)
 const INITIAL_CELLS := 130
 var _bits := PackedByteArray()
 var client := -1
@@ -14,11 +16,13 @@ var pending := 0
 var fame := 0
 var surveyed := INITIAL_CELLS
 var _last_sector := Vector2i(-1, -1)
+var _home: Rect2i
 
-func _init() -> void:
+func _init(east_asia := false) -> void:
+	_home = HOME_EAST_ASIA if east_asia else HOME_EUROPE
 	_bits.resize(12 * HEIGHT)
-	for y in range(8, 18):
-		for x in range(4, 17): _mark(x, y)
+	for y in range(_home.position.y, _home.end.y):
+		for x in range(_home.position.x, _home.end.x): _mark(x, y)
 
 func _mark(x: int, y: int) -> bool:
 	var index := 12 * y + (x >> 3)
@@ -85,12 +89,20 @@ func restore(state: Variant) -> bool:
 	var payload: PackedByteArray = bits.hex_decode()
 	if payload.size() != 12 * HEIGHT: return false
 	var total := 0
+	var home_known := true
+	var europe_known := true
 	for y in HEIGHT:
 		if payload[y * 12 + 11] & 63: return false
 		for x in WIDTH:
 			var set_bit := bool(payload[12 * y + (x >> 3)] & (128 >> (x & 7)))
-			if set_bit: total += 1
-			elif y >= 8 and y <= 17 and x >= 4 and x <= 16: return false
+			if set_bit:
+				total += 1
+			else:
+				var sector := Vector2i(x, y)
+				if _home.has_point(sector): home_known = false
+				if HOME_EUROPE.has_point(sector): europe_known = false
+	# Older East Asian voyages began with the European chart.
+	if not home_known and not europe_known: return false
 	for key in ["client", "pending", "fame"]:
 		var raw: Variant = state.get(key)
 		if not (raw is int or raw is float) or not is_finite(raw) or raw != floor(raw): return false

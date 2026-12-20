@@ -144,11 +144,14 @@ func _test_town() -> void:
 	_check(Engine.time_scale == 2.0 and speed.text == "2×"
 		and _tile("CommandSpeedTile").text == "倍速 2×", "menu speed tile and corner agree")
 	_tap(_tile("CommandSpeedTile"))
-	var initial_display := _view.crt
-	_tap(_tile("CommandDisplayTile"))
-	_check(_view.crt != initial_display and _tile("CommandDisplayTile").text.contains(_view._display_mode_name()),
-		"display tile applies and shows the current mode")
-	_tap(_tile("CommandDisplayTile"))
+	var initial_display := _view.display_style
+	var modes := ["crt", "4x", "native", "scan"]
+	for i in modes.size():
+		_tap(_tile("CommandDisplayTile"))
+		var expected: String = modes[(modes.find(initial_display) + i + 1) % modes.size()]
+		_check(_view.display_style == expected and _view.crt == (expected == "crt")
+			and _tile("CommandDisplayTile").text.contains(_view._display_mode_name()),
+			"display tile applies and shows " + expected)
 	_tap(_tile("CommandMusicTile"))
 	_check(not _view.music.muted and _tile("CommandMusicTile").text == "音乐 开", "music tile updates the mixer and label")
 	_tap(_tile("CommandMusicTile"))
@@ -349,6 +352,10 @@ func _test_sea(game: Game) -> void:
 	await _settle()
 	_tap(_named_order("返回标题"))
 	await _settle()
+	var hands := _view._port_popup.find_child("MDGesture", true, false) if is_instance_valid(_view._port_popup) else null
+	if _check(is_instance_valid(hands) and hands.yes.text == "中断航程", "return asks before interrupting"):
+		_tap(hands.yes)
+		await _settle()
 	_check(_view.page == "title" and Engine.time_scale == 1.0 and not _view.fast_speed,
 		"returning to title from the menu restores 1×")
 

@@ -727,6 +727,17 @@ static func _restore_navigation(saved: Variant, rebuilt: Dictionary, resolved: D
 		if not resolved.has(id) and rebuilt[id].has("commander"):
 			commanders[rebuilt[id].commander] = {"role": "ai_commander", "ai_fleet_id": id}
 	var fleets: Variant = WorldCatalog.plain(saved.get("fleets"))
+	# This is a deep copy. Only move a docked fleet at the pre-correction
+	# berth of its own port. All normal validation still applies below.
+	if fleets is Dictionary:
+		for entry: Variant in fleets.values():
+			if not entry is Dictionary or entry.get("mode") != "docked":
+				continue
+			var port: Variant = entry.get("port_id")
+			if not port is int or not WorldCatalog.ExpandedHarbors.PREVIOUS_BERTHS.has(port):
+				continue
+			if entry.get("position") is Array and entry.position == WorldCatalog.ExpandedHarbors.PREVIOUS_BERTHS[port]:
+				entry.position = WorldCatalog.plain(WorldCatalog.HARBORS.data[port].berth)
 	if not World._valid_ai({"ai_fleets": fleets, "officers": commanders, "elapsed_days": saved.day, "pending_encounter": {}}):
 		return null
 	for fleet: Dictionary in fleets.values():

@@ -4,6 +4,7 @@ class_name OpeningChoreography
 const ROOMS := preload("res://data/md_rooms.json")
 const MDReplay := preload("res://rpg_stage/md_replay.gd")
 const Harbors := preload("res://md_harbors.gd")
+const PortPeople := preload("res://port_people.gd")
 const Services := preload("res://uw2_core/facilities/services_session.gd")
 const MD_PATH := "res://data/md_choreography.json"
 const RED_WHALE_PERFORMANCE_FRAME := 4435
@@ -18,6 +19,12 @@ const ROLE_SPRITES := {
 	"bartender": "proprietor", "shipwright": "proprietor", "guild_clerk": "merchant",
 	"priest": "enrico", "royal_escort": "guard", "second_throne_occupant": "merchant",
 	"innkeeper": "proprietor", "fortune_teller": "carlota", "imam": "salim",
+}
+const LOCAL_ROLES := {
+	"trader": "market_master", "bartender": "tavern_keeper", "port_officer": "harbormaster",
+	"guild_clerk": "guild_elder", "shopkeeper": "outfitter", "patron": "sailor", "lodger": "sailor",
+	"king_henry_viii": "monarch", "royal_escort": "guard", "second_throne_occupant": "palace_attendant",
+	"imam": "mosque_keeper",
 }
 const PORT_ALIASES := {
 	"port_08": "genoa", "port_29": "london", "port_33": "amsterdam", "alexandria": "port_18",
@@ -109,6 +116,8 @@ static func recorded_room(scene_ids: Array) -> Dictionary:
 
 
 static func room_definition(room_id: String) -> Dictionary:
+	if room_id == "temple":
+		return ROOMS.data["rooms"]["church"]
 	return ROOMS.data["rooms"].get(room_id, {})
 
 
@@ -118,20 +127,24 @@ static func facility_setup(facility: Variant, port_id := "lisbon") -> Dictionary
 	if facility is int and facility >= 0 and facility < SLOT_ROOMS.size():
 		room_id = SLOT_ROOMS[facility]
 	room_id = ROOM_ALIASES.get(room_id, room_id)
-	if room_id == "church" and _is_mosque_port(port_id):
-		room_id = "mosque"
+	if room_id == "church":
+		var harbor_id := _harbor_number(port_id)
+		if PortPeople.has_temple(harbor_id):
+			room_id = "temple"
+		elif harbor_id in Services.MOSQUE_PORTS:
+			room_id = "mosque"
 	if room_definition(room_id).is_empty():
 		return {}
 	return {"room_id": room_id, "npc_spots": room_npcs(room_id, port_id)}
 
 
-static func _is_mosque_port(port_id: String) -> bool:
+static func _harbor_number(port_id: String) -> int:
 	port_id = PORT_ALIASES.get(port_id, port_id)
 	var harbor_id: int = _harbor_ids.get(port_id, -1)
 	var number := port_id.trim_prefix("port_")
 	if harbor_id < 0 and number != port_id and number.is_valid_int():
 		harbor_id = number.to_int()
-	return harbor_id in Services.MOSQUE_PORTS
+	return harbor_id
 
 
 static func room_npcs(room_id: String, port_id := "lisbon") -> Array:
@@ -159,9 +172,22 @@ static func room_npcs(room_id: String, port_id := "lisbon") -> Array:
 				var residents: Array = RESIDENCE_SPRITES.get(port_id, ["proprietor"])
 				npc["id"] = residents[0]
 				npc["sprite_id"] = residents[0]
+		if room_id == "temple":
+			npc["id"] = "abbot"
+			npc["sprite_id"] = "abbot"
+		else:
+			var role: String = LOCAL_ROLES.get(npc.id, npc.id)
+			if room_id == "manor":
+				role = "house_steward"
+			elif room_id == "tavern" and npc.id == "host":
+				role = "tavern_keeper"
+			var local := PortPeople.sprite_id(port_id, role)
+			if not local.is_empty():
+				npc["sprite_id"] = local
 		cast.append(npc)
 	if room_id == "palace":
-		cast.append({"id": "royal_escort_right", "sprite_id": "guard", "cell": [8, 12],
+		var guard := PortPeople.sprite_id(port_id, "guard")
+		cast.append({"id": "royal_escort_right", "sprite_id": guard if not guard.is_empty() else "guard", "cell": [8, 12],
 			"face": "left", "sprite_top_left_px": [120, 192]})
 	elif room_id == "manor" and port_id == "amsterdam":
 		cast.append({"id": "staten", "sprite_id": "staten", "cell": [7, 4],

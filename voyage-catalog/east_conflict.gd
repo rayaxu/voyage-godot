@@ -7,6 +7,7 @@ const Battle = preload("res://naval_battle.gd")
 const Chart = preload("res://naval_battle_view.gd")
 const Interior = preload("res://interior_ui/scripts/interior_ui_theme.gd")
 
+const Paper := preload("res://interior_ui/scripts/md_parchment.gd")
 const Pursuit=preload("res://east_pursuit.gd")
 const PROBES := ["ming_fuzhou_clash","urano_fuzhou_clash"]
 const NAGASAKI := ["ming5","urano_nagasaki"]
@@ -279,6 +280,9 @@ func _plan() -> Dictionary:
 		elif clue==1:
 			plan.transports[0][4]+=1
 			plan.brief+=" 福州水门图已送到，先行粮船每回合多走一格。"
+	# The bounty is on the old seal, even if the player changed ship.
+	if _scene_id!="bounty":
+		plan.brief=_voyage.east.aboard(_voyage,plan.brief)
 	return plan
 
 func _show_briefing() -> void:
@@ -287,16 +291,24 @@ func _show_briefing() -> void:
 	_backdrop()
 	var box := _center_panel("EastConflictBriefing")
 	var scene: Dictionary = _plan()
-	_label(box,scene.title,25)
+	var heading:=_label(box,scene.title,23)
+	heading.add_theme_color_override("font_color",Paper.ACTIVE)
+	heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_label(box,scene.brief,18)
 	_label(box,scene.manifest,17)
+	_label(box,"目标　"+str(scene.goal),17)
+	var actual:Dictionary=_profile(scene).player
+	var loadout:=_label(box,"%s　耐久%d　水手%d　火炮%d门　弹药%d"%[
+		actual.name,actual.hull,actual.crew,actual.guns,actual.ammo],17)
+	loadout.name="FlagshipProfile"
+	loadout.add_theme_color_override("font_color",Paper.ACTIVE)
 	if not scene.transports.is_empty():
 		_label(box,"敌舰靠近时，货船会停航。用掩护舰接敌、开炮或调整阵位，为它们打开航道。",16)
 	if Pursuit.PLANS.has(_scene_id):
-		_label(box,"奥托能拖住跟梢船三回合。此战使用临时配装。" if _scene_id=="witness" else "此战使用临时配装。失利可重试，原船货物不变。",16)
+		_label(box,("奥托能拖住跟梢船三回合。" if _scene_id=="witness" else "")+"此战临时整备，失利可重试。原船配装及货物不变。",16)
 		_button(box,"迎战",_start)
 	else:
-		_label(box,"港务临时配给人员、火炮及弹药。出航后按回合指挥，本场结算不改动本舰的原有配装。",16)
+		_label(box,"旗舰临时加固，补足水手、火炮和弹药。战后仍用原船配装。",16)
 		_button(box,"出航 · 进入海战",_start)
 
 func _start() -> void:
@@ -377,7 +389,7 @@ func _refresh() -> void:
 	_chart.show_battle(_model,false,_voyage.captain_id)
 	# show_battle rebuilds the controls, including the map, on every turn.
 	if is_instance_valid(_chart._map):chart_ready.emit(_chart._map)
-	if is_instance_valid(_chart._command_tabs):
+	if is_instance_valid(_chart._command_tabs) and not _chart.is_cursor_active():
 		var tab:Button=_chart._command_tabs.get_child(0)
 		if _chart._command_page!=Chart.CommandPage.ROOT:
 			tab=_chart._command_tabs.get_node(Chart.COMMAND_TAB_NAMES[_chart._command_page])
@@ -392,6 +404,8 @@ func back_to_orders()->void:
 	if not is_instance_valid(_chart) or not _chart.is_inside_tree():return
 	if is_instance_valid(_chart._inspection):
 		_chart._close_inspection()
+	elif _chart.cancel_cursor():
+		return
 	elif _chart._command_page!=Chart.CommandPage.ROOT:
 		var tab:String=Chart.COMMAND_TAB_NAMES[_chart._command_page]
 		_chart._set_command_page(Chart.CommandPage.ROOT)
@@ -408,12 +422,15 @@ func _show_result() -> void:
 	var box := _center_panel("EastConflictResult")
 	var won: bool = state.result == "win"
 	_label(box,"两船停手" if won and _scene_id in PROBES else "护航完成" if won and _scene_id in ["ming1","ming_rescue"] else ("遭遇战胜利" if won else "遭遇战未完成"),24)
-	_label(box,state.log,18)
+	_label(box,_voyage.east.aboard(_voyage,state.log),18)
 	if won:
 		_button(box,"登上群鸦丸" if _scene_id=="urano10" else ("返回甲板" if Pursuit.PLANS.has(_scene_id) else "回港交报"),_finish)
 	else:
 		_button(box,"重试本场海战",_start)
 		_button(box,"查看出航说明",_show_briefing)
+
+func final_enemy_hulls() -> Array:
+	return _model.snapshot().enemy_fleet.map(func(ship):return int(ship.hull))
 
 func _finish() -> void:
 	if _completed or _model == null or _model.snapshot().result != "win": return
@@ -436,8 +453,8 @@ func _center_panel(panel_name: String) -> VBoxContainer:
 	_intro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_intro)
 	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"ScrollDialoguePanel"
-	panel.custom_minimum_size.x = clampf(get_viewport_rect().size.x-32,280,480)
+	panel.add_theme_stylebox_override("panel",Paper.paper())
+	panel.custom_minimum_size.x = clampf(get_viewport_rect().size.x-32,280,640 if panel_name=="EastConflictBriefing" else 480)
 	_intro.add_child(panel)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation",10)
@@ -455,7 +472,8 @@ func _label(parent: Control, words: String, points: int) -> Label:
 func _button(parent: Control, words: String, action: Callable) -> void:
 	var button := Button.new()
 	button.text = words
-	button.custom_minimum_size.y = 42
+	Paper.choice(button)
+	button.custom_minimum_size.y = 36
 	parent.add_child(button)
 	button.pressed.connect(action)
 	var controls := parent.get_children().filter(func(child):return child is Button)

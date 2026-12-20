@@ -142,10 +142,11 @@ func _test_facility_routing() -> void:
 
 
 func _valid_png(path: Variant, expected_size: Vector2i) -> bool:
-	if not path is String or path.get_extension().to_lower() != "png" or not FileAccess.file_exists(path):
+	if not path is String or path.get_extension().to_lower() != "png" or not ResourceLoader.exists(path, "Texture2D"):
 		return false
-	var image := Image.new()
-	return image.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) == OK and not image.is_empty() \
+	var texture := load(path) as Texture2D
+	var image := texture.get_image() if texture else null
+	return image != null and not image.is_empty() \
 		and image.get_size() == expected_size and image.get_used_rect().has_area()
 
 

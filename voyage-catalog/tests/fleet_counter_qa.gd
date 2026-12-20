@@ -29,9 +29,13 @@ func probe_box(tag:String)->bool:
 
 func voyage(id:String,limit:int)->bool:
 	active=id
+	root.size=Vector2i(960,540)
+	root.content_scale_size=Vector2i(960,540)
+	await settle(4)
 	host._start_game(id)
 	var g=host.game
 	g._departed=true
+	g._ship=true
 	g.east.step=12
 	g.east.choices="0".repeat(12)
 	g.location="port_47"
@@ -62,7 +66,8 @@ func voyage(id:String,limit:int)->bool:
 	await press_button(JOY_BUTTON_B)
 	if not await choose_service("商品买入") or not await choose_service("继续"):return false
 	await press_button(JOY_BUTTON_A)
-	if not await next_dialog() or not await next_dialog():return false
+	if not g.crew_officer("flagship","accountant").is_empty() and not await next_dialog():return false
+	if not await next_dialog() or panel()!="MDMarketShips":return await counter_fail("ship selection")
 	passed=await probe_box("ten_buy") and passed
 	await press_button(JOY_BUTTON_B)
 	if not passed:return failure("panel overflow")

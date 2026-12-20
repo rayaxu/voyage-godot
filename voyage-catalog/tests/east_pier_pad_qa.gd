@@ -21,15 +21,13 @@ func gear(want:int):
 		if not await choose_service("继续"):return false
 		if panel()!="OutfitStock":return await counter_fail("shop stock")
 		if not await choose_text(host._port_popup,item.name):return false
-		if panel()!="OutfitDescription":return await counter_fail("item")
-		if not purchases:await snap("oil_description")
-		if not await choose_text(host._port_popup,"询价"):return false
+		if money!=g.balance or goods!=g.inventory.count(oil):return await counter_fail("charged before confirmation")
 		if panel()!="OutfitQuote":return await counter_fail("price")
 		if not purchases:
 			await snap("oil_price")
 			if not await choose_text(host._port_popup,"取消"):return false
 			if panel()!="OutfitStock" or g.balance!=money or g.inventory.count(oil)!=goods:return await counter_fail("charged on cancellation")
-			if not await choose_text(host._port_popup,item.name) or not await choose_text(host._port_popup,"询价"):return false
+			if not await choose_text(host._port_popup,item.name):return false
 		if not await choose_text(host._port_popup,"确认购入"):return false
 		if money-g.balance!=item.price or g.inventory.count(oil)!=goods+1:return await counter_fail("oil payment")
 		purchases+=1
@@ -68,6 +66,11 @@ func purchase_plan(g,origin:int,dest:int,keep:int,reserve:int,min_cash:int)->Dic
 		var room:=free-count
 		var water:=clampi(int((room+delta)/2.0),0,room)
 		var food:=clampi(int((room-delta)/2.0),0,room)
+		# Local legs can be provisioned manually. Do not reserve cash
+		# for filling an entire ocean-going hold on a coastal crossing.
+		if origin in [94,98,99,130,131,135,136,140] and dest in [94,98,99,130,131,135,136,140]:
+			water=mini(water,maxi(0,35-floori(float(g.ship_supply(0,"water"))/Game.SUPPLY_SCALE)))
+			food=mini(food,maxi(0,35-floori(float(g.ship_supply(0,"food"))/Game.SUPPLY_SCALE)))
 		var bill:=water*unit_water+food*unit_food
 		var quote:Dictionary=g.trade_quote(good,true,count,0)
 		if quote.units!=count or quote.cash_after<maxi(min_cash,bill) or expected*count<=quote.total:continue
@@ -85,6 +88,46 @@ func prepare_target(dest:int,keep:=0)->bool:
 		keep=0
 	return await super.prepare_target(dest,keep)
 
+# Large holds need not be filled before a short coastal run. Buy each
+# commodity at the counter by moving the cursor over the decimal places.
+func partial_stores(budget: int) -> bool:
+	var g = host.game
+	var pair := maxi(1, g.supply_price("water") + g.supply_price("food"))
+	var target := mini(35, mini(floori(float(budget)/pair), floori(float(g.ship_hold_space(0))/2)))
+	var wallet := int(g.balance)
+	var receipt := 0
+	var opened := false
+	for kind in ["water", "food"]:
+		var start := int(g.ship_supply(0,kind))
+		var units := target - floori(float(start)/Game.SUPPLY_SCALE)
+		if units <= 0: continue
+		if not opened:
+			if not await choose_service("补给") or panel() != "MDProvision": return false
+			if not await pad_choose(host._port_popup.find_child("ProvisionShip_0",true,false)): return await counter_fail("flagship selection")
+			opened = true
+		if panel() != "MDProvisionShip" or not await pad_choose(host._port_popup.find_child("Supply_"+kind,true,false)):
+			return await counter_fail("stores "+kind)
+		var prompt = host.md_ui.provision
+		if prompt.maximum < units or not prompt.digits.has_focus(): return await counter_fail("stores limit")
+		var value := str(units).pad_zeros(str(prompt.maximum).length())
+		for i in value.length():
+			if i: await press_button(JOY_BUTTON_DPAD_RIGHT)
+			for j in int(value[i]): await press_button(JOY_BUTTON_DPAD_UP)
+		if prompt.amount != units: return await counter_fail("stores digits")
+		receipt += units * g.supply_price(kind)
+		await press_button(JOY_BUTTON_A)
+		if g.ship_supply(0,kind) != start + units*Game.SUPPLY_SCALE or g.balance != wallet-receipt:
+			return await counter_fail("stores tally")
+		paid_water += units
+	if not opened: return true
+	await press_button(JOY_BUTTON_B)
+	if panel() != "MDProvision": return await counter_fail("stores back")
+	await press_button(JOY_BUTTON_B)
+	if not await ready_at_counter(): return false
+	stocked += 1
+	note("MANUAL_STORES "+str([target,receipt,g.balance]))
+	return true
+
 func departure(dest:int)->bool:
 	var g=host.game
 	var start=int(g.current_port_id())
@@ -98,7 +141,14 @@ func departure(dest:int)->bool:
 	if not await ready_at_counter():return false
 	var plan=g.full_supply_quote()
 	var bill:=0
-	if not plan.loads.is_empty() and plan.cost<=g.balance:
+	var starting_balance := int(g.balance)
+	var budget := maxi(0, starting_balance - Game.East.MING_FIRST_BATTLE_GOLD) if g.captain_id=="ming" and g.east.step==1 and dest==130 else starting_balance
+	var local: bool = g.captain_id=="ming" and g.east.step==1 and dest!=130
+	if not plan.loads.is_empty() and (plan.cost>budget or local):
+		if not await partial_stores(budget): return false
+		bill = starting_balance - int(g.balance)
+		supplied += bill
+	elif not plan.loads.is_empty():
 		var wallet=int(g.balance)
 		var supplies=[g._water_tenths,g._food_tenths]
 		if not await choose_service("补给"):return false
@@ -133,7 +183,7 @@ func departure(dest:int)->bool:
 	for down in [true,false]:
 		var e:=InputEventJoypadButton.new()
 		e.device=7
-		e.button_index=JOY_BUTTON_A
+		e.button_index=physical_button(JOY_BUTTON_A)
 		e.pressed=down
 		root.push_input(e,true)
 	pad_presses+=1

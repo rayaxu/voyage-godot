@@ -21,6 +21,9 @@ func run():
 		assert(h.crew_officer("flagship","accountant") in ["asumi","yuxi"])
 		print("LOADED ",h.crew_names)
 		assert(h.east.finish(h,0))
+		if id=="ming":
+			assert(h.act("door_2") and h.east.finish(h,0))
+			assert(h.act("to_street"))
 		assert(h.act("door_3"),"pier")
 		assert(h.act("sail"),"sail")
 		assert(h.act("confirm_sail"),"confirm")
@@ -130,10 +133,18 @@ func _budget()->void:
 		for n in book.size():
 			var scene:Dictionary=book[n]
 			var count:=_count(scene)
+			if scene.has("muster"):
+				assert(scene.muster.port==scene.port and scene.muster.room=="quanzhou_pier")
+				assert(_count(scene.muster)==7)
 			if scene.has("continuation"):count+=_count(scene.continuation)
 			var key:=id+str(n)
 			# Count both ports and both sides of each fight. Check the revised beats individually.
-			var revised:={"ming11":[12,6,0],"ming12":[0,14,8],"urano10":[14,14,0],"urano12":[0,4,13]}
+			var revised:={"ming0":[0,11,21],"ming4":[0,12,7],"ming5":[0,19,0],"ming10":[21,9,0],"ming11":[8,10,0],"ming12":[0,14,8],"urano0":[0,19,0],"urano8":[4,12,0],"urano10":[14,14,0],"urano12":[0,4,13]}
+			if key=="ming12":
+				assert(scene.continuation.appointments.size()==2)
+				for offer:Array in scene.continuation.appointments:
+					assert(offer.size()==4)
+					for line:Array in offer:_speech(line)
 			if revised.has(key):
 				assert([scene.get("before",[]).size(),scene.lines.size(),_count(scene.continuation) if scene.has("continuation") else 0]==revised[key],key)
 			else:

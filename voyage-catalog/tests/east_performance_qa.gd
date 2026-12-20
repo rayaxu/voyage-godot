@@ -54,6 +54,9 @@ func bounds(panel,tag:String,tick:int)->void:
 			var foot:Vector2=person.pos
 			if foot.y>217 and foot.y<317:assert(absf(foot.x-480)<=18,tag+" river")
 		if panel.index==3 and tick==12 and panel.scene.step==4:assert(cast["沈棠"].pos.y>300)
+	if panel.index==panel.entered and tick==6:
+		assert(panel.sheet.modulate.a==1.0 and panel.text.modulate.a==1.0,tag+" speech")
+		if panel.glass and panel.shade.visible:assert(panel.stage.modulate.a==1.0,tag+" night")
 	var names:Array=panel.actors.keys()
 	for i in names.size():
 		var p:Vector2=panel.actors[names[i]].pos
@@ -82,6 +85,25 @@ func bounds(panel,tag:String,tick:int)->void:
 		if panel.scene.get("voyage_key","")=="ming12":
 			assert(panel.text.get_line_count()==1,tag+" split stat")
 
+func _ming_entry_frame(panel: Stage) -> bool:
+	var actor: Dictionary = panel.actors["李光缙"]
+	var tavern := panel.place == "tavern"
+	var door := Vector2(400, 425) if tavern else Vector2(480, 409)
+	var turn := Vector2(400, 389) if tavern else Vector2(480, 373)
+	var seat := Vector2(432, 359) if tavern else Vector2(438, 343)
+	var age := panel.age
+	if actor.origin != door or actor.get("turn") != turn or actor.dest != seat:
+		return false
+	# The first rendered frame may arrive before watch() takes over the clock.
+	# Check the two legs and the final mark against the stage's elapsed time.
+	var expected := seat
+	if age < 0.48:
+		expected = door.lerp(turn, age / 0.48)
+	elif age < 1.15:
+		expected = turn.lerp(seat, (age - 0.48) / 0.67)
+	return expected.distance_to(actor.pos) < 0.02
+
+
 func watch(panel,label:String,pick:int)->void:
 	var keytag:=active+"_"+label
 	print("PLAY ",keytag," ",panel.scene.title)
@@ -94,6 +116,12 @@ func watch(panel,label:String,pick:int)->void:
 		var dialogue:=str(panel.text.text)
 		assert(not dialogue.is_empty() and not dialogue.begins_with("#"),tag)
 		var ticks:=clampi(10+int(dialogue.length()*.55),18,32)
+		var intro:bool=panel.scene.get("voyage_key","") in ["ming0","ming_tavern"] and panel.index==0
+		if intro:
+			assert(panel.face.visible)
+			ticks=24
+		if panel.speaker == "李美华":
+			assert(panel.face.texture == Game.OfficerPortraits.for_person("李美华"), tag + " officer portrait")
 		var moving:=false
 		if check_motion:
 			var paths:Dictionary={}
@@ -102,16 +130,23 @@ func watch(panel,label:String,pick:int)->void:
 				if actor.pos.distance_to(actor.dest)>0.5:
 					paths[person]=[actor.pos.x,actor.pos.y,actor.dest.x,actor.dest.y,actor.duration,panel.age]
 			moving=not paths.is_empty()
+			if panel.index==panel.entered and not panel.place in Stage.SEAS:
+				var walk:=0.0
+				for a in panel.actors.values():walk=maxf(walk,a.origin.distance_to(a.dest))
+				if panel.scene.get("voyage_key","")!="" and panel.place!="sakai_entry" and walk<22:
+					warn_once(tag+" no entrance "+panel.place)
+				print("ARRIVAL ",active+"_"+tag," ",panel.place," ",int(walk)," ",panel.speaker)
 			if moving:print("WALK_CUT ",active+"_"+tag," ",JSON.stringify(paths))
 			if gpu and moving:await snap(tag+"_start")
 		for tick in ticks:
-			if check_motion and tick<12:
-				for frame in 6:
-					panel._process(1.0/60.0)
-					bounds(panel,active+"_"+tag,tick if frame==5 else -1)
-			else:
-				panel._process(.1)
-				bounds(panel,active+"_"+tag,tick)
+			var frames := 6 if check_motion and tick < 12 else 1
+			for frame in frames:
+				panel._process(0.1 / frames)
+				bounds(panel, active + "_" + tag, tick if frame == frames - 1 else -1)
+				if intro and not _ming_entry_frame(panel):
+					push_error("%s entrance left its path at %.3f seconds" % [tag, panel.age])
+					quit(5)
+					return
 			frame_count+=1
 			if gpu:
 				await process_frame
@@ -171,6 +206,13 @@ func jump(g,s:Dictionary)->void:
 		if g.location=="regional_pier":assert(g.act("enter_harbor_town"))
 		g.seville_tick=20
 		assert(g.act("door_"+str(int(s.slot))),"enter "+s.hint)
+	if s.get("battle", "") == "ming1":
+		g.balance=Game.East.MING_FIRST_BATTLE_GOLD
+		host._render()
+		await settle()
+		await watch(host._east_page,"muster",0)
+		assert(g.east.ming_briefed and not g.east.ready(g))
+		assert(g.east.begin_escort(g))
 	assert(g.east.ready(g),"cannot trigger "+s.hint+" "+g.location)
 	host._render()
 	await settle()
@@ -214,7 +256,7 @@ func route(id:String,pick:int)->void:
 		assert(restored.restore(JSON.parse_string(JSON.stringify(g.to_save()))),active+" save "+str(st))
 		assert(restored.east.bonds.path==g.east.bonds.path and restored.east.step==g.east.step)
 	assert(hits-fights==5)
-	assert(count==(21 if id=="ming" else 22+pick))
+	assert(count==(22 if id=="ming" else 22+pick))
 	assert(is_instance_valid(host._epilogue))
 	await key(KEY_ENTER)
 	await key(KEY_ENTER)
@@ -252,6 +294,7 @@ func _run()->void:
 	# both ready. No battle should start until the journal is up to date.
 	host._start_game("ming")
 	var g=host.game
+	g.receive_longwind()
 	g._departed=true
 	g.location="regional_pier"
 	g.regional_id=86

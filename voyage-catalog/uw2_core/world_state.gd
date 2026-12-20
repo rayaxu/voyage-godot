@@ -148,6 +148,30 @@ func vessel(id: String) -> Dictionary:
 	return {}
 
 
+func stateless() -> bool:
+	return nation_id == Court.STATELESS
+
+
+func fleet_flag() -> int:
+	return NEUTRAL if not stateless() and flags.get("pirate_colors", false) else nation_id
+
+
+func flag_relation(first: int, second: int) -> int:
+	if first not in range(relations.size()) or second not in range(relations.size()):
+		return 50
+	return int(relations[first][second])
+
+
+func adjust_flag_relation(first: int, second: int, delta: int) -> int:
+	var current := flag_relation(first, second)
+	if first not in range(relations.size()) or second not in range(relations.size()):
+		return current
+	var value := clampi(current + delta, 0, 100)
+	relations[first][second] = value
+	relations[second][first] = value
+	return value
+
+
 func has_permit(nation: int, tax: bool) -> bool:
 	var permit := Outfitter.permit(nation,tax)
 	if permit.is_empty():
@@ -209,7 +233,14 @@ func from_dict(data: Dictionary) -> bool:
 
 
 static func _valid_header(data: Dictionary) -> bool:
-	if not (data.captain_id in Catalog.CAPTAINS or EAST_ADMIRALS.has(data.captain_id)) or not Catalog.integer(data.nation_id,0,Court.JAPAN) or not Court._nation_valid(int(data.nation_id)):
+	if not (data.captain_id in Catalog.CAPTAINS or EAST_ADMIRALS.has(data.captain_id)):
+		return false
+	if not Catalog.integer(data.nation_id, 0, Court.STATELESS):
+		return false
+	if data.nation_id == Court.STATELESS:
+		if data.captain_id != "urano" or not data.flags is Dictionary or data.flags.get("pirate_colors", false):
+			return false
+	elif not Court._nation_valid(int(data.nation_id)):
 		return false
 	var nations: Variant = data.get("nations",[])
 	var last_harbor := 145 if nations is Array and nations.size() == Court.JAPAN + 1 else Catalog.HARBOR_COUNT - 1
@@ -483,7 +514,9 @@ static func _valid_visit(data: Dictionary) -> bool:
 		return data.visit_sequence == 0
 	if not visit is Dictionary or not Catalog.integer(visit.get("visit_id"), 1, data.visit_sequence) or visit.visit_id != data.visit_sequence:
 		return false
-	if not Catalog.integer(visit.get("port_id"), 0, Catalog.HARBOR_COUNT - 1) or not Catalog.integer(visit.get("slot"), 0, 11):
+	if not Catalog.integer(visit.get("port_id"), 0, 145) or not Catalog.integer(visit.get("slot"), 0, 11):
+		return false
+	if not Catalog.facility_port_valid(int(visit.port_id), int(visit.slot)):
 		return false
 	if not Catalog.integer(visit.get("entry_day"), 0, data.elapsed_days) or not Catalog.integer(visit.get("entry_tick"), 0, TICKS_PER_DAY - 1):
 		return false
@@ -500,6 +533,9 @@ static func _valid_progress(data: Dictionary) -> bool:
 	for field: String in ["flags", "guild_jobs", "discoveries", "gamble", "last_payroll"]:
 		if not data[field] is Dictionary:
 			return false
+	if (not data.flags.get("japan_warrant", false) is bool
+			or not Catalog.integer(data.flags.get("fleet_home_port", -1), -1, 145)):
+		return false
 	for job: Variant in data.guild_jobs.values():
 		if not job is Dictionary or not Catalog.integer(job.get("deadline"), 0, MAX_DAYS):
 			return false

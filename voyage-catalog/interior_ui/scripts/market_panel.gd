@@ -9,8 +9,10 @@ signal haggle_requested(is_buy: bool, good_id: int)
 
 const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
 const Opening := preload("res://joao_opening.gd")
+const Purse := preload("res://md_purse.gd")
 const TRADE_WIDTHS := [0, 76, 72, 90]
-const OVERVIEW_WIDTHS := [0, 60, 60]
+const SALE_WIDTHS := [0, 66, 72, 54, 80]
+const OVERVIEW_WIDTHS := [0, 58, 58, 50]
 const CARD_GAP := 8
 const CARD_MINIMUM := Vector2(92, 76)
 const CARD_MAX_WIDTH := 120.0
@@ -34,6 +36,9 @@ var _haggle_visit_id := -1
 var _can_haggle := true
 var _game: Opening
 var _buy_ship := ""
+var _cash_after := -1
+var _hovering_sell_all := false
+var _left_key_fill := false
 
 var _left_host: Control
 var _right_host: Control
@@ -50,6 +55,7 @@ var _scroll: ScrollContainer
 var _list: VBoxContainer
 var _goods_grid: GridContainer
 var _sell_all: Button
+var _purse: Purse
 var _desk: PanelContainer
 var _console: VBoxContainer
 var _quantity_row: HBoxContainer
@@ -69,6 +75,42 @@ var _haggle_status: Label
 var _haggle_feedback: Tween
 var _confirm: Button
 var _invest: Button
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	if _left_key_fill and event.is_action_released("ui_left", true):
+		_left_key_fill = false
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_left", true, true) and maximize_at_left(false):
+		_left_key_fill = true
+		get_viewport().set_input_as_handled()
+
+
+func maximize_at_left(move_caret := true) -> bool:
+	if _page == Page.OVERVIEW or not is_instance_valid(_quantity) or not _quantity.has_focus():
+		return false
+	if not _quantity.editable:
+		return false
+	if _quantity.has_selection():
+		var start := _quantity.get_selection_from_column()
+		var end := _quantity.get_selection_to_column()
+		if start > 0 or end < _quantity.text.length():
+			if not move_caret:
+				return false
+			_quantity.deselect()
+			_quantity.caret_column = start
+			return true
+	elif _quantity.caret_column > 0:
+		if not move_caret:
+			return false
+		_quantity.caret_column -= 1
+		return true
+	_set_checkout_quantity(_checkout_limit())
+	_quantity.deselect()
+	_quantity.caret_column = 0
+	return true
 
 
 func _ready() -> void:
@@ -220,6 +262,8 @@ func populate(data: Dictionary) -> void:
 	if _selected[Page.BUY] < 0:
 		_buy_ship = ""
 	if _catalog:
+		if _game != null:
+			_purse.present(_game)
 		_refresh_page()
 
 
@@ -256,6 +300,12 @@ func _build() -> void:
 	_checkout.name = "MarketCheckout"
 	_checkout.add_theme_constant_override("separation", 8)
 	add_child(_checkout)
+	_purse = Purse.new()
+	_checkout.add_child(_purse)
+	_purse.estimate.reparent(_checkout, false)
+	_purse.estimate.tooltip_text = "预计成交后携带金额"
+	if _game != null:
+		_purse.present(_game)
 
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 5)
@@ -275,6 +325,10 @@ func _build() -> void:
 		if (_split or _page == Page.SELL) and _sale_units > 0:
 			sell_all_requested.emit()
 	)
+	_sell_all.mouse_entered.connect(_set_sell_all_hover.bind(true))
+	_sell_all.mouse_exited.connect(_set_sell_all_hover.bind(false))
+	_sell_all.focus_entered.connect(_refresh_purse_preview)
+	_sell_all.focus_exited.connect(_refresh_purse_preview)
 	_catalog.add_child(_sell_all)
 
 	_list_header = MarginContainer.new()
@@ -350,7 +404,7 @@ func _build() -> void:
 	_quantity.add_theme_font_size_override("font_size", 17)
 	_quantity.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	_quantity.select_all_on_focus = true
-	_quantity.tooltip_text = "交易数量"
+	_quantity.tooltip_text = "交易数量 · 光标在最左边或已全选时，按左填入上限"
 	_quantity.text_changed.connect(func(text: String):
 		if _page != Page.OVERVIEW and _quantity.editable and text.is_valid_int():
 			_set_checkout_quantity(text.to_int(), false)
@@ -395,6 +449,13 @@ func _build() -> void:
 	_actions.add_child(_invest)
 
 
+func turn_page(step: int) -> bool:
+	if _tabs.is_empty() or not _tabs[0].is_visible_in_tree(): return false
+	_select_page(posmod(_page + step, _tabs.size()) as Page)
+	_tabs[_page].grab_focus()
+	return true
+
+
 func _select_page(page: Page) -> void:
 	if page == _page:
 		return
@@ -406,6 +467,7 @@ func _select_page(page: Page) -> void:
 
 func _refresh_page() -> void:
 	_rebuild_page()
+	_refresh_purse_preview()
 	if _split:
 		# Apply the line break after the live model may have supplied a fleet-wide quote.
 		_sell_all.text = _sell_all.text.replace("（共", "\n（共")
@@ -437,10 +499,10 @@ func _rebuild_page() -> void:
 	if _split:
 		_build_goods_grid()
 	else:
-		var captions: Array[String] = ["船货", "持有箱数", "卖价 / 箱", "小计"]
+		var captions: Array[String] = ["船货", "持有箱数", "卖价 / 箱", "行情", "小计"]
 		if _page == Page.BUY:
-			captions.assign(["货物", "买价 / 箱", "较常价", "已持有"])
-		_list_header.add_child(_table_line(captions, TRADE_WIDTHS, true))
+			captions.assign(["货物", "买价 / 箱", "行情", "已持有"])
+		_list_header.add_child(_table_line(captions, TRADE_WIDTHS if _page == Page.BUY else SALE_WIDTHS, true))
 		_align_header()
 	var ids := _game.market_buy_slot_ids() if _page == Page.BUY and _game != null else _goods.keys()
 	for id: int in ids:
@@ -471,7 +533,7 @@ func _add_trade_row(good: Dictionary) -> void:
 	_row_buttons[id] = button
 	var price := _unit_price(good, _page)
 	var owned := _owned(good)
-	var rate := int(good.get("rate", 100)) - 100
+	var rate := int(good.get("rate", 100))
 	if _split:
 		button.custom_minimum_size.x = CARD_MINIMUM.x
 		button.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
@@ -481,13 +543,15 @@ func _add_trade_row(good: Dictionary) -> void:
 	_list.add_child(button)
 	var values: Array[String] = [str(good.name)]
 	if _page == Page.BUY:
-		values.append_array([_gold(price), "%+d%%" % rate if rate != 0 else "0%", "%d 箱" % owned])
+		values.append_array([_gold(price), "%d%%" % rate, "%d 箱" % owned])
 	else:
 		values.append_array(["%d 箱" % owned, _gold(price) if price > 0 else "—",
-			_gold(_sell_limit(good) * price) if price > 0 else "—"])
-	var line := _table_line(values, TRADE_WIDTHS, false, _page == Page.BUY and bool(good.get("special", false)))
-	if _page == Page.BUY and rate != 0:
-		(line.get_child(2) as Label).add_theme_color_override("font_color", InteriorSkin.COL_CRIMSON if rate > 0 else InteriorSkin.COL_GREEN)
+			"%d%%" % rate, _gold(_sell_limit(good) * price) if price > 0 else "—"])
+	var widths := TRADE_WIDTHS if _page == Page.BUY else SALE_WIDTHS
+	var line := _table_line(values, widths, false, _page == Page.BUY and bool(good.get("special", false)))
+	if rate != 100:
+		var rate_label := line.get_child(2 if _page == Page.BUY else 3) as Label
+		rate_label.add_theme_color_override("font_color", InteriorSkin.COL_CRIMSON if rate > 100 else InteriorSkin.COL_GREEN)
 	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	line.offset_left = 12
 	line.offset_right = -12
@@ -568,18 +632,16 @@ func _add_trade_card_details(button: Button, good: Dictionary, price: int, owned
 	details.add_child(quote)
 	var price_text := _gold(price) if price > 0 else "—"
 	quote.add_child(_label(price_text, 20, InteriorSkin.COL_INK))
-	var value := "%+d%%" % rate if rate != 0 else "0%"
+	var value := "%d%%" % rate
 	var change_color := InteriorSkin.COL_SEPIA
-	if price == 0:
-		value = "本港不收购"
-	elif rate > 0:
+	if rate > 100:
 		change_color = InteriorSkin.COL_CRIMSON
-	elif rate < 0:
+	elif rate < 100:
 		change_color = InteriorSkin.COL_GREEN
 	quote.add_child(_label(value, 12, change_color))
 	var context := "持有 %d 箱" % owned
-	if _page == Page.SELL and price > 0:
-		context = "小计 %s" % _gold(price * _sell_limit(good))
+	if _page == Page.SELL:
+		context = "小计 %s" % _gold(price * _sell_limit(good)) if price > 0 else "本港不收购"
 	var footer := _label(context, 12, InteriorSkin.COL_SEPIA)
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	details.add_child(footer)
@@ -617,14 +679,14 @@ func _build_overview() -> void:
 		var side := VBoxContainer.new()
 		side.add_theme_constant_override("separation", 2)
 		well.add_child(side)
-		side.add_child(_table_line(["货物", "买价", "卖价"], OVERVIEW_WIDTHS, true))
+		side.add_child(_table_line(["货物", "买价", "卖价", "行情"], OVERVIEW_WIDTHS, true))
 		side.add_child(HSeparator.new())
 		for row in range(index * page_size, mini((index + 1) * page_size, rows.size())):
 			var good: Dictionary = rows[row]
 			var buy := _unit_price(good, Page.BUY)
 			var sell := _unit_price(good, Page.SELL)
 			side.add_child(_table_line([str(good.name), _gold(buy) if buy > 0 else "—",
-				_gold(sell) if sell > 0 else "—"], OVERVIEW_WIDTHS))
+				_gold(sell) if sell > 0 else "—", "%d%%" % int(good.get("rate", 100))], OVERVIEW_WIDTHS))
 	if rows.is_empty():
 		_list.add_child(_label("本港暂无行情", 14, InteriorSkin.COL_SEPIA))
 
@@ -748,7 +810,7 @@ func _set_checkout_quantity(value: int, sync_entry := true) -> void:
 
 func _set_quantity(value: int, sync_entry := true) -> void:
 	var limit := _checkout_limit()
-	var amount := clampi(value, 1, limit) if limit > 0 else 0
+	var amount := clampi(value, 0, limit)
 	_amounts[_page] = amount
 	var good: Dictionary = _goods.get(_selected[_page], {})
 	var price := _unit_price(good, _page)
@@ -771,8 +833,34 @@ func _set_quantity(value: int, sync_entry := true) -> void:
 	_maximum.disabled = limit == 0
 	_confirm.disabled = amount == 0
 	var action := "确认买入" if buying else "确认卖出"
-	_confirm.text = "%s %d 箱（%s）" % [action, amount, _gold(price * amount)] if amount > 0 else action
+	var total := price * amount
+	_cash_after = -1
+	if amount > 0 and _game != null:
+		var vessel := _buy_ship_index() if buying else Opening.ALL_SHIPS
+		var quote := _game.trade_quote(_selected[_page], buying, amount, vessel)
+		_cash_after = int(quote.cash_after)
+		total = absi(_cash_after - _game.balance)
+	elif amount > 0 and _balance >= 0:
+		_cash_after = _balance - total if buying else _balance + Opening.receivable_cash(_balance, total)
+	_confirm.text = "%s %d 箱（%s）" % [action, amount, _gold(total)] if amount > 0 else action
+	_refresh_purse_preview()
 	_refresh_haggle()
+
+
+func _set_sell_all_hover(hovered: bool) -> void:
+	_hovering_sell_all = hovered
+	_refresh_purse_preview()
+
+
+func _refresh_purse_preview() -> void:
+	_purse.visible = _game != null
+	var after := _cash_after if _page != Page.OVERVIEW else -1
+	if _sell_all.visible and not _sell_all.disabled and (_hovering_sell_all or _sell_all.has_focus()):
+		if _game != null:
+			after = _game.balance + int(_game.sell_all_cargo_preview().total_gold)
+		elif _balance >= 0:
+			after = _balance + Opening.receivable_cash(_balance, _sale_total)
+	_purse.preview(after)
 
 
 func _refresh_haggle() -> void:
@@ -848,10 +936,12 @@ func _submit_trade() -> void:
 func _checkout_limit() -> int:
 	if _page == Page.OVERVIEW or _haggle_locked:
 		return 0
-	if _page == Page.BUY and _game != null:
-		var ship := _buy_ship_index()
-		return _game.trade_limit(_selected[Page.BUY], true, ship) if ship >= 0 else 0
-	return _maximum_quantity()
+	var limit := _maximum_quantity()
+	if _game == null or limit <= 0:
+		return limit
+	var buying := _page == Page.BUY
+	var ship := _buy_ship_index() if buying else Opening.ALL_SHIPS
+	return 0 if buying and ship < 0 else mini(limit, _game.trade_limit(_selected[_page], buying, ship))
 
 
 func _maximum_quantity() -> int:

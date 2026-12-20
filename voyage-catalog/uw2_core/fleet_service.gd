@@ -11,7 +11,7 @@ const Population := preload("res://recruit_population.gd")
 const YARD_SLOT := 2
 const TAVERN_SLOT := 1
 const INN_SLOT := 4
-const OFFICER_LIMIT := 30
+const OFFICER_LIMIT := preload("res://recruit_roster.gd").MAX_OFFICERS
 const RIGS := {"original": -1, "lateen": 5, "square": 4}
 const DEFAULT_GUN := "demi_cannon"
 

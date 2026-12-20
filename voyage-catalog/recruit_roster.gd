@@ -1,6 +1,7 @@
 extends RefCounted
 
-const MAX_OFFICERS := 30
+# The admiral has a separate slot. This is shared by taverns, companies and fleets.
+const MAX_OFFICERS := 100
 const CANDIDATES := preload("res://data/recruit_candidates.json")
 const Population := preload("res://recruit_population.gd")
 

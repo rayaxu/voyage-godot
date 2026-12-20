@@ -38,13 +38,19 @@ func run():
 	await key(KEY_SPACE)
 	assert(view._east_page.index==1)
 	for i in view._east_page.scene.lines.size()-1:await key(KEY_ENTER)
-	assert(view.game.east.step==1 and is_instance_valid(view.port_ui))
+	assert(not view.game._ship and is_instance_valid(view.port_ui))
+	view._act("door_2")
+	await settle()
+	assert(view._east_page.scene.room=="shipyard")
+	for i in view._east_page.scene.lines.size():await key(KEY_ENTER)
+	assert(view.game.east.step==1 and view.game._ship and is_instance_valid(view.port_ui))
 	await key(KEY_TAB)
 	assert(is_instance_valid(view._command_overlay))
 	view._close_port_popup()
 	for id in ["ming","urano"]:
 		view._start_game(id)
 		var g=view.game
+		if id=="ming":g.receive_longwind()
 		g._departed=true
 		g.location="street"
 		g.east.step=8 if id=="ming" else 11

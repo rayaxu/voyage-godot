@@ -15,8 +15,12 @@ static func settlement_rows(original:Array)->Array:
 	# No inactive tavern, market, bank, guild or outfitter signs on the beach.
 	var rows:=original.duplicate()
 	for cell in HOMES:
-		var s:String=rows[cell.y]
-		rows[cell.y]=s.left(cell.x*2)+("%02x"%REED)+s.substr(cell.x*2+2)
+		# Replace both the sign at the eaves and the dark opening of the
+		# cloned shop. Only the three public buildings have thresholds.
+		for dy in [0, 2]:
+			var row: String = rows[cell.y + dy]
+			var tile := REED if dy == 0 else 0x5e
+			rows[cell.y + dy] = row.left(cell.x * 2) + ("%02x" % tile) + row.substr(cell.x * 2 + 2)
 	return rows
 
 const COLORS := {
@@ -43,8 +47,33 @@ var surface:Image
 var ink:Dictionary
 var night:=false
 
+# The original signposts include a square of the source street. Only
+# transfer the wood when the ground is different in the new towns.
+static func finish_facades(sheet: Image, atlas: Image, id: String, tiles: PackedByteArray) -> void:
+	var wood: Rect2i
+	var courtyard := false
+	match id:
+		"port_130", "port_135", "port_136", "port_137", "port_140":
+			wood = Rect2i(5 * 16 + 5, 7 * 16, 6, 6)
+			courtyard = true
+		"port_131", "port_132", "port_138", "port_139":
+			wood = Rect2i(9 * 16 + 6, 6 * 16, 4, 9)
+		"port_144":
+			wood = Rect2i(5, 6 * 16, 6, 8)
+		_: return
+	for i in range(tiles.size() - 32):
+		var cell := Vector2i(i % 32, i >> 5) * 16
+		if tiles[i] > 0 and tiles[i] < 16 and tiles[i + 32] in [0x10, 0x16, 0x1c, 0x33, 0x37]:
+			sheet.blit_rect(atlas, wood, cell + Vector2i(wood.position.x % 16, 16))
+		elif courtyard and tiles[i] == 0x6e and tiles[i - 1] == 0x6a and tiles[i + 1] == 0x6c:
+			# A continuous red wall between the two round windows. Use
+			# the native plaster and foundation strip in the current light.
+			for dx in [4, 8, 12]:
+				sheet.blit_rect(atlas, Rect2i(14 * 16, 6 * 16, 4, 16), cell + Vector2i(dx, 0))
+
+
 static func render(sheet:Image,id:String,period:String)->void:
-	if id not in ["port_131","port_135","port_136","port_122","quay_122"]:return
+	if id not in ["port_94","port_95","port_131","port_135","port_136","port_122","quay_122"]:return
 	var artist:=new()
 	artist.surface=sheet
 	var light:Color={"dawn":Color(0.82,0.76,0.75),"dusk":Color(0.87,0.63,0.46),"night":Color(0.36,0.39,0.61)}.get(period,Color.WHITE)
@@ -53,7 +82,12 @@ static func render(sheet:Image,id:String,period:String)->void:
 	for key in COLORS:artist.ink[key]=Color(COLORS[key])*light
 	match id:
 		"port_131":artist.boatyard(72,336)
-		"port_135":artist.court(232,144,false)
+		"port_94":artist.temple(272,96)
+		"port_95":artist.temple(416,224)
+		"port_135":
+			artist.court(232,144,false)
+			# The northwest temple has an actual entrance at (3,9).
+			artist.temple(16,128)
 		"port_136":artist.court(168,160,true)
 		"quay_122":artist.trail(296,32,true)
 		"port_122":
@@ -72,6 +106,12 @@ func stamp(x:int,y:int,rows:Array,lit:=false)->void:
 			var color:Color=ink[key]
 			if lit and night and key in ["s","r","l","g"]:color=Color(COLORS[key])
 			surface.set_pixel(x+i,y+j,color)
+
+func temple(x:int,y:int)->void:
+	box(x,y,16,16,"u")
+	box(x+1,y+1,14,14,"g")
+	box(x+2,y+2,12,12,"d")
+	stamp(x+2,y+2,[".....l......","....glg.....","..ggllllg...","...gwwlg....","....gll.....",".ggllllllg..","..lgwwlgl...","...gllgg....","ggllllllllgg","..lgllggl...","..g.g..gg...","..ggggggg..."],true)
 
 func court(x:int,y:int,capital:bool)->void:
 	var width:=18 if capital else 14

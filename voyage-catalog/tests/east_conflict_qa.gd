@@ -77,11 +77,41 @@ func _run() -> void:
 	game.regional_id = 130
 	game.east.step = 1
 	game.east.choices = "0"
-	assert(game.east.ready(game))
+	var target := Game.East.MING_FIRST_BATTLE_GOLD
+	assert(not game.east.ready(game) and str(target) in game.east.hint(game))
+	game.balance = target - 1
+	assert(not game.east.ready(game) and not game.east.finish(game, 0))
+	assert(target==30000 and not game.east.needs_muster(game))
+	game.balance = target
+	game._water_tenths=360
+	game._food_tenths=360
+	game._departed=true
+	game.regional_id=94
+	assert(not game.east.needs_muster(game))
+	game.regional_id=130
+	assert(game.east.needs_muster(game) and not game.east.ready(game))
 	host.game = game
 	host.page = "play"
 	host._render()
-	assert(host._east_page.scene.approach)
+	assert(host._east_page.scene.voyage_key=="ming_muster")
+	var arrival=host._east_page
+	while host._east_page==arrival:arrival.next()
+	assert(game.east.ming_briefed and game.east.step==1 and not game.east.ready(game))
+	game.balance-=25000
+	host._render()
+	assert(not is_instance_valid(host._east_page))
+	host._act("sail")
+	assert(host._port_popup.name=="EscortOrders")
+	host._close_port_popup()
+	assert(not game.east.ready(game))
+	host._act("sail")
+	host._port_popup.find_child("OrdinaryDeparture",true,false).pressed.emit()
+	assert(game._departure_confirmation and not game.east.ready(game))
+	host._act("cancel_sail")
+	host._act("sail")
+	host._port_popup.find_child("EscortSortie",true,false).pressed.emit()
+	assert(game.east.ready(game) and host._east_page.scene.approach)
+	assert(not host._status.visible,"no stale pier banner on the battle approach")
 	var entry=host._east_page
 	while host._east_page==entry:entry.next()
 	var control: Conflict = host._east_page
@@ -94,6 +124,10 @@ func _run() -> void:
 	assert(battle._result == "win")
 	control._finish()
 	assert(host._east_page != control and game.east.step == 1,"returns to scripted scene before advancing plot")
+	assert(game.notes.battle_count==1)
+	assert(game.notes.sunk==control.final_enemy_hulls().count(0))
+	control._finish()
+	assert(game.notes.battle_count==1)
 	print("EAST_CONFLICT_PASS")
 	quit()
 

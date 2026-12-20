@@ -5,6 +5,9 @@ const Regional = preload("res://regional_ships.gd")
 signal action_requested(action_id: String, payload: Dictionary)
 
 const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
+const Purse := preload("res://md_purse.gd")
+const Tiles := preload("res://md_counter_tiles.gd")
+const METRICS := {"耐久":"gunports", "转向":"turn", "推进":"sail", "货舱":"cargo", "炮门":"small_gun"}
 const ShipArt := preload("res://ship_art.gd")
 const TILE_GAP := 8
 
@@ -14,6 +17,8 @@ var _item_id := ""
 var _service_id := ""
 var _menu: VBoxContainer
 var _detail: VBoxContainer
+var totals: VBoxContainer
+var _due: Label
 var _right_host: Control
 var _tiles: Array[Button] = []
 var _amounts: Dictionary[String, LineEdit] = {}
@@ -76,6 +81,7 @@ func _place_detail() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(totals): totals.queue_free()
 	if what == NOTIFICATION_PREDELETE and is_instance_valid(_detail) and _detail.get_parent() != self:
 		_detail.queue_free()
 
@@ -97,6 +103,8 @@ func _render() -> void:
 	_tiles.clear()
 	_clear(_menu)
 	_clear(_detail)
+	if is_instance_valid(totals): _clear(totals)
+	_due = null
 	_amounts.clear()
 	_option = null
 	_name_input = null
@@ -104,6 +112,14 @@ func _render() -> void:
 	var categories: Array = _data.get("categories", [])
 	if categories.is_empty():
 		return
+	var purse := Purse.new()
+	var header := totals if is_instance_valid(totals) else _detail
+	header.add_child(purse)
+	_due = _label(header, "", 15, InteriorSkin.COL_INK)
+	_due.name = "YardDue"
+	_due.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_due.visible = false
+	purse.present_amounts(int(_data.balance),int(_data.get("bank_account",0)))
 	var category := _find(categories, _category_id)
 	if category.is_empty():
 		_render_main(categories)
@@ -148,11 +164,10 @@ func _render_main(categories: Array) -> void:
 	_label(_detail, "船厂账簿", 22, InteriorSkin.COL_CRIMSON)
 	var ship_models: Array = categories[0].items
 	if not ship_models.is_empty():
-		var illustration := _texture(_detail, ShipArt.plate(ship_models[0].model), Vector2(0, 134))
+		var illustration := _texture(_detail, ShipArt.register_plate(ship_models[0].model, true), Vector2(0, 134))
 		illustration.name = "YardShipPlate"
 		illustration.tooltip_text = ship_models[0].name
 	var ledger := _inset(_detail)
-	_metric(ledger, "账面现款", "%d 金币" % int(_data.balance))
 	_metric(ledger, "本港工业", str(_data.industry))
 	_metric(ledger, "舰队船位", "%d / %d" % [_data.fleet_count, _data.fleet_limit])
 	if not str(_data.get("notice", "")).is_empty():
@@ -330,9 +345,9 @@ func _render_hull(item: Dictionary) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_inset(_detail).add_child(row)
-	var art := ShipArt.plate(str(item.get("model", "")))
+	var art := ShipArt.register_plate(str(item.get("model", "")), true)
 	if art != null:
-		_texture(row, art, Vector2(62, 51))
+		_texture(row, art, Vector2(64, 48))
 	var identity := VBoxContainer.new()
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(identity)
@@ -342,11 +357,11 @@ func _render_hull(item: Dictionary) -> void:
 	name_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var grid := _grid(_detail, 8)
 	_metric(grid, "耐久", "%d / %d" % [item.hull, item.hull_max])
-	_metric(grid, "载重", str(item.get("capacity", int(item.hold) + int(item.crew_max) + int(item.gunports))))
-	_metric(grid, "推进", str(item.propulsion))
-	_metric(grid, "转向", str(item.rudder))
-	_metric(grid, "货舱", str(item.hold))
-	_metric(grid, "炮门", str(item.gunports))
+	_metric(grid, "载重", str(int(item.get("capacity", int(item.hold) + int(item.crew_max) + int(item.gunports)))))
+	_metric(grid, "推进", str(int(item.propulsion)))
+	_metric(grid, "转向", str(int(item.rudder)))
+	_metric(grid, "货舱", str(int(item.hold)))
+	_metric(grid, "炮门", str(int(item.gunports)))
 
 
 func _render_refit_fields(item: Dictionary) -> void:
@@ -438,6 +453,12 @@ func _refresh_quote() -> void:
 				"second": second, "detail": detail}
 	if _category_id != "sell" and reason.is_empty() and price > int(_data.balance):
 		reason = "现款不足"
+	var available := int(_data.balance)
+	var selling := _category_id == "sell"
+	_due.visible = price > 0
+	_due.text = ("卖价 " if selling else "费用 ") + str(price)
+	if not selling and available >= price:
+		_due.text += "　余 %d" % (available - price)
 	var estimate := "费用 %d 金币" % price
 	if _category_id == "sell":
 		estimate = description
@@ -445,7 +466,11 @@ func _refresh_quote() -> void:
 		estimate = item.status
 	elif not description.is_empty():
 		estimate = description + "\n" + estimate
-	_estimate.text = estimate if reason.is_empty() else estimate + "\n" + reason
+	if is_instance_valid(totals) and _due.visible:
+		if selling: estimate = ""
+		else: estimate = estimate.trim_suffix("费用 %d 金币" % price).strip_edges()
+	_estimate.text = (estimate + "\n" + reason).strip_edges()
+	_estimate.visible = not _estimate.text.is_empty()
 	_confirm.disabled = not reason.is_empty() or _action_id.is_empty()
 
 
@@ -521,9 +546,13 @@ func _button(parent: Control, caption: String, height: int, selected := false) -
 	button.custom_minimum_size.y = height
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	button.add_theme_font_size_override("font_size", 14)
-	if selected:
-		button.theme_type_variation = "ActiveParchmentButton"
+	if parent == _menu:
+		preload("res://fonts/md_type.gd").apply(button)
+		preload("res://interior_ui/scripts/md_parchment.gd").choice(button)
+		if selected: button.add_theme_color_override("font_color", InteriorSkin.COL_CRIMSON)
+	else:
+		button.add_theme_font_size_override("font_size", 14)
+		if selected: button.theme_type_variation = "ActiveParchmentButton"
 	parent.add_child(button)
 	return button
 
@@ -548,8 +577,17 @@ func _metric(parent: Control, caption: String, value: String) -> void:
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(row)
-	_label(row, caption, 12, InteriorSkin.COL_SEPIA).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_label(row, value, 14, InteriorSkin.COL_INK)
+	if caption in METRICS:
+		var icon := Tiles.icon(METRICS[caption])
+		icon.accessibility_name = caption
+		icon.tooltip_text = caption
+		icon.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(icon)
+	else:
+		_label(row, caption, 12, InteriorSkin.COL_SEPIA).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var quantity := _label(row, value, 14, InteriorSkin.COL_INK)
+	if value.replace(" / ", "").is_valid_int():
+		preload("res://fonts/md_digits.gd").readout(quantity, 12 if value.length() <= 7 else 8)
 
 
 func _inset(parent: Control) -> VBoxContainer:
@@ -575,6 +613,7 @@ func _texture(parent: Control, texture: Texture2D, minimum: Vector2) -> TextureR
 	var view := TextureRect.new()
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.texture = texture
+	if texture and texture.get_size() == Vector2(64,48): view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	view.custom_minimum_size = minimum
 	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

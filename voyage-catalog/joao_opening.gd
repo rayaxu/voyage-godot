@@ -126,11 +126,21 @@ static var MARKET_DATA := preload("res://overseas_registry.gd").markets
 const INTRO := ["summons", "inn_intro", "street", "manor"]
 
 var location := "summons"
+var notes=preload("res://pilot_notes.gd").new()
 var captain_id := "joao"
 var player_names := JoaoDialogue.DEFAULT_NAMES.duplicate()
 const CAPTAIN_NATIONS := {"ming":7, "urano":8, "joao": 0, "catalina": 1, "otto": 3, "ernst": 5, "pietro": 4, "ali": 2}
+func japan_warrant() -> bool:
+	return captain_id == "urano" and east.step >= 6 and not east.complete(captain_id)
+
+
+func stateless() -> bool:
+	return captain_id == "urano" and east.step >= 6 and diplomacy.allegiance < 0
+
+
 var country_id: int:
 	get:
+		if stateless(): return Court.STATELESS
 		if diplomacy.allegiance>=0: return diplomacy.allegiance
 		return CAPTAIN_NATIONS.get(captain_id, 0)
 var ali := Ali.new()
@@ -164,7 +174,7 @@ var isthmus := Isthmus.new()
 const MingTreasure := preload("res://ming_treasure_yard.gd")
 var ming_treasure_delivered := false
 
-func start_east(id: String) -> void:
+func start_east(id: String, before_deed:=false) -> void:
 	assert(id in East.IDS)
 	captain_id = id
 	voyage_experience = VoyageExperience.new(id)
@@ -179,14 +189,26 @@ func start_east(id: String) -> void:
 	discoveries.japan_unlocked = true
 	regional_mode = 1
 	location = "port_94" if id == "ming" else "port_131"
+	chart = Cartography.new(true)
 	seville_tick = 16
 	_commissioned = true
-	_ship = true
-	_sailors = 20
-	_water_tenths = 240
-	_food_tenths = 240
+	_ship = id!="ming" or not before_deed
+	_fleet_class = "haicang" if id == "ming" else "red_seal"
+	_sailors = 30 if _ship else 0
+	_water_tenths = 12 * _sailors
+	_food_tenths = 12 * _sailors
 	balance = 3600 if id == "ming" else 2200
-	assign_crew_officer("flagship","accountant","asumi" if id=="urano" else "yuxi")
+	if _ship:assign_crew_officer("flagship","accountant","asumi" if id=="urano" else "yuxi")
+
+
+func receive_longwind()->void:
+	if captain_id!="ming" or _ship or east.step!=0:return
+	_ship=true
+	_fleet_class="haicang"
+	_sailors=30
+	_water_tenths=12*_sailors
+	_food_tenths=12*_sailors
+	assign_crew_officer("flagship","accountant","yuxi")
 
 func start_ali() -> void:
 	captain_id="ali"
@@ -265,6 +287,7 @@ func explore_village() -> Dictionary:
 	var result := discoveries.explore(_sailors,captain_attribute(7),captain_attribute(3),captain_attribute(5),voyage_experience.combat)
 	if result.status == "found":
 		court.record_discovery(discoveries.village_id)
+		notes.findings[str(discoveries.village_id)]=_bank_elapsed_days
 	if result.has("casualty_rate"):
 		result.crew_lost = _village_crew_losses(int(result.casualty_rate))
 	return result
@@ -274,7 +297,7 @@ var raid_food := 0
 var raid_charm_loss := 0
 var raid_luck_loss := 0
 const TAVERN_HOSTS = preload("res://data/md_tavern_hosts.json")
-# MD officer records 69–78, excluding passengers outside the 30 officer slots.
+# MD officer records 69–78, excluding passengers outside the assigned officer slots.
 const STORY_OFFICERS = preload("res://data/md_story_officers.json")
 const OfficerPortraits := preload("res://character_portraits.gd")
 const OfficerProfiles := preload("res://captain_profiles.gd")
@@ -342,7 +365,9 @@ func fleet_officers() -> Array[Dictionary]:
 func _base_officers() -> Array[Dictionary]:
 	var members: Array[Dictionary] = []
 	for name: String in crew_names:
-		if name=="林致远" and captain_id=="ming":
+		if name == East.MEIHUA.name and east.meihua_aboard(captain_id):
+			members.append(East.MEIHUA.duplicate(true))
+		elif name=="林致远" and captain_id=="ming":
 			members.append(East.NAVIGATOR.duplicate(true))
 		elif STORY_OFFICERS.data.has(name):
 			var actor: Dictionary = STORY_OFFICERS.data[name]
@@ -402,17 +427,17 @@ func weather_reporter() -> Dictionary:
 func _weather_forecast(event: String) -> String:
 	var reporter := weather_reporter()
 	if reporter.is_empty() or sailing_weather._roll(100) > int(reporter.stats["直觉"]):
-		return ""
+		return "瞭望员　云势不对，这是暴风雨的前兆。" if event == "warning" else ""
 	return "%s　%s" % [reporter.name, weather_report_text(event, reporter)]
 
 
 func weather_report_text(event: String, reporter: Dictionary) -> String:
+	if event == "warning": return "提督，云势不对。这是暴风雨的前兆。"
 	var words: String
 	if int(reporter.stats["知识"]) < 70:
 		words = "提督，我总有种不好的预感。"
 	else:
 		match event:
-			"warning": words = "提督，云势不对。这是暴风雨的前兆。"
 			"calm_warning": words = "提督，海上气氛不对，可能快要没风了。"
 			"fog_warning": words = "提督，风里带着潮气，可能要起雾了。"
 	return words
@@ -513,6 +538,10 @@ func career_fortune() -> String:
 	if needed > 0: return reading + "\n想获得下一个爵位，你还需要 %d 点声望。" % needed
 	return reading + "\n我还从水晶球里看到，一位贵人正在找你。"
 
+func eastern_temple(port:=-1)->bool:
+	var place:=current_port_id() if port<0 else port
+	return preload("res://port_people.gd").has_temple(place)
+
 func at_worship_counter() -> bool:
 	if location == "church":
 		return _enrico and country_id != 2 and (not _second_church_visit or _church_gift != "pending" or _sea_days > 0) and facility_open(10)
@@ -530,7 +559,7 @@ func _donate_at_worship(amount: int) -> bool:
 	if ratio <= 10 and amount >= 100 * (1 + sailing_weather._roll(5)):
 		_gain_devotion_luck(11 - ratio)
 	balance -= amount
-	last_receipt = "谢谢您的善意。这些钱会用来帮助穷人。"
+	last_receipt = "多谢施主。此款自当用来赈济贫苦。" if eastern_temple() else "谢谢您的善意。这些钱会用来帮助穷人。"
 	return true
 
 @warning_ignore("integer_division")
@@ -606,24 +635,60 @@ var voyage_lost: bool:
 	get: return _voyage_lost or fleet_defeated or (finale.stage == Finale.LOST and finale.scene.is_empty()) or pursuit.stage == 15 or (massawa.stage == Massawa.LOST and massawa.scene.is_empty())
 var sea_event_active: bool:
 	get: return _stowaway_step >= 0
-var supply_notice: String:
+# Shared by the chart stamp and the longer status panel. Read the same
+# tenths and staffed vessels that take part in _issue_rations. A last
+# partial serving still counts, even when the stock rounds to zero barrels.
+var supply_alert: String:
 	get:
 		if not is_at_sea(): return ""
-		if _sailors == 0: return "水手已全部倒下。"
-		if fleet_supply("water")==0 and fleet_supply("food")==0: return "淡水和粮食已耗尽，请尽快靠港补给。"
-		if fleet_supply("water")==0: return "淡水已耗尽，请尽快靠港补给。"
-		if fleet_supply("food")==0: return "粮食已耗尽，请尽快靠港补给。"
-		if fleet_supply("water") < _daily_ration("water") or fleet_supply("food") < _daily_ration("food"):
-			return "淡水或粮食不足一天，请尽快靠港补给。"
+		if _sailors == 0: return "水手已全部倒下"
+		var water_left := 0
+		var food_left := 0
+		var water_needed := 0
+		var food_needed := 0
+		for index in cargo_ships():
+			water_left += ship_supply(index, "water")
+			food_left += ship_supply(index, "food")
+			water_needed += _ship_ration(index, "water")
+			food_needed += _ship_ration(index, "food")
+		if water_left == 0 and food_left == 0: return "水粮已尽"
+		if water_left == 0: return "淡水已尽"
+		if food_left == 0: return "粮食已尽"
+		if water_left < water_needed and food_left < food_needed: return "水粮不足一日"
+		if water_left < water_needed: return "淡水不足一日"
+		if food_left < food_needed: return "粮食不足一日"
 		return ""
+
+var supply_notice: String:
+	get:
+		var alert := supply_alert
+		if alert.is_empty(): return ""
+		if _sailors == 0: return alert + "。"
+		return alert + "，请尽快靠港补给。"
+
 var departure_notice: String:
 	get:
 		if not _can_use_departure_counter(): return ""
 		var unstaffed := _ship_without_navigation_watch()
 		if not unstaffed.is_empty(): return "%s没有操船水手，请招募水手或调整分工后再出港。" % unstaffed
 		if _least_supply() < _minimum_departure_supply():
-			return "淡水和粮食各至少需要 %.1f 桶，补给后才能出港。" % (float(_minimum_departure_supply()) / SUPPLY_SCALE)
+			# Purchases are in whole barrels. A rounded total can hide
+			# a small deficit, so quote the actual top-up at the pier.
+			var needed := _minimum_departure_supply()
+			var top_up := PackedStringArray()
+			for kind in ["water","food"]:
+				var lack := needed - fleet_supply(kind)
+				if lack > 0:
+					top_up.append("%s %d 桶" % [SUPPLY_NAMES[kind], ceili(float(lack) / SUPPLY_SCALE)])
+			return "出港前还需补充%s。" % "、".join(top_up)
 		if not _departure_confirmation: return ""
+		var at_risk := departure_crew_loss()
+		if at_risk > 0:
+			var storm := "外海还有暴风雨的风险。" if departure_storm_risk() else ""
+			return "出港所职员　船上士气太低，照此配给，开船时恐有 %d 名水手倒下。%s还要出港吗？" % [at_risk, storm]
+		if departure_storm_risk():
+			var supply := "补给也不多。" if _least_supply() < 10 * _fleet_crew_count() else ""
+			return "出港所职员　外海有起暴风雨的风险。先检查船身，备好圣香油。%s还要出港吗？" % supply
 		var crew := _fleet_crew_count()
 		if _least_supply() < 10 * crew: return "出港所职员　补给不多，确定要出港吗？"
 		@warning_ignore("integer_division")
@@ -635,6 +700,8 @@ var crew_names: Array[String]:
 	get:
 		if captain_id in East.IDS:
 			var hands: Array[String] = [captain_name, "阿澄" if captain_id=="urano" else "李寓西"]
+			if _ship and east.meihua_aboard(captain_id):
+				hands.append(East.MEIHUA.name)
 			if captain_id=="ming" and east.step>=11:hands.append("林致远")
 			return hands
 		if captain_id == "otto":
@@ -798,6 +865,8 @@ var naval: NavalBattle
 var fleet_battle: NavalBattle
 var fleet_contacts := FleetContacts.new(FleetCatalog.voyages(), recruit_roster, economy)
 var fleet_defeated := false
+# Part of the next tactical battle seed. A bridge session ends on reload.
+var battle_sequence := 0
 const MOORING_LIMIT := 10
 var fleet_prizes: Array[Dictionary] = []
 var moored_ships: Dictionary = {}
@@ -945,6 +1014,7 @@ func facility_name(slot: int, target_port:=-1) -> String:
 		if slot == 2:return "滩边船坞"
 		if slot == 3:return "汲水码头"
 		if slot == 4:return "聚落会客处"
+	if slot == 10 and eastern_temple(place):return "佛寺"
 	if slot == 10 and place in MOSQUE_PORTS: return "清真寺"
 	if slot == 7 and place in [9,18,27,34]: return "收藏家宅邸"
 	if captain_id in ["catalina","otto"] and place == 1 and slot == 7: return "司令室"
@@ -1064,8 +1134,14 @@ func _finish_facility_visit(wake_tick := -1, embarking := false) -> void:
 			cost = int(_active_visit.entry_cost)
 		_active_visit = {}
 	if wake_tick >= 0:
+		var previous_day := _bank_elapsed_days
 		_advance_bank_calendar(1)
+		# Waiting overnight gets a new draw on the next passage. The facility
+		# RNG is tracked separately from the sea weather RNG.
+		if _bank_elapsed_days > previous_day:
+			sailing_weather._roll(1)
 		seville_tick = wake_tick
+		sailing_weather.begin_day(_bank_elapsed_days, wake_tick)
 	elif embarking:
 		# A successful departure doesn't return to the street.
 		# The JP clock is unchanged until the first sea tick.
@@ -1087,7 +1163,7 @@ func _return_from_facility(wake_tick := -1) -> void:
 	_finish_facility_visit(wake_tick)
 	location = street
 	seville_slot = -1
-	diplomacy.requested_asylum = -1
+	diplomacy.cancel_asylum()
 
 
 func _ticks_until_open(slot: int) -> int:
@@ -1390,6 +1466,10 @@ func actions() -> Array[Dictionary]:
 	if pursuit.is_sea_scene() or not pursuit.scene.is_empty(): return pursuit.actions()
 	if not crown.scene.is_empty(): return crown.actions()
 	var result: Array[Dictionary] = []
+	if diplomacy.requested_asylum >= 0 and _court_issuer() == diplomacy.requested_asylum:
+		_offer_court_actions(result)
+		if result.is_empty(): _offer(result,"court_asylum_cancel","撤回申请")
+		return result
 	if _choosing_fortune_partner:
 		var members := fortune_partners()
 		for id: String in members:
@@ -1517,8 +1597,8 @@ func actions() -> Array[Dictionary]:
 			_offer(result, "to_street", "回到" + port_display_name() + "街头")
 	_offer_court_actions(result)
 	if at_worship_counter():
-		_offer(result, "worship_pray", "礼拜")
-		_offer(result, "worship_donate", "捐款")
+		_offer(result, "worship_pray", "上香祈福" if eastern_temple() else "礼拜")
+		_offer(result, "worship_donate", "添香油钱" if eastern_temple() else "捐款")
 	_offer_outfitter(result)
 	_offer_guild_jobs(result)
 	if treasure_guild_open():_offer(result,"treasure_clue","打听王室寻宝委托")
@@ -1608,7 +1688,7 @@ func has_tax_permit(issuer: int) -> bool:
 
 
 func has_privateer_permit(issuer: int) -> bool:
-	return Outfitter.permit(issuer,false).get("name","") in inventory
+	return Court._nation_valid(issuer) and Outfitter.permit(issuer,false).get("name","") in inventory
 
 
 func fleet_flag() -> int:
@@ -1644,11 +1724,37 @@ func _court_open() -> bool:
 
 
 func _court_can_enter(issuer: int) -> bool:
-	return issuer>=0 and (fleet_flag()==Diplomacy.PIRATE_FLAG or court.admit(issuer,country_id,_court_rank()))
+	if issuer == Court.JAPAN and japan_warrant(): return false
+	return issuer>=0 and (stateless() or fleet_flag()==Diplomacy.PIRATE_FLAG or court.admit(issuer,country_id,_court_rank()))
 
 
 func _court_can_request_asylum(issuer: int) -> bool:
-	return _court_can_enter(issuer) and issuer!=fleet_flag() and court.commission.is_empty()
+	# JP $4788C: FF014C & 6 covers both a summons awaiting an audience
+	# and an accepted royal order (6..12). Independent guild work is allowed.
+	# Let a pledge saved in progress on an older version finish or be withdrawn.
+	return _court_can_enter(issuer) and issuer!=fleet_flag() and court.commission.is_empty() \
+		and (court.invitation < 0 or diplomacy.requested_asylum == issuer)
+
+
+func leave_japanese_service() -> void:
+	if not japan_warrant(): return
+	if diplomacy.allegiance == Court.JAPAN: diplomacy.allegiance = -1
+	if diplomacy.requested_asylum == Court.JAPAN: diplomacy.cancel_asylum()
+	if court.invitation == Court.JAPAN: court.invitation = -1
+	if int(court.commission.get("nation",-1)) == Court.JAPAN: court.commission.clear()
+	if not stateless(): return
+	MerchantRealm.Fronts.refresh(self, _bank_elapsed_days)
+	merchant_board._note(east.aboard(self,"堺奉行署削去船籍。片羽丸撤下日本旗，从今只凭船上的人照应彼此。"))
+
+
+func asylum_line(issuer: int) -> String:
+	var nation := Court.country_name(issuer)
+	match diplomacy.asylum_stage:
+		1: return "你可愿从今往后，悬%s旗，效忠我国？" % nation
+		2: return "船长，换了国旗，故国交托的差事和原先的心愿，恐怕就办不成了。"
+		3: return "我再问你一遍。果真决意投效%s吗？" % nation
+		4: return "好！命书记官将你的姓名和船名一并记入%s船籍。" % nation
+	return ""
 
 
 func _court_status() -> String:
@@ -1656,9 +1762,10 @@ func _court_status() -> String:
 	if not _court_open():
 		return "王宫尚未开放。"
 	if not _court_can_enter(issuer):
+		if issuer == Court.JAPAN and japan_warrant(): return "堺奉行署的追牒还挂在门口，不能在这里露面。"
 		return "卫兵　请携召见通知或爵位凭证入宫。"
 	if diplomacy.requested_asylum==issuer:
-		return "改换国籍和舰队旗帜会改变你效力的国家，部分剧情委托可能无法继续。"
+		return asylum_line(issuer)
 	if issuer>=Court.MING:
 		var desk:="%s　%s %d　态度 %d"%[Letters.office(issuer),Letters.title(issuer),_court_rank(),diplomacy.standing(issuer)]
 		if not court.commission.is_empty():desk+="\n"+Letters.journal(self).trim_prefix(Letters.office(issuer)+"　")
@@ -1745,8 +1852,12 @@ func _offer_court_actions(choices: Array[Dictionary]) -> void:
 	if not _court_open() or not _court_can_enter(issuer):
 		return
 	if diplomacy.requested_asylum==issuer:
-		_offer(choices,"court_asylum_confirm","确认改换国籍")
-		_offer(choices,"court_asylum_cancel","保留原有国籍")
+		match diplomacy.asylum_stage:
+			1: _offer(choices,"court_asylum_oath","愿意效忠")
+			2: _offer(choices,"court_asylum_warning","继续")
+			3: _offer(choices,"court_asylum_confirm","决意投效")
+			4: _offer(choices,"court_asylum_enter","领受船籍")
+		if diplomacy.asylum_stage != 4: _offer(choices,"court_asylum_cancel","作罢")
 		return
 	var authority:=Letters.authority(issuer)
 	if issuer>=Court.MING:_offer(choices,"court_register","查阅差帖")
@@ -1762,7 +1873,7 @@ func _offer_court_actions(choices: Array[Dictionary]) -> void:
 		else:
 			_offer(choices,"court_aid_ship","申请船舶援助")
 	if _court_can_request_asylum(issuer):
-		_offer(choices,"court_asylum","请求归化")
+		_offer(choices,"court_asylum","请求入籍" if stateless() else "亡命 · 改投他国")
 	if _uses_shared_court() and court.invitation==issuer:
 		_offer(choices,"court_commission","接受%s委托"%authority)
 	if court.can_deliver(issuer):
@@ -1820,10 +1931,15 @@ func _court_action(action_id: String, ship_name_input := "") -> bool:
 		"court_asylum":
 			return _court_can_request_asylum(issuer) and diplomacy.request_asylum(issuer,fleet_flag())
 		"court_asylum_cancel":
-			diplomacy.requested_asylum=-1
+			if diplomacy.requested_asylum != issuer: return false
+			diplomacy.cancel_asylum()
 			return true
-		"court_asylum_confirm":
-			if not _court_can_request_asylum(issuer) or not diplomacy.confirm_asylum(issuer): return false
+		"court_asylum_oath","court_asylum_warning","court_asylum_confirm":
+			if not _court_can_request_asylum(issuer) or diplomacy.requested_asylum != issuer: return false
+			diplomacy.asylum_stage += 1
+			return true
+		"court_asylum_enter":
+			if diplomacy.asylum_stage != 4 or not _court_can_request_asylum(issuer) or not diplomacy.confirm_asylum(issuer,fleet_flag()): return false
 			MerchantRealm.Fronts.refresh(self,_bank_elapsed_days)
 			court.invitation=-1
 			last_receipt="你已加入%s，舰队改悬该国旗帜。"%Court.COUNTRY_NAMES[issuer]
@@ -2211,6 +2327,16 @@ func _ready_to_depart() -> bool:
 	return _can_use_departure_counter() and _ship_without_navigation_watch().is_empty() and _least_supply() >= _minimum_departure_supply()
 
 
+func departure_storm_risk() -> bool:
+	var port := current_port_id()
+	if sailing_weather.oil_days > 0 or port < 0: return false
+	var position := Harbors.berth(port)
+	if dock_cell.size() in [3, 5] and dock_cell[0] == port:
+		position = Vector2(dock_cell[1], dock_cell[2])
+	var date := calendar_date(_bank_elapsed_days)
+	return SailingWeather.storm_risk(position, date.y, date.x)
+
+
 func _offer_departure(list: Array[Dictionary], label: String) -> void:
 	if not _ready_to_depart():
 		return
@@ -2316,10 +2442,14 @@ func _act_authorized(action_id: String, inn_hour: int, donation: int, ship_name_
 					last_receipt = "你想问哪位同伴的运势？"
 		return true
 	if action_id == "worship_pray":
-		if not prayed_this_visit:
-			_gain_devotion_luck(sailing_weather._roll(2))
-			prayed_this_visit = true
-		last_receipt = "让我们祈祷吧。"
+		var luck_before:=captain_attribute(7)
+		if prayed_this_visit:
+			last_receipt = "方才已替施主祈过福了。且安心去吧。" if eastern_temple() else "方才已为你祈祷过了。愿你一路平安。"
+			return true
+		_gain_devotion_luck(sailing_weather._roll(2))
+		prayed_this_visit = true
+		last_receipt = "阿弥陀佛。愿施主此番出海，风平浪静，满船平安。" if eastern_temple() else "礼拜已毕。愿你和船上的人平安归来。"
+		if captain_attribute(7)>luck_before:last_receipt+="　运气 +%d"%(captain_attribute(7)-luck_before)
 		return true
 	if action_id == "worship_donate": return _donate_at_worship(donation)
 	if action_id.begins_with("guild_job_"):
@@ -2736,6 +2866,10 @@ func _depart() -> void:
 	if _visit_is_current():
 		_finish_facility_visit(-1, captain_id == "joao" and leaving_pier)
 	if not _departed:
+		# Opening day starts with a nonzero JP scenario clock. Later days
+		# inherit their phase from midnight or the inn, even after docking.
+		if _bank_elapsed_days == 0:
+			sailing_weather.begin_day(0, seville_tick)
 		# Preserve the first voyage clock in pier checkpoints that predate visits.
 		if captain_id == "joao":
 			if legacy_departure:
@@ -3084,6 +3218,10 @@ func stock_text(kind: String,index:=0) -> String:
 	if not SUPPLY_NAMES.has(kind):return ""
 	var tenths:=fleet_supply(kind) if index==ALL_SHIPS else ship_supply(index,kind)
 	var barrels:=float(tenths)/SUPPLY_SCALE
+	# Round only the readout. Stock, stowage, consumption and saving all
+	# use tenths. Fleet totals are rounded after adding the raw stocks.
+	if kind in ["water","food"]:
+		return str(roundi(barrels))
 	return str(int(barrels)) if tenths%SUPPLY_SCALE==0 else "%.1f"%barrels
 
 
@@ -3125,6 +3263,20 @@ func full_supply_quote() -> Dictionary:
 		plan.food += food
 	plan.cost = plan.water * supply_price("water") + plan.food * supply_price("food")
 	return plan
+
+
+func fill_ship_stores(request: Dictionary, vessel: int) -> bool:
+	var plan := full_supply_quote()
+	if plan.is_empty() or request != plan: return false
+	for row: Dictionary in plan.loads:
+		if row.index != vessel: continue
+		var cost: int = row.water * supply_price("water") + row.food * supply_price("food")
+		if cost > balance: return false
+		for kind in ["water","food"]:
+			_set_ship_supply(vessel,kind,ship_supply(vessel,kind) + int(row[kind])*SUPPLY_SCALE)
+		balance -= cost
+		return true
+	return false
 
 
 func fill_stores(request: Dictionary) -> bool:
@@ -3396,6 +3548,7 @@ func _sell_all_cargo() -> bool:
 	for item: Dictionary in preview.items:
 		_commit_trade_lots(int(item.id), false, item.lots)
 	balance += int(preview.total_gold)
+	notes.high_sale=maxi(notes.high_sale,int(preview.total_gold))
 	last_action_notice = "已卖出 %d 类船货，共 %d 箱，实收 %d 金币。" % [
 		preview.items.size(), preview.total_boxes, preview.total_gold]
 	for item: Dictionary in preview.items:
@@ -3524,7 +3677,7 @@ func purchase_terms(id: int, bid: int) -> Dictionary:
 
 
 func settle_purchase_bid(id: int, quantity: int, vessel: int, bid: int, expected_price: int) -> Dictionary:
-	if trading_port().is_empty() or vessel < 0 or not vessel in cargo_ships() or quantity <= 0:
+	if trading_port().is_empty() or (vessel != ALL_SHIPS and vessel not in cargo_ships()) or quantity <= 0:
 		return {}
 	var terms := purchase_terms(id, bid)
 	if terms.is_empty() or expected_price <= 0 or terms.price != expected_price: return {}
@@ -3538,6 +3691,7 @@ func _settle_quote(id: int, buying: bool, quantity: int, quote: Dictionary) -> D
 	_commit_trade_lots(id, buying, quote.lots)
 	balance = int(quote.cash_after)
 	quote["paid"] = absi(balance - cash_before)
+	if not buying:notes.high_sale=maxi(notes.high_sale,int(quote.paid))
 	var operation := "买入" if buying else "卖出"
 	var payment := "支付" if buying else "实收"
 	last_action_notice = "已%s %d 箱%s，%s %d 金币。" % [
@@ -3830,6 +3984,19 @@ func treat_officer(id: String) -> bool:
 
 ## The lists use stable person IDs. The portrait path identifies the source atlas
 ## for generated faces, which are resolved by CharacterPortraits with face_code.
+func admiral_status() -> Dictionary:
+	var contributions: Array[Dictionary] = []
+	for nation: int in Court.COUNTRY_IDS:
+		contributions.append({"nation": nation, "name": Court.country_name(nation), "value": diplomacy.standing(nation) - Diplomacy.INITIAL_STANDING})
+	var flag := fleet_flag()
+	var title := "无"
+	if _court_rank() > 0 and Court._nation_valid(flag):
+		title = "%s %d" % [Letters.title(flag) if flag >= Court.MING else "爵位", _court_rank()]
+	return {"allegiance": Court.country_name(flag), "rank": title, "cash": balance, "bank": bank_account,
+		"fame": {"trade": economy.trade_fame, "piracy": piracy_fame, "adventure": adventure_fame},
+		"contributions": contributions}
+
+
 func officer_roster_snapshot() -> Dictionary:
 	var flagship_name := ship_name if _ship else "尚无旗舰"
 	var ships: Array[Dictionary] = []
@@ -3873,6 +4040,7 @@ func officer_roster_snapshot() -> Dictionary:
 				card.chart_name = royal_chart_name() if not card.chart_action.is_empty() else ""
 				candidates.append(card)
 	return {"members": members, "candidates": candidates, "ships": ships, "facility": facility,
+		"admiral_status": admiral_status(),
 		"can_assign": _crew_management_allowed("flagship"), "count": officer_capacity_count(),
 		"limit": RecruitRoster.MAX_OFFICERS, "port_name": "海上" if is_at_sea() else _snapshot_port_name(),
 		"feedback": last_recruit_feedback.duplicate(true), "notice": last_action_notice}
@@ -3913,9 +4081,6 @@ func _officer_card(entry: Dictionary, post: String, vessel: String) -> Dictionar
 	var age := int(stats.get("年龄", reference[0] if not reference.is_empty() else clampi(18 + maxi(nav, combat), 18, 65)))
 	if not stats.has("年龄") and reference.is_empty():
 		derived.age = "以 18 岁加较高的航海或战斗等级估算，最高 65 岁。"
-	var trade := int(stats.get("商业等级", roundi((int(attrs["知识"]) + int(attrs["魅力"])) / 2.0)))
-	if not stats.has("商业等级"):
-		derived.trade_lv = "取知识与魅力的均值。"
 	var nation := int(entry.get("flags", reference[1] if not reference.is_empty() else 15)) & 15
 	var nationality := str(entry.get("nationality", Court.COUNTRY_NAMES[nation] if nation < Court.COUNTRY_NAMES.size() else "未登记"))
 	if nation == 6 and not entry.has("nationality"):
@@ -3931,9 +4096,13 @@ func _officer_card(entry: Dictionary, post: String, vessel: String) -> Dictionar
 			derived[key] = "按对应能力达到 75 推算。"
 		else:
 			skills[key] = (mask & (16 >> index)) != 0
+	var xp := voyage_experience.officer_xp(entry.id)
+	if post == "admiral":
+		xp = Vector2i(voyage_experience.navigation_xp, voyage_experience.combat_xp)
 	var card := _officer_portrait_fields(entry, entry.id, entry.name)
 	card.merge({"id": entry.id, "name": entry.name, "nationality": nationality, "age": age,
-		"nav_lv": nav, "combat_lv": combat, "trade_lv": trade, "attrs": attrs, "skills": skills,
+		"nav_lv": nav, "combat_lv": combat, "nav_xp": xp.x, "combat_xp": xp.y,
+		"attrs": attrs, "skills": skills,
 		"role": OFFICER_POST_LABELS[post], "role_id": post, "ship_name": vessel,
 		"loyalty": int(entry.get("loyalty", 0)), "salary": int(entry.get("wage", 0)), "derived": derived,
 		"recruitable": false, "recruit_action": "", "treat_action": "", "already_joined": post != "candidate"})
@@ -4099,7 +4268,7 @@ func _apply_sea_health() -> void:
 				_set_escort_crew(escort, maxi(0,int(escort.staff) - lost))
 	if _sailors == 0: _voyage_lost = true
 
-func _issue_rations() -> void:
+func _ration_roster() -> Array[Dictionary]:
 	var ships: Array[Dictionary] = []
 	for index in cargo_ships():
 		var id: String = "flagship" if index == 0 else str(fleet_prizes[index - 1].get("id", ""))
@@ -4113,6 +4282,29 @@ func _issue_rations() -> void:
 		ships.append({"id": id, "index": index, "leader": leader, "morale": crew_morale.get(id, 100),
 			"crew": _sailors if index == 0 else fleet_prizes[index - 1].staff,
 			"food": ship_supply(index, "food"), "water": ship_supply(index, "water")})
+	return ships
+
+
+# Forecast only the serving that will be issued on boarding. This must
+# never spend stocks, roll the RNG, advance the calendar or apply losses.
+func departure_crew_loss() -> int:
+	if _departed and not at_supply_pier(): return 0
+	var preview := _ration_roster()
+	SeaRations.issue(preview, sea_ration_percent, false, _fleet_class == "variant_ot_2")
+	var remaining := 0
+	for ship in preview: remaining += int(ship.crew)
+	return _fleet_crew_count() - remaining
+
+
+func low_crew_morale() -> bool:
+	if _sailors > 0 and int(crew_morale.get("flagship", 100)) < SeaRations.LOW_MORALE: return true
+	for ship in fleet_prizes:
+		if int(ship.staff) > 0 and int(crew_morale.get(ship.id, 100)) < SeaRations.LOW_MORALE: return true
+	return false
+
+
+func _issue_rations() -> void:
+	var ships := _ration_roster()
 	SeaRations.issue(ships, sea_ration_percent, camp_cell != NO_CAMP or discoveries.village_id >= 0, _fleet_class=="variant_ot_2")
 	for ship in ships:
 		if not ship.id.is_empty(): crew_morale[ship.id] = ship.morale
@@ -4219,6 +4411,7 @@ func _enter_harbor(port_location: String) -> void:
 	var arrival_tick:=seville_tick+1+east.inspection_ticks(captain_id,current_port_id())
 	seville_tick=arrival_tick%DAY_TICKS
 	if arrival_tick>=DAY_TICKS:_advance_bank_calendar(1)
+	notes.visit(self,true)
 	_arrive_used_yard(current_port_id())
 	if port_location == "pier":
 		_begin_facility_visit(3, "square", 0)
@@ -4388,10 +4581,12 @@ func update_sailing_weather(position: Vector2) -> void:
 	var now := _bank_elapsed_days * 48 + seville_tick
 	if sailing_weather.current < 0:
 		sailing_weather.current = int(SailingWeather.NATIVE.data.currents[SailingWeather.sector(position)])
-	if not sailing_weather.weather_due(now):
+	if sailing_weather.last_weather_tick == now:
+		return
+	var weather_date := calendar_date(_bank_elapsed_days)
+	if not sailing_weather.weather_due(now, position, weather_date.y, weather_date.x):
 		return
 	var captain := sailing_captain_profile()
-	var weather_date := calendar_date(_bank_elapsed_days)
 	if not sailing_weather.storm:
 		_storm_announced = false
 	var change := sailing_weather.advance(position, weather_date.y, now, weather_luck(), _fleet_figurehead_protection(), weather_date.x)
@@ -4496,6 +4691,7 @@ func use_storm_oil(item: String, position: Vector2) -> bool:
 		var weather_date := calendar_date(_bank_elapsed_days)
 		sailing_weather.resume_normal_wind(position, weather_date.y, weather_date.x)
 	sailing_weather.use_oil()
+	if pending_forecast == "warning": pending_forecast = ""
 	weather_notice = "暴风雨平息。" if stopped else "使用了圣香油。"
 	return true
 
@@ -4525,7 +4721,7 @@ func fleet_roster_text() -> String:
 		if int(prize.get("staff", 0)) > 0:
 			ready += 1
 	var text := "%s　耐久 %d　火炮 %d　弹药 %d" % [_flagship_class().name, _flagship_hull(), _flagship_guns(), _flagship_ammo()]
-	text += "\n舰队旗帜　%s" % ("海盗旗" if fleet_flag()==Diplomacy.PIRATE_FLAG else Court.COUNTRY_NAMES[country_id])
+	text += "\n舰队旗帜　%s" % ("海盗旗" if fleet_flag()==Diplomacy.PIRATE_FLAG else Court.country_name(country_id))
 	if not fleet_prizes.is_empty():
 		text += "\n随队船只 %d 艘，已配员 %d 艘" % [fleet_prizes.size(), ready]
 	return text
@@ -4615,7 +4811,9 @@ func shipyard_menu_snapshot() -> Dictionary:
 				"reason": "舰队船位已满" if not room_in_fleet and days == 0 else ""}, true)
 			build.append(order)
 		elif pending.is_empty() and room_in_fleet and not merchant_realm.yard_busy(port):
-			for model: String in _local_plans(port, industry):
+			var plans:=_local_plans(port,industry)
+			notes.record_yard(self,port,plans)
+			for model: String in plans:
 				var card := _shipyard_hull_card(_local_quote(port, model, industry, _fleet_yard.campaign_material))
 				card.action = "fleet_yard_build_" + model
 				card.confirm = "确认下单"
@@ -4686,7 +4884,7 @@ func shipyard_menu_snapshot() -> Dictionary:
 		for category: Dictionary in categories:
 			category.reason = "请在营业时间到访造船所"
 	return {"horn_unlocked":_regional_hunt_paid,"regional_mode":regional_mode, "categories": categories, "available": open, "port_id": port, "port_name": _snapshot_port_name(),
-		"industry": industry, "balance": balance, "fleet_count": ships.size(), "fleet_limit": NavalBattle.FLEET_LIMIT,
+		"industry": industry, "balance": balance, "bank_account": bank_account, "fleet_count": ships.size(), "fleet_limit": NavalBattle.FLEET_LIMIT,
 		"materials": materials, "material": _fleet_yard.campaign_material, "notice": last_action_notice}
 
 
@@ -5412,6 +5610,7 @@ func crew_officer(vessel_id: String, post: String) -> String:
 
 func _officer_aboard(id: String) -> bool:
 	if id.is_empty() or trade_convoys.owns_officer(id): return false
+	if id == East.MEIHUA.id: return _ship and east.meihua_aboard(captain_id)
 	if id==East.NAVIGATOR.id:return captain_id=="ming" and east.step>=11
 	if recruit_roster.is_hired(id) or merchant_board.state.hires.has(id): return true
 	for name: String in crew_names:
@@ -5449,12 +5648,7 @@ func assign_crew_officer(vessel_id: String, post: String, officer_id: String) ->
 		flag_posts["vice"] = ""
 		flagship.officers = flag_posts
 		_yard_fittings["flagship"] = flagship
-	for info: Dictionary in _yard_fittings.values():
-		if not info.has("officers") or officer_id.is_empty(): continue
-		for existing: String in info.officers.keys():
-			if info.officers[existing] == officer_id:
-				if existing == "vice": info.officers[existing] = ""
-				else: info.officers.erase(existing)
+	clear_officer_appointments(officer_id)
 	var data: Dictionary = _yard_fittings.get(vessel_id, {})
 	var officers: Dictionary = data.get("officers", {})
 	if officer_id.is_empty() and post != "vice":
@@ -5464,6 +5658,19 @@ func assign_crew_officer(vessel_id: String, post: String, officer_id: String) ->
 	data.officers = officers
 	_yard_fittings[vessel_id] = data
 	return true
+
+
+func clear_officer_appointments(officer_id: String) -> void:
+	if officer_id.is_empty():
+		return
+	for info: Dictionary in _yard_fittings.values():
+		var officers: Dictionary = info.get("officers", {})
+		for post: String in officers.keys():
+			if officers[post] == officer_id:
+				if post == "vice":
+					officers[post] = ""
+				else:
+					officers.erase(post)
 
 
 static func _restore_yard_fittings(raw: Variant) -> Variant:
@@ -5994,6 +6201,7 @@ func contact_fleet(id: String, position: Vector2, course:=8, fraction:=0.0, defe
 
 
 func apply_campaign_ship_damage(settlement: Dictionary) -> void:
+	notes.battle(settlement)
 	var awards: Array = settlement.get("attack_awards", []).duplicate()
 	var bonus := int(settlement.get("settlement_experience",0))
 	if bonus>0: awards.append(bonus)
@@ -6264,6 +6472,7 @@ func to_save() -> Dictionary:
 		"naval": naval.save_state() if naval != null else {},
 		"fleet_battle": fleet_battle.save_state() if fleet_battle != null else {},
 		"fleet_contacts": fleet_contacts.save_state(), "fleet_defeated": fleet_defeated,
+		"battle_sequence": battle_sequence,
 		"recruit_roster": recruit_roster.save_state(),
 		"voyage_experience": voyage_experience.save_state(),
 		"pending_forecast":pending_forecast, "sailing_weather": sailing_weather.save_state(), "sea_health": sea_health.save_state(), "shore_camp": [camp_cell.x, camp_cell.y, camp_spring],
@@ -6274,7 +6483,7 @@ func to_save() -> Dictionary:
 		"fleet_prizes": fleet_prizes.duplicate(true), "moored_ships": moored_ships.duplicate(true),
 		"fleet_hull": _fleet_hull, "fleet_ammo": _fleet_ammo,
 		"fleet_class": _fleet_class, "fleet_guns": _fleet_guns,
-		"merchant_board":merchant_board.state.duplicate(true),
+		"merchant_board":merchant_board.save_state(),
 		"merchant_realm":merchant_realm.state.duplicate(true),
 		"canals":canal_projects.save_state(),
 		"regional_mode":regional_mode, "regional_hunt_paid":_regional_hunt_paid, "fleet_yard_contracts": _fleet_yard.save_campaign_contracts(),
@@ -6300,6 +6509,7 @@ func to_save() -> Dictionary:
 		"seville_tick": seville_tick, "seville_slot": seville_slot,
 		"visit_sequence": _visit_sequence, "active_visit": _save_facility_visit(), "daily_visits": daily_visits.duplicate(),
 		"bank_hundreds": _bank_hundreds, "bank_coins": _bank_coins, "bank_elapsed_days": _bank_elapsed_days}
+	if notes.active():result.pilot=notes.save()
 	if _facility_word>=0:result.facility_word=_facility_word
 	if isthmus.hired():result.isthmus=isthmus.receipt.duplicate(true)
 	if not trade_convoys.vessel_ids().is_empty():
@@ -6323,6 +6533,8 @@ func restore(data: Dictionary) -> bool:
 	if not confirm_sail is bool: return false
 	var paid_visit: Variant = data.get("paid_visit", "")
 	if paid_visit not in ["", "partner", "host"]: return false
+	var pilot=preload("res://pilot_notes.gd").new()
+	if not pilot.read(data.get("pilot",{})):return false
 	var saved_captain: Variant = data.get("captain_id", "joao")
 	if saved_captain not in ["ming","urano","joao", "ernst","pietro","catalina","otto","ali"]: return false
 	var next_recruits := RecruitRoster.new()
@@ -6395,7 +6607,7 @@ func restore(data: Dictionary) -> bool:
 		if not data.has("otto") or data.get("ship") != (next_otto.stage >= Otto.PIER) or data.get("commissioned") != (next_otto.stage >= Otto.YARD): return false
 	elif next_otto.stage != Otto.AUDIENCE or not next_otto.scene.is_empty() or next_otto.battle != null:
 		return false
-	var next_chart := Cartography.new()
+	var next_chart := Cartography.new(saved_captain in East.IDS)
 	if not next_chart.restore(data.get("chart", {})): return false
 	var next_campaign := Catalina.new()
 	if data.has("campaign") and not next_campaign.restore(data.campaign):return false
@@ -6535,7 +6747,10 @@ func restore(data: Dictionary) -> bool:
 	var fittings: Variant = _restore_yard_fittings(data.get("fleet_yard_fittings", {}))
 	if fittings == null: return false
 	for ship_fittings:Dictionary in fittings.values():
-		if East.NAVIGATOR.id in ship_fittings.get("officers",{}).values() and (saved_captain!="ming" or next_east.step<11):
+		var assigned: Array = ship_fittings.get("officers", {}).values()
+		if East.MEIHUA.id in assigned and (not data.ship or not next_east.meihua_aboard(saved_captain)):
+			return false
+		if East.NAVIGATOR.id in assigned and (saved_captain!="ming" or next_east.step<11):
 			return false
 	var saved_fleet_spec := _with_flagship_layout(FleetYard.flagship(saved_fleet_class, saved_captain), fittings)
 	var hold_max := int(saved_fleet_spec.get("hold",HOLD_SPACE))
@@ -6625,7 +6840,11 @@ func restore(data: Dictionary) -> bool:
 		next_diplomacy.adjust_merchant_standing(nation,int(next_board.state.overseas_standing[flag])-Diplomacy.INITIAL_STANDING)
 	next_board.state.overseas_standing.clear()
 	var realm_issuer:=int(next_diplomacy.allegiance if next_diplomacy.allegiance>=0 else CAPTAIN_NATIONS.get(saved_captain,0))
-	if not MerchantRealm.Fronts.valid(next_realm.state.contract,next_board,realm_issuer):return false
+	if saved_captain == "urano" and next_east.step >= 6 and next_diplomacy.allegiance < 0:
+		realm_issuer = Court.STATELESS
+		if not MerchantRealm.Fronts.valid(next_realm.state.contract,next_board,realm_issuer):
+			if not MerchantRealm.Fronts.valid(next_realm.state.contract,next_board,Court.JAPAN): return false
+	elif not MerchantRealm.Fronts.valid(next_realm.state.contract,next_board,realm_issuer): return false
 	if next_realm.state.charter_day>=0 and (not next_board.active() or next_realm.state.charter_day<next_board.state.start):return false
 	if next_board.state.jobs.any(func(j):return j.has("carrier")) and next_realm.state.charter_day<0:return false
 	if next_board.state.hires.size()+next_recruits.count()>RecruitRoster.MAX_OFFICERS:return false
@@ -6671,6 +6890,9 @@ func restore(data: Dictionary) -> bool:
 		if int(TOWN_IDS.get(str(data.location).trim_suffix("_room"),-1))>=130:return false
 		if int(next_guild_jobs.job.get("board",-1))>=130:return false
 	if not ledger.restore_state(saved_discoveries,next_layout.get("active",PackedByteArray())): return false
+	if pilot.destination_site>=0:
+		var place:Dictionary=ledger.village_data(pilot.destination_site)
+		if place.is_empty() or ledger.site_locked(place) or not ledger.has_sighted(pilot.destination_site):return false
 	if next_court.commission.has("finding_id") and not ledger.has_finding(int(next_court.commission.finding_id)): return false
 	if ledger.village_id >= 0 and (data.location != "sea" or saved_loss or saved_stowaway >= 0): return false
 	var attr: Array = SHORE_RECORDS.data[saved_captain].attributes
@@ -6743,6 +6965,10 @@ func restore(data: Dictionary) -> bool:
 	if next_pursuit.stage == 15 and data.location != "sea": return false
 	var next_massawa := Massawa.new()
 	if data.has("massawa") and not next_massawa.restore(data.massawa): return false
+	# Old saves retain Massawa's completed waves, but no counter for optional fights.
+	var previous_waves := next_massawa.battles_completed if saved_captain == "joao" else 0
+	var saved_battle_sequence: Variant = data.get("battle_sequence", previous_waves)
+	if not _whole_number(saved_battle_sequence, CalendarState.MAX_SEQUENCE): return false
 	if next_pursuit.stage != 14 and (next_massawa.stage != Massawa.AL_REQUEST or not next_massawa.scene.is_empty()): return false
 	if next_massawa.is_sea_scene() and (data.location != "sea" or ledger.village_id >= 0 or saved_stowaway >= 0 or saved_loss): return false
 	if not next_massawa.is_sea_scene() and data.location == "sea" and not next_massawa.scene.is_empty(): return false
@@ -6810,10 +7036,13 @@ func restore(data: Dictionary) -> bool:
 	if saved_fleet_hull == 0 and not (saved_fleet_defeat or storm_loss): return false
 	if not data.ship and (saved_fleet_hull != -1 or saved_earned_fame != 0): return false
 	if not next_board.state.engagement.is_empty():
-		var issuer := int(next_diplomacy.allegiance if next_diplomacy.allegiance >= 0 else CAPTAIN_NATIONS.get(saved_captain,0))
+		var issuer := realm_issuer
 		var pirate: bool = next_diplomacy.pirate_flag or (saved_captain=="catalina" and next_diplomacy.allegiance<0)
-		var licensed: bool = not pirate and Outfitter.permit(issuer,false).get("name","") in items
-		if not next_contacts.active_id().is_empty() or not Raids.matches(next_board,stored_fleet,next_realm,next_diplomacy,issuer,licensed): return false
+		var licensed: bool = Court._nation_valid(issuer) and not pirate and Outfitter.permit(issuer,false).get("name","") in items
+		var saved_fleet_flag := Diplomacy.PIRATE_FLAG if next_diplomacy.pirate_flag or (
+			saved_captain == "catalina" and data.ship and next_diplomacy.allegiance < 0) else issuer
+		if not next_contacts.active_id().is_empty() or not Raids.matches(next_board, stored_fleet, next_realm, next_diplomacy, issuer, licensed, saved_fleet_flag):
+			return false
 	elif stored_fleet.is_empty() != next_contacts.active_id().is_empty(): return false
 	var next_fleet: NavalBattle
 	var prizes: Array[Dictionary] = []
@@ -6873,6 +7102,18 @@ func restore(data: Dictionary) -> bool:
 		if not next_fleet.restore_state(stored_fleet) or stored_fleet.get("settlement_claimed", false): return false
 		var fleet_state := next_fleet.snapshot()
 		if not fleet_state.fleet_mode or int(fleet_state.player.crew) > int(saved_sailors): return false
+		if int(fleet_state.get("battlefield", {}).get("allied_count", 0)) > 0:
+			var owned: Array[String] = []
+			for ship: Dictionary in prizes:
+				if int(ship.get("staff", 0)) > 0:
+					owned.append(ship.id)
+			# The reserve squadron is carried only by the tactical save.
+			var enlisted: Array[String] = []
+			for vessel: Dictionary in fleet_state.player_fleet.slice(1):
+				if not vessel.get("allied", false):
+					enlisted.append(vessel.id)
+			if fleet_state.player.id != "flagship" or enlisted != owned:
+				return false
 	var next_battle: NavalBattle
 	if next_finale.is_battle() and next_finale.encounter_group == -1:
 		next_battle = _martinez_battle(int(saved_sailors), str(weapon), int(Outfitter.identify(armor).get("detail", 0)))
@@ -6884,6 +7125,7 @@ func restore(data: Dictionary) -> bool:
 	naval = next_battle
 	fleet_battle = next_fleet
 	fleet_contacts = next_contacts
+	battle_sequence = int(saved_battle_sequence)
 	recruit_roster = next_recruits
 	trade_convoys = next_trade_convoys
 	voyage_experience = next_experience
@@ -6918,6 +7160,7 @@ func restore(data: Dictionary) -> bool:
 	last_receipt = ""
 	_earned_piracy_fame = int(saved_earned_fame)
 	captain_id = str(saved_captain)
+	notes=pilot
 	east = next_east
 	isthmus=next_crossing
 	ming_treasure_delivered = next_treasure_delivery
@@ -7028,6 +7271,10 @@ func restore(data: Dictionary) -> bool:
 		_choosing_fortune_partner = not fortune_partners().is_empty()
 	elif paid_visit == "host" and _open_facility_slot() == 1 and not local_host().is_empty():
 		_host_conversation_port = current_port_id()
+	if japan_warrant() and (diplomacy.allegiance == Court.JAPAN or court.invitation == Court.JAPAN or court.commission.get("nation",-1) == Court.JAPAN or diplomacy.requested_asylum == Court.JAPAN):
+		leave_japanese_service()
+	elif stateless():
+		MerchantRealm.Fronts.refresh(self,_bank_elapsed_days)
 	return true
 
 

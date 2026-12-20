@@ -494,7 +494,7 @@ func _cannon(ship: Dictionary, target: Dictionary) -> Dictionary:
 	var before := _jp_unit(target)
 	var after := before.duplicate()
 	var lead: Dictionary=_vessels[_player_ids[0]]
-	var protected: bool = _round<=3 and target.side==PLAYER and lead.model_id=="variant_it_2" and _active(lead)
+	var protected: bool = _round<=3 and target.side==PLAYER and lead.get("model_id","")=="variant_it_2" and _active(lead)
 	var wear := damage.fire(_jp_unit(ship),after,distance,protected)
 	_rng=damage.state
 	var casualties := int(target.crew)-int(after.crew)
@@ -528,7 +528,7 @@ func _board(ship: Dictionary, target: Dictionary) -> Dictionary:
 	var a := _jp_unit(ship)
 	var b := _jp_unit(target)
 	var lead: Dictionary=_vessels[_player_ids[0]]
-	var guarded:bool=lead.model_id=="golden_horn" and _active(lead)
+	var guarded:bool=lead.get("model_id","")=="golden_horn" and _active(lead)
 	damage.board(a,b,guarded and ship.side==PLAYER,guarded and target.side==PLAYER)
 	_rng=damage.state
 	var enemy_losses := int(target.crew)-int(b.crew)
@@ -761,7 +761,7 @@ func _order(ship: Dictionary) -> void:
 	if pick[0]==0: return
 	if pick[0]==1: _advance_presentation(Damage.SALVO_START)
 	if _ai_attack(ship,rivals[pick[1]]) and _duel==null:
-		_advance_presentation(Damage.SALVO_END if pick[0]==1 else Damage.BOARD_END)
+		_advance_presentation(Damage.salvo_end(ship.cell,rivals[pick[1]].cell) if pick[0]==1 else Damage.BOARD_END)
 
 
 func _custom_order(ship: Dictionary) -> void:

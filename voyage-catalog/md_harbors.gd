@@ -3,6 +3,13 @@ extends RefCounted
 const SANTA_BARBARA := 122
 const SANTA_TOWN := "port_122"
 
+# Historical berth coordinates from before the port corrections. Keep
+# both the player's plotted destination and docked AI on the same chart.
+const PREVIOUS_BERTHS := {
+	2: [354, 344], 26: [146, 384], 57: [72, 402],
+	58: [72, 438], 59: [164, 597], 60: [74, 546],
+}
+
 static var HARBORS := preload("res://overseas_registry.gd").harbors
 
 # Story saves can reference any town with a street scene, including the

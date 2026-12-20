@@ -177,7 +177,7 @@ func _test_battle(opening: OpeningView) -> void:
 
 	var moves := battle.actions().filter(func(order: Dictionary) -> bool: return order.has("cell"))
 	var direction := view.find_child(str(moves[0].id), true, false) as Button
-	_check(direction != null and not direction.is_visible_in_tree(), "direction buttons are hidden at the command root")
+	_check(direction == null and view.is_cursor_active(), "the battle opens with the chart cursor and no directional move buttons")
 	var destination := _chart_point(view, moves[0].cell)
 	var root_image := await _readback("tactical command root")
 	if root_image != null:
@@ -185,12 +185,12 @@ func _test_battle(opening: OpeningView) -> void:
 		_check(_count_color(root_image, blue_sample, MD_BLUE, 0.01) > 3500
 			and _count_color(root_image, blue_sample, Color("#075bc3"), 0.05) > 150,
 			"GPU board has MD blue water and crisp wave texture")
-		_check(_count_color(root_image, _around(destination, 3), BattleView.CHART_BRASS, 0.035) == 0,
-			"root water has no movement marker at a legal destination")
+		_check(_count_color(root_image, _around(destination, 3), BattleView.CHART_BRASS, 0.035) > 4,
+			"the opening chart marks legal movement destinations")
 		_check(_fleet_badges(root_image, view, battle.snapshot().player_fleet)
 			and _fleet_badges(root_image, view, battle.snapshot().enemy_fleet), "all visible hulls carry numbered badges")
-	_click(destination)
-	_check(actions.is_empty() and battle.save_state() == initial, "root ocean click cannot spend a move")
+	_click(_chart_point(view, battle.snapshot().player.cell))
+	_check(actions.is_empty() and battle.save_state() == initial, "selecting the active hull does not spend a move")
 	if _press(view, "AttackTab"):
 		await _settle()
 		var fire := view.find_child("fire", true, false) as Button
@@ -200,7 +200,7 @@ func _test_battle(opening: OpeningView) -> void:
 			"Attack shows its out-of-range orders and withholds an ineligible duel")
 	if _press(view, "MoveTab"):
 		await _settle()
-		_check(view._moves_visible() and direction != null and direction.is_visible_in_tree(), "Move opens legal direction buttons")
+		_check(view._moves_visible() and view._map.has_focus(), "Move returns focus to the chart cursor")
 		var move_image := await _readback("Move category")
 		if move_image != null:
 			var gold := true
@@ -218,8 +218,9 @@ func _test_battle(opening: OpeningView) -> void:
 		_check(actions == [moves[0].id] and battle.snapshot().player.cell == moves[0].cell
 			and battle.snapshot().choose_heading, "live board click dispatches the original move and opens heading selection")
 		view = opening.find_child("FleetBattle", true, false) as BattleView
-		_check(is_instance_valid(view) and view.find_child("head_move_north", true, false) is Button, "the Move category preserves the heading step")
-		if _press(view, "head_move_north"):
+		if _check(is_instance_valid(view) and view.is_cursor_active(), "the chart cursor preserves the heading step"):
+			var north := Battle.Tactics.step(battle.snapshot().player.cell, 0)
+			_click(_chart_point(view, north))
 			await _settle()
 			view = opening.find_child("FleetBattle", true, false) as BattleView
 			_check(battle.snapshot().turn == 2 and _label_text(view, "BattleClock") == "16:00", "a completed maneuver advances the clock by half an hour")
@@ -321,9 +322,9 @@ func _test_attack_and_tactics(opening: OpeningView, profile: Dictionary) -> void
 	if _press(view, "MoveTab"):
 		await _settle()
 		var moves := battle.actions().filter(func(order: Dictionary) -> bool: return order.has("cell"))
-		if _press(view, str(moves[0].id)):
-			await _settle()
-			_check(battle.snapshot().player.cell == moves[0].cell, "a direction button dispatches the same move as the board")
+		_click(_chart_point(view, moves[0].cell))
+		await _settle()
+		_check(battle.snapshot().player.cell == moves[0].cell, "the edge-of-board chart selects a legal move")
 	battle = Battle.new(profile)
 	view = await _mount_battle(opening, battle)
 	if _press(view, "TacticsTab"):

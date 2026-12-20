@@ -174,8 +174,12 @@ func pepper_leg()->bool:
 		# E11 is rolled on arrival, independently of E20. A missed
 		# invitation needs another passage, not a night in the inn.
 		var attended:bool=await wedding()
-		if not attended and "--revisit-goa" in mail_args:
-			note("GOA first arrival had no invitation")
+		# Short letters are only rolled on eligible arrivals. A different
+		# port can claim the inbox for a month. Keep those trips and all
+		# expenses, and stop if the invitation never arrives.
+		for attempt in 16:
+			if attended or "--revisit-goa" not in mail_args:break
+			note("GOA no invitation, round trip %d, occupied %s"%[attempt+1,g.merchant_board.state.world.voyage.pending])
 			var to_malacca:bool=await super.prepare_target(86,26)
 			if not to_malacca:return failure("cannot leave Goa")
 			note("GOA turn back now")
@@ -190,11 +194,41 @@ func prepare_target(dest:int,keep:=0)->bool:
 	# The rescue now starts at the anchorage. Read any local invitation
 	# once the battle is over, before leaving its port of issue.
 	if host.game.current_port_id()==86 and not await read_dock_mail():return false
+	# Optional route variation. The Cochin letter needs regional storm damage.
+	# Actually visit the inn and wait before this leg, never force weather.
+	if dest==82 and host.game.current_port_id()==86 and host.game.east.step==6 and mail_args.has("--lost-ship"):
+		for arg in mail_args:
+			if not arg.begins_with("--malacca-nights="):continue
+			var count := clampi(int(arg.get_slice("=",1)),0,30)
+			note("MALACCA lodging "+str(count))
+			for n in count:
+				if not await stay_overnight():return false
+	if dest==68 and host.game.current_port_id()==85 and mail_args.has("--lost-ship") and not mail_args.has("--grain") and not handled.has("E03_first"):
+		if not await revisit_cochin(): return false
 	if dest==68 and host.game.current_port_id()==85 and "--grain" in OS.get_cmdline_user_args() and not grain_done:
 		if not await grain_leg():return false
 	if dest==95 and host.game.current_port_id()==86 and "--pepper-haul" in OS.get_cmdline_user_args() and not pepper_done:
 		if not await pepper_leg():return false
 	return await super.prepare_target(dest,keep)
+
+# Malacca may issue E05 before the first arrival at Cochin. Return from
+# Goa when a new long-form event is allowed. Never write weather or mail.
+func revisit_cochin()->bool:
+	var g=host.game
+	var book:Dictionary=g.merchant_board.state.world.voyage
+	note("COCHIN "+str([book.facts.get("storm",0),book.facts.get("storm_region",0),book.last_long]))
+	for day in 31:
+		if g._bank_elapsed_days-int(book.last_long)>=30:break
+		if not await stay_overnight():return false
+	# A ready reply takes priority over starting a new correspondence.
+	if not await read_dock_mail():return false
+	if not await super.prepare_target(82,24):return false
+	if not handled.has("E03_first") and handled.has("E05_reply"):
+		if not await super.prepare_target(92,24) or not await super.prepare_target(82,24):return false
+	if not handled.has("E03_first"):return failure("no Cochin invitation "+str(book.facts))
+	if not await super.prepare_target(85,24):return false
+	return true
+
 
 # One more silver run before calling at Sakai. A sale in a second
 # voyage is required. Two partial sales on the same trip must not count.
@@ -218,7 +252,6 @@ func verify_mail()->bool:
 	elif mail_args.has("--silver"):
 		required.assign(["E01_first","E01_reply"])
 	elif mail_args.has("--lost-ship") and not mail_args.has("--grain"):
-		# This sailing order reaches Cochin before the grain request.
 		# Require both halves of the missing ship event, never an arbitrary letter.
 		required.assign(["E03_first","E03_reply"])
 	else:

@@ -28,8 +28,20 @@ func street(slot:int)->bool:
 	var route:Array=u._compute_bfs_path(entry.approach_cell)
 	if route.is_empty():return failure("no path")
 	note("WALK "+str(u.player_cell())+" to "+str(entry.approach_cell)+" "+entry.title)
-	for p in route:
-		var cell:Vector2i=u._cell_at(p)
+	# Pedestrians reserve both ends of their current stride. Walk a real
+	# detour or wait for the street to clear, without moving any NPC.
+	var retries := 0
+	while u.player_cell() != entry.approach_cell:
+		if route.is_empty() or u._pedestrian_occupies(u._cell_at(route[0])):
+			retries += 1
+			if retries > 120:
+				return failure("street blocked "+str([u.player_cell(),entry.approach_cell]))
+			route = u._compute_bfs_path(entry.approach_cell, true)
+			if route.is_empty():
+				await settle(12)
+				if not is_instance_valid(u) or not pad._walking(): return failure("left street while waiting")
+				continue
+		var cell:Vector2i=u._cell_at(route.pop_front())
 		var d:Vector2i=cell-u.player_cell()
 		if d==Vector2i.ZERO:continue
 		if not d in DIR_KEYS or not pad._walking():return failure("unexpected step "+str(d))
@@ -37,6 +49,9 @@ func street(slot:int)->bool:
 		direction(d,true)
 		await process_frame
 		direction(d,false)
+		if u.player_cell()!=cell and not u._pad_goal.is_finite() and u._pedestrian_occupies(cell):
+			route.clear()
+			continue
 		# A step takes longer than 14 frames at 120 Hz. Stop on arrival.
 		for i in 60:
 			if not is_instance_valid(u) or not u.is_visible_in_tree():return failure("door too soon "+str(d))

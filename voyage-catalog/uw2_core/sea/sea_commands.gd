@@ -35,7 +35,7 @@ static func lookout(state: State) -> Dictionary:
 			var known: bool = village_entry.get("sighted", false) if kind == "village" else id in state.discoveries.get("known_ports", [])
 			var contact := {"id": id, "kind": kind, "name": site.name, "position": [int(site.x), int(site.y)], "known": known}
 			visible.append(contact.merged(Voyage.location_report(origin, target)))
-	var flag := _player_flag(state)
+	var flag := state.fleet_flag()
 	for fleet: Dictionary in state.ai_fleets.values():
 		if fleet.mode == "at_sea" and fleet.nation != flag and _in_sight(origin, Voyage.point(fleet.position), reach):
 			visible.append(_fleet_observation(state, fleet, origin))
@@ -363,14 +363,10 @@ static func _fleet_intent(fleet: Dictionary) -> String:
 	return "patrol" if int(fleet.slot) % 10 < 5 else "trade"
 
 
-static func _player_flag(state: State) -> int:
-	return State.NEUTRAL if state.flags.get("pirate_colors", false) else state.nation_id
-
-
 static func fleet_attitude(state: State, fleet: Dictionary) -> String:
 	if fleet.nation == State.NEUTRAL:
 		return "pirate"
-	var relation := int(state.relations[_player_flag(state)][fleet.nation])
+	var relation := state.flag_relation(state.fleet_flag(), int(fleet.nation))
 	if relation >= 60:
 		return "friendly"
 	return "hostile" if relation <= 40 else "neutral"

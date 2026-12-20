@@ -48,8 +48,12 @@ func run():
 					g.seville_tick=20
 					assert(not g.east.ready(g))
 					assert(g.act("door_"+str(int(s.slot))),"enter "+s.hint)
-				assert(g.east.ready(g),"event "+str(g.east.step)+" "+g.location)
+				if s.get("battle", "") == "ming1":
+					g.balance=Game.East.MING_FIRST_BATTLE_GOLD
+					assert(g.east.finish_muster(g))
 				g=checkpoint(g,id+"/"+str(g.east.step))
+				if s.get("battle","")=="ming1":assert(g.east.begin_escort(g))
+				assert(g.east.ready(g),"event "+str(g.east.step)+" "+g.location)
 				if g.east.bonds.pending(g):
 					var episode:Dictionary=g.east.bonds.scene_data(g)
 					var personal:=Stage.new()

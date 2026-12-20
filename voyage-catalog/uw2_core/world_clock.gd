@@ -66,14 +66,14 @@ static func begin_facility_visit(state: State, port_id: int, slot: int, forced_c
 		return {"ok": false, "code": "visit_active", "ticks": 0}
 	if forced_cost != -1 and (forced_cost < 1 or forced_cost > 3):
 		return {"ok": false, "code": "invalid_cost", "ticks": 0}
-	if state.port_id != port_id or port_id < 0 or port_id >= Catalog.HARBOR_COUNT or slot < 0 or slot > 11:
+	if state.port_id != port_id or not Catalog.facility_port_valid(port_id, slot) or slot < 0 or slot > 11:
 		return {"ok": false, "code": "invalid_facility", "ticks": 0}
 	if state.visit_sequence == State.MAX_SEQUENCE:
 		return {"ok": false, "code": "visit_limit", "ticks": 0}
 	var approach := Catalog.door_approach(port_id, slot)
 	if approach.is_empty() and not (port_id >= Catalog.PORT_COUNT and slot == 3):
 		return {"ok": false, "code": "missing_door", "ticks": 0}
-	if slot in Catalog.HARBORS.data[port_id].get("exterior_doors", []):
+	if slot in Catalog.facility_harbor(port_id).get("exterior_doors", []):
 		return {"ok": false, "code": "exterior_only", "ticks": 0}
 	if not Catalog.Seville.is_open(slot, state.tick):
 		return {"ok": false, "code": "closed", "ticks": 0}

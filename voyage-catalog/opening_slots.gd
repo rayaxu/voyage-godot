@@ -1,6 +1,6 @@
 extends RefCounted
 
-const MAX_SAVE_BYTES := 262144
+const MAX_SAVE_BYTES := 1048576
 const East = preload("res://east_voyages.gd")
 # JSON numbers are read as doubles. Keep every generation exactly representable.
 const MAX_SEQUENCE := 9007199254740991

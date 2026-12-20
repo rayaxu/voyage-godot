@@ -125,12 +125,18 @@ func sync_from_legacy(game: Opening, sea_node: SeaMap = null) -> LiveWorld:
 	state.fame = game._court_fame()
 	state.rank = game._court_rank()
 	state.flags = live.world.flags.duplicate(true)
+	state.flags.battle_sequence = game.battle_sequence
 	var names := game._dialogue_player()
-	state.flags.merge({"pirate_colors": game.fleet_flag() == World.NEUTRAL, "departed": game._departed,
+	state.flags.merge({"pirate_colors": state.nation_id != World.Court.STATELESS and game.fleet_flag() == World.NEUTRAL,
+		"japan_warrant": game.japan_warrant(), "fleet_home_port": _legacy_home_port(game),
+		"departed": game._departed,
 		"player_name": names[0], "player_surname": names[1],
 		"opening_provisioned": game._ship, "cartography_trained": game.chart.trained,
 		"cartography_contract_port": game.chart.client, "equipped_weapon": Voyage.item_id(game.equipped_weapon),
 		"equipped_armor": Voyage.item_id(game.equipped_armor)}, true)
+	if state.stateless():
+		state.flags.erase("royal_invitation")
+		state.flags.erase("royal_commission")
 	if game.fleet_defeated and not state.flags.has("combat_defeat"):
 		state.flags.combat_defeat = "fleet_defeated"
 	state.rng = live.world.rng.duplicate()
@@ -281,12 +287,26 @@ static func _read_reformed_commanders(game: Opening, state: World) -> void:
 				"ai_fleet_id": fleet.id, "port": -1}, true))
 
 
+static func _legacy_home_port(game: Opening) -> int:
+	if game.stateless():
+		return -1
+	var capital: Variant = Opening.Court.CAPITALS.find_key(game.country_id)
+	if game.diplomacy.allegiance >= 0:
+		return int(capital) if capital != null else -1
+	return int(NewGame.STARTS.get(game.captain_id, {}).get("port", capital if capital != null else -1))
+
+
 static func _read_sea(game: Opening, state: World, live: LiveSession) -> void:
 	var sea := Voyage.voyage_data(state, true)
 	var helm: SeaMap = live.sea_node.get_ref() if live.sea_node != null else null
-	var default_home := int(Opening.Court.CAPITALS.find_key(game.country_id))
-	var home: int = NewGame.STARTS.get(state.captain_id,{}).get("port",default_home)
-	var at := Opening.Harbors.berth(home if state.port_id == -1 else state.port_id)
+	var departure := int(game.merchant_realm.state.departure)
+	var return_port := int(game.merchant_realm.state.get("return_port", -1))
+	var anchor := state.port_id
+	if anchor < 0:
+		anchor = int(state.flags.fleet_home_port)
+	if anchor < 0:
+		anchor = departure if departure >= 0 else return_port
+	var at := Opening.Harbors.berth(anchor) if anchor >= 0 else SeaMap.SPAWN
 	if state.port_id == -1:
 		if helm != null:
 			live.position = helm.ship_position()
@@ -300,8 +320,8 @@ static func _read_sea(game: Opening, state: World, live: LiveSession) -> void:
 		sea.sail_level = Voyage.ANCHORED
 	_set_position(state, at)
 	sea.days_at_sea = maxi(1, game._sea_days - game._departure_day + 1)
-	sea.departure_port=int(game.merchant_realm.state.departure)
-	sea.return_port=int(game.merchant_realm.state.get("return_port",-1))
+	sea.departure_port = departure
+	sea.return_port = return_port
 	var health: Dictionary = sea.get("health", {})
 	health.merge(game.sea_health.save_state(), true)
 	sea.health = health
@@ -412,11 +432,18 @@ func sync_back_to_legacy(game: Opening, state: World) -> bool:
 			or source.get("weather_id") != game.sailing_weather.get_instance_id() or source.get("save") != game.to_save():
 		return false
 	var before: Dictionary = source.save
+	var next_battle: Variant = state.flags.get("battle_sequence", 0)
+	if not Catalog.integer(next_battle, game.battle_sequence, World.MAX_SEQUENCE):
+		return false
 	var days := state.elapsed_days - game._bank_elapsed_days
 	var ticks := days * World.TICKS_PER_DAY + state.tick - game.seville_tick
 	var validation := state.to_dict()
 	if state.captain_id != game.captain_id or state.port_id != source.port_id or ticks < 0 \
 			or not World._valid_header(validation) or not World._valid_people(validation) or not World._valid_ai(validation):
+		return false
+	var changed_nation := _changed_nationality(game, state)
+	if (changed_nation < -1 or state.relations.size() != before.diplomacy.relations.size()
+			or state.nations.size() != game.diplomacy._standing.size()):
 		return false
 	var admiral := Voyage.admiral(state)
 	if not Catalog.integer(admiral.get("navigation_xp"), 0, 65535) or not Catalog.integer(admiral.get("combat_xp"), 0, 65535):
@@ -473,7 +500,17 @@ func sync_back_to_legacy(game: Opening, state: World) -> bool:
 		var delta := int(economy.standing[nation])-int(before.diplomacy.standing[nation])
 		if delta != 0:
 			game.diplomacy.adjust_merchant_standing(nation,delta)
-	if bool(state.flags.get("pirate_colors", false)) != (game.fleet_flag() == World.NEUTRAL):
+	if changed_nation >= 0:
+		# The detached court has already applied both standings adjustments.
+		game.diplomacy.allegiance = changed_nation
+		game.diplomacy.pirate_flag = false
+		game.diplomacy.cancel_asylum()
+		game.diplomacy._royal_gold[changed_nation] = 0
+		game.diplomacy._royal_ship_stock[changed_nation] = 0
+		game.diplomacy._royal_ship_models[changed_nation] = 0
+		game.court.invitation = -1
+		Opening.MerchantRealm.Fronts.refresh(game, game._bank_elapsed_days)
+	elif bool(state.flags.get("pirate_colors", false)) != (game.fleet_flag() == World.NEUTRAL):
 		game.diplomacy.pirate_flag = bool(state.flags.pirate_colors)
 	if state.rank != game._court_rank():
 		game.court.rank = state.rank
@@ -510,6 +547,7 @@ func sync_back_to_legacy(game: Opening, state: World) -> bool:
 	live.world.pending_encounter = state.pending_encounter.duplicate(true)
 	live.world.discoveries = state.discoveries.duplicate(true)
 	live.world.flags = state.flags.duplicate(true)
+	game.battle_sequence = int(next_battle)
 	live.world.last_payroll = state.last_payroll.duplicate(true)
 	live.world.next_ship_id = state.next_ship_id
 	if state.has_active_visit() and not live.visit_key.is_empty() and state.facility_visit.visit_id == live.visit_key[0]:
@@ -525,6 +563,23 @@ func sync_back_to_legacy(game: Opening, state: World) -> bool:
 		if not coast.is_empty() or Voyage.sail_level(state) != int(source.sea.get("sail_level", Voyage.FULL_SAIL)):
 			helm.sail_level = Voyage.sail_level(state)
 	return true
+
+
+static func _changed_nationality(game: Opening, state: World) -> int:
+	var visit := state.facility_visit
+	var adopted := int(visit.context.get("nationality_changed", -1)) if visit != null else -1
+	var changed := state.nation_id != game.country_id
+	var reclaimed := adopted >= 0 and game.fleet_flag() == World.NEUTRAL and state.fleet_flag() == adopted
+	if not changed and not reclaimed:
+		return -1
+	if not World.Court._nation_valid(adopted) or adopted != state.nation_id or state.fleet_flag() != adopted:
+		return -2
+	if (not state.at_facility(state.port_id, Catalog.palace_slot(state.port_id))
+			or game._court_issuer() != adopted or int(state.flags.get("fleet_home_port", -1)) != state.port_id):
+		return -2
+	if not game._court_can_request_asylum(adopted):
+		return -2
+	return adopted
 
 
 static func _legacy_inventory(state: World) -> Array[String]:

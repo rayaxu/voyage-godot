@@ -16,7 +16,7 @@ window/stretch/aspect="expand"
 
 [gui]
 
-theme/custom_font="res://fonts/NotoSansSC.ttf"
+theme/custom_font="res://fonts/md_numbers.tres"
 
 [rendering]
 

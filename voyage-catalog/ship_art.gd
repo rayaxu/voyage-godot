@@ -31,6 +31,14 @@ static func plate(model: String) -> Texture2D:
 	return texture
 
 
+# Original plates include the waterline and the waves at their actual
+# palette index. Regional vessels keep their own illustrations.
+static func register_plate(model: String, yard := false) -> Texture2D:
+	if model in MODELS:
+		return preload("res://md_counter_tiles.gd").texture(("ship_" if yard else "fleet_") + model)
+	return plate(model)
+
+
 static func plate_at(index: int) -> Texture2D:
 	if index < 0 or index >= MODELS.size():
 		return null

@@ -238,8 +238,11 @@ func _md_fleets(targets: Array,direct: String) -> void:
 		text.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
 		text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		_body.add_child(text)
-		if "engage_battle" in row.actions:
-			_command(_body,"AttackFleet","确认攻击商船","merchant_attack",payload,true)
+		if row.get("rescue",false):
+			if "rescue" in row.actions:_command(_body,"RescueFleet","派艇救援","merchant_rescue",payload,true)
+			else:_body.add_child(_label("请靠近至 2.5 格内接应。",15))
+		elif "engage_battle" in row.actions:
+			_command(_body,"AttackFleet","确认接战" if row.get("living",false) else "确认攻击商船","merchant_attack",payload,true)
 		elif not row.warning.contains("已交战"):_body.add_child(_label("须靠近至 2.5 格内才能接战。",15))
 		return
 	_body.add_child(_label("%s　%s　%d 艘"%[_direction(row.get("direction")),_distance(row),row.get("ship_count",0)],16))
@@ -350,6 +353,21 @@ func _build() -> void:
 	_receipt = _label("", 14, InteriorSkin.COL_SEPIA)
 	_receipt.name = "SeaCommandReceipt"
 	content.add_child(_receipt)
+
+
+func turn_page(step: int) -> bool:
+	# A shoulder press only browses the current panel. Never dispatch
+	# an order, open a separate assignment drawer or close the chart.
+	var pages := PAGES.keys().filter(func(id): return id != "close" and not roster_actions.has(id))
+	if _page not in pages: return false
+	_select_page(pages[posmod(pages.find(_page)+step,pages.size())])
+	if classic:
+		var target := _body.find_child("FleetTarget",true,false) as Button
+		if is_instance_valid(target) and not target.disabled: target.grab_focus()
+		else: _md_close.grab_focus()
+	else:
+		_tiles[_page].grab_focus()
+	return true
 
 
 func _select_page(id: String) -> void:
@@ -662,7 +680,7 @@ func _show_fleets(direct_action := "") -> void:
 		fleets[id] = fleets.get(id, {"id": id}).merged(detail, true)
 	var targets := fleets.values()
 	if not direct_action.is_empty():
-		targets = targets.filter(func(fleet: Dictionary) -> bool: return direct_action in fleet.get("actions", []))
+		targets = targets.filter(func(fleet: Dictionary) -> bool: return direct_action in fleet.get("actions", []) or (direct_action=="greet" and "rescue" in fleet.get("actions",[])))
 	if targets.is_empty():
 		if not mission_available:
 			var message := "瞭望范围内暂无可侦察的舰队。"
@@ -718,8 +736,11 @@ func _show_fleets(direct_action := "") -> void:
 		_fact(profile,"航向","%s · 距离 %.1f 格"%[contact.target_port_name,contact.distance])
 		_fact(profile,"货单",contact.freight)
 		_fact(profile,"后果",contact.warning)
-		if "engage_battle" in contact.actions:
-			_command(_body,"AttackFleet","确认攻击商船","merchant_attack",payload,true)
+		if contact.get("rescue",false):
+			if "rescue" in contact.actions:_command(_body,"RescueFleet","派艇救援","merchant_rescue",payload,true)
+			else:_body.add_child(_label("请靠近至 2.5 格内接应。",15))
+		elif "engage_battle" in contact.actions:
+			_command(_body,"AttackFleet","确认接战" if contact.get("living",false) else "确认攻击商船","merchant_attack",payload,true)
 		else: _body.add_child(_label("须在 2.5 格内接战，每航次仅一次。",14,InteriorSkin.COL_SEPIA))
 		return
 	_fact(profile, "方位距离", "%s  ·  %s" % [_direction(contact.get("direction")), _distance(contact)])

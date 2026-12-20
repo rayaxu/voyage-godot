@@ -2,13 +2,15 @@ extends RefCounted
 const Regional = preload("res://regional_ships.gd")
 
 const NATIVE := preload("res://data/native_weather.json")
-const VoyageMusic := preload("res://voyage_music.gd")
 const DIRECTIONS := ["北", "东北", "东", "东南", "南", "西南", "西", "西北"]
 const CAPTAINS = preload("res://data/native_shore.json")
 const LEGACY_CLASSES := {"coastal_caravel": 5, "caravel": 5, "cutter": 7,
 	"rebellion": 10, "bacchus": 10, "galleon": 10, "carrack": 9}
 const OARED := [18, 19, 20, 21, 22, 23, 24]
 const COASTAL := [1, 3, 4, 18, 19, 20, 23, 24]
+
+# Global preference. Keep the JP day-start marker in saves for either mode.
+static var storm_balance := true
 
 var seed := randi()
 var period := -1
@@ -54,22 +56,36 @@ static func captain_profile(id: String) -> Vector2i:
 
 
 @warning_ignore("integer_division")
-# $2852A: a nonzero day-start clock ($FF0016) bypasses D2 % 8.
-# $30FCC clears it at midnight. Preserve the phase across saves at sea.
+# JP $2852A checks the day-start clock ($FF0016), not the departure
+# time ($FFA95B). $30FCC resets it at sea, or copies the inn wake hour.
+# Keep the existing save key so an in-progress passage retains its phase.
+func begin_day(day: int, wake_tick: int) -> void:
+	departure_weather_day = day if wake_tick != 0 else -1
+
+
 func begin_passage(day: int, tick: int) -> void:
-	departure_weather_day = day if tick != 0 else -1
+	if day != departure_weather_day or tick == 0:
+		departure_weather_day = -1
 	last_weather_tick = -1
 
 
-func weather_due(absolute_tick: int) -> bool:
+func weather_due(absolute_tick: int, position := Vector2.INF, month := 0, year := 0) -> bool:
 	if last_weather_tick == absolute_tick:
 		return false
-	return absolute_tick / 48 == departure_weather_day or period != absolute_tick / 8
+	if period != absolute_tick / 8:
+		return true
+	if absolute_tick / 48 != departure_weather_day:
+		return false
+	# Keep the native clock outside storm waters. A moving storm must
+	# retain its cadence even if the ship crosses a sector boundary.
+	if storm_balance and (storm or storm_pending or (position.is_finite() and storm_risk(position, month, year))):
+		return false
+	return true
 
 
 func advance(position: Vector2, month: int, absolute_tick: int, luck: int, figurehead: int, year:=0) -> String:
 	var next := absolute_tick / 8
-	var due := weather_due(absolute_tick)
+	var due := weather_due(absolute_tick, position, month, year)
 	if current < 0 or due: current = int(NATIVE.data.currents[sector(position)])
 	if not due:
 		return ""
@@ -108,6 +124,10 @@ func advance(position: Vector2, month: int, absolute_tick: int, luck: int, figur
 	return _roll_hazard(position, month, luck, figurehead, year) if initialized else ""
 
 
+static func storm_risk(position: Vector2, month: int, year: int) -> bool:
+	return (seasonal_wind(position, month, year) & 128) != 0 and NATIVE.data.storm_sectors.has(float(sector(position)))
+
+
 # $26DCA also attempts a new event when an active hazard ends.
 func _roll_hazard(position: Vector2, month: int, luck: int, figurehead: int, year:=0) -> String:
 	var local := seasonal_wind(position, month, year)
@@ -123,7 +143,6 @@ func _roll_hazard(position: Vector2, month: int, luck: int, figurehead: int, yea
 		storm = true
 		signal_ready = false
 		storm_pending = true
-		VoyageMusic.sfx("storm")
 		return "warning"
 	if calm_region and _roll(6) >= strength:
 		calm = CALM_FORECAST
@@ -134,9 +153,8 @@ func _roll_hazard(position: Vector2, month: int, luck: int, figurehead: int, yea
 	return ""
 
 func enter_port() -> void:
-	# Arrival clears the hazard. Sample normal local wind on returning to sea.
+	# Arrival clears the hazard but not the day-start clock.
 	period = -1
-	departure_weather_day = -1
 	last_weather_tick = -1
 	current = -1
 	hazard_day = -1

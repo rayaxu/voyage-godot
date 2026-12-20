@@ -65,7 +65,18 @@ func _cell(pair: Array) -> Vector2i:
 func _test_streets() -> void:
 	var ports := Array(DirAccess.get_files_at("res://data")).filter(func(file: String) -> bool:
 		return file.ends_with("_streets.json"))
-	_check(ports.size() == 100, "100 street masks are present")
+	var extra: Array = []
+	for id in range(130,146):
+		var filename := "port_%d_streets.json"%id
+		if filename in ports:
+			extra.append(filename)
+			ports.erase(filename)
+	_check(ports.size() == 100, "100 original street masks are present")
+	_check(extra.size()==16,"16 added towns are tracked separately from the ROM")
+	for file: String in extra:
+		var rows: Array = _rows(file)
+		var ground: Array = _rows(file.replace("_streets","_tiles"))
+		_check(rows.size()==32 and ground.size()==32 and rows.all(func(s):return s.length()==32 and s.replace("#","").replace(".","").is_empty()) and ground.all(func(s):return s.hex_decode().size()==32),file+" has 32 by 32 terrain and navigation")
 	var tilesets := ROM_TOWN_TILESETS.hex_decode()
 	var towns: Dictionary = _rows("md_town_foreground_tiles.json")["towns"]
 	for file: String in ports:
@@ -130,7 +141,8 @@ func _test_clock() -> void:
 
 
 func _test_manor() -> void:
-	var image := Image.load_from_file(FOYER)
+	var texture := load(FOYER) as Texture2D
+	var image := texture.get_image() if texture else null
 	var room := Choreography.room_definition("manor_foyer")
 	if not _check(image != null and not image.is_empty() and not room.is_empty(), "the extracted foyer and room entry load"):
 		return
@@ -206,6 +218,10 @@ func _test_manor() -> void:
 			"audience line %04d precedes Rocco's arrival" % line):
 			break
 		await _continue_story(view)
+		if line == 50:
+			_settle(stage)
+			_check(stage.current_beat=="0050" and not stage.has_actor("rocco"),"second page of 0050 holds the cast in place")
+			await _continue_story(view)
 		if line < 53:
 			_settle(stage)
 	var fades_in := false

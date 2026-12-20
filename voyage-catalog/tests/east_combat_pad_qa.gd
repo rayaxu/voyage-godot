@@ -6,8 +6,10 @@ func _run()->void:
 	gpu=DisplayServer.get_name()!="headless"
 	out="user://combat_pad_"+str(OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(out)
+	record=FileAccess.open(out+"/combat.log",FileAccess.WRITE)
 	host=preload("res://opening.tscn").instantiate()
 	root.add_child(host)
+	if pad_mode: host.get_node("VoyageGamepad").circle_accept=false
 	current_scene=host
 	host.slots.directory=out+"/slots"
 	DirAccess.make_dir_recursive_absolute(host.slots.directory)
@@ -17,6 +19,7 @@ func _run()->void:
 		active="urano" if scene_id.begins_with("urano") else "ming"
 		host._start_game(active)
 		var g=host.game
+		if active=="ming":g.receive_longwind()
 		for i in g.east.BOOK.data[active].size():
 			var chapter:Dictionary=g.east.BOOK.data[active][i]
 			if chapter.get("battle","")==scene_id or chapter.get("continuation",{}).get("battle","")==scene_id:
@@ -30,6 +33,23 @@ func _run()->void:
 		g._departed=true
 		g.location="regional_pier"
 		g.regional_id=int(event.port)
+		if scene_id=="ming1":
+			g.balance=Game.East.MING_FIRST_BATTLE_GOLD
+			host._render()
+			await settle(4)
+			assert(host._east_page.scene.voyage_key=="ming_muster")
+			for cue in host._east_page.scene.lines.size():await press_button(JOY_BUTTON_A)
+			assert(not is_instance_valid(host._east_page))
+			host._act("sail")
+			await settle(4)
+			assert(host._port_popup.name=="EscortOrders")
+			await press_button(JOY_BUTTON_B)
+			assert(not g.east.ready(g) and not is_instance_valid(host._port_popup))
+			host._act("sail")
+			await settle(4)
+			await press_button(JOY_BUTTON_DPAD_DOWN)
+			await press_button(JOY_BUTTON_A)
+			assert(g.east.ready(g))
 		if event.has("slot"):
 			assert(g.act("enter_harbor_town"))
 			assert(g.act("door_"+str(int(event.slot))))

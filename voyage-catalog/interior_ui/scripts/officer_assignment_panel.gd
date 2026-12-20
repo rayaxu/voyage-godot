@@ -3,15 +3,27 @@ extends PanelContainer
 
 signal action_requested(action_id: String, payload: Dictionary)
 
+const Digits := preload("res://fonts/md_digits.gd")
 const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
 const Portraits := preload("res://character_portraits.gd")
-const ATTRS := ["统率力", "航海术", "知识", "直觉", "勇气", "剑术", "魅力", "运气"]
-const SKILLS := ["测量", "制图", "炮术", "会计", "交涉", "操帆"]
+const Tiles := preload("res://md_counter_tiles.gd")
+const Paper := preload("res://interior_ui/scripts/md_parchment.gd")
+# JP dossier fills its two columns top to bottom. The last cell is the admiral's rank.
+const ATTRS := [["统率力", "lead"], ["勇气", "courage"], ["航海术", "nav"], ["剑术", "sword"],
+	["知识", "know"], ["魅力", "charm"], ["直觉", "intuition"]]
+const SKILLS := [["测量", "survey"], ["制图", "chart"], ["炮术", "gunnery"],
+	["会计", "account"], ["交涉", "negotiate"], ["操帆", "sail"]]
+const DOSSIER_PAGES := ["能力", "爵位与名声"]
 const TABS := ["舰队任命", "航海士一览", "招募酒馆来客"]
 
 enum Page { APPOINTMENTS, ROSTER, RECRUIT }
 
 var _page := Page.APPOINTMENTS
+var _dossier_page := 0
+var _dossier_tabs: Array[Button] = []
+var _legend_button: Button
+var _legend_open := false
+var _dossier_scroll: ScrollContainer
 var _data := {}
 var _selected: Dictionary[int, String] = {}
 var _active: Dictionary = {}
@@ -28,7 +40,7 @@ var _feedback_box: PanelContainer
 func _ready() -> void:
 	if theme == null and not has_theme_stylebox("panel", "LedgerPanel"):
 		theme = InteriorSkin.build_theme()
-	theme_type_variation = "WoodFramePanel"
+	add_theme_stylebox_override("panel", Paper.inset(23, 15))
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_build()
@@ -38,6 +50,8 @@ func _ready() -> void:
 ## The tavern and lodging shortcuts pass recruiting = true.
 func open_roster(snapshot: Dictionary, recruiting := false, officer_id := "") -> void:
 	_page = Page.RECRUIT if recruiting else Page.APPOINTMENTS
+	_dossier_page = 0
+	_legend_open = false
 	_selected[_page] = officer_id
 	_choosing_captain = false
 	populate(snapshot)
@@ -52,10 +66,33 @@ func populate(snapshot: Dictionary) -> void:
 
 func set_tab(page: Page) -> void:
 	_page = page
+	_legend_open = false
 	_choosing_captain = false
 	if is_node_ready():
 		_list_scroll.scroll_vertical = 0
 		_refresh()
+
+
+func cycle_roster_page(step: int) -> bool:
+	if _tabs.is_empty() or not is_visible_in_tree(): return false
+	set_tab(posmod(_page + step, _tabs.size()) as Page)
+	_tabs[_page].grab_focus()
+	return true
+
+
+func cycle_dossier_page(step: int) -> bool:
+	if _active.is_empty() or not is_node_ready() or not is_visible_in_tree():
+		return false
+	_set_dossier_page(posmod(_dossier_page + step, DOSSIER_PAGES.size()))
+	_dossier_tabs[_dossier_page].grab_focus()
+	return true
+
+
+func _set_dossier_page(index: int) -> void:
+	_dossier_page = index
+	_legend_open = false
+	_dossier_scroll.scroll_vertical = 0
+	_refresh_profile()
 
 
 func _build() -> void:
@@ -66,10 +103,8 @@ func _build() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 8)
 	layout.add_child(top)
-	var plaque := PanelContainer.new()
-	plaque.theme_type_variation = "HangingPlaque"
-	top.add_child(plaque)
-	var title := _label(plaque, "航海士名册", 20, InteriorSkin.COL_GOLD_HI)
+	var title := _label(top, "航海士名册", 16, Paper.INK)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.custom_minimum_size.x = 142
 	for page in TABS.size():
@@ -77,16 +112,16 @@ func _build() -> void:
 		button.name = "OfficerTab%d" % page
 		button.pressed.connect(set_tab.bind(page))
 		_tabs.append(button)
-	var close := _button(top, "关闭", 46, 62)
+	var close := _button(top, "关闭", 46, 70)
 	close.name = "CloseOfficerRoster"
 	close.pressed.connect(func(): action_requested.emit("close", {}))
 
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	columns.add_theme_constant_override("separation", 8)
+	columns.add_theme_constant_override("separation", 32)
 	layout.add_child(columns)
 	var registry := _ledger(columns, "OfficerRegistry")
-	registry.custom_minimum_size.x = 250
+	registry.custom_minimum_size.x = 222
 	var rail := VBoxContainer.new()
 	rail.add_theme_constant_override("separation", 6)
 	registry.add_child(rail)
@@ -95,7 +130,7 @@ func _build() -> void:
 	_list_scroll = _scroll(rail)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 4)
+	_list.add_theme_constant_override("separation", 7)
 	_list_scroll.add_child(_list)
 
 	var detail := _ledger(columns, "OfficerDossier")
@@ -103,13 +138,26 @@ func _build() -> void:
 	var desk := VBoxContainer.new()
 	desk.add_theme_constant_override("separation", 7)
 	detail.add_child(desk)
-	var dossier_scroll := _scroll(desk)
-	dossier_scroll.name = "DossierScroll"
+	var sheet_tabs := HBoxContainer.new()
+	sheet_tabs.name = "OfficerDossierTabs"
+	sheet_tabs.add_theme_constant_override("separation", 4)
+	desk.add_child(sheet_tabs)
+	for index in DOSSIER_PAGES.size():
+		var tab := _button(sheet_tabs, DOSSIER_PAGES[index], 34)
+		tab.name = "OfficerDossierTab%d" % index
+		tab.pressed.connect(_set_dossier_page.bind(index))
+		_dossier_tabs.append(tab)
+	_legend_button = _button(sheet_tabs, "图例", 34, 64)
+	_legend_button.name = "OfficerLegendButton"
+	_legend_button.tooltip_text = "显示或收起本页图标的文字说明"
+	_legend_button.pressed.connect(_toggle_legend)
+	_dossier_scroll = _scroll(desk)
+	_dossier_scroll.name = "DossierScroll"
 	_profile = VBoxContainer.new()
 	_profile.name = "OfficerData"
 	_profile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_profile.add_theme_constant_override("separation", 5)
-	dossier_scroll.add_child(_profile)
+	_dossier_scroll.add_child(_profile)
 	_actions = HBoxContainer.new()
 	_actions.name = "OfficerActions"
 	_actions.add_theme_constant_override("separation", 5)
@@ -121,7 +169,17 @@ func _build() -> void:
 	desk.add_child(_feedback_box)
 
 
+func add_payroll(callback: Callable) -> void:
+	var top := _tabs[0].get_parent() as HBoxContainer
+	var button := _button(top, "航海士薪金", 46, 124)
+	button.name = "OfficerWagesButton"
+	button.pressed.connect(callback)
+	top.move_child(button, _tabs.back().get_index() + 1)
+
+
 func _refresh() -> void:
+	var focus := get_viewport().gui_get_focus_owner()
+	var restore := is_instance_valid(focus) and (_list.is_ancestor_of(focus) or _actions.is_ancestor_of(focus))
 	var people: Array = _data.get("candidates" if _page == Page.RECRUIT else "members", [])
 	var preferred: String = _selected.get(_page, "")
 	# A tavern visit opens on a person actually in the room when one is present.
@@ -140,15 +198,31 @@ func _refresh() -> void:
 					break
 		_selected[_page] = _active.id
 	for index in _tabs.size():
-		_tabs[index].theme_type_variation = "ActiveParchmentButton" if index == _page else ""
+		_tab_ink(_tabs[index], index == _page)
 	_list_header.text = "%s来客 · %d" % [_data.get("port_name", "本港"), people.size()] if _page == Page.RECRUIT else (
-		"在册航海士   %d / %d" % [int(_data.get("count", 0)), int(_data.get("limit", 30))])
+		"在册航海士   %d / %d" % [int(_data.get("count", 0)), int(_data.get("limit", preload("res://recruit_roster.gd").MAX_OFFICERS))])
 	_clear(_list)
 	for person: Dictionary in people:
 		_person_button(person)
 	_refresh_profile()
 	_refresh_actions()
 	_refresh_feedback()
+	if restore and not _active.is_empty():
+		var selected := _list.get_node_or_null("Officer_" + str(_active.id)) as Button
+		if selected:
+			# New buttons still sit at y=0 until the list is laid out. Let
+			# follow_focus run once, after the new positions are known.
+			_list_scroll.follow_focus = false
+			selected.grab_focus()
+			get_tree().process_frame.connect(_reveal_current, CONNECT_ONE_SHOT)
+
+
+func _reveal_current() -> void:
+	if not is_inside_tree(): return
+	_list_scroll.follow_focus = true
+	var current := get_viewport().gui_get_focus_owner()
+	if current != null and current.get_parent() == _list:
+		_list_scroll.ensure_control_visible(current)
 
 
 func _person_button(person: Dictionary) -> void:
@@ -156,9 +230,17 @@ func _person_button(person: Dictionary) -> void:
 	var button := _button(_list, "", 64)
 	button.name = "Officer_" + str(person.id)
 	button.tooltip_text = "%s · %s" % [person.name, person.role]
-	button.theme_type_variation = "ActiveParchmentButton" if selected else ""
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("#ded68c") if selected else Color.TRANSPARENT
+	button.add_theme_stylebox_override("normal", fill)
+	var hover := fill.duplicate() as StyleBoxFlat
+	hover.bg_color = Color("#e7dc96")
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", hover)
 	button.pressed.connect(func():
 		_selected[_page] = person.id
+		_legend_open = false
 		_choosing_captain = false
 		_refresh()
 	)
@@ -167,7 +249,7 @@ func _person_button(person: Dictionary) -> void:
 	row.add_theme_constant_override("separation", 7)
 	button.add_child(row)
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 8
+	row.offset_left = 16
 	row.offset_right = -8
 	row.offset_top = 5
 	row.offset_bottom = -5
@@ -178,153 +260,252 @@ func _person_button(person: Dictionary) -> void:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.add_theme_constant_override("separation", 2)
 	row.add_child(words)
-	var identity := HBoxContainer.new()
-	identity.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	words.add_child(identity)
-	var full_name := _label(identity, person.name, 15, InteriorSkin.COL_INK)
+	var full_name := _label(words, person.name, 16, InteriorSkin.COL_INK)
 	full_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	full_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	full_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_badge(identity, person.role, person.role_id != "reserve", 11)
-	_label(words, "航 %d   战 %d   商 %d%s" % [person.nav_lv, person.combat_lv, person.trade_lv,
-		"*" if person.derived.has("trade_lv") else ""], 12, InteriorSkin.COL_SEPIA)
+	_label(words, person.role, 12, InteriorSkin.COL_SEPIA)
 
 
 func _refresh_profile() -> void:
 	_clear(_profile)
+	for index in _dossier_tabs.size():
+		var tab := _dossier_tabs[index]
+		tab.disabled = _active.is_empty()
+		_tab_ink(tab, index == _dossier_page)
+	_legend_button.disabled = _active.is_empty() or (_dossier_page == 1 and _active.role_id != "admiral")
+	_legend_button.text = "收起" if _legend_open else "图例"
 	if _active.is_empty():
 		var empty := "此时本港暂无可会见的来客。" if _page == Page.RECRUIT else "舰队尚无航海士档案。"
 		_label(_profile, empty, 16, InteriorSkin.COL_SEPIA).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		return
 	var person := _active
 	var derived: Dictionary = person.derived
-	var identity := PanelContainer.new()
-	identity.theme_type_variation = "InsetPanel"
-	_profile.add_child(identity)
+	_profile_identity(person, derived)
+	_dossier_scroll.scroll_vertical = 0
+	if _legend_open and not _legend_button.disabled:
+		_build_legend(person, derived)
+	elif _dossier_page == 0:
+		_ability_page(person, derived)
+	else:
+		_reputation_page(person)
+
+
+func _profile_identity(person: Dictionary, derived: Dictionary) -> void:
 	var header := HBoxContainer.new()
+	header.custom_minimum_size.y = 86
 	header.add_theme_constant_override("separation", 12)
-	identity.add_child(header)
-	var portrait_frame := PanelContainer.new()
-	portrait_frame.add_theme_stylebox_override("panel", InteriorSkin.make_9slice("frame_wood_brass_9slice", 8, 8, 8, 8, 4, 4, 4, 4))
-	header.add_child(portrait_frame)
-	var portrait := _portrait(portrait_frame, person, Vector2(80, 96))
-	portrait.name = "DossierPortrait"
+	_profile.add_child(header)
+	_portrait(header, person, Vector2(65, 76)).name = "DossierPortrait"
 	var summary := VBoxContainer.new()
 	summary.alignment = BoxContainer.ALIGNMENT_CENTER
 	summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	summary.add_theme_constant_override("separation", 3)
+	summary.add_theme_constant_override("separation", 5)
 	header.add_child(summary)
-	var full_name := _label(summary, person.name, 25, InteriorSkin.COL_CRIMSON)
+	var full_name := _label(summary, person.name, 16, InteriorSkin.COL_INK)
 	full_name.name = "OfficerName"
 	full_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	full_name.tooltip_text = person.name
-	var age := "%d 岁%s" % [person.age, "*" if derived.has("age") else ""]
-	var origin := _label(summary, "国籍 %s    年龄 %s" % [person.nationality, age], 15, InteriorSkin.COL_SEPIA)
+	var origin := _label(summary, "%d 岁　出身 %s" % [person.age, person.nationality], 16, InteriorSkin.COL_INK)
 	origin.name = "OfficerOrigin"
+	origin.mouse_filter = Control.MOUSE_FILTER_PASS
 	origin.tooltip_text = str(derived.get("age", origin.text))
-	var post := HBoxContainer.new()
-	summary.add_child(post)
-	_badge(post, person.role, true, 13)
-	var vessel := _label(post, str(person.get("venue", person.ship_name)), 15, InteriorSkin.COL_INK)
-	vessel.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	vessel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	vessel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vessel.tooltip_text = vessel.text
-	var loyalty_label := "忠诚" if person.already_joined else "好感"
-	var terms := _label(summary, "%s %d / 100    月薪 %d 金币" % [loyalty_label, person.loyalty, person.salary], 15, InteriorSkin.COL_SEPIA)
+	var duty := str(person.get("venue", person.ship_name))
+	var allegiance := "忠诚" if person.already_joined else "好感"
+	var terms := _label(summary, "%s · %s　%s %d　月薪 %d 金币" % [duty, person.role, allegiance, person.loyalty, person.salary],
+		16, InteriorSkin.COL_INK)
 	terms.name = "OfficerTerms"
+	terms.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	terms.mouse_filter = Control.MOUSE_FILTER_PASS
+	terms.tooltip_text = "%s · %s　%s %d / 100　月薪 %d 金币" % [duty, person.role,
+		"忠诚" if person.already_joined else "好感", person.loyalty, person.salary]
 
-	var levels := HBoxContainer.new()
-	levels.name = "OfficerLevels"
-	levels.add_theme_constant_override("separation", 5)
-	_profile.add_child(levels)
-	_level(levels, "航海 Lv", int(person.nav_lv), str(derived.get("nav_lv", "")))
-	_level(levels, "战斗 Lv", int(person.combat_lv), str(derived.get("combat_lv", "")))
-	_level(levels, "商业 Lv", int(person.trade_lv), str(derived.get("trade_lv", "")))
 
-	if not derived.is_empty():
-		terms.text += "　* 推算值"
+func _ability_page(person: Dictionary, derived: Dictionary) -> void:
+	var ledger := HBoxContainer.new()
+	ledger.add_theme_constant_override("separation", 24)
+	_profile.add_child(ledger)
+	var folio := _section(ledger, "OfficerTraining")
+	var abilities := _section(ledger, "OfficerAbilities")
+	abilities.size_flags_stretch_ratio = 1.6
+	var levels := _section(folio, "OfficerLevels")
+	levels.add_theme_constant_override("separation", 7)
+	folio.add_theme_constant_override("separation", 12)
+	_readout(levels, "航海等级 / 经验", "%d / %d" % [person.nav_lv,person.get("nav_xp",0)],
+		"nav_lv", str(derived.get("nav_lv", ""))).name = "NavLevelXP"
+	_readout(levels, "战斗等级 / 经验", "%d / %d" % [person.combat_lv,person.get("combat_xp",0)],
+		"battle_lv", str(derived.get("combat_lv", ""))).name = "CombatLevelXP"
 
-	var abilities := CenterContainer.new()
-	_profile.add_child(abilities)
-	var radar := Control.new()
-	radar.name = "OfficerRadar"
-	radar.custom_minimum_size = Vector2(128, 128) if get_viewport_rect().size.aspect() < 1.98 else Vector2(104, 104)
-	radar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	radar.draw.connect(_draw_radar.bind(radar, person.attrs))
-	abilities.add_child(radar)
-	var grid := GridContainer.new()
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	grid.name = "OfficerAbilities"
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 196)
-	grid.add_theme_constant_override("v_separation", 5)
-	abilities.add_child(grid)
-	# Read down the left and right sides in the same order as the compass axes.
-	for key: String in ["统率力", "航海术", "运气", "知识", "魅力", "直觉", "剑术", "勇气"]:
-		_ability(grid, key, int(person.attrs[key]), str(derived.get(key, "")))
-
-	var skills := HBoxContainer.new()
-	skills.name = "OfficerSkills"
-	skills.add_theme_constant_override("separation", 5)
-	_profile.add_child(skills)
-	_label(skills, "特技", 15, InteriorSkin.COL_CRIMSON).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	for key: String in SKILLS:
+	var slots := _readout_grid(folio, 3, 7)
+	slots.name = "OfficerSkills"
+	for skill in SKILLS:
+		var key: String = skill[0]
 		var known := bool(person.skills[key])
-		var key_caption := "%s%s" % [key, "*" if derived.has(key) else ""]
-		var badge := _badge(skills, "%s %s" % ["已习" if known else "未习", key_caption], known, 12)
-		badge.tooltip_text = key_caption + (" · " + str(derived[key]) if derived.has(key) else "")
+		var tile := Tiles.icon(skill[1] if known else "unlearned", 2.0)
+		tile.name = "Skill_" + str(skill[1])
+		tile.custom_minimum_size.y = 48
+		tile.mouse_filter = Control.MOUSE_FILTER_PASS
+		tile.tooltip_text = _skill_help(key, known, derived)
+		slots.add_child(tile)
+
+	var stats := _readout_grid(abilities, 2, 24)
+	stats.add_theme_constant_override("v_separation", 15)
+	for row in ATTRS:
+		var key: String = row[0]
+		var value := int(person.attrs[key])
+		var number := _readout(stats, key, str(value), row[1], str(derived.get(key, "")),
+			"", 22, true)
+		number.name = "Ability_" + str(row[1])
+		Digits.readout(number, 16, value > 80)
+		number.custom_minimum_size.x = 48
+		var glyph := number.get_parent().get_child(0) as TextureRect
+		glyph.custom_minimum_size = Vector2(36, 24)
+	if person.role_id == "admiral":
+		var status: Dictionary = _data.get("admiral_status", {})
+		var rank := _label(stats, "爵位　" + str(status.get("rank", "无")), 16, InteriorSkin.COL_INK)
+		rank.name = "AbilityRank"
+		rank.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
-func _level(parent: Control, caption: String, value: int, estimate: String) -> void:
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = "InsetPanel"
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(panel)
+func _reputation_page(person: Dictionary) -> void:
+	var desk := HBoxContainer.new()
+	desk.name = "OfficerReputation"
+	desk.add_theme_constant_override("separation", 40)
+	_profile.add_child(desk)
+	var data: Dictionary = _data.get("admiral_status", {})
+	if person.role_id != "admiral" or data.is_empty():
+		var service := _section(desk, "OfficerService")
+		_label(service, "爵位与名声　—", 15, InteriorSkin.COL_INK)
+		return
+
+	var account := _section(desk, "OfficerAccount")
+	account.add_theme_constant_override("separation", 6)
+	_readout(account, "当前效力国", str(data.get("allegiance", "未登记")), "", "", "效力").name = "OfficerAllegiance"
+	_readout(account, "爵位", str(data.get("rank", "无")), "", "", "爵位").name = "OfficerRank"
+	var cash := int(data.get("cash",0))
+	const INGOT := preload("res://md_purse.gd").INGOT
+	_readout(account, "随身金币", str(cash % INGOT), "coins").name = "OfficerCash"
+	@warning_ignore("integer_division")
+	_readout(account, "随身金锭，每块折一万金币", str(cash / INGOT), "ingot").name = "OfficerIngots"
+	_readout(account, "存款", str(data.get("bank", "—")), "bank").name = "OfficerBank"
+
+	var fame := _section(desk, "OfficerFame", "名声")
+	fame.add_theme_constant_override("separation", 6)
+	var totals: Dictionary = data.get("fame", {})
+	_readout(fame, "贸易名声", str(totals.get("trade", "—")), "trade_fame").name = "OfficerTradeFame"
+	_readout(fame, "海盗名声", str(totals.get("piracy", "—")), "pirate_fame").name = "OfficerPiracyFame"
+	_readout(fame, "冒险名声", str(totals.get("adventure", "—")), "adventure_fame").name = "OfficerAdventureFame"
+
+	var contributions := _section(desk, "OfficerContributions", "各国贡献")
+	contributions.size_flags_stretch_ratio = 1.12
+	for country: Dictionary in data.get("contributions", []):
+		var entry := _readout(contributions, str(country.name), str(country.value), "", "", str(country.name), 18, true)
+		var badge := TextureRect.new()
+		badge.name = "Crest_%s" % country.name
+		badge.texture = preload("res://merchant_crests.gd").texture("self", int(country.get("nation",-1)))
+		badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		badge.custom_minimum_size = Vector2(18,18)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		entry.get_parent().add_child(badge)
+		entry.get_parent().move_child(badge,0)
+		entry.get_parent().get_child(1).custom_minimum_size.x=52
+
+
+func _toggle_legend() -> void:
+	_legend_open = not _legend_open
+	_refresh_profile()
+	if not _legend_open:
+		_dossier_scroll.scroll_vertical = 0
+
+
+func _build_legend(person: Dictionary, derived: Dictionary) -> void:
+	var legend := _section(_profile, "OfficerLegend", "图例")
+	var items := _readout_grid(legend, 4, 10)
+	items.add_theme_constant_override("v_separation", 8)
+	if _dossier_page == 0:
+		for entry in [["航海等级 / 经验", "nav_lv"], ["战斗等级 / 经验", "battle_lv"]]+ATTRS:
+			_legend_entry(items, entry[0], entry[1])
+		_legend_entry(items, "运气　%d" % int(person.attrs["运气"]), "luck")
+		for skill in SKILLS:
+			_legend_entry(items, _skill_help(skill[0], bool(person.skills[skill[0]]), derived).get_slice("\n", 0),
+				skill[1] if person.skills[skill[0]] else "unlearned")
+	else:
+		for entry in [["金币", "coins"], ["金锭（万）", "ingot"], ["存款", "bank"], ["贸易名声", "trade_fame"],
+				["海盗名声", "pirate_fame"], ["冒险名声", "adventure_fame"]]:
+			_legend_entry(items, entry[0], entry[1])
+	_dossier_scroll.ensure_control_visible.call_deferred(legend)
+
+
+func _legend_entry(parent: Control, caption: String, icon: String) -> void:
 	var row := HBoxContainer.new()
-	panel.add_child(row)
-	_label(row, caption + ("*" if not estimate.is_empty() else ""), 14, InteriorSkin.COL_SEPIA).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_label(row, str(value), 16, InteriorSkin.COL_INK)
-	panel.tooltip_text = estimate
-
-
-func _draw_radar(chart: Control, attrs: Dictionary) -> void:
-	var center := chart.size * 0.5
-	var radius := minf(center.x, center.y) - 12.0
-	var rim := PackedVector2Array()
-	var values := PackedVector2Array()
-	var font := chart.get_theme_default_font()
-	for i in ATTRS.size():
-		var axis := Vector2.UP.rotated(TAU * i / ATTRS.size())
-		rim.append(axis * radius)
-		values.append(center + axis * radius * clampf(float(attrs[ATTRS[i]]) / 100.0, 0.0, 1.0))
-		chart.draw_line(center, center + axis * radius, Color(InteriorSkin.COL_BRONZE, 0.42), 1, true)
-		var anchor := center + axis * (radius + 7) + Vector2(-7, 5)
-		chart.draw_string(font, anchor, ATTRS[i].left(1), HORIZONTAL_ALIGNMENT_CENTER, 14, 12, InteriorSkin.COL_INK)
-	rim.append(rim[0])
-	for level in range(1, 5):
-		var ring := PackedVector2Array()
-		for point in rim:
-			ring.append(center + point * level / 4.0)
-		chart.draw_polyline(ring, Color(InteriorSkin.COL_BRONZE, 0.8 if level == 4 else 0.35), 1, true)
-	if not Geometry2D.triangulate_polygon(values).is_empty():
-		chart.draw_colored_polygon(values, Color(InteriorSkin.COL_GREEN, 0.38))
-	for point in values:
-		chart.draw_circle(point, 2.3, InteriorSkin.COL_CRIMSON)
-	values.append(values[0])
-	chart.draw_polyline(values, InteriorSkin.COL_GREEN, 1.6, true)
-
-
-func _ability(parent: Control, key: String, value: int, estimate: String) -> void:
-	var row := HBoxContainer.new()
-	row.custom_minimum_size.x = 108
-	row.tooltip_text = estimate
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(row)
-	var label := _label(row, key, 15, InteriorSkin.COL_SEPIA)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var number := _label(row, "%d%s" % [value, "*" if not estimate.is_empty() else ""], 16, InteriorSkin.COL_GREEN if value > 80 else InteriorSkin.COL_INK)
+	if not icon.is_empty():
+		row.add_child(Tiles.icon(icon))
+	_label(row, caption, 16, InteriorSkin.COL_INK).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+
+func _skill_help(key: String, known: bool, derived: Dictionary) -> String:
+	return key + (" · 已习" if known else " · 未习") + ("\n" + str(derived[key]) if derived.has(key) else "")
+
+
+func _section(parent: Control, node_name: String, heading := "") -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.name = node_name
+	column.add_theme_constant_override("separation", 1)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(column)
+	if not heading.is_empty():
+		_label(column, heading, 16, InteriorSkin.COL_INK)
+	return column
+
+
+func _readout_grid(parent: Control, columns: int, gap: int) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.add_theme_constant_override("h_separation", gap)
+	grid.add_theme_constant_override("v_separation", 3)
+	parent.add_child(grid)
+	return grid
+
+
+func _readout(parent: Control, caption: String, value: String, icon := "", estimate := "", short := "",
+		line_height := 22, group_value := false) -> Label:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.tooltip_text = caption + ("\n" + estimate if not estimate.is_empty() else "")
+	row.add_theme_constant_override("separation", 7)
+	row.custom_minimum_size.y = line_height
+	parent.add_child(row)
+	if not icon.is_empty():
+		var tile := Tiles.icon(icon, 1.5)
+		tile.mouse_filter = Control.MOUSE_FILTER_PASS
+		tile.tooltip_text = row.tooltip_text
+		row.add_child(tile)
+	if not short.is_empty():
+		var word := _label(row, short, 14 if line_height < 20 else 16, InteriorSkin.COL_INK)
+		word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if group_value:
+			word.custom_minimum_size.x = 36
+	var number := _label(row, value, 14 if line_height < 20 else 16, InteriorSkin.COL_INK)
+	if value.is_valid_int() and not value.begins_with("-"):
+		Digits.readout(number, 12)
+	# Right-justify the entire account column, including large savings.
+	# In the native dossier the ability numbers remain next to their icons.
+	var is_column := parent.name in [&"OfficerAccount", &"OfficerFame", &"OfficerContributions"]
+	if is_column:
+		number.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if value.is_valid_int():
+			Digits.readout(number, 16 if value.length() <= 6 else (12 if value.length() <= 10 else 8))
+	else:
+		number.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		number.custom_minimum_size.x = 42
+	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	return number
 
 
 func _refresh_actions() -> void:
@@ -341,7 +522,7 @@ func _refresh_actions() -> void:
 	if _choosing_captain and assignable and not escorts.is_empty():
 		_captain_picker(escorts)
 		return
-	var captain := _button(_actions, "舰长（选船）", 46, 112)
+	var captain := _button(_actions, "舰长（选船）", 46, 116)
 	captain.name = "AppointCaptain"
 	captain.disabled = not assignable or escorts.is_empty()
 	if escorts.is_empty():
@@ -349,9 +530,11 @@ func _refresh_actions() -> void:
 	captain.pressed.connect(func():
 		_choosing_captain = true
 		_refresh_actions()
+		var pick := _actions.get_node("ConfirmCaptain" if escorts.size()==1 else "CaptainVessel") as Button
+		pick.grab_focus()
 	)
 	for post in [["vice", "副官"], ["accountant", "会计"], ["navigator", "首席航海士"]]:
-		var command := _button(_actions, post[1], 46)
+		var command := _button(_actions, post[1], 46, 106 if post[0] == "navigator" else 0)
 		command.name = "Appoint_" + str(post[0])
 		command.disabled = not assignable or _active.role_id == post[0]
 		if post[0] == "vice":
@@ -370,6 +553,7 @@ func _refresh_actions() -> void:
 func _captain_picker(escorts: Array) -> void:
 	var ships := OptionButton.new()
 	ships.name = "CaptainVessel"
+	Paper.choice(ships)
 	ships.fit_to_longest_item = false
 	ships.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	ships.custom_minimum_size.y = 46
@@ -390,6 +574,7 @@ func _captain_picker(escorts: Array) -> void:
 	cancel.pressed.connect(func():
 		_choosing_captain = false
 		_refresh_actions()
+		_actions.get_node("AppointCaptain").grab_focus()
 	)
 
 
@@ -445,6 +630,58 @@ func _refresh_feedback() -> void:
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
+# Leave controls in the ledger's normal columns. Only the bitmap is
+# centred at an integral dot pitch after the viewport's actual stretch.
+class FaceSlot extends Control:
+	const Grid := preload("res://md_pixel_display.gd")
+	const DOTS := Vector2(40, 48)
+	var anchor := Node2D.new()
+	var image: TextureRect
+	var normal: Vector2
+	var large: bool
+
+	func _init(picture: TextureRect, extent: Vector2) -> void:
+		image = picture
+		normal = extent
+		large = extent.y > DOTS.y
+		custom_minimum_size = normal
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		add_child(anchor)
+		anchor.add_child(image)
+
+	func _ready() -> void:
+		Grid.register(self, _fit)
+		resized.connect(_fit)
+		set_notify_transform(true)
+		_fit()
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_TRANSFORM_CHANGED and is_node_ready(): _fit()
+
+	func _fit() -> void:
+		if not is_inside_tree(): return
+		var active := Grid.enabled(self)
+		var slot := DOTS * 2.0 if active and large else normal
+		if custom_minimum_size != slot:
+			custom_minimum_size = slot
+		var tx := get_viewport_transform() * get_global_transform()
+		var px := tx.get_scale().abs()
+		if active and image.texture and image.texture.get_size() == DOTS and minf(px.x, px.y) > .01:
+			# A name row has a five-point inset and a seven-point gutter.
+			# Permit only four points of that space for the outermost texel.
+			var limit := slot if large else slot + Vector2(8, 10)
+			var pitch := floori(minf(limit.x * px.x / DOTS.x, limit.y * px.y / DOTS.y) + .0001)
+			if pitch >= 1:
+				image.size = DOTS
+				image.scale = Vector2.ONE * float(pitch) / px
+				anchor.position = Grid.align((slot - DOTS * image.scale) * .5, self)
+				return
+		anchor.position = Vector2.ZERO
+		image.size = slot
+		image.scale = Vector2.ONE
+
+
 func _portrait(parent: Control, person: Dictionary, minimum: Vector2) -> TextureRect:
 	var portrait := TextureRect.new()
 	var path := str(person.get("portrait_path", ""))
@@ -457,39 +694,24 @@ func _portrait(parent: Control, person: Dictionary, minimum: Vector2) -> Texture
 		texture = Portraits.for_person(str(person.name))
 	portrait.texture = texture
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait.custom_minimum_size = minimum
 	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	parent.add_child(portrait)
+	if minimum.y > Portraits.SIZE.y or (texture and texture.get_size() == Vector2(Portraits.SIZE)):
+		parent.add_child(FaceSlot.new(portrait, minimum))
+	else:
+		portrait.custom_minimum_size = minimum
+		parent.add_child(portrait)
+	preload("res://md_pixel_display.gd").watch_face(portrait)
 	return portrait
-
-
-func _badge(parent: Control, caption: String, known: bool, font_size: int) -> PanelContainer:
-	var chip := PanelContainer.new()
-	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#e8cb87") if known else Color("#ded0ac")
-	style.border_color = InteriorSkin.COL_BRONZE if known else Color("#b8a27d")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
-	style.set_content_margin(SIDE_LEFT, 6)
-	style.set_content_margin(SIDE_RIGHT, 6)
-	style.set_content_margin(SIDE_TOP, 2)
-	style.set_content_margin(SIDE_BOTTOM, 2)
-	chip.add_theme_stylebox_override("panel", style)
-	parent.add_child(chip)
-	_label(chip, caption, font_size, InteriorSkin.COL_INK if known else InteriorSkin.COL_SEPIA)
-	return chip
 
 
 func _ledger(parent: Control, node_name: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.name = node_name
-	panel.theme_type_variation = "LedgerPanel"
-	panel.add_theme_stylebox_override("panel", InteriorSkin.make_9slice("panel_ledger_page", 22, 16, 16, 16, 16, 9, 10, 9))
+	# Both columns share the curled page. Keep their node paths for controller navigation.
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	parent.add_child(panel)
 	return panel
 
@@ -509,6 +731,10 @@ func _clear(host: Control) -> void:
 		child.queue_free()
 
 
+func _tab_ink(button: Button, active: bool) -> void:
+	button.add_theme_color_override("font_color", Paper.ACTIVE if active else Paper.INK)
+
+
 func _button(parent: Control, caption: String, height: int, width := 0) -> Button:
 	var button := Button.new()
 	button.text = caption
@@ -516,7 +742,8 @@ func _button(parent: Control, caption: String, height: int, width := 0) -> Butto
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.custom_minimum_size = Vector2(width, height)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if width == 0 else Control.SIZE_FILL
-	button.add_theme_font_size_override("font_size", 14)
+	preload("res://fonts/md_type.gd").apply(button)
+	Paper.choice(button)
 	parent.add_child(button)
 	return button
 
@@ -525,7 +752,7 @@ func _label(parent: Control, caption: String, font_size: int, color: Color) -> L
 	var label := Label.new()
 	label.text = caption
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override("font_size", font_size)
+	preload("res://fonts/md_type.gd").apply(label, font_size)
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)
 	return label

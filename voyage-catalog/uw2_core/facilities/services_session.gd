@@ -292,7 +292,10 @@ func departure_readiness() -> Dictionary:
 	var days := mini(water, food) / crew
 	var supplies := {"crew": crew, "water": water, "food": food, "required": required, "supply_days": days}
 	if mini(water, food) < required:
-		return _error("insufficient_provisions", "全舰队的淡水和粮食各至少需要 %.1f 桶。" % (float(required) / State.SUPPLY_SCALE), supplies)
+		var top_up := PackedStringArray()
+		if water < required: top_up.append("淡水 %d 桶" % ceili(float(required-water) / State.SUPPLY_SCALE))
+		if food < required: top_up.append("粮食 %d 桶" % ceili(float(required-food) / State.SUPPLY_SCALE))
+		return _error("insufficient_provisions", "出港前还需补充%s。" % "、".join(top_up), supplies)
 	var line := "补给不多，但可以出航。" if days < 10 else "按当前存量估计，补给可用 %d 天。" % days
 	return _ok("ready", line, supplies)
 

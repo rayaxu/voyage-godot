@@ -94,11 +94,21 @@ func digits(value:int)->bool:
 	if panel()!="MDMarketNumber":return await counter_fail("amount")
 	var order=host.md_ui.market_order
 	if order.maximum<value or order.number!=0 or order.cursor!=0:return await counter_fail("range "+str([order.number,order.maximum,value]))
-	var str_value=str(value).pad_zeros(str(order.maximum).length())
-	for i in str_value.length():
-		if i:await press_button(JOY_BUTTON_DPAD_RIGHT)
-		if order.cursor!=i:return await counter_fail("digit cursor")
-		for j in int(str_value[i]):await press_button(JOY_BUTTON_DPAD_UP)
+	# Alternate direct digit entry and the one-press maximum during actual voyages.
+	# Never apply the shortcut when the clerk is negotiating a price.
+	if order.is_quantity and value==order.maximum and (sold if order.selling else bought)%2==0:
+		var balance:int=host.game.balance
+		var aboard:int=host.game.merchant_stock(order.good)
+		await press_button(JOY_BUTTON_DPAD_LEFT)
+		if order.cursor!=0 or order.number!=value or host.game.balance!=balance or host.game.merchant_stock(order.good)!=aboard:
+			return await counter_fail("left must only preview the maximum")
+		note("LEFT_MAX %s %d %d"%["sell" if order.selling else "buy",order.good,value])
+	else:
+		var str_value=str(value).pad_zeros(str(order.maximum).length())
+		for i in str_value.length():
+			if i:await press_button(JOY_BUTTON_DPAD_RIGHT)
+			if order.cursor!=i:return await counter_fail("digit cursor")
+			for j in int(str_value[i]):await press_button(JOY_BUTTON_DPAD_UP)
 	if order.number!=value:return await counter_fail("number mismatch")
 	if bought+sold<4:await snap("amount_%d_%d"%[bought+sold,value])
 	await press_button(JOY_BUTTON_A)

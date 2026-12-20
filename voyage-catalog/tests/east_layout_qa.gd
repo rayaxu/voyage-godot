@@ -28,7 +28,7 @@ func _run()->void:
 	assert(_view._status.visible)
 	_view._message("")
 	assert(not OIL in g.inventory)
-	for i in 9:await _press_pad(JOY_BUTTON_A)
+	for i in 9:await _press_pad(JOY_BUTTON_B)
 	assert("圣香油" in s.text.text)
 	for dims in [Vector2i(960,720),Vector2i(1280,540),Vector2i(960,540)]:
 		_viewport.size=dims
@@ -48,7 +48,7 @@ func _run()->void:
 			assert((s.material==null)==mode)
 			assert(s.text.material==null and s.sheet.material==null)
 			await _shot("intro_"+str(dims.x)+"_"+str(dims.y)+"_"+str(mode))
-	for i in range(9,s.scene.lines.size()):await _press_pad(JOY_BUTTON_A)
+	for i in range(9,s.scene.lines.size()):await _press_pad(JOY_BUTTON_B)
 	assert(g.east.step==1 and g.inventory.count(OIL)==1)
 	assert(not g.east.finish(g,0) and g.inventory.count(OIL)==1)
 	assert(_view._save("manual"))
@@ -62,7 +62,9 @@ func _run()->void:
 	if g._denied_facility_slot>=0:assert(g.act("wait_open"))
 	assert(g.at_supply_pier())
 	var q=g.full_supply_quote()
-	if not q.loads.is_empty():assert(g.fill_stores(q))
+	# The larger starting hull can hold more than the opening purse buys.
+	if not q.loads.is_empty() and q.cost<=g.balance:assert(g.fill_stores(q))
+	assert(g._ready_to_depart())
 	assert(g.act("sail"))
 	_view._act("confirm_sail")
 	assert(is_instance_valid(_view.sea))
@@ -76,19 +78,19 @@ func _run()->void:
 	_view._process(4.0)
 	assert(_view._status.visible and _view.notice=="测试警告")
 	_view._message("")
-	await _press_pad(JOY_BUTTON_A)
+	await _press_pad(JOY_BUTTON_B)
 	await _press_pad(JOY_BUTTON_DPAD_UP)
 	assert(_viewport.gui_get_focus_owner().name=="sail")
-	await _press_pad(JOY_BUTTON_A)
+	await _press_pad(JOY_BUTTON_B)
 	await _shot("sail_menu")
 	for i in 16:
 		if _viewport.gui_get_focus_owner().text=="入港":break
 		await _press_pad(JOY_BUTTON_RIGHT_SHOULDER)
 	assert(_viewport.gui_get_focus_owner().text=="入港")
-	await _press_pad(JOY_BUTTON_A)
+	await _press_pad(JOY_BUTTON_B)
 	await _shot("quay_confirm")
 	assert(_view._port_popup.name=="PortDockConfirm" and not is_instance_valid(_view._sea_commands_panel))
-	await _press_pad(JOY_BUTTON_B)
+	await _press_pad(JOY_BUTTON_A)
 	assert(not _view.sea.dialogue_paused and g.is_at_sea())
 	# Explicitly exercise the two-target case without moving the ship.
 	_view.sea.nearby_village=130
@@ -114,7 +116,7 @@ func _run()->void:
 		if trial==1:
 			await _press_pad(JOY_BUTTON_DPAD_UP)
 			assert(_viewport.gui_get_focus_owner()==option)
-		await _press_pad(JOY_BUTTON_A)
+		await _press_pad(JOY_BUTTON_B)
 		assert(not is_instance_valid(_view._port_popup))
 		assert(g.sailing_weather.storm==(trial!=1))
 		assert(g.inventory.count(OIL)==int(trial==0))

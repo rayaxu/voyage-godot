@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Profiles := preload("res://captain_profiles.gd")
+const PortPeople := preload("res://port_people.gd")
 const SIZE := Vector2i(40, 48)
 const NON_SPEAKERS := ["", "旁白", "选项", "系统", "告示", "酒馆告示"]
 const VARIANTS_PER_BASE := 8 * 8 * 8
@@ -39,7 +40,7 @@ const NPC_IDENTITIES := {
 	"银行职员": "banker", "银行掌柜": "banker", "银行老板": "banker", "银行家": "banker",
 	"公会老人": "guild_elder", "公会职员": "guild_elder", "行会职员": "guild_elder",
 	"旅馆老板": "innkeeper", "旅馆主人": "innkeeper", "旅馆老板娘": "innkeeper_woman",
-	"神父": "priest", "司祭": "priest", "费利佩司祭": "felipe", "僧侣": "monk",
+	"神父": "priest", "司祭": "priest", "费利佩司祭": "felipe", "僧侣": "monk", "方丈": "monk",
 	"占卜师": "fortune_teller", "守杖人": "staff_keeper", "清真寺司事": "mosque_keeper",
 	"王宫卫兵": "guard", "卫兵": "guard", "王宫侍从": "palace_attendant", "侍从": "palace_attendant",
 	"埃泽基尔司令": "ezekiel", "埃泽基尔": "ezekiel", "捕缚队队长": "guard_captain",
@@ -47,6 +48,7 @@ const NPC_IDENTITIES := {
 	"君主": "monarch", "他国君主": "foreign_monarch", "国王": "monarch",
 	"塔法里一世": "aksum_king", "马萨瓦国王": "aksum_king", "梅孔贝": "mekombe",
 	"拉迪诺": "ladino", "卡洛塔": "carlota", "乔瓦尼": "giovanni",
+	"女招待": "server", "滩边船工": "shipwright", "聚落居民": "townsfolk", "守泊人": "harbormaster",
 	"水手": "sailor", "海盗": "pirate", "海盗头目": "pirate_chief", "被俘航海士": "captured_officer",
 	"债主": "debt_collector", "居民": "townsfolk", "堺港居民": "townsfolk_sakai",
 	"酒客": "tavern_patron", "酒客们": "tavern_patron", "醉汉": "tavern_patron",
@@ -142,7 +144,9 @@ static func for_person(person: String, captain_id := "", region := "") -> Textur
 	person = person.strip_edges()
 	if EAST_FACES.has(person):return _east_portrait(EAST_FACES[person])
 	if person in ["李光缙","浦野新八郎","新八郎"]: return Profiles.portrait("ming" if person=="李光缙" else "urano")
-	if person in ["阿澄","李寓西"]: return load("res://art/portraits_npc/resident_0%d.png" % (2 if person=="阿澄" else 3))
+	var east_resident := ["阿澄", "李寓西", "李美华"].find(person)
+	if east_resident >= 0:
+		return load("res://art/portraits_npc/resident_%02d.png" % (east_resident + 2))
 	if not has_speaker(person):
 		return null
 	var identity: String = STORY_IDENTITIES.get(person, "")
@@ -160,6 +164,9 @@ static func for_person(person: String, captain_id := "", region := "") -> Textur
 	identity = NPC_IDENTITIES.get(person, "")
 	if person == "国王" and captain_id == "joao":
 		identity = "king_portugal"
+	var local := PortPeople.portrait(region, identity if not identity.is_empty() else person, identity == "monk")
+	if local != null:
+		return local
 	var npc := _npc_art(identity, region)
 	return npc if npc != null else _generated_for_person(person)
 
@@ -177,11 +184,11 @@ static func facility_host_name(facility_key: String, region := "") -> String:
 static func is_portrait(texture: Texture2D) -> bool:
 	if texture == null: return false
 	if texture.get_size() == Vector2(SIZE): return true
-	# The two new captains and their starting accountants have their own
-	# square close-ups. Keep rejecting sheets, icons and placeholder art.
+	# Eastern captains and these companions use square close-ups.
 	return texture.get_size() == Vector2(72,72) and texture.resource_path in [
 		"res://art/captains/ming.png", "res://art/captains/urano.png",
-		"res://art/portraits_npc/resident_02.png", "res://art/portraits_npc/resident_03.png"]
+		"res://art/portraits_npc/resident_02.png", "res://art/portraits_npc/resident_03.png",
+		"res://art/portraits_npc/resident_04.png"]
 
 
 static func _npc_art(identity: String, region: String) -> Texture2D:

@@ -2,6 +2,7 @@ extends RefCounted
 class_name ActorSpriteBank
 
 const DIRECTIONS := ["down", "up", "left", "right"]
+const PortPeople := preload("res://port_people.gd")
 const CATALOG_PATH := "res://data/actor_sprites.json"
 const DEFAULT_FPS := 14.981
 
@@ -36,6 +37,10 @@ static func has_actor(sprite_id: String) -> bool:
 static func get_animation(sprite_id: String) -> Dictionary:
 	if not _loaded:
 		_load_catalog()
+	if not _animations.has(sprite_id) and (sprite_id == "abbot" or sprite_id.begins_with("local:")):
+		var sheet := PortPeople.sprite_sheet(sprite_id)
+		_animations[sprite_id] = slice_sheet(sheet, {"frame_w": 16, "frame_h": 16, "dirs": DIRECTIONS,
+			"idle_col": 0, "walk_cols": [0]})
 	return _animations.get(sprite_id, {})
 
 

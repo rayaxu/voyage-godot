@@ -8,6 +8,9 @@ const PortWindow = preload("res://port_window.gd")
 const Shipyard = preload("res://shipyard.gd")
 const ShipArt = preload("res://ship_art.gd")
 const ShipyardWindow = preload("res://shipyard_window.gd")
+const Registry=preload("res://overseas_registry.gd")
+const Outfitter=preload("res://outfitter.gd")
+const Villages=preload("res://data/adventure_villages.json")
 const DATA_PATH := "res://data/expansion.json"
 
 var _catalog := CatalogData.new()
@@ -52,8 +55,8 @@ func _ready() -> void:
 	layout.add_theme_constant_override("separation", 16)
 	inset.add_child(layout)
 	var heading := Label.new()
-	heading.text = "航海资料库"
-	heading.add_theme_font_size_override("font_size", 28)
+	heading.text = "航海资料库　　L1 / R1 换类　↑ ↓ 选条目　← → 翻阅详情"
+	heading.add_theme_font_size_override("font_size", 18)
 	layout.add_child(heading)
 	if not error.is_empty():
 		heading.text = error
@@ -94,12 +97,95 @@ func _ready() -> void:
 	_categories.item_selected.connect(_show_category)
 	_items.item_selected.connect(_show_item)
 	_show_category(0)
+	_items.grab_focus()
+
+
+func pad_category(step:int)->void:
+	if not is_instance_valid(_categories) or _categories.item_count==0:return
+	var index:=posmod(_categories.selected+step,_categories.item_count)
+	_categories.select(index)
+	_show_category(index)
+	_items.grab_focus()
+
+
+func pad_browse(axis:Vector2)->void:
+	if not is_instance_valid(_items) or _records.is_empty():return
+	var focus:=get_viewport().gui_get_focus_owner()
+	if axis.x!=0 and focus in [_port_button,_shipyard_button] and _port_button.visible and _shipyard_button.visible:
+		(_port_button if axis.x<0 else _shipyard_button).grab_focus()
+		return
+	if axis.y!=0:
+		var next:=posmod(_items.get_selected_items()[0]+int(axis.y),_records.size())
+		_items.select(next)
+		_items.ensure_current_is_visible()
+		_show_item(next)
+		_items.grab_focus()
+	elif axis.x!=0:
+		var bar:=_detail.get_v_scroll_bar()
+		bar.value+=axis.x*maxf(48,bar.page*0.8)
+
+
+func pad_confirm()->void:
+	if not is_instance_valid(_items):return
+	var chosen:=get_viewport().gui_get_focus_owner()
+	if chosen==_port_button or chosen==_shipyard_button:
+		chosen.pressed.emit()
+	elif _port_button.visible:
+		_port_button.grab_focus()
+	elif _shipyard_button.visible:
+		_shipyard_button.grab_focus()
+	else:
+		_detail.grab_focus()
+		var scroll:=_detail.get_v_scroll_bar()
+		scroll.value=0 if scroll.value+scroll.page>=scroll.max_value-1 else scroll.value+scroll.page*0.8
+
+
+# Supplement the curated entries with the runtime tables. Do not write back
+# into the catalogue or a captain's discovery flags while browsing the title.
+func _runtime_entries(category:String)->void:
+	var known:Dictionary={}
+	for r in _records:known[r.name]=true
+	if category=="ports":
+		for p in Registry.ports.data:
+			if known.has(p.name):continue
+			var line:="补给港" if p.get("supply",false) else "贸易港"
+			var goods:=PackedStringArray()
+			var market:Dictionary=Registry.markets.data.ports[int(p.id)]
+			var prices:Array=market.get("buy",[])
+			for i in prices.size():
+				if int(prices[i])>0:goods.append(str(Registry.markets.data.names[i]))
+			if not goods.is_empty():line+="　·　可购入\n"+"、".join(goods)
+			_records.append({"id":"harbour_%d"%p.id,"name":p.name,"origin":"航海图 · 港口","description":line,"sources":[]})
+	elif category=="goods":
+		var db:Dictionary=Registry.markets.data
+		for i in db.names.size():
+			if known.has(db.names[i]):continue
+			var ports:=PackedStringArray()
+			for j in db.ports.size():
+				var prices:Array=db.ports[j].get("buy",[])
+				if i<prices.size() and prices[i]>0:ports.append(Registry.ports.data[j].name)
+			_records.append({"id":"commodity_%d"%i,"name":db.names[i],"origin":"交易所 · 供货港","description":"、".join(ports) if not ports.is_empty() else "没有固定供货港","sources":[]})
+	elif category=="equipment":
+		for i in Outfitter.DATA.data.items.size()+4:
+			if i in [27,28,45,48,49,70,79,99]:continue # unused ROM slots
+			var item:=Outfitter.item(i)
+			if item.is_empty() or str(item.name).strip_edges().is_empty() or known.has(item.name):continue
+			known[item.name]=true
+			var line:=str(item.summary)+Outfitter.description(item)
+			if item.price>0:line+="\n标价　%d 金币"%item.price
+			_records.append({"id":"outfit_%d"%i,"name":item.name,"origin":"道具图录","description":line,"sources":[],"item_id":i})
+	elif category=="villages":
+		for row in Villages.data:
+			var place:=str(row.get("finding",""))
+			if place.is_empty():place="村落 %d"%int(row.id)
+			_records.append({"id":"village_%d"%row.id,"name":place,"origin":"村落 · 调查记录","description":"发现声望　%d"%int(row.fame),"sources":[]})
 
 
 func _show_category(index: int) -> void:
 	var category: String = CatalogData.CATEGORIES.keys()[index]
 	_category = category
 	_records = _catalog.records(category).duplicate()
+	_runtime_entries(category)
 	if category=="ships":
 		for h in Regional.entries.values():
 			if h.get("source","")=="新增设计" or h.has("company"):
@@ -115,7 +201,13 @@ func _show_category(index: int) -> void:
 			_items.add_item("%s　%d（订造价）" % [record.name, Shipyard.MODELS[record.id].price])
 		else:
 			_items.add_item(record.name)
+	if _records.is_empty():
+		_detail.text="本类暂无记录。"
+		_port_button.hide()
+		_shipyard_button.hide()
+		return
 	_items.select(0)
+	_items.ensure_current_is_visible()
 	_show_item(0)
 
 
@@ -125,6 +217,7 @@ func _show_item(index: int) -> void:
 	_port_button.visible = record.has("layout")
 	_shipyard_button.visible = record.has("trade_region") and Shipyard.PORTS.has(record.id)
 	_detail.clear()
+	_detail.get_v_scroll_bar().value=0
 	_detail.push_font_size(26)
 	_detail.add_text(record.name)
 	_detail.pop()
@@ -132,14 +225,17 @@ func _show_item(index: int) -> void:
 	if _category=="ships" and record.has("md_base_price") and art_id.begins_with("md_ship_"):
 		var i:=art_id.trim_prefix("md_ship_").to_int()
 		if i>=0 and i<ShipArt.MODELS.size():art_id=ShipArt.MODELS[i]
-	var plate := ShipArt.plate(art_id)
+	var plate := ShipArt.plate(art_id) if _category=="ships" else null
 	if plate != null:
 		_detail.add_text("\n")
 		_detail.add_image(plate, 256, 192)
 		_detail.add_text("\n")
 	var cover_key := str(COVERS.get(_category, ""))
 	var cover_path := "res://art/catalog/%s.png" % cover_key
-	if not cover_key.is_empty() and ResourceLoader.exists(cover_path):
+	if record.has("item_id"):
+		_detail.add_text("\n")
+		_detail.add_image(Outfitter.icon_texture(record.item_id),64,64)
+	elif not cover_key.is_empty() and ResourceLoader.exists(cover_path) and plate==null and not record.sources.is_empty():
 		_detail.add_text("\n")
 		_detail.add_image(load(cover_path), 320, 200)
 		_detail.add_text("\n")
@@ -179,7 +275,7 @@ func _show_item(index: int) -> void:
 		for offer in record.market:
 			products.append(_catalog.record("goods", offer.good).name)
 		_detail.add_text("\n\n港口特产　%s" % "、".join(products))
-	_detail.add_text("\n\n资料来源")
+	if not record.sources.is_empty():_detail.add_text("\n\n资料来源")
 	for source in record.sources:
 		_detail.add_text("\n" + _catalog.source_url(source))
 

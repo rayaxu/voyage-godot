@@ -44,7 +44,9 @@
   "date_masamune_sendai": "https://www.city.sendai.jp/museum/shuzohin/shuzohin/shuzohin-26.html",
   "edward_teach_maritime_history": "https://www.dncr.nc.gov/blog/2026/04/15/queen-annes-revenge-c-86",
   "eight_oar_ship": "https://www.portmuseum.cn/doc/sx/gbzx/read/37949.shtml",
-  "haicang_ship": "https://www.shidianguji.com/book/HY0402/chapter/1k4ej0gop8zre"
+  "haicang_ship": "https://www.shidianguji.com/book/HY0402/chapter/1k4ej0gop8zre",
+  "taiwan_blue_magpie": "https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21493.html",
+  "luoyang_bridge": "https://www.quanzhou.gov.cn/zfb/xxgk/ztxxgk/ggwhty/whssml/202305/t20230516_2880600.htm"
  },
  "entries": {
   "crew": [
@@ -1899,10 +1901,9 @@
     "name": "泉州",
     "origin": "原版港口",
     "trade_region": "east_asia",
-    "description": "福建沿海港城，泉州湾内分布多个古港。出城可访后渚与濠格村。",
+    "description": "福建沿海港城，泉州湾内分布多个古港。由濠格村可探访泉州洛阳桥。",
     "links": {
      "villages": [
-      "houzhu_settlement",
       "haoge"
      ],
      "goods": [
@@ -1922,7 +1923,8 @@
      "quanzhou",
      "houzhu",
      "dehua",
-     "yu_dayou"
+     "yu_dayou",
+     "luoyang_bridge"
     ]
    },
    {
@@ -3163,27 +3165,32 @@
    },
    {
     "id": "houzhu_settlement",
-    "name": "后渚",
-    "origin": "历史题材新增",
-    "description": "泉州港的支港之一，可在这里观察福建海船的造法。",
+    "name": "台湾西北岸村落",
+    "origin": "原创地点",
+    "description": "台湾西北岸靠山的村落。村民知道台湾蓝鹊经常出没的山林。",
     "links": {
      "discoveries": [
       "watertight_bulkheads"
      ]
     },
     "sources": [
-     "houzhu",
-     "fujian_ships"
+     "taiwan_blue_magpie"
     ]
    },
    {
     "id": "haoge",
     "name": "濠格村",
     "origin": "历史题材新增",
-    "description": "泉州河市一带的村落，俞大猷的故里。",
+    "description": "泉州河市一带的村落，俞大猷的故里。由这里可访洛阳江上的石梁桥。",
     "sources": [
-     "yu_dayou"
-    ]
+     "yu_dayou",
+     "luoyang_bridge"
+    ],
+    "links": {
+     "discoveries": [
+      "luoyang_bridge"
+     ]
+    }
    },
    {
     "id": "amazon_riverbank",
@@ -3215,23 +3222,32 @@
    },
    {
     "id": "watertight_bulkheads",
-    "name": "福船水密隔舱",
-    "origin": "历史题材新增",
-    "description": "用隔板将船体分成多个舱室。一舱破损进水时，完好的隔舱能限制海水继续灌入。",
+    "name": "台湾蓝鹊",
+    "origin": "台湾特有鸟类",
+    "description": "台湾山林里的蓝色长尾鸟。头颈乌黑，嘴和脚呈红色。尾羽末端有醒目的白斑，常成群飞过林间。",
     "sources": [
-     "houzhu",
-     "fujian_ships"
+     "taiwan_blue_magpie"
+    ]
+   },
+   {
+    "id": "luoyang_bridge",
+    "name": "泉州洛阳桥",
+    "origin": "历史题材新增",
+    "description": "北宋兴建的跨海石梁桥。宽大的石梁架在洛阳江口成排的船形石墩上，便于水流穿过。",
+    "sources": [
+     "luoyang_bridge"
     ]
    },
    {
     "id": "pororoca",
-    "name": "亚马逊河涌潮",
+    "name": "波罗罗卡涌潮",
     "origin": "意志版公开资料可核对",
-    "description": "大潮时，海水形成的浪头从宽阔河口向上游推进。当地称这一现象为 Pororoca。",
+    "description": "涨潮时，白浪从亚马逊河口逆流涌向上游，当地称为 Pororoca。MD 日版发现物表编号 177，日文原名「ボロロッカ」。",
     "sources": [
      "mod_f3",
      "amazon_bore"
-    ]
+    ],
+    "alias_of": "md_disc_177"
    },
    {
     "id": "md_disc_130",
@@ -3660,9 +3676,10 @@
     "id": "md_disc_177",
     "name": "波罗罗卡涌潮",
     "origin": "MD 日版（CRC32 E040F0DA）发现物表",
-    "description": "MD 日版发现物表编号 177。日文原名「ボロロッカ」。在村落探索获得，向收藏家报告可得冒险声望。",
+    "description": "涨潮时，白浪从亚马逊河口逆流涌向上游，当地称为 Pororoca。MD 日版发现物表编号 177，日文原名「ボロロッカ」。",
     "sources": [
-     "md_manual"
+     "md_manual",
+     "amazon_bore"
     ]
    },
    {

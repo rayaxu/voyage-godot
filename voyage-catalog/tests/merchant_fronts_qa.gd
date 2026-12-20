@@ -155,14 +155,34 @@ func panel():
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view._open_realm_commissions()
 	await process_frame
+	# One front is shown at a time. Check every target before signing.
+	var offers=g.merchant_realm.offers(g)
+	var eligible:=0
+	for key in offers:
+		var tabs=view._port_popup.find_child("ReadingTabs",true,false)
+		assert(tabs.get_child_count()==offers.size())
+		tabs.get_child(offers.keys().find(key)).pressed.emit()
+		await process_frame
+		var nation=Game.Court.COUNTRY_NAMES[int(offers[key].enemy)]
+		var labels=view._port_popup.find_children("*","Label",true,false)
+		assert(labels.any(func(x):return x.text.contains("交战目标 · "+nation)))
+		if not g.merchant_realm.can_accept(g,key):continue
+		var choices=view._port_popup.find_children("*","Button",true,false)
+		assert(choices.any(func(x):return x.text=="参战对抗"+nation+" · 预览影响"))
+		eligible+=1
+	assert(eligible>=2)
+	view._port_popup.find_child("ReadingTabs",true,false).get_child(offers.keys().find(id)).pressed.emit()
+	await process_frame
+	var enemy=Game.Court.COUNTRY_NAMES[int(offers[id].enemy)]
 	var buttons=view._port_popup.find_children("*","Button",true,false)
-	var preview=buttons.filter(func(x):return x.text.begins_with("自愿参战"))
-	assert(preview.size()>=2)
+	var preview=buttons.filter(func(x):return x.text=="参战对抗"+enemy+" · 预览影响")
+	assert(preview.size()==1 and g.merchant_realm.state.contract.is_empty())
 	preview[0].pressed.emit()
 	await process_frame
 	assert(view._port_popup.name=="MerchantRealmWarPreview")
 	buttons=view._port_popup.find_children("*","Button",true,false)
-	buttons.filter(func(x):return x.text.begins_with("确认接受"))[0].pressed.emit()
+	assert(g.merchant_realm.state.contract.is_empty())
+	buttons.filter(func(x):return x.text=="确认参战 · 对抗"+enemy)[0].pressed.emit()
 	await process_frame
 	assert(g.merchant_realm.state.contract.id==id)
 	view._close_port_popup()

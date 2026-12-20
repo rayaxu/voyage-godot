@@ -21,7 +21,6 @@ const COL_BLUE      := Color("#2e6094")
 const UI_TEX_DIR := "res://port_ui/assets/ui/"
 
 static var _tex_cache: Dictionary = {}
-static var _font_cache: Font = null
 
 
 static func get_tex(filename: String) -> Texture2D:
@@ -36,32 +35,7 @@ static func get_tex(filename: String) -> Texture2D:
 
 
 static func get_pixel_font() -> Font:
-	if _font_cache != null:
-		return _font_cache
-
-	# Priority 1: Bundled pixel Chinese font if you drop Zpix / FusionPixel / SimSun in res://port_ui/assets/fonts/
-	var candidates := [
-		"res://port_ui/assets/fonts/zpix.ttf",
-		"res://port_ui/assets/fonts/fusion-pixel-12px-monospaced-zh_hans.ttf",
-		"res://port_ui/assets/fonts/simsun.ttc",
-	]
-	for p in candidates:
-		if ResourceLoader.exists(p):
-			var ff: FontFile = load(p)
-			if ff:
-				ff.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-				ff.hinting = TextServer.HINTING_NORMAL
-				ff.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-				_font_cache = ff
-				return _font_cache
-
-	# Priority 2: System Songti / Mingti bitmap-crisp fallback (PC & Android)
-	var sys := SystemFont.new()
-	sys.font_names = PackedStringArray(["SimSun", "NSimSun", "Songti SC", "Noto Serif CJK SC", "Noto Sans CJK SC"])
-	sys.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-	sys.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-	_font_cache = sys
-	return _font_cache
+	return preload("res://fonts/md_type.gd").TEXT
 
 
 static func make_9slice(tex_name: String, margin: float = 10.0, pad_h: float = 6.0, pad_v: float = 4.0) -> StyleBoxTexture:

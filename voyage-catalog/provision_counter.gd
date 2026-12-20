@@ -4,9 +4,12 @@ signal completed(receipt: String)
 
 const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
 const LOAD_CAPTIONS := {"water": "补水", "food": "补粮", "materials": "装资材", "ammo": "装炮弹"}
-const PRESETS := {15: "均衡 15 天", 30: "均衡 30 天", -1: "补满水粮"}
+const PRESETS := {15: "均衡15天", 30: "均衡30天", -1: "补满水粮"}
 const CONTROL_HEIGHT := 44
 
+const Purse := preload("res://md_purse.gd")
+const Tiles := preload("res://md_counter_tiles.gd")
+var purse := Purse.new()
 var game: RefCounted
 var quantity := QuantityField.new()
 var operation := OperationToggle.new()
@@ -35,9 +38,11 @@ func _ready() -> void:
 		style.content_margin_right = 4
 		theme.set_stylebox(state, "CompactButton", style)
 
-	add_theme_constant_override("separation", 4)
+	add_theme_constant_override("separation", 2)
 	var ship_status := HBoxContainer.new()
 	ship_status.add_theme_constant_override("separation", 6)
+	purse.narrow = true
+	add_child(purse)
 	add_child(ship_status)
 
 	vessel.add_item("旗舰 · " + str(game.ship_name))
@@ -69,16 +74,42 @@ func _ready() -> void:
 	var tiles := GridContainer.new()
 	tiles.columns = 2
 	tiles.add_theme_constant_override("h_separation", 8)
-	tiles.add_theme_constant_override("v_separation", 6)
+	tiles.add_theme_constant_override("v_separation", 3)
 	add_child(tiles)
 	for kind: String in _buttons:
 		var button: Button = _buttons[kind]
-		button.custom_minimum_size = Vector2(96, 74)
+		button.custom_minimum_size = Vector2(96, 64)
+		button.theme_type_variation = "CompactButton"
+		button.icon = Tiles.texture(kind)
+		button.texture_filter = TEXTURE_FILTER_NEAREST
+		button.add_theme_constant_override("icon_max_width", 19)
+		button.add_theme_font_size_override("font_size", 14)
+		button.focus_entered.connect(_show_cost.bind(kind))
+		button.mouse_entered.connect(_show_cost.bind(kind))
+		button.focus_exited.connect(purse.preview.bind(-1))
+		button.mouse_exited.connect(purse.preview.bind(-1))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.clip_text = true
 		tiles.add_child(button)
 		button.pressed.connect(_buy.bind(kind))
+	for pair in [[water_button, food_button], [materials_button, ammo_button]]:
+		pair[0].focus_neighbor_right = pair[0].get_path_to(pair[1])
+		pair[1].focus_neighbor_left = pair[1].get_path_to(pair[0])
+	for pair in [[water_button, materials_button], [food_button, ammo_button]]:
+		pair[0].focus_neighbor_bottom = pair[0].get_path_to(pair[1])
+		pair[1].focus_neighbor_top = pair[1].get_path_to(pair[0])
+	# The side counter is 234px at 960×540. Do not let the preview
+	# stretch the row while moving between the four supply buttons.
+	purse.estimate.reparent(self,false)
 	_refresh()
+
+
+func _show_cost(kind: String) -> void:
+	if operation.selected == 1 or _buttons[kind].disabled:
+		purse.preview(-1)
+		return
+	var count := int(game.supply_limit(kind, vessel.selected)) if _use_maximum else int(quantity.value)
+	purse.preview(game.balance - count * game.supply_price(kind))
 
 
 func _build_quantity_row() -> void:
@@ -144,6 +175,7 @@ func _refresh() -> void:
 	var space: int = game.ship_hold_space(index)
 	summary.text = "空舱 %d 桶" % space
 	summary.tooltip_text = "资金 %d 金币" % game.balance
+	purse.present(game, -1, 4, false)
 
 	var limits: Dictionary[String, int] = {}
 	var largest := 0
@@ -174,6 +206,7 @@ func _refresh() -> void:
 		button.tooltip_text = "%s %d 桶 · %s" % [caption, count,
 			"不退款" if unloading else "合计 %d 金币" % (count * price)]
 		button.disabled = count <= 0 or count > limits[kind]
+		if button.has_focus(): _show_cost(kind)
 
 	for days: int in _presets:
 		var plan := Vector2i.ZERO if unloading else _preset_plan(days, index)

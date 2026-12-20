@@ -7,6 +7,7 @@ var nearby_village := -1
 var landing_bearing := 0
 
 signal forecast_ready
+signal storm_damage_ready
 signal fleet_contact
 signal regular_fleet_contact(id: String)
 var defense_wave := -1
@@ -141,6 +142,10 @@ var _scroll_clock: ScrollClock
 var departure_frame := -1
 var departure_grace := 0.0
 var clocked_motion := false
+# True only inside the distance signal for a discrete half-hour pulse.
+# Continuous waypoint travel also sets clocked_motion, but may move several
+# times without crossing a watch boundary.
+var watch_step := false
 
 # MD JP E040F0DA: tile directory $093B98, Lisbon index $0961D8,
 # player coordinates (118,358) in the first departure capture.
@@ -151,6 +156,7 @@ const FleetAI = preload("res://uw2_core/fleet_ai.gd")
 const SeaPursuit = preload("res://sea_pursuit.gd")
 static var PORTS := preload("res://overseas_registry.gd").ports
 const SHIP_SPRITES = preload("res://data/lisbon_ship.png")
+const RegionalHelm = preload("res://regional_helm_sprites.gd")
 const PORT := Vector2(120, 358)
 const ANCHORAGE := Vector2(118, 358)
 const SPAWN := ANCHORAGE
@@ -159,6 +165,7 @@ const CHART := Rect2(Vector2.ZERO, Vector2(Terrain.WORLD))
 const CHART_VERSION := 3
 const ATLANTIC_CHART := Rect2(34, 180, 497, 449)
 const IBERIA := Rect2(101, 347, 57, 42)
+const MDGrid = preload("res://md_pixel_display.gd")
 const CHART_ROWS := 24.0
 const HELM_LOOK_AHEAD := 5.0
 const PORT_EDGE_REACH := 5.0
@@ -251,6 +258,7 @@ var _fleet_button: Button
 var _hint: Label
 var _discovery_until := 0
 var _gamepad_course := Vector2.ZERO
+var _dpad_roll := Vector2.ZERO
 # An order survives a neutral stick. The current sprite facing alone is not an order.
 var _ordered_course := Vector2.ZERO
 var md_interface := false
@@ -269,6 +277,7 @@ var _bump_helm_mouse_held := false
 
 
 func _ready() -> void:
+	MDGrid.register(self, queue_redraw)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -377,8 +386,8 @@ func decode_ship_state(data: Dictionary) -> Dictionary:
 		if not targeted or not _number(id) or id < 0 or id >= PORTS.data.size() or id != int(id):
 			return {}
 		port_id = int(id)
-		var previous_berths := {2:Vector2(354,344), 26:Vector2(146,384), 57:Vector2(72,402), 58:Vector2(72,438), 59:Vector2(164,597), 60:Vector2(74,546)}
-		if previous_berths.has(port_id) and target == previous_berths[port_id]:
+		var previous: Array = Opening.Harbors.PREVIOUS_BERTHS.get(port_id, [])
+		if not previous.is_empty() and target == Vector2(previous[0], previous[1]):
 			target = Opening.Harbors.berth(port_id)
 		if not target.is_equal_approx(Opening.Harbors.berth(port_id)):
 			return {}
@@ -633,6 +642,15 @@ func merchant_targets() -> Array[Dictionary]:
 		var distance:=delta.length()
 		var near: bool=distance<=Opening.FleetContacts.CONTACT_RANGE and pose.encounterable
 		if not near and not Opening.SeaObservation.on_watch(_ship,pose.position,voyage_model.sea_lookout_reach()):continue
+		if pose.id.begins_with("merchant/living/"):
+			var detail:Dictionary=voyage_model.merchant_board.World.Living.describe(voyage_model,pose.id)
+			if detail.is_empty():continue
+			detail.merge({"id":pose.id,"distance":distance,"direction":Opening.SailingWeather.heading(delta),
+				"actions":(["rescue"] if detail.rescue else ["engage_battle"]) if near else [],"living":true})
+			detail.merchant=true
+			detail.captain={"name":detail.commander_name,"id":""}
+			targets.append(detail)
+			continue
 		var f: Dictionary=voyage_model.merchant_board.state.fleets[pose.id.trim_prefix("merchant/")]
 		var row:=Opening.Raids.describe(voyage_model,f)
 		row.merge({"id":pose.id,"name":voyage_model.merchant_board.label(f.id)+"商会","distance":distance,
@@ -645,20 +663,34 @@ func _nearest_encounter() -> Dictionary:
 	var nearest := regular_fleets.nearest(_ship,regular_fleet_day)
 	if voyage_model==null or not voyage_model.merchant_board.active():return nearest
 	for row in merchant_targets():
-		if not row.actions.is_empty() and row.distance<nearest.get("distance",INF): nearest=row
+		if not row.get("rescue",false) and not row.actions.is_empty() and row.distance<nearest.get("distance",INF): nearest=row
 	return nearest
 
 
-var _reprisal_scan_ms := 0
+var _reprisal_remaining := 0.0
+var _reprisal_position := Vector2.INF
 signal merchant_reprisal(id:String)
 
-func _check_reprisal() -> bool:
-	if voyage_model==null or not regular_fleets_enabled or voyage_model.merchant_board.state.incidents.is_empty():return false
-	var now:=Time.get_ticks_msec()
-	if now<_reprisal_scan_ms or not voyage_model.can_contact_fleets():return false
-	_reprisal_scan_ms=now+250
+func _check_reprisal(delta:=0.0) -> bool:
+	if voyage_model==null or not regular_fleets_enabled or not voyage_model.merchant_board.active():return false
+	# Use simulated time and distance. Wall-clock polling makes interceptions
+	# depend on the CPU and can skip whole fleets during fast simulation.
+	_reprisal_remaining-=delta
+	if _reprisal_remaining>0 and _ship.distance_squared_to(_reprisal_position)<0.5625:return false
+	if not voyage_model.can_contact_fleets():return false
+	_reprisal_position=_ship
+	_reprisal_remaining=0.25
+	var board=voyage_model.merchant_board
+	if board.state.incidents.is_empty() and not board.state.world.living.fleets.values().any(
+			func(row):return not row.cleared and row.kind in ["pirate","reprisal"]):return false
 	for row in merchant_targets():
 		if row.distance>1.4 or row.actions.is_empty():continue
+		if row.get("living",false):
+			if row.id.begins_with("merchant/living/reprisal/") or row.id.begins_with("merchant/living/pirate/"):
+				_cancel_destination()
+				merchant_reprisal.emit(row.id)
+				return voyage_model.fleet_battle!=null
+			continue
 		var fleet: Dictionary=voyage_model.merchant_board.state.fleets[row.id.trim_prefix("merchant/")]
 		if Opening.Raids.strength(voyage_model,fleet).revenge:
 			_cancel_destination()
@@ -800,7 +832,8 @@ func _input(event: InputEvent) -> void:
 			_held_helm_keys.erase(physical_key)
 		elif not event.echo:
 			_held_helm_keys[physical_key] = course
-			_ordered_course = course
+			var direction:=_arrow_helm()
+			if direction!=Vector2.ZERO: _ordered_course = direction.normalized()
 			_release_helm_pointer()
 			_cancel_destination()
 			_raise_sails()
@@ -817,15 +850,11 @@ func _input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if (dialogue_paused and not _bump_dock_latched) or _application_suspended or not is_visible_in_tree():
 		return
-	var directions := _held_helm_keys.values()
-	var helm := Vector2(int(directions.has(Vector2.RIGHT)) - int(directions.has(Vector2.LEFT)),
-		int(directions.has(Vector2.DOWN)) - int(directions.has(Vector2.UP)))
-	if directions.is_empty():
-		helm = _gamepad_course
+	if not _dpad_roll.is_zero_approx():
+		set_gamepad_course(_dpad_roll)
+	var helm := _gamepad_course if _held_helm_keys.is_empty() else _arrow_helm()
 	if helm != Vector2.ZERO:
 		_ordered_course = helm.normalized()
-	elif not directions.is_empty():
-		_ordered_course = Vector2.ZERO
 	if departure_grace > 0.0:
 		if helm.is_zero_approx() and _pointer_course.is_zero_approx() and _ordered_course.is_zero_approx() and not _sailing_to_point:
 			var paused := minf(delta, departure_grace)
@@ -861,13 +890,10 @@ func _step_helm(helm: Vector2, delta: float) -> void:
 		_bump_dock_latched = false
 	if dialogue_paused or delta <= 0.0:
 		return
-	if _check_realm_interception() or _check_reprisal(): return
+	if _check_realm_interception() or _check_reprisal(delta): return
 	if voyage_model != null:
 		sync_canals()
-		voyage_model.update_sailing_weather(_ship)
-		if not voyage_model.pending_forecast.is_empty():
-			forecast_ready.emit()
-			if dialogue_paused: return
+		if _observe_sailing_weather(): return
 		if _terrain.fog_active != (voyage_model.sailing_weather.fog == Opening.SailingWeather.FOG_ACTIVE):
 			queue_redraw()
 	clocked_motion = true
@@ -894,7 +920,7 @@ func _step_helm(helm: Vector2, delta: float) -> void:
 			for tick in ticks:
 				if dialogue_paused or not is_visible_in_tree(): break
 				if voyage_model!=null and not _sailing_to_point and sail_level>0:
-					if tick>0: voyage_model.update_sailing_weather(_ship)
+					if tick > 0 and _observe_sailing_weather(): break
 					if stick==Vector2.ZERO: course=_ordered_course
 					if course!=Vector2.ZERO: _pulse_helm(course)
 				if not dialogue_paused and is_visible_in_tree(): time_at_anchor.emit(1)
@@ -902,6 +928,16 @@ func _step_helm(helm: Vector2, delta: float) -> void:
 			_update_fleet_button()
 			queue_redraw()
 	clocked_motion = false
+
+
+func _observe_sailing_weather() -> bool:
+	var model := voyage_model
+	model.update_sailing_weather(_ship)
+	if model.voyage_lost or model.storm_impact_notice:
+		storm_damage_ready.emit()
+	if not dialogue_paused and not model.voyage_lost and not model.pending_forecast.is_empty():
+		forecast_ready.emit()
+	return dialogue_paused or model.voyage_lost
 
 
 # Five frames stored as decimal seconds can round down on reload. At
@@ -932,8 +968,7 @@ func _step_md_clock(course:Vector2, delta:float, steering:=true) -> void:
 		_anchor_seconds=0.0
 		time_at_anchor.emit(1)
 		if _scroll_clock!=timer or dialogue_paused or not is_visible_in_tree() or sail_level==0:return
-		if budget+1e-7>=timer.remaining:
-			voyage_model.update_sailing_weather(_ship)
+		if budget+1e-7>=timer.remaining and _observe_sailing_weather(): return
 	if _scroll_clock!=null:
 		_scroll_clock.remaining=maxf(0.0,_scroll_clock.remaining-budget)
 		_anchor_seconds=fposmod(_elapsed_frames(budget),HALF_HOUR_SECONDS*60.0)/60.0
@@ -989,7 +1024,7 @@ func _pulse_helm(input:Vector2, steering:=true) -> void:
 	var next := Motion.position(after)
 	var sailed := _longitude_delta(_ship,next).length()
 	_ship=next
-	_finish_sailing(sailed,false)
+	_finish_sailing(sailed, false, true)
 
 
 func _raise_sails() -> void:
@@ -1032,11 +1067,11 @@ func _step_chart_order(delta: float) -> void:
 			var sailed := _longitude_delta(_ship,position_after).length()
 			if _chart_course.heading<8:_heading=Vector2(Motion.DIR[_chart_course.heading]).normalized()
 			_ship=position_after
-			_finish_sailing(sailed,false)
+			_finish_sailing(sailed, false, true)
 		if not is_inside_tree() or _chart_course==null or dialogue_paused:return
 		time_at_anchor.emit(1)
 		if not is_inside_tree() or _chart_course==null or dialogue_paused or _try_auto_dock():return
-		if _anchor_seconds+1e-9>=HALF_HOUR_SECONDS:voyage_model.update_sailing_weather(_ship)
+		if _anchor_seconds+1e-9>=HALF_HOUR_SECONDS and _observe_sailing_weather(): return
 
 
 func _follow_destination(delta: float) -> void:
@@ -1282,7 +1317,7 @@ func _center_in_channel(direction: Vector2, step: float) -> Vector2:
 	return _ship
 
 
-func _finish_sailing(distance: float, blocked: bool) -> void:
+func _finish_sailing(distance: float, blocked: bool, elapsed_watch := false) -> void:
 	_ship.x = fposmod(_ship.x, CHART.size.x)
 	if _ship.x == CHART.size.x:
 		_ship.x = 0.0
@@ -1297,7 +1332,9 @@ func _finish_sailing(distance: float, blocked: bool) -> void:
 	_update_dock()
 	queue_redraw()
 	if distance > 0.0:
+		watch_step = elapsed_watch and clocked_motion
 		distance_sailed.emit(distance)
+		watch_step = false
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -1368,7 +1405,20 @@ func _release_helm_pointer() -> void:
 
 # A directional press can open the dock prompt. The bump latch prevents
 # the held direction from confirming the modal or opening a second one.
-func set_gamepad_course(course: Vector2) -> void:
+func _arrow_helm() -> Vector2:
+	var directions := _held_helm_keys.values()
+	return Vector2(int(directions.has(Vector2.RIGHT)) - int(directions.has(Vector2.LEFT)),
+		int(directions.has(Vector2.DOWN)) - int(directions.has(Vector2.UP)))
+
+
+func set_gamepad_course(course: Vector2, digital := false) -> void:
+	# Consume a split D-pad release on the next physics poll. Both contacts
+	# can lift in one tick. Do not overwrite the last diagonal in that case.
+	_dpad_roll=Vector2.ZERO
+	if digital and md_interface and not dialogue_paused and course!=Vector2.ZERO and \
+			_gamepad_course.x!=0 and _gamepad_course.y!=0 and (course.x==0 or course.y==0):
+		_dpad_roll=course
+		return
 	_gamepad_course = Vector2.ZERO if dialogue_paused else course
 	if _gamepad_course != Vector2.ZERO:
 		_ordered_course = _gamepad_course.normalized()
@@ -1387,6 +1437,7 @@ func _release_helm(keep_order := false) -> void:
 	if not keep_order:
 		_ordered_course = Vector2.ZERO
 	_gamepad_course = Vector2.ZERO
+	_dpad_roll = Vector2.ZERO
 	_held_helm_keys.clear()
 	_release_helm_pointer()
 
@@ -1611,18 +1662,36 @@ func _port_label_rect(label: String, pin: Vector2, cell_width: float) -> Rect2:
 		Vector2(width, font.get_height(PORT_LABEL_SIZE)))
 
 
+func _md_raster() -> Vector3:
+	if size.x < 1.0 or size.y < 1.0: return Vector3.ZERO
+	var extent := _map_rect()
+	var step := extent.size.y / (_visible_chart().size.y * Terrain.TILE_PX)
+	return MDGrid.raster(self, step, extent.position, 10.0)
+
+
 func _visible_chart() -> Rect2:
 	var width := minf(CHART.size.x, CHART_ROWS * maxf(size.x, 1.0) / maxf(size.y, 1.0))
 	var span := Vector2(width, CHART_ROWS)
+	if MDGrid.enabled(self) and size.x>=1.0 and size.y>=1.0:
+		var physical := MDGrid.target_scale(self)
+		var pitch := maxf(1.0, roundf(size.y * physical / (CHART_ROWS * Terrain.TILE_PX)))
+		# Width and height can have slightly different stretch factors
+		# (1366 × 768). Derive each span from the physical framebuffer.
+		var axes := MDGrid.equal_axes(self, 1.0)
+		span = (size * physical / axes / (pitch * Terrain.TILE_PX)).min(CHART.size)
 	# Center the sprite envelope and ease the north/south look-ahead as the ship sails.
 	var focus := _ship + Vector2(Terrain.HULL_SIZE) * 0.5 - SHIP_WATERLINE + Vector2(0, _camera_lead)
 	var origin := focus - span * 0.5
+	if MDGrid.enabled(self): origin = (origin * Terrain.TILE_PX).round() / Terrain.TILE_PX
 	origin.y = clampf(origin.y, CHART.position.y, CHART.end.y - span.y)
 	return Rect2(origin, span)
 
 
 func _map_rect() -> Rect2:
 	var map_size := _visible_chart().size
+	if MDGrid.enabled(self):
+		# Keep draw and pointer projection on the same physical grid.
+		map_size *= MDGrid.equal_axes(self, 1.0)
 	var extent := map_size * minf(size.x / map_size.x, size.y / map_size.y)
 	return Rect2((size - extent) * 0.5, extent)
 
@@ -1656,7 +1725,23 @@ func _port_pin(pin: Vector2, chart: Rect2, cell_width: float) -> Vector2:
 
 
 func _ship_draw_rect(pin: Vector2, cell_size: Vector2) -> Rect2:
-	return Rect2(pin - cell_size * SHIP_WATERLINE, cell_size * Vector2(Terrain.HULL_SIZE))
+	var corner := pin - cell_size * SHIP_WATERLINE
+	if MDGrid.enabled(self): corner = MDGrid.align(corner, self)
+	return Rect2(corner, cell_size * Vector2(Terrain.HULL_SIZE))
+
+
+# At camp the MD keeps the old chart under the all-clear message until
+# the player acknowledges it. The wind track can finish before this.
+var hold_storm_chart := false
+
+func sync_weather_chart() -> void:
+	var fog := voyage_model != null and voyage_model.sailing_weather.fog == Opening.SailingWeather.FOG_ACTIVE
+	var active := voyage_model != null and voyage_model.sailing_weather.storm and not voyage_model.sailing_weather.storm_pending
+	var brown := active or hold_storm_chart
+	if _terrain.fog_active != fog or _terrain.storm_active != brown:
+		_terrain.fog_active = fog
+		_terrain.storm_active = brown
+		queue_redraw()
 
 
 func _draw_terrain(visible: Rect2, chart: Rect2) -> void:
@@ -1718,7 +1803,7 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#213e48"))
 	var visible := _visible_chart()
-	_terrain.fog_active = voyage_model != null and voyage_model.sailing_weather.fog == Opening.SailingWeather.FOG_ACTIVE
+	sync_weather_chart()
 	_terrain.sync_landmarks(discoveries)
 	_draw_terrain(visible, chart)
 	var cell_size := chart.size / visible.size
@@ -1795,11 +1880,28 @@ func _draw() -> void:
 			draw_string_outline(font,anchor,fleet.name,HORIZONTAL_ALIGNMENT_LEFT,-1,14,4,INK)
 			draw_string(font,anchor,fleet.name,HORIZONTAL_ALIGNMENT_LEFT,-1,14,PAPER)
 	var ship_pin := _project(_terrain.fit_water_position(_ship, _ship.floor()), chart)
+	if voyage_model!=null and (voyage_model.notes.target>=0 or voyage_model.notes.destination_site>=0):
+		var goal:Dictionary=voyage_model.notes.destination(voyage_model)
+		var delta:Vector2=voyage_model.notes.position(goal)-_ship
+		delta.x=wrapf(delta.x,-1080,1080)
+		if delta.length()>2:
+			var d:=delta.normalized()
+			var tip:=ship_pin+cell_size+d*29.0
+			var side:=d.orthogonal()*5.0
+			var arrow:=PackedVector2Array([tip,tip-d*13+side,tip-d*9,tip-d*13-side])
+			draw_colored_polygon(arrow,Color("#ffe29b"))
+			arrow.append(tip)
+			draw_polyline(arrow,Color("#602817"),1.4)
 	if _sailing_to_point:
 		var next: Vector2 = _destination if _route.is_empty() else _route.back()
 		draw_dashed_line(ship_pin + cell_size, _project(next, chart) + cell_size, Color("#eedfb0"), 1.2, 6, true)
 		draw_arc(_project(_destination, chart) + cell_size, 4, 0, TAU, 16, PAPER, 1.3, true)
-	draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(ship_pin, cell_size), _ship_sprite(_heading, int(_sail_phase)))
+	draw_texture_rect_region(_flagship_sheet(), _ship_draw_rect(ship_pin, cell_size), _ship_sprite(_heading, int(_sail_phase)))
+
+
+func _flagship_sheet() -> Texture2D:
+	if voyage_model==null: return SHIP_SPRITES
+	return RegionalHelm.for_model(voyage_model._fleet_class,SHIP_SPRITES)
 
 
 func _ship_sprite(heading: Vector2, frame: int) -> Rect2:

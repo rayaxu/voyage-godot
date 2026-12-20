@@ -15,6 +15,8 @@ const CUES := {
 	"duel_evade": [EFFECT_TABLE, 0x05, 0x1FA292],
 	"cannon": [EFFECT_TABLE, 0x02, 0x1FA202],
 	"land": [EFFECT_TABLE, 0x00, 0x1FA1A2],
+	"ui_cursor": [EFFECT_TABLE, 0x09, 0x1FA352],
+	"shore_camp": [EFFECT_TABLE, 0x09, 0x1FA352],
 	"sea_event": [EFFECT_TABLE, 0x06, 0x1FA2C2],
 	"sea_alert": [EFFECT_TABLE, 0x06, 0x1FA2C2],
 	"storm": [SCORE_TABLE, 0x18, 0x1F9392],
@@ -152,6 +154,7 @@ func _run() -> void:
 	_check(data.get("sample_rate_hz") == SAMPLE_RATE and Music.source() == SOURCE, "music exposes the capture source")
 	var music := Music.new()
 	root.add_child(music)
+	music.set_soundtrack(Music.MD)
 	music.set_sfx_muted(true)
 	var effects: Dictionary = data.effects
 	var names: Array = music.sfx_names()
@@ -175,6 +178,9 @@ func _run() -> void:
 	music.stream = null
 	await process_frame
 	music.free()
+	# Allow the audio thread to release the last set of playbacks.
+	if DisplayServer.get_name() != "headless":
+		await create_timer(1.0).timeout
 	print("ASSERTIONS PASSED: %d/%d" % [_checks - _failures, _checks])
 	print("MD audio failures: ", _failures)
 	quit(0 if _failures == 0 else 1)

@@ -15,6 +15,13 @@ func _press_pad(code: JoyButton) -> void:
 	_button(code, true)
 	_button(code, false)
 	await _settle()
+	# The MD cancel shortcut pulses the negative hand twice (18 ticks).
+	# Wait for that visible feedback, never for the desired game state.
+	var until := Time.get_ticks_msec() + 1000
+	while Time.get_ticks_msec() < until:
+		var hands = preload("res://md_gestures.gd").focused(_view)
+		if hands == null or not hands.cancelling: break
+		await process_frame
 
 
 func _axis(id: JoyAxis, value: float) -> void:
@@ -47,6 +54,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_view.slots.directory)
 	await _settle()
 	var pad = _view.get_node("VoyageGamepad")
+	pad.circle_accept = false
 	_view.md_ui.switch(true)
 	await _settle()
 	await _press_pad(JOY_BUTTON_START)
@@ -165,7 +173,28 @@ func _run() -> void:
 	await _press_pad(JOY_BUTTON_A)
 	_check(_popup("MDMarketGoods") != null, "A opens the actual buy ledger")
 	await _shot("buy")
-	await _press_pad(JOY_BUTTON_B)
+	var rate := "%d%%" % market.market_rates.percent(market.current_port_id(), good)
+	var buy_row := _view._port_popup.find_child("BuyGood_%d" % good, true, false) as Button
+	_check(is_instance_valid(buy_row) and rate in buy_row.text, "MD buy list shows the effective percentage")
+	var order = _view.md_ui.market_order
+	order.good = good
+	order.price = market.market_price(good, true)
+	order._amount(0)
+	await _settle()
+	await _press_pad(JOY_BUTTON_DPAD_LEFT)
+	_check(order.maximum > 0 and order.number == order.maximum and order.cursor == 0,
+		"D-pad left from the first purchase digit fills the purchase limit")
+	if str(order.maximum).length() > 1:
+		await _press_pad(JOY_BUTTON_DPAD_RIGHT)
+		await _press_pad(JOY_BUTTON_DPAD_DOWN)
+		var lower: int = order.number
+		await _press_pad(JOY_BUTTON_DPAD_LEFT)
+		_check(order.number == lower and order.cursor == 0, "D-pad left between digits preserves the entered quantity")
+		await _press_pad(JOY_BUTTON_DPAD_LEFT)
+		_check(order.number == order.maximum, "a second left at the boundary restores the purchase limit")
+	_view._close_port_popup()
+	_view.md_ui._market_choices()
+	await _settle()
 	var ledger := _view._market_panel
 	_view.md_ui.switch(false)
 	await _settle()
@@ -179,8 +208,26 @@ func _run() -> void:
 	await _press_pad(JOY_BUTTON_DPAD_DOWN)
 	await _press_pad(JOY_BUTTON_A)
 	_check(_popup("MDMarketSaleShips") != null, "D-pad and A open the sell ledger")
+	_view.md_ui.market_order._cargo(0)
+	var sale_row := _view._port_popup.find_child("SellGood_%d" % good, true, false) as Button
+	_check(is_instance_valid(sale_row) and rate in sale_row.text, "MD sell list shows the effective percentage")
+	await _press_pad(JOY_BUTTON_B)
 	await _press_pad(JOY_BUTTON_B)
 	_check(_view.md_ui.menu_open, "B restores the service list")
+	var shop := _fixture("shop")
+	await _mount(shop)
+	await _finish_entry()
+	_view.md_ui._shop_stock(true)
+	await _settle()
+	var shop_popup := _popup("OutfitStock")
+	var rows := shop_popup.find_children("ItemPrice", "Label", true, false) if shop_popup != null else []
+	_check(not rows.is_empty(), "MD buy menu shows prices on the item rows")
+	for amount: Label in rows:
+		var stock_button := amount.get_parent() as Button
+		var item := Game.Outfitter.identify(stock_button.text)
+		_check(not item.is_empty() and amount.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT
+			and amount.text == "%d 金币" % item.price, "MD shop shows the quoted price for " + stock_button.text)
+	await _press_pad(JOY_BUTTON_B)
 	await _mount(_fixture("pier"))
 	_view._act("sail")
 	await _settle()
@@ -255,6 +302,11 @@ func _run() -> void:
 	_button(JOY_BUTTON_DPAD_DOWN,false)
 	var saved := sea.ship_position()
 	await _press_pad(JOY_BUTTON_START)
+	await _press_pad(JOY_BUTTON_A)
+	_check(_view._port_popup.name == "MDLogDecision", "MD save asks first")
+	await _press_pad(JOY_BUTTON_B)
+	_check(_view.slots.candidates("manual").is_empty(), "decline leaves the instant save untouched")
+	await _press_pad(JOY_BUTTON_A)
 	await _press_pad(JOY_BUTTON_A)
 	_check(not _view.slots.candidates("manual").is_empty(), "system menu writes the instant save")
 	await _press_pad(JOY_BUTTON_START)

@@ -14,7 +14,17 @@ func visit(game: Game, port: int, slot: int) -> void:
 	game.location = str(Game.TOWN_IDS.find_key(port)) + "_room" if port else {2:"yard",6:"guild"}[slot]
 	assert(game.current_port_id() == port and game._open_facility_slot() == slot, "counter at %d/%d" % [port,slot])
 
+func press_shoulder(code: JoyButton) -> void:
+	for pressed in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.device = 7
+		event.button_index = code
+		event.pressed = pressed
+		root.push_input(event, true)
+
+
 func run() -> void:
+	preload("res://tests/replay_input.gd").isolate_helm()
 	var game := Game.new()
 	game._commissioned = true
 	game._ship = true
@@ -100,8 +110,29 @@ func run() -> void:
 	visit(game,0,6)
 	view._open_company("news")
 	assert(view.find_child("MerchantRealmCommissionsTile",true,false) != null)
+	await process_frame
+	assert(view._port_popup.find_child("ReadingTabs", true, false).get_meta("page") == 4)
+	press_shoulder(JOY_BUTTON_RIGHT_SHOULDER)
+	await process_frame
+	assert(view._port_popup.find_child("ReadingTabs", true, false).get_meta("page") == 5, "RB turns the company ledger page")
+	press_shoulder(JOY_BUTTON_LEFT_SHOULDER)
+	await process_frame
+	assert(view._port_popup.find_child("ReadingTabs", true, false).get_meta("page") == 4, "LB returns to the company section")
 	view._open_realm_commissions()
 	assert(view._port_popup.name == "MerchantRealmCommissions")
+	var target: String = realm.Court.COUNTRY_NAMES[int(realm.CONTRACTS.atlantic.enemy)]
+	var labels := view._port_popup.find_children("*", "Label", true, false)
+	assert(labels.any(func(label): return "交战目标 · " + target in label.text), "Offer identifies the opposing nation")
+	await process_frame
+	var tabs := view._port_popup.find_child("ReadingTabs", true, false)
+	var page := int(tabs.get_meta("page"))
+	var next := (page + 1) % tabs.get_child_count()
+	press_shoulder(JOY_BUTTON_RIGHT_SHOULDER)
+	await process_frame
+	assert(view._port_popup.find_child("ReadingTabs", true, false).get_meta("page") == next, "RB reviews the next commission")
+	press_shoulder(JOY_BUTTON_LEFT_SHOULDER)
+	await process_frame
+	assert(view._port_popup.find_child("ReadingTabs", true, false).get_meta("page") == page, "LB returns to the previous commission")
 	view._close_port_popup()
 	visit(game,0,2)
 	view._show_facility()
@@ -109,13 +140,16 @@ func run() -> void:
 	view._open_realm_yard()
 	assert(view._port_popup.name == "MerchantRealmYard")
 	view._close_port_popup()
-	view.queue_free()
-	print("REALM_PANELS_OK")
 	assert(realm.action(game,"order",model,1) != "")
 	var days_left := int(realm.state.order.days_left)
 
 	visit(game,0,6)
 	assert(realm.action(game,"war","atlantic") != "")
+	view._open_realm_commissions()
+	labels = view._port_popup.find_children("*", "Label", true, false)
+	assert(labels.any(func(label): return target + "旗商船" in label.text), "Active commission identifies eligible shipping")
+	view.queue_free()
+	print("REALM_PANELS_OK")
 	assert(realm.victory("md-10") != "" and realm.victory("md-10") == "")
 	game._advance_bank_calendar(12)
 	assert(int(realm.state.order.days_left) == days_left,"embargo freezes construction")

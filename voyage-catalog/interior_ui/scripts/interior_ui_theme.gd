@@ -25,7 +25,6 @@ const INTERIOR_TEX_DIR := "res://interior_ui/assets/ui/"
 const PORT_TEX_DIR     := "res://port_ui/assets/ui/"
 
 static var _tex_cache: Dictionary = {}
-static var _font_cache: Font = null
 
 
 static func get_tex(filename: String) -> Texture2D:
@@ -42,22 +41,7 @@ static func get_tex(filename: String) -> Texture2D:
 
 
 static func get_font() -> Font:
-	if _font_cache != null:
-		return _font_cache
-	for p in [
-		"res://assets/fonts/zpix.ttf",
-		"res://fonts/zpix.ttf",
-		"res://fonts/NotoSansSC.ttf",
-	]:
-		if ResourceLoader.exists(p):
-			var ff: FontFile = load(p)
-			if ff:
-				_font_cache = ff
-				return _font_cache
-	var sys := SystemFont.new()
-	sys.font_names = PackedStringArray(["SimSun", "NSimSun", "Songti SC", "Noto Serif CJK SC", "Noto Sans CJK SC"])
-	_font_cache = sys
-	return _font_cache
+	return preload("res://fonts/md_type.gd").TEXT
 
 
 static func make_9slice(
@@ -91,11 +75,8 @@ static func clean_dialogue_text(raw: String) -> String:
 
 static func build_theme() -> Theme:
 	var theme := Theme.new()
-	var font := FontVariation.new()
-	font.base_font = get_font()
-	font.variation_embolden = 0.32
-	theme.default_font = font
-	theme.default_font_size = 13
+	theme.default_font = get_font()
+	theme.default_font_size = 16
 
 	# --- Panel Variants ---
 	theme.set_stylebox("panel", "PanelContainer", make_9slice("panel_parchment_chart", 12, 12, 12, 12, 8, 6, 8, 6))
@@ -127,6 +108,8 @@ static func build_theme() -> Theme:
 	theme.set_stylebox("disabled", "Button", btn_d)
 	theme.set_color("font_color", "Button", COL_INK)
 	theme.set_color("font_hover_color", "Button", COL_INK)
+	theme.set_color("font_focus_color", "Button", COL_CRIMSON)
+	theme.set_color("font_hover_pressed_color", "Button", COL_CRIMSON)
 	theme.set_color("font_pressed_color", "Button", COL_SEPIA)
 	theme.set_color("font_disabled_color", "Button", COL_BRONZE)
 
@@ -139,6 +122,8 @@ static func build_theme() -> Theme:
 	theme.set_stylebox("focus", "ActiveParchmentButton", btn_a)
 	theme.set_color("font_color", "ActiveParchmentButton", COL_INK)
 	theme.set_color("font_hover_color", "ActiveParchmentButton", COL_INK)
+	theme.set_color("font_focus_color", "ActiveParchmentButton", COL_CRIMSON)
+	theme.set_color("font_hover_pressed_color", "ActiveParchmentButton", COL_CRIMSON)
 
 	# --- Crimson Primary CTA Button ---
 	theme.set_type_variation("CrimsonButton", "Button")
@@ -149,6 +134,8 @@ static func build_theme() -> Theme:
 	theme.set_stylebox("disabled", "CrimsonButton", btn_d)
 	theme.set_color("font_color", "CrimsonButton", COL_PAPER_HI)
 	theme.set_color("font_hover_color", "CrimsonButton", COL_GOLD_HI)
+	theme.set_color("font_focus_color", "CrimsonButton", COL_GOLD_HI)
+	theme.set_color("font_hover_pressed_color", "CrimsonButton", COL_GOLD_HI)
 	theme.set_color("font_pressed_color", "CrimsonButton", COL_PAPER_LT)
 	theme.set_color("font_disabled_color", "CrimsonButton", COL_SEPIA)
 
@@ -174,6 +161,8 @@ static func build_theme() -> Theme:
 	theme.set_stylebox("disabled", "OptionButton", inp_read_only)
 	theme.set_color("font_color", "OptionButton", COL_INK)
 	theme.set_color("font_hover_color", "OptionButton", COL_INK)
+	theme.set_color("font_focus_color", "OptionButton", COL_CRIMSON)
+	theme.set_color("font_hover_pressed_color", "OptionButton", COL_CRIMSON)
 	theme.set_color("font_pressed_color", "OptionButton", COL_SEPIA)
 	theme.set_color("font_disabled_color", "OptionButton", COL_SEPIA)
 	var arrow := get_tex("arrow_brass_down")

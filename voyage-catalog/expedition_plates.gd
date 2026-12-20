@@ -2,8 +2,9 @@ extends RefCounted
 ## Original 32-pixel plates. Use nearest filtering and keep one palette
 ## per plate. The Amazon bore uses the existing river finding's picture.
 const ART = preload("res://data/expedition_plates.json")
-const TITLES := {300:"建筑",301:"造船技艺",302:"地方掌故"}
-const RECORDS := {"baoen_pagoda":300, "watertight_bulkheads":301, "haoge":302, "pororoca":303}
+const TITLES := {300:"建筑",301:"珍禽",302:"建筑"}
+const RECORDS := {"baoen_pagoda":300, "watertight_bulkheads":301, "houzhu_settlement":301,
+	"luoyang_bridge":302, "haoge":302, "pororoca":303, "amazon_riverbank":303}
 static var cache := {}
 
 static func icon(site:int)->Texture2D:

@@ -17,6 +17,45 @@ var fog_active := false:
 			fog_active = value
 			_chunks.clear()
 
+# The JP storm changes only the two terrain banks. Slot 0 still draws
+# towns, and all three banks share the same 4-bit tile patterns. Read
+# indices through bank 0, since banks 1 and 2 merge some distinct inks.
+var storm_active := false:
+	set(value):
+		if storm_active != value:
+			storm_active = value
+			_chunks.clear()
+
+static var _storm_atlas: Image
+
+static func storm_atlas() -> Image:
+	if _storm_atlas != null: return _storm_atlas
+	const BANK := 16 * TILE_PX
+	const CRAM := [
+		0x000000, 0x8b6541, 0xac8962, 0xcdaa8b, 0x412000, 0x8b6541, 0xcdaa8b,
+		0x200000, 0x624420, 0xac8962, 0xeeceac, 0xac8962, 0xeeceac, 0xeeeeac,
+	]
+	const BASE := [
+		0x000000, 0xac8941, 0x622020, 0xcdcecd, 0x8b898b, 0x8b89ee, 0x4144cd,
+		0x41ee41, 0x00aa00, 0x202020, 0xeeeeee, 0xcd2000, 0xeece8b, 0xeeeeac,
+	]
+	var lookup := {}
+	for index in BASE.size():
+		lookup[BASE[index]] = Color.hex((CRAM[index] << 8) | 255)
+	var atlas := Image.create_empty(BANK, 3 * BANK, false, Image.FORMAT_RGB8)
+	var bounds := Rect2i(0, 0, BANK, BANK)
+	atlas.blit_rect(ATLAS_IMAGE, bounds, Vector2i.ZERO)
+	var ink := Image.create_empty(BANK, BANK, false, Image.FORMAT_RGB8)
+	for y in BANK:
+		for x in BANK:
+			var original := ATLAS_IMAGE.get_pixel(x, y)
+			ink.set_pixel(x, y, lookup.get(original.to_rgba32() >> 8, original))
+	for bank in [1, 2]:
+		atlas.blit_rect(ink, bounds, Vector2i(0, bank * BANK))
+	_storm_atlas = atlas
+	return _storm_atlas
+
+
 static var _indices := PackedByteArray()
 var canal_mask := 0
 var _chart_indices := PackedByteArray()
@@ -192,7 +231,7 @@ func chunk_texture(chunk: Vector2i) -> ImageTexture:
 	if _chunks.size() >= 32:
 		_chunks.erase(_chunks.keys()[0])
 	var image := Image.create_empty(CHUNK_PX, CHUNK_PX, false, Image.FORMAT_RGB8)
-	var atlas: Image = FOG_ATLAS if fog_active else ATLAS_IMAGE
+	var atlas: Image = storm_atlas() if storm_active else (FOG_ATLAS if fog_active else ATLAS_IMAGE)
 	var first := key * CHUNK_CELLS
 	for y in CHUNK_CELLS:
 		for x in CHUNK_CELLS:

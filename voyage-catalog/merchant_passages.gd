@@ -59,7 +59,7 @@ static func signed(game,id:String,branch:int)->String:
 
 static func dock(game,book:Dictionary,port:int,passage:int)->void:
 	var origin:=int(book.voyage_origin)
-	if passage<1 or origin<0 or port==origin:return
+	if passage<0 or origin<0 or port==origin:return
 	var b=game.merchant_board
 	var facts:Dictionary=book.facts
 	if SOUNDINGS.has(port) and book.letters.any(func(row):return row.id==MAP_ID):

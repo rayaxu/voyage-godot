@@ -164,6 +164,7 @@ static func month(b,game,day:int) -> void:
 static func _contest(b,game,day:int,w:Dictionary) -> void:
 	var n:=distribution(b,w)
 	var delta:=(_commerce(b,w.zone,w.a)-_commerce(b,w.zone,w.c))*4+(n[0]-n[1])*5
+	delta+=2*(b.World.Living.pressure(b,w,int(w.a))-b.World.Living.pressure(b,w,int(w.c)))
 	var favor:=clampi(50+delta,20,80)
 	# Deterministic by war and calendar month; loading a save cannot reroll it.
 	var roll:=("%d/%d/%d/%d/%d"%[w.a,w.c,w.zone,w.since,day]).hash()%100

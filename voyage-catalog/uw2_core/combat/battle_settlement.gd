@@ -189,10 +189,8 @@ static func fleet_gold(fleet: Dictionary) -> int:
 
 @warning_ignore("integer_division")
 static func _award_reputation(state: State, enemy: int, flagship: Dictionary, rolls: Vector3i, report: Dictionary) -> void:
-	var flag := State.NEUTRAL if state.flags.get("pirate_colors", false) else state.nation_id
-	var relation := maxi(0, int(state.relations[flag][enemy]) - 3 - rolls.x)
-	state.relations[flag][enemy] = relation
-	state.relations[enemy][flag] = relation
+	var flag := state.fleet_flag()
+	var relation := state.adjust_flag_relation(flag, enemy, -3 - rolls.x)
 	var privateer := state.has_permit(flag,false)
 	var classification := _privateer_class(flag, enemy, relation) if privateer else 0
 	var level := int(flagship.captain.get("combat_level", 1))

@@ -7,6 +7,7 @@ var _host: Control
 var _ship: OptionButton
 var _officer: OptionButton
 var _route: OptionButton
+var _policy: OptionButton
 var _guard: OptionButton
 var _capital: SpinBox
 var _quote: Label
@@ -46,7 +47,7 @@ func mount(host: Control, game: Opening, receipt: String, draft := {}) -> void:
 	if _resident:
 		var zone:=_game.merchant_board.region(home)
 		_host._ledger_text(self,"%s驻队　母港 · %s　领队自动选港、换货和补给。"%[_game.trade_convoys.Office.name_of(zone),_game._snapshot_port_name(home)],17)
-		_host._ledger_text(self,"贸易船最多装六成。扣除分成与维护后，净利一半分红，一半留队添船，最多增购两艘。",15)
+		_host._ledger_text(self,"贸易船最多装六成。扣除分成与维护后，按方针分红及留利，最多增购两艘。",15)
 	else:
 		_host._ledger_text(self,"登记商会后可派驻常设船队。当前可安排自动往返，贸易船最多装六成。")
 	var crew:=_row()
@@ -58,10 +59,14 @@ func mount(host: Control, game: Opening, receipt: String, draft := {}) -> void:
 	_select(_row(),_guard,"护航船",1.0)
 	var trip:=_row()
 	if _resident:
-		_select(trip,_route,"方针",2.1)
-		_add_item(_route,"本经营区自主贸易",false)
+		_select(trip,_route,"范围",2.1)
+		_add_item(_route,"限本经营区",false)
 		var suez:bool=_game.merchant_board.region(home) in [2,3,10] and (_game.canal_mask()&1)!=0
-		_add_item(_route,"兼营苏伊士对岸，缺货时另寻邻区" if suez else "区内无利时，可往相邻大区",true)
+		_add_item(_route,"可往苏伊士对岸及相邻大区" if suez else "可往相邻大区",true)
+		_policy=OptionButton.new()
+		_select(_row(),_policy,"方针",1.0)
+		_add_policies(_policy)
+		_restore_selection(_policy,draft.get("policy","auto"))
 		if _game.merchant_board.region(home)==6 and (_game.canal_mask()&2)!=0:
 			_host._ledger_text(self,"巴拿马已通航，领队会比较运河两岸的货价。",15)
 	else:
@@ -84,6 +89,7 @@ func mount(host: Control, game: Opening, receipt: String, draft := {}) -> void:
 	_guard.item_selected.connect(func(_index: int): _refresh_quote())
 	_officer.item_selected.connect(func(_index: int): _refresh_quote())
 	_route.item_selected.connect(func(_index: int): _refresh_quote())
+	if _resident:_policy.item_selected.connect(func(_index:int):_refresh_quote())
 	_capital.value_changed.connect(func(_value: float): _refresh_quote())
 	_restore_selection(_route, draft.get("route"))
 	_load_officers(draft.get("guard", ""))
@@ -106,6 +112,20 @@ func _mount_fleet(fleet: Dictionary) -> void:
 	if fleet.has("branch"):
 		var b: Dictionary=fleet.branch
 		_host._ledger_text(self,"%s常驻 · 已经营 %d 个外港 · 地区贡献 %d · 留利 %d 金 · 已增购 %d 艘"%[manager.Office.name_of(b.zone),b.ports.size(),b.score,b.reserve,b.extra.size()])
+		var skills:=manager.Office.leadership(_game,fleet.officer)
+		_host._ledger_text(self,"领队能力　经商 %d　航海 %d　统率 %d"%[skills[0],skills[1],skills[2]])
+		if fleet.recall:
+			_host._ledger_text(self,"经营方针 · "+manager.Office.POLICIES[b.policy][0])
+		else:
+			var policy:=OptionButton.new()
+			_select(_row(),policy,"方针",1.0)
+			_add_policies(policy)
+			_restore_selection(policy,b.policy)
+			_host._ledger_text(self,manager.Office.POLICIES[b.policy][1],15)
+			policy.item_selected.connect(func(_index:int):
+				var selected:String=policy.get_selected_metadata()
+				_commit(manager.set_office_policy.bind(_game,ship_id,selected),"经营方针已改为%s。"%manager.Office.POLICIES[selected][0]))
+		_mount_records(b)
 		for hull in b.extra:_host._ledger_text(self,"自购船 · %s　耐久 %d/%d　载货上限 %d 箱"%[hull.ship.name,hull.ship.hull,hull.ship.hull_max,floori(hull.fittings.layout.hold*0.6)])
 		if not b.last.is_empty():_host._ledger_text(self,b.last)
 	elif not fleet.recall and _game.merchant_board.active():
@@ -133,6 +153,30 @@ func _mount_fleet(fleet: Dictionary) -> void:
 		_host._button(self, "办理船只和航海士归队",
 			_commit.bind(manager.recover.bind(_game, ship_id), "船只、航海士和剩余资金已归队。"), true)
 
+func _mount_records(branch:Dictionary)->void:
+	var records:=VBoxContainer.new()
+	_host._button(self,"查阅年度账簿与航线",func():records.visible=not records.visible)
+	add_child(records)
+	records.hide()
+	if branch.years.is_empty():
+		_host._ledger_text(records,"暂无年度结算。")
+	else:
+		var years:Array=branch.years.keys()
+		years.sort_custom(func(a:String,b:String):return int(a)>int(b))
+		for year:String in years:
+			var annual:Dictionary=branch.years[year]
+			_host._ledger_text(records,"%s 年　经营盈亏 %+d 金　购船 %d 金　往返 %d 次"%[year,annual.net,annual.investment,annual.voyages])
+	if branch.routes.is_empty():
+		_host._ledger_text(records,"暂无完成的往返航线。")
+	else:
+		for i in range(branch.routes.size()-1,-1,-1):
+			var route:Dictionary=branch.routes[i]
+			var date:=_game.calendar_date(route.day)
+			_host._ledger_text(records,"%d 年 %d 月 %d 日　往返 %s　盈亏 %+d 金"%[date.x,date.y,date.z,_game._snapshot_port_name(route.port),route.net])
+
+func _add_policies(menu:OptionButton)->void:
+	for policy:String in _game.trade_convoys.Office.POLICIES:
+		_add_item(menu,_game.trade_convoys.Office.POLICIES[policy][0],policy)
 
 func _row() -> HBoxContainer:
 	var row:=HBoxContainer.new()
@@ -179,6 +223,7 @@ func _load_officers(escort := "") -> void:
 func _open_appointments() -> void:
 	var draft := {"ship": _ship.get_selected_metadata(), "guard": _guard.get_selected_metadata(),
 		"capital": int(_capital.value), "route": _route.get_selected_metadata()}
+	if _resident:draft.policy=_policy.get_selected_metadata()
 	_host._show_officer_roster(false, _host._open_trade_convoys.bind("", draft))
 
 
@@ -201,18 +246,20 @@ func _refresh_quote() -> void:
 				break
 		return
 	if _resident:
-		var quote:=_game.trade_convoys.office_preview(_game,_ship.get_selected_metadata(),_officer.get_selected_metadata(),int(_capital.value),_guard.get_selected_metadata(),_route.get_selected_metadata())
+		var policy:String=_policy.get_selected_metadata()
+		var quote:=_game.trade_convoys.office_preview(_game,_ship.get_selected_metadata(),_officer.get_selected_metadata(),int(_capital.value),_guard.get_selected_metadata(),_route.get_selected_metadata(),policy)
+		var description:String=_game.trade_convoys.Office.POLICIES[policy][1]
 		if quote.is_empty():
-			_quote.text="当前利润不足，领队会留港等待并自动复查行情。"
+			_quote.text=description+"\n暂未找到符合方针的航线，领队会留港复查行情。"
 		else:
 			var via:=Opening.MerchantBoard.Canals.name_at(_game,_game.current_port_id(),quote.port)
 			var first:="承运" if quote.plan.get("carriage",false) else "运"
 			var back:="眼下没有合算的回货。"
 			if int(quote.get("home_estimate",0))>0:
 				back="回程拟带%s，约赚 %d 金。"%[_game.MARKET_DATA.data.names[quote.home_good],quote.home_estimate]
-			_quote.text=(via+" · " if not via.is_empty() else "")+"拟往%s，%s %d 箱%s，去程 %d 日，遇袭率 %d%%。"%[_game._snapshot_port_name(quote.port),first,quote.plan.units,_game.MARKET_DATA.data.names[quote.plan.good],quote.days,quote.risk.chance]
+			_quote.text=description+"\n"+(via+" · " if not via.is_empty() else "")+"拟往%s，%s %d 箱%s，去程 %d 日，遇袭率 %d%%。"%[_game._snapshot_port_name(quote.port),first,quote.plan.units,_game.MARKET_DATA.data.names[quote.plan.good],quote.days,quote.risk.chance]
 			_quote.text+="\n去程扣除往返航费后约赚 %d 金。%s"%[quote.plan.profit,back]
-			_quote.text+="\n抵港按当日行情换货。每趟盈利的 20% 至 35% 用于船员分成和维护。"
+			_quote.text+="\n抵港按当日行情换货。船员分成和维护按舰数与领队统率计提。"
 		return
 	var plan := _game.trade_convoys.preview(_game, _ship.get_selected_metadata(),
 		_route.get_selected_metadata(), int(_capital.value), _officer.get_selected_metadata(), _guard.get_selected_metadata())
@@ -228,7 +275,7 @@ func _refresh_quote() -> void:
 
 func _send() -> void:
 	if _resident:
-		_commit(_game.trade_convoys.station.bind(_game,_ship.get_selected_metadata(),_officer.get_selected_metadata(),int(_capital.value),_guard.get_selected_metadata(),_route.get_selected_metadata()),"领队已接手本区经营，可随时查看分红和船队近况。")
+		_commit(_game.trade_convoys.station.bind(_game,_ship.get_selected_metadata(),_officer.get_selected_metadata(),int(_capital.value),_guard.get_selected_metadata(),_route.get_selected_metadata(),_policy.get_selected_metadata()),"领队已接手本区经营，可随时查看分红和船队近况。")
 		return
 	var order := _game.trade_convoys.dispatch.bind(_game, _ship.get_selected_metadata(),
 		_officer.get_selected_metadata(), _route.get_selected_metadata(), int(_capital.value), _guard.get_selected_metadata())

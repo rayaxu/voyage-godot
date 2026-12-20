@@ -167,9 +167,12 @@ func investment_limit(port_id: int, sector: String, available: int) -> int:
 func quote_investment(port_id: int, nation_id: int, sector: String, amount: int, available: int) -> Dictionary:
 	var port := port_state(port_id)
 	var limit := investment_limit(port_id, sector, available)
-	if amount <= 0 or amount > limit or not (nation_id == NEUTRAL or Court._nation_valid(nation_id)):
+	if amount <= 0 or amount > limit or not (nation_id in [NEUTRAL, Court.STATELESS] or Court._nation_valid(nation_id)):
 		return {"ok": false, "cost": 0, "limit": limit, "owner": port.get("owner", NEUTRAL), "trade_fame_gain": 0}
 	var previous_owner: int = port.owner
+	if nation_id == Court.STATELESS and not port.protected:
+		port[sector + "_pending"] += amount
+		return {"ok": true, "cost": amount, "limit": limit, "owner": previous_owner, "trade_fame_gain": 0, "port": port}
 	if port.protected:
 		# Workshop funding at the capital does not buy political influence.
 		port.industry_pending += amount

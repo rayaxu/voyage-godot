@@ -7,11 +7,13 @@ const NEIGHBORS = [
 ]
 const Voyage=preload("res://merchant_voyage_events.gd")
 const Wars=preload("res://merchant_wars.gd")
+const Living=preload("res://merchant_living_sea.gd")
+const Growth=preload("res://merchant_fleet_growth.gd")
 const ENTRY_COST := 150
 const KEEP := 12
 
 static func initial() -> Dictionary:
-	return {"offices":{},"coalition":{},"wars":{},"rivalry":{},"issues":[],"unread":false,"voyage":Voyage.initial()}
+	return {"offices":{},"coalition":{},"wars":{},"rivalry":{},"issues":[],"unread":false,"voyage":Voyage.initial(),"living":Living.initial(),"growth":Growth.initial()}
 
 static func region(b,z:int) -> String:
 	return b.Data.data.regions[z].name
@@ -145,6 +147,7 @@ static func _offices(b,notes:Array) -> void:
 	for id in b.firms:
 		var f:Dictionary=b.state.fleets.get(id,{})
 		if offices.has(id) or id in closed or f.get("profit",0)<ENTRY_COST or f.get("trips",0)<3:continue
+		if Growth.rebuilding(b,id)>=Growth.EXPANSION_LIMIT:continue
 		for base in b.firms[id].regions:
 			var source:=int(base)
 			var weight:=int(b.state.last[str(source)].get(id,0))
@@ -267,6 +270,7 @@ static func valid(b,d:Dictionary,month:int) -> bool:
 	w.get_or_add("voyage",Voyage.initial())
 	if not Voyage.valid(w.voyage,int(d.start+d.day)):return false
 	if not Wars.valid(b,d):return false
+	if not Living.valid(b,w,int(d.day)) or not Growth.valid(b,w):return false
 	for key in ["offices","coalition","rivalry"]:
 		if not w.get(key) is Dictionary:return false
 	if not w.get("unread") is bool or not w.get("issues") is Array or w.issues.size()>KEEP:return false

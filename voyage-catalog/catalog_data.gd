@@ -66,7 +66,10 @@ func load_file(path: String) -> String:
 
 
 func records(category: String) -> Array:
-	return _entries[category].values()
+	var rows: Array = _entries[category].values()
+	if category == "discoveries":
+		return rows.filter(func(row: Dictionary) -> bool: return not row.has("alias_of"))
+	return rows
 
 
 func record(category: String, id: String) -> Dictionary:
@@ -78,6 +81,12 @@ func source_url(id: String) -> String:
 
 
 func _check_links(index: Dictionary) -> String:
+	for finding: Dictionary in index.discoveries.values():
+		if not finding.has("alias_of"):
+			continue
+		var original: Dictionary = index.discoveries.get(str(finding.alias_of), {})
+		if original.is_empty() or original.has("alias_of"):
+			return "%s的原条目无效" % finding.name
 	for group in index.values():
 		for record in group.values():
 			var links: Variant = record.get("links", {})

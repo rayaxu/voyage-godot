@@ -12,7 +12,8 @@ const Discoveries := preload("res://adventure_fame.gd")
 const NavalBattle := preload("res://naval_battle.gd")
 const FleetCatalog := preload("res://fleet_contacts_catalog.gd")
 
-const LIMIT := preload("res://recruit_roster.gd").MAX_OFFICERS
+# Independent of the PC officer roster. This counts detached fleets.
+const LIMIT := 30
 # Commercial basins, not political borders. A route can cross exactly one listed link.
 const BASINS := ["欧洲与地中海","美洲","西非","印度洋","东亚与东南亚"]
 const REGION_BASINS := [0,0,0,0,0,0,1,1,2,3,3,3,4,4]
@@ -57,6 +58,7 @@ const BALANCE_LIMIT := 2147483647
 const DAY_EXPENSE := 3
 
 var _fleets: Array[Dictionary] = []
+var _legacy_omissions:Dictionary={}
 var _courses := {}
 var _port_anchors := {}
 
@@ -254,15 +256,16 @@ func preview(game, ship_id: String, port: int, capital: int, officer:="", guard_
 		return quote.plan.merged({"days":quote.days,"pace":quote.pace,"risk":risk})
 	return {}
 
-func office_preview(game,ship_id:String,who:String,capital:int,guard_id:String,wide:bool) -> Dictionary:
+func office_preview(game,ship_id:String,who:String,capital:int,guard_id:String,wide:bool,policy:="auto") -> Dictionary:
 	var f:=_work_fleet(game,ship_id,who,guard_id)
 	var home: int=game.current_port_id()
 	var zone: int=game.merchant_board.region(home)
-	if not f.has("ship") or zone<0:return {}
-	f.merge({"home":home,"cash":capital,"voyages":0,"branch":Office.create(zone,wide)})
+	if not f.has("ship") or zone<0 or not Office.POLICIES.has(policy):return {}
+	f.merge({"home":home,"cash":capital,"voyages":0,"branch":Office.create(zone,wide,policy)})
 	return Office.select_port(self,game,f)
 
-func station(game,ship_id:String,who:String,capital:int,guard_id:="",wide:=false) -> String:
+func station(game,ship_id:String,who:String,capital:int,guard_id:="",wide:=false,policy:="auto") -> String:
+	if not Office.POLICIES.has(policy):return "经营方针无效。"
 	var zone: int=game.merchant_board.region(game.current_port_id())
 	if not game.merchant_board.active() or zone<0:return "请先登记商会。"
 	var candidates:=routes(game).filter(func(r):return game.merchant_board.region(r.port)==zone or wide)
@@ -270,8 +273,15 @@ func station(game,ship_id:String,who:String,capital:int,guard_id:="",wide:=false
 	var error:=dispatch(game,ship_id,who,candidates[0].port,capital,guard_id)
 	if not error.is_empty():return error
 	var fleet:=_find(ship_id)
-	fleet.branch=Office.create(zone,wide)
+	fleet.branch=Office.create(zone,wide,policy)
 	fleet.event="驻区经营，领队将在每日开航前比较行情。"
+	return ""
+
+func set_office_policy(game,ship_id:String,policy:String) -> String:
+	var fleet:=_find(ship_id)
+	if not can_manage(game) or fleet.is_empty() or not fleet.has("branch") or fleet.recall:return "当前无法更改经营方针。"
+	if not Office.POLICIES.has(policy):return "经营方针无效。"
+	fleet.branch.policy=policy
 	return ""
 
 func convert(game,ship_id:String) -> String:
@@ -410,7 +420,7 @@ func _depart(game, fleet: Dictionary) -> void:
 	if fleet.has("branch") and source==fleet.home and not fleet.recall:
 		chosen=Office.select_port(self,game,fleet)
 		if chosen.is_empty():
-			fleet.event="本区暂无合算货物，领队明日再查行情。"
+			fleet.event="暂未找到符合方针的航线，领队明日再查行情。"
 			return
 		fleet.target=chosen.port
 	var destination: int = fleet.target if source == fleet.home else fleet.home
@@ -421,6 +431,9 @@ func _depart(game, fleet: Dictionary) -> void:
 	if not fleet.recall and int(fleet.cash)<BALANCE_LIMIT-100000 and int(fleet.payout)<BALANCE_LIMIT-100000:
 		var quote:=chosen if not chosen.is_empty() else _schedule(game,fleet,source,destination,source!=fleet.home,freight_limit(fleet.ship,fleet.hold)+Office.extra_hold(fleet),fleet.cash)
 		plan=quote.plan
+		if source!=fleet.home and fleet.has("branch") and not plan.is_empty():
+			var risk:=Risk.exposure(game,fleet.ship,fleet.officer,source,destination,quote.days,fleet.get("guard",{}).get("ship",{}))
+			if not Office.accepts(fleet.branch.policy,risk,risk):plan={}
 		if not plan.is_empty():
 			speed=quote.pace
 			days=quote.days
@@ -434,8 +447,9 @@ func _depart(game, fleet: Dictionary) -> void:
 		fleet.cash -= plan.cost
 		if plan.get("carriage",false):
 			fleet.branch.contract=true
+			if not str(plan.get("front","")).is_empty():fleet.branch.front=plan.front
 			fleet.branch.next_job=int(game.merchant_board.state.day)+12
-			fleet.event="承运 %d 箱%s，按送达量收运费。"%[plan.units,game.MARKET_DATA.data.names[plan.good]]
+			fleet.event=("战区补给 · " if fleet.branch.has("front") else "")+"承运 %d 箱%s，按送达量收运费。"%[plan.units,game.MARKET_DATA.data.names[plan.good]]
 		else:
 			game.market_rates.record_trade(source, plan.good, true, plan.units, plan.buy, plan.commerce)
 			fleet.event = "已装 %d 箱%s。" % [plan.units, game.MARKET_DATA.data.names[plan.good]]
@@ -447,7 +461,9 @@ func _depart(game, fleet: Dictionary) -> void:
 	if source == fleet.home:
 		var expense := voyage_expense(reserve,fleet.ship.type)
 		fleet.cash -= expense
+		var opening_net:int=fleet.net
 		fleet.net = maxi(-BALANCE_LIMIT, int(fleet.net) - expense)
+		if fleet.has("branch"):Office.record_year(game,fleet,int(fleet.net)-opening_net)
 	fleet.state = "sailing"
 	fleet.source = source
 	fleet.to = destination
@@ -467,15 +483,21 @@ func _arrive(game, fleet: Dictionary) -> void:
 	game.merchant_board.convoy_arrived(game,fleet)
 	var port: int = fleet.to
 	var cargo: Dictionary = Office.cargo(fleet)
+	var opening_net:int=fleet.net
 	if not cargo.is_empty():
 		var good := str(cargo.keys()[0]).to_int()
 		var units := int(cargo[str(good)])
 		if fleet.has("branch") and fleet.branch.contract:
 			fleet.branch.contract=false
 			var fee:=client_fee(units,fleet.ship.type)
+			var relief:=false
+			if fleet.branch.has("front"):
+				relief=fleet.branch.front==Office.relief_front(game,port)
+				fleet.branch.erase("front")
+				if relief:fee+=units
 			fleet.cash+=units+fee
 			fleet.net=clampi(int(fleet.net)+units+fee-int(fleet.cost),-BALANCE_LIMIT,BALANCE_LIMIT)
-			fleet.event="送达%s %d 箱，收到运费 %d 金。"%[game._snapshot_port_name(port),units,fee]
+			fleet.event=("战区补给 · 加付 %d 金。"%units if relief else "")+"送达%s %d 箱，收到运费 %d 金。"%[game._snapshot_port_name(port),units,fee]
 		else:
 			var commerce: int = game.economy.port_state(port).get("commerce", 0)
 			var rates: MarketRates = game.market_rates
@@ -496,6 +518,7 @@ func _arrive(game, fleet: Dictionary) -> void:
 				game._snapshot_port_name(port), units, game.MARKET_DATA.data.names[good], sale]
 		cargo.clear()
 		fleet.cost = 0
+		if fleet.has("branch"):Office.record_year(game,fleet,int(fleet.net)-opening_net)
 	else:
 		fleet.event = "已抵达" + game._snapshot_port_name(port) + "。"
 	fleet.erase("passage")
@@ -648,7 +671,14 @@ static func _sale_unit(rates: MarketRates, port: int, good: int, units: int, pri
 	return rates.quoted_at(port, good, false, commerce, false, effect.x)
 
 func save_state() -> Dictionary:
-	return {"version": 1, "fleets": snapshot()}
+	var units:=snapshot()
+	for fleet in units:
+		if not fleet.has("branch"):continue
+		var fields:Array=_legacy_omissions.get(fleet.ship.id,[])
+		for k in fields:
+			if (k=="policy" and fleet.branch.policy=="auto") or (k in ["years","routes"] and fleet.branch[k].is_empty()):
+				fleet.branch.erase(k)
+	return {"version": 1, "fleets": units}
 
 
 func restore(raw: Variant, occupied_ids: Dictionary, fittings: Dictionary, hired: Callable,
@@ -657,6 +687,7 @@ func restore(raw: Variant, occupied_ids: Dictionary, fittings: Dictionary, hired
 	if not raw is Dictionary:
 		return false
 	if raw.is_empty():
+		_legacy_omissions.clear()
 		_fleets.clear()
 		return true
 	var rows: Variant = raw.get("fleets")
@@ -668,6 +699,7 @@ func restore(raw: Variant, occupied_ids: Dictionary, fittings: Dictionary, hired
 		for officer: String in fit.get("officers", {}).values():
 			officers[officer] = true
 	var restored: Array[Dictionary] = []
+	var omissions:Dictionary={}
 	for row: Variant in rows:
 		if not row is Dictionary:
 			return false
@@ -699,7 +731,10 @@ func restore(raw: Variant, occupied_ids: Dictionary, fittings: Dictionary, hired
 			if not _within(row.get(key), bounds[key][0], bounds[key][1]):
 				return false
 			fleet[key] = int(row[key])
-		if row.has("branch") and (not has_expansion or not Office.validate(self,fleet,row.branch,ship_ids,mask)):return false
+		if row.has("branch"):
+			if not has_expansion or not Office.validate(self,fleet,row.branch,ship_ids,mask,day):return false
+			for key in ["policy","routes","years"]:
+				if not row.branch.has(key):omissions.get_or_add(ship.id,[]).append(key)
 		var capacity:=freight_limit(ship,fleet.hold)+Office.extra_hold(fleet) if row.has("pace") else mini(24,fleet.hold)
 		if fleet.hold != free_hold.call(ship, gear[ship.id]) or _invalid_cargo(Office.cargo(fleet),capacity, fleet.cost):
 			return false
@@ -744,6 +779,7 @@ func restore(raw: Variant, occupied_ids: Dictionary, fittings: Dictionary, hired
 			if fleet.state=="docked" and fleet.port==fleet.home:fleet.state="recalled"
 			fleet.event="旧航线已超出经营区，完成在途运输后自动归队待领。"
 		restored.append(fleet)
+	_legacy_omissions=omissions
 	_fleets = restored
 	return true
 

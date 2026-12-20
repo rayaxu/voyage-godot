@@ -1,0 +1,92 @@
+extends "res://tests/gamepad_qa.gd"
+
+func _run()->void:
+	preload("res://tests/replay_input.gd").isolate_helm()
+	_viewport=SubViewport.new()
+	_viewport.size=Vector2i(960,540)
+	_viewport.gui_embed_subwindows=true
+	_viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	root.add_child(_viewport)
+	_view=OpeningScene.instantiate() as View
+	_viewport.add_child(_view)
+	_view.music.set_muted(true)
+	_view.slots.directory="user://watch-qa"
+	DirAccess.make_dir_recursive_absolute(_view.slots.directory)
+	_view.md_ui.switch(true)
+	var g:=_fixture("square")
+	g._departed=true
+	for i in 9:
+		g._append_yard_vessel("escort_%d"%i, "caravela_latina", {"name":"长风号的护航船第%d艘"%i,"hull":27,"crew":30,"guns":10,"movement":3,"hold":80})
+		g._set_escort_crew(g.fleet_prizes[i], 8)
+	await _mount(g)
+	_view._open_crew_allocation()
+	await _settle()
+	var book = _view._port_popup.find_child("CrewAllocationPanel",true,false)
+	if not _check(is_instance_valid(book) and book.has_method("adjust"),"watch ledger"):
+		await _finish()
+		return
+	await _shot("roster")
+	_check(book.table.get_child_count()==10,"all ten ships")
+	for i in range(1,10):
+		await _press_pad(JOY_BUTTON_DPAD_DOWN)
+		var item:=_viewport.gui_get_focus_owner()
+		_check(item==book.table.get_child(i),"ship "+str(i))
+	_check(book.table.get_parent().get_global_rect().grow(1).encloses(book.table.get_child(9).get_global_rect()),"last ship in view")
+	await _shot("last")
+	var original:=g.crew_watch("escort_8")
+	await _press_pad(JOY_BUTTON_B)
+	if not _check(book.stage==0,"sailing entry"):
+		await _finish()
+		return
+	await _press_pad(JOY_BUTTON_DPAD_LEFT)
+	_check(book.draft[0]==100 and g.crew_watch("escort_8")==original,"preview 100%")
+	await _press_pad(JOY_BUTTON_A)
+	_check(book.stage==-1 and _viewport.gui_get_focus_owner()==book.table.get_child(9),"cancel returns to same vessel")
+	await _shot("cancel_return")
+	await _press_pad(JOY_BUTTON_B)
+	_check(book.index==9 and book.stage==0,"one press reopens the same ship")
+	_key(KEY_RIGHT)
+	await _settle()
+	_key(KEY_UP)
+	await _settle()
+	_check(book.digit==1 and book.draft[0]==10,"keyboard selects tens and changes one digit")
+	for i in 2:await _press_pad(JOY_BUTTON_DPAD_UP)
+	await _press_pad(JOY_BUTTON_DPAD_RIGHT)
+	for i in 7:await _press_pad(JOY_BUTTON_DPAD_UP)
+	await _press_pad(JOY_BUTTON_B)
+	await _shot("lookout")
+	await _press_pad(JOY_BUTTON_DPAD_LEFT)
+	_check(book.draft==[37,63],"secondary limit is remaining crew")
+	await _press_pad(JOY_BUTTON_B)
+	await _shot("confirm")
+	_check(g.crew_watch("escort_8")==original,"no change until approval")
+	await _press_pad(JOY_BUTTON_B)
+	_check(g.crew_watch("escort_8")==[37,63,0],"percentages survive small crew")
+	_check(g.crew_watch("flagship")==original,"flagship unchanged")
+	var sea:=_fixture("pier")
+	sea._departed=true
+	sea.sailing_lesson_seen=true
+	_check(sea.act("sail") and sea.act("confirm_sail"),"cast off")
+	await _mount(sea)
+	_view.sea._application_suspended=true
+	_view._open_crew_allocation()
+	await _settle()
+	await _press_pad(JOY_BUTTON_B)
+	await _press_pad(JOY_BUTTON_DPAD_LEFT)
+	for i in 3:await _press_pad(JOY_BUTTON_B)
+	_check(sea.crew_watch("flagship")==[100,0,0],"at sea bridge")
+	_view.md_ui._ration_start()
+	await _settle()
+	await _press_pad(JOY_BUTTON_DPAD_LEFT)
+	await _press_pad(JOY_BUTTON_B)
+	await _press_pad(JOY_BUTTON_DPAD_RIGHT)
+	_key(KEY_DOWN)
+	await _settle()
+	_check(_view.md_ui._ration_pick[1]==90,"keyboard reduces rations after pad selection")
+	await _shot("ration")
+	await _press_pad(JOY_BUTTON_B)
+	await _shot("ration_confirm")
+	_check(sea.sea_ration_percent.food==100,"unconfirmed ration draft")
+	await _press_pad(JOY_BUTTON_B)
+	_check(sea.sea_ration_percent.water==100 and sea.sea_ration_percent.food==90,"confirmed rations")
+	await _finish()

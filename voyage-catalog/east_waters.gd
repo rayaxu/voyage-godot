@@ -14,6 +14,14 @@ var chart:=Terrain.new()
 var port:int
 var channel:RefCounted
 var malacca:=false
+var lantern_run:=false
+var signalling:=false
+var courier:=false
+var signal_time:=0.0
+var black_flag:=false:
+	set(value):
+		if value!=black_flag:signal_time=0.0
+		black_flag=value
 var drift:=false
 var rescue_step:=0
 var use_pail:=false
@@ -44,6 +52,10 @@ func setup(scene:Dictionary,key:String)->Texture2D:
 	pursuit=scene.get("pursuit","")
 	returning=scene.get("returning",false)
 	ocean=ORIGIN.get(port,ORIGIN[99])
+	lantern_run=key=="sea" and scene.get("voyage_key","")=="ming10" and scene.get("approach",false)
+	signalling=lantern_run
+	black_flag=false
+	courier=key=="sea" and scene.get("voyage_key","")=="ming10" and not scene.get("approach",false)
 	malacca=scene.get("voyage_key","")=="urano10" and key=="sea"
 	if malacca:ocean=Vector2i(678,572)
 	if channel:ocean=Vector2i(56,337)
@@ -53,6 +65,7 @@ func setup(scene:Dictionary,key:String)->Texture2D:
 	return chart.chunk_texture(Vector2i(Vector2(ocean)/Terrain.CHUNK_CELLS))
 
 func direct(cue:String)->void:
+	if lantern_run and cue!="追":signalling=false
 	if reading_chart:return
 	if malacca:
 		if course!=cue:age=0.
@@ -143,6 +156,7 @@ func _pursuit_move(cue:String)->void:
 
 func tick(delta:float)->void:
 	age+=delta
+	if black_flag:signal_time+=delta
 	if channel:channel.tick(delta)
 	for a in boats:
 		a.pos=a.start.lerp(a.end,minf(1,age/a.duration))
@@ -154,7 +168,7 @@ func draw(canvas:Control,seconds:float)->void:
 	var frame:=int(seconds*3)%2
 	var visible:=Rect2(Vector2(ocean),Vector2(30,14))
 	var chunk:=Vector2i(visible.position/Terrain.CHUNK_CELLS)
-	var tint:=Color("#7278a6") if pursuit=="wake" else (Color("#9ca7d8") if storm else Color.WHITE)
+	var tint:=Color("#7278a6") if lantern_run or pursuit=="wake" else (Color("#9ca7d8") if storm else Color.WHITE)
 	for y in 2:
 		for x in 3:
 			var cell:=chunk+Vector2i(x,y)
@@ -172,6 +186,9 @@ func draw(canvas:Control,seconds:float)->void:
 		return
 	for i in boats.size():
 		var a:Dictionary=boats[i]
+		if lantern_run and i==1:
+			_lantern_skiff(canvas,a.pos,seconds)
+			continue
 		if drift and i==1:
 			_drift(canvas,seconds)
 			continue
@@ -179,6 +196,7 @@ func draw(canvas:Control,seconds:float)->void:
 			_guide(canvas,a.pos,seconds)
 			continue
 		canvas.draw_texture_rect_region(Hull,Rect2(a.pos.round()-Vector2(32,32),Vector2(64,64)),Rect2(a.heading*16,16*frame,16,16),tint)
+		if black_flag and not courier:_pennant(canvas,a.pos,frame,1.0)
 		if pursuit=="wake" and (i==1 or course!="散"):
 			canvas.draw_rect(Rect2(a.pos.round()+Vector2(12,2),Vector2(8,8)),Color("#a13825"))
 			canvas.draw_rect(Rect2(a.pos.round()+Vector2(14,4),Vector2(4,4)),Color("#ffdc83"))
@@ -187,6 +205,28 @@ func draw(canvas:Control,seconds:float)->void:
 			canvas.draw_rect(Rect2(flag,Vector2(18,12)),Color("#f8edcd"))
 			canvas.draw_rect(Rect2(flag+Vector2(7,0),Vector2(4,12)),Color("#ba3021"))
 			canvas.draw_rect(Rect2(flag+Vector2(0,4),Vector2(18,4)),Color("#ba3021"))
+
+	# The courier is astern of the rescued boats, never one of them.
+	if courier:
+		var leaving:=black_flag and course in ["救","散"]
+		var slip:=smoothstep(0.,1.5,age) if leaving else 0.
+		var point:=Vector2(741+291*slip,119+roundf(2*sin(seconds*2.)))
+		_ship(canvas,point,2,seconds,48,Color.WHITE,1.,false)
+		if black_flag and slip<.9:_pennant(canvas,point,frame,smoothstep(.0,.44,signal_time))
+	elif black_flag:
+		for i in 2:
+			var point:=Vector2(392+148*i,315-14*i).lerp(Vector2(532+178*i,289+26*i),smoothstep(.0,3.0,signal_time))
+			_ship(canvas,point,2,seconds+i*.31,56,Color.WHITE,1.,false)
+			_pennant(canvas,point,(frame+i)%2,1.0)
+
+func _pennant(canvas:Control,at:Vector2,frame:int,rise:float)->void:
+	var mast:=at.round()+Vector2(0,-46)
+	canvas.draw_rect(Rect2(mast,Vector2(2,29)),Color("#513327"))
+	for band in 6:
+		var flap:=2 if band>=3 and frame==1 else 0
+		var top:=mast+Vector2(2+4*band,roundf(18*(1.0-rise))-flap)
+		canvas.draw_rect(Rect2(top,Vector2(4,14 if band<4 else 10)),Color("#130f20"))
+		canvas.draw_rect(Rect2(top+Vector2(0,2),Vector2(4,2)),Color("#3e3249"))
 
 # A dugout at chart scale. The dark hull and bright gunwale are drawn
 # as integer cells like the map tiles. Never put a port sprite on this map.
@@ -288,12 +328,34 @@ func _drift(canvas:Control,seconds:float)->void:
 			for j in 6:
 				canvas.draw_rect(Rect2(wave+Vector2(3*j,roundf(2*sin(j+seconds*4))),Vector2(3,3)),PAINT["w"])
 
-func _guide(canvas:Control,point:Vector2,seconds:float)->void:
+# The agreed long-short signal is sent twice, only on first sighting.
+func lamp_lit(t:float)->bool:
+	if not signalling or t<0.0 or t>=2.4:return false
+	var beat:=fmod(t,1.2)
+	return beat<.55 or (beat>=.73 and beat<.93)
+
+func _lantern_skiff(canvas:Control,point:Vector2,seconds:float)->void:
+	var p:=_skiff(canvas,point,seconds)
+	var c:=p+Vector2(12,5)
+	canvas.draw_rect(Rect2(c-Vector2(2,2),Vector2(4,10)),PAINT["#"])
+	canvas.draw_rect(Rect2(c-Vector2(5,4),Vector2(10,9)),PAINT["#"])
+	if lamp_lit(age):
+		canvas.draw_circle(c,15,Color("#ffb44a44"))
+		canvas.draw_rect(Rect2(c-Vector2(4,3),Vector2(8,7)),Color("#ffac2c"))
+		canvas.draw_rect(Rect2(c-Vector2(2,2),Vector2(4,5)),Color("#ffffd1"))
+		for i in 3:
+			canvas.draw_rect(Rect2(c+Vector2(i-3,26+4*i),Vector2(8-2*i,2)),Color("#ffdb8cb0"))
+
+func _skiff(canvas:Control,point:Vector2,seconds:float)->Vector2:
 	var p:Vector2=point.round()+Vector2(-21,-17+roundf(sin(seconds*4.0)*1.5))
 	for row in SKIFF.size():
 		for x in 14:
 			var c:String=SKIFF[row][x]
 			if c!=".":canvas.draw_rect(Rect2(p+Vector2(x,row)*3,Vector2(3,3)),PAINT[c])
+	return p
+
+func _guide(canvas:Control,point:Vector2,seconds:float)->void:
+	var p:=_skiff(canvas,point,seconds)
 	var beat:=fmod(seconds,3.0)
 	var tip:=Vector2(4,-4)
 	if beat<1.9:

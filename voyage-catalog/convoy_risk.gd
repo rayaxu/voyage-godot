@@ -36,7 +36,7 @@ static func exposure(game, ship: Dictionary, officer: String, source: int, to: i
 	if relief>0:
 		chance=maxi(1,chance-relief)
 		reason+=" · 领航"
-	return {"chance":chance,"reason":reason}
+	return {"chance":chance,"reason":reason,"hostile":hostile}
 
 static func armament(ship: Dictionary) -> int:
 	var battery := mini(int(ship.guns),mini(int(ship.ammo),int(ship.staff)))

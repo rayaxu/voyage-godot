@@ -5,8 +5,9 @@ signal controls_rebuilt
 
 const HexBattle := preload("res://uw2_core/combat/hex_battle_engine.gd")
 const World := preload("res://uw2_core/world_state.gd")
-const COURSES := ["左", "左下", "右下", "右", "右上", "左上"]
+const COURSES := ["北", "东北", "东南", "南", "西南", "西北"]
 const RECEIPTS := {"moved": "已移动战舰。", "turned": "已转舵。", "ordered": "已下令。",
+	"boarded": "船员已登上敌舰。", "fired": "火炮已向敌舰开火。",
 	"duel_refused": "敌方水手挡住了去路。", "retreated": "舰队已撤离。", "turn_ended": "已结束本回合。",
 	"escort_ordered": "已向僚舰下令。"}
 
@@ -15,6 +16,10 @@ var _captain_id: String
 var _active_id := "flagship"
 var _board_size: Vector2i
 var _commands: Dictionary[String, Callable] = {}
+
+
+func _overview_dimensions() -> Vector2i:
+	return _board_size
 
 
 func open_battle(engine: HexBattle, captain_id: String) -> void:
@@ -27,7 +32,10 @@ func open_battle(engine: HexBattle, captain_id: String) -> void:
 
 func _refresh_battle(log: String) -> void:
 	var state := _engine.snapshot()
-	_cursor_command = ""
+	if state.outcome == "win" and _state.get("result", "") != "win" and is_inside_tree():
+		var score = get_tree().get_first_node_in_group("voyage_music")
+		if score != null:
+			score.battle_result("win", not _engine.result().captured_ids.is_empty())
 	_board_size = state.size
 	var players := _view_fleet(state.player_ids, state.ships)
 	var enemies := _view_fleet(state.enemy_ids, state.ships)
@@ -51,64 +59,18 @@ func _refresh_battle(log: String) -> void:
 	_show_battle_state({"player": players[0], "enemy": enemies[0], "player_fleet": players,
 		"enemy_fleet": enemies, "active_ship": state.player_ids.find(_active_id), "fleet_mode": true,
 		"turn": state.round, "battle_clock": -1, "log": _summary_log(state, log), "result": state.outcome, "resolution": state.reason,
-		"actions": actions, "duel": state.duel}, true, _captain_id)
+		"actions": actions, "duel": state.duel,
+		"courses": (players + enemies).map(func(s): return int(s.heading)),
+		"boarding_blocked": _boarding_blocked(state.ships[_active_id])}, true, _captain_id)
 	controls_rebuilt.emit()
 
 
-# The same legal destinations as touch. B closes the chart; shoulders
-# move focus off the Move tab to the individual turn and move orders.
-var _cursor_command := ""
-
-
-func _set_command_page(page: CommandPage) -> void:
-	_cursor_command = ""
-	super._set_command_page(page)
-
-
-func _using_move_tab() -> bool:
-	return _command_page == CommandPage.MOVE and _moves_visible() and is_instance_valid(_command_tabs) \
-		and not is_instance_valid(_inspection) and get_viewport().gui_get_focus_owner() == _command_tabs.get_node("MoveTab")
-
-
-func steer_cursor(axis: Vector2) -> bool:
-	if not _using_move_tab() or axis == Vector2.ZERO: return false
-	var here := _focus_cell()
-	var options := {"": here}
-	for order: Dictionary in _state.actions:
-		if order.has("cell"): options[order.id] = order.cell
-	if options.size() == 1: return false
-	var origin := _project_cell(options[_cursor_command], Vector2.ZERO, 1.0)
-	var best := INF
-	var choice := _cursor_command
-	for key: String in options:
-		var delta := _project_cell(options[key], Vector2.ZERO, 1.0) - origin
-		if delta.dot(axis) < 0.45 or delta.length_squared() > 1.1: continue
-		var score := -delta.dot(axis) + absf(origin.x + delta.x - _project_cell(here, Vector2.ZERO, 1.0).x) * 0.01
-		if score < best:
-			choice = key
-			best = score
-	_cursor_command = choice
-	_map.queue_redraw()
-	return true
-
-
-func confirm_cursor() -> bool:
-	if _cursor_command.is_empty() or not _using_move_tab(): return false
-	_select(_cursor_command)
-	return true
-
-
-func _draw_chart() -> void:
-	super._draw_chart()
-	if not _using_move_tab() or _cursor_command.is_empty(): return
-	for order: Dictionary in _state.actions:
-		if order.id == _cursor_command:
-			var point := _project_cell(order.cell, _view_origin, _view_scale)
-			var hex := _hex_outline(point, _view_scale * 0.88)
-			_map.draw_colored_polygon(hex, Color(1, 0.66, 0.1, 0.55))
-			hex.append(hex[0])
-			_map.draw_polyline(hex, Color.WHITE, 3.0)
-			return
+func _boarding_blocked(ship: Dictionary) -> String:
+	if ship.acted:
+		return "本舰本轮已经攻击"
+	if HexBattle._fighting_crew(ship) == 0:
+		return "没有可投入接舷的船员"
+	return "本舰当前无法接舷"
 
 
 func _build_commands(actions: Array[Dictionary], state: Dictionary) -> void:
@@ -146,19 +108,29 @@ func _build_commands(actions: Array[Dictionary], state: Dictionary) -> void:
 		var cost := _engine.movement_cost(_active_id, course)
 		if course != ship.heading and cost >= 0 and cost <= ship.movement_left:
 			_add_order(actions, "turn_%d" % course, "转向" + COURSES[course], _engine.turn.bind(_active_id, course))
-	_add_moves(actions, ship)
+	_add_moves(actions, ship, state)
 
 
-func _add_moves(actions: Array[Dictionary], ship: Dictionary) -> void:
+func _add_moves(actions: Array[Dictionary], ship: Dictionary, state: Dictionary) -> void:
 	var seen := {ship.cell: true}
 	for reach: Dictionary in _engine.reachable(_active_id):
 		if seen.has(reach.cell):
 			continue
 		seen[reach.cell] = true
 		var path: Array = reach.path
-		var caption: String = "驶向" + COURSES[int(path[0])] if path.size() == 1 else ""
-		_add_order(actions, "move_%d" % seen.size(), caption, _engine.move_path.bind(_active_id, path))
-		actions.back().merge({"cell": _chart_cell(reach.cell), "chart_only": path.size() > 1})
+		_add_order(actions, "move_%d" % seen.size(), "驶入海格", _engine.move_path.bind(_active_id, path))
+		actions.back().cell = reach.cell
+		actions.back().path = path
+		var preview := {}
+		if HexBattle._fighting_crew(ship) > 0:
+			for id: String in state.enemy_ids:
+				var other: Dictionary = state.ships[id]
+				if other.status != "afloat": continue
+				if HexBattle.hex_distance(reach.cell, other.cell) == 1:
+					preview[other.cell] = "board"
+				elif _engine._can_fire(ship, other, reach):
+					preview[other.cell] = "fire"
+		actions.back().preview = preview
 
 
 func _add_order(actions: Array[Dictionary], id: String, caption: String, command: Callable) -> void:
@@ -228,6 +200,10 @@ func _add_settlement(parent: Control, offer: bool, tint: Color) -> void:
 		)
 
 
+func final_enemy_hulls() -> Array:
+	var final:=_engine.snapshot()
+	return final.enemy_ids.map(func(id):return int(final.ships[id].hull))
+
 func apply_result(state: World) -> Dictionary:
 	if _engine.result().get("mission_id") == "amazon":
 		return _engine.apply_result(state)
@@ -246,15 +222,10 @@ static func _view_fleet(ids: Array, ships: Dictionary) -> Array[Dictionary]:
 	var fleet: Array[Dictionary] = []
 	for id: String in ids:
 		var ship: Dictionary = ships[id]
-		fleet.append(ship.merged({"cell": _chart_cell(ship.cell), "type": ship.model_id,
+		fleet.append(ship.merged({"type": ship.model_id,
 			"ammo": int(ship.supplies.ammo) / World.SUPPLY_SCALE}, true))
 	return fleet
 
 
-## The tactical model uses odd-column offsets. The chart draws axial hexes.
-static func _chart_cell(cell: Vector2i) -> Vector2i:
-	return Vector2i(cell.y - (cell.x >> 1), cell.x)
-
-
 func _on_chart(cell: Vector2i) -> bool:
-	return Rect2i(Vector2i.ZERO, _board_size).has_point(Vector2i(cell.y, cell.x + (cell.y >> 1)))
+	return Rect2i(Vector2i.ZERO, _board_size).has_point(cell)

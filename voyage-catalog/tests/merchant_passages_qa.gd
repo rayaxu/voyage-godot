@@ -47,7 +47,15 @@ func map_dispute()->void:
 				h._advance_bank_calendar(90)
 				check(not P.escort(h,32,29) and not state(h).has("pilot"),"protection expired")
 			else:
+				var short_leg=clone(h,"same-day crossing")
 				var cash:=h.balance
+				var sea_days:int=state(short_leg).sailing_days
+				Events.depart(short_leg)
+				arrive(short_leg,32 if short_leg.current_port_id()==29 else 29,0)
+				Events.dock(short_leg,0)
+				check(short_leg.balance==cash+180 and state(short_leg).pilot.remaining==2,"single same-day fee")
+				check(state(short_leg).sailing_days==sea_days,"no extra day for a short leg")
+				short_leg=clone(short_leg,"same-day receipt")
 				for target in [33,32,29,33]:
 					transfer(h,target)
 					Events.dock(h,2)

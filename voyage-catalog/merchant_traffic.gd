@@ -53,6 +53,7 @@ func movements(game,subtick:float=0.0) -> Array[Dictionary]:
 		pose.name=board.label(f.id)+"商会 · "+str(board.registry[f.captain].name)
 		pose.encounterable=not f.get("engaged",false)
 		result.append(pose)
+	if board.active():result.append_array(board.World.Living.movements(game,self,now))
 	var convoys=game.get("trade_convoys")
 	if convoys!=null:
 		for leg in convoys.movements():

@@ -8,14 +8,14 @@ const RED=Color("#a32320")
 const SEAL=Color("#d84e29")
 const DECK=preload("res://art/rooms/sakai_shipyard.png")
 const SEALS={
-	"ming0":{1:"deed",4:"deed"},
-	"ming4":{0:"half"},
+	"ming0":{0:"deed",1:"deed",3:"deed",7:"deed",10:"deed"},
+	"ming4":{8:"half"},
+	"ming5":{13:"ledger",14:"ledger"},
 	"ming7":{0:"deed",9:"letter"},
 	"ming8":{1:"deed",3:"deed"},
 	"ming9":{15:"chart"},
-	"ming11":{2:"chart",3:"letter",4:"open",5:"open",6:"letter"},
 	"ming12":{0:"chart",3:"book",5:"deed",8:"deed",10:"book"},
-	"urano0":{1:"deed",7:"deed"},
+	"urano0":{6:"deed",7:"deed",13:"deed",14:"deed"},
 	"urano1":{1:"deed"},
 	"urano2":{5:"deed"},
 	"urano4":{2:"deed",4:"deed"},
@@ -32,11 +32,21 @@ const SEALS={
 
 static func prop(scene:Dictionary,index:int)->String:
 	if scene.get("raised",false):return "book" if index<7 else ""
+	if scene.get("printed",false) and scene.has("patrol"):
+		if scene.patrol and index in [6,7]:return "letter"
+		if not scene.patrol and index in [4,5,6]:return "key"
 	if scene.get("return_visit",false) or scene.get("printed",false):return ""
 	if scene.get("second_port",false):
 		return "deed" if scene.voyage_key=="urano12" and index in [1,2,4] else ""
 	var id:String=scene.get("voyage_key",scene.get("bond_key",""))
-	if id=="ming12" and index==11 and scene.lines[index][0]=="李寓西":return "deed"
+	if id=="ming12" and scene.lines[index][0]=="李寓西" and index>=11:return "deed"
+	if id=="ming11":
+		if scene.get("approach",false):return "chart" if index==2 else ""
+		if index>=6 and index<scene.lines.size():
+			return "open" if scene.lines[index][0]=="沈棠" else "letter"
+		return ""
+	if id=="ming10" and scene.get("approach",false):
+		return {1:"open",5:"letter",6:"letter",15:"ledger"}.get(index,"")
 	if id=="urano10":
 		if scene.get("approach",false):
 			if index==4:return "deed" if scene.get("receipt",false) else "ledger"
@@ -47,6 +57,15 @@ static func prop(scene:Dictionary,index:int)->String:
 
 static func document(s:Control,kind:String,hand:Vector2,side:int,age:float)->void:
 	var p:=hand.round()+Vector2(13*side,-8-roundf(4*smoothstep(.08,.33,age)))
+	if kind=="key":
+		s.draw_rect(Rect2(p-Vector2(3,8),Vector2(6,16)),INK)
+		s.draw_rect(Rect2(p+Vector2(0,3),Vector2(7,6)),INK)
+		s.draw_rect(Rect2(p+Vector2(-1,0),Vector2(2,7)),GOLD)
+		s.draw_rect(Rect2(p+Vector2(1,5),Vector2(4,2)),GOLD)
+		s.draw_circle(p-Vector2(0,5),6,INK)
+		s.draw_circle(p-Vector2(0,5),4,GOLD)
+		s.draw_circle(p-Vector2(0,5),2,TEAK)
+		return
 	if kind=="basket":
 		s.draw_arc(p,6,PI,TAU,8,TEAK,3)
 		s.draw_rect(Rect2(p-Vector2(9,1),Vector2(18,9)),INK)

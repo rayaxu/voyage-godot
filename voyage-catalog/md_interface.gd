@@ -1,6 +1,9 @@
 extends RefCounted
 ## Controller presentation. Keep the running world, rooms and modal callbacks alive.
 const Parchment := preload("res://interior_ui/scripts/md_parchment.gd")
+const Purse := preload("res://md_purse.gd")
+const Tiles := preload("res://md_counter_tiles.gd")
+const Gestures := preload("res://md_gestures.gd")
 const Profiles := preload("res://captain_profiles.gd")
 const ASSETS := "res://art/md_interface/"
 const INK := Color("#291a17")
@@ -91,7 +94,7 @@ func _stamp(world: Control, bottom: bool) -> Label:
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 5)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 18)
+	preload("res://fonts/md_digits.gd").readout(label, 16)
 	world.add_child(label)
 	label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT if bottom else Control.PRESET_TOP_RIGHT)
 	label.offset_left = -108 if bottom else -222
@@ -107,15 +110,22 @@ func refresh() -> void:
 		fit_battle()
 	if not enabled or not is_instance_valid(date) or host.game == null: return
 	var stamp: String = host.game.calendar_text()
+	if host.display_style in ["native", "scan"] and is_instance_valid(clock):
+		var at: Vector3i = host.game.calendar_date(host.game._bank_elapsed_days)
+		stamp = "%d年\n%d月%d日" % [at.x, at.y, at.z]
 	# The normal voyage panel is hidden in controller mode. Leave its persistent
 	# hazards visible even after the one-shot sound has stopped.
 	if host.game.is_at_sea():
 		var warning := PackedStringArray()
 		if host.game.sea_health.rats: warning.append("鼠患")
 		if host.game.sea_health.scurvy: warning.append("坏血病")
+		if host.game.low_crew_morale(): warning.append("士气低落")
 		if not warning.is_empty(): stamp += "\n" + "　".join(warning)
-	date.text = stamp
-	date.offset_bottom = 72 if stamp.contains("\n") else 44
+		var supply: String = host.game.supply_alert
+		if not supply.is_empty(): stamp += "\n" + supply
+	if date.text != stamp:
+		date.text = stamp
+		date.offset_bottom = 44 + 28 * stamp.count("\n")
 	if is_instance_valid(clock):
 		var tick: int = host.game.seville_tick
 		# JP's first tavern exit redraws 09/10/11 for ticks 17/18/19.
@@ -137,21 +147,143 @@ func _picture(parent: Node, id: String, area: Rect2) -> TextureRect:
 	return picture
 
 
+## One original texel occupies two units on the MD menu. Keep that distinct
+## from the display scale, including when Windows rounds one axis separately.
+class OpeningStage extends Control:
+	const Grid := preload("res://md_pixel_display.gd")
+	var intro := false
+	var frame: Control
+	var anchor: Node2D
+
+	func _ready() -> void:
+		Grid.register(self, _fit)
+		frame.resized.connect(_fit)
+		_fit()
+
+	func _fit() -> void:
+		if not frame or frame.size.x < 1.0 or frame.size.y < 1.0: return
+		if Grid.enabled(self):
+			var axes := (frame.get_viewport_transform() * frame.get_global_transform()).get_scale()
+			var pixels := frame.size * axes
+			# The original movie also contains 320-column frames.
+			var step := floorf(minf(pixels.x / (320.0 if intro else 256.0), pixels.y / 224.0) + .0001)
+			if step >= 1.0:
+				scale = Vector2.ONE * (step * .5) / axes
+				anchor.position = Grid.align((frame.size - size * scale) * .5, frame)
+				return
+		var ratio := minf(frame.size.x / size.x, frame.size.y / size.y)
+		scale = Vector2.ONE * ratio
+		anchor.position = ((frame.size - size * ratio) * .5).round()
+
+	func _md_raster() -> Vector3:
+		return Grid.raster(self, 2, Vector2.ZERO, 6.0)
+
+
+class CaptainFace extends TextureRect:
+	const Grid := preload("res://md_pixel_display.gd")
+	const People := preload("res://character_portraits.gd")
+	const Records := preload("res://captain_profiles.gd")
+	const PortraitInk := preload("res://md_story_face.gd")
+	# The MD card changes palette when unfocused. Luminance alone makes
+	# the dark blue trim brighter than the coat on the original screen.
+	const DIM_SHADER := """
+shader_type canvas_item;
+uniform bool md_palette = false;
+uniform bool east_face = false;
+void fragment() {
+	float light = dot(COLOR.rgb, vec3(.299,.587,.114));
+	if (md_palette && east_face) {
+		// Keep the dark hair legible beside the six original grey palettes.
+		light = light < .05 ? 32.0 / 255.0 : min(light * 1.04 + .11, 238.0 / 255.0);
+	} else if (md_palette) {
+		ivec3 rgb = ivec3(floor(COLOR.rgb * 255.0 + .5));
+		int key = rgb.r * 65536 + rgb.g * 256 + rgb.b;
+		light = clamp(light, 32.0 / 255.0, 238.0 / 255.0);
+		if (key == 0x204462 || key == 0x624400 || key == 0x204400 || key == 0x412000) light = 65.0 / 255.0;
+		if (key == 0xcd2000 || key == 0x20aaee) light = 98.0 / 255.0;
+		if (key == 0xac6500 || key == 0xee4400) light = 139.0 / 255.0;
+		if (key == 0xeeaa41) light = 172.0 / 255.0;
+		if (key == 0xeeaa8b) light = 205.0 / 255.0;
+	}
+	COLOR.rgb = vec3(light);
+}"""
+	var key: String
+	var _small: Texture2D
+	var _grey := ShaderMaterial.new()
+	var _back := ColorRect.new()
+	var _chosen := false
+
+	func _init(id: String) -> void:
+		key = id
+		texture = Records.portrait(id)
+		var shade := Shader.new()
+		shade.code = DIM_SHADER
+		_grey.shader = shade
+		_grey.set_shader_parameter("east_face", key in ["ming", "urano"])
+
+	func _ready() -> void:
+		_back.color = Color("#202020")
+		_back.show_behind_parent = true
+		_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_back.size = Vector2(80,96)
+		add_child(_back)
+		Grid.register(self, _refresh)
+		_refresh()
+
+	func highlight(value: bool) -> void:
+		_chosen = value
+		_refresh()
+
+	func _refresh() -> void:
+		var retro := Grid.enabled(self)
+		_grey.set_shader_parameter("md_palette", retro)
+		material = null if _chosen else _grey
+		_back.visible = retro
+		position = Vector2.ZERO
+		size = Vector2(80, 96)
+		if not retro:
+			texture = Records.portrait(key)
+			return
+		if key in ["ming", "urano"]:
+			if not _small and DisplayServer.get_name() != "headless":
+				var square := PortraitInk.new().sample_square(Records.portrait(key), 48)
+				if square:
+					# Show the full height at the same pitch as the other six.
+					var mat := AtlasTexture.new()
+					mat.atlas = square
+					mat.region = Rect2(5 if key == "urano" else 4, 0, 40, 48)
+					_small = mat
+			texture = _small if _small else Records.portrait(key)
+		elif key == "catalina":
+			texture = PortraitInk.CATALINA
+		else:
+			texture = People.story_art(key)
+		# Lift just the image. The click target and the lower shadow stay put.
+		if _chosen: position -= Vector2(2, 2)
+		_back.position = -position
+
+	func _draw() -> void:
+		if _small and texture == _small:
+			# Match the one-texel ink edge on the six original cards.
+			draw_rect(Rect2(1, 1, 78, 94), Color("#202020") if _chosen else Color.BLACK, false, 2.0)
+
+
 func _stage() -> Control:
 	var black := ColorRect.new()
 	black.color = Color.BLACK
 	host._body.add_child(black)
-	var stage := Control.new()
+	# GUI parents round to logical points before viewport stretch. Let
+	# only this origin retain its fraction until we land on the output grid.
+	var holder := Node2D.new()
+	black.add_child(holder)
+	var stage := OpeningStage.new()
+	stage.frame = black
+	stage.anchor = holder
+	stage.name = "MDOpeningStage"
+	stage.intro = host.page == "title" and title_step == TitleStep.INTRO
 	stage.size = Vector2(512, 448)
-	black.add_child(stage)
-	var fit := func():
-		var ratio := minf(black.size.x / 512, black.size.y / 448)
-		stage.scale = Vector2.ONE * ratio
-		stage.position = ((black.size - stage.size * ratio) * 0.5).round()
-	black.resized.connect(fit)
-	fit.call()
+	holder.add_child(stage)
 	return stage
-
 
 func _flat(button: Button) -> void:
 	for state in ["normal","focus","disabled","pressed","hover"]:
@@ -201,11 +333,11 @@ func opening() -> void:
 		var i := 0
 		for option in [["新游戏",host._navigate.bind("select")],
 				["继续自动存档",host._load_slot.bind("auto")],["读取即时存档",host._load_slot.bind("manual")],
-				["航海资料库",host._navigate.bind("catalog")]]:
+				["航海资料库",host._navigate.bind("catalog")],["船长档案",host._archives],["游戏设置",host._pc_options]]:
 			var button: Button = host._menu_button(stage, option[0], option[1], 32)
 			_flat(button)
 			button.size = Vector2(160,34)
-			button.position = Vector2(70 + (i % 2)*216, 318 + (i/2)*48)
+			button.position = Vector2(70 + (i % 2)*216, 300 + (i/2)*44)
 			if i == 1 or i == 2:
 				button.disabled = host.slots.candidates("auto" if i == 1 else "manual").is_empty()
 				button.visible = not button.disabled
@@ -228,34 +360,20 @@ func opening() -> void:
 		_flat(btn)
 		btn.clip_text = true
 		btn.size = card.size
-		var art := TextureRect.new()
-		art.texture = Profiles.portrait(id)
+		var art := CaptainFace.new(id)
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		art.size = card.size
 		btn.add_child(art)
-		var shader := Shader.new()
-		shader.code = "shader_type canvas_item;void fragment(){float c=dot(COLOR.rgb,vec3(.299,.587,.114));COLOR.rgb=vec3(c);}"
-		var gray := ShaderMaterial.new()
-		gray.shader = shader
-		art.material = gray
-		btn.focus_entered.connect(func(): art.material = null)
-		btn.focus_exited.connect(func(): art.material = gray)
+		btn.focus_entered.connect(art.highlight.bind(true))
+		btn.focus_exited.connect(art.highlight.bind(false))
 		btn.mouse_entered.connect(btn.grab_focus)
 		if index == 0: btn.grab_focus()
 		index += 1
 
-func _paper() -> StyleBoxFlat:
-	var sheet := StyleBoxFlat.new()
-	sheet.bg_color = Color("#f6efb2")
-	sheet.border_color = Color("#9c572b")
-	sheet.set_border_width_all(3)
-	sheet.set_corner_radius_all(5)
-	sheet.shadow_color = Color("#1808009c")
-	sheet.shadow_size = 4
-	sheet.set_content_margin_all(12)
-	return sheet
+func _paper() -> StyleBoxTexture:
+	return Parchment.inset()
 
 
 var course_page := 0
@@ -294,6 +412,7 @@ func _course_list(page := -1, row := 0) -> void:
 		var id := ports[i]
 		var button: Button = host._menu_button(list, host.game._snapshot_port_name(id), _set_course.bind(id), 40)
 		button.set_meta("course_row", buttons.size())
+		bind_arrows(button,change_course_page)
 		buttons.append(button)
 	for i in buttons.size():
 		buttons[i].focus_neighbor_top = buttons[i].get_path_to(buttons[i - 1])
@@ -307,11 +426,26 @@ func _course_list(page := -1, row := 0) -> void:
 	if not buttons.is_empty(): buttons[mini(row, buttons.size() - 1)].grab_focus()
 
 
+# Keep keyboard editing local to the focused field. A direction must never
+# both change a digit and move focus to the next row.
+func bind_arrows(button: Button, move: Callable) -> void:
+	button.gui_input.connect(func(event: InputEvent):
+		if not event is InputEventKey or not event.pressed or not button.has_focus(): return
+		var axis := Vector2(
+			int(event.is_action_pressed("ui_right",true))-int(event.is_action_pressed("ui_left",true)),
+			int(event.is_action_pressed("ui_down",true))-int(event.is_action_pressed("ui_up",true)))
+		if axis == Vector2.ZERO: return
+		var viewport := button.get_viewport()
+		if move.call(axis): viewport.set_input_as_handled()
+	)
+
+
 func change_course_page(axis: Vector2) -> bool:
 	if axis.x == 0.0 or not is_instance_valid(host._port_popup) or host._port_popup.name != &"SeaCourseList":
 		return false
 	var focused: Control = host.get_viewport().gui_get_focus_owner()
 	if not is_instance_valid(focused) or not focused.has_meta("course_row"): return false
+	if course_pages > 1: host.music.menu_chime("ui_cursor")
 	_course_list(posmod(course_page + int(axis.x),course_pages), int(focused.get_meta("course_row")))
 	return true
 
@@ -360,6 +494,7 @@ func commands(system: bool, category := "", records := false) -> bool:
 			var title: String = items[i][1]
 			tile.name = key
 			tile.tooltip_text = title
+			tile.pressed.connect(host.music.menu_chime)
 			tile.position = origin + directions[i]*56.0
 			tile.size = Vector2(56,56)
 			_flat(tile)
@@ -373,6 +508,7 @@ func commands(system: bool, category := "", records := false) -> bool:
 			else:
 				tile.pressed.connect(commands.bind(false,key,records))
 			if i == 0: tile.grab_focus()
+			tile.focus_entered.connect(host.music.menu_chime.bind("ui_cursor"))
 		var center: CenterContainer = frame.get_parent()
 		center.anchor_top = 0.41
 		return true
@@ -385,14 +521,14 @@ func commands(system: bool, category := "", records := false) -> bool:
 	if not system:
 		host._popup_back = commands.bind(false,"",records)
 	if system:
-		_row("即时存档",host._save_manual)
-		_row("读取存档",host._open_load_menu)
+		_row("即时存档",_ask_log.bind(false))
+		_row("存读航程",host._open_load_menu)
 		_row("航海图",host._open_voyage_chart)
 		_row("港名检索",host._open_port_lookup.bind(false))
 		_row("航速切换",host.toggle_speed)
 		_row("画面切换",host._toggle_display)
-		_row("音乐开关",host._toggle_command_music)
-		_row("返回标题",host._return_to_title)
+		_row("游戏设置",host._pc_options)
+		_row("返回标题",_ask_log.bind(true))
 	elif category == "book":
 		if at_sea:
 			_row("发现物",host._open_discovery_list)
@@ -448,6 +584,8 @@ func commands(system: bool, category := "", records := false) -> bool:
 		last.focus_neighbor_bottom = last.get_path_to(first)
 	elif not system: _row("系统",commands.bind(true))
 	list.get_child(0).grab_focus()
+	for button: Button in list.get_children():
+		button.focus_entered.connect(host.music.menu_chime.bind("ui_cursor"))
 	return true
 
 
@@ -468,6 +606,7 @@ func raid_amount(index: int, retry := false) -> void:
 	host._ledger_text(body,"待装 %d 桶　最多可装 %d 桶" % [host.game.raid_food,limit],18)
 	if retry: host._ledger_text(body,"数量不合适，请重新输入。",16)
 	_raid_editor = host._menu_button(body,"",_raid_confirm.bind(index))
+	bind_arrows(_raid_editor,adjust_raid)
 	_raid_editor.grab_focus()
 	adjust_raid(Vector2.ZERO)
 	host._ledger_text(body,"左右选位，上下改数，确认装船，取消返回。",15)
@@ -476,11 +615,13 @@ func raid_amount(index: int, retry := false) -> void:
 func adjust_raid(axis: Vector2) -> bool:
 	if not is_instance_valid(_raid_editor) or not is_instance_valid(host._port_popup): return false
 	if not host._port_popup.is_ancestor_of(_raid_editor) or not _raid_editor.has_focus(): return false
+	var before := Vector2i(_raid_digit, _raid_barrels)
 	_raid_digit = posmod(_raid_digit + int(axis.x),2)
 	var digits := "%02d" % _raid_barrels
 	digits[_raid_digit] = str(posmod(int(digits[_raid_digit]) - int(axis.y),10))
 	_raid_barrels = int(digits)
 	_raid_editor.text = "装入　" + digits.left(_raid_digit) + "【" + digits[_raid_digit] + "】" + digits.substr(_raid_digit+1) + " 桶"
+	if axis != Vector2.ZERO and before != Vector2i(_raid_digit, _raid_barrels): host.music.menu_chime("ui_cursor")
 	return true
 
 
@@ -509,18 +650,38 @@ func _ration_page(kind: int) -> void:
 	_ration_digit = 0
 	var body: VBoxContainer = host._open_ledger("水粮配给","MDSeaRations",Vector2(404,0))
 	host._popup_back = _ration_return
+	body.get_parent().add_theme_stylebox_override("panel", Parchment.paper())
 	for i in 2:
 		var key: String = ["water","food"][i]
-		var line := "%s　%d%%" % [host.game.SUPPLY_NAMES[key],host.game.sea_ration_percent[key]]
-		if i < kind: line += "　→　%d%%" % _ration_pick[i]
-		host._ledger_text(body,line,19)
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation",10)
+		body.add_child(row)
+		var art := Tiles.icon(key,2.0)
+		art.mouse_filter = Control.MOUSE_FILTER_PASS
+		art.tooltip_text = host.game.SUPPLY_NAMES[key]
+		row.add_child(art)
+		for col in 2:
+			if col==1:row.add_child(Tiles.icon("pointer",1.5))
+			var value: String = "%d%%"%host.game.sea_ration_percent[key] if col==0 else ("%d%%"%_ration_pick[i] if i<kind else "—")
+			var amount: Label = host._label(row,value,19,Parchment.ACTIVE if col==1 else INK)
+			if value.ends_with("%"): preload("res://fonts/md_digits.gd").readout(amount,16)
+			amount.custom_minimum_size.x = 73
+			amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			amount.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if kind == 2:
 		host._ledger_text(body,"确定按这个比例配给吗？",17)
-		host._menu_button(body,"确定",_ration_apply).grab_focus()
-		host._menu_button(body,"重填",_ration_start)
+		var choices := HBoxContainer.new()
+		body.add_child(choices)
+		var yes: Button = host._menu_button(choices,"确定",_ration_apply)
+		var no: Button = host._menu_button(choices,"重填",_ration_start)
+		Gestures.new().mount(host, yes, no)
+		yes.grab_focus()
 		host._popup_back = _ration_start
 		return
 	_ration_editor = host._menu_button(body,"",_ration_page.bind(kind+1))
+	_ration_editor.name = "RationPercent"
+	bind_arrows(_ration_editor,adjust_ration)
 	_ration_editor.grab_focus()
 	adjust_ration(Vector2.ZERO)
 	host._ledger_text(body,"左右选位，上下改数，确认后继续。",15)
@@ -528,8 +689,10 @@ func _ration_page(kind: int) -> void:
 
 func adjust_ration(axis: Vector2) -> bool:
 	if not is_instance_valid(_ration_editor) or not is_instance_valid(host._port_popup) or _ration_kind >= 2: return false
-	if not host._port_popup.is_ancestor_of(_ration_editor): return false
-	_ration_digit = posmod(_ration_digit + int(axis.x),3)
+	if not host._port_popup.is_ancestor_of(_ration_editor) or not _ration_editor.has_focus(): return false
+	var before := Vector2i(_ration_digit, _ration_pick[_ration_kind])
+	if _ration_digit == 0 and axis.x < 0: _ration_pick[_ration_kind]=100
+	else: _ration_digit = posmod(_ration_digit + int(axis.x),3)
 	var digits := "%03d" % _ration_pick[_ration_kind]
 	if axis.y != 0:
 		var d := posmod(int(digits[_ration_digit]) - int(axis.y),10)
@@ -538,6 +701,7 @@ func adjust_ration(axis: Vector2) -> bool:
 		digits = "%03d" % _ration_pick[_ration_kind]
 	digits = digits.left(_ration_digit) + "【" + digits[_ration_digit] + "】" + digits.substr(_ration_digit + 1)
 	_ration_editor.text = "%s（0–100%%）　%s%%" % [["淡水","粮食"][_ration_kind],digits]
+	if axis != Vector2.ZERO and before != Vector2i(_ration_digit, _ration_pick[_ration_kind]): host.music.menu_chime("ui_cursor")
 	return true
 
 
@@ -549,12 +713,22 @@ func _ration_apply() -> void:
 
 
 func _paper_focus(button:Button)->void:
-	var band := Parchment.selection()
-	for state in ["focus", "hover", "pressed", "hover_pressed"]:
-		button.add_theme_stylebox_override(state, band)
-		button.add_theme_color_override("font_" + state + "_color", Color("#fff4cc"))
-	button.add_theme_color_override("font_disabled_color",Color("#947851"))
-	button.set_meta("own_focus_style", true)
+	Parchment.choice(button)
+
+
+func _ask_log(leave: bool) -> void:
+	var title := "中断航程" if leave else "即时存档"
+	var body: VBoxContainer = host._open_ledger(title, "MDLogDecision", Vector2(450,0))
+	var prompt := "要保存当前航程，返回标题画面吗？" if leave else "要把现在的航程记入即时存档吗？"
+	host._ledger_text(body, prompt, 17)
+	host._popup_back = commands.bind(true)
+	binary(body, title, _write_log.bind(leave), "返回", host._popup_back, leave)
+
+
+func _write_log(leave: bool) -> void:
+	host._close_port_popup()
+	if leave: host._return_to_title()
+	else: host._save_manual()
 
 
 func _row(caption: String, callback: Callable) -> void:
@@ -562,17 +736,18 @@ func _row(caption: String, callback: Callable) -> void:
 	row.text = caption
 	row.custom_minimum_size = Vector2(166,36)
 	_flat(row)
-	row.add_theme_font_size_override("font_size",20)
+	row.add_theme_font_size_override("font_size",16)
 	row.add_theme_color_override("font_color",INK)
 	_paper_focus(row)
 	host._command_grid.add_child(row)
+	row.pressed.connect(host.music.menu_chime)
 	row.pressed.connect(func():
 		host._close_port_popup()
 		callback.call()
 	)
 
 class ServicePanel extends PanelContainer:
-	var actions: VBoxContainer
+	var actions: BoxContainer
 
 	func fit() -> void:
 		var available := maxf(0, get_parent_control().size.y - 4)
@@ -593,12 +768,9 @@ var wake_digit := 0
 func _lodging_step(step: int) -> void:
 	if not is_instance_valid(counter):
 		return
-	var list := counter.actions
+	var list := _clear_counter()
 	var room = host._interior
 	lodging = step
-	for item in list.get_children():
-		list.remove_child(item)
-		item.queue_free()
 	match step:
 		Lodging.LOOKING:
 			room.set_facility_speaker(host.game.player_names[0],"多明戈在吗？",null)
@@ -619,13 +791,13 @@ func _lodging_step(step: int) -> void:
 			_service(list, "住宿", _lodging_step.bind(Lodging.DEFAULT_TIME))
 		Lodging.DEFAULT_TIME:
 			wake_hour = 8
-			room.set_facility_quote("明早 8:00 出发，可以吗？")
-			_service(list, "好", _lodging_step.bind(Lodging.GOODNIGHT))
-			_service(list, "另选时间", _lodging_step.bind(Lodging.CUSTOM_TIME))
+			room.set_facility_quote("明早 8:00 出发，可以吗？若不合适，您另挑个时辰。")
+			_counter_question(list, "好", _lodging_step.bind(Lodging.GOODNIGHT), "另选时间", _lodging_step.bind(Lodging.CUSTOM_TIME))
 		Lodging.CUSTOM_TIME:
 			wake_hour = 0
 			wake_digit = 0
 			_service(list, "确定", _lodging_step.bind(Lodging.GOODNIGHT))
+			bind_arrows(list.get_child(-1),adjust_lodging)
 			_draw_hour()
 		Lodging.GOODNIGHT:
 			room.set_facility_quote("明天 %02d:00 出发。请好好休息吧。" % wake_hour)
@@ -659,6 +831,7 @@ func _draw_hour() -> void:
 func adjust_lodging(axis: Vector2) -> bool:
 	if not menu_open or not is_instance_valid(counter) or lodging != Lodging.CUSTOM_TIME or host._has_gameplay_modal():
 		return false
+	var before := Vector2i(wake_digit, wake_hour)
 	if axis.x != 0:
 		wake_digit = 1 - wake_digit
 	elif axis.y != 0:
@@ -671,11 +844,50 @@ func adjust_lodging(axis: Vector2) -> bool:
 			ones = posmod(ones - int(axis.y), 4 if tens == 2 else 10)
 		wake_hour = tens * 10 + ones
 	_draw_hour()
+	if axis != Vector2.ZERO and before != Vector2i(wake_digit, wake_hour): host.music.menu_chime("ui_cursor")
 	return true
 
 
-func _clear_counter() -> VBoxContainer:
+func _remove_funds() -> void:
+	if not is_instance_valid(host._interior): return
+	var prior: Node = host._interior.get_node_or_null("ReceiptFunds")
+	if prior:
+		host._interior.remove_child(prior)
+		prior.queue_free()
+
+func binary(parent: Container, accept_text: String, accept: Callable, decline_text: String, decline: Callable, default_no := false, opening_frames := 13) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var yes: Button = host._menu_button(row, accept_text, Callable())
+	var no: Button = host._menu_button(row, decline_text, Callable())
+	var hands := Gestures.new()
+	hands.opening_frames = opening_frames
+	hands.mount(host, yes, no)
+	yes.pressed.connect(accept)
+	no.pressed.connect(decline)
+	if row.is_visible_in_tree(): (no if default_no else yes).grab_focus()
+	return row
+
+
+func _counter_question(list: BoxContainer, accept_text: String, accept: Callable, decline_text: String, decline: Callable) -> void:
+	# The VDP drew these two sprites directly above the clerk's dialogue.
+	counter.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var yes: Button = host._menu_button(list, accept_text, Callable())
+	var no: Button = host._menu_button(list, decline_text, Callable())
+	Gestures.new().mount(host, yes, no)
+	yes.pressed.connect(accept)
+	no.pressed.connect(decline)
+	if list.is_visible_in_tree(): yes.grab_focus()
+
+
+func _clear_counter() -> BoxContainer:
+	_remove_funds()
 	var list := counter.actions
+	list.vertical = true
+	list.alignment = BoxContainer.ALIGNMENT_BEGIN
+	list.size_flags_vertical = Control.SIZE_FILL
+	list.remove_theme_constant_override("separation")
+	counter.add_theme_stylebox_override("panel", Parchment.paper())
 	for item in list.get_children():
 		list.remove_child(item)
 		item.queue_free()
@@ -714,8 +926,10 @@ func _merchant_lesson(page: int) -> void:
 	merchant_page = page
 	host._interior.set_facility_speaker("交易所老板",MERCHANT_LESSON[page],null)
 	var list := _clear_counter()
-	_service(list,"好" if page == 1 else "继续",_merchant_lesson.bind(page + 1))
-	if page == 1: _service(list,"不用了",_merchant_lesson.bind(MERCHANT_LESSON.size()))
+	if page == 1:
+		_counter_question(list, "好", _merchant_lesson.bind(page + 1), "不用了", _merchant_lesson.bind(MERCHANT_LESSON.size()))
+	else:
+		_service(list, "继续", _merchant_lesson.bind(page + 1))
 	if list.is_visible_in_tree(): list.get_child(0).grab_focus()
 
 
@@ -743,6 +957,9 @@ func _market_choices() -> void:
 
 
 func _market_page(page: int) -> void:
+	if enabled and page == 2:
+		preload("res://md_market_rates.gd").new().mount(host)
+		return
 	details()
 	host._market_panel._select_page(page)
 
@@ -778,6 +995,45 @@ func _shop_request(buy: bool) -> void:
 	host._interior.set_facility_quote("看看吧，也许有您喜欢的东西。" if buy else "您想卖点什么？")
 	_service(list, "继续", _shop_stock.bind(buy))
 	list.get_child(0).grab_focus()
+
+
+func funds(body: Control, before := -1, frames := 1, clear_digits := true) -> Purse:
+	var line := Purse.new()
+	body.add_child(line)
+	line.present(host.game, before, frames, clear_digits)
+	return line
+
+
+func receipt_funds(before: int, frames := 3, clear_digits := true, cost := -1) -> void:
+	if not is_instance_valid(counter) or not is_instance_valid(host._interior): return
+	_remove_funds()
+	var box := PanelContainer.new()
+	box.name = "ReceiptFunds"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_stylebox_override("panel", Parchment.paper())
+	host._interior.add_child(box)
+	var bounds: Rect2 = host._interior._fac_dialogue.get_global_rect()
+	box.global_position = Vector2(bounds.position.x, bounds.position.y - 48)
+	var line := funds(box, before, frames, clear_digits)
+	if cost >= 0:
+		line.preview(host.game.balance-cost)
+		return
+	var tween := box.create_tween()
+	tween.tween_interval(1.8)
+	tween.tween_callback(box.queue_free)
+
+
+func counter_funds(before := -1, frames := 1, clear_digits := true) -> Purse:
+	# A small second window keeps cash on screen even when the ledger
+	# has already been replaced by the shopkeeper's dialogue.
+	var box := PanelContainer.new()
+	box.name = "FundsWindow"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_stylebox_override("panel", Parchment.paper())
+	host._port_popup.add_child(box)
+	var bounds: Rect2 = host._interior._fac_dialogue.get_global_rect()
+	box.position = Vector2(bounds.position.x, bounds.position.y - 48)
+	return funds(box, before, frames, clear_digits)
 
 
 # Keep the counter visible and put dialogue on the same baseline as its
@@ -817,6 +1073,9 @@ func counter_line(panel: String, title: String, line: String, art: Texture2D,
 	host._ledger_text(words,title,16,host.InteriorTheme.COL_CRIMSON).name = "MarketSpeaker" if panel == "MDMarketDialogue" else "CounterTitle"
 	host._ledger_text(words,line,17).name = "MarketLine" if panel == "MDMarketDialogue" else "CounterLine"
 	host._popup_back = back
+	if orders.size() == 2 and panel in ["MDProvisionQuote", "OutfitQuote", "MDMarketDialogue"]:
+		binary(strip, orders[0][0], orders[0][1], orders[1][0], orders[1][1])
+		return
 	for order: Array in orders:
 		var button: Button = host._menu_button(strip,order[0],order[1])
 		button.custom_minimum_size.x = 90
@@ -830,22 +1089,141 @@ func counter_sheet(title: String, panel: String, width: int) -> VBoxContainer:
 	return body
 
 
+# Both shop layouts share the same inventory and preview. Moving focus must
+# never invoke the trade action, including when the item is already owned.
+class ShopPreview extends VBoxContainer:
+	const Items=preload("res://outfitter.gd")
+	var rows:VBoxContainer
+	var icon:TextureRect
+	var title:Label
+	var price:Label
+	var summary:Label
+	var balance:int
+	var selected:=-1
+	var keyboard_row:Button
+	var hover_row:Button
+
+	func mount(view,body:VBoxContainer,height:int)->void:
+		var columns:=HBoxContainer.new()
+		columns.add_theme_constant_override("separation",14)
+		body.add_child(columns)
+		var list:=VBoxContainer.new()
+		list.size_flags_horizontal=SIZE_EXPAND_FILL
+		list.size_flags_stretch_ratio=1.27
+		columns.add_child(list)
+		rows=view._ledger_rows(list,height)
+		columns.add_child(VSeparator.new())
+		name="ShopPreview"
+		size_flags_horizontal=SIZE_EXPAND_FILL
+		alignment=BoxContainer.ALIGNMENT_CENTER
+		add_theme_constant_override("separation",8)
+		columns.add_child(self)
+		balance=view.game.balance
+		icon=TextureRect.new()
+		icon.name="Artwork"
+		icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter=TEXTURE_FILTER_NEAREST
+		icon.custom_minimum_size=Vector2(64,64)
+		add_child(icon)
+		title=view._ledger_text(self,"",19,view.InteriorTheme.COL_CRIMSON)
+		title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		price=view._ledger_text(self,"",17)
+		price.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		add_child(HSeparator.new())
+		summary=view._ledger_text(self,"",16)
+
+	func track(button:Button,item:Dictionary)->void:
+		# Only one row may be marked. A stationary mouse must not fight
+		# the pad, and Accept must always quote the item in the preview.
+		button.add_theme_stylebox_override("hover",button.get_theme_stylebox("normal"))
+		button.add_theme_color_override("font_hover_color",button.get_theme_color("font_color"))
+		button.focus_entered.connect(_focus_item.bind(button,item))
+		button.mouse_entered.connect(_hover_item.bind(button))
+		button.gui_input.connect(_pointer.bind(button))
+		button.mouse_exited.connect(_restore_focus.bind(button))
+		button.set_meta("stock_id",int(item.id))
+		if selected<0:_preview(item)
+
+	func _focus_item(button:Button,item:Dictionary)->void:
+		if button!=hover_row:
+			hover_row=null
+			keyboard_row=null
+		_preview(item)
+
+	func _pointer(event:InputEvent,button:Button)->void:
+		if event is InputEventMouseMotion and event.relative!=Vector2.ZERO:_hover_item(button)
+
+	func _hover_item(button:Button)->void:
+		if button.has_focus() or not button.is_visible_in_tree():return
+		var active:=get_viewport().gui_get_focus_owner()
+		if active is Button and active.get_parent()==rows: keyboard_row=active
+		hover_row=button
+		button.grab_focus()
+
+	func _restore_focus(button:Button)->void:
+		if hover_row!=button:return
+		hover_row=null
+		if button.has_focus() and is_instance_valid(keyboard_row) and keyboard_row.is_visible_in_tree():
+			keyboard_row.grab_focus()
+		keyboard_row=null
+
+	func _preview(item:Dictionary)->void:
+		selected=int(item.id)
+		icon.texture=Items.icon_texture(selected)
+		title.text=str(item.name)+Items.description(item)
+		summary.text=str(item.summary)
+		price.text="售价　%s 金币"%item.price
+		if item.price>balance:
+			price.text+="　（不足）"
+
+
 func _shop_stock(buy: bool) -> void:
 	_shop_choices(false)
 	var prefix := "outfit_buy_" if buy else "outfit_sell_"
-	var body: VBoxContainer = counter_sheet("购入" if buy else "卖出", "OutfitStock", 360)
-	var rows: VBoxContainer = host._ledger_rows(body,240)
+	var body: VBoxContainer = counter_sheet("购入" if buy else "卖出", "OutfitStock", 704 if buy else 360)
+	funds(body)
+	var rows:VBoxContainer
+	var preview:ShopPreview
+	if buy:
+		preview=ShopPreview.new()
+		preview.mount(host,body,240)
+		rows=preview.rows
+	else:
+		rows=host._ledger_rows(body,240)
 	for action in host.game.actions():
 		var id := str(action.id)
 		if not id.begins_with(prefix): continue
 		var item: Dictionary = host.game.Outfitter.item(id.get_slice("_",2).to_int())
-		var tile: Button = host._menu_button(rows,item.name,_shop_inspect.bind(id,buy),40)
+		var inspect := _shop_quote.bind(id,buy) if buy else _shop_inspect.bind(id,buy)
+		var tile: Button = shop_item_row(rows, item, inspect) if buy else host._menu_button(rows, item.name, inspect, 40)
+		if buy:preview.track(tile,item)
 		if rows.get_child_count() == 1: tile.grab_focus()
 	if rows.get_child_count() == 0:
+		if buy:preview.hide()
 		host._ledger_text(rows, "没有可买的道具。" if buy else "您没有可卖的道具。",17)
 		host._ledger_back(body)
 	else:
 		host._menu_button(body, "返回", host._close_port_popup, 40)
+
+
+func shop_item_row(rows: VBoxContainer, item: Dictionary, select: Callable, caption := "") -> Button:
+	var name: String = item.name if caption.is_empty() else caption
+	var amount := "%d 金币" % int(item.price)
+	var button: Button = host._menu_button(rows, name, select, 40)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.accessibility_name = "%s，%s" % [name, amount]
+	var price := Label.new()
+	price.name = "ItemPrice"
+	price.text = amount
+	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	price.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	price.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preload("res://fonts/md_type.gd").apply(price)
+	button.add_child(price)
+	price.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	price.offset_right = -12
+	return button
 
 
 func _shop_inspect(id: String, buy: bool) -> void:
@@ -861,16 +1239,20 @@ func _shop_quote(id: String, buy: bool) -> void:
 	var item: Dictionary = host.game.Outfitter.item(id.get_slice("_",2).to_int())
 	var price: int = item.price if buy else host.game.Outfitter.resale(item)
 	var text := "%s %d 金币　现有 %d 金币" % ["售价" if buy else "收购价",price,host.game.balance]
+	text += "　买下吗？" if buy else "　卖出吗？"
 	var back := _shop_stock.bind(buy)
 	counter_line("OutfitQuote", item.name + host.game.Outfitter.description(item), text, host.game.Outfitter.icon_texture(item.id),
 		[["确认购入" if buy else "确认卖出", _shop_commit.bind(id,buy)], ["取消",back]], back)
+	counter_funds().preview(host.game.balance - price if buy else host.game.balance + host.game.receivable_cash(host.game.balance, price))
 
 
 func _shop_commit(id: String, buy: bool) -> void:
+	var before: int = host.game.balance
 	if not host.game.act(id): return
 	host._close_port_popup()
 	host._save_receipt("")
 	var list := _clear_counter()
+	receipt_funds(before)
 	host._interior.set_facility_quote(host.notice + "　现有 %d 金币。" % host.game.balance + ("还要买点别的吗？" if buy else ""))
 	_service(list, "继续", _shop_stock.bind(true) if buy else _shop_choices)
 	list.get_child(0).grab_focus()
@@ -907,6 +1289,23 @@ func yard_greeting() -> void:
 		if list.is_visible_in_tree(): list.get_child(0).grab_focus()
 
 
+# Confirming an order rebuilds both detail wings and frees the focused
+# button. Restore the clerk, never leave the pad on a vanished row.
+func yard_receipt(text: String, before: int) -> void:
+	counter_detail = ""
+	refit_back = Callable()
+	repairing = false
+	var list := _clear_counter()
+	host._interior.md_detail = false
+	host._interior._refresh_stage_chrome()
+	_service(list, "继续", _yard_choices)
+	host._interior.set_facility_quote(text if not text.is_empty() else "还有别的事吗？")
+	counter_allowed = true
+	_update_counter()
+	_yard_focus(list)
+	if before != host.game.balance: receipt_funds(before, 3, false)
+
+
 func _yard_lesson(page: int) -> void:
 	if page >= YARD_LESSON.size():
 		host.game.yard_lesson_seen = true
@@ -916,8 +1315,10 @@ func _yard_lesson(page: int) -> void:
 	yard_page = page
 	var list := _clear_counter()
 	host._interior.set_facility_speaker("造船厂老板", YARD_LESSON[page], null)
-	_service(list, "好" if page == 1 else "继续", _yard_lesson.bind(page + 1))
-	if page == 1: _service(list, "不用了", _yard_lesson.bind(YARD_LESSON.size()))
+	if page == 1:
+		_counter_question(list, "好", _yard_lesson.bind(page + 1), "不用了", _yard_lesson.bind(YARD_LESSON.size()))
+	else:
+		_service(list, "继续", _yard_lesson.bind(page + 1))
 	if list.is_visible_in_tree(): list.get_child(0).grab_focus()
 
 
@@ -928,18 +1329,18 @@ func _yard_choices() -> void:
 	var list := _clear_counter()
 	host._interior.set_facility_quote("想办点什么事？")
 	for category: Dictionary in host.game.shipyard_menu_snapshot().categories:
-		var callback := _repair_list if category.id == "repair" else _yard_detail.bind(category.id)
+		var callback := _repair_list if category.id == "repair" else _yard_visit.bind(category.id)
 		_service(list,category.title,callback)
 	_realm_yard_option(list)
 	_yard_focus(list)
 
 
-func _realm_yard_option(list: VBoxContainer) -> void:
+func _realm_yard_option(list: BoxContainer) -> void:
 	if host.game._at_fleet_shipyard() and host.game.merchant_board.active():
 		_service(list,"异地船务",host._open_realm_yard)
 
 
-func _yard_focus(list: VBoxContainer) -> void:
+func _yard_focus(list: BoxContainer) -> void:
 	var buttons := list.get_children().filter(func(b): return b is Button and not b.disabled)
 	if buttons.is_empty(): return
 	buttons[0].focus_neighbor_top = buttons[0].get_path_to(buttons[-1])
@@ -996,18 +1397,9 @@ func _figure_ship(id: String) -> void:
 
 
 func _figure_list(id: String) -> void:
-	refit_back = _figure_ships
-	var list := _clear_counter()
-	host._interior.set_facility_quote("想装哪一种船首像？")
-	var grid := GridContainer.new()
-	grid.columns = 2
-	list.add_child(grid)
-	for i in Yard.FIGUREHEADS.size():
-		var quote: Dictionary = host.game.fleet_yard_quote(id, "figure", i, 0, "")
-		_service(grid, Yard.FIGUREHEADS[i], _figure_price.bind(id, i), quote.is_empty())
-	for button in grid.get_children():
-		if not button.disabled:
-			button.grab_focus()
+	for ship: Dictionary in host.game.fleet_yard_roster():
+		if ship.id == id:
+			preload("res://md_hull_register.gd").new().figures(host,ship)
 			return
 	_figure_ships()
 
@@ -1019,10 +1411,9 @@ func _figure_price(id: String, index: int) -> void:
 		return
 	refit_back = _figure_list.bind(id)
 	var list := _clear_counter()
+	receipt_funds(-1, 0, false, quote.price)
 	host._interior.set_facility_quote("安装%s船首像要 %d 金币。成交吗？" % [Yard.FIGUREHEADS[index], quote.price])
-	_service(list, "成交", _figure_confirm.bind(id, index, quote.price))
-	_service(list, "取消", refit_back)
-	_yard_focus(list)
+	_counter_question(list, "成交", _figure_confirm.bind(id, index, quote.price), "取消", refit_back)
 
 
 func _figure_confirm(id: String, index: int, price: int) -> void:
@@ -1034,6 +1425,7 @@ func _figure_confirm(id: String, index: int, price: int) -> void:
 	if host.game.fleet_yard_service(id, "figure", index):
 		host._save_receipt("已支付 %d 金币安装%s船首像。" % [price, Yard.FIGUREHEADS[index]])
 		host._shipyard_panel.populate(host.game.shipyard_menu_snapshot())
+		receipt_funds(host.game.balance+price,3,false)
 		host._interior.set_facility_quote("%s船首像已经装好了。" % Yard.FIGUREHEADS[index])
 	else:
 		host._interior.set_facility_quote("带的钱不够，没法开工。")
@@ -1042,10 +1434,22 @@ func _figure_confirm(id: String, index: int, price: int) -> void:
 	_yard_focus(list)
 
 
+func _yard_visit(id: String) -> void:
+	if id in ["build","buy_used"]:
+		for entry: Dictionary in host.game.shipyard_menu_snapshot().categories:
+			if entry.id == id and not entry.items.is_empty() and not entry.items[0].has("status"):
+				preload("res://md_hull_register.gd").new().offers(host,id,entry.items)
+				return
+	_yard_detail(id)
+
+
 func _yard_detail(id: String) -> void:
 	if id == "remodel":
 		_refit_options()
 		return
+	_remove_funds()
+	var quote: String = {"build":"订造新船？先选好船型和木料吧。","buy_used":"这些旧船还经得起风浪，您看看吧。","sell":"想卖哪艘船？","invest":"您打算往船厂投多少钱？"}.get(id,"您看看这本账簿。")
+	host._interior.set_facility_quote(quote)
 	details()
 	host._shipyard_panel.populate(host.game.shipyard_menu_snapshot())
 	host._shipyard_panel._open_category(id)
@@ -1068,9 +1472,9 @@ func _repair_estimate(id: String) -> void:
 		host._interior.set_facility_quote("这艘船没坏呀。")
 		_service(list,"继续",_repair_list)
 	else:
+		receipt_funds(-1,0,false,quote.price)
 		host._interior.set_facility_quote("修好这艘船得花 %d 金币。要修吗？" % quote.price)
-		_service(list,"修理",_repair_confirm.bind(id,quote.price))
-		_service(list,"取消",_repair_list)
+		_counter_question(list, "修理", _repair_confirm.bind(id,quote.price), "取消", _repair_list)
 	list.get_child(0).grab_focus()
 
 
@@ -1083,6 +1487,7 @@ func _repair_confirm(id: String, amount: int) -> void:
 		host._save_receipt("已支付 %d 金币修理船只。" % amount)
 		host._shipyard_panel.populate(host.game.shipyard_menu_snapshot())
 		_repair_list()
+		receipt_funds(host.game.balance+amount,3,false)
 	else:
 		var list := _clear_counter()
 		host._interior.set_facility_quote("带的钱不够，没法开工。")
@@ -1118,8 +1523,10 @@ func _sailing_lesson(index: int) -> void:
 		return
 	var list := _clear_counter()
 	host._interior.set_facility_speaker("港务员", SAILING_LESSON[index], null)
-	_service(list, "好" if index == 1 else "继续", _sailing_lesson.bind(index + 1))
-	if index == 1: _service(list, "不用了", _sailing_lesson.bind(SAILING_LESSON.size()))
+	if index == 1:
+		_counter_question(list, "好", _sailing_lesson.bind(index + 1), "不用了", _sailing_lesson.bind(SAILING_LESSON.size()))
+	else:
+		_service(list, "继续", _sailing_lesson.bind(index + 1))
 	if list.is_visible_in_tree(): list.get_child(0).grab_focus()
 
 
@@ -1220,11 +1627,11 @@ func _ask_depart() -> void:
 		list.get_child(0).grab_focus()
 
 
-# With seven or more ships keep the buttons outside the movable list.
+# Reserve space for the purse, fleet sale actions and the return button.
 # Report the visible range for mouse-wheel, keyboard and controller alike.
 func fleet_rows(body: VBoxContainer, count: int) -> VBoxContainer:
-	if count <= 6: return body
-	var rows: VBoxContainer = host._ledger_rows(body,280)
+	if count <= 5: return body
+	var rows: VBoxContainer = host._ledger_rows(body,248)
 	var scroll := rows.get_parent() as ScrollContainer
 	var title := body.get_child(0) as Label
 	var original := title.text
@@ -1250,19 +1657,49 @@ func fleet_rows(body: VBoxContainer, count: int) -> VBoxContainer:
 func _supplies() -> void:
 	var game = host.game
 	var body: VBoxContainer = counter_sheet("出港所 · 补给", "MDProvision", 512)
-	host._ledger_text(body, "资金 %d 金币" % game.balance, 17)
+	funds(body)
 	host._menu_button(body, "全部补给", _supply_confirm).grab_focus()
 	var ships: Array = game.cargo_ships()
 	var list := fleet_rows(body,ships.size())
 	for i: int in ships:
 		var ship: String = game.ship_name if i == 0 else game.fleet_prizes[i - 1].name
-		var line := "%s　水 %d　粮 %d　空舱 %d" % [ship, game.ship_supply(i,"water") / game.SUPPLY_SCALE,
-			game.ship_supply(i,"food") / game.SUPPLY_SCALE, game.ship_hold_space(i)]
-		host._menu_button(list, line, _manual_supply.bind(i))
+		var button: Button = host._menu_button(list, "", _manual_supply.bind(i))
+		button.name = "ProvisionShip_%d" % i
+		Parchment.choice(button)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.accessibility_name = "%s　水 %s　粮 %s　空舱 %d" % [ship,game.stock_text("water",i),game.stock_text("food",i),game.ship_hold_space(i)]
+		button.tooltip_text = button.accessibility_name
+		var row := HBoxContainer.new()
+		button.add_child(row)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.offset_left=12
+		row.offset_right=-8
+		var name: Label = host._label(row, ship, 16, INK)
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+		name.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		name.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		for key in ["water","food","cargo"]:
+			row.add_child(Tiles.icon(key))
+			var amount: String = str(game.ship_hold_space(i)) if key=="cargo" else game.stock_text(key,i)
+			var value: Label = host._label(row,amount,16,INK)
+			value.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			if amount.is_valid_int(): preload("res://fonts/md_digits.gd").readout(value,12)
+			value.custom_minimum_size.x=54
+			value.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	host._menu_button(body, "返回柜台", host._close_port_popup)
 
 
+const ProvisionSheet := preload("res://md_provision.gd")
+var provision: ProvisionSheet
+
+
 func _manual_supply(index: int) -> void:
+	if enabled:
+		provision = ProvisionSheet.new(host,index)
+		provision.show()
+		return
 	host._close_port_popup()
 	details()
 	var panel = host._interior.find_child("SupplyCounter", true, false)
@@ -1282,9 +1719,11 @@ func _supply_confirm() -> void:
 		quote = "水粮没法成对添了。若还有空位，您可逐船添些。" if plan.loads.is_empty() else "全队补足要 %d 金币，还差 %d。不妨先挑一艘补给。" % [plan.cost, plan.cost - host.game.balance]
 		buttons = [["返回", _supplies]]
 	counter_line("MDProvisionQuote", room._fac_npc_name.text, quote, room._fac_npc_portrait.texture, buttons, _supplies)
+	counter_funds().preview(host.game.balance - plan.cost)
 
 
 func _supply_pay(plan: Dictionary) -> void:
+	var before: int = host.game.balance
 	if not host.game.fill_stores(plan):
 		_supplies()
 		return
@@ -1294,6 +1733,7 @@ func _supply_pay(plan: Dictionary) -> void:
 	host.md_ui.counter_allowed = true
 	host.md_ui.harbor_greeting()
 	host.md_ui._update_counter()
+	receipt_funds(before, 4, false)
 
 
 func pier_greeting() -> void:
@@ -1390,8 +1830,10 @@ func _collector_say(line: String, proceed: Callable, decline := Callable()) -> v
 	var title: String = host.game.Cartography.MASTERS[host.game.current_port_id()] if host.game.at_workshop() else "收藏家"
 	host._interior.set_facility_speaker(title,line,null)
 	collector_back = decline if decline.is_valid() else proceed
-	_service(list,"是" if decline.is_valid() else "继续",proceed)
-	if decline.is_valid(): _service(list,"否",decline)
+	if decline.is_valid():
+		_counter_question(list, "是", proceed, "否", decline)
+	else:
+		_service(list, "继续", proceed)
 	if list.is_visible_in_tree(): list.get_child(0).grab_focus()
 
 
@@ -1430,7 +1872,7 @@ func _collector_hint() -> void:
 	var discoveries = host.game.discoveries
 	var rumor := "最近没有听到新的消息。"
 	for site: Dictionary in discoveries.village_records():
-		if discoveries.site_locked(site) or discoveries.has_finding(int(site.id)): continue
+		if discoveries.site_locked(site) or discoveries.finding_known(int(site.id)): continue
 		rumor = "听说在%s附近有个村落。是真是假，还得你亲自走一趟。" % host.game.SeaObservation.bearing(Vector2(site.x,site.y),5)
 		break
 	_collector_say("说起来……",_collector_say.bind(rumor,_collector_options))
@@ -1481,6 +1923,7 @@ var _hire_digit := 0
 func _hire_start() -> void:
 	var g = host.game
 	var body: VBoxContainer = host._open_ledger("雇用水手", "MDHire", Vector2(440,0))
+	funds(body)
 	host._popup_back = host._close_port_popup
 	if g.hire_price() <= 0:
 		host._ledger_text(body, "请先领船，再雇用水手。", 18)
@@ -1488,7 +1931,8 @@ func _hire_start() -> void:
 		return
 	host._ledger_text(body, "要召集水手吗？每人需要 %d 金币。" % g.hire_price(), 18)
 	if g.fleet_prizes.is_empty():
-		host._menu_button(body, "召集", _hire_amount.bind(0)).grab_focus()
+		binary(body, "召集", _hire_amount.bind(0), "取消", host._popup_back)
+		return
 	else:
 		var rows: VBoxContainer = host._ledger_rows(body, 235)
 		for i in range(g.fleet_prizes.size()+1):
@@ -1502,6 +1946,7 @@ func _hire_amount(ship: int) -> void:
 	var g = host.game
 	var limit: int = g.hire_limit(ship)
 	var body: VBoxContainer = host._open_ledger("雇用水手", "MDHireAmount", Vector2(440,0))
+	funds(body)
 	host._popup_back = _hire_start
 	if limit <= 0:
 		host._ledger_text(body, "现款不足。" if g.balance < g.hire_price() else "这艘船已经满员了。", 18)
@@ -1513,6 +1958,7 @@ func _hire_amount(ship: int) -> void:
 	var vessel: String = g.ship_name if ship == 0 else g.fleet_prizes[ship-1].name
 	host._ledger_text(body, "%s　每人 %d 金币，雇用几人？" % [vessel, g.hire_price()], 18)
 	_hire_editor = host._menu_button(body, "", _hire_quote)
+	bind_arrows(_hire_editor,adjust_hire)
 	_hire_editor.grab_focus()
 	adjust_hire(Vector2.ZERO)
 	host._ledger_text(body, "左右选位，上下改数，输入 0 返回。", 15)
@@ -1520,7 +1966,8 @@ func _hire_amount(ship: int) -> void:
 
 func adjust_hire(axis: Vector2) -> bool:
 	if not is_instance_valid(_hire_editor) or not is_instance_valid(host._port_popup): return false
-	if not host._port_popup.is_ancestor_of(_hire_editor): return false
+	if not host._port_popup.is_ancestor_of(_hire_editor) or not _hire_editor.has_focus(): return false
+	var before := Vector2i(_hire_digit, _hire_count)
 	var limit: int = host.game.hire_limit(_hire_ship)
 	var width := str(limit).length()
 	_hire_digit = posmod(_hire_digit + int(axis.x), width)
@@ -1531,6 +1978,9 @@ func adjust_hire(axis: Vector2) -> bool:
 		digits = str(_hire_count).pad_zeros(width)
 	digits = digits.left(_hire_digit) + "【" + digits[_hire_digit] + "】" + digits.substr(_hire_digit+1)
 	_hire_editor.text = "人数（0–%d）　%s" % [limit,digits]
+	var wallet := _hire_editor.get_parent().get_node_or_null("MDPurse") as Purse
+	if wallet: wallet.preview(host.game.balance - _hire_count*host.game.hire_price())
+	if axis != Vector2.ZERO and before != Vector2i(_hire_digit, _hire_count): host.music.menu_chime("ui_cursor")
 	return true
 
 
@@ -1539,19 +1989,61 @@ func _hire_quote() -> void:
 		_hire_start()
 		return
 	var body: VBoxContainer = host._open_ledger("雇用水手", "MDHireQuote", Vector2(440,0))
+	funds(body).preview(host.game.balance - _hire_count*host.game.hire_price())
 	host._popup_back = _hire_amount.bind(_hire_ship)
-	host._ledger_text(body, "雇用 %d 名水手，共需 %d 金币。" % [_hire_count,_hire_count*host.game.hire_price()], 18)
-	host._menu_button(body, "确定", _hire_pay).grab_focus()
-	host._menu_button(body, "重填", host._popup_back)
+	host._ledger_text(body, "雇用 %d 名水手，共需 %d 金币。就雇这些人吗？" % [_hire_count,_hire_count*host.game.hire_price()], 18)
+	binary(body, "确定", _hire_pay, "重填", host._popup_back)
 
 
 func _hire_pay() -> void:
+	var before: int = host.game.balance
 	if not host.game.hire_sailors(_hire_count, _hire_ship):
 		_hire_start()
 		return
 	host._close_port_popup()
 	host._render()
 	host._save_receipt("已雇用 %d 名水手。" % _hire_count)
+	receipt_funds(before,3,false)
+
+
+# Keep the four original palace commands in the antechamber. Story
+# petitions, charters and diplomacy share the audience, with the same
+# action IDs and guards as the full ledger.
+func _court_menu(audience := false) -> void:
+	var list := _clear_counter()
+	counter.set_meta("audience", audience)
+	var buttons := {}
+	for b:Button in host._interior._fac_ledger_body.find_children("*","Button",true,false):
+		if not b.has_node("ActionTileContent") or not b.visible or b.is_queued_for_deletion(): continue
+		var action := str(b.get_meta("port_action", ""))
+		if not action.is_empty(): buttons[action] = b
+		if audience and action not in ["court_aid_gold","court_aid_ship","court_asylum","asylum_unavailable"]:
+			_service(list,b.text,_court_invoke.bind(b),b.disabled)
+	if audience:
+		_service(list, "返回", _court_menu)
+	else:
+		_service(list, "谒见", _court_menu.bind(true))
+		for key in ["court_asylum","court_aid_gold","court_aid_ship"]:
+			var caption: String = {"court_asylum":"请求入籍" if host.game.stateless() else "亡命","court_aid_gold":"资金援助","court_aid_ship":"船舶援助"}[key]
+			var source: Button = buttons.get(key)
+			_service(list, caption, _court_invoke.bind(source), source == null or source.disabled)
+			var option := list.get_child(-1) as Button
+			option.name = "MD_" + key
+			if source: option.tooltip_text = source.text
+			elif key == "court_asylum" and buttons.has("asylum_unavailable"):
+				option.tooltip_text = buttons.asylum_unavailable.tooltip_text
+	# Close the antechamber with Cancel, as in the other four-choice menus.
+	if menu_open: _yard_focus(list)
+
+
+func _court_invoke(source: Button) -> void:
+	if not is_instance_valid(source) or source.disabled: return
+	# Allow naming the granted ship before it enters the fleet.
+	if source.get_meta("port_action", "") == "court_aid_ship" and host.game.diplomacy.royal_ship(host.game.fleet_flag()) >= 0 and host.game.fleet_prizes.size() < host.game.NavalBattle.FLEET_LIMIT - 1:
+		details()
+		source.grab_focus()
+		return
+	source.pressed.emit()
 
 
 func _prepare_counter() -> void:
@@ -1583,7 +2075,8 @@ func _prepare_counter() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	counter.add_child(scroll)
-	var list := VBoxContainer.new()
+	var list := BoxContainer.new()
+	list.vertical = true
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 	var slot: int = host._facility_slot()
@@ -1597,6 +2090,9 @@ func _prepare_counter() -> void:
 		counter.actions = list
 		counter_allowed = false
 		_shop_choices()
+	elif slot == 5 and "court_diplomacy" in host._action_ids():
+		counter.actions = list
+		_court_menu()
 	elif slot == 4 and "inn_stay" in host._action_ids():
 		counter.actions = list
 		var hero = host.game
@@ -1609,6 +2105,9 @@ func _prepare_counter() -> void:
 		counter.actions = list
 		counter_allowed = false
 		_market_choices()
+	elif slot == 3 and host._sail_info_available():
+		counter.actions = list
+		_counter_question(list, "确认出港", host._act.bind("confirm_sail"), "取消出港", host._act.bind("cancel_sail"))
 	elif slot == 3 and host._standard_pier() and not host._sail_info_available():
 		counter.actions = list
 		counter_allowed = false
@@ -1644,7 +2143,7 @@ func _prepare_counter() -> void:
 		room.set_facility_quote(host.game.departure_notice)
 	if list.get_child_count() == 0:
 		_service(list,"办理业务",details)
-	if not collector_active and lodging == Lodging.NONE and not (slot in [0, 3, 9] and not counter_allowed):
+	if list.vertical and not counter.has_meta("audience") and not collector_active and lodging == Lodging.NONE and not (slot in [0, 3, 9] and not counter_allowed):
 		_service(list,"离开",host._cancel_facility)
 	# The list can grow after wrapping. Keep it within the room row and scroll
 	# to the focused action, even on small screens and after a hot-plug.
@@ -1675,9 +2174,10 @@ func _service(list: Container, caption: String, action: Callable, disabled := fa
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_flat(button)
-	button.add_theme_font_size_override("font_size",18)
+	preload("res://fonts/md_type.gd").apply(button)
 	button.add_theme_color_override("font_color",INK)
 	_paper_focus(button)
+	host.music.bind_choice(button, action.get_method() in [&"_close_lodging", &"_cancel_facility"])
 	button.pressed.connect(action)
 	list.add_child(button)
 
@@ -1699,7 +2199,9 @@ func _update_counter() -> void:
 		stage.set_actor_facing("captain",stage._room.get("interact_face","up"))
 	room.show_md_counter(show_list)
 	counter.visible = show_list
+	if not show_list: _remove_funds()
 	if show_list and not host._has_gameplay_modal():
+		host.music.menu_opened(counter, 5)
 		for button: Button in counter.find_children("*","Button",true,false):
 			if button.visible and not button.disabled:
 				button.grab_focus()
@@ -1717,6 +2219,10 @@ func details() -> void:
 
 func back_at_counter() -> bool:
 	if not is_instance_valid(counter) or host._has_gameplay_modal(): return false
+	if menu_open or host._interior.md_detail: host.music.menu_chime("ui_cancel")
+	if menu_open and counter.get_meta("audience",false):
+		_court_menu()
+		return true
 	if menu_open and collector_active:
 		if collector_back.is_valid(): collector_back.call()
 		else: host._cancel_facility()
@@ -1767,6 +2273,8 @@ enum CaptainStep { PROFILE, ASK_NAME, EDIT_NAME, CONFIRM }
 
 
 func captain_steps(id: String, body: VBoxContainer, prompt: Label, entry: LineEdit, yes: Button, no: Button) -> void:
+	var hands := Gestures.new()
+	hands.mount(host, yes, no)
 	var show_step := func(step: int):
 		body.set_meta("captain_step",step)
 		entry.visible = step == CaptainStep.EDIT_NAME
@@ -1776,6 +2284,7 @@ func captain_steps(id: String, body: VBoxContainer, prompt: Label, entry: LineEd
 			prompt.text = "%s　·　%s" % [entry.text if not entry.text.strip_edges().is_empty() else Profiles.ROWS[id][1],prompt.text]
 		yes.text = ["选择此人","更改姓名","确定姓名","开始航程"][step]
 		no.text = ["返回重选","保留原名","取消更改","返回档案"][step]
+		hands.refresh()
 		if entry.visible:
 			entry.grab_focus()
 			entry.select_all()
@@ -1826,7 +2335,7 @@ func profile(body: VBoxContainer, name_field: LineEdit, start: Button, cancel: B
 	name_field.add_theme_stylebox_override("normal",_paper())
 	for choice in [start,cancel]:
 		_flat(choice)
-		choice.add_theme_font_size_override("font_size",19)
+		choice.add_theme_font_size_override("font_size",16)
 
 
 func dock_prompt(body: VBoxContainer, port_name: String, cancel: Button, dock: Button, inspection := "") -> void:
@@ -1853,14 +2362,17 @@ func port_question(body: VBoxContainer, prompt: String, cancel: Button, confirm:
 	label.text = prompt
 	if "\n" in prompt:label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for button in [cancel,confirm]:
-		_flat(button)
-		button.add_theme_color_override("font_color",INK)
-		_paper_focus(button)
+	var answers: BoxContainer = cancel.get_parent()
+	answers.reparent(line, false)
+	Gestures.new().mount(host, confirm, cancel)
 
 var battle
 var instruments: PanelContainer
 var battle_row: HBoxContainer
+
+
+func east_battle_ready(_chart: Control) -> void:
+	prepare_battle()
 
 
 func prepare_battle() -> void:
@@ -1877,7 +2389,14 @@ func prepare_battle() -> void:
 			battle = battle.get_parent()
 		if not is_instance_valid(battle): return
 		panel.reparent(battle._map,false)
-		if is_instance_valid(battle._command_tabs): battle._command_tabs.get_child(0).grab_focus()
+		if is_instance_valid(battle._command_tabs):
+			if battle._md_orders==null:
+				battle._md_orders=preload("res://md_battle_orders.gd").new()
+				battle._md_orders.attach(battle,panel,host)
+			else: battle._md_orders.set_active(true)
+			if not battle.is_cursor_active() and not is_instance_valid(battle._inspection):
+				battle._command_tabs.get_child(0).grab_focus()
+			return
 		panel.add_theme_stylebox_override("panel",_paper())
 		panel.custom_minimum_size.x = 222
 		panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -1886,6 +2405,7 @@ func prepare_battle() -> void:
 		panel.offset_bottom = -12
 		fit_battle()
 	elif not enabled and is_instance_valid(battle_row) and instruments == panel:
+		if is_instance_valid(battle) and battle._md_orders!=null:battle._md_orders.set_active(false)
 		panel.reparent(battle_row,false)
 		panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		panel.remove_theme_stylebox_override("panel")
@@ -1895,6 +2415,9 @@ func prepare_battle() -> void:
 
 func fit_battle() -> void:
 	if not enabled or not is_instance_valid(battle) or not is_instance_valid(instruments): return
+	if battle._md_orders!=null:
+		battle._md_orders.refresh()
+		return
 	var expanded: bool = is_instance_valid(battle._command_dock) and battle._command_dock.visible
 	var top := -442.0 if expanded else -312.0
 	if instruments.offset_top != top: instruments.offset_top = top

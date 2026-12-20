@@ -228,6 +228,10 @@ func lucia()->bool:
 	return await pursue()
 
 func pursue()->bool:
+	# Nightfall ends combat. Sail from Alexandria at dawn rather than
+	# meeting Perot with only three turns of daylight left.
+	if g.seville_tick > 20 or g.seville_tick < 10:
+		if not await enter(4) or not g.act("inn_stay",6):return fail("rest before Perot")
 	if not await departure(18):return false
 	host.sea.stop_sailing()
 	for i in 6600:
@@ -301,6 +305,20 @@ func rendezvous()->bool:
 	var target=g.campaign.target
 	if target.x<0:return fail("missing target")
 	if not host.sea.can_engage() and not await steer_to(-1,target):return false
+	if g.campaign.stage==C.MARTINEZ and (g.seville_tick>=28 or g.seville_tick<10):
+		# A late approach can bring down the sun before the chase ends.
+		# Wait offshore until morning, including real watches and provisions.
+		note("MARTINEZ waiting for daylight")
+		host.sea.stop_sailing()
+		for n in 7200:
+			if g.seville_tick==10:break
+			if host.sea.dialogue_paused or is_instance_valid(host._port_popup):
+				if not await wait_modal():return false
+			if not g.is_at_sea() or g.voyage_lost:return fail("offshore watch")
+			host.sea._physics_process(1.0/60)
+			helm_frames+=1
+			if n%120==0:await process_frame
+		if g.seville_tick!=10:return fail("dawn")
 	if not host.sea.can_engage():return fail("contact "+str(target))
 	note("CONTACT "+str(host.sea._ship)+" / "+str(target))
 	if g.campaign.stage==C.MARTINEZ and not g.set_crew_watch("flagship",8,2):return fail("boarders")
@@ -371,13 +389,21 @@ func allies()->bool:
 func job_range(day:int)->int:
 	return 55 if day<15 else 92
 
-func patrol(target:int)->bool:
+func patrol(target:int, sortied:=0)->bool:
 	if not await steer_to(-1,Vector2(132,382)):return false
 	host.sea.stop_sailing()
 	for n in 14000:
 		var sea=host.sea
 		if g.piracy_fame>=target and g.campaign.stage!=C.CAPTIVE:return true
-		if g._least_supply()<g.sailors*3:return fail("stores")
+		if g._least_supply()<g.sailors*3:
+			# Changing a single earlier broadside can shift this patrol by months.
+			# Return under sail, pay for the next load and search again.
+			if sortied>=6:return fail("no contact after seven patrols")
+			note("PATROL returning for provisions "+str(sortied+1))
+			if not await steer_to(1,Game.Harbors.berth(1)):return false
+			if not checkpoint("strait_resupply_%d_%d"%[target,sortied]):return false
+			if not await departure(1):return false
+			return await patrol(target,sortied+1)
 		if sea.dialogue_paused or is_instance_valid(host._port_popup):
 			if not await wait_modal():return false
 		if n%2400==0:
@@ -444,6 +470,12 @@ func naval()->bool:
 		elif state.challenge:order="decline_challenge" if board else "accept_challenge"
 		elif not board and "challenge_flagship" in action_keys():order="challenge_flagship"
 		elif state.choose_heading:order="head_move_north"
+		# Against a screened flagship a lone pursuer can end up circling
+		# inside the escorts' broadside. Let it cross our bow once.
+		elif regular and not board and state.turn==2 and state.distance==2 \
+				and state.player_fleet.size()==1 and state.enemy_fleet.size()>=5 \
+				and "hold" in action_keys():
+			order="hold"
 		if order not in state.actions.map(func(a):return a.id):
 			var dist=999
 			order="hold"

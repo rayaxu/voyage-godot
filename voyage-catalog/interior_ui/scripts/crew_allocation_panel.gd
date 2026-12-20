@@ -188,6 +188,14 @@ func _rebuild_ship_tabs() -> void:
 		_ship_tabs.add_child(button)
 
 
+func turn_page(step: int) -> bool:
+	if _ships.size() < 2 or not _ship_tabs.is_visible_in_tree(): return false
+	_select_ship(posmod(_ship + step, _ships.size()))
+	var tab := _ship_tabs.get_child(_ship) as Button
+	tab.grab_focus()
+	return true
+
+
 func _select_ship(index: int) -> void:
 	_ship = index
 	_refresh()

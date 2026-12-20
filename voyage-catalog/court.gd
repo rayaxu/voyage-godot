@@ -3,6 +3,8 @@ extends RefCounted
 const Registry = preload("res://overseas_registry.gd")
 const MING := 7
 const JAPAN := 8
+# A ship without a sovereign flies neither a pirate flag nor a ninth national flag.
+const STATELESS := 9
 const COUNTRY_IDS := [0,1,2,3,4,5,MING,JAPAN]
 const COUNTRY_NAMES := ["葡萄牙","西班牙","奥斯曼","英格兰","意大利","荷兰","海盗旗","大明","日本"]
 const COUNTRY_FLAGS := ["pt","es","ot","en","it","nl","pirate","ming","jp"]
@@ -16,6 +18,7 @@ var commission: Dictionary = {}
 
 
 static func country_name(nation: int) -> String:
+	if nation == STATELESS: return "无国籍"
 	return COUNTRY_NAMES[nation] if nation in range(COUNTRY_NAMES.size()) else "未登记"
 
 

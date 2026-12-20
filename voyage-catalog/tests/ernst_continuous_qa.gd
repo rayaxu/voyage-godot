@@ -28,6 +28,19 @@ func visit(slot:int,want:="")->bool:
 	if not await read_scene(want):return false
 	return true
 
+# Replace casualties with paid tavern hires. Never set the crew count or
+# dismiss an interception. A supply-only pier has no recruiting counter.
+func departure(dest:int)->bool:
+	if g.sailors<18 and g.notes.battle_count>0 and g.location!="regional_pier" and g.facility_steps().has(1) and not Game.Harbors.exterior_only(g.current_port_id(),1):
+		if not await enter(1):return false
+		var amount:=mini(24-int(g.sailors),g.hire_limit())
+		if amount>0:
+			var fee:int=amount*g.hire_price()
+			var balance:int=g.balance
+			if not g.hire_sailors(amount) or g.balance!=balance-fee:return fail("replace casualties")
+			note("RECRUIT "+str(amount)+" paid "+str(fee))
+	return await super.departure(dest)
+
 func report(want:="report")->bool:
 	if not await visit(7,want):return false
 	var cells=g.chart.pending

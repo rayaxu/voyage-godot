@@ -251,8 +251,9 @@ static func invest(state: State, port_id: int, sector: String, amount: int) -> D
 	var limit := mini(state.cash, MAX_INVESTMENT - int(port[key]))
 	if amount <= 0 or amount > limit:
 		return {"ok": false, "code": "limit", "limit": limit}
-	var influence := mini(amount / int(port[sector]), 100 - int(port.shares[state.nation_id]))
-	_apply_influence(port.shares, state.nation_id, influence)
+	if state.nation_id in range(port.shares.size()):
+		var influence := mini(amount / int(port[sector]), 100 - int(port.shares[state.nation_id]))
+		_apply_influence(port.shares, state.nation_id, influence)
 	port[key] += amount
 	state.cash -= amount
 	return {"ok": true, "code": "invested", "cost": amount, "shares": port.shares.duplicate(),

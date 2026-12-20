@@ -50,10 +50,7 @@ func _ready() -> void:
 		scroll_window.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		scroll_window.clip_contents=true
 		add_child(scroll_window)
-		var face:=FontVariation.new()
-		face.base_font=preload("res://fonts/NotoSansSC.ttf")
-		face.variation_embolden=0.65
-		caption.add_theme_font_override("font",face)
+		caption.add_theme_font_override("font",preload("res://fonts/md_type.gd").TEXT)
 		caption.autowrap_mode=TextServer.AUTOWRAP_OFF
 		caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		scroll_window.add_child(caption)
@@ -103,8 +100,8 @@ func _refresh() -> void:
 	var x:=9
 	var within:=seconds-(38 if phase==1 else 0)
 	if captain=="ming":
-		var duty:="光缙领命巡海，" if commissioner else "光缙辞官归商，"
-		caption.text=["许栋兵败，\n东海商路重开。\n"+duty+"\n长风号再度起航。","《海国见闻录》\n再版那年，\n东湾船夫的字\n也刻进了书里。"][phase]
+		var duty:="光缙领命巡海，\n寓西入幕相随。" if commissioner else "光缙辞官归商，\n寓西坐镇总号。"
+		caption.text=["许栋兵败，\n东海商路重开。\n"+duty,"《海国见闻录》\n再版那年，\n东湾船夫的字\n也刻进了书里。"][phase]
 	elif captain=="urano":
 		caption.text=["牙买加自由船坞，\n檐下那面白羽旗，\n翻过来，依旧是\n阿澄的三道回针。","哈瓦那来的船，\n认得湾口的灯。\n公账的头一笔，\n片羽丸，母港。"][phase]
 	if letter:

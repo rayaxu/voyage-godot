@@ -23,6 +23,7 @@ const POLICIES := [
 
 var pirate_flag := false
 var allegiance := -1
+var asylum_stage := 0
 var requested_asylum := -1
 var _guard_seed := randi()
 var _royal_gold: Array = [0,0,0,0,0,0,0,0,0]
@@ -46,20 +47,31 @@ func standing(nation: int) -> int:
 func request_asylum(issuer: int, current_flag: int) -> bool:
 	if not Court._nation_valid(issuer) or issuer == current_flag: return false
 	requested_asylum = issuer
+	asylum_stage = 1
 	return true
 
 
-func confirm_asylum(issuer: int) -> bool:
+func cancel_asylum() -> void:
+	requested_asylum = -1
+	asylum_stage = 0
+
+
+func confirm_asylum(issuer: int, previous := -1) -> bool:
 	if requested_asylum < 0 or requested_asylum != issuer: return false
+	if Court._nation_valid(previous) and previous != issuer and standing(previous) >= 30:
+		_standing[previous] -= 30
+	_standing[issuer] = clampi(standing(issuer) + 10, 100, 200)
 	allegiance = issuer
 	pirate_flag = false
-	requested_asylum = -1
+	cancel_asylum()
 	_royal_gold[issuer]=0
+	_royal_ship_stock[issuer]=0
 	_royal_ship_models[issuer]=0
 	return true
 
 
 func relation(first: int, second: int) -> int:
+	if first == Court.STATELESS or second == Court.STATELESS: return 50
 	return int(_relations[first][second]) if _country_valid(first) and _country_valid(second) else 0
 
 
@@ -159,6 +171,9 @@ func victory_fame(base: int, flag: int, opponent: int, licensed: bool, withdrew 
 # The three supplied rolls correspond to the national, foreign personal and home personal updates.
 @warning_ignore("integer_division")
 func record_victory(flag: int, opponent: int, licensed: bool, rolls: Vector3i) -> int:
+	if flag == Court.STATELESS and Court._nation_valid(opponent):
+		adjust_merchant_standing(opponent, -10 - clampi(rolls.y,0,4))
+		return 0
 	if not _country_valid(flag) or not _country_valid(opponent): return 0
 	_change_relation(flag, opponent, -3 - clampi(rolls.x, 0, 4))
 	var classification := _privateer_class(flag, opponent, licensed)
@@ -180,7 +195,7 @@ func record_victory(flag: int, opponent: int, licensed: bool, rolls: Vector3i) -
 
 
 func save_state() -> Dictionary:
-	return {"pirate_flag":pirate_flag, "allegiance":allegiance, "requested_asylum":requested_asylum,
+	return {"pirate_flag":pirate_flag, "allegiance":allegiance, "requested_asylum":requested_asylum,"asylum_stage":asylum_stage,
 		"guard_seed":_guard_seed, "standing":_standing.duplicate(), "relations":_relations.duplicate(true),
 		"royal_gold":_royal_gold.duplicate(), "royal_ship_stock":_royal_ship_stock.duplicate(),
 		"royal_ship_models":_royal_ship_models.duplicate()}
@@ -190,6 +205,8 @@ func restore(data: Dictionary) -> bool:
 	var wanted_flag: Variant = data.get("pirate_flag")
 	var wanted_allegiance: Variant = data.get("allegiance",-1)
 	var wanted_asylum: Variant = data.get("requested_asylum",-1)
+	var stage: Variant = data.get("asylum_stage",0 if wanted_asylum == -1 else 1)
+	if not _integer_range(stage,0,4) or (wanted_asylum == -1) != (stage == 0): return false
 	var wanted_standing: Variant = data.get("standing")
 	var guard_seed: Variant = data.get("guard_seed", 0)
 	if not _integer_range(guard_seed, 0, 0xffffffff): return false
@@ -218,6 +235,7 @@ func restore(data: Dictionary) -> bool:
 	_guard_seed = int(guard_seed)
 	allegiance = int(wanted_allegiance)
 	requested_asylum = int(wanted_asylum)
+	asylum_stage = int(stage)
 	_standing = _expanded_row(wanted_standing,INITIAL_STANDING)
 	_royal_gold = _expanded_row(wanted_gold,0)
 	_royal_ship_stock = _expanded_row(wanted_stock,0)

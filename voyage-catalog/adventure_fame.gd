@@ -67,6 +67,12 @@ func has_finding(id: int) -> bool:
 	return _findings.has(id)
 
 
+func report_known(id: int) -> bool:
+	if id in [Expedition.AMAZON_ORIGINAL, Expedition.AMAZON_SETTLEMENT]:
+		return _reported.has(Expedition.AMAZON_ORIGINAL) or _reported.has(Expedition.AMAZON_SETTLEMENT)
+	return _reported.has(id)
+
+
 func finding_known(id: int) -> bool:
 	if id in [Expedition.AMAZON_ORIGINAL, Expedition.AMAZON_SETTLEMENT]:
 		return _findings.has(Expedition.AMAZON_ORIGINAL) or _findings.has(Expedition.AMAZON_SETTLEMENT)

@@ -14,7 +14,12 @@ static func inspect(driver,tag:String)->bool:
 	# Walk to the first visible action if present. Scrolling beyond it
 	# must leave no dangerous button focused outside the reading area.
 	if scroll.find_children("*","Button",true,false).any(func(b):return b.is_visible_in_tree() and not b.disabled):
-		await driver.press_button(JOY_BUTTON_RIGHT_SHOULDER)
+		# LB/RB now switch actual tabs, replacing the entire ledger.
+		if is_instance_valid(page.find_child("ReadingTabs", true, false)):
+			await driver.press_button(JOY_BUTTON_DPAD_DOWN)
+		else:
+			await driver.press_button(JOY_BUTTON_RIGHT_SHOULDER)
+		if not is_instance_valid(scroll): return driver.failure("journal closed on focus "+tag)
 	for attempt in 48:
 		if scroll.scroll_vertical>=end-1:break
 		var position=scroll.scroll_vertical

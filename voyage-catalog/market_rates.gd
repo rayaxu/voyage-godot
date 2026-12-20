@@ -94,7 +94,8 @@ func average_percent(port: int) -> int:
 	var total := 0
 	for group in 10:
 		total += 50 + _indices[10 * port + group]
-	return roundi(float(total) / 10.0)
+	# The JP Lisbon list shows 100% for opening indices summing to 1005.
+	return floori(float(total) / 10.0)
 
 @warning_ignore("integer_division")
 func provision_price(port: int, kind: String) -> int:

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const LOW_MORALE := 20
+
 # MD JP $42A7A, $307EC, $308A6. Each supply is issued separately. Even a
 # partial serving counts, and food losses affect the subsequent water demand.
 @warning_ignore("integer_division")
@@ -35,7 +37,7 @@ static func issue(ships: Array[Dictionary], rates: Dictionary, camped: bool, fru
 			# JP $306A4/$3078E test the supplier alone. $3057A reads the
 			# recipient, divides signed toward zero, then takes an UNSIGNED
 			# 16-bit minimum ($756C). Preserve this even for high morale.
-			if source.morale < 20:
+			if source.morale < LOW_MORALE:
 				@warning_ignore("integer_division")
-				var lost := (int(ship.crew) * (20 - int(ship.morale)) / 100 + 1) & 0xffff
+				var lost := (int(ship.crew) * (LOW_MORALE - int(ship.morale)) / 100 + 1) & 0xffff
 				ship.crew = maxi(0, int(ship.crew) - lost)

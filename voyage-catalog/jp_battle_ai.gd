@@ -196,7 +196,7 @@ func _route(k: int, goal: Vector2i) -> Array:
 	return route
 
 @warning_ignore("integer_division")
-func plan(own: Array, opponents: Array, index: int, wind_dir: int, force: int, obstacles := {}) -> Array:
+func _movement(own:Array,opponents:Array,index:int,wind_dir:int,force:int,obstacles:Dictionary)->int:
 	actor = own[index]
 	rivals = opponents
 	wind = wind_dir
@@ -209,6 +209,20 @@ func plan(own: Array, opponents: Array, index: int, wind_dir: int, force: int, o
 	turning = mini(100,raw + raw*int(actor.level)/15)
 	raw = (20+8*force*int(actor.speed)/150)*int(actor.skill)/100
 	var budget := clampi(raw + raw*int(actor.level)/15,10,25)
+	return budget
+
+func plot_helm(unit:Dictionary, wind_dir:int, force:int, obstacles:Dictionary)->Dictionary:
+	var budget:=_movement([unit],[],0,wind_dir,force,obstacles)
+	_visit(actor.cell,actor.face,budget,actor.momentum,[])
+	var routes:={}
+	for k in paths:
+		if k==key(actor.cell):continue
+		var route:=_route(k,actor.cell)
+		if not route.is_empty():routes[coords(k)]=route
+	return routes
+
+func plan(own: Array, opponents: Array, index: int, wind_dir: int, force: int, obstacles := {}) -> Array:
+	var budget:=_movement(own,opponents,index,wind_dir,force,obstacles)
 	var lead: Dictionary = own[0]
 	var mode := int(actor.mode)&14
 	# $13EAE leaves the old destination untouched when a ship escapes.

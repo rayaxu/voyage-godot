@@ -439,15 +439,24 @@ static func _has_invitation(state: State, issuer: int) -> bool:
 	return needed > 0 and int(state.fame[Court.leading_career(state.fame)]) >= needed
 
 
+func _active_palace() -> bool:
+	var issuer := Court.issuer_at(port_id)
+	if issuer == Court.JAPAN and _state.flags.get("japan_warrant", false):
+		return false
+	return (issuer in range(_state.nations.size()) and _active([Catalog.palace_slot(port_id)])
+		and not _visit.context.has("palace_denied"))
+
+
 static func palace_gate(state: State, port: int) -> Dictionary:
 	var issuer := Court.issuer_at(port)
-	if issuer < 0:
+	if issuer not in range(state.nations.size()):
 		return _error("no_court", "本港没有受理晋见的王室柜台。")
-	var pirate: bool = state.flags.get("pirate_colors", false)
-	var flag := State.NEUTRAL if pirate else state.nation_id
-	if issuer != flag and int(state.relations[issuer][flag]) <= ENEMY_RELATION:
+	if issuer == Court.JAPAN and state.flags.get("japan_warrant", false):
+		return _error("japan_warrant", "幕府追牒尚未撤销。")
+	var flag := state.fleet_flag()
+	if issuer != flag and state.flag_relation(issuer, flag) <= ENEMY_RELATION:
 		return _error("enemy_guard", "敌国卫兵拦住去路，王宫拒绝入内。")
-	if state.rank == 0 and not pirate and not _has_invitation(state, issuer):
+	if state.rank == 0 and flag != State.NEUTRAL and not state.stateless() and not _has_invitation(state, issuer):
 		return _error("audience_credentials", "卫兵要求出示本国召见通知或爵位凭证。")
 	var standing: int = state.nations[issuer].standing
 	if standing <= 80 and state.draw("visit", 100) > standing:
@@ -456,15 +465,15 @@ static func palace_gate(state: State, port: int) -> Dictionary:
 
 
 func palace_status() -> Dictionary:
-	if not _active([PALACE_SLOT]):
+	if not _active_palace():
 		return _inactive()
 	var issuer := Court.issuer_at(port_id)
 	var nation: Dictionary = _state.nations[issuer]
 	return _ok("palace", "侍从在前厅等候。", {"nation": issuer, "name": nation.name,
 		"home_court": _state.nation_id == issuer and not _state.flags.get("pirate_colors", false),
 		"standing": nation.standing, "rank": _state.rank, "invited": _has_invitation(_state, issuer),
-		"audience": _visit.context.get("audience", false), "commission": _state.flags.get("royal_commission", {}).duplicate(true),
-		"tax_permit": 35 + issuer in _state.inventory, "privateer_permit": 29 + issuer in _state.inventory,
+		"audience": _visit.context.get("audience", false), "commission": {} if _state.stateless() else _state.flags.get("royal_commission", {}).duplicate(true),
+		"tax_permit": _state.has_permit(issuer, true), "privateer_permit": _state.has_permit(issuer, false),
 		"nationality_pending": _visit.context.get("nationality_pending", -1) == issuer})
 
 
@@ -483,8 +492,10 @@ func request_audience() -> Dictionary:
 
 
 func _audience_issue() -> Dictionary:
-	if not _active([PALACE_SLOT]):
+	if not _active_palace():
 		return _inactive()
+	if _state.stateless():
+		return _error("no_royal_affiliation", "无国籍时不能办理本国敕命。")
 	if not _visit.context.get("audience", false):
 		return _error("audience_required", "请先通过侍从请求晋见。")
 	return {}
@@ -511,7 +522,7 @@ func accept_commission() -> Dictionary:
 	var issuer := Court.issuer_at(port_id)
 	var court := _court()
 	var date_choice := _visit.entry_day + _state.rank
-	var good := int(Catalog.MARKET_RULES.data.ports[port_id].special)
+	var good := int(Catalog.MARKET_RULES.data.ports[port_id].special) if port_id < Catalog.PORT_COUNT else -1
 	var allies: int = _state.nations[issuer].owned_ports
 	var enemy := int(Diplomacy.RIVALS[issuer])
 	if enemy >= State.NATION_COUNT:
@@ -527,7 +538,7 @@ func accept_commission() -> Dictionary:
 		var contact := _treasure_contact()
 		if relic >= 0 and not contact.is_empty():
 			objective.treasure = {"treasure": relic, "guild": contact.guild, "seller": contact.record}
-	var flag := State.NEUTRAL if _state.flags.get("pirate_colors", false) else _state.nation_id
+	var flag := _state.fleet_flag()
 	if not court.begin_commission(issuer, flag, _state.fame, allies, good, date_choice % 2 == 0 or good < 0, objective):
 		return _error("no_commission", "目前没有适合由你领取的本国敕命。")
 	_store_court(court)
@@ -577,38 +588,44 @@ func report_commission() -> Dictionary:
 
 
 func request_permit(kind: String) -> Dictionary:
-	if not _active([PALACE_SLOT]):
+	if not _active_palace():
 		return _inactive()
 	var issuer := Court.issuer_at(port_id)
-	var flag := State.NEUTRAL if _state.flags.get("pirate_colors", false) else _state.nation_id
-	var item := -1
+	var flag := _state.fleet_flag()
+	var permit := Outfitter.permit(issuer, kind == "tax")
 	var cost := 0
 	var expiry := 0
 	match kind:
 		"tax":
-			item = 35 + issuer
 			cost = Court.tax_permit_cost(issuer, flag, _state.rank)
 			expiry = Court.expiry(Clock.calendar_date(_state))
 		"privateer":
-			item = 29 + issuer
 			if not Court.eligible_for_privateer(issuer, flag, _state.fame):
 				return _error("permit_ineligible", "私掠证由本国颁发，要求海盗声望至少 1000 且为最高声望。")
 		_:
 			return _error("invalid_permit", "请选择免税证或私掠证。")
-	if item in _state.inventory:
+	if permit.is_empty():
+		return _error("permit_ineligible", "此地不能签发这份许可证。")
+	if _state.has_permit(issuer, kind == "tax"):
 		return _error("already_owned", "你已经持有这份许可证。")
-	if _state.inventory.size() >= Outfitter.PACK_LIMIT:
+	var extra: Array = _state.flags.get("legacy_inventory", [])
+	if _state.inventory.size() + extra.size() >= Outfitter.PACK_LIMIT:
 		return _error("inventory_full", "随身道具已满。")
 	if cost > _state.cash:
 		return _error("funds", "现款不足以支付办证费用。", {"cost": cost})
 	_state.cash -= cost
-	_state.inventory.append(item)
+	var item := int(permit.id)
+	if item < Catalog.OUTFITTER.data.items.size():
+		_state.inventory.append(item)
+	else:
+		extra.append({"index": _state.inventory.size() + extra.size(), "name": permit.name})
+		_state.flags.legacy_inventory = extra
 	return _ok("permit_issued", "许可证已经签发。", {"item_id": item, "cost": cost, "expiry": expiry})
 
 
 @warning_ignore("integer_division")
 func donate(amount: int) -> Dictionary:
-	if not _active([PALACE_SLOT]):
+	if not _active_palace():
 		return _inactive()
 	if amount <= 0 or amount > _state.cash:
 		return _error("invalid_amount", "请选择现款能够支付的捐助金额。")
@@ -618,16 +635,14 @@ func donate(amount: int) -> Dictionary:
 	var gain := standing - int(nation.standing)
 	var home := _state.nation_id
 	if home != issuer:
-		var relation := mini(100, int(_state.relations[home][issuer]) + gain / 2)
-		_state.relations[home][issuer] = relation
-		_state.relations[issuer][home] = relation
+		_state.adjust_flag_relation(home, issuer, gain / 2)
 	_state.cash -= amount
 	nation.standing = standing
 	return _ok("donated", "王室已收下这份捐助。", {"paid": amount, "standing": standing, "gain": gain})
 
 
 func request_nationality() -> Dictionary:
-	if not _active([PALACE_SLOT]):
+	if not _active_palace():
 		return _inactive()
 	var issuer := Court.issuer_at(port_id)
 	if not _can_change_nationality(issuer):
@@ -637,12 +652,15 @@ func request_nationality() -> Dictionary:
 
 
 func _can_change_nationality(issuer: int) -> bool:
-	var already_citizen: bool = _state.nation_id == issuer and not _state.flags.get("pirate_colors", false)
-	return not already_citizen and _state.flags.get("royal_commission", {}).is_empty() and int(_state.flags.get("royal_invitation", -1)) < 0
+	if issuer == _state.fleet_flag() or (issuer == Court.JAPAN and _state.flags.get("japan_warrant", false)):
+		return false
+	if _state.stateless():
+		return true
+	return _state.flags.get("royal_commission", {}).is_empty() and int(_state.flags.get("royal_invitation", -1)) < 0
 
 
 func change_nationality(confirm: bool) -> Dictionary:
-	if not _active([PALACE_SLOT]):
+	if not _active_palace():
 		return _inactive()
 	var issuer := Court.issuer_at(port_id)
 	if int(_visit.context.get("nationality_pending", -1)) != issuer:
@@ -652,13 +670,18 @@ func change_nationality(confirm: bool) -> Dictionary:
 		return _ok("nationality_cancelled", "归化申请已取消。")
 	if not _can_change_nationality(issuer):
 		return _error("nationality_unavailable", "请先处理仍在等待的王室事务。")
-	var previous := _state.nation_id
+	var previous := _state.fleet_flag()
+	if _state.stateless():
+		_state.flags.erase("royal_invitation")
+		_state.flags.erase("royal_commission")
 	_state.nation_id = issuer
 	_state.flags.pirate_colors = false
 	_state.officers[_state.admiral_id()].nation = issuer
 	_state.flags.fleet_home_port = port_id
-	if previous != issuer:
-		_state.nations[previous].standing = maxi(0, int(_state.nations[previous].standing) - 30)
+	_visit.context.nationality_changed = issuer
+	if (Court._nation_valid(previous) and previous in range(_state.nations.size())
+			and int(_state.nations[previous].standing) >= 30):
+		_state.nations[previous].standing -= 30
 	_state.nations[issuer].standing = clampi(int(_state.nations[issuer].standing) + 10, 100, 200)
 	return _ok("nationality_changed", "你已加入%s，舰队改悬该国旗帜。" % _state.nations[issuer].name,
 		{"previous_nation": previous, "nation": issuer})

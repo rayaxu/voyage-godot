@@ -14,6 +14,7 @@ var _slot_labels: Dictionary[String, Label] = {}
 var _slot_icons: Dictionary[String, TextureRect] = {}
 var _items: VBoxContainer
 var _close_button: Button
+var _anchors: Array[Control] = []
 
 
 func _ready() -> void:
@@ -83,6 +84,7 @@ func _build() -> void:
 
 	column.add_child(_label("行囊", 14, InteriorSkin.COL_SEPIA))
 	var scroll := ScrollContainer.new()
+	scroll.name = "PackScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.follow_focus = true
@@ -95,6 +97,7 @@ func _build() -> void:
 
 
 func _refresh() -> void:
+	_anchors.clear()
 	for child in _items.get_children():
 		_items.remove_child(child)
 		child.queue_free()
@@ -180,6 +183,12 @@ func _add_item(item: Dictionary, item_name: String, slot: String, equipped: bool
 		held.custom_minimum_size = Vector2(76, 36)
 		held.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		row.add_child(held)
+		held.focus_mode = Control.FOCUS_ALL
+		held.set_meta("read_only_item", true)
+		held.accessibility_name = heading
+		held.focus_entered.connect(func(): held.text = "▷ 持有")
+		held.focus_exited.connect(func(): held.text = "持有")
+		_anchors.append(held)
 		return
 	var button := _action("卸下" if equipped else "装备")
 	if not equipped:
@@ -190,6 +199,27 @@ func _add_item(item: Dictionary, item_name: String, slot: String, equipped: bool
 	button.tooltip_text = button.text + item_name
 	button.pressed.connect(func(): action_requested.emit(action_id))
 	row.add_child(button)
+	_anchors.append(button)
+
+
+# Every item gets a focus point, including keys and treasures. Focus the
+# destination row before scrolling so Confirm never acts on a hidden item.
+func scroll_page(step: int) -> bool:
+	if _anchors.is_empty(): return true
+	var scroll := _items.get_parent() as ScrollContainer
+	var bar := scroll.get_v_scroll_bar()
+	var goal := clampi(scroll.scroll_vertical + step * maxi(40, int(bar.page)-40),0,maxi(0,int(bar.max_value-bar.page)))
+	scroll.scroll_vertical = goal
+	var best := 0
+	var gap := INF
+	for i in _anchors.size():
+		var pos := _anchors[i].global_position.y - _items.global_position.y
+		var distance := absf(pos-goal) if pos>=goal else INF
+		if distance < gap:
+			gap = distance
+			best = i
+	_anchors[best].grab_focus()
+	return true
 
 
 func _add_icon(row: HBoxContainer) -> TextureRect:

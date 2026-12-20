@@ -15,6 +15,16 @@
     }
   },
   "actors": {
+    "street_scribe": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/street_cast.json"}},
+    "street_broker": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/street_cast.json"}},
+    "street_shipowner": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/street_cast.json"}},
+    "street_gat": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/street_cast.json"}},
+    "street_hostess": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/street_cast.json"}},
+    "street_wright": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/street_cast.json"}},
+    "street_spices": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/street_cast.json"}},
+    "street_pilot": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/street_cast.json"}},
+    "street_ferry": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/street_cast.json"}},
+    "street_island": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/street_cast.json"}},
     "ming": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
     "urano": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},
     "sumi": {"drawing": "east_cast", "frame_w": 16, "frame_h": 16, "dirs": ["down", "up", "left", "right"], "idle_col": 0, "walk_cols": [0, 1, 0, 2], "fps": 12, "source": {"kind": "original", "file": "data/east_cast.json"}},

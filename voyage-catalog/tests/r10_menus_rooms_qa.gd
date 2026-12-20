@@ -323,10 +323,12 @@ func _test_system(game: Game) -> void:
 	_key(KEY_F1)
 	await _settle()
 	await _press_named(_popup("CommandOverlay"), "CommandChartTile")
-	var chart := _view.find_child("VoyageChartWindow", true, false) as AcceptDialog
+	var chart := _popup("VoyageChartWindow")
 	_check(chart != null and chart.visible and _view.game == game, "P0-05 Start opens the live voyage chart from town")
 	if chart != null:
-		chart.get_ok_button().pressed.emit()
+		var atlas := chart.find_child("ChartAtlas",true,false)
+		_check(atlas != null and atlas.host == _view and not atlas.points.is_empty(), "chart is bound to live game")
+		await _press(_button_text(chart, "收图"), "close voyage chart")
 		await _settle()
 	_check(_view._save("auto"), "QA prepares an earlier automatic checkpoint")
 	var automatic_gold := game.balance
@@ -468,6 +470,9 @@ func _test_shop() -> void:
 		"P0-19 all four 02:00 stock cards have authentic atlas icons")
 	var special := str(Game.Outfitter.item(stock.back()).name)
 	var secret := _shop_card(buy, "秘宝 · 买入" + special)
+	var amount := secret.get_node_or_null("ItemPrice") as Label if is_instance_valid(secret) else null
+	_check(is_instance_valid(amount) and amount.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT
+		and amount.text == "%d 金币" % Game.Outfitter.item(stock.back()).price, "night stock shows the price directly on the right")
 	await _press(secret, "inspect Seville’s night-only item")
 	var item := _view.find_child("ShopItemDetails", true, false) as ConfirmationDialog
 	_check(item != null and item.visible and item.title == special, "P0-19 the night slot opens its real item details")
@@ -487,7 +492,16 @@ func _test_market_quote() -> void:
 	var panel := _view._market_panel
 	if not _check(is_instance_valid(panel) and game.market_price(16, true) == 45, "Lisbon ledger lists salt at 45"): return
 	panel._select_page(MarketLedgerPanel.Page.BUY)
+	panel._select_good(16)
 	await _settle()
+	var salt_rate := "%d%%" % game.market_rates.percent(game.current_port_id(), 16)
+	_check(_has_text(panel._row_buttons[16], salt_rate), "desktop buy card shows the effective percentage")
+	var entry := panel._quantity
+	entry.grab_focus()
+	entry.deselect()
+	entry.caret_column = 0
+	_key(KEY_LEFT)
+	_check(int(entry.text) == panel._checkout_limit(), "desktop buy fills the purchase limit at the left edge")
 	_view._attempt_market_haggle(true, 16)
 	await _settle()
 	var box := _view.find_child("TradeNumber", true, false) as SpinBox
@@ -501,12 +515,18 @@ func _test_market_quote() -> void:
 	await _press(_view._port_popup.find_children("*", "Button", true, false)[0], "select flagship")
 	box = _view.find_child("TradeNumber", true, false) as SpinBox
 	if not _check(is_instance_valid(box), "ledger opens quantity after ship selection"): return
+	box.get_line_edit().deselect()
+	box.get_line_edit().caret_column = 0
+	_key(KEY_LEFT)
+	_check(box.value == box.max_value, "desktop negotiated quantity fills the purchase limit at the left edge")
 	box.get_line_edit().text = "10"
 	await _press(_button_text(_view._port_popup, "确定"), "buy ten salt crates")
 	_check(game.balance == 17580 and game.cargo.get("16",0) == 10, "ledger settles only once")
 	panel._select_page(MarketLedgerPanel.Page.SELL)
 	await _settle()
 	_check(not panel._haggle.visible and panel._haggle.disabled, "sale quantity has no markup control")
+	salt_rate = "%d%%" % game.market_rates.percent(game.current_port_id(), 16)
+	_check(_has_text(panel._row_buttons[16], salt_rate), "desktop sell card shows the effective percentage")
 	panel._select_page(MarketLedgerPanel.Page.BUY)
 	await _settle()
 	_check(panel._haggle.visible, "buy page restores bidding")
@@ -715,10 +735,12 @@ func _test_sea_system() -> void:
 	_key(KEY_F1)
 	await _settle()
 	await _press(_button_text(_popup("CommandOverlay"), "航海图"), "system / 航海图")
-	var chart := _view.find_child("VoyageChartWindow", true, false) as AcceptDialog
+	var chart := _popup("VoyageChartWindow")
 	_check(chart != null and chart.visible and _view.sea.dialogue_paused, "P0-05 Start opens the chart and pauses the helm at sea")
 	if chart != null:
-		chart.get_ok_button().pressed.emit()
+		var atlas := chart.find_child("ChartAtlas",true,false)
+		_check(atlas != null and atlas.host == _view and not atlas.points.is_empty(), "chart is bound to live game")
+		await _press(_button_text(chart, "收图"), "close voyage chart")
 		await _settle()
 	_check(not _view.sea.dialogue_paused and _view.sea.ship_position().is_equal_approx(position),
 		"P0-05 closing the voyage chart resumes the same sea position")
@@ -726,10 +748,11 @@ func _test_sea_system() -> void:
 	_key(KEY_F1)
 	await _settle()
 	await _press(_button_text(_popup("CommandOverlay"), "即时存档"), "system / 即时存档")
+	await _press(_button_text(_popup("MDLogDecision"), "即时存档"), "confirm 即时存档 with hand")
 	game.balance += 500
 	_key(KEY_F1)
 	await _settle()
-	await _press(_button_text(_popup("CommandOverlay"), "读取存档"), "system / 读取存档")
+	await _press(_button_text(_popup("CommandOverlay"), "存读航程"), "system / 存读航程")
 	await _press_named(_popup("LoadSavePanel"), "LoadManualSave")
 	_check(_view.game.is_at_sea() and _view.game.balance == gold and _view.sea.ship_position().is_equal_approx(position),
 		"P0-05 loading at sea restores the stored balance and helm position")
@@ -786,7 +809,9 @@ func _check_port_search(node_name: String, port_name: String) -> void:
 	input.text = port_name
 	input.text_changed.emit(input.text)
 	await _settle()
-	_check(rows.get_child_count() == 1 and _has_text(rows, port_name, "欧洲", "纬", "经", "°"),
+	var found := rows.get_child(0) as Button if rows.get_child_count()==1 else null
+	_check(found != null and not found.disabled and [port_name, "欧洲", "纬", "经", "°"].all(
+		func(term:String)->bool:return term in found.text),
 		"%s searches %s and returns the region and coordinates" % [node_name, port_name])
 
 

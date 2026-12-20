@@ -31,7 +31,10 @@ func arrive(days: int) -> void:
 # Port arrival, MD JP $52C5E–$52D60. Positions 2 and 3 share the admiral's
 # rate. The other positions use the square of up to 100 days.
 const SKILLS := ["统率力", "航海术", "知识", "直觉"]
-const INITIAL_XP := {"md_crew_069":200}
+# JP records 6..119, ROM $D2BAA + 32*n → RAM $FF0694 + 32*n.
+# Only fixed records have these initial values. A generated successor may
+# occupy the same slot but has a separate md_random_* identity.
+const INITIAL_XP := preload("res://data/md_officer_experience.json")
 var crew_training := {}
 var crew_combat := {}
 const ATTRS := ["统率力","航海术","知识","直觉","勇气","剑术"]
@@ -44,6 +47,12 @@ func _roll(limit: int) -> int:
 	return ((training_seed >> 16) & 0x7fff) % limit
 
 
+func officer_xp(id: String) -> Vector2i:
+	var initial: Array = INITIAL_XP.data.get(id, [0, 0])
+	return Vector2i(int(crew_training.get(id, {}).get("xp", initial[0])),
+		int(crew_combat.get(id, {}).get("xp", initial[1])))
+
+
 func award_passage(days: int, members: Array[Dictionary], seed: int) -> Array[String]:
 	var reports: Array[String] = []
 	if days <= 0: return reports
@@ -53,7 +62,7 @@ func award_passage(days: int, members: Array[Dictionary], seed: int) -> Array[St
 		var leader: bool = member.admiral
 		var base: Dictionary = member.stats
 		var record: Dictionary = crew_training.get(id, {
-			"level":int(base.get("航海等级",1)), "xp":int(INITIAL_XP.get(id,0)), "bonus":[0,0,0,0]})
+			"level":int(base.get("航海等级",1)), "xp":officer_xp(id).x, "bonus":[0,0,0,0]})
 		var level := navigation if leader else int(record.level)
 		var experience := navigation_xp if leader else int(record.xp)
 		var passage := mini(days, 70 if member.full_rate else 100)
@@ -91,7 +100,7 @@ func award_officer(member:Dictionary, events:Array, seed:int) -> void:
 	var prior: Dictionary = crew_combat.get(member.id,{})
 	var growth = get_script().new()
 	growth.combat = int(member.stats.get("战斗等级",1))
-	growth.combat_xp = int(prior.get("xp",0))
+	growth.combat_xp = officer_xp(member.id).y
 	growth.combat_bonus = prior.get("bonus",[0,0,0,0,0,0]).duplicate()
 	growth.award_attacks(events,stats,seed if training_seed<0 else training_seed)
 	training_seed=growth.training_seed

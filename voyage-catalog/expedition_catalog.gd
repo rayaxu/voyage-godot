@@ -6,10 +6,11 @@ const LEAD_LINE := "测深锤"
 const JUBAO_SETTLEMENT := 300
 const AMAZON_ORIGINAL := 177
 const AMAZON_SETTLEMENT := 303
+## The village and discovery keys also identify older catalog links.
 const VILLAGE_ROWS := {
 	JUBAO_SETTLEMENT: ["jubao_outskirts", "baoen_pagoda", Vector2i(902,399), 55, 4],
-	301: ["houzhu_settlement", "watertight_bulkheads", Vector2i(907,456), 42, 4],
-	302: ["haoge", "", Vector2i(889,454), 28, 4],
+	301: ["houzhu_settlement", "watertight_bulkheads", Vector2i(907,456), 42, 2],
+	302: ["haoge", "luoyang_bridge", Vector2i(889,454), 28, 4],
 	AMAZON_SETTLEMENT: ["amazon_riverbank", "pororoca", Vector2i(1945,682), 60, 6],
 }
 const EQUIPMENT_ROWS := {
@@ -34,7 +35,8 @@ static func _records(group: String) -> Dictionary:
 # the historical descriptions separate from the fictional crew narrative.
 const NOTES := {
 	300:"还没进聚宝门，先望见了塔尖。日头一偏，塔上的琉璃便一层层亮起来。",
-	301:"船匠领我们下到舱底，指着一道道隔板说：“这间舱进了水，隔壁的米袋还干着呢。”",
+	301:"林子里忽然喧闹起来。一群黑头红嘴的蓝鸟掠过，长长的尾巴在树影里闪出一点白。",
+	302:"退潮后，桥下一排船形石墩露了出来。老人说，祖辈赶集时，就挑着担子走过这些石梁。",
 	303:"先听见一阵雷声，天上却没有云。转眼间，一道白浪从河口涌了进来，直往上游奔去。"
 }
 
@@ -45,10 +47,7 @@ static func _build_villages() -> Array[Dictionary]:
 	for id: int in VILLAGE_ROWS:
 		var row: Array = VILLAGE_ROWS[id]
 		var location: Dictionary = locations[row[0]]
-		var finding: Dictionary = findings.get(row[1], {
-			"name":"濠格村水师旧闻",
-			"description":"村里的老人说，后生们去卫所那天，船已过了河湾，岸上还有人喊着他们的小名。",
-		})
+		var finding: Dictionary = findings[row[1]]
 		var cell: Vector2i = row[2]
 		result.append({"id":id,"x":cell.x,"y":cell.y,"name":location.name,
 			"finding":finding.name,"summary":NOTES.get(id,finding.description),"importance":row[3],"kind":row[4],
