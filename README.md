@@ -2,13 +2,15 @@
 
 **Windows 64 位简中同人改版 · R31 · Godot 4.5.2 · GDScript**
 
+**[下载 Windows 64 位试玩包 · R31（142.4 MiB）](https://github.com/rayaxu/voyage-godot/releases/download/v1.0.0/Voyage-R31-Win64.zip)**　[发布说明与校验值](https://github.com/rayaxu/voyage-godot/releases/tag/v1.0.0)
+
 [接手开发](CONTRIBUTING.md) · [手柄操作](手柄操作.md) · [R31 更新与实测](voyage-catalog/PC更新与实测.md) · [个人非商业许可](LICENSE.md) · [素材来源](docs/RIGHTS.md)
 
 泉州的李光缙替人掌了六年舵，终于有了自己的长风号。博多的浦野新八郎典当父亲的铠甲，和妹妹阿澄各出七贯，买下了片羽丸。两船在福州海口相遇时，李光缙要拦船查验赈粮，新八郎要护住舱里的十七个人。**换一位船长，同一场海战就有了另一道命令。**
 
 《长风与断羽》以光荣的 MD 版《大航海时代 II》为原作，在《意志之路》加强版 MOD 的基础上延伸制作。项目对照 MD 日版，选取部分改版内容，用 Godot 重新实现游戏逻辑、简中界面和剧情演出。游戏在 PC 上原生运行，无需模拟器。仓库已包含运行所需的数据与资源，开发时无需另备 ROM。
 
-**仅限个人非商业使用。** 你可以在[许可范围](LICENSE.md)内改代码、自己编译和游玩。请勿商用或对外分发，即使免费也需另行取得授权。原作、其他 MOD 和第三方资源的权利[分别说明](docs/RIGHTS.md)。
+**仅限个人非商业使用。** 你可以在[许可范围](LICENSE.md)内改代码、自己编译和游玩。请勿商用。站外分享含受许可内容的改版或整包，即使免费也需另行取得授权。原作、其他 MOD 和第三方资源的权利[分别说明](docs/RIGHTS.md)。
 
 ## R31 能玩到什么
 
@@ -23,11 +25,15 @@
 
 ## 第一次运行
 
-1. 用有仓库访问权限的 GitHub 账号克隆项目，安装 **Godot 4.5.2 标准版**。
+**想直接玩**　下载 `Voyage-R31-Win64.zip`，完整解压后双击 `Voyage.exe`。请保留同目录下的 `Voyage.pck`，无需安装 Godot。GitHub 自动生成的 `Source code` 压缩包供开发使用。
+
+**想自己改**　可以直接从[项目仓库](https://github.com/rayaxu/voyage-godot)克隆源码。
+
+1. 安装 **Godot 4.5.2 标准版**。
 2. 在 Godot 项目管理器中导入 [`voyage-catalog/project.godot`](voyage-catalog/project.godot)，等待首次资源导入完成。
 3. 按 **F5** 运行主场景 [`opening.tscn`](voyage-catalog/opening.tscn)。想看新剧情，可在选人画面选择李光缙或浦野新八郎。
 
-已有 Windows 试玩包的玩家可以直接启动 `Voyage.exe`，将同版 `Voyage.pck` 保留在旁边。源码仓库与试玩包分开维护。当前开发目标是 Windows，仓库中的 Android 预设是早期记录。
+本次发布面向 Windows。项目里的 Android 预设是早期记录。宣传片中剪入的同人 OP《乘风》尚未内置。
 
 **存档提醒**　R31 沿用本项目此前 PC 版的存档目录 `%APPDATA%\Godot\app_userdata\大航海时代 II`。编辑器运行和正式版可能共用该目录，新游戏会更新自动档。跑测试前请先[隔离存档](CONTRIBUTING.md#本地验证)。
 

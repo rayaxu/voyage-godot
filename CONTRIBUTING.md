@@ -6,7 +6,7 @@
 
 ## 先跑起来
 
-取得仓库访问权限后，在 PowerShell 中克隆项目。已有副本可以直接进入仓库根目录。
+在 PowerShell 中克隆公开仓库。已有副本可以直接进入仓库根目录。
 
 ```powershell
 git clone https://github.com/rayaxu/voyage-godot.git
