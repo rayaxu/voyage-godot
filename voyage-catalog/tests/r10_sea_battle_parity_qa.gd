@@ -193,11 +193,10 @@ func _test_battle(opening: OpeningView) -> void:
 	_check(actions.is_empty() and battle.save_state() == initial, "selecting the active hull does not spend a move")
 	if _press(view, "AttackTab"):
 		await _settle()
-		var fire := view.find_child("fire", true, false) as Button
-		var board := view.find_child("board", true, false) as Button
-		_check(fire != null and fire.disabled and board != null and board.disabled
-			and view.find_child("challenge_flagship", true, false) == null,
-			"Attack shows its out-of-range orders and withholds an ineligible duel")
+		_check(view._aiming and view._attacks.is_empty() and not view._command_dock.visible
+			and view.find_child("challenge_flagship", true, false) == null and "射程" in view._cursor_status.text,
+			"Attack indicates an empty range on the map and withholds an ineligible duel")
+		_check(view.cancel_cursor() and view._command_tabs.get_node("AttackTab").has_focus(), "cancel restores attack focus")
 	if _press(view, "MoveTab"):
 		await _settle()
 		_check(view._moves_visible() and view._map.has_focus(), "Move returns focus to the chart cursor")
@@ -305,12 +304,12 @@ func _test_attack_and_tactics(opening: OpeningView, profile: Dictionary) -> void
 			and retreat.text == "全速撤退", "Tactics offers hold and shows the edge requirement for retreat")
 	if _press(view, "AttackTab"):
 		await _settle()
-		var fire := view.find_child("fire_0", true, false) as Button
-		var boarding := view.find_child("board_0", true, false) as Button
-		var duel := view.find_child("challenge_flagship", true, false) as Button
-		_check(fire != null and fire.text.begins_with("炮击") and boarding != null and boarding.text.begins_with("接舷")
-			and duel != null and duel.text == "单挑", "Attack presents cannon, boarding and an eligible flagship duel")
-		if _press(view, "challenge_flagship"):
+		_check(view.is_cursor_active() and view._aiming and view._cursor_cell == battle.snapshot().enemy.cell
+			and view.find_child("fire_0",true,false) == null and view.find_child("board_0",true,false) == null,
+			"Attack targets an actual hull without a target list")
+		_check("接舷" in view._cursor_status.text and view.cycle_ship() and "炮击" in view._cursor_status.text
+			and view.cycle_ship() and "单挑" in view._cursor_status.text, "an adjacent flagship offers boarding, cannon and an eligible duel at one cell")
+		if view.confirm_cursor():
 			await _settle()
 			var deck := opening.find_child("Card6", true, false)
 			_check(not battle.snapshot().duel.is_empty() and deck is Button, "the live Duel command opens deck cards")
@@ -351,6 +350,7 @@ func _chart_point(view: BattleView, cell: Vector2i) -> Vector2:
 
 
 func _settle() -> void:
+	while _viewport.has_meta(&"naval_playback"): await process_frame
 	for frame in 4:
 		await process_frame
 

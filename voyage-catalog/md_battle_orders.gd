@@ -11,6 +11,7 @@ var stack: VBoxContainer
 var compass: HBoxContainer
 var line: PanelContainer
 var prompt: Button
+var switcher: Button
 var overview: Button
 var wait_button: Button
 var hint: Label
@@ -49,13 +50,21 @@ func attach(battle, instruments:PanelContainer, owner_view) -> void:
 	log_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	hint=view._cursor_status
 	hint.reparent(contents,false)
-	hint.custom_minimum_size.x=266
+	hint.custom_minimum_size.x=246
+	log_label.clip_text=true
+	log_label.autowrap_mode=TextServer.AUTOWRAP_OFF
+	hint.clip_text=true
+	hint.autowrap_mode=TextServer.AUTOWRAP_OFF
 	hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	hint.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	prompt=view._tactile_button("ShowBattleOrders","指令")
 	prompt.custom_minimum_size=Vector2(80,31)
 	prompt.size_flags_horizontal=Control.SIZE_SHRINK_END
 	prompt.pressed.connect(view.cancel_cursor)
+	switcher=view._tactile_button("ChangeBattleShip","换舰 L1/R1")
+	switcher.custom_minimum_size=Vector2(114,31)
+	switcher.pressed.connect(view.cycle_ship)
+	contents.add_child(switcher)
 	contents.add_child(prompt)
 	for child in stack.get_children():
 		if child!=compass and child!=tabs and child!=view._command_dock and child.visible:
@@ -83,6 +92,7 @@ func set_active(active:bool) -> void:
 	stack.move_child(compass,stack.get_child_count()-1 if active else old_compass_index)
 	overview.visible=active
 	wait_button.visible=active
+	switcher.visible=active and view.can_switch_ship()
 	prompt.visible=active
 	if active:
 		panel.add_theme_stylebox_override("panel",Paper.paper())
@@ -92,7 +102,7 @@ func set_active(active:bool) -> void:
 		view.find_child("BattleLog",true,false).add_theme_color_override("font_color",Paper.INK)
 		var clock:=panel.find_child("BattleClock",true,false) as Label
 		Digits.readout(clock,16)
-		for b: Button in panel.find_children("*","Button",true,false)+[prompt]:
+		for b: Button in panel.find_children("*","Button",true,false)+[prompt,switcher]:
 			Paper.choice(b)
 			b.custom_minimum_size.y=31
 			b.add_theme_font_size_override("font_size",18 if b.get_parent()==tabs else 16)
@@ -120,6 +130,12 @@ func set_active(active:bool) -> void:
 
 func refresh() -> void:
 	if not enabled or not is_instance_valid(panel): return
+	if view.presenting(): return
+	switcher.text="换舰 L1/R1"
+	switcher.visible=view.can_switch_ship() and not is_instance_valid(course_prompt)
+	if view._aiming:
+		switcher.visible=view._attacks.get(view._cursor_cell, []).size()>1
+		switcher.text="切换 L1/R1"
 	var targeting: bool = view.is_cursor_active()
 	# A focusable ancestor covers the buttons' centers, so Godot would
 	# send every direction back to the map while the list is open.

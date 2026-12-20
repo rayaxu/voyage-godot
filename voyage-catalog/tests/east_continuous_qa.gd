@@ -135,7 +135,11 @@ func pad_choose(target:Button)->bool:
 	return false
 
 func pad_chart_order(board, action: String) -> bool:
+	var entries: Array = board._state.actions.filter(func(order): return order.id == action)
+	if entries.is_empty(): return false
+	var order: Dictionary = entries[0]
 	var cells: Array = board._cursor_orders.keys().filter(func(cell): return board._cursor_orders[cell].id == action)
+	if order.has("cell"): cells = [order.cell]
 	if cells.is_empty(): return false
 	if not board.is_cursor_active() and not await pad_choose(board._command_tabs.get_node("MoveTab")): return false
 	var target: Vector2i = cells[0]
@@ -143,6 +147,7 @@ func pad_chart_order(board, action: String) -> bool:
 	for move in 12:
 		var current: Vector2i = board._cursor_cell
 		if current == target:
+			if board._cursor_orders.get(current,{}).get("id","") != action: return false
 			if live_route and action.begins_with("board_") and (not board.is_cursor_active() or not board._cursor_status.text.contains("接舷")):
 				return failure("boarding confirmation missing")
 			await press_button(JOY_BUTTON_A)
@@ -158,6 +163,11 @@ func pad_chart_order(board, action: String) -> bool:
 			if distance < nearest:
 				nearest = distance
 				axis = (point - origin).sign()
+		if order.has("path"):
+			var walked: int = board._cursor_orders.get(current,{}).get("path",[]).size()
+			if walked >= order.path.size(): return false
+			var next: Vector2i = board.Battle.Tactics.step(current, order.path[walked])
+			axis = (board._project_cell(next,Vector2.ZERO,1.0)-origin).sign()
 		if axis.is_zero_approx(): return false
 		# Each diagonal component stays below the dead zone until both arrive.
 		var nudge := axis * (0.25 if axis.length_squared() > 1.0 else 0.7)
@@ -183,6 +193,22 @@ func order_from_pad(model,board,action:String)->bool:
 	var order:Dictionary=matches[0]
 	if board._cursor_only(order):
 		return await pad_chart_order(board,action)
+	if action.get_slice("_",0) in ["fire","board","challenge"]:
+		if board.is_cursor_active(): await press_button(JOY_BUTTON_B)
+		if not await pad_choose(board._command_tabs.get_node("AttackTab")): return false
+		if not board._aiming or not board.is_cursor_active(): return false
+		var target: Vector2i = board._state.enemy_fleet[int(action.get_slice("_",1))].cell
+		for index in board._attacks.size():
+			if board._cursor_cell == target: break
+			await press_button(JOY_BUTTON_DPAD_RIGHT)
+		if board._cursor_cell != target: return false
+		for index in board._attacks[target].size():
+			if board._cursor_orders[target].id == action:
+				if action.begins_with("board_") and "接舷" not in board._cursor_status.text: return false
+				await press_button(JOY_BUTTON_A)
+				return true
+			await press_button(JOY_BUTTON_RIGHT_SHOULDER)
+		return false
 	if board.is_cursor_active():await press_button(JOY_BUTTON_B)
 	var button:Button=board.find_child(action,true,false)
 	if not is_instance_valid(button):return false
@@ -227,6 +253,7 @@ func battle(control:Conflict)->void:
 		assert(veil.visible==host.crt)
 		if count==0:await snap(scene_id+"_orders")
 		assert(await order_from_pad(model,board,action),action)
+		while is_instance_valid(board) and board.presenting(): await process_frame
 		count+=1
 		assert(count<105)
 		if count==1:await snap(scene_id+"_fight")

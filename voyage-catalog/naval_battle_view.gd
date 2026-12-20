@@ -1,6 +1,10 @@
 extends Control
 
 signal selected(action_id: String)
+signal turn_finished
+
+const Playback := preload("res://naval_turn_playback.gd")
+var _presentation: Playback
 const WATER = preload("res://art/naval/water.png")
 ## Painted sea tiles, one per state. Falls back to the flat water plate when a
 ## file is missing, so shipping one tile at a time is safe.
@@ -78,6 +82,9 @@ var _cursor_status: Label
 var _cursor_cell := Vector2i.ZERO
 var _cursor_anchor := Vector2i.ZERO
 var _cursor_active := false
+var _aiming := false
+var _attacks := {}
+var _manual_legs: Array = []
 var _cursor_orders: Dictionary[Vector2i, Dictionary] = {}
 
 const FX_TTL := 0.5
@@ -96,7 +103,69 @@ func _ready() -> void:
 	_inset_commands()
 
 
+func presenting() -> bool:
+	return _presentation != null
+
+
+func watch_turn() -> void:
+	if _battle != null and is_instance_valid(_map) and is_inside_tree() and not presenting():
+		_battle.turn_log.begin(_battle._fleet(true), _battle._fleet(false))
+
+
+func play_turn(log) -> bool:
+	var orders: Array[Dictionary] = log.take()
+	if orders.is_empty() or not is_instance_valid(_map) or not is_inside_tree(): return false
+	if _battle != null: _battle.take_fx_events()
+	_presentation = Playback.new()
+	_presentation.start(self, orders)
+	return true
+
+
+func _unlock_playback() -> void:
+	if not presenting(): return
+	var viewport := get_viewport()
+	if viewport != null and viewport.get_meta(&"naval_playback", 0) == get_instance_id():
+		viewport.remove_meta(&"naval_playback")
+	_presentation = null
+
+
+func _exit_tree() -> void:
+	_unlock_playback()
+
+
+func can_switch_ship() -> bool:
+	if _aiming: return false
+	if not _accepting_actions or presenting() or is_instance_valid(_inspection) or _deciding_plot(): return false
+	if _state.get("follow_up", false) or _state.get("choose_heading", false): return false
+	return _state.get("actions", []).any(func(a): return str(a.id).begins_with("ship_"))
+
+
+func cycle_ship(direction := 1) -> bool:
+	if _aiming and is_cursor_active():
+		var variants: Array = _attacks.get(_cursor_cell, [])
+		if variants.size() > 1:
+			var position := variants.find(_cursor_orders[_cursor_cell])
+			_cursor_orders[_cursor_cell] = variants[posmod(position + direction, variants.size())]
+			_update_cursor()
+		return true
+	if not can_switch_ship(): return false
+	var total: int = _state.player_fleet.size()
+	for step in range(1, total):
+		var id := "ship_%d" % posmod(int(_state.active_ship) + step * direction, total)
+		if _state.actions.any(func(a): return a.id == id):
+			_select(id)
+			return true
+	return false
+
+
 func _process(delta: float) -> void:
+	if presenting():
+		# One slow frame cannot eat a whole movement or salvo. Sailing speed
+		# and fast-forward have no bearing on battle presentation.
+		if _presentation.tick(minf(delta / maxf(0.001, Engine.time_scale), 0.06)):
+			_unlock_playback()
+			turn_finished.emit()
+		return
 	if _battle == null:
 		return
 	var incoming := _battle.take_fx_events()
@@ -151,6 +220,9 @@ func _show_battle_state(state: Dictionary, offer_settlement: bool, captain_id: S
 	_cursor_status = null
 	_cursor_active = false
 	_cursor_orders.clear()
+	_attacks.clear()
+	_aiming = false
+	_manual_legs.clear()
 	_order_grids.clear()
 	for child in get_children():
 		remove_child(child)
@@ -351,6 +423,18 @@ func _open_command_page(page: CommandPage) -> void:
 		_set_command_page(CommandPage.ROOT)
 		_open_inspection()
 		return
+	if page == CommandPage.ATTACK and not _state.get("challenge", false):
+		_set_command_page(page)
+		_aiming = true
+		_command_dock.hide()
+		_cursor_orders.clear()
+		for cell: Vector2i in _attacks: _cursor_orders[cell] = _attacks[cell][0]
+		_activate_cursor()
+		if not _attacks.is_empty():
+			_cursor_cell = _attacks.keys()[0]
+			_cursor_anchor = _cursor_cell
+			_update_cursor()
+		return
 	if page == CommandPage.MOVE:
 		_set_command_page(page)
 		_activate_cursor()
@@ -359,6 +443,10 @@ func _open_command_page(page: CommandPage) -> void:
 
 
 func _set_command_page(page: CommandPage) -> void:
+	if _aiming:
+		_aiming = false
+		_prepare_cursor()
+	_manual_legs.clear()
 	_cursor_active = false
 	_command_page = page
 	for tab_page: CommandPage in COMMAND_TABS:
@@ -373,6 +461,7 @@ func _set_command_page(page: CommandPage) -> void:
 
 
 func _populate_orders(orders: GridContainer, page: CommandPage) -> void:
+	if page == CommandPage.ATTACK and not _state.get("challenge", false): return
 	for action: Dictionary in _state.actions:
 		if _page_for(action) != page or _cursor_only(action):
 			continue
@@ -382,8 +471,6 @@ func _populate_orders(orders: GridContainer, page: CommandPage) -> void:
 		elif action.id == "retreat":
 			caption = "全速撤退"
 		orders.add_child(_command_button(action.id, caption, page == CommandPage.ATTACK and action.id != "decline_challenge"))
-	if page == CommandPage.ATTACK and not _state.get("challenge", false):
-		_add_attack_placeholders(orders)
 	if page == CommandPage.TACTICS:
 		var retreat := orders.get_node_or_null("retreat") as Button
 		if retreat == null:
@@ -399,17 +486,6 @@ func _populate_orders(orders: GridContainer, page: CommandPage) -> void:
 	if page == CommandPage.MOVE and orders.get_child_count() == 0:
 		var has_move: bool = _state.actions.any(func(action: Dictionary) -> bool: return _cursor_only(action))
 		_add_label(orders, "ChartOrders", "在海图上选择海格" if has_move else "本舰暂无可移动海格", 15)
-
-
-func _add_attack_placeholders(orders: GridContainer) -> void:
-	var labels := {"fire": "炮击", "board": "接舷"}
-	for id: String in labels:
-		var has_target: bool = _state.actions.any(func(action: Dictionary) -> bool: return action.id.get_slice("_", 0) == id)
-		if not has_target:
-			var unavailable := _tactile_button(id, labels[id])
-			unavailable.disabled = true
-			unavailable.focus_mode = Control.FOCUS_NONE
-			orders.add_child(unavailable)
 
 
 # Both battle engines supply a reason. Some names (surrender, flagship_sunk)
@@ -505,6 +581,12 @@ func _add_label(parent: Control, label_name: String, caption: String, font_size:
 
 
 func _battle_log() -> String:
+	if _state.get("actions", []).any(func(a): return str(a.id).begins_with("ship_")):
+		var active := "旗舰" if _state.active_ship == 0 else "%d号舰" % (_state.active_ship+1)
+		var title := "第%d回合　指挥%s「%s」" % [_state.turn, active, str(_active_ship().get("name", "")).left(10)]
+		if _battle != null and not _state.has("battlefield"):
+			return title + "\n旗舰行动后余舰自动支援。"
+		return title + "\n" + str(_state.log).left(16)
 	return "第 %d 回合　%s" % [_state.turn, _state.log]
 
 
@@ -736,6 +818,13 @@ func _close_inspection() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if presenting():
+		if event.is_pressed(): get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB and is_visible_in_tree():
+		if cycle_ship(-1 if event.shift_pressed else 1):
+			get_viewport().set_input_as_handled()
+			return
 	# A raw PlayStation circle is ui_cancel to Godot. Let the voyage
 	# controller translate it once, including inside inspection sheets.
 	if event is InputEventJoypadButton and _voyage!=null: return
@@ -816,19 +905,25 @@ func _cursor_only(action: Dictionary) -> bool:
 
 
 func _prepare_cursor() -> void:
+	_cursor_orders.clear()
+	_attacks.clear()
 	var home := _focus_cell()
 	for action: Dictionary in _state.actions:
 		var id: String = action.id
 		var kind := id.get_slice("_", 0)
 		if action.has("cell"):
-			_cursor_orders[action.cell] = action
+			var prior: Dictionary = _cursor_orders.get(action.cell, {})
+			if prior.is_empty() or action.get("path", []).size() < prior.get("path", []).size():
+				_cursor_orders[action.cell] = action
 		elif kind == "head":
 			var face := Battle.DIRECTIONS.keys().find(id.trim_prefix("head_"))
 			_cursor_orders[Battle.Tactics.step(home, face)] = action
-		elif kind == "fire" or kind == "board":
+		elif kind in ["fire", "board", "challenge"]:
 			var target: Dictionary = _state.enemy_fleet[id.get_slice("_", 1).to_int()]
-			if kind == "board" or not _cursor_orders.has(target.cell):
-				_cursor_orders[target.cell] = action
+			if not _attacks.has(target.cell): _attacks[target.cell] = []
+			if kind == "board": _attacks[target.cell].push_front(action)
+			else: _attacks[target.cell].append(action)
+			_cursor_orders[target.cell] = _attacks[target.cell][0]
 
 
 func _activate_cursor() -> void:
@@ -847,6 +942,7 @@ func is_cursor_active() -> bool:
 # Seville's opening interception plots one reachable leg at a time. Once
 # in range (or after moving), the cursor is free to choose a target.
 func _plotting() -> bool:
+	if _aiming: return false
 	if not _classic_chart() or not _state.get("pursuit_helm", false): return false
 	if _state.choose_heading or _state.follow_up: return false
 	if _state.actions.any(func(a): return str(a.id).get_slice("_", 0) in ["fire", "board"]):
@@ -890,16 +986,71 @@ func _steer_plot(axis: Vector2) -> void:
 
 func _undo_leg() -> void:
 	var path: Array = _cursor_orders.get(_cursor_cell, {}).get("path", [])
+	_manual_legs = path.slice(0, maxi(0, path.size()-1))
 	_cursor_cell = _focus_cell()
 	for index in path.size() - 1:
 		_cursor_cell = Battle.Tactics.step(_cursor_cell, path[index])
 	_update_cursor()
 
 
+func _step_target(axis: Vector2) -> void:
+	var cells := _attacks.keys()
+	if cells.size() < 2: return
+	var direction := 1 if axis.x + axis.y >= 0.0 else -1
+	# Left/right always traverse the entire formation, even when several
+	# targets overlap on one axis. Up/down prefer a ship in that direction.
+	cells.sort_custom(func(a:Vector2i,b:Vector2i): return a.x<b.x or (a.x==b.x and a.y<b.y))
+	var start := _project_cell(_cursor_cell, Vector2.ZERO, 1.0)
+	var best := -1.0
+	var choice: Vector2i = cells[posmod(cells.find(_cursor_cell) + direction, cells.size())]
+	for cell: Vector2i in cells:
+		var delta := _project_cell(cell, Vector2.ZERO, 1.0) - start
+		var score := delta.normalized().dot(axis.normalized()) / maxf(delta.length(), 1.0)
+		if absf(axis.y)>absf(axis.x) and score > 0.001 and score > best:
+			best = score
+			choice = cell
+	_cursor_cell = choice
+	_cursor_anchor = choice
+	_update_cursor()
+
+
+func _free_helm() -> bool:
+	return not _aiming and _battle != null and not _state.get("pursuit_helm", false) and not _state.get("choose_heading", false)
+
+
+func _follow_cursor(cell: Vector2i) -> bool:
+	if not _free_helm(): return true
+	var current: Dictionary = _cursor_orders.get(_cursor_cell, {})
+	var route: Array = current.get("path", [])
+	if _cursor_cell != _focus_cell() and route.is_empty(): return true
+	if cell == _focus_cell():
+		_manual_legs.clear()
+		return true
+	if _attacks.has(cell) and route.is_empty(): return true
+	if not route.is_empty() and cell == _previous_cell(route):
+		_undo_leg()
+		return false
+	for order: Dictionary in _state.actions:
+		if order.get("cell", Vector2i(-1,-1)) == cell and order.has("path") and order.path.size() == route.size()+1 and order.path.slice(0,route.size()) == route:
+			_cursor_orders[cell] = order
+			_manual_legs = order.path.duplicate()
+			return true
+	return false
+
+
+func _previous_cell(route: Array) -> Vector2i:
+	var previous := _focus_cell()
+	for i in range(route.size()-1): previous = Battle.Tactics.step(previous, route[i])
+	return previous
+
+
 func steer_cursor(axis: Vector2) -> bool:
 	if not is_cursor_active() or axis.is_zero_approx():
 		return false
 	if _deciding_plot(): return true
+	if _aiming:
+		_step_target(axis)
+		return true
 	if _plotting():
 		_steer_plot(axis)
 		return true
@@ -917,6 +1068,7 @@ func steer_cursor(axis: Vector2) -> bool:
 		if score > best:
 			choice = step
 			best = score
+	if choice == _cursor_cell or not _follow_cursor(choice): return true
 	_cursor_cell = choice
 	_cursor_anchor = choice
 	_update_cursor()
@@ -941,6 +1093,13 @@ func cancel_cursor() -> bool:
 	if _deciding_plot():
 		_md_orders.answer_course(false)
 		return true
+	if _aiming:
+		_set_command_page(CommandPage.ROOT)
+		_command_tabs.get_node("AttackTab").grab_focus()
+		return true
+	if not _manual_legs.is_empty():
+		_undo_leg()
+		return true
 	if _plotting() and _cursor_cell != _focus_cell():
 		_undo_leg()
 		return true
@@ -962,6 +1121,7 @@ func cancel_cursor() -> bool:
 
 
 func _can_point_at(cell: Vector2i) -> bool:
+	if _aiming: return _attacks.has(cell)
 	if _state.get("choose_heading", false) or _plotting():
 		return cell == _focus_cell() or _cursor_orders.has(cell)
 	return _on_chart(cell)
@@ -980,6 +1140,17 @@ func _update_cursor_status() -> void:
 	if not _cursor_status.visible:
 		return
 	var action: Dictionary = _cursor_orders.get(_cursor_cell, {})
+	if _aiming:
+		if action.is_empty():
+			_cursor_status.text = "射程内没有可攻击的敌船"
+		else:
+			var index := str(action.id).get_slice("_", 1).to_int()
+			var verb := str({"board":"接舷","fire":"炮击","challenge":"单挑"}.get(str(action.id).get_slice("_", 0), "进攻"))
+			_cursor_status.text = "%s　敌%d号舰「%s」" % [verb, index + 1, str(_state.enemy_fleet[index].get("name", "")).left(7)]
+		return
+	if not _manual_legs.is_empty() and action.has("path"):
+		_cursor_status.text = "航线 %d/%d 格　取消退一格" % [_manual_legs.size(),_active_ship().movement]
+		return
 	if _deciding_plot():
 		_cursor_status.text = "依此航向前进吗？"
 		return
@@ -1043,6 +1214,9 @@ func _layout_view() -> Vector2i:
 		for action: Dictionary in _state.actions:
 			if action.has("cell"):
 				formation = formation.expand(_project_cell(action.cell, Vector2.ZERO, 1.0))
+		if presenting():
+			for cell in _presentation.bounds:
+				formation = formation.expand(_project_cell(cell, Vector2.ZERO, 1.0))
 		if is_cursor_active():
 			formation = formation.expand(_project_cell(_cursor_anchor, Vector2.ZERO, 1.0))
 		span = (formation.size + Vector2.ONE * 2.1).max(Vector2(11.0, 9.0))
@@ -1137,7 +1311,9 @@ func _draw_chart() -> void:
 		if _draws_as_ship(ship):
 			var art := _ship_art(ship, BOW if index == 0 else BROADSIDE)
 			_draw_ship(ship.cell, origin, scale_factor, art, index + 1, false, false, targets.has(index))
-	if is_cursor_active():
+	if presenting():
+		_presentation.draw()
+	elif is_cursor_active():
 		if _classic_chart():
 			_draw_classic_targets()
 		else:
@@ -1151,6 +1327,7 @@ func _draw_chart() -> void:
 		var span := scale_factor * (0.9 + progress * 0.5)
 		_map.draw_texture_rect(texture, Rect2(at - Vector2.ONE * span * 0.5, Vector2.ONE * span),
 			false, Color(1, 1, 1, 1.0 - progress))
+	if presenting(): _presentation.draw_losses()
 
 
 func _draw_reefs(origin: Vector2, scale_factor: float) -> void:
@@ -1181,7 +1358,7 @@ func _draw_reserve_markers(origin: Vector2, scale_factor: float) -> void:
 
 
 func _moves_visible() -> bool:
-	return is_cursor_active()
+	return is_cursor_active() and not _aiming
 
 
 func _draw_grid() -> void:
@@ -1250,11 +1427,15 @@ func _preview_route() -> Dictionary:
 func _draw_classic_route() -> void:
 	var route := _preview_route()
 	var base := _cursor_cell if not route.is_empty() else _focus_cell()
+	var adjacent: Array = _next_legs() if not route.is_empty() else []
 	for cell: Vector2i in _cursor_orders:
 		var order: Dictionary = _cursor_orders[cell]
 		if not _cursor_only(order) or route.has(cell) or cell == _focus_cell(): continue
 		var path := _route_to(order)
 		if not route.is_empty():
+			if cell in adjacent:
+				_stamp(cell, MDShips.NEXT)
+				continue
 			if path.size() <= route.size() or path.slice(0, route.size()) != route.values(): continue
 		var near := Battle.Tactics.distance(base, cell) == 1
 		_stamp(cell, MDShips.NEXT if near else MDShips.REACH)
@@ -1271,8 +1452,8 @@ func _draw_classic_targets() -> void:
 		return
 	for cell: Vector2i in _cursor_orders:
 		var id := str(_cursor_orders[cell].id).get_slice("_", 0)
-		if id == "board" or id == "fire":
-			_stamp(cell, MDShips.BOARD if id == "board" else MDShips.FIRE)
+		if id in ["board", "fire", "challenge"]:
+			_stamp(cell, MDShips.FIRE if id == "fire" else MDShips.BOARD)
 	_stamp(_cursor_cell, MDShips.SELECTED)
 
 
@@ -1323,6 +1504,7 @@ func _ship_art(ship: Dictionary, fallback: Texture2D) -> Texture2D:
 
 
 func _draws_as_ship(ship: Dictionary) -> bool:
+	if presenting() and (ship.hull <= 0 or ship.crew <= 0 or ship.get("escaped", false)): return false
 	return not _state.fleet_mode or (ship.hull > 0 and ship.get("status", "afloat") == "afloat"
 		and (not _state.has("battlefield") or ship.crew > 0)
 		and not ship.get("escaped", false) and not ship.get("reserve", false))
@@ -1375,6 +1557,10 @@ func _draw_ship(cell: Vector2i, origin: Vector2, scale_factor: float, art: Textu
 	if _direct_commands and (absi(cell.x - _view_center.x) > VIEW_RADIUS + 1 or absi(cell.y - _view_center.y) > VIEW_RADIUS + 1):
 		return
 	var center := _project_cell(cell, origin, scale_factor)
+	if presenting():
+		active = false
+		if number - 1 + (0 if friendly else _state.player_fleet.size()) == _presentation.current.actor:
+			center = _presentation.actor_point()
 	var extent := Vector2.ONE * scale_factor * (0.95 if _direct_commands else 1.12)
 	if active and not _classic_chart():
 		_draw_cell_highlight(center, scale_factor, true)
@@ -1464,6 +1650,8 @@ func _chart_input(event: InputEvent) -> void:
 			_activate_cursor()
 		_cursor_cell = cell
 		_update_cursor()
+		if not _manual_legs.is_empty():
+			_manual_legs = _cursor_orders.get(cell, {}).get("path", []).duplicate()
 		if commit:
 			_map.accept_event()
 			confirm_cursor()

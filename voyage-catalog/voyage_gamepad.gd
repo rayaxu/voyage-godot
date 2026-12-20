@@ -100,6 +100,11 @@ func _reset() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if get_viewport().has_meta(&"naval_playback"):
+		if event is InputEventJoypadMotion or event is InputEventJoypadButton:
+			get_viewport().set_input_as_handled()
+		_clear_battle_hold()
+		return
 	if not (event is InputEventJoypadMotion or event is InputEventJoypadButton):
 		# A keyboard dismissal must not lose a still-deflected stick.
 		if is_instance_valid(host._port_popup) and host._port_popup.name==&"SightingReport": return
@@ -227,6 +232,8 @@ func _input(event: InputEvent) -> void:
 		JOY_BUTTON_BACK:
 			if host.page == "play" and host._commands_available(): host.toggle_speed()
 		JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
+			var chart = _cursor_battle()
+			if chart != null and chart.cycle_ship(-1 if code==JOY_BUTTON_LEFT_SHOULDER else 1): return
 			if _turn_page(-1 if code==JOY_BUTTON_LEFT_SHOULDER else 1):return
 			focus_mode = true
 			_focus_step(Vector2.ZERO, -1 if code == JOY_BUTTON_LEFT_SHOULDER else 1)
@@ -674,7 +681,19 @@ func _click(pressed: bool) -> void:
 	get_viewport().push_input(event, true)
 
 
+func _clear_battle_hold() -> void:
+	buttons.clear()
+	held = Vector2.ZERO
+	left = Vector2.ZERO
+	right = Vector2.ZERO
+	repeat_delay = 0.0
+	ring.hide()
+
+
 func _process(delta: float) -> void:
+	if get_viewport().has_meta(&"naval_playback"):
+		_clear_battle_hold()
+		return
 	if not engaged: return
 	var dt := minf(delta / Engine.time_scale, 0.05)
 	if is_instance_valid(choice_list):

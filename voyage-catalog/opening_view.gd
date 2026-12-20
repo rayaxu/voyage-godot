@@ -1472,7 +1472,7 @@ func _play_page() -> void:
 				var fight := preload("res://naval_battle_view.gd").new()
 				_body.add_child(fight)
 				fight.show_battle(game.otto.battle, true,game.captain_id)
-				fight.selected.connect(func(id): _act("otto_settle" if id == "fleet_finish" else id))
+				fight.selected.connect(_battle_command.bind(fight, "otto_settle"))
 				_add_mask(fight)
 			else:
 				_show_sea_story("massawa_sortie")
@@ -1484,7 +1484,7 @@ func _play_page() -> void:
 				var fight := preload("res://naval_battle_view.gd").new()
 				_body.add_child(fight)
 				fight.show_battle(game.campaign.battle,true,game.captain_id)
-				fight.selected.connect(func(id): _act("campaign_settle" if id == "fleet_finish" else id))
+				fight.selected.connect(_battle_command.bind(fight, "campaign_settle"))
 				_add_mask(fight)
 			else:
 				_show_sea_story("catalina_formation")
@@ -1496,7 +1496,7 @@ func _play_page() -> void:
 			battle.name = "FleetBattle"
 			_body.add_child(battle)
 			battle.show_battle(game.fleet_battle, true,game.captain_id)
-			battle.selected.connect(_act)
+			battle.selected.connect(_battle_command.bind(battle, "fleet_finish"))
 			_add_mask(battle)
 			return
 		if game.finale.is_sea_scene():
@@ -1516,7 +1516,7 @@ func _play_page() -> void:
 				battle.name = "MartinezBattle"
 				_body.add_child(battle)
 				battle.show_battle(game.naval)
-				battle.selected.connect(_act)
+				battle.selected.connect(_battle_command.bind(battle, "fleet_finish"))
 				_add_mask(battle)
 				return
 			if game.finale.scene == "victory":
@@ -3250,6 +3250,7 @@ func _cancel_facility() -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if get_viewport().has_meta(&"naval_playback"): return
 	if is_instance_valid(_east_page) and _east_page.is_inside_tree():return
 	if is_instance_valid(_port_popup) and _port_popup.name==&"SightingReport" and event is InputEventKey:
 		if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_ESCAPE,KEY_B]:
@@ -6544,7 +6545,16 @@ func _act_shipyard(id: String, payload: Dictionary) -> void:
 		md_ui.yard_receipt(receipt, before)
 
 
-func _apply_action(id: String, prize_name: String, inn_hour: int, donation: int) -> void:
+func _battle_command(id: String, chart, settle: String) -> void:
+	if chart.presenting(): return
+	if id == "fleet_finish":
+		_act(settle)
+		return
+	chart.watch_turn()
+	_apply_action(id, "", 8, 0, chart)
+
+
+func _apply_action(id: String, prize_name: String, inn_hour: int, donation: int, chart = null) -> void:
 	var ship_position := sea.ship_state() if is_instance_valid(sea) else {}
 	var before := game.location
 	var before_slot := _facility_slot()
@@ -6556,9 +6566,12 @@ func _apply_action(id: String, prize_name: String, inn_hour: int, donation: int)
 	var departure_port := game.current_port_id() if id == "confirm_sail" else -1
 	var initial_voyage := not game._departed
 	if not game.act(id, inn_hour, donation, prize_name):
+		if is_instance_valid(chart): chart._battle.turn_log.take()
 		if is_instance_valid(port_ui) and not _town_facade_for_action(id).is_empty():
 			port_ui.show_door_notice("这扇门暂时无法进入。")
 		return
+	if is_instance_valid(chart) and chart.play_turn(chart._battle.turn_log):
+		await chart.turn_finished
 	# JP $47930 checks rank 9 after the court action. In this edition
 	# the receipt takes the place of the late-night street conversation.
 	music.after_court_action(id, game)

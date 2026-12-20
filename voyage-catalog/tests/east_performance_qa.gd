@@ -180,6 +180,7 @@ func battle(control:Conflict)->void:
 		var action:=_play(model,scene_id)
 		assert(not action.is_empty())
 		control._chart.selected.emit(action)
+		while is_instance_valid(control._chart) and control._chart.presenting(): await process_frame
 		count+=1
 		assert(count<105)
 		await settle(2 if gpu else 1)

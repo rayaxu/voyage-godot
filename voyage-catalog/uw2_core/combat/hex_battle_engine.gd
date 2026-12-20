@@ -399,7 +399,9 @@ func _move_path(ship: Dictionary, directions: Array) -> Dictionary:
 		pose = _step(ship, pose, direction, blocked)
 		if pose.is_empty():
 			return _error("impassable_move")
+	var origin: Vector2i = ship.cell
 	ship.merge(pose, true)
+	turn_log.sail(ship, origin, directions)
 	return {"ok": true, "code": "moved", "ship_id": ship.id, "cell": ship.cell, "cost": previous - int(ship.movement_left)}
 
 
@@ -510,6 +512,7 @@ func _cannon(ship: Dictionary, target: Dictionary) -> Dictionary:
 	_update_damage(target)
 	_award_attack(ship, target)
 	_check_finished()
+	turn_log.action("fire", ship, target)
 	return {"ok": true, "code": "fired", "gun_kind": ship.gun_kind, "distance": distance, "gunners": gunners,
 		"ammo_used": AMMO_PER_SALVO, "hull_damage": hull_before - int(target.hull), "casualties": casualties,
 		"penetration": penetration, "damage_parts": wear, "outcome": _outcome}
@@ -540,6 +543,7 @@ func _board(ship: Dictionary, target: Dictionary) -> Dictionary:
 	_update_damage(ship)
 	_award_attack(ship, target)
 	_check_finished()
+	turn_log.action("board", ship, target)
 	return {"ok": true, "code": "boarded", "casualties": enemy_losses, "counter_casualties": own_losses,
 		"target_morale": target.morale, "outcome": _outcome}
 
@@ -585,6 +589,7 @@ func _start_duel(enemy_attacked: bool) -> Dictionary:
 	var enemy: Dictionary = _vessels[_enemy_ids[0]]
 	var initiator := enemy if enemy_attacked else flagship
 	initiator.acted = true
+	if enemy_attacked: turn_log.action("challenge", initiator)
 	var balance := int(_duel_result.get("player_balance", 100))
 	_duel = Duel.from_fighters(flagship.captain, enemy.captain, _draw(32768),
 		{"continuation_id": _id, "duel_id": "%s/duel/%d" % [_id, _duel_attempts],
@@ -652,6 +657,7 @@ func retreat(ship_id := "") -> Dictionary:
 
 
 func _leave(ship: Dictionary) -> void:
+	turn_log.action("leave", ship)
 	ship.status = "escaped"
 	if ship.id == _player_ids[0]:
 		_finish("retreat", "edge")
@@ -666,6 +672,13 @@ func surrender() -> Dictionary:
 		return _error("surrender_unavailable")
 	_finish("loss", "surrender", true)
 	return {"ok": true, "code": "surrendered", "outcome": _outcome}
+
+
+var turn_log := preload("res://naval_turn_log.gd").new()
+
+
+func watch_turn() -> void:
+	turn_log.begin(_player_ids.map(func(id): return _vessels[id]), _enemy_ids.map(func(id): return _vessels[id]))
 
 
 func end_turn() -> Dictionary:
@@ -684,7 +697,9 @@ func _run_orders() -> void:
 	while _outcome.is_empty() and _duel == null and not _orders_queue.is_empty():
 		var ship: Dictionary = _vessels[_orders_queue.pop_front()]
 		if _active(ship) and not ship.acted:
+			var start := turn_log.events.size()
 			_order(ship)
+			if start == turn_log.events.size(): turn_log.action("wait", ship)
 	if _duel != null:
 		return
 	_ai_turn = false
@@ -754,6 +769,7 @@ func _order(ship: Dictionary) -> void:
 		if path.is_empty() or not _move_path(ship,path).ok: return
 		_advance_presentation(Damage.STEP_DRAWS*path.size())
 	elif not path.is_empty():
+		if ship.heading != path[0]: turn_log.action("turn", ship, {}, path[0])
 		ship.heading=path[0]
 		ship.momentum=mini(100,ship.momentum+ai.turning)
 	if not (int(ai.mask.get(choice[0],0))&128): return

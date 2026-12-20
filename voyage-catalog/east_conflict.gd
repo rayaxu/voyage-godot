@@ -45,6 +45,7 @@ class Encounter extends Battle:
 	func _board(attacker:Dictionary,defender:Dictionary)->void:
 		if kind in PROBES:
 			boarded=true
+			turn_log.action("board",attacker,defender)
 			return
 		super._board(attacker,defender)
 
@@ -55,6 +56,9 @@ class Encounter extends Battle:
 			defender.hull=maxi(1,defender.hull)
 			defender.crew=maxi(1,defender.crew)
 			if fx_events.back().kind=="sinking":fx_events.back().kind="splash"
+			if not turn_log.events.is_empty():
+				turn_log.events.pop_back()
+				turn_log.action("fire",attacker,defender)
 
 	var kind: String
 	var config: Dictionary
@@ -147,6 +151,16 @@ class Encounter extends Battle:
 		_resolution = "fleet_defeated" if result == "win" else "escaped"
 		_log = message
 
+	# Story allies and escorted civilians do not displace the player's own ships.
+	# Story combat is temporary and never serialized as a normal fleet save.
+	func _escort_profiles(raw: Array, friendly: bool, occupied: Dictionary, fleet_limit := FLEET_LIMIT) -> Array[Dictionary]:
+		return super._escort_profiles(raw, friendly, occupied, Battlefield.PLAYER_LIMIT if friendly else fleet_limit)
+
+	func _can_assist(ship: Dictionary) -> bool:
+		# The escorted ships have a route and timing of their own. Otto is
+		# holding a pursuer off the stern until his scripted withdrawal.
+		return ship.id != "otto-patrol" and ship.name not in transports
+
 	func _enemy_fleet_turn() -> void:
 		closing_turn += 1
 		if kind == "urano9" and _fleet(false).any(func(vessel): return _alive(vessel) and _distance(vessel.cell,_player.cell) <= 7):
@@ -156,9 +170,12 @@ class Encounter extends Battle:
 			if kind=="urano10" and closing_turn<=3 and ship.type!="md_ship_22":continue
 			if kind in NAGASAKI and is_same(ship,_enemy):
 				if closing_turn % 2 == 0:
+					var origin: Vector2i = ship.cell
 					ship.cell = _sail_around(ship.cell,DIRECTIONS.move_east,1,_occupied_except(ship))
+					turn_log.straight(ship,origin,2)
 					if ship.cell.x == WIDTH-1:
 						ship.escaped = true
+						turn_log.action("leave",ship)
 						continue
 				if ship.ammo > 0 and _distance(ship.cell,_player.cell) <= _fire_range(ship):
 					_fire(ship,_player)
@@ -166,12 +183,16 @@ class Encounter extends Battle:
 			# Otto pins the stern pursuer for three turns. Neither vessel
 			# is removed from the battle, and the other captain remains free.
 			if kind=="witness" and ship.id=="east-enemy-1" and closing_turn<=3:
+				for ally in _player_escorts:
+					if ally.id=="otto-patrol": turn_log.action("cover",ally)
 				_log+=" 奥托的巡舰截住了跟梢船。"
 				continue
 			_intercept(ship)
 		if kind=="witness" and closing_turn==3:
 			for ally in _player_escorts:
-				if ally.id=="otto-patrol":ally.escaped=true
+				if ally.id=="otto-patrol":
+					ally.escaped=true
+					turn_log.action("leave",ally)
 		for ship in _player_escorts:
 			if not _alive(ship) or ship.name not in transports: continue
 			var wave: Array = config.transports[transports.find(ship.name)]
@@ -180,9 +201,12 @@ class Encounter extends Battle:
 			if risk and (covering_ship.is_empty() or not _alive(covering_ship) or _distance(ship.cell,covering_ship.cell)>7):
 				_log += " %s发现敌帆，等候近处军舰掩护。"%ship.name
 				continue
+			var start: Vector2i = ship.cell
 			ship.cell = _sail_around(ship.cell,DIRECTIONS.move_north,int(ship.movement),_occupied_except(ship))
+			turn_log.straight(ship,start,0)
 			if ship.cell.y==0:
 				ship.escaped = true
+				turn_log.action("leave",ship)
 				_log += " %s已从北缘离开。"%ship.name
 		drawn_fire = ""
 		covering_ship = {}
@@ -205,12 +229,16 @@ class Encounter extends Battle:
 		var gap := _distance(ship.cell,target.cell)
 		if gap > maxi(BOARD_RANGE,gun_range):
 			var best: Vector2i = ship.cell
+			var heading := -1
 			var blocked := _occupied_except(ship)
 			for direction: Vector2i in DIRECTIONS.values():
 				var candidate := _sail_around(ship.cell,direction,int(ship.movement),blocked)
 				if _distance(candidate,target.cell) < _distance(best,target.cell):
 					best = candidate
+					heading = DIRECTIONS.values().find(direction)
+			var origin: Vector2i = ship.cell
 			ship.cell = best
+			turn_log.straight(ship,origin,heading)
 			gap = _distance(ship.cell,target.cell)
 		if gap <= BOARD_RANGE:
 			_board(ship,target)
@@ -346,18 +374,14 @@ func _profile(scene: Dictionary) -> Dictionary:
 	for attribute in provisions:
 		tactics[attribute] = maxi(int(tactics.get(attribute,0)),int(provisions[attribute]))
 	player.tactics = tactics
-	var escort: Array = _voyage.campaign_escort_profiles().slice(0,2)
-	for i in escort.size():
-		escort[i].cell = [int(scene.player[0])-2-i,int(scene.player[1])+2+i]
-	if _scene_id in PROBES:
-		escort.clear()
-	elif _scene_id in NAGASAKI:
-		escort.append({"id":"east-friend","name":"片羽丸" if _scene_id=="ming5" else "长风号","type":"caravel","cell":[21,15],"hull":87,"crew":70,"movement":3})
+	var escort: Array = []
+	if _scene_id in NAGASAKI:
+		escort.append({"id":"east-friend","name":"片羽丸" if _scene_id=="ming5" else "长风号","type":"caravel","cell":[21,15],"hull":87,"crew":70,"movement":3,"guns":12,"ammo":10,"gun_kind":"culverin"})
 	elif _scene_id=="ming_xudong":
 		if _voyage.east.armada:_voyage.east.Armada.refit(player)
 		if "林致远" in _voyage.crew_names:
 			player.tactics.leadership=maxi(player.tactics.leadership,91)
-			escort.append({"id":"longwind","name":"李美华船队","cell":[17,14],"hull":96,"crew":87,"type":"carrack"})
+			escort.append({"id":"longwind","name":"李美华船队","cell":[17,14],"hull":96,"crew":87,"type":"carrack","guns":16,"ammo":12,"gun_kind":"culverin"})
 	elif _scene_id=="urano10":
 		escort.append_array(_voyage.east.turnabout.allies())
 	if _scene_id=="witness":
@@ -376,11 +400,35 @@ func _profile(scene: Dictionary) -> Dictionary:
 		enemies.append({"id":"east-enemy-%d"%enemies.size(),"name":row[0],"cell":row[1],
 			"hull":row[2],"crew":row[3],"guns":row[4],"ammo":12,"movement":2,"type":"galleon" if _scene_id=="ming_xudong" and enemies.size()<3 else "caravel",
 			"gun_kind":"culverin","tactics":{"combat":18,"leadership":62,"sword":60,"troops":47}})
+	if _scene_id not in PROBES:
+		var own: Array = _voyage.campaign_escort_profiles().slice(0, Battle.FLEET_LIMIT - 1)
+		var taken := {Vector2i(scene.player[0], scene.player[1]):true}
+		for fixed: Dictionary in escort + enemies:
+			taken[Vector2i(fixed.cell[0],fixed.cell[1])] = true
+		# Preserve the scenario's scripted positions and leave a lane for transports.
+		var start := Vector2i(scene.player[0],scene.player[1])
+		for vessel: Dictionary in own:
+			for offset in [Vector2i(-2,2),Vector2i(-3,3),Vector2i(2,2),Vector2i(3,3),
+					Vector2i(-4,2),Vector2i(4,2),Vector2i(-2,4),Vector2i(2,4),Vector2i(-5,3),
+					Vector2i(5,3),Vector2i(-3,5),Vector2i(3,5),Vector2i(-6,2),Vector2i(6,2),
+					Vector2i(-2,6),Vector2i(2,6),Vector2i(-4,5),Vector2i(4,5)]:
+				var cell: Vector2i = start + offset
+				if not Rect2i(Vector2i.ZERO,Battle.Tactics.SIZE).has_point(cell) or taken.has(cell): continue
+				vessel.cell = [cell.x, cell.y]
+				taken[cell] = true
+				break
+		escort = own + escort
 	return {"mode":"fleet","player":player,"player_escorts":escort,"enemy":enemies.pop_front(),
 		"enemy_escorts":enemies,"duel_variant":"","duel_seed":int(_scene_id.hash())}
 
 func _command(action: String) -> void:
-	if _completed or not is_instance_valid(_chart) or not _model.act(action): return
+	if _completed or not is_instance_valid(_chart) or _chart.presenting(): return
+	_chart.watch_turn()
+	if not _model.act(action):
+		_model.turn_log.take()
+		return
+	if _chart.play_turn(_model.turn_log):
+		await _chart.turn_finished
 	if _model.snapshot().result.is_empty(): _refresh()
 	else: _show_result()
 

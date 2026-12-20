@@ -106,7 +106,8 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 	return (value is int or value is float) and value >= low and value <= high and int(value) == value
 
 
-func route(start: Vector2i, goal: Vector2i, steps: int, reach: int, blockers: Dictionary) -> Vector2i:
+static func route(start: Vector2i, goal: Vector2i, steps: int, reach: int, blockers: Dictionary, course := []) -> Vector2i:
+	course.clear()
 	var area := Rect2i(Vector2i.ZERO, Grid.SIZE)
 	var queue: Array[Vector2i] = [start]
 	var visited := {start: {"steps": 0, "waypoint": start}}
@@ -122,7 +123,8 @@ func route(start: Vector2i, goal: Vector2i, steps: int, reach: int, blockers: Di
 			best = entry.waypoint
 			best_gap = gap
 		if gap <= reach:
-			return entry.waypoint
+			best = entry.waypoint
+			break
 		if entry.steps >= 12:
 			continue
 		for face in 6:
@@ -130,6 +132,11 @@ func route(start: Vector2i, goal: Vector2i, steps: int, reach: int, blockers: Di
 			if not area.has_point(next) or blockers.has(next) or visited.has(next):
 				continue
 			var used: int = entry.steps + 1
-			visited[next] = {"steps": used, "waypoint": next if used <= steps else entry.waypoint}
+			visited[next] = {"steps": used, "waypoint": next if used <= steps else entry.waypoint,
+				"from": cell, "face": face}
 			queue.append(next)
+	var cursor := best
+	while cursor != start:
+		course.push_front(visited[cursor].face)
+		cursor = visited[cursor].from
 	return best

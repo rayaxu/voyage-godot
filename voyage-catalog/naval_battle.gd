@@ -55,6 +55,10 @@ var _gold := 0
 var _loot_item := 255
 var _settlement_claimed := false
 var _battle_clock := -1
+var turn_log := preload("res://naval_turn_log.gd").new()
+# In a standard encounter the flagship closes our side. A directly ordered
+# escort acts once before that, and is never sent out again on delegation.
+var _ordered_escorts: Array[int] = []
 var _sunset_clock := -1
 var _clock_per_turn := 1
 var _combat_experience := 0
@@ -228,7 +232,7 @@ func snapshot() -> Dictionary:
 	if _enemy_leads:
 		state.pursuit_helm=true
 		state.follow_up=_follow_up
-		state.gun_range=_fire_range(_player)
+		state.gun_range=_fire_range(_fleet(true)[_active_ship])
 	if _field != null:
 		state.battlefield = _field.save_state()
 		state.battlefield.title = Battlefield.THEATRES[_field.theatre]
@@ -287,7 +291,7 @@ func actions() -> Array[Dictionary]:
 	if _choose_heading:
 		if _enemy_leads:
 			for side in [-1,1]:
-				var heading:String=DIRECTIONS.keys()[posmod(int(_station(_player).face)+side,6)]
+				var heading:String=DIRECTIONS.keys()[posmod(int(_station(_fleet(true)[_active_ship]).face)+side,6)]
 				options.append({"id":"head_"+heading,"label":"舰艏"+MOVE_LABELS[heading]})
 			options.append({"id":"cancel_pivot","label":"取消转向","chart_only":true})
 			return options
@@ -333,7 +337,7 @@ func _fleet_actions() -> Array[Dictionary]:
 	var hostile := _fleet(false)
 	var ship: Dictionary = friendly[_active_ship]
 	for index in friendly.size():
-		if index != _active_ship and _alive(friendly[index]) and _underway(index, friendly.size(), true) and _direct(index):
+		if not _follow_up and index != _active_ship and index not in _ordered_escorts and _alive(friendly[index]) and _underway(index, friendly.size(), true) and _direct(index):
 			options.append({"id": "ship_%d" % index, "label": "指挥" + _ship_name(friendly[index], index)})
 	if _field != null:
 		options.append_array(_wing_orders(friendly))
@@ -365,7 +369,7 @@ func _fleet_actions() -> Array[Dictionary]:
 			options.append({"id": "board_%d" % index, "label": "接舷" + name})
 			if index == 0 and _active_ship == 0 and not _duel_variant.is_empty():
 				options.append({"id": "challenge_flagship", "label": "向敌方提督挑战"})
-	if _at_edge(_player.cell) and not _follow_up:
+	if _active_ship == 0 and _at_edge(_player.cell) and not _follow_up:
 		options.append({"id": "retreat", "label": "撤出战场"})
 	options.append({"id": "hold", "label": "结束行动" if _follow_up else ("本舰待命" if _field != null else "原地待命")})
 	return options
@@ -383,10 +387,32 @@ func _add_movement_orders(options: Array[Dictionary], ship: Dictionary, blockers
 			route.append(cell)
 		if route.is_empty():
 			continue
-		options.append({"id": action_id, "label": MOVE_LABELS[action_id], "cell": route.back()})
+		var path := []
+		path.resize(route.size())
+		path.fill(face)
+		options.append({"id": action_id, "label": MOVE_LABELS[action_id], "cell": route.back(), "path": path})
 		for index in route.size() - 1:
-			options.append({"id": "%s_%d" % [action_id, index + 1],
+			options.append({"id": "%s_%d" % [action_id, index + 1], "path": path.slice(0, index + 1),
 				"label": MOVE_LABELS[action_id], "cell": route[index], "chart_only": true})
+	# Keep the six straight orders and their existing IDs. For short tactical
+	# moves (one to three hexes), also allow each legal bend. Paths with the
+	# same endpoint remain distinct, so the chosen side of a reef is honoured.
+	if ship.movement > 1:
+		_bends(options, blockers, int(ship.movement), [ship.cell], [], "")
+
+
+func _bends(options: Array[Dictionary], blockers: Dictionary, budget: int, visited: Array, path: Array, code: String) -> void:
+	if path.size() == budget: return
+	for face in 6:
+		var next := Tactics.step(visited.back(), face)
+		if not _on_board(next) or blockers.has(next) or next in visited: continue
+		var legs := path + [face]
+		var key := code + str(face)
+		if legs.size() > 1 and legs.count(face) != legs.size():
+			options.append({"id": "move_via_" + key, "label": "按航线前进", "cell": next,
+				"path": legs, "chart_only": true})
+		if legs.size() < budget:
+			_bends(options, blockers, budget, visited + [next], legs, key)
 
 
 func _wing_orders(friendly: Array[Dictionary]) -> Array[Dictionary]:
@@ -429,10 +455,10 @@ func act(action_id: String) -> bool:
 		_station(_fleet(true)[_active_ship]).face = DIRECTIONS.keys().find(_heading)
 		_choose_heading = false
 		if _enemy_leads:
-			_station(_player).momentum=0
+			_station(_fleet(true)[_active_ship]).momentum=0
 			_after_maneuver()
 			return true
-		_log = "%s调整航向。" % _ship_name(_fleet(true)[_active_ship], _active_ship) if _field != null else "你的旗舰调整航向。"
+		_log = "%s调整航向。" % _ship_name(_fleet(true)[_active_ship], _active_ship) if _fleet_mode else "你的旗舰调整航向。"
 		_finish_turn()
 		return true
 	if _field != null and action_id == "end_round":
@@ -477,25 +503,32 @@ func act(action_id: String) -> bool:
 			_log = "旗舰已离开战场。"
 			return true
 		"hold":
-			_log = "%s保持原位。" % _ship_name(_fleet(true)[_active_ship], _active_ship) if _field != null else "你的旗舰保持原位。"
+			_log = "%s保持原位。" % _ship_name(_fleet(true)[_active_ship], _active_ship) if _fleet_mode else "你的旗舰保持原位。"
 		_:
 			if _enemy_leads:
 				if action_id=="move_pivot":
 					_choose_heading=true
 					_log="选择转向，左右各一格。"
 				else:
-					var actor:=_station(_player)
+					var moving_ship := _fleet(true)[_active_ship]
+					var actor:=_station(moving_ship)
 					for face:int in chosen.path:
 						actor.momentum=0 if face!=actor.face else mini(100,actor.momentum+int(chosen.turning))
 						actor.face=face
-					_player.cell=chosen.cell
+					var origin: Vector2i = moving_ship.cell
+					moving_ship.cell=chosen.cell
+					turn_log.sail(moving_ship, origin, chosen.path)
 					_heading=DIRECTIONS.keys()[actor.face]
 					_dice.advance(Damage.STEP_DRAWS*chosen.path.size())
 					_after_maneuver()
 				return true
-			_fleet(true)[_active_ship].cell = chosen.cell
+			var ship := _fleet(true)[_active_ship]
+			var old_cell: Vector2i = ship.cell
+			ship.cell = chosen.cell
+			_station(ship).face = chosen.path.back()
+			turn_log.sail(ship, old_cell, chosen.path)
 			_choose_heading = true
-			var name := _ship_name(_fleet(true)[_active_ship], _active_ship) if _field != null else "你的旗舰"
+			var name := _ship_name(ship, _active_ship)
 			_log = "%s%s机动。选择舰艏朝向。" % [name, chosen.label]
 			return true
 	_finish_turn()
@@ -550,6 +583,15 @@ func _finish_turn() -> void:
 		if not _alive(_fleet(true)[_active_ship]):
 			_active_ship = 0
 		return
+	if _fleet_mode and _active_ship != 0:
+		_ordered_escorts.append(_active_ship)
+		_active_ship = 0
+		if _result.is_empty():
+			_log += " 旗舰听令。"
+		return
+	if _fleet_mode and not _player_escorts.is_empty() and _result.is_empty():
+		_assist_flagship()
+	_ordered_escorts.clear()
 	if _result.is_empty() and _enemy_leads:
 		_enemy_slice(1)
 		_update_result()
@@ -563,6 +605,23 @@ func _finish_turn() -> void:
 		_update_result()
 	if _fleet_mode and not _alive(_fleet(true)[_active_ship]):
 		_active_ship = 0
+
+
+func _can_assist(_ship: Dictionary) -> bool:
+	return true
+
+
+func _assist_flagship() -> void:
+	var reports: Array[String] = []
+	var hostiles := _fleet(false)
+	for index in _player_escorts.size():
+		var ship := _player_escorts[index]
+		if index + 1 in _ordered_escorts or not _alive(ship) or not _can_assist(ship):
+			continue
+		_automated_order(ship, hostiles, true, false, reports)
+		_update_result()
+		if not _result.is_empty(): return
+	if not reports.is_empty(): _log += " " + _round_report(reports)
 
 
 func _finish_field_round() -> void:
@@ -627,6 +686,7 @@ func _automated_order(ship: Dictionary, foes: Array[Dictionary], friendly: bool,
 	if not target.is_empty() and nearest <= reach:
 		if nearest == 1 and not friendly and is_same(ship, _enemy) and target_index == 0 and not _duel_variant.is_empty():
 			_challenge = true
+			turn_log.action("challenge", ship, target)
 			reports.append("敌方提督提出单挑。")
 		elif nearest == 1:
 			_board(ship, target)
@@ -639,10 +699,17 @@ func _automated_order(ship: Dictionary, foes: Array[Dictionary], friendly: bool,
 			if friendly:
 				_award_fleet_attack(ship, target)
 		return
+	var origin: Vector2i = ship.cell
+	var path: Array = []
 	if not target.is_empty():
-		ship.cell = _field.route(ship.cell, target.cell, ship.movement, reach, _occupied_except(ship))
+		ship.cell = Battlefield.route(ship.cell, target.cell, ship.movement, reach, _occupied_except(ship), path)
 	elif screen:
-		ship.cell = _field.route(ship.cell, _player.cell, ship.movement, 2, _occupied_except(ship))
+		ship.cell = Battlefield.route(ship.cell, _player.cell, ship.movement, 2, _occupied_except(ship), path)
+	if not path.is_empty():
+		_station(ship).face = path.back()
+		turn_log.sail(ship, origin, path)
+	else:
+		turn_log.action("wait", ship)
 
 
 func _tick_sunset() -> bool:
@@ -708,12 +775,16 @@ func _enemy_turn() -> void:
 		_log += " 敌方旗舰还击。"
 	else:
 		var best: Vector2i = _enemy.cell
+		var heading := -1
 		for direction: Vector2i in DIRECTIONS.values():
 			var candidate := _sail(_enemy.cell, direction, _enemy.movement, _player.cell)
 			if _distance(candidate, _player.cell) < _distance(best, _player.cell):
 				best = candidate
+				heading = DIRECTIONS.values().find(direction)
 		if _enemy.cell != best:
+			var origin: Vector2i = _enemy.cell
 			_enemy.cell = best
+			turn_log.straight(_enemy, origin, heading)
 			_log += " 敌舰改变了阵位。"
 		if _distance(_enemy.cell, _player.cell) <= BOARD_RANGE:
 			_offer_challenge()
@@ -866,6 +937,7 @@ func _enemy_slice(begin:int, end:=-1) -> void:
 		var targets := foes.map(_unit)
 		var move := ai.plan(units,targets,index,_wind,_force,_occupied_except(ship))
 		if move[0]==-1:
+			turn_log.action("leave", ship)
 			if is_same(ship,_enemy):
 				_result="win"
 				_resolution="enemy_escaped"
@@ -882,10 +954,17 @@ func _enemy_slice(begin:int, end:=-1) -> void:
 			actor.momentum=0 if moving and f!=actor.face else mini(100,actor.momentum+ai.turning)
 			actor.face=f
 		if moving: _dice.advance(Damage.STEP_DRAWS*move[1].size())
+		var origin: Vector2i = ship.cell
 		ship.cell=dest
-		if not (int(ai.mask.get(move[0],0))&128): continue
+		if moving: turn_log.sail(ship, origin, move[1])
+		elif not move[1].is_empty(): turn_log.action("turn", ship, {}, actor.face)
+		if not (int(ai.mask.get(move[0],0))&128):
+			if move[1].is_empty(): turn_log.action("wait", ship)
+			continue
 		var attack := Tactics.choose(_unit(ship),targets,int(actor.lock)-1)
-		if attack[0]==0: continue
+		if attack[0]==0:
+			if move[1].is_empty(): turn_log.action("wait", ship)
+			continue
 		var target:Dictionary = foes[attack[1]]
 		if attack[0]==2:
 			if is_same(ship,_enemy) and is_same(target,_player) and not _duel_variant.is_empty():
@@ -903,6 +982,7 @@ func _enemy_slice(begin:int, end:=-1) -> void:
 
 
 func _offer_challenge() -> void:
+	turn_log.action("challenge", _enemy, _player)
 	_challenge = true
 	_log += " 敌方提督提出单挑。"
 
@@ -924,7 +1004,7 @@ func take_fx_events() -> Array[Dictionary]:
 
 func _fire(attacker: Dictionary, defender: Dictionary) -> void:
 	attacker.ammo -= 1
-	VoyageMusic.sfx("cannon")
+	if turn_log.ships.is_empty(): VoyageMusic.sfx("cannon")
 	var target := _unit(defender)
 	# Pursuit escorts act before the increment. The lead ship then opens the next round.
 	var round_number:=_turn if _enemy_leads else _turn-1
@@ -940,6 +1020,7 @@ func _fire(attacker: Dictionary, defender: Dictionary) -> void:
 	var station := _station(defender)
 	station.rudder=target.rudder
 	station.speed=target.speed
+	turn_log.action("fire", attacker, defender)
 	if attacker.has("cell"):
 		fx_events.append({"kind": "muzzle", "cell": attacker.cell})
 	if defender.has("cell"):
@@ -953,6 +1034,7 @@ func _board(attacker: Dictionary, defender: Dictionary) -> void:
 	_dice.board(first,second,guarded and _fleet(true).has(attacker),guarded and _fleet(true).has(defender))
 	attacker.crew=first.crew
 	defender.crew=second.crew
+	turn_log.action("board", attacker, defender)
 
 
 func claim_settlement(accept := Callable()) -> Dictionary:
@@ -1054,6 +1136,7 @@ func save_state() -> Dictionary:
 			"piracy_fame": _piracy_fame, "gold": _gold, "loot_item":_loot_item})
 	elif not _duel_attributes.is_empty():
 		state.duel_attributes = _duel_attributes.duplicate()
+	if not _ordered_escorts.is_empty(): state.ordered_escorts = _ordered_escorts.duplicate()
 	if _enemy_leads:state.enemy_leads=true
 	if _follow_up:state.follow_up=true
 	if _sunset_clock >= 0:
@@ -1165,6 +1248,12 @@ func restore_state(data: Dictionary) -> bool:
 	if (challenged or data.has("duel")) and _distance(player.cell, enemy.cell) != BOARD_RANGE:
 		return false
 	var active_ship: Variant = data.get("active_ship", 0) if fleet_mode else 0
+	var ordered: Array[int] = []
+	if not data.get("ordered_escorts", []) is Array: return false
+	for index in data.get("ordered_escorts", []):
+		if not fleet_mode or expanded or not _valid_integer(index, 1, player_escorts.size()): return false
+		if int(index) in ordered or int(index) == active_ship: return false
+		ordered.append(int(index))
 	var variant: Variant = data.get("duel_variant") if fleet_mode else "hayreddin"
 	var attributes: Variant = data.get("duel_attributes", {})
 	var enemy_attributes: Variant = data.get("duel_enemy", {}) if fleet_mode else {}
@@ -1249,6 +1338,8 @@ func restore_state(data: Dictionary) -> bool:
 	_player_escorts = player_escorts
 	_enemy_escorts = enemy_escorts
 	_active_ship = int(active_ship)
+	_ordered_escorts = ordered
+	turn_log.take()
 	_duel_variant = variant
 	_opponent_level = int(opponent_level)
 	_combat_experience = int(combat_experience)

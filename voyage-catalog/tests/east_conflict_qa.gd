@@ -121,6 +121,7 @@ func _run() -> void:
 	while battle._result.is_empty():
 		var action := _play(battle,"ming1")
 		control._chart.selected.emit(action)
+		while is_instance_valid(control._chart) and control._chart.presenting(): await process_frame
 	assert(battle._result == "win")
 	control._finish()
 	assert(host._east_page != control and game.east.step == 1,"returns to scripted scene before advancing plot")

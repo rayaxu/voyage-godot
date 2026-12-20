@@ -60,7 +60,9 @@ func _ordinary_battle(opening: OpeningView) -> void:
 	await _key(KEY_UP)
 	_check(view._cursor_cell == Vector2i(6, 4) and battle.snapshot() == start, "one keypress moves the cursor only")
 	await _key(KEY_ESCAPE)
-	_check(not view.is_cursor_active() and battle.snapshot() == start, "cancel returns to orders without movement")
+	_check(view.is_cursor_active() and view._cursor_cell==view._focus_cell() and battle.snapshot()==start, "cancel removes one leg without moving the ship")
+	await _key(KEY_ESCAPE)
+	_check(not view.is_cursor_active() and battle.snapshot() == start, "cancel at origin returns to orders without movement")
 	await _key(KEY_ENTER)
 	await _key(KEY_UP)
 	await _key(KEY_ENTER)
@@ -197,6 +199,7 @@ func _pad(button: JoyButton) -> void:
 
 
 func _layout() -> void:
+	while root.has_meta(&"naval_playback"): await process_frame
 	for frame in 3:
 		await process_frame
 

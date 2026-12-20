@@ -234,4 +234,11 @@ func plan(own: Array, opponents: Array, index: int, wind_dir: int, force: int, o
 	_visit(actor.cell,actor.face,mini(budget,int(actor.get("budget",budget))),actor.momentum,[])
 	for ship in own: _protect(ship)
 	var dest := _destination(mode,lead.cell if mode in [4,6] else goal)
-	return [dest,_route(dest,goal)]
+	var path := _route(dest,goal)
+	# A blocked bow can leave the scorer with no traversable next hex.
+	# Cell 0 is then a sentinel, not a destination. A vessel that already
+	# has a boarding target can act from its own cell without a free turn.
+	if dest == 0 and path.is_empty() and mode < 8 and int(mask.get(key(actor.cell),0)) & 128:
+		for foe in opponents:
+			if distance(actor.cell,foe.cell) == 1: return [key(actor.cell),[]]
+	return [dest,path]

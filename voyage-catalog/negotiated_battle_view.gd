@@ -147,8 +147,11 @@ func _act(id: String) -> void:
 	if id == "fleet_finish":
 		settlement_requested.emit()
 		return
+	if presenting(): return
+	if is_instance_valid(_map) and is_inside_tree(): _engine.watch_turn()
 	var command: Callable = _commands.get(id, Callable())
 	var result: Dictionary = command.call() if command.is_valid() else {"ok": false, "code": "invalid_order"}
+	if play_turn(_engine.turn_log): await turn_finished
 	_refresh_battle(str(RECEIPTS.get(result.code, "指令已执行。" if result.ok else "当前无法执行这项指令。")))
 
 
