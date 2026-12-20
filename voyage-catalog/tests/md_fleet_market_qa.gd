@@ -26,6 +26,12 @@ class Host extends Control:
 		_ledger_text(panel, title, 18)
 		return panel
 
+	func _back_from_port_popup() -> void:
+		if _popup_back.is_valid():
+			_popup_back.call()
+		else:
+			_close_port_popup()
+
 	func _close_port_popup() -> void:
 		if is_instance_valid(panel):
 			remove_child(panel)

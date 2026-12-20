@@ -1491,7 +1491,8 @@ func actions() -> Array[Dictionary]:
 	if _at_tavern_counter():
 		_offer_tavern_services(result)
 		if not _tavern_service.is_empty():
-			_offer(result, "back", "回到港区")
+			# Match the room's real exit. act("back") resolves to to_street abroad.
+			_offer(result, "to_street" if location.ends_with("_room") else "back", "回到港区")
 			return result
 	match location_kind():
 		"summons", "inn_intro": _offer(result, "next", "继续")
@@ -1709,17 +1710,12 @@ func _uses_shared_court() -> bool:
 
 
 func _court_issuer() -> int:
-	var eastern := Court.issuer_at(current_port_id())
-	if eastern >= Court.MING and _room_slot(location,seville_slot) == 6:
-		return eastern
 	if location=="palace" or (location.ends_with("_room") and seville_slot==5):
 		return Court.issuer_at(current_port_id())
 	return -1
 
 
 func _court_open() -> bool:
-	if _court_issuer() >= Court.MING:
-		return _can_use_merchant_counter(6) or (_room_slot(location,seville_slot) == 5 and facility_open(5))
 	return _room_slot(location, seville_slot) == 5 and facility_open(5)
 
 
@@ -1744,7 +1740,7 @@ func leave_japanese_service() -> void:
 	if int(court.commission.get("nation",-1)) == Court.JAPAN: court.commission.clear()
 	if not stateless(): return
 	MerchantRealm.Fronts.refresh(self, _bank_elapsed_days)
-	merchant_board._note(east.aboard(self,"堺奉行署削去船籍。片羽丸撤下日本旗，从今只凭船上的人照应彼此。"))
+	merchant_board._note(east.aboard(self,"堺奉行所削去船籍。片羽丸撤下日本旗，从今只凭船上的人照应彼此。"))
 
 
 func asylum_line(issuer: int) -> String:
@@ -1762,7 +1758,9 @@ func _court_status() -> String:
 	if not _court_open():
 		return "王宫尚未开放。"
 	if not _court_can_enter(issuer):
-		if issuer == Court.JAPAN and japan_warrant(): return "堺奉行署的追牒还挂在门口，不能在这里露面。"
+		if issuer == Court.JAPAN and japan_warrant(): return "堺奉行所的追牒还挂在门口，不能在这里露面。"
+		if issuer >= Court.MING:
+			return Letters.office(issuer) + "　请出示官帖或爵位凭证。\n本国船长声望达到 500，可去本国港务所或都城公会领帖。"
 		return "卫兵　请携召见通知或爵位凭证入宫。"
 	if diplomacy.requested_asylum==issuer:
 		return asylum_line(issuer)
@@ -1860,7 +1858,9 @@ func _offer_court_actions(choices: Array[Dictionary]) -> void:
 		if diplomacy.asylum_stage != 4: _offer(choices,"court_asylum_cancel","作罢")
 		return
 	var authority:=Letters.authority(issuer)
-	if issuer>=Court.MING:_offer(choices,"court_register","查阅差帖")
+	if issuer>=Court.MING:
+		_offer(choices,"court_register","查阅差帖")
+		_offer(choices,"court_papers","询问免税证与私掠证")
 	_offer(choices,"court_diplomacy","查看各国关系")
 	_offer(choices,"court_influence","各海域同盟与收益")
 	if issuer==fleet_flag():
@@ -1883,7 +1883,8 @@ func _offer_court_actions(choices: Array[Dictionary]) -> void:
 		_offer(choices,"court_complete","呈报%s委托"%authority)
 	var permit_cost := Court.tax_permit_cost(issuer,country_id,_court_rank())
 	if balance>=permit_cost and not has_tax_permit(issuer) and inventory.size()<Outfitter.PACK_LIMIT:
-		_offer(choices,"court_permit","申请免税许可证 · %d 金币"%permit_cost if permit_cost>0 else "申请免税许可证")
+		var label := "免税证　%d 金币" if issuer >= Court.MING else "申请免税许可证 · %d 金币"
+		_offer(choices,"court_permit",label%permit_cost if permit_cost>0 else "申请免税许可证")
 	if Court.eligible_for_privateer(issuer,fleet_flag(),_court_fame()) and not has_privateer_permit(issuer) and inventory.size()<Outfitter.PACK_LIMIT:
 		_offer(choices,"court_privateer","申请私掠证")
 
@@ -1893,6 +1894,16 @@ func _court_action(action_id: String, ship_name_input := "") -> bool:
 	var fame := _court_fame()
 	var allies := economy.allied_port_count(country_id)
 	match action_id:
+		"court_papers":
+			if issuer < Court.MING: return false
+			var cost := Court.tax_permit_cost(issuer,country_id,_court_rank())
+			var tax := "已领" if has_tax_permit(issuer) else ("%d 金币" % cost if cost > 0 else "可免费领用")
+			var raid := "已领" if has_privateer_permit(issuer) else "本国船长海盗声望须达 1000，且不低于其余两项。"
+			if not has_privateer_permit(issuer) and Court.eligible_for_privateer(issuer,fleet_flag(),fame):
+				raid = "可免费领用"
+			last_receipt = "免税证　%s　现有 %d 金币。\n私掠证　%s" % [tax, balance, raid]
+			if inventory.size() >= Outfitter.PACK_LIMIT: last_receipt += "\n行囊已满，请腾出位置再来。"
+			return true
 		"court_register":
 			last_receipt=_court_status()
 			return true
@@ -2419,7 +2430,9 @@ func _act_authorized(action_id: String, inn_hour: int, donation: int, ship_name_
 		_give_host_gift(action_id.trim_prefix("host_gift_").to_int())
 		return true
 	_host_conversation_port = -1
-	if action_id == "host_leave": return true
+	if action_id == "host_leave":
+		_reset_tavern_service()
+		return true
 	if ((action_id.begins_with("tavern_") and action_id != "tavern_gift") or action_id in ["hire_sailors", "dismiss_sailors"]) \
 			and _at_tavern_counter():
 		return _act_tavern_service(action_id)
@@ -3748,7 +3761,7 @@ func _offer_tavern_services(options: Array[Dictionary]) -> void:
 		"waitress":
 			_offer_host_conversation(options)
 		"":
-			_offer(options, "tavern_drinks", "请水手喝酒 · 每瓶 %d 金币" % TAVERN_BOTTLE_PRICE)
+			_offer(options, "tavern_drinks", "请水手喝酒 · %d 金/瓶" % TAVERN_BOTTLE_PRICE)
 			_offer(options, "hire_sailors", "雇用水手")
 			_offer(options, "dismiss_sailors", "解雇水手")
 			var host := local_host()
@@ -7241,6 +7254,15 @@ func restore(data: Dictionary) -> bool:
 	yard_lesson_seen = data.get("yard_lesson_seen", false)
 	merchant_lesson_seen = data.get("merchant_lesson_seen", false)
 	_visit_sequence = int(sequence)
+	# Before R33 an unfinished eastern oath was saved in the guild. Only
+	# migrate that visit, leaving trade, other guild work and elapsed time alone.
+	if seville_slot == 6 and next_diplomacy.requested_asylum >= Court.MING:
+		seville_slot = 5
+		if not saved_visit.is_empty():
+			saved_visit.slot = 5
+			var gate: Vector2i = facility_steps()[5]
+			saved_visit.return_cell = gate
+			saved_visit.greeting = {}
 	_active_visit = saved_visit
 	market_trade_blocked = false
 	sea_ration_percent = {"food": 100.0, "water": 100.0}

@@ -148,7 +148,7 @@ func _input(event: InputEvent) -> void:
 		code = JOY_BUTTON_B if code == JOY_BUTTON_A else JOY_BUTTON_A
 	if is_instance_valid(host._port_popup) and host._port_popup.name==&"SightingReport":
 		if not event.pressed:buttons.erase(code)
-		elif code in [JOY_BUTTON_A,JOY_BUTTON_B]:host._close_port_popup()
+		elif code in [JOY_BUTTON_A,JOY_BUTTON_B]:host._acknowledge_sighting()
 		held=Vector2.ZERO
 		return
 	if PAD_DIR.has(code):
@@ -523,6 +523,9 @@ func _accept() -> void:
 		_focus_step(Vector2.ZERO)
 		target = _focused()
 	if target != null and target.has_meta("read_only_item"): return
+	if target is LineEdit and target.get_meta("submit_on_pad", false):
+		target.text_submitted.emit(target.text)
+		return
 	if target is BaseButton and not target.disabled:
 		# The mouse wheel may have moved the selected row out of the window.
 		# Reveal it on the first A press. Only a visible button can commit.
@@ -606,12 +609,16 @@ func _focus_step(axis: Vector2, cycle := 0) -> void:
 	if is_instance_valid(host._port_popup) and host._port_popup.name == &"CrewCommandsPanel":
 		var watch = host._port_popup.find_child("CrewAllocationPanel",true,false)
 		if is_instance_valid(watch) and watch.has_method("adjust") and watch.adjust(axis): return
+	if host.md_ui.bank.adjust(axis): return
 	if host.md_ui.adjust_hire(axis): return
 	if host.md_ui.change_course_page(axis): return
 	if host.md_ui.adjust_lodging(axis): return
 	var control := _focused()
 	var target: Control
 	if control != null:
+		if axis.x != 0 and control.has_meta("yard_step"):
+			control.get_meta("yard_step").call(int(axis.x))
+			return
 		if control is Slider and axis.x != 0:
 			control.value += axis.x * control.step
 			return

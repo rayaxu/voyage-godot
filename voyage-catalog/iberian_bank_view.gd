@@ -55,18 +55,25 @@ func _refresh() -> void:
 	var limit: int = game.bank_limit(action)
 	quantity.max_value = maxi(1, limit)
 	quantity.editable = limit > 0
+	_terms.text = terms(game,action)
+	_refresh_submit()
+
+
+static func terms(model, action: String) -> String:
+	var account: int = model.bank_account
+	var limit: int = model.bank_limit(action)
 	var detail := "本次最多可%s %d 金币。" % [OPERATIONS[action], limit]
 	if limit == 0:
 		match action:
 			"deposit":
 				if account < 0: detail = "还清贷款后可存款。"
-				elif game.balance <= game.BANK_DEPOSIT_THRESHOLD: detail = "现款超过 1,000 金币后可存款。"
+				elif model.balance <= model.BANK_DEPOSIT_THRESHOLD: detail = "现款超过 1,000 金币后可存款。"
 				else: detail = "存款已达上限。"
 			"withdraw": detail = "没有可提取的存款。" if account <= 0 else "现款已接近携带上限。"
 			"borrow": detail = "取完存款后可借款。" if account > 0 else "当前没有可借额度。"
 			"repay": detail = "目前没有欠款。" if account >= 0 else "现款不足，无法还款。"
-	_terms.text = "%s\n月息 · 存款 3%%，借款 10%%\n存款超过 100 万金的部分不计息。" % detail
-	_refresh_submit()
+	return "%s\n月息 · 存款 3%%，借款 10%%\n存款超过 100 万金的部分不计息。" % detail
+
 
 
 func _refresh_submit() -> void:

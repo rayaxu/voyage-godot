@@ -104,6 +104,8 @@ func _run() -> void:
 		_check(is_instance_valid(host._port_popup) and sea.dialogue_paused,"directions and repeat leave notice open")
 		await _shot("sighting")
 		_check(not pad.ring.visible and is_instance_valid(viewport.gui_get_focus_owner()) and viewport.gui_get_focus_owner().has_meta("own_focus_style"),"triangle is the only acknowledgement cursor")
+		if DisplayServer.get_name() != "headless":
+			await create_timer(0.08).timeout
 		_key(key,true)
 		_key(key,false)
 		_pad_process(1)
@@ -121,6 +123,8 @@ func _run() -> void:
 		_report()
 		_pad_process(1)
 		_axis(JOY_AXIS_LEFT_X,0.9)
+		if DisplayServer.get_name() != "headless":
+			await create_timer(0.08).timeout
 		_pbutton(response,true)
 		_pbutton(response,false)
 		_pad_process(1)
@@ -131,7 +135,8 @@ func _run() -> void:
 		_axis(JOY_AXIS_LEFT_X,0.0)
 	_reset_helm()
 	if DisplayServer.get_name()!="headless":
-		_check(counts.get("sea_event",0)==4,"one lookout sound per visible notice")
+		_check(counts.get("sea_event",0)==0 and counts.get("ui_cancel",0)==0,"no alarm or refusal on discovery")
+		_check(counts.get("ui_confirm",0)==4,"Enter, Escape, circle and cross each acknowledge once")
 	counts.clear()
 	host._open_command_overlay(false)
 	await _shot("wheel")

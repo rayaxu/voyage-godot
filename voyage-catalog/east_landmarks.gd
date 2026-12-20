@@ -6,7 +6,8 @@ const HOMES := [Vector2i(13,5),Vector2i(20,6),Vector2i(18,13),Vector2i(24,17),Ve
 
 static func address(port:int,slot:int)->String:
 	match Vector2i(port,slot):
-		Vector2i(136,6):return "官署（公会）"
+		Vector2i(136,5):return "应天皇宫"
+		Vector2i(98,5):return "堺奉行所"
 		Vector2i(135,6):return "转呈处（公会）"
 		Vector2i(131,2):return "船行（造船厂）"
 	return ""
@@ -73,7 +74,7 @@ static func finish_facades(sheet: Image, atlas: Image, id: String, tiles: Packed
 
 
 static func render(sheet:Image,id:String,period:String)->void:
-	if id not in ["port_94","port_95","port_131","port_135","port_136","port_122","quay_122"]:return
+	if id not in ["port_94","port_95","port_131","port_135","port_122","quay_122"]:return
 	var artist:=new()
 	artist.surface=sheet
 	var light:Color={"dawn":Color(0.82,0.76,0.75),"dusk":Color(0.87,0.63,0.46),"night":Color(0.36,0.39,0.61)}.get(period,Color.WHITE)
@@ -88,7 +89,6 @@ static func render(sheet:Image,id:String,period:String)->void:
 			artist.court(232,144,false)
 			# The northwest temple has an actual entrance at (3,9).
 			artist.temple(16,128)
-		"port_136":artist.court(168,160,true)
 		"quay_122":artist.trail(296,32,true)
 		"port_122":
 			artist.trail(168,416,false)

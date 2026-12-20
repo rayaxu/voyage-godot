@@ -1004,16 +1004,30 @@ func funds(body: Control, before := -1, frames := 1, clear_digits := true) -> Pu
 	return line
 
 
+class ReceiptWindow extends PanelContainer:
+	var dialogue: Control
+
+	func anchor_to(target: Control) -> void:
+		dialogue = target
+		# A freshly remounted counter has no final rect until the container sorts.
+		dialogue.item_rect_changed.connect(place, CONNECT_DEFERRED)
+		resized.connect(place)
+		place()
+
+	func place() -> void:
+		if is_inside_tree() and is_instance_valid(dialogue):
+			global_position = dialogue.global_position - Vector2(0, maxf(48, size.y))
+
+
 func receipt_funds(before: int, frames := 3, clear_digits := true, cost := -1) -> void:
 	if not is_instance_valid(counter) or not is_instance_valid(host._interior): return
 	_remove_funds()
-	var box := PanelContainer.new()
+	var box := ReceiptWindow.new()
 	box.name = "ReceiptFunds"
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_stylebox_override("panel", Parchment.paper())
 	host._interior.add_child(box)
-	var bounds: Rect2 = host._interior._fac_dialogue.get_global_rect()
-	box.global_position = Vector2(bounds.position.x, bounds.position.y - 48)
+	box.anchor_to(host._interior._fac_dialogue)
 	var line := funds(box, before, frames, clear_digits)
 	if cost >= 0:
 		line.preview(host.game.balance-cost)
@@ -1284,7 +1298,7 @@ func yard_greeting() -> void:
 		_yard_lesson(0)
 	else:
 		var list := _clear_counter()
-		host._interior.set_facility_speaker("造船厂老板","来我们造船厂有什么事？",null)
+		host._interior.set_facility_quote("来我们造船厂有什么事？")
 		_service(list,"继续",_yard_choices)
 		if list.is_visible_in_tree(): list.get_child(0).grab_focus()
 
@@ -1314,7 +1328,7 @@ func _yard_lesson(page: int) -> void:
 		return
 	yard_page = page
 	var list := _clear_counter()
-	host._interior.set_facility_speaker("造船厂老板", YARD_LESSON[page], null)
+	host._interior.set_facility_quote(YARD_LESSON[page])
 	if page == 1:
 		_counter_question(list, "好", _yard_lesson.bind(page + 1), "不用了", _yard_lesson.bind(YARD_LESSON.size()))
 	else:
@@ -1364,11 +1378,7 @@ func _refit_options() -> void:
 
 
 func _refit_detail(id: String) -> void:
-	refit_back = Callable()
-	details()
-	host._shipyard_panel.populate(host.game.shipyard_menu_snapshot())
-	host._shipyard_panel._open_category("remodel")
-	host._shipyard_panel._select_refit(id)
+	preload("res://md_refit.gd").new().open(host, id)
 
 
 func _figure_ask() -> void:
@@ -1914,6 +1924,7 @@ func _collector_price(result: Dictionary) -> void:
 	_collector_say("哦，是%s吗？" % result.finding,_collector_say.bind(line,host._act.bind("report_%d" % result.id)))
 
 
+var bank := preload("res://md_bank.gd").new()
 var _hire_editor: Button
 var _hire_ship := 0
 var _hire_count := 0
@@ -2090,6 +2101,9 @@ func _prepare_counter() -> void:
 		counter.actions = list
 		counter_allowed = false
 		_shop_choices()
+	elif slot == 8 and host.game.at_bank():
+		for op: String in bank.Bank.OPERATIONS:
+			_service(list, bank.Bank.OPERATIONS[op], bank.open.bind(host,op))
 	elif slot == 5 and "court_diplomacy" in host._action_ids():
 		counter.actions = list
 		_court_menu()
@@ -2133,7 +2147,6 @@ func _prepare_counter() -> void:
 			var source := button
 			var invoke := func():
 				if is_instance_valid(source) and not source.disabled:
-					if slot == 8: details()
 					source.pressed.emit()
 			_service(list,button.text,invoke,button.disabled)
 		if room._fac_right_body.get_child_count() > 0 and (slot != 1 or not host.game.recruitment_port().is_empty()):
@@ -2223,6 +2236,12 @@ func back_at_counter() -> bool:
 	if menu_open and counter.get_meta("audience",false):
 		_court_menu()
 		return true
+	if menu_open and host._facility_slot() == 1:
+		var choices: Array = host._action_ids()
+		for id in ["host_leave", "tavern_services"]:
+			if id in choices:
+				host._act(id)
+				return true
 	if menu_open and collector_active:
 		if collector_back.is_valid(): collector_back.call()
 		else: host._cancel_facility()

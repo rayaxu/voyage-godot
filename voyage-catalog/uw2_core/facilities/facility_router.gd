@@ -51,19 +51,15 @@ static func try_enter(state: State, port_id: int, slot: int, forced_cost := -1) 
 	var story := _story_lock(state, port_id, slot)
 	if not story.is_empty():
 		return _denied(state, "story_locked", approach, story)
-	var palace_gate := {}
-	if slot == GuildPalace.PALACE_SLOT or slot == Catalog.palace_slot(port_id):
-		palace_gate = GuildPalace.palace_gate(state, port_id)
-		if not palace_gate.ok and slot == GuildPalace.PALACE_SLOT:
+	if slot == GuildPalace.PALACE_SLOT:
+		var palace_gate := GuildPalace.palace_gate(state, port_id)
+		if not palace_gate.ok:
 			return _denied(state, palace_gate.code, approach, palace_gate.message)
 	elif _guarded(state, port_id, slot):
 		return _denied(state, "enemy_guard", approach)
 	var result := Clock.begin_facility_visit(state, port_id, slot, forced_cost)
 	if not result.ok:
 		return _denied(state, result.code, approach)
-	# The eastern court and ordinary guild services share a physical counter.
-	if not palace_gate.is_empty() and not palace_gate.ok:
-		state.facility_visit.context.palace_denied = palace_gate.code
 	return _entered(state, "entered")
 
 

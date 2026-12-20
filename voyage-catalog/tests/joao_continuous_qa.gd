@@ -407,6 +407,13 @@ func ending()->bool:
 const Deck=preload("res://uw2_core/combat/deck_duel_engine.gd")
 
 func deck_card(state:Dictionary)->int:
+	# Optional, reproducible tactic using only the cards visible to the player.
+	if "--high-card" in options:
+		var highest:=0
+		for index in state.cards.size():
+			if state.cards[index].value>state.cards[highest].value:highest=index
+		note("DECK %d %s %s %s"%[state.round,state.phase,state.stamina,state.cards[highest]])
+		return highest
 	var attack:bool=state.phase=="attack"
 	var opponent:Dictionary=state.enemy
 	var cuts:Array=Deck.CPU_DEFENSE[mini(int(opponent.armor/20.0),3)] if attack else Deck.CPU_ATTACK[opponent.family]
@@ -494,8 +501,11 @@ func hex_battle()->bool:
 					least=edge
 		note("HEX "+str(ship.cell)+" "+command+" "+str(ship.crew)+" crew "+str(ship.hull)+" hull")
 		if command not in screen._commands:return fail("bad move")
-		screen._act(command)
+		# A live order can play several ships before the new command list
+		# is ready. Wait for the same unlock as a normal controller input.
+		await screen._act(command)
 		await settle(1)
+		if not is_instance_valid(screen) or screen.presenting():return fail("turn did not unlock")
 	return fail("battle too long")
 
 func resume_helm()->bool:

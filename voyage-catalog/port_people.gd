@@ -3,6 +3,7 @@ extends RefCounted
 # Town identity follows the actual harbour, even when its streets borrow a map.
 const Overseas := preload("res://overseas_registry.gd")
 const TOWNS := {
+	"sakai": "japan", "nagasaki": "japan",
 	"port_122": "chumash",
 	"port_130": "ming", "port_131": "japan", "port_132": "joseon",
 	"port_133": "visayas", "port_134": "maluku", "port_135": "ming",
@@ -10,6 +11,25 @@ const TOWNS := {
 	"port_139": "joseon", "port_140": "ming", "port_141": "england",
 	"port_142": "france", "port_143": "luzon", "port_144": "swahili",
 	"port_145": "maghreb",
+}
+# The market uses the port's own broker for both the 16px counter actor
+# and the dialogue portrait. Keep this separate from the room's art template.
+const MARKET_HOSTS := {
+	"port_94": [16, "street_scribe"], "port_95": [17, "street_broker"],
+	"port_96": [18, "street_shipowner"], "port_97": [16, "street_scribe"],
+	"sakai": [19, "sakai_innkeeper"], "nagasaki": [7, "nagasaki_clerk"],
+	"port_130": [17, "street_broker"], "port_131": [7, "nagasaki_clerk"],
+	"port_132": [7, "street_gat"], "port_135": [16, "street_scribe"],
+	"port_136": [17, "street_broker"], "port_137": [16, "street_scribe"],
+	"port_138": [18, "street_shipowner"], "port_139": [7, "street_gat"],
+	"port_140": [17, "street_broker"],
+}
+# Regional innkeepers. Assign stable faces by port, independent of borrowed rooms.
+const TAVERN_HOSTS := {
+	"port_94": 8, "port_95": 2, "port_96": 0, "port_97": 1,
+	"sakai": 6, "nagasaki": 7, "port_130": 0, "port_131": 6,
+	"port_132": 3, "port_135": 1, "port_136": 2, "port_137": 1,
+	"port_138": 5, "port_139": 4, "port_140": 0,
 }
 const PROFILES := {
 	"ming": ["#ebad76", "#ad6546", "#252433", "#375667", "cap"],
@@ -41,18 +61,103 @@ static func has_temple(port_id: int) -> bool:
 	return model >= 94 and model <= 99
 
 
+# Each entry points to a 40 by 48 portrait in the same bank. Resolve
+# the town, never the interior template, before choosing a counter attendant.
+const DESK_FACES := {
+	"ming": {"banker":0, "shipwright":1, "guard":2, "palace_attendant":3, "monarch":3,
+		"innkeeper":9, "innkeeper_woman":9, "harbormaster":10, "outfitter":11, "guild_elder":3, "house_steward":0},
+	"japan": {"banker":4, "shipwright":5, "guard":6, "palace_attendant":7, "monarch":7,
+		"innkeeper":13, "innkeeper_woman":13, "harbormaster":14, "outfitter":14, "guild_elder":4, "house_steward":14},
+	"joseon": {"banker":12, "guild_elder":12, "harbormaster":12, "innkeeper":9, "shipwright":1, "outfitter":11},
+	"ryukyu": {"banker":0, "guild_elder":15, "harbormaster":15, "innkeeper":9, "shipwright":1, "outfitter":11},
+}
+
+
 static func portrait(town: String, role: String, abbot := false) -> Texture2D:
-	var culture := "abbot" if abbot else family(town)
-	if culture.is_empty():
+	if not abbot and role == "tavern_keeper" and TAVERN_HOSTS.has(town):
+		return _tavern_keeper(TAVERN_HOSTS[town])
+	if not abbot and role == "market_master" and MARKET_HOSTS.has(town):
+		return load("res://art/portraits_npc/resident_%02d.png" % MARKET_HOSTS[town][0]) as Texture2D
+	if abbot:
+		return _desk_face(8)
+	var culture := "ming" if town in ["port_94","port_95","port_96","port_97"] else family(town)
+	var desk: Dictionary = DESK_FACES.get(culture, {})
+	if desk.has(role):
+		return _desk_face(desk[role])
+	if family(town).is_empty():
 		return null
-	var key := "abbot" if abbot else town + ":" + role
+	var key := town + ":" + role
 	if not _portraits.has(key):
 		_portraits[key] = ImageTexture.create_from_image(_draw_portrait(culture, key, role))
 	return _portraits[key]
 
 
+static func _desk_face(index: int) -> Texture2D:
+	var key := "counter:%d" % index
+	if not _portraits.has(key):
+		var sheet := preload("res://art/portraits_npc/east_counters.png").get_image()
+		@warning_ignore("integer_division")
+		var row := index / 4
+		var col := index % 4
+		var cell := sheet.get_size() / 4
+		var face := sheet.get_region(Rect2i(Vector2i(col,row) * cell + Vector2i(2,2),cell - Vector2i(4,4)))
+		face.resize(40,48,Image.INTERPOLATE_LANCZOS)
+		_portraits[key] = ImageTexture.create_from_image(face)
+	return _portraits[key]
+
+
+static func _tavern_keeper(index: int) -> Texture2D:
+	var key := "tavern_keeper:%d" % index
+	if not _portraits.has(key):
+		var sheet := load("res://art/portraits_npc/east_taverns.png") as Texture2D
+		var source := sheet.get_image()
+		var col := index % 3
+		var row := index / 3
+		var x := [0,384,764,1145]
+		var y := [0,454,915,1374]
+		var rect := Rect2i(x[col]+2, y[row]+2, x[col+1]-x[col]-4, y[row+1]-y[row]-4)
+		var face := source.get_region(rect)
+		face.resize(40, 48, Image.INTERPOLATE_LANCZOS)
+		_portraits[key] = ImageTexture.create_from_image(face)
+	return _portraits[key]
+
+
+# Reuse the port's sixteen-pixel residents at the counter too. Distinguish
+# the keeper on the back row from the server on the near side of the bar.
+const ROOM_CAST := {
+	"ming": {
+		"cellarman":"street_scribe", "tavern_keeper":"street_broker", "server":"street_hostess", "sailor":"street_shipowner",
+		"innkeeper":"street_scribe", "guild_elder":"street_broker", "banker":"street_scribe",
+		"guard":"street_shipowner", "palace_attendant":"street_scribe", "monarch":"magistrate",
+		"shipwright":"street_wright", "harbormaster":"street_scribe", "outfitter":"street_broker"
+	},
+	"japan": {
+		"cellarman":"street_wright", "tavern_keeper":"sakai_shipwright", "server":"sakai_innkeeper", "sailor":"nagasaki_clerk",
+		"innkeeper":"sakai_innkeeper", "guild_elder":"sakai_shipwright", "banker":"nagasaki_clerk",
+		"guard":"nagasaki_clerk", "palace_attendant":"sakai_shipwright", "monarch":"magistrate",
+		"shipwright":"sakai_shipwright", "harbormaster":"nagasaki_clerk", "outfitter":"sakai_innkeeper"
+	},
+	"joseon": {
+		"cellarman":"street_scribe", "tavern_keeper":"street_gat", "server":"street_hostess", "sailor":"street_wright",
+		"shipwright":"street_wright", "innkeeper":"street_hostess", "guild_elder":"street_gat",
+		"harbormaster":"street_gat"
+	},
+	"ryukyu": {
+		"cellarman":"street_broker", "tavern_keeper":"street_shipowner", "server":"street_island", "sailor":"street_wright",
+		"shipwright":"street_wright", "innkeeper":"street_island", "guild_elder":"street_shipowner",
+		"harbormaster":"street_wright"
+	},
+}
+
+
 static func sprite_id(town: String, role: String) -> String:
-	return "local:" + town + ":" + role if not family(town).is_empty() else ""
+	if role == "market_master" and MARKET_HOSTS.has(town):
+		return MARKET_HOSTS[town][1]
+	var culture: String = family(town)
+	var cast: Dictionary = ROOM_CAST.get(culture,{})
+	if cast.has(role):
+		return cast[role]
+	return "local:" + town + ":" + role if not culture.is_empty() else ""
 
 
 static func sprite_sheet(id: String) -> Texture2D:

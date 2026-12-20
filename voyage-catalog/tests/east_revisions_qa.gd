@@ -124,10 +124,13 @@ func _run()->void:
 	var m=_at("ming",3,"000").east
 	var first:Array=m.BOOK.data.ming[3].before
 	var second:Array=m.BOOK.data.urano[3].before
-	assert(first.size()==8 and second.size()==8)
+	assert("泉州" in first[1][2] and "补船" in second[1][2])
 	for lines in [first,second]:
-		assert(lines[1][1]=="举" and "两深一浅" in lines[1][2])
-		assert(lines[4][0]=="阿澄" and "三道回针" in lines[4][2])
-	assert("靛青" in first[5][2] and "父亲" in second[5][2])
+		var intro: int = lines.find_custom(func(row):return row[0]=="约翰" and "我叫约翰·法雷尔" in row[2])
+		var lift: int = lines.find_custom(func(row):return row[0]=="洛克" and row[1]=="举")
+		assert(intro>=0 and intro<lift and lift+7==lines.size())
+		assert("两深一浅" in lines[lift][2])
+		assert(lines[lift+3][0]=="阿澄" and "三道回针" in lines[lift+3][2])
+	assert("靛青" in first[-3][2] and "父亲" in second[-3][2])
 	print("EAST_REVISIONS_OK 4 ledger, 6 harbour, 6 court, letter and lanterns")
 	quit()

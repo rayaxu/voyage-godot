@@ -103,22 +103,33 @@ func _run() -> void:
 			var t=b._map.get_viewport_transform()*b._map.get_global_transform()
 			var step:=0.0
 			var visible:=0
+			var pointed:=0
+			check(b._classic_chart(), "MD formation expected")
+			check(is_equal_approx(b._column_pitch(),1.0), "16 pixel columns")
 			for fleet_key in ["player_fleet","enemy_fleet"]:
 				for unit:Dictionary in b._state[fleet_key]:
 					if not b._draws_as_ship(unit):continue
 					var loc:Vector2i=unit.cell
 					if b._direct_commands and (absi(loc.x-b._view_center.x)>b.VIEW_RADIUS+1 or absi(loc.y-b._view_center.y)>b.VIEW_RADIUS+1):continue
-					var plate:Texture2D=b._ship_art(unit,b.FLAGSHIP)
-					var extent:float=maxf(1.0,b._hull_pitch(b._view_scale*t.get_scale().y,plate.get_width()))
+					# Classic hull sprites are 16px wide. The generic 32px
+					# models are not the plates drawn by this formation.
+					var extent:float=maxf(1.0,b._hull_pitch(b._view_scale*t.get_scale().y,16.0))
 					if step==0.0 or extent<step:step=extent
 					var center:Vector2=b._project_cell(loc,b._view_origin,b._view_scale)
 					var local:Vector2=(center-b._view_origin)/b._view_scale
-					var col:=roundi(local.x/0.8660254)
+					var col:=roundi(local.x)
 					check(Vector2i(col,roundi(local.y-0.5*(col&1)))==loc,"ship targeting")
+					if Rect2(Vector2.ZERO,b._map.size).has_point(center) and b._can_point_at(loc) and b.is_cursor_active():
+						var hover:=InputEventMouseMotion.new()
+						hover.position=center
+						b._chart_input(hover)
+						check(b._cursor_cell==loc,"hover on visible ship "+str(loc))
+						pointed+=1
 					visible+=1
+			check(pointed>0, "no active hover targets")
 			check(visible>0 and step==b._ship_pixel_step,"drawn plate sizes")
 			if n==3:check(is_equal_approx(step,_view._pixels._grid.x),"naval beam")
-			print("VISIBLE ",visible)
+			print("VISIBLE ",visible," HOVER ",pointed)
 			print("BATTLE ",b._map.size," origin ",t.origin," axis ",t.get_scale()," cell ",b._view_scale," pitch ",step," grid ",_view._pixels._grid)
 			await shoot("battle_%d"%n)
 		_view._close_negotiated_battle()

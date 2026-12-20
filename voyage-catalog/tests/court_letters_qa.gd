@@ -3,6 +3,11 @@ const Letters=Game.Letters
 const MING=Game.Court.MING
 const JAPAN=Game.Court.JAPAN
 
+func palace(g,port:int):
+	desk(g,port)
+	assert(g._court_issuer() == -1)
+	g.seville_slot=5
+
 func office(captain:String,day:int):
 	var g=Game.new()
 	g.start_east(captain)
@@ -10,7 +15,7 @@ func office(captain:String,day:int):
 	g.economy.trade_fame=1200
 	g.balance=50000
 	var n=g.country_id
-	desk(g,Game.Court.CAPITALS.find_key(n))
+	palace(g,Game.Court.CAPITALS.find_key(n))
 	g._announce_court_invitation(6)
 	assert(g.last_receipt==Letters.summons(n) and g.court.invitation==n)
 	assert("首都" not in g.last_receipt and "王宫" not in g.last_receipt)
@@ -48,12 +53,12 @@ func local_cargo(id:String,good:int):
 		await process_frame
 		g.seville_slot=0
 		assert(g.trade(good,true,count-1,0),"trade "+str([good,g.trading_port(),g.trade_limit(good,true,0)]))
-		desk(g,g.current_port_id())
+		palace(g,g.current_port_id())
 		assert(not g.act("court_complete") and g.merchant_stock(good)==count-1)
 		assert(g.act("court_register") and ("已有 %d 箱"%(count-1)) in g.last_receipt)
 		g.seville_slot=0
 		assert(g.trade(good,true,2,0))
-		desk(g,g.current_port_id())
+		palace(g,g.current_port_id())
 		g=resume(g)
 		assert(g.act("court_complete") and g.court.rank==1 and g.merchant_stock(good)==1)
 		assert(Letters.title(g.country_id) in g.last_receipt)
@@ -73,11 +78,11 @@ func diplomatic(id:String,other:int):
 		assert(g.court.begin_commission(n,n,g._court_fame(),0,0,false,{"envoy":kind,"adversary":other}))
 		assert(Letters.office(other) in Letters.briefing(g))
 		assert(("国书" if kind=="letter" else "条约") in Letters.journal(g))
-		desk(g,Game.Court.CAPITALS.find_key(other))
+		palace(g,Game.Court.CAPITALS.find_key(other))
 		assert(g.act("court_deliver") and Letters.office(n) in g.last_receipt and "王室" not in g.last_receipt)
 		assert(("国书" if kind=="letter" else "条约") in g.last_receipt)
 		g=resume(g)
-		desk(g,Game.Court.CAPITALS.find_key(n))
+		palace(g,Game.Court.CAPITALS.find_key(n))
 		assert(g.act("court_complete") and Letters.title(n) in g.last_receipt)
 	g.court.invitation=n
 	assert(g.court.begin_commission(n,n,{"piracy":5000},0,0,false,{"adversary":other}))

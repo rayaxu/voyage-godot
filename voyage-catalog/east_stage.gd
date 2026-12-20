@@ -25,6 +25,12 @@ const RED=Color("#9b3018")
 const SEAS=["channel","rain","sea","squall","chart_92","chart_50"]
 var scene:Dictionary
 var alternate_lines:=PackedInt32Array()
+# In either captain's account the demonstration begins when Rocco lifts the
+# lamp. Extra greetings before that cue never show the samples prematurely.
+var lamp_cue := -1
+
+func _sample_beat() -> int:
+	return index - lamp_cue + 1 if lamp_cue >= 0 else -1
 var stage:=Control.new()
 var text:=Label.new()
 var who:=Label.new()
@@ -60,6 +66,9 @@ var aside:=false
 func setup(data:Dictionary)->void:
 	scene=data.duplicate(true)
 	alternate_lines=PackedInt32Array(scene.get("alt_faces",[]))
+	lamp_cue = -1
+	if scene.get("room","") == "lantern" and scene.get("voyage_key","") in ["ming3","urano3"]:
+		lamp_cue = scene.lines.find_custom(func(line): return line[0]=="洛克" and line[1]=="举")
 
 func _label(line:Label,area:Rect2,pt:int,color:Color)->void:
 	line.position=area.position
@@ -448,6 +457,9 @@ func _direct()->void:
 		for key:String in ["浦野新八郎","阿澄"]:
 			var mark:=_mark(key)
 			actors[key]={"pos":mark,"seat":mark}
+	if index==entered and scene.get("voyage_key","")=="ming8" and place=="guild":
+		var guest:=_mark("李光缙")
+		actors["李光缙"]={"pos":guest,"seat":guest}
 	if index==entered and scene.get("voyage_key","")=="urano1":
 		var brother:=_mark("浦野新八郎")
 		actors["浦野新八郎"]={"pos":brother,"seat":brother}
@@ -481,7 +493,7 @@ func _direct()->void:
 	if cue=="返":aside=false
 	listener=last_speaker
 	if scene.get("voyage_key","")=="urano10" and place=="sunda_shipyard" and scene.get("approach",false) and index==3:listener="米拉姆"
-	if place=="lantern" and speaker=="阿澄" and index==4:listener="洛克"
+	if place=="lantern" and speaker=="阿澄" and _sample_beat()==4:listener="洛克"
 	if aside and listener=="阿澄":listener="浦野新八郎" if speaker=="伊内斯" else "伊内斯"
 	if listener.is_empty():
 		for key in actors:
@@ -515,8 +527,8 @@ func _direct()->void:
 				a.dest=Vector2(536,231 if index in [0,1,5,6,7,8] else 245)
 			if key=="李寓西" and index>=11:a.dest=Vector2(440,249 if key==speaker else 272)
 		if place=="lantern" and scene.get("voyage_key","") in ["ming3","urano3"]:
-			if key=="阿澄" and index in [4,5]:a.dest=Vector2(476,311)
-			if key=="洛克" and index in [4,5]:a.dest=Vector2(439,294)
+			if key=="阿澄" and _sample_beat() in [4,5]:a.dest=Vector2(476,311)
+			if key=="洛克" and _sample_beat() in [4,5]:a.dest=Vector2(439,294)
 		if scene.get("voyage_key","")=="urano10" and place=="sunda_shipyard" and not scene.get("approach",false):
 			if index>=12:
 				if key=="浦野新八郎":a.dest=Vector2(469,249)
@@ -677,7 +689,9 @@ func _arrival()->void:
 		visitor.duration=.87 if place=="rice_room" else 1.28
 		return
 	var walker:=speaker
-	if cue not in ["急","追","救"] and actors.has(listener):
+	if place=="lantern" and lamp_cue>=0 and actors.has(listener):
+		walker=listener
+	elif cue not in ["急","追","救"] and actors.has(listener):
 		if speaker in ["奉行","杨辛","米拉姆","阿里","约翰","伊内斯","椎名宗景","巴尔加斯","李美华","老水手","沈棠"] or (speaker=="周恪" and id=="ming0"):
 			walker=listener
 	if _bindery() and scene.get("bond_key","")=="urano_b11":
@@ -873,7 +887,7 @@ func _cast()->void:
 			p=base+((p-base)*.5).round()*2.0
 		if sprite:draw_texture_rect(sprite,Rect2(p-Vector2(16,32),Vector2(32,32)),false)
 	if place=="lantern":
-		if scene.get("voyage_key","") in ["ming3","urano3"]:Props.samples(self,actors,index)
+		if lamp_cue>=0:Props.samples(self,actors,_sample_beat())
 		_wick()
 	if scene.get("voyage_key","")=="urano10" and place=="sunda_shipyard" and index==13:
 		Props.loosen(self,actors,age)
@@ -949,9 +963,10 @@ func _lamp(delta:float)->void:
 	if not actors.has("洛克"):return
 	lift=move_toward(lift,1.0 if watch else 0.0,delta*1.8)
 	var h:=smoothstep(0.,1.,lift)
-	if index>=11 and scene.get("port",0)==99:h*=.65
-	if scene.get("voyage_key","") in ["ming3","urano3"] and index>=4:
-		var near:=smoothstep(0.,.5,age) if index==4 else 1.-smoothstep(0.,.5,age) if index==6 else float(index==5)
+	if lamp_cue<0 and index>=11 and scene.get("port",0)==99:h*=.65
+	var beat := _sample_beat()
+	if beat>=4:
+		var near:=smoothstep(0.,.5,age) if beat==4 else 1.-smoothstep(0.,.5,age) if beat==6 else float(beat==5)
 		h*=1.-.7*near
 	spark=actors["洛克"].pos.round()+Vector2(18,-14-round(23*h))
 	glass.set_shader_parameter("light_pos",spark-shade.position)

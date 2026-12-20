@@ -58,9 +58,10 @@ func _actor(who: String) -> Dictionary:
 		for officer: Dictionary in game.fleet_officers():
 			if officer.id == clerk:
 				return {"name": str(officer.name), "image": Faces.for_officer(officer)}
-	if who == "交易所老板" and is_instance_valid(host._interior):
-		var merchant: Texture2D = host._interior._fac_npc_portrait.texture
-		if Faces.is_portrait(merchant): return {"name": "交易所主人", "image": merchant}
+	if who == "交易所老板":
+		# A counter can have just displayed a crew member or a story speaker.
+		# A quote must always come from the merchant at the current port.
+		return {"name": "交易所主人", "image": Faces.for_person("交易所主人", game.captain_id, host._portrait_region())}
 	return {"name": who, "image": Faces.for_person(who, game.captain_id, host._portrait_region())}
 
 
@@ -130,6 +131,14 @@ static func _paint_columns(button: Button, article: String, values: Array, news:
 	button.draw_string(face,Vector2(16,y+roundf(size*0.38)),label,HORIZONTAL_ALIGNMENT_LEFT,right-16,size,colour)
 
 
+func _return_to_counter() -> void:
+	host._close_port_popup()
+	var panel: Control = host.md_ui.counter
+	if host.md_ui.enabled and is_instance_valid(panel) and panel.is_visible_in_tree():
+		# JP B from the goods list: 08, then 09 as the list reappears.
+		host.music.menu_opened(panel, 5)
+
+
 func goods() -> void:
 	if from_ledger:
 		host._close_port_popup()
@@ -188,7 +197,8 @@ func goods() -> void:
 		purse.custom_minimum_size.y = 38
 		host._label(body,"§ 交易所主人 §",16,Paper.INK).name = "QuoteSpeaker"
 		host._ledger_text(body,game.market_terms_text(),16).name = "QuoteTerms"
-	var cancel: Button = host._menu_button(body, "返回柜台", host._close_port_popup,32)
+	host._popup_back = _return_to_counter
+	var cancel: Button = host._menu_button(body, "返回柜台", host._back_from_port_popup,32)
 	cancel.grab_focus()
 	if host.md_ui.enabled:
 		Paper.choice(cancel)
@@ -540,7 +550,7 @@ func sale_ships() -> void:
 	var game = host.game
 	var body: VBoxContainer = _sheet("交易所 · 积货卖出", "MDMarketSaleShips", Vector2(456,0))
 	host._ledger_text(body, "您要卖哪些货物？", 18)
-	host._popup_back = host._close_port_popup
+	host._popup_back = _return_to_counter
 	var first: Button
 	var ships: Array = game.cargo_ships()
 	var can_sell: bool = game.sell_all_cargo_preview().total_boxes > 0
@@ -555,7 +565,7 @@ func sale_ships() -> void:
 		var button: Button = host._menu_button(list,name,_cargo.bind(index))
 		button.disabled = game.market_trade_blocked or game.ship_manifest(index).is_empty()
 		if not first and not button.disabled: first = button
-	var cancel: Button = host._menu_button(body,"返回柜台",host._close_port_popup)
+	var cancel: Button = host._menu_button(body,"返回柜台",host._back_from_port_popup)
 	(first if first else (bulk if can_sell else cancel)).grab_focus()
 
 

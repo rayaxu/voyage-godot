@@ -44,18 +44,23 @@ func conflict(captain: String,issuer: int,enemy: int,home: int):
 	var contract: String=r.Fronts.key(issuer,war)
 	desk(g,home)
 	g.court.rank=1
+	assert(g._court_issuer()==-1 and not g.act("court_register"))
+	g.seville_slot=5
 	assert(g._court_issuer()==issuer and g._court_open())
 	assert(g.act("court_diplomacy") and g.last_receipt.contains("日本") and g.last_receipt.contains("大明"))
+	g.seville_slot=6
 	assert(r.can_accept(g,contract))
 	assert(r.action(g,"war",contract)!="" and r.hostile(enemy))
 	assert(g.realm_port_blocked(other_home))
 	var fleet := "merchant/jp_1" if enemy == Japan else "merchant/ming_1"
 	assert(r.military_enemy(fleet) and r.victory(fleet)!="" and r.victory(fleet)=="")
+	g.seville_slot=5
 	g._set_piracy_fame(1100)
 	assert(g.act("court_privateer") and g.has_privateer_permit(issuer))
 	assert(not g.has_privateer_permit(6))
 	g.balance=100000
 	assert(g.act("court_permit") and g.has_tax_permit(issuer))
+	g.seville_slot=6
 	assert(r.action(g,"task","escort")!="")
 	g=resume(g)
 	assert(g.merchant_realm.state.contract.id==contract and g.fleet_flag()==issuer)

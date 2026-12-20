@@ -1,10 +1,10 @@
 # 大航海时代 II · 长风与断羽
 
-**Windows 64 位简中同人改版 · R32 海战测试版 · Godot 4.5.2 · GDScript**
+**Windows 64 位简中同人改版 · R33 测试版 · Godot 4.5.2 · GDScript**
 
-**[下载 Windows 64 位海战测试包 · R32](https://github.com/rayaxu/voyage-godot/releases/download/v1.0.1-rc.1/Voyage-R32-Win64.zip)**　[发布说明与校验值](https://github.com/rayaxu/voyage-godot/releases/tag/v1.0.1-rc.1)
+**[下载 Windows 64 位测试包 · R33](https://github.com/rayaxu/voyage-godot/releases/download/v1.0.1-rc.2/Voyage-R33-Win64.zip)**　[发布说明与校验值](https://github.com/rayaxu/voyage-godot/releases/tag/v1.0.1-rc.2)
 
-[接手开发](CONTRIBUTING.md) · [手柄操作](手柄操作.md) · [R32 更新与实测](voyage-catalog/PC更新与实测.md) · [个人非商业许可](LICENSE.md) · [素材来源](docs/RIGHTS.md)
+[接手开发](CONTRIBUTING.md) · [手柄操作](手柄操作.md) · [R33 更新与实测](voyage-catalog/PC更新与实测.md) · [个人非商业许可](LICENSE.md) · [素材来源](docs/RIGHTS.md)
 
 泉州的李光缙替人掌了六年舵，终于有了自己的长风号。博多的浦野新八郎典当父亲的铠甲，和妹妹阿澄各出七贯，买下了片羽丸。两船在福州海口相遇时，李光缙要拦船查验赈粮，新八郎要护住舱里的十七个人。**换一位船长，同一场海战就有了另一道命令。**
 
@@ -12,15 +12,22 @@
 
 **仅限个人非商业使用。** 你可以在[许可范围](LICENSE.md)内改代码、自己编译和游玩。请勿商用。站外分享含受许可内容的改版或整包，即使免费也需另行取得授权。原作、其他 MOD 和第三方资源的权利[分别说明](docs/RIGHTS.md)。
 
+## R33 东亚港口与柜台
+
+- 应天北面的皇宫、堺港北面的奉行所各有独立入口，找王冠招牌。办证、领差、交差进这里，商会委托仍在公会。
+- 应天和长崎增设银行，泉州和堺原有银行照常营业。柜台可以直接用手柄存取和借还。
+- 修复芥浦酒馆退出、船厂改造跳菜单、福州交易所头像和新增港口的无门房屋。补上长崎相识的经过，调整发现港口和取消时的声音。
+- 包含 R32 的海战修正。需要回退时可以单独下载 [R32](https://github.com/rayaxu/voyage-godot/releases/tag/v1.0.1-rc.1)，请保留升级前的手记。
+
 ## R32 海战测试版
 
 - 按 L1/R1、LB/RB 或 Tab 切换舰船。普通战先操作僚舰，旗舰完成行动后，未受令的战斗舰自动支援。
 - 在海图上选攻击目标。相邻敌舰默认接舷，肩键或 Tab 可切换同一目标的其他可用攻击。普通战可以逐格规划折线航路，取消时回退一格。
 - 逐舰播放航行、开炮和战损。东亚剧情战保留自有僚舰和剧情友军，运输船按指定路线驶离。
 
-本版供继续测试。[上一版 R31](https://github.com/rayaxu/voyage-godot/releases/tag/v1.0.0) 仍可单独下载。
+[早期版本 R31](https://github.com/rayaxu/voyage-godot/releases/tag/v1.0.0) 仍可单独下载。
 
-## R32 能玩到什么
+## R33 能玩到什么
 
 | 内容 | 这一版的玩法 |
 | --- | --- |
@@ -33,7 +40,7 @@
 
 ## 第一次运行
 
-**想直接玩**　下载 `Voyage-R32-Win64.zip`，完整解压后双击 `Voyage.exe`。请保留同目录下的 `Voyage.pck`，无需安装 Godot。GitHub 自动生成的 `Source code` 压缩包供开发使用。
+**想直接玩**　下载 `Voyage-R33-Win64.zip`，完整解压后双击 `Voyage.exe`。请保留同目录下的 `Voyage.pck`，无需安装 Godot。GitHub 自动生成的 `Source code` 压缩包供开发使用。
 
 **想自己改**　可以直接从[项目仓库](https://github.com/rayaxu/voyage-godot)克隆源码。
 
@@ -43,7 +50,7 @@
 
 本次发布面向 Windows。项目里的 Android 预设是早期记录。宣传片中剪入的同人 OP《乘风》尚未内置。
 
-**存档提醒**　R32 沿用本项目此前 PC 版的存档目录 `%APPDATA%\Godot\app_userdata\大航海时代 II`。编辑器运行和正式版可能共用该目录，新游戏会更新自动档。跑测试前请先[隔离存档](CONTRIBUTING.md#本地验证)。
+**存档提醒**　R33 沿用本项目此前 PC 版的存档目录 `%APPDATA%\Godot\app_userdata\大航海时代 II`。编辑器运行和正式版可能共用该目录，新游戏会更新自动档。跑测试前请先[隔离存档](CONTRIBUTING.md#本地验证)。
 
 ## 从哪里开始改
 

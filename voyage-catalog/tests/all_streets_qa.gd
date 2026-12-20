@@ -70,11 +70,22 @@ func inspect_signs(ui, id: String) -> void:
 	var entrances := {}
 	var pins := {}
 	var threshold := -1
+	var facades: Dictionary = PortUIBridge.town_style(id).get("facades", {})
+	var covered := {}
+	for b in ui.buildings:
+		if facades.is_empty(): break
+		var rect: Array = facades[str(b.rom_slot)]
+		for y in range(rect[1], rect[1] + rect[3]):
+			for x in range(rect[0], rect[0] + rect[2]):
+				covered[y * 32 + x] = true
 	for b in ui.buildings:
 		entrances[b.door_cell] = true
 		if b.rom_slot == 3: threshold = tiles[32 * b.door_cell.y + b.door_cell.x]
 	for i in tiles.size():
 		var xy := Vector2i(i % 32, i >> 5)
+		# A facade without any door tile cannot be found by scanning thresholds.
+		if not facades.is_empty() and tiles[i] >= 0x50:
+			check(covered.has(i), id + " orphan facade " + str(xy))
 		if tiles[i] > 0 and tiles[i] < 16:
 			check(not pins.has(int(tiles[i])), id + " duplicate sign " + str(xy))
 			pins[int(tiles[i])] = xy
@@ -129,7 +140,7 @@ func run():
 		if id%5==0:await process_frame
 	check(wandering>0,"no active pedestrians")
 	print("PEDESTRIAN_RNG maps ",maps," moved ",wandering)
-	check(maps==147 and walked==985 and sign_checks==983,"coverage")
+	check(maps==147 and walked==989 and sign_checks==987,"coverage")
 	print("STREET_SIGNS ",sign_checks)
 	print("STREET_ROUTES maps ",maps," doors ",walked," faults ",faults)
 	quit(1 if faults else 0)

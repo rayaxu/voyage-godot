@@ -69,9 +69,10 @@ func run() -> void:
 func test_royal_and_investment(state: State) -> void:
 	var politics := state.relations.duplicate(true)
 	state.port_id = 98
-	var sakai := Router.try_enter(state, 98, 6, 1)
-	check(sakai.ok and state.facility_visit.context.get("palace_denied") == "japan_warrant"
-		and not sakai.session.request_nationality().ok, "Japanese court refuses during the warrant without closing its guild")
+	var sakai := Router.try_enter(state, 98, 5, 1)
+	check(not sakai.ok and sakai.code == "japan_warrant", "Japanese court refuses during the warrant")
+	var guild := Router.try_enter(state, 98, 6, 1)
+	check(guild.ok and not guild.session.request_nationality().ok, "Japanese guild stays open but cannot issue papers")
 	state.facility_visit = null
 	state.port_id = 1
 	state.cash = 250000
@@ -86,8 +87,8 @@ func test_royal_and_investment(state: State) -> void:
 			"cancelled naturalization writes no allegiance")
 	state.facility_visit = null
 	state.port_id = 136
-	var asian_office := Router.try_enter(state, 136, 6, 1)
-	if check(asian_office.ok, "Ming court can be reached from its real guild counter"):
+	var asian_office := Router.try_enter(state, 136, 5, 1)
+	if check(asian_office.ok, "Ming court has its own gate"):
 		var desk: Palace = asian_office.session
 		var copy := State.new()
 		check(copy.from_dict(state.to_dict()), "Ming palace visit survives a world snapshot")

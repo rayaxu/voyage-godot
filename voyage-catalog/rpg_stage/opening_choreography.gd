@@ -181,6 +181,8 @@ static func room_npcs(room_id: String, port_id := "lisbon") -> Array:
 				role = "house_steward"
 			elif room_id == "tavern" and npc.id == "host":
 				role = "tavern_keeper"
+			elif room_id == "tavern" and npc.id == "bartender" and PortPeople.ROOM_CAST.has(PortPeople.family(port_id)):
+				role = "cellarman"
 			var local := PortPeople.sprite_id(port_id, role)
 			if not local.is_empty():
 				npc["sprite_id"] = local

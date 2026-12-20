@@ -129,7 +129,8 @@ func blocking(id:String)->void:
 								if peer!=key:assert(p.distance_to(panel.actors[peer].pos)>=32,"overlap "+panel.place)
 						if panel.place=="lantern":
 							assert(panel.water.boats.is_empty())
-							assert(panel.lift==(0.0 if panel.index==0 else 1.0))
+							assert(panel.lamp_cue>=0)
+							assert(panel.lift==(0.0 if panel.index<panel.lamp_cue else 1.0))
 						if panel.place=="tavern" and s.has("bond_index") and s.step in [6,8]:
 							assert(not panel.actors.has("李光缙"))
 					count+=1

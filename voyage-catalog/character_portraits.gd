@@ -42,7 +42,7 @@ const NPC_IDENTITIES := {
 	"旅馆老板": "innkeeper", "旅馆主人": "innkeeper", "旅馆老板娘": "innkeeper_woman",
 	"神父": "priest", "司祭": "priest", "费利佩司祭": "felipe", "僧侣": "monk", "方丈": "monk",
 	"占卜师": "fortune_teller", "守杖人": "staff_keeper", "清真寺司事": "mosque_keeper",
-	"王宫卫兵": "guard", "卫兵": "guard", "王宫侍从": "palace_attendant", "侍从": "palace_attendant",
+	"宫门侍卫": "guard", "奉行所与力": "guard", "王宫卫兵": "guard", "卫兵": "guard", "王宫侍从": "palace_attendant", "侍从": "palace_attendant",
 	"埃泽基尔司令": "ezekiel", "埃泽基尔": "ezekiel", "捕缚队队长": "guard_captain",
 	"葡萄牙国王": "king_portugal", "曼努埃尔国王": "king_portugal",
 	"君主": "monarch", "他国君主": "foreign_monarch", "国王": "monarch",
@@ -176,6 +176,9 @@ static func for_facility(facility_key: String, region := "") -> Texture2D:
 
 
 static func facility_host_name(facility_key: String, region := "") -> String:
+	if facility_key == "palace":
+		if region == "sakai": return "奉行所与力"
+		if region == "port_136": return "宫门侍卫"
 	if facility_key == "church" and region in ["istanbul", "basra"]:
 		return "清真寺司事"
 	return FACILITY_HOSTS.get(facility_key, "")
@@ -184,11 +187,11 @@ static func facility_host_name(facility_key: String, region := "") -> String:
 static func is_portrait(texture: Texture2D) -> bool:
 	if texture == null: return false
 	if texture.get_size() == Vector2(SIZE): return true
-	# Eastern captains and these companions use square close-ups.
-	return texture.get_size() == Vector2(72,72) and texture.resource_path in [
-		"res://art/captains/ming.png", "res://art/captains/urano.png",
-		"res://art/portraits_npc/resident_02.png", "res://art/portraits_npc/resident_03.png",
-		"res://art/portraits_npc/resident_04.png"]
+	# The Eastern captains and resident portraits use square close-ups.
+	if texture.get_size() != Vector2(72,72): return false
+	var path := texture.resource_path
+	return path in ["res://art/captains/ming.png", "res://art/captains/urano.png"] \
+		or path.match("res://art/portraits_npc/resident_??.png")
 
 
 static func _npc_art(identity: String, region: String) -> Texture2D:

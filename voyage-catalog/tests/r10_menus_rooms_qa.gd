@@ -305,10 +305,14 @@ func _test_system(game: Game) -> void:
 	await _press_named(system, "CommandSpeedTile")
 	_check(Engine.time_scale == 2.0, "P0-05 System applies 2× speed immediately")
 	await _press_named(system, "CommandSpeedTile")
-	var crt := _view.crt
-	await _press_named(system, "CommandDisplayTile")
-	_check(_view.crt != crt, "P0-05 System toggles CRT mode")
-	await _press_named(system, "CommandDisplayTile")
+	var display_modes := ["crt", "4x", "native", "scan"]
+	var current := display_modes.find(_view.display_style)
+	_check(current >= 0, "P0-05 System starts in a supported display mode")
+	for step in range(1, display_modes.size() + 1):
+		var expected: String = display_modes[(current + step) % display_modes.size()]
+		await _press_named(system, "CommandDisplayTile")
+		_check(_view.display_style == expected and _view.crt == (expected == "crt"),
+			"P0-05 System cycles to " + expected)
 	var dpad := _view.show_dpad
 	await _press_named(system, "CommandDpadTile")
 	_check(_view.show_dpad != dpad and _view.port_ui.show_dpad == _view.show_dpad, "P0-05 System changes the D-pad preference")

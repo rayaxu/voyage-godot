@@ -44,7 +44,10 @@ func _run() -> void:
 	game = _load(_save(game))
 	assert(game.act("to_street"))
 	game.location = "port_136"
-	assert(game.act("door_6") and game.east.ready(game))
+	# The guild no longer doubles as Yingtian's palace.
+	assert(game.act("door_6") and not game.east.ready(game))
+	assert(game.act("to_street") and _member(game).role_id == "vice")
+	assert(game.act("door_5") and game.east.ready(game))
 	var farewell := _save(game)
 	assert(game.east.finish(game, 0))
 	assert(game.east.step == 5 and _member(game).is_empty())

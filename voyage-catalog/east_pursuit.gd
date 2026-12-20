@@ -5,7 +5,7 @@ const PASSAGES := {6: "wake", 7: "bounty", 9: "witness"}
 const BITS := {"wake": 1, "bounty": 2, "witness": 4}
 const PLANS := {
 	"wake": {"title":"断羽 · 尾灯","brief":"博多派来的两条快船追上了片羽丸。趁天还黑，把他们甩在身后。",
-		"manifest":"追牒第一道 · 堺奉行署","goal":"旗舰抵达西缘后撤出，或击退两艘追船。","limit":12,
+		"manifest":"追牒第一道 · 堺奉行所","goal":"旗舰抵达西缘后撤出，或击退两艘追船。","limit":12,
 		"player":[11,15],"hostiles":[["博多巡船",[15,14],46,38,10],["船行快艇",[13,19],37,32,8]],"transports":[]},
 	"bounty": {"title":"西行客 · 买命钱","brief":"拦路船认得片羽丸的船印。带头的船主手里有一纸从堺辗转寄来的赏格。",
 		"manifest":"辨认船头挂着铜锣的雇船","goal":"十六回合内迫使领头的铜锣船停航，僚船便会散去。","limit":16,

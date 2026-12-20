@@ -39,13 +39,33 @@ func _run() -> void:
 		var actor := _view.md_ui.market_order._actor("交易所老板")
 		_check(game.current_port_id() == 130+i and People.family(town) != "", Names[i] + " town resolved")
 		_check(label.begins_with("交易所") and _view._interior._fac_npc_portrait.texture == face and actor.image == face and face != native, Names[i] + " header and trading portrait")
-		_check(scene._actors.has("trader") and scene._actors.trader.sprite_id == "local:" + town + ":market_master"
+		_check(scene._actors.has("trader") and scene._actors.trader.sprite_id == People.sprite_id(town,"market_master")
 			and scene._actors.trader.sprite.texture != null, Names[i] + " indoor trader sprite")
 		for slot in range(1,12):
 			var setup := Choreography.facility_setup(slot, town)
 			for npc: Dictionary in setup.npc_spots:
-				_check(Bank.has_actor(npc.sprite_id) and (npc.sprite_id.begins_with("local:") or npc.sprite_id == "abbot"),
+				var cast: Dictionary = People.ROOM_CAST.get(People.family(town),{})
+				var regional: bool = npc.sprite_id in cast.values() or npc.sprite_id.begins_with("local:"+town+":")
+				_check(Bank.has_actor(npc.sprite_id) and (regional or npc.sprite_id == "abbot"),
 					Names[i] + " slot %d actor %s" % [slot,npc.id])
+	var faces := {}
+	for town in ["port_136", "sakai"]:
+		for role in ["银行职员", "造船厂老板", "港务官", "旅馆老板", "方丈", "宫门侍卫" if town == "port_136" else "奉行所与力"]:
+			var local := Faces.for_person(role, "ming", town)
+			_check(local != null and local.get_size() == Vector2(40,48), town + " " + role)
+			_check(not faces.has(local) or role == "方丈", town + " distinct face " + role)
+			faces[local] = role
+	for town: String in People.MARKET_HOSTS:
+		var choice: Array = People.MARKET_HOSTS[town]
+		var face := load("res://art/portraits_npc/resident_%02d.png" % choice[0])
+		for who in ["交易所老板", "交易所掌柜", "交易所主人"]:
+			_check(Faces.for_person(who, "ming", town) == face, town + " real local market portrait " + who)
+		_check(Bank.has_actor(choice[1]), town + " regional market actor")
+	_check(Faces.for_person("交易所主人", "ming", "port_130") == preload("res://art/portraits_npc/resident_17.png")
+		and People.sprite_id("port_130", "market_master") == "street_broker", "Fuzhou broker")
+	_check(Faces.for_person("交易所主人", "ming", "port_135") == preload("res://art/portraits_npc/resident_16.png")
+		and People.sprite_id("port_135", "market_master") == "street_scribe", "Ningbo clerk")
+	_check(Faces.for_person("交易所主人", "ming", "lisbon") == native, "Lisbon keeps its own host")
 	for town in ["port_94", "port_95", "nagasaki", "port_135", "port_138", "port_139"]:
 		var game := _fixture(town + "_room")
 		game.seville_slot = 10

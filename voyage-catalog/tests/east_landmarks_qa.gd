@@ -15,7 +15,7 @@ func _run()->void:
 	g._departed=true
 	g.east.step=8
 	g.east.choices="0".repeat(8)
-	for spec in [[131,2],[135,6],[136,6],[122,4],[122,2]]:
+	for spec in [[131,2],[135,6],[136,6],[136,5],[136,8],[98,5],[98,6],[99,8],[94,8],[122,4],[122,2]]:
 		g.location=str(Game.TOWN_IDS.find_key(spec[0]))
 		active=str(spec[0])+"_"+str(spec[1])
 		var step:Vector2i=g.facility_steps()[spec[1]]

@@ -904,23 +904,42 @@ func play_remaining(id:String,limit:int,expected_fights:int)->bool:
 	if host.music.current!="ending" or (gpu and not host.music.stream):return failure("ending music")
 	var reel=host._epilogue
 	if not live_route:reel.set_process(false)
-	for frame in 6482:
+	# The end roll is timed in seconds. Render FPS can differ from 60,
+	# and the game deliberately pauses it in an unfocused window.
+	var marks := [540,2700,3720,5280,6180]
+	var start_roll := Time.get_ticks_msec()
+	var assisted := 0
+	var ticks := 0
+	while host.page!="title":
+		if not is_instance_valid(reel):return failure("credits vanished")
+		if Time.get_ticks_msec()-start_roll>190000:return failure("credits timed out")
+		if live_route:
+			var previous:float=reel.seconds
+			await process_frame
+			if host.page=="title":break
+			if not is_instance_valid(reel):return failure("missing live reel")
+			if not reel.get_window().has_focus() and reel.seconds==previous:
+				reel.advance(reel.get_process_delta_time())
+				assisted+=1
+		else:
+			reel.advance(1.0/60.0)
+			ticks+=1
+			if ticks%60==0:await process_frame
 		if host.page=="title":break
-		if live_route:await process_frame
-		else:reel.advance(1.0/60.0)
-		if frame%60==0:
-			if not live_route:await process_frame
-			if frame in [540,2700,3720,5280,6180]:
-				if not reel.picture.texture or not reel.picture.is_visible_in_tree():return failure("missing image")
-				if frame==540:
-					var expected:="牙买加自由船坞" if id=="urano" else ("领命巡海" if g.east.choices[12]=="0" else "辞官归商")
-					assert(expected in reel.caption.text)
-					if id=="ming":assert(("寓西入幕相随" if g.east.choices[12]=="0" else "寓西坐镇总号") in reel.caption.text)
-				if frame==2700:assert(("哈瓦那" if id=="urano" else "东湾船夫") in reel.caption.text)
-				if frame==3720:
-					assert(reel.portrait.visible and not reel.closing.is_empty())
-					assert(host.get_viewport_rect().encloses(reel.portrait.get_global_rect()))
-				await snap("ending_"+str(frame))
+		if marks.is_empty() or reel.seconds*60.0 < int(marks[0]):continue
+		var frame:int=marks.pop_front()
+		print("ROLL_MARK ",id," ",frame," at ",reel.seconds," assisted ",assisted)
+		if not reel.picture.texture or not reel.picture.is_visible_in_tree():return failure("missing image")
+		if frame==540:
+			var expected:="牙买加自由船坞" if id=="urano" else ("领命巡海" if g.east.choices[12]=="0" else "辞官归商")
+			assert(expected in reel.caption.text)
+			if id=="ming":assert(("寓西入幕相随" if g.east.choices[12]=="0" else "寓西坐镇总号") in reel.caption.text)
+		if frame==2700:assert(("哈瓦那" if id=="urano" else "东湾船夫") in reel.caption.text)
+		if frame==3720:
+			assert(reel.portrait.visible and not reel.closing.is_empty())
+			assert(host.get_viewport_rect().encloses(reel.portrait.get_global_rect()))
+		await snap("ending_"+str(frame))
+	if not marks.is_empty():return failure("credits cut short "+str(marks))
 	await settle(3)
 	record.store_line("Credits "+str(host.page))
 	record.close()

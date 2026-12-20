@@ -1771,6 +1771,15 @@ func _show_facility() -> void:
 	var greeting := _proprietor_greeting(slot, facility, host)
 	var npc := str(greeting.speaker)
 	var icon: String = FACILITY_ICONS.get(slot, "icon_pier")
+	if slot == 5 and game._court_issuer() >= Opening.Court.MING:
+		npc = host
+		greeting.speaker = host
+		if game.diplomacy.requested_asylum >= 0 or not game._court_can_enter(game._court_issuer()):
+			greeting.text = game._court_status()
+		elif region == "sakai":
+			greeting.text = "奉行大人正在堂上。递状、请领免税证或私掠证，都请先行谒见。"
+		else:
+			greeting.text = "有帖的请上殿。领差、请领免税证或私掠证，先行谒见。"
 	if slot==10 and game.eastern_temple():
 		npc="方丈"
 		greeting.speaker = npc
@@ -3222,6 +3231,9 @@ func _cancel_gameplay_modal(forfeit_gamble := false) -> bool:
 
 
 func _back_from_port_popup() -> void:
+	if is_instance_valid(_port_popup) and _port_popup.name == &"SightingReport":
+		_acknowledge_sighting()
+		return
 	if is_instance_valid(_port_popup) and (md_ui.enabled or _port_popup == _command_overlay):
 		music.menu_chime("ui_cancel")
 	if _popup_back.is_valid():
@@ -3254,7 +3266,7 @@ func _input(event: InputEvent) -> void:
 	if is_instance_valid(_east_page) and _east_page.is_inside_tree():return
 	if is_instance_valid(_port_popup) and _port_popup.name==&"SightingReport" and event is InputEventKey:
 		if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_ESCAPE,KEY_B]:
-			_close_port_popup()
+			_acknowledge_sighting()
 		get_viewport().set_input_as_handled()
 		return
 	if page not in ["play", "select"]:
@@ -5641,7 +5653,7 @@ func _report_sea_sightings(found: Array[Dictionary]) -> void:
 	if not _has_gameplay_modal():
 		var pad:=get_node_or_null("VoyageGamepad")
 		if pad!=null:pad.release_report_input()
-		music.play_sfx("sea_event")
+		# A routine discovery does not dispatch the danger/illness alarm.
 		var message := "提督，发现了%s！" % "、".join(names)
 		if gain > 0: message += "冒险声望提高了 %d 点。" % gain
 		if md_ui.enabled:
@@ -5650,10 +5662,19 @@ func _report_sea_sightings(found: Array[Dictionary]) -> void:
 			var body := _open_ledger("瞭望员", "SightingReport", Vector2(400, 0))
 			sea.dialogue_paused=true
 			_ledger_text(body, message, 18)
-			_menu_button(body, "继续", _close_port_popup).grab_focus()
+			_menu_button(body, "继续", _acknowledge_sighting).grab_focus()
 	else:
 		_queue_sightings(found)
 	_autosave()
+
+
+# Both B and C acknowledge a JP lookout message with 07. Clicking the
+# classic Continue arrow already plays 07 via SeaReport.advance.
+func _acknowledge_sighting() -> void:
+	if not is_instance_valid(_port_popup) or _port_popup.name != &"SightingReport":
+		return
+	music.menu_chime("ui_confirm")
+	_close_port_popup()
 
 
 func _queue_sightings(found: Array[Dictionary]) -> void:
@@ -6557,6 +6578,7 @@ func _battle_command(id: String, chart, settle: String) -> void:
 func _apply_action(id: String, prize_name: String, inn_hour: int, donation: int, chart = null) -> void:
 	var ship_position := sea.ship_state() if is_instance_valid(sea) else {}
 	var before := game.location
+	var cash_before := game.balance
 	var before_slot := _facility_slot()
 	var before_pier := game.regional_id
 	street_cell = _current_street_cell()
@@ -6644,10 +6666,35 @@ func _apply_action(id: String, prize_name: String, inn_hour: int, donation: int,
 	# Keep the actual reply in the dialogue window until the next action.
 	if (id.begins_with("court_") or id=="worship_donate") and md_ui.enabled and not notice.is_empty() and is_instance_valid(_interior) and _interior.view_mode==Interior.Mode.FACILITY:
 		_show_counter_reply(id, notice)
+	if md_ui.enabled and before_slot == 1 and game._at_tavern_counter() and is_instance_valid(_interior):
+		_tavern_reply(id, cash_before)
 	if md_ui.enabled and game._at_collector() and is_instance_valid(_interior):
 		if id == "sign_collector" or id.begins_with("report_"):
 			var response := "已签订独家报告契约。请说说您旅途中的发现。" if id == "sign_collector" and notice.is_empty() else notice
 			_interior.set_facility_speaker("收藏家", response, null)
+
+
+# The full ledger (including its notice strip) is hidden behind the MD menu.
+# Always acknowledge a round in the dialogue that players can actually see.
+func _tavern_reply(id: String, cash_before: int) -> void:
+	var waitress := id.begins_with("host_") and id != "host_leave"
+	var reply := notice
+	if id == "host_visit" and reply.is_empty() and cash_before > game.balance:
+		reply = "多谢您请的酒。来，说说海上的见闻吧。"
+	elif id == "tavern_drinks" or (id.begins_with("tavern_quantity_") and game._tavern_service == "drinks"):
+		reply = "每瓶 %d 枚金币。您要请大伙儿喝几瓶？" % Opening.TAVERN_BOTTLE_PRICE
+	elif not (waitress or id.begins_with("tavern_") or id.begins_with("dismiss_sailor")):
+		return
+	if not reply.is_empty():
+		if waitress:
+			var who := str(game.local_host().get("name","女招待"))
+			_interior.set_facility_speaker(who, reply, Portraits.for_person(who, game.captain_id, _portrait_region()))
+		else:
+			_interior.set_facility_quote(reply)
+	if cash_before != game.balance:
+		md_ui.receipt_funds(cash_before)
+	elif game._tavern_service == "drinks":
+		md_ui.receipt_funds(-1, 1, true, Opening.TAVERN_BOTTLE_PRICE * game._tavern_quantity)
 
 
 func _show_counter_reply(action: String, text: String) -> void:

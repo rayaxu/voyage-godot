@@ -55,6 +55,11 @@ func compare(path:String,a:Variant,b:Variant)->void:
 # independently. Do not accept arbitrary changes to the seed or the offers.
 func _with_oath_fields(saved:Dictionary,game)->Dictionary:
 	var expected:=saved.duplicate(true)
+	# Pre-R31 files lack the hex battle serial. Only Joao's Massawa waves
+	# are recoverable. Derive it from the input, never the restored game.
+	if not expected.has("battle_sequence"):
+		expected.battle_sequence=float(saved.get("massawa",{}).get("battles",0)) if saved.captain_id=="joao" else 0.0
+		compatible+=1
 	# Before the oath screens, a pending petition had only one possible prompt.
 	if expected.has("diplomacy") and not expected.diplomacy.has("asylum_stage"):
 		expected.diplomacy.asylum_stage=0.0 if expected.diplomacy.requested_asylum==-1 else 1.0
@@ -68,7 +73,7 @@ func _with_oath_fields(saved:Dictionary,game)->Dictionary:
 			# of the runtime display logic. The old trial boats were renamed.
 			var vessel := str(saved.get("fleet_yard_fittings", {}).get("flagship", {}).get("name", "片羽丸"))
 			if vessel.is_empty() or not saved.get("ship", false): vessel = "片羽丸"
-			news.push_front("第 %d 日　堺奉行署削去船籍。%s撤下日本旗，从今只凭船上的人照应彼此。"%[int(saved.merchant_board.day)+1, vessel])
+			news.push_front("第 %d 日　堺奉行所削去船籍。%s撤下日本旗，从今只凭船上的人照应彼此。"%[int(saved.merchant_board.day)+1, vessel])
 			if news.size()>10:news.pop_back()
 			check(game.stateless() and game.japan_warrant(),"lost Japanese warrant")
 	return expected

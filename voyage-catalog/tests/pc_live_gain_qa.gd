@@ -3,7 +3,9 @@ extends SceneTree
 ## Run with --audio-driver Dummy and a display. Headless disables the players.
 
 const Music := preload("res://voyage_music.gd")
-const IDS := ["shore_camp", "land", "inn_sleep", "cannon", "ui_confirm"]
+const IDS := ["shore_camp", "land", "inn_sleep", "cannon", "ui_confirm", "ui_cursor", "ui_cancel"]
+# Relative PCM peaks of MD menu SFX 07/08/09 from the reference capture.
+const PEAKS := {"ui_confirm": 2513.0, "ui_cancel": 1773.0, "ui_cursor": 3655.0}
 var failures := 0
 
 func _initialize() -> void:
@@ -32,7 +34,9 @@ func _run() -> void:
 	for id: String in IDS:
 		for slider in [80, 100]:
 			music.set_levels(100, slider)
-			var attenuation := -8.0 if id == "ui_confirm" else (linear_to_db(0.5) if id in ["shore_camp", "land", "inn_sleep"] else 0.0)
+			var attenuation := linear_to_db(0.5) if id in ["shore_camp", "land", "inn_sleep"] else 0.0
+			if PEAKS.has(id):
+				attenuation = -8.0 + linear_to_db(float(PEAKS[id]) / PEAKS.ui_cursor)
 			var expected := -7.0 + linear_to_db(slider / 100.0) + attenuation
 			cap.clear_buffer()
 			var duration := music.play_inn_sleep_jingle() if id=="inn_sleep" else music.play_sfx(id)

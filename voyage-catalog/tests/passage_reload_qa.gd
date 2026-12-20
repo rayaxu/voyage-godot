@@ -24,10 +24,24 @@ func trace(frames:int,probe:=false)->Array:
 
 func verify(file:String)->void:
 	label=file.get_file()
-	if not label.begins_with("sea_"):return
 	if stop_test and not label.begins_with("sea_0004_"):return
-	biggest=maxi(biggest,FileAccess.get_file_as_bytes(file).size())
+	var normal := label.begins_with("sea_")
+	if not normal and "--incidents" not in OS.get_cmdline_user_args():return
 	var record=JSON.parse_string(FileAccess.get_file_as_string(file))
+	if not record is Dictionary or not record.get("sea") is Dictionary:
+		check(false,"invalid capture")
+		return
+	if not normal and record.sea.is_empty():return
+	biggest=maxi(biggest,FileAccess.get_file_as_bytes(file).size())
+	# Fight saves can retain a prior under_way flag. The encounter freezes
+	# the helm until combat is over. Never simulate movement through it.
+	if not normal and ("fight_" in label or "regular_" in label):
+		var fault:String=await replay_encounter(record)
+		check(fault.is_empty(),fault)
+		if fault.is_empty():full_checks+=1
+		checked+=1
+		afloat+=1
+		return
 	if not (record is Dictionary and record.has("sea") and record.sea.get("under_way",false)):
 		check(false,"missing order")
 		return
@@ -56,6 +70,9 @@ func verify(file:String)->void:
 		if host.game.captain_id=="catalina" and label.begins_with("sea_0000_3_") and host.game._bank_elapsed_days==1:
 			check(host.game.campaign.scene=="briefing" and host.game.campaign.page==0,"briefing")
 			print("FIRST_BRIEFING ",host.game.campaign.scene," page ",host.game.campaign.page," tick ",host.game.seville_tick)
+		checked+=1
+		full_checks+=1
+		afloat+=1
 		print("PROMPT_REPLAY ",label," frames ",lead.size()," matched ",lead==replay)
 		await process_frame
 		return
@@ -92,3 +109,76 @@ func verify(file:String)->void:
 	afloat+=1
 	await process_frame
 	await process_frame
+
+
+# Exercise a loaded battle through the input path, including the first
+# choice in Otto’s duel. Reload the result of the command a second time.
+func settle(frames:=5) -> void:
+	for i in frames: await process_frame
+func pad(button:JoyButton) -> void:
+	for down in [true,false]:
+		var ev:=InputEventJoypadButton.new()
+		ev.device=42
+		ev.pressed=down
+		ev.button_index=button
+		root.push_input(ev,true)
+	await settle(3)
+func choose(button) -> bool:
+	if not is_instance_valid(button) or not button.is_visible_in_tree() or button.disabled:return false
+	button.grab_focus()
+	await settle(1)
+	if root.gui_get_focus_owner()!=button:return false
+	await pad(JOY_BUTTON_B)
+	return true
+func replay_encounter(data:Dictionary) -> String:
+	if not host.slots.write("manual",data.game,data.sea):return "write failed"
+	var last=host.game
+	host._load_slot("manual")
+	await settle()
+	var g=host.game
+	if last==g or g.captain_id!=data.game.captain_id:return "restore failed"
+	if not is_instance_valid(host.sea) or not host.sea.dialogue_paused:return "unpaused"
+	var chart=host.md_ui.battle
+	if not is_instance_valid(chart) or not chart.is_visible_in_tree():return "missing chart"
+	var model=chart._battle
+	var before=model.save_state().duplicate(true)
+	var xy=host.sea.ship_position()
+	var time=g.seville_tick
+	if chart.is_cursor_active():await pad(JOY_BUTTON_A)
+	if not await choose(chart._command_tabs.get_node("InformationTab")):return "inspect unavailable"
+	if not is_instance_valid(chart._inspection):return "inspection"
+	await pad(JOY_BUTTON_RIGHT_SHOULDER)
+	await pad(JOY_BUTTON_A)
+	if model.save_state()!=before or xy!=host.sea.ship_position() or time!=g.seville_tick:return "inspection drift"
+	if chart._state.get("challenge",false):
+		if not await choose(chart._command_tabs.get_node("AttackTab")):return "challenge options"
+		var reply=chart.find_child("decline_challenge",true,false)
+		if not await choose(reply):return "cannot decline"
+		print("DECLINE ",label)
+		await settle(6)
+		chart=host.md_ui.battle
+		if not is_instance_valid(chart):return "missing chart after challenge"
+		if chart.is_cursor_active():await pad(JOY_BUTTON_A)
+	if not chart.presenting():
+		if not await choose(chart._command_tabs.get_node("TacticsTab")):return "tactics"
+		if not await choose(chart.find_child("hold",true,false)):return "no hold"
+	if not chart.presenting():return "playback"
+	var events=chart._presentation.events.size()
+	for t in 4000:
+		if not is_instance_valid(chart) or not chart.presenting():break
+		await process_frame
+	await settle(4)
+	if is_instance_valid(chart) and chart.presenting():return "locked"
+	var next=host.md_ui.battle
+	if not is_instance_valid(next):return "no second chart"
+	var after=next._battle.save_state()
+	if after==before or host.sea.ship_position()!=xy:return "action did not advance or sea drift"
+	if not host._save("manual"):return "second save"
+	var old=host.game
+	host._load_slot("manual")
+	await settle()
+	var restored=host.md_ui.battle
+	if host.game==old or not is_instance_valid(restored) or not is_instance_valid(host.sea) or not host.sea.dialogue_paused:return "reload failed"
+	if JSON.stringify(restored._battle.save_state(),"",true)!=JSON.stringify(after,"",true):return "changed battle"
+	print("TURN_OK ",label," events ",events," turn ",after.get("turn",-1)," paused ",host.sea.dialogue_paused)
+	return ""

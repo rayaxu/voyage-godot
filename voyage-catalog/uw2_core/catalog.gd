@@ -53,12 +53,12 @@ static func palace_slot(port_id: int) -> int:
 	var issuer := Court.issuer_at(port_id)
 	if issuer < 0:
 		return -1
-	return 6 if issuer >= Court.MING else 5
+	return 5
 
 
 static func facility_port_valid(port_id: int, slot: int) -> bool:
 	return port_id >= 0 and (port_id < HARBOR_COUNT or (port_id < ExpandedHarbors.HARBORS.data.size()
-		and slot >= 0 and slot == palace_slot(port_id)))
+		and (slot == palace_slot(port_id) or (port_id == 136 and slot in [6, 8]))))
 
 
 static func facility_harbor(port_id: int) -> Dictionary:
@@ -68,7 +68,7 @@ static func facility_harbor(port_id: int) -> Dictionary:
 static func door_approach(port_id: int, slot: int) -> Array:
 	if slot < 0 or slot >= 12 or not facility_port_valid(port_id, slot):
 		return []
-	if port_id >= PORT_COUNT and slot != palace_slot(port_id):
+	if port_id >= PORT_COUNT and slot != palace_slot(port_id) and port_id != 136:
 		return []
 	if port_id == 1:
 		var step: Vector2i = Seville.STEPS[slot]

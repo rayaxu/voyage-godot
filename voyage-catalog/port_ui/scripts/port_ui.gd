@@ -148,6 +148,7 @@ static var _md_cached_town: Dictionary
 static var _md_palette_data: Dictionary
 static var _md_water_shader: Shader
 var _door_cells: Dictionary = {}
+var _streets_from_pier: Array[Vector2i] = []
 # A sign is a tap target, not a physical entrance. Some MD signs are
 # standing on the street or three rows above the door, outside the facade.
 const MD_SIGN_SLOT := [-1, 3, 4, 1, 11, 9, 10, 10, 0, 6, 7, 8, 2, 7, 5, -1]
@@ -342,11 +343,41 @@ func _md_water_mask(indices: PackedByteArray, water: Array, tile_ids: PackedByte
 	return ImageTexture.create_from_image(_md_blit_layout(atlas, tile_ids))
 
 
+# Yingtian borrows Lisbon's north gate. Both atlases reuse the same tile
+# numbers elsewhere, so limit the foreign palette and priority to the wall.
+func _md_palace_wall(surface: Image, foreground: Image, tiles: PackedByteArray, period: String, id: String) -> void:
+	var town: Dictionary = _md_palette_data.towns.lisbon
+	var compressed: String = _md_palette_data.index_atlases[str(int(town.tileset))]
+	var indices := Marshalls.base64_to_raw(compressed).decompress(
+		MD_ATLAS_SIDE * MD_ATLAS_SIDE, FileAccess.COMPRESSION_DEFLATE)
+	var family: Dictionary = _md_palette_data.families[str(int(town.palette_family))]
+	var rgb := str(family.periods[period].rgb).hex_decode()
+	var atlas := _md_palette_atlas(indices, rgb, int(town.backdrop_index))
+	if id == "sakai":
+		# Japanese streets have no royal crest in tile 14.
+		var pin := tiles.find(0x0e)
+		if pin >= 0:
+			var dest := Rect2i(Vector2i(pin % MD_SIDE, pin >> 5) * MD_TILE, Vector2i.ONE * MD_TILE)
+			surface.blit_rect(atlas, Rect2i(_md_atlas_origin(0x0e), dest.size), dest.position)
+			foreground.fill_rect(dest, Color.TRANSPARENT)
+		return
+	for y in 6:
+		for x in range(4, 32):
+			if y == 5 and not (x in range(11, 15) or x in range(19, 23)):
+				continue
+			var source := _md_atlas_origin(tiles[y * MD_SIDE + x])
+			var dest := Rect2i(Vector2i(x, y) * MD_TILE, Vector2i.ONE * MD_TILE)
+			surface.blit_rect(atlas, Rect2i(source, dest.size), dest.position)
+			foreground.fill_rect(dest, Color.TRANSPARENT)
+
+
 func _md_period_images(atlas: Image, masks: Dictionary, tile_ids: PackedByteArray, id:String, period:String) -> Dictionary:
 	var map_image := _md_blit_layout(atlas, tile_ids)
 	preload("res://east_landmarks.gd").finish_facades(map_image, atlas, id, tile_ids)
 	preload("res://east_landmarks.gd").render(map_image,id,period)
 	var foreground := _md_blit_layout(_md_foreground_atlas(atlas, masks), tile_ids)
+	if id in ["port_136", "sakai"]:
+		_md_palace_wall(map_image, foreground, tile_ids, period, id)
 	map_image.resize(map_image.get_width() * 2, map_image.get_height() * 2, Image.INTERPOLATE_NEAREST)
 	return {"map": ImageTexture.create_from_image(map_image),
 		"foreground": ImageTexture.create_from_image(foreground)}
@@ -536,6 +567,7 @@ func _rebuild_street_exclusions() -> void:
 
 
 func _restrict_residents_to_town() -> void:
+	_streets_from_pier = []
 	if not _md_mode:
 		return
 	var start := Vector2i(-1, -1)
@@ -557,6 +589,7 @@ func _restrict_residents_to_town() -> void:
 				continue
 			seen[next] = true
 			queue.append(next)
+	_streets_from_pier = queue
 	for y in map_h:
 		for x in map_w:
 			if not _is_npc_walkable_cell(x, y):
@@ -744,7 +777,9 @@ func bind_live_state(external_state: Dictionary) -> void:
 		var cell: Vector2i = state["spawn_cell"]
 		if _door_cells.has(cell):
 			cell = _approach_cell(_door_cells[cell])
-		# 回到城内时想把船长放回刚才那扇门前；那一格若不可走就退回原出生点。
+		# 新建房屋可能盖住旧档位置。保留有效的街道坐标，不借用里斯本的出生点。
+		if not _is_tile_walkable(cell.x, cell.y):
+			cell = _nearest_pier_street(cell)
 		if _is_tile_walkable(cell.x, cell.y):
 			player_pos = _cell_center(cell)
 			_cancel_walk_path()
@@ -1396,6 +1431,17 @@ func _pedestrian_occupies(cell: Vector2i) -> bool:
 		if _npc_nodes[index].visible and (cell == _npc_cells[index] or cell == _npc_origin_cell(index)):
 			return true
 	return false
+
+
+func _nearest_pier_street(origin: Vector2i) -> Vector2i:
+	var best := origin
+	var distance := INF
+	for cell in _streets_from_pier:
+		var d := Vector2(origin).distance_squared_to(Vector2(cell))
+		if d < distance and not _door_cells.has(cell) and not _pedestrian_occupies(cell):
+			best = cell
+			distance = d
+	return best
 
 
 func _is_player_street_cell(cell: Vector2i) -> bool:

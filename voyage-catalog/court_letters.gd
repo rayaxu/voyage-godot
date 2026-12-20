@@ -6,8 +6,8 @@ const GOODS=preload("res://overseas_registry.gd")
 
 static func office(n:int)->String:
 	match n:
-		Court.MING:return "应天官署"
-		Court.JAPAN:return "堺公会"
+		Court.MING:return "应天皇宫"
+		Court.JAPAN:return "堺奉行所"
 	return Court.country_name(n)+"王宫"
 
 static func authority(n:int)->String:
@@ -17,7 +17,7 @@ static func authority(n:int)->String:
 	return "王室"
 
 static func seal(n:int)->String:
-	if n==Court.MING:return "应天官署"
+	if n==Court.MING:return "应天皇宫"
 	if n==Court.JAPAN:return "堺奉行"
 	return Court.country_name(n)+"王室"
 
@@ -29,8 +29,8 @@ static func title(n:int)->String:
 
 static func summons(n:int)->String:
 	match n:
-		Court.MING:return "应天府的差役捎来一张帖，叫你去应天官署（公会）听差。"
-		Court.JAPAN:return "堺公会替你收了封引见帖。带上它，便能见到奉行。"
+		Court.MING:return "应天府的差役捎来一张帖，叫你去应天皇宫听差。"
+		Court.JAPAN:return "堺奉行所送来一封引见帖，请你带上帖子去见奉行。"
 	return "收到王宫召见通知，请到%s首都觐见。"%Court.country_name(n)
 
 static func journal(g)->String:
@@ -70,7 +70,7 @@ static func briefing(g)->String:
 		"cargo":
 			var name:String=GOODS.markets.data.names[int(job.good)]
 			if ming:return "库里还缺%s %d 箱。凑齐了送来，凭这张帖交割。"%[name,target]
-			return "下趟回堺，替我捎 %d 箱%s。到公会点货。"%[target,name]
+			return "下趟回堺，替我捎 %d 箱%s。送到奉行所来点货。"%[target,name]
 		"alliance":
 			return ("这几处海口还得劳你去谈。凑足 %d 处同盟港，便回来交差。" if ming else "要有 %d 处港口肯跟咱们结盟，我才好向上头交代。")%target
 		"discovery":

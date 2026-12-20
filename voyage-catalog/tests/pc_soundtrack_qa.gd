@@ -133,6 +133,8 @@ func _run() -> void:
 	player.stop()
 	player.stream = null
 	player.queue_free()
-	await process_frame
+	# Allow the audio thread to retire the rapidly switched playbacks.
+	await create_timer(0.45).timeout
+	for frame in 4: await process_frame
 	print("PC_SOUNDTRACK ", count, " checks, failures ", errors)
 	quit(1 if errors else 0)

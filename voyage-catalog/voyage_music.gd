@@ -315,9 +315,14 @@ func set_levels(music_percent:float,effects_percent:float)->void:
 			child.volume_db = _sfx_level_db(str(child.get_meta("sfx_id", "")))
 
 
+# The original effects were peak-normalised separately during extraction.
+# Restore their measured JP YM2612 balance, leaving cursor and user gain alone.
+const MENU_PEAKS := {"ui_confirm": 2513.0, "ui_cancel": 1773.0, "ui_cursor": 3655.0}
+
 func _sfx_level_db(id: String) -> float:
-	var attenuation := -8.0 if id in ["ui_confirm","ui_cancel","ui_cursor"] else linear_to_db(float(SFX_GAIN.get(id, 1.0)))
-	return sfx_volume_db + attenuation
+	if MENU_PEAKS.has(id):
+		return sfx_volume_db - 8.0 + linear_to_db(float(MENU_PEAKS[id]) / MENU_PEAKS.ui_cursor)
+	return sfx_volume_db + linear_to_db(float(SFX_GAIN.get(id, 1.0)))
 
 func sfx_names() -> Array:
 	return _effects().keys()

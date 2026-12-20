@@ -80,7 +80,10 @@ func bounds(panel,tag:String,tick:int)->void:
 			if gap.x<24 and gap.y<26:warn_once(tag+" overlap "+names[j]+"/"+names[i])
 	if tick==2 and panel.text.get_line_count()>2:warn_once(tag+" lines "+str(panel.text.get_line_count()))
 	if tick==2 and panel.who.text=="航海手记":
-		assert(not panel.face.visible and panel.text.position.x==panel.face.position.x)
+		# Pixel-fitted portraits are children of face_origin and can have
+		# local x=0. Receipts use the 28 px paper margin even in that case.
+		assert(not panel.face.visible and panel.text.position.x==panel.sheet.position.x+28)
+		assert(panel.text.position.x==panel.who.position.x)
 		assert(panel.text.position.x+panel.text.size.x<=panel.buttons.position.x)
 		if panel.scene.get("voyage_key","")=="ming12":
 			assert(panel.text.get_line_count()==1,tag+" split stat")

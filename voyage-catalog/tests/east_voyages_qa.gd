@@ -139,7 +139,7 @@ func _budget()->void:
 			if scene.has("continuation"):count+=_count(scene.continuation)
 			var key:=id+str(n)
 			# Count both ports and both sides of each fight. Check the revised beats individually.
-			var revised:={"ming0":[0,11,21],"ming4":[0,12,7],"ming5":[0,19,0],"ming10":[21,9,0],"ming11":[8,10,0],"ming12":[0,14,8],"urano0":[0,19,0],"urano8":[4,12,0],"urano10":[14,14,0],"urano12":[0,4,13]}
+			var revised:={"ming3":[17,9,0],"urano3":[16,6,0],"ming7":[0,16,0],"ming8":[0,18,0],"urano5":[0,17,0],"urano9":[0,19,0],"ming0":[0,11,21],"ming4":[0,12,7],"ming5":[0,19,0],"ming10":[21,9,0],"ming11":[8,10,0],"ming12":[0,14,8],"urano0":[0,19,0],"urano8":[4,12,0],"urano10":[14,14,0],"urano12":[0,4,13]}
 			if key=="ming12":
 				assert(scene.continuation.appointments.size()==2)
 				for offer:Array in scene.continuation.appointments:

@@ -158,8 +158,8 @@ func order_from_pad(model,board,action:String)->bool:
 	# Directly point at the enemy. A list button could mask a missing
 	# boarding cursor, or accidentally fire at a ship one cell away.
 	if action.begins_with("board_"):return await pad_chart_order(board,action)
-	if action.begins_with("fire_") and board._cursor_orders.values().any(func(a):return a.id==action):
-		return await pad_chart_order(board,action)
+	# At range the helm plots only legal legs. Use Attack to move the
+	# reticle between enemies without spending a movement order.
 	return await super.order_from_pad(model,board,action)
 
 
@@ -193,6 +193,7 @@ func drill_again(control:Conflict,escape:bool)->bool:
 			else:action="move_north"
 		if not await order_from_pad(model,board,action):
 			return failure("drill action "+str([action,model._player.cell]))
+		while is_instance_valid(board) and board.presenting():await process_frame
 		attempt+=1
 	var result:String=model._result
 	if result!=("retreat" if escape else "loss"):return failure("drill outcome "+str([tag,result]))
@@ -213,6 +214,7 @@ func drill_again(control:Conflict,escape:bool)->bool:
 			elif model.actions().any(func(c):return c.id=="retreat"):action="retreat"
 			else:action="move_north"
 		if not await order_from_pad(model,board,action):return failure("second attempt")
+		while is_instance_valid(board) and board.presenting():await process_frame
 	if model._result!=result or g.to_save()!=before:return failure("retry did not reproduce")
 	if not await choose_text(control,"查看出航说明"):return false
 	if not is_instance_valid(control.find_child("EastConflictBriefing",true,false)):return failure("return to orders")

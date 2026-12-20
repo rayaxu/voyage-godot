@@ -48,7 +48,7 @@ func _run() -> void:
 	var music := MixerProbe.new()
 	root.add_child(music)
 	assert(is_equal_approx(music.sfx_volume_db, -7.0 + linear_to_db(0.8)))
-	for id in ["inn_sleep", "shore_camp", "land", "cannon", "ui_confirm", "inn_sleep"]:
+	for id in ["inn_sleep", "shore_camp", "land", "cannon", "ui_confirm", "ui_cancel", "ui_cursor", "inn_sleep"]:
 		var voice := AudioStreamPlayer.new()
 		voice.name = "sfx_" + id
 		voice.set_meta("sfx_id", id)
@@ -59,8 +59,11 @@ func _run() -> void:
 	for voice in music.get_children():
 		var id: String = voice.get_meta("sfx_id")
 		var adjustment := linear_to_db(0.5) if id in ["inn_sleep", "shore_camp", "land"] else 0.0
-		if id == "ui_confirm":
-			adjustment = -8.0
+		# Independent peak ratios from the JP confirm / back / cursor samples.
+		match id:
+			"ui_confirm": adjustment = -8.0 + linear_to_db(2513.0 / 3655.0)
+			"ui_cancel": adjustment = -8.0 + linear_to_db(1773.0 / 3655.0)
+			"ui_cursor": adjustment = -8.0
 		# Concurrent copies have different node names but preserve the same mix.
 		assert(is_equal_approx(voice.volume_db, base + adjustment))
 

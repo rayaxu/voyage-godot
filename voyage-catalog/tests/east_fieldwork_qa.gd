@@ -26,7 +26,7 @@ func _run()->void:
 			assert(not Game.East.new().restore("ming",invalid))
 	var game:=setup_leg("ming",12)
 	game.location="port_136_room"
-	game.seville_slot=6
+	game.seville_slot=5
 	var script:=str(game.east.scene_data(game).lines)
 	assert("《请修海防疏》" in script and "西洋船图" in script)
 	var receipts:Array=game.east.scene_data(game).results
@@ -54,7 +54,7 @@ func _run()->void:
 	for pick in 2:
 		var ending:=setup_leg("ming",12)
 		ending.location="port_136_room"
-		ending.seville_slot=6
+		ending.seville_slot=5
 		assert(ending.east.finish(ending,pick))
 		ending=checkpoint(ending)
 		var c:Dictionary=ending.east.scene_data(ending)
