@@ -30,13 +30,17 @@ func settle(ticks := 4) -> void:
 	for i in ticks: await process_frame
 
 
-func pad(button: JoyButton) -> void:
+func send_button(button: JoyButton) -> void:
 	for down in [true, false]:
 		var event := InputEventJoypadButton.new()
 		event.device = 42
 		event.button_index = button
 		event.pressed = down
 		root.push_input(event, true)
+
+
+func pad(button: JoyButton) -> void:
+	send_button(button)
 	await settle(3)
 
 
@@ -62,7 +66,9 @@ func trace(view: Chart, label: String, interrupt := false) -> Array:
 	var names := []
 	var positions := {}
 	for ship in t.ships: names.append(ship.name)
-	var mid_flight := false
+	var taps := {6: JOY_BUTTON_RIGHT_SHOULDER, 9: JOY_BUTTON_B, 12: JOY_BUTTON_A}
+	var frozen := {}
+	var checked_lock := false
 	while is_instance_valid(view) and view.presenting() and frame < 6000:
 		var a: Dictionary = t.current
 		if previous != t.cursor:
@@ -97,18 +103,23 @@ func trace(view: Chart, label: String, interrupt := false) -> Array:
 				if not sampled.has(previous):
 					check(t.figures.size()>=1 and t.figures[0].cell==a.aim and t.figures[0].value>=0, "target damage number stays on the hit hex")
 					seen[-1].figures=t.figures.duplicate(true)
+					seen[-1].loss_frames = 0
+				if not t.figures.is_empty(): seen[-1].loss_frames += 1
 				sampled[previous] = true
 				if t.elapsed>0.96 and label in ["targets","negotiated_attack","nagasaki"]: await capture(label+"_loss_"+str(a.actor))
 				if label.begins_with("nagasaki") and t.elapsed>0.8: await capture(label+"_strike_"+str(a.actor))
-		if interrupt and not mid_flight and frame>=6:
-			mid_flight = true
-			var frozen: Dictionary = view._battle.save_state()
-			await pad(JOY_BUTTON_RIGHT_SHOULDER)
-			await pad(JOY_BUTTON_B)
-			await pad(JOY_BUTTON_A)
+		# Keep the three-frame gaps between taps without suspending the observer.
+		# Waiting for all three here misses the entire firing phase at 20 fps.
+		if interrupt and frame == 6:
+			frozen = view._battle.save_state()
+		if interrupt and taps.has(frame):
+			send_button(taps[frame])
+		if interrupt and frame == 15:
+			checked_lock = true
 			check(view._battle.save_state()==frozen and not view._accepting_actions, "no queued commands or overlapping attacks")
 		frame += 1
 		await process_frame
+	if interrupt: check(checked_lock, label+" sampled all three blocked inputs")
 	check(frame<6000 and not root.has_meta("naval_playback"), "viewport unlocked")
 	seen[-1].frames = frame-seen[-1].frame
 	seen[-1].seconds = (Time.get_ticks_usec() - now)/1000000.0
@@ -118,6 +129,7 @@ func trace(view: Chart, label: String, interrupt := false) -> Array:
 			check(positions[rec.n].size() >= 4 and rendered.has(rec.n),"intermediate hull positions visible "+label)
 		if rec.key in ["fire","board"]:
 			check(rendered.has(rec.n) and sampled.has(rec.n),"attack start and damage rendered "+label)
+			check(rec.get("loss_frames",0) >= 6, label+" sustained hit readout")
 		check(rec.frames>=6, "no action skipped even when global speed is raised")
 	print("TIMELINE ", label," ",JSON.stringify(seen), " wall ",(Time.get_ticks_usec()-start)/1000000.0)
 	await settle()
@@ -313,11 +325,14 @@ func test_east() -> void:
 		c.free()
 
 
-func test_negotiated(adjacent: bool) -> void:
+func test_negotiated(adjacent: bool, sunset := false) -> void:
 	host.game.fleet_battle=null
 	host._render()
 	await settle()
 	var world=host._runtime_bridge.sync_from_legacy(host.game,host.sea)
+	# The voyage clock runs behind earlier playback tests. Set each encounter's
+	# start explicitly so a slow renderer cannot turn a daytime test into dusk.
+	world.tick = 43 if sunset else 24
 	var opponent:={"id":"qa_enemy","model_id":"md_ship_02","ammo":15,"crew":45,"cell":[13,13] if adjacent else [15,15],"command":3}
 	var engine:=Hex.start(world,{"ships":[opponent]},{"formation":{world.flagship_id:{"cell":[12,13],"heading":0}},"seed":368,"enemy_duels":false})
 	if not check(engine!=null,"negotiated encounter"):return
@@ -325,8 +340,14 @@ func test_negotiated(adjacent: bool) -> void:
 	await settle()
 	var chart:Chart=host._negotiated_battle
 	chart._select("end_turn")
-	var seen:=await trace(chart,"negotiated_attack" if adjacent else "negotiated")
-	check(seen.any(func(a):return a.actor==1) and engine.snapshot().round==2,"negotiated AI acted before next menu")
+	var label := "negotiated_attack" if adjacent else "negotiated"
+	var seen:=await trace(chart,"sunset_attack" if sunset else label)
+	var state := engine.snapshot()
+	check(seen.any(func(a):return a.actor==1), "negotiated AI acts even on the last turn")
+	if sunset:
+		check(state.round_limit==1 and state.round==1 and state.outcome=="draw" and state.reason=="sunset", "last action before sunset draw")
+	else:
+		check(state.round==2 and state.outcome.is_empty(), "negotiated battle continues in daylight")
 	if adjacent: check(seen.any(func(a):return a.key=="board" and a.target==0),"negotiated enemy grapples at one hex")
 	host._close_negotiated_battle()
 	host._render()
@@ -362,6 +383,7 @@ func _run() -> void:
 	await test_east()
 	await test_negotiated(false)
 	await test_negotiated(true)
+	await test_negotiated(true,true)
 	host.free()
 	await settle()
 	print("NAVAL_ORDERS_PLAYBACK ",checks," checks, ",failures," failures")
