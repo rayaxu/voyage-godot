@@ -1,6 +1,8 @@
 # 船体图来源
 
-25 张 `*.png` 取自 `coldshineb/koukai2` 的 `web/assets/art/ships/`（DOS 繁体中文版逆向重制项目的高清重绘素材），按原版船型表顺序 `ship_00..ship_24` 一一对应到本工程的船型 id。
+下表仅记录原有 25 个船型的侧视图。它们取自 [coldshineb/koukai2](https://github.com/coldshineb/koukai2) 的 `web/assets/art/ships/`，是 DOS 繁体中文版重制项目的高清重绘素材，按 `ship_00` 至 `ship_24` 的顺序对应本工程的船型 ID。
+
+R31 的本目录共有 54 张船图。表外 29 张和[海战俯视图](../ships_battle/SOURCE.md)需单独核对来源。此表不授予素材使用或再分发权，详见[素材来源与授权说明](../../../docs/RIGHTS.md)。
 
 | 序号 | 本工程 id | 来源文件 |
 |---:|---|---|

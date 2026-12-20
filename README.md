@@ -1,29 +1,51 @@
-# Godot 工程接续
+# 大航海时代 II · 长风与断羽
 
-## PC 简中 R31 · 2026 年 12 月 20 日
+**Windows 64 位简中同人改版 · R31 · Godot 4.5.2 · GDScript**
 
-默认播放高音质原声。进入「游戏设置 → 配乐版本」即可切换 MD 原声，八位船长共用同一设置。PC 版沿用既有存档目录，早期旧泊位的存档会在读取时兼容转换。本次更新涵盖两位东亚主角、地区商会与分舰队、港口细节、海战操作、界面和音效。
+[接手开发](CONTRIBUTING.md) · [手柄操作](手柄操作.md) · [R31 更新与实测](voyage-catalog/PC更新与实测.md) · [个人非商业许可](LICENSE.md) · [素材来源](docs/RIGHTS.md)
 
-- [R31 变更、操作与测试](voyage-catalog/PC更新与实测.md) · [手柄操作](手柄操作.md)
-- 首次在本机打开工程时，等待 Godot 导入资源。发布包与 OP 审片视频另存于本地。
+泉州的李光缙替人掌了六年舵，终于有了自己的长风号。博多的浦野新八郎典当父亲的铠甲，和妹妹阿澄各出七贯，买下了片羽丸。两船在福州海口相遇时，李光缙要拦船查验赈粮，新八郎要护住舱里的十七个人。**换一位船长，同一场海战就有了另一道命令。**
 
-使用 Godot 4.5.2 导入 `voyage-catalog/project.godot`。当前 PC 版包含八位主角和商会扩展，支持手柄、即时存档与自动存档。试玩包解压后启动 `Voyage.exe`，保留同目录下的 `Voyage.pck`。新游戏会更新自动档，换周目前请备份 `%APPDATA%\Godot\app_userdata\大航海时代 II`。
+《长风与断羽》以光荣的 MD 版《大航海时代 II》为原作，在《意志之路》加强版 MOD 的基础上延伸制作。项目对照 MD 日版，选取部分改版内容，用 Godot 重新实现游戏逻辑、简中界面和剧情演出。游戏在 PC 上原生运行，无需模拟器。仓库已包含运行所需的数据与资源，开发时无需另备 ROM。
 
-- [PC 扩展验收清单](work/扩展-意志之路/PC扩展验收清单.md) · [八人流程与存读复核](work/扩展-意志之路/精修版运行复核.md) · [手柄操作](手柄操作.md)
-- [两篇新剧情](work/扩展-意志之路/五处精修与演出.md) · [选择与后文](work/扩展-意志之路/双主角选择与后文核对.md)。录像和逐句核对页请在本地浏览器打开。
+**仅限个人非商业使用。** 你可以在[许可范围](LICENSE.md)内改代码、自己编译和游玩。请勿商用或对外分发，即使免费也需另行取得授权。原作、其他 MOD 和第三方资源的权利[分别说明](docs/RIGHTS.md)。
 
-## 较早的六线与安卓开发记录
+## R31 能玩到什么
 
-当前六线进度、尚未完成的项目和换机复测入口见[项目进度与未完成清单](项目进度.md)。
-使用 Godot 4.5.2 导入 voyage-catalog/project.godot。首次打开请等待编辑器导入完成。
-在 Codex 中打开仓库根目录。制作进度见 voyage-catalog/制作计划.md。
-工程快照含存档恢复、跨船交易与舰队追踪修复；已发布的本地 APK 版本是 0.57.0。
-在仓库根目录可执行下列独立回归。
+| 内容 | 这一版的玩法 |
+| --- | --- |
+| 八位主角 | 保留原作六位主角，新增大明的李光缙与日本的浦野新八郎。两条新主线会彼此交会，也会遇到老朋友。 |
+| 港口与贸易 | 在原有 100 座商港之外新增 16 座，另有 30 个补给港。沿途可以停靠宁波、马尼拉、桑给巴尔和普利茅斯。 |
+| 商会与外交 | 8 国、20 家商会在 14 个经营区竞争。进港翻阅商报，了解区域争夺、商会扩张、开战与和谈。 |
+| 常驻分舰队 | 把旧船交给航海士，留在当地自主选港、跑商、维护和添船。航线、行情和遇袭都会影响收益。 |
+| 海战 | 常规主舰队最多 10 艘。外海和礁峡的大型战场算上增援，双方各可投入最多 20 艘。 |
+| PC 体验 | 键盘与手柄、航海图志、即时存档、自动存档和多档位。可选像素显示与扫描线，默认高音质原声，可在「游戏设置 → 配乐版本」切回 MD 配乐。 |
 
-```sh
-godot --headless --editor --import --path voyage-catalog
-godot --headless --path voyage-catalog --script ../work/godot-4.5.2/fleet_tracking_qa.gd
-godot --headless --path voyage-catalog --script ../work/godot-4.5.2/trade_atomicity_qa.gd
-```
+## 第一次运行
 
-完整历史测试资料保存在另行提供的 PC 接续 ZIP 中。
+1. 用有仓库访问权限的 GitHub 账号克隆项目，安装 **Godot 4.5.2 标准版**。
+2. 在 Godot 项目管理器中导入 [`voyage-catalog/project.godot`](voyage-catalog/project.godot)，等待首次资源导入完成。
+3. 按 **F5** 运行主场景 [`opening.tscn`](voyage-catalog/opening.tscn)。想看新剧情，可在选人画面选择李光缙或浦野新八郎。
+
+已有 Windows 试玩包的玩家可以直接启动 `Voyage.exe`，将同版 `Voyage.pck` 保留在旁边。源码仓库与试玩包分开维护。当前开发目标是 Windows，仓库中的 Android 预设是早期记录。
+
+**存档提醒**　R31 沿用本项目此前 PC 版的存档目录 `%APPDATA%\Godot\app_userdata\大航海时代 II`。编辑器运行和正式版可能共用该目录，新游戏会更新自动档。跑测试前请先[隔离存档](CONTRIBUTING.md#本地验证)。
+
+## 从哪里开始改
+
+| 想做的事 | 第一个入口 |
+| --- | --- |
+| 看懂启动、指令和存档 | [接手指南](CONTRIBUTING.md) · [界面入口](voyage-catalog/opening_view.gd) · [各主角共用的游戏状态](voyage-catalog/joao_opening.gd) |
+| 改东亚主线或对白 | [章节与台词](voyage-catalog/data/east_voyages.json) · [触发条件](voyage-catalog/east_voyages.gd) · [场景演出](voyage-catalog/east_stage.gd) |
+| 调港口、商会或分舰队 | [新港与商品](voyage-catalog/data/overseas.json) · [经营区与人员](voyage-catalog/data/merchant_companies.json) · [分舰队](voyage-catalog/trade_convoys.gd) |
+| 验证改动、打包 | [按模块选测试](CONTRIBUTING.md#本地验证) · [导出 Windows 版](CONTRIBUTING.md#导出-windows-版) |
+
+想对照过去的改动，可查阅[双主线实装记录](work/扩展-意志之路/长风与断羽-实装.md)、[八人流程与存读记录](work/扩展-意志之路/精修版运行复核.md)、[两篇新剧情的选择与后文](work/扩展-意志之路/双主角选择与后文核对.md)、[演出与对白修订](work/扩展-意志之路/五处精修与演出.md)和[扩展验收记录](work/扩展-意志之路/PC扩展验收清单.md)。[早期计划](voyage-catalog/制作计划.md)与[历次进度](项目进度.md)保留了不同阶段的结论，核对当前行为请以对应版本的代码、测试与实机为准。
+
+## 制作与致谢
+
+- **rayaxu** 负责改版方向、玩法取舍、剧情构思与试玩反馈。
+- **Astra、Gemini** 承担主要开发工作，包括 Godot 工程实现、玩法系统、剧情接入与测试。**Neon** 参与两位新主角的对白润色。
+- 感谢光荣原作团队、《意志之路》MOD 制作者和汉化同好。部分船体图和 DOS 版研究资料来自 [coldshineb/koukai2](https://github.com/coldshineb/koukai2)，详见[船型对应表](voyage-catalog/art/ships/SOURCE.md)。
+
+本项目为非官方同人创作，与原作发行方无隶属关系。
