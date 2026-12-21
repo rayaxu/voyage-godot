@@ -3374,6 +3374,35 @@ func _ship_hold_remaining(index: int) -> int:
 
 ## Commodities use units. Supplies use tenths of a barrel, with whole barrels for materials and ammunition.
 @warning_ignore("integer_division")
+# A moored escort can give up the whole watch. A flagship or ship under way
+# must retain a sailor. As with hiring, use the current refitted berth count.
+func sailor_transfer_limit(source: int, target: int) -> int:
+	if not _can_use_port_services() or voyage_lost or source == target \
+			or source < 0 or target < 0 or source > fleet_prizes.size() or target > fleet_prizes.size():
+		return 0
+	var roster := fleet_yard_roster()
+	var origin := roster[source]
+	var destination := roster[target]
+	if origin.hull <= 0 or destination.hull <= 0:
+		return 0
+	var reserve := 1 if source == 0 or is_at_sea() else 0
+	return maxi(0, mini(int(origin.crew) - reserve, int(destination.crew_max) - int(destination.crew)))
+
+
+func transfer_town_sailors(source: int, target: int, count: int) -> bool:
+	if is_at_sea() or count <= 0 or count > sailor_transfer_limit(source, target):
+		return false
+	for index: int in [source, target]:
+		var change := count if index == target else -count
+		if index == 0:
+			_sailors += change
+		else:
+			var escort := fleet_prizes[index - 1]
+			_set_escort_crew(escort, int(escort.staff) + change)
+	_departure_confirmation = false
+	return true
+
+
 func town_transfer_limit(source: int, target: int, item: String) -> int:
 	if is_at_sea() or not _can_use_port_services() or voyage_lost or source == target \
 			or source < 0 or target < 0 or source > fleet_prizes.size() or target > fleet_prizes.size():

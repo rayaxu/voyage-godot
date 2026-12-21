@@ -113,6 +113,7 @@ func _roster() -> void:
 		button.mouse_entered.connect(_highlight.bind(button,true))
 		button.mouse_exited.connect(_highlight.bind(button,false))
 	var footer:=_line(self)
+	_button(footer,"调配水手",host._open_sailor_transfer.bind(host._open_crew_allocation))
 	_button(footer,"任命航海士",host._show_officer_roster)
 	var rations:=_button(footer,"水粮配给",host.md_ui._ration_start)
 	rations.name = "CrewRationsButton"

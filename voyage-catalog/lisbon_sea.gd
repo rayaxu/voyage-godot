@@ -167,7 +167,6 @@ const ATLANTIC_CHART := Rect2(34, 180, 497, 449)
 const IBERIA := Rect2(101, 347, 57, 42)
 const MDGrid = preload("res://md_pixel_display.gd")
 const CHART_ROWS := 24.0
-const HELM_LOOK_AHEAD := 5.0
 const PORT_EDGE_REACH := 5.0
 const SHIP_WATERLINE := Vector2(0, 3.0 / 8.0)
 const BORDEAUX := Vector2(170, 314)
@@ -222,13 +221,18 @@ var sail_level := 2:
 			sail_level_changed.emit(level)
 const SAIL_SCALES := [0.0, 0.5, 1.0]
 var _terrain := Terrain.new()
+# Only the chart and its sprite use these positions. The helm, encounters,
+# clock, docking and saves always use the exact simulation coordinate.
+var _chart_anchor := SPAWN
+var _chart_target := SPAWN
 var _ship := SPAWN:
 	set(value):
 		if _bump_dock_latched and value != _ship:
 			_clear_bump_dock_latch()
 		_ship = value
+		if not clocked_motion:
+			_reset_chart_anchor()
 var _heading := Vector2.UP
-var _camera_lead := 0.0
 var _sail_phase := 1.0
 var _destination := Vector2.ZERO
 var _sailing_to_point := false
@@ -459,7 +463,7 @@ func apply_ship_state(state: Dictionary) -> void:
 	if state.get("under_way", false):
 		_ordered_course = _heading
 		_raise_sails()
-	_camera_lead = 0.0
+	_reset_chart_anchor()
 	if state.targeted:
 		var port_id: int = state.get("target_port_id", -1)
 		var resume_canal: bool = not state.get("canal_legs",[]).is_empty()
@@ -587,7 +591,7 @@ func depart_from(port_id: String, last_dock: Array = []) -> void:
 			if last_dock.size()==5:
 				_ship+=Vector2(last_dock[3],last_dock[4])/60.0
 	_heading = Vector2.LEFT if port_id == "seville" else Vector2.UP
-	_camera_lead = 0.0
+	_reset_chart_anchor()
 	_update_dock()
 	queue_redraw()
 
@@ -902,6 +906,7 @@ func _step_helm(helm: Vector2, delta: float) -> void:
 	var course := stick if stick!=Vector2.ZERO else _ordered_course
 	if _sailing_to_point and stick==Vector2.ZERO and _chart_course!=null:
 		_step_chart_order(delta)
+		_advance_chart(delta)
 		clocked_motion=false
 		return
 	if _sailing_to_point and stick==Vector2.ZERO:
@@ -928,6 +933,28 @@ func _step_helm(helm: Vector2, delta: float) -> void:
 			_update_fleet_button()
 			queue_redraw()
 	clocked_motion = false
+	_advance_chart(delta)
+
+
+func _reset_chart_anchor() -> void:
+	_chart_target = _ship.floor() if md_interface and voyage_model != null else _ship
+	_chart_anchor = _chart_target
+
+
+func _advance_chart(delta: float) -> void:
+	# One source pixel on each moving axis per logical 60 Hz frame.
+	# Take the short path across longitude zero, including a seam skip.
+	var gap := _longitude_delta(_chart_anchor, _chart_target)
+	if gap == Vector2.ZERO:
+		return
+	var limit := delta * 60.0 / Terrain.TILE_PX
+	_chart_anchor += gap.clampf(-limit, limit)
+	_chart_anchor.x = fposmod(_chart_anchor.x, CHART.size.x)
+	queue_redraw()
+
+
+func _camera_anchor() -> Vector2:
+	return (_chart_anchor * Terrain.TILE_PX).round() / Terrain.TILE_PX
 
 
 func _observe_sailing_weather() -> bool:
@@ -1321,7 +1348,10 @@ func _finish_sailing(distance: float, blocked: bool, elapsed_watch := false) -> 
 	_ship.x = fposmod(_ship.x, CHART.size.x)
 	if _ship.x == CHART.size.x:
 		_ship.x = 0.0
-	_camera_lead = move_toward(_camera_lead, _heading.y * HELM_LOOK_AHEAD, distance * 3.0)
+	if clocked_motion:
+		# JP uses the integer hull cell. The /60 remainder only carries
+		# into the next watch. Pointer travel has continuous coordinates.
+		_chart_target = _ship.floor() if elapsed_watch else _ship
 	if blocked:
 		_ordered_course = Vector2.ZERO
 		_cancel_destination()
@@ -1679,8 +1709,7 @@ func _visible_chart() -> Rect2:
 		# (1366 × 768). Derive each span from the physical framebuffer.
 		var axes := MDGrid.equal_axes(self, 1.0)
 		span = (size * physical / axes / (pitch * Terrain.TILE_PX)).min(CHART.size)
-	# Center the sprite envelope and ease the north/south look-ahead as the ship sails.
-	var focus := _ship + Vector2(Terrain.HULL_SIZE) * 0.5 - SHIP_WATERLINE + Vector2(0, _camera_lead)
+	var focus := _camera_anchor() + Vector2(Terrain.HULL_SIZE) * 0.5 - SHIP_WATERLINE
 	var origin := focus - span * 0.5
 	if MDGrid.enabled(self): origin = (origin * Terrain.TILE_PX).round() / Terrain.TILE_PX
 	origin.y = clampf(origin.y, CHART.position.y, CHART.end.y - span.y)
@@ -1879,7 +1908,7 @@ func _draw() -> void:
 				anchor.x+=icon_size.x+3
 			draw_string_outline(font,anchor,fleet.name,HORIZONTAL_ALIGNMENT_LEFT,-1,14,4,INK)
 			draw_string(font,anchor,fleet.name,HORIZONTAL_ALIGNMENT_LEFT,-1,14,PAPER)
-	var ship_pin := _project(_terrain.fit_water_position(_ship, _ship.floor()), chart)
+	var ship_pin := _project_chart_position(_camera_anchor(), chart, visible)
 	if voyage_model!=null and (voyage_model.notes.target>=0 or voyage_model.notes.destination_site>=0):
 		var goal:Dictionary=voyage_model.notes.destination(voyage_model)
 		var delta:Vector2=voyage_model.notes.position(goal)-_ship

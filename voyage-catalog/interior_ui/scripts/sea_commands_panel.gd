@@ -569,6 +569,13 @@ func _show_formation() -> void:
 	var transfer := _button("确认转移", true)
 	transfer.name = "TransferCargo"
 	actions.add_child(transfer)
+	if roster_actions.has("sailors"):
+		var sailors := _button("调配水手")
+		sailors.name = "TransferSailors"
+		actions.add_child(sailors)
+		sailors.pressed.connect(func():
+			roster_actions.sailors.call(int(_picked(source).index), int(_picked(target).index))
+		)
 	var discard := _button("抛货")
 	discard.name = "JettisonCargo"
 	actions.add_child(discard)

@@ -616,6 +616,9 @@ func _focus_step(axis: Vector2, cycle := 0) -> void:
 	var control := _focused()
 	var target: Control
 	if control != null:
+		if axis.x != 0 and control.has_meta("sailor_step"):
+			control.get_meta("sailor_step").call(int(axis.x))
+			return
 		if axis.x != 0 and control.has_meta("yard_step"):
 			control.get_meta("yard_step").call(int(axis.x))
 			return

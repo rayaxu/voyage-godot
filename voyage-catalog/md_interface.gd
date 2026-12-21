@@ -543,6 +543,7 @@ func commands(system: bool, category := "", records := false) -> bool:
 		_row("装备",host._open_equipment)
 	elif category == "crew":
 		_row("船员分工",host._open_crew_allocation)
+		_row("调配水手",host._open_sailor_transfer.bind(commands.bind(false,"crew",records)))
 		_row("航海士",host._show_officer_roster)
 		if at_sea and records: _row("水粮配给",_ration_start)
 	elif category == "fleet":
@@ -567,6 +568,7 @@ func commands(system: bool, category := "", records := false) -> bool:
 		_row("道具",host._open_sea_commands.bind("items"))
 		_row("航海图",host._open_voyage_chart)
 		_row("舰队情报",host._open_sail_ship_info)
+		_row("调配水手",host._open_sailor_transfer.bind(commands.bind(false,"sail")))
 	elif category == "anchor":
 		_row("停船",host.sea.stop_sailing)
 		_row("抛锚休整",host._open_sea_commands.bind("rest"))

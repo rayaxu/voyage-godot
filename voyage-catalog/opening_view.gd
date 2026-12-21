@@ -3631,6 +3631,11 @@ func _open_cargo_formation(source_index := 0, target_index := 1, selected_item :
 			"已完成舰队调配。" if moved else "当前无法调配该数量。")
 	, 44, true)
 	confirm.name = "CargoTransferConfirm"
+	_menu_button(actions, "调配水手", func():
+		var item := str(manifest.get_selected_metadata()) if manifest.selected >= 0 else ""
+		var back := _open_cargo_formation.bind(source.selected, target.selected, item)
+		_open_sailor_transfer(back, source.selected, target.selected)
+	, 44).name = "CargoTransferSailors"
 	var update := func(_selection: int):
 		var item := str(manifest.get_selected_metadata()) if manifest.selected >= 0 else ""
 		var scale := Opening.SUPPLY_SCALE if Opening.SUPPLY_NAMES.has(item) else 1
@@ -3822,6 +3827,23 @@ func _open_equipment(from_book := false) -> void:
 func _equipment_action(id: String) -> void:
 	if game.equipment_options().any(func(action: Dictionary) -> bool: return action.id == id):
 		_act(id)
+
+
+func _open_sailor_transfer(back: Callable, source := 0, target := 1) -> void:
+	var body := _open_ledger("调配水手", "SailorTransferPanel", Vector2(560, 0))
+	var sheet := preload("res://md_sailor_transfer.gd").new()
+	body.add_child(sheet)
+	sheet.setup(self, back, source, target)
+
+
+func _transfer_from_sea_formation(source: int, target: int) -> void:
+	_close_sea_commands()
+	_open_sailor_transfer(_return_to_sea_formation, source, target)
+
+
+func _return_to_sea_formation() -> void:
+	_close_port_popup()
+	_open_sea_commands("formation")
 
 
 func _open_crew_allocation() -> void:
@@ -5017,7 +5039,8 @@ func _open_sea_commands(initial_page: String, selected_id:="") -> void:
 	panel.name = "SeaCommandsPanel"
 	panel._selected_fleet=selected_id
 	panel.populate(_sea_command_snapshot())
-	panel.roster_actions = {"crew": _open_sea_roster.bind(false), "officers": _open_sea_roster.bind(true)}
+	panel.roster_actions = {"crew": _open_sea_roster.bind(false), "officers": _open_sea_roster.bind(true),
+		"sailors": _transfer_from_sea_formation}
 	panel.command_requested.connect(_run_sea_command)
 	panel.closed.connect(_close_sea_commands)
 	_sea_commands_panel = panel
