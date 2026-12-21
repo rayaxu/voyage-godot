@@ -1,0 +1,9 @@
+{
+ "rom_bytes": 2097152,
+ "instructions": 138116,
+ "functions": 5326,
+ "entry_points": 5033,
+ "jump_tables": 86,
+ "covered_bytes": 447032,
+ "coverage": 0.2132
+}

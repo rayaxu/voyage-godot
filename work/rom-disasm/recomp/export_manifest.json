@@ -1,0 +1,34 @@
+{
+ "rom": "Daikoukai Jidai II (Japan).md",
+ "rom_bytes": 2097152,
+ "prefix": "dkj2",
+ "functions": 5314,
+ "instructions": 138054,
+ "stray_functions_excluded": 12,
+ "stray_instructions_excluded": 62,
+ "jump_tables_pcrel16": 86,
+ "dispatch_tables_abs": 57,
+ "pointer_tables_abs": 9,
+ "pointer_tables_detected_raw": 21,
+ "protected_ranges": 155,
+ "symbols_rows": 5489,
+ "symbols_by_kind": {
+  "header": 1,
+  "function": 5314,
+  "dispatch_table": 57,
+  "jump_table": 86,
+  "pointer_table": 9,
+  "sndt_script": 7,
+  "sndt_extra": 7,
+  "dialogue_text": 7,
+  "directory": 1
+ },
+ "named_functions": [
+  "text_fetch",
+  "expand_macros",
+  "script_read_byte",
+  "script_read_word",
+  "script_seek",
+  "script_run"
+ ]
+}
