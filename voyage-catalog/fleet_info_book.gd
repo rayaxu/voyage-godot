@@ -10,12 +10,78 @@ const Regional=preload("res://regional_ships.gd")
 # Draw the water in front of the keel in the book only. Each plate has a
 # different scale and horizon, so find a broad row of wood above open water.
 class HullPlate extends Control:
+	const Drafts=preload("res://hd/side_keels.json")
 	var texture:Texture2D
 	static var bounds:Dictionary={}
 	var wet:=Rect2i()
+	var _show_hd:=false
+	var _model:=""
+	var _original:=""
+	var _shipyard:=false
+	var _pulse:=0.
+	var _on_sea:=false
+	func ship_plate(id:String,native:String="",yard_mode:bool=false,ocean:bool=false):
+		_show_hd=Art.Models.Art.on
+		_model=id
+		_original=native if native!="" else id
+		_shipyard=yard_mode
+		_on_sea=ocean
+		var key:=_model if _show_hd and not Art.Models.resolve(_model).is_empty() else _original
+		show_hull(Art.register_plate(key,_shipyard),key in Art.MODELS)
+	func _process(delta:float):
+		if _model!="" and _show_hd!=Art.Models.Art.on:
+			ship_plate(_model,_original,_shipyard,_on_sea)
+		if _on_sea and _show_hd and is_visible_in_tree():
+			_pulse+=delta
+			queue_redraw()
+
+	func _paint():
+		var dimensions:=texture.get_size()
+		var z:=minf(size.x/dimensions.x,size.y/dimensions.y)
+		if z<=0:return
+		var c:=size*.5
+		var roll:=0.
+		if _on_sea:
+			c.y+=sin(_pulse*1.413)*1.078
+			roll=sin(_pulse*1.1)*.0047
+			var sea=get_parent()
+			if sea.has_method("track_keel"):
+				sea.track_keel(texture,position+c,dimensions*z,roll)
+		draw_set_transform(c,roll,Vector2.ONE*z)
+		draw_texture(texture,-dimensions*.5)
+		if _on_sea and texture.has_meta("paint"):
+			_blade_ripples(dimensions,z)
+		draw_set_transform(Vector2.ZERO)
+
+	func _blade_ripples(dimensions:Vector2,z:float):
+		var line:Array=Drafts.data.get(str(texture.get_meta("hd_model","")),[])
+		if line.size()<6:return
+		for oar in line[5]:
+			var u:float=oar[0]
+			var at:=dimensions*(Vector2(u,oar[1])-Vector2(.5,.5))
+			var phase:=_pulse*1.87-u*21.+sin(u*67.)
+			var r:=maxf(float(oar[2])*dimensions.x*.66,2.1/z)
+			var lift:=sin(phase)*.67
+			var wet:=at+Vector2(0,lift-.77)
+			var w:=r*(1.16+cos(phase)*.22)
+			var s:=Color(.55,.855,.91,.42+.19*sin(phase-.6))
+			draw_polyline(PackedVector2Array([
+				wet+Vector2(-w*1.33,-.35/z),wet+Vector2(-w*.44,.44/z),
+				wet+Vector2(w*.09,.5/z),wet+Vector2(w*.69,.17/z)
+			]),s,1./z,true)
+			if cos(phase)>.0:
+				var t:=(.43+.4*sin(phase))*.35
+				var p:=wet+Vector2(r*.42,1.43/z)
+				draw_polyline(PackedVector2Array([p+Vector2(-r,t),p+Vector2(.25*r,.36/z),p+Vector2(w,.1/z)]),Color(.53,.872,.963,.31*cos(phase)),.8/z,true)
 
 	func show_hull(plate:Texture2D, native := false)->void:
 		texture=plate
+		if plate!=null and plate.has_meta("hd_model"):
+			texture_filter=TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			wet=Rect2i()
+			queue_redraw()
+			return
+		texture_filter=TEXTURE_FILTER_NEAREST
 		wet=Rect2i()
 		if plate==null or native:
 			queue_redraw()
@@ -54,6 +120,9 @@ class HullPlate extends Control:
 
 	func _draw()->void:
 		if texture==null:return
+		if texture.has_meta("hd_model"):
+			_paint()
+			return
 		var dims:=texture.get_size()
 		var zoom:=minf(size.x/dims.x,size.y/dims.y)
 		if zoom<=0:return
@@ -92,6 +161,8 @@ var morale:Label
 var feature:Label
 var compact := false
 var flip:Button
+var raise_flag:Button
+var feedback:Label
 var atlas
 var surface: PanelContainer
 var panel_space: CenterContainer
@@ -193,14 +264,23 @@ func mount(owner_view,body:VBoxContainer)->void:
 		add_child(atlas)
 		atlas.mount(self)
 		move_child(feature,atlas.get_index())
+	feedback=host._label(self,"",16,Styles.COL_CRIMSON)
+	feedback.name="FlagshipReceipt"
+	feedback.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	feedback.visible=false
 	nav=HBoxContainer.new()
 	add_child(nav)
 	var prev:Button=host._menu_button(nav,"上一艘",step.bind(-1))
 	flip=host._menu_button(nav,"详情",_flip)
 	flip.name="VesselDetail"
+	raise_flag=host._menu_button(nav,"设为旗舰",_raise_flag)
+	raise_flag.name="SetFlagship"
+	raise_flag.tooltip_text="按 %s 换旗，原旗舰留在舰队。水手和物资随原船保留。"%preload("res://voyage_layout.gd").hint(host,"flag")
+	flip.focus_neighbor_bottom=flip.get_path_to(raise_flag)
+	raise_flag.focus_neighbor_top=raise_flag.get_path_to(flip)
 	var close:Button=host._menu_button(nav,"返回",host._close_port_popup)
 	var following:Button=host._menu_button(nav,"下一艘",step.bind(1))
-	for b in [prev,flip,close,following]:
+	for b in [prev,flip,raise_flag,close,following]:
 		b.size_flags_horizontal=SIZE_EXPAND_FILL
 		Paper.choice(b)
 	prev.visible=roster.size()>1
@@ -208,6 +288,39 @@ func mount(owner_view,body:VBoxContainer)->void:
 	if compact: flip.grab_focus()
 	else: close.grab_focus()
 	step(0)
+
+func _report(message: String) -> void:
+	# Use the existing caption line over the water. A wrapping label laid out
+	# while hidden can otherwise squeeze the ship up into the header.
+	if compact and is_instance_valid(atlas):
+		if feedback.get_parent()!=atlas.caption:
+			feedback.reparent(atlas.caption,false)
+			atlas.caption.move_child(feedback,0)
+		atlas.nameplate.hide()
+		atlas.ship_type.hide()
+		feedback.add_theme_color_override("font_color",Color("#ffeb9b"))
+		feedback.add_theme_color_override("font_outline_color",Color("#002044"))
+		feedback.add_theme_constant_override("outline_size",3)
+	else:
+		if feedback.get_parent()!=self:
+			feedback.reparent(self,false)
+			move_child(feedback,nav.get_index())
+		feedback.add_theme_color_override("font_color",Styles.COL_CRIMSON)
+		feedback.remove_theme_constant_override("outline_size")
+	feedback.text=message
+	feedback.show()
+
+
+func _raise_flag() -> void:
+	if index<=0 or index>=roster.size():return
+	var result:Dictionary=host._try_set_flagship(index,roster[index].id)
+	if result.ok:
+		roster=host.game.fleet_yard_roster()
+		index=0
+		flip.grab_focus()
+		_refresh()
+	_report(result.message)
+
 
 func _flip() -> void:
 	compact = not compact
@@ -277,7 +390,18 @@ func step(delta:int)->void:
 	index=posmod(index+delta,roster.size())
 	_refresh()
 
+var _last_art:=false
+func _process(_delta):
+	if _last_art!=Art.Models.Art.on and is_visible_in_tree() and not roster.is_empty() and is_instance_valid(flip):_refresh()
+
 func _refresh()->void:
+	_last_art=Art.Models.Art.on
+	feedback.visible=false
+	if is_instance_valid(atlas):
+		atlas.nameplate.show()
+		atlas.ship_type.show()
+	if index==0 and raise_flag.has_focus():flip.grab_focus()
+	raise_flag.visible=index>0
 	flip.text="详情" if compact else "图示"
 	_sea_mode(compact)
 	for child in sheet.get_children():
@@ -294,7 +418,7 @@ func _refresh()->void:
 	morale.text = "士气　%d / 100" % spirit if int(ship.crew)>0 else "未配员"
 	morale.add_theme_color_override("font_color", Styles.COL_CRIMSON if int(ship.crew)>0 and spirit<game.SeaRations.LOW_MORALE else Styles.COL_SEPIA)
 	var model_id:=str(model.get("id",ship.type))
-	picture.show_hull(Art.register_plate(model_id), model_id in Art.MODELS)
+	picture.ship_plate(str(ship.type),model_id,false,compact and is_instance_valid(atlas))
 	plaque.visible=picture.texture!=null
 	var model_name:String=model.get("name",ship.type)
 	if model_name==ship.name:model_name=str(Regional.entries.get(ship.type,{}).get("base",model_name))

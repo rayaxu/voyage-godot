@@ -26,7 +26,8 @@ const MEIHUA_WESTBOUND_CHAPTER := 5
 
 const IDS := ["ming","urano"]
 const EDITION := 2
-const MING_FIRST_BATTLE_GOLD := 30000
+static var MING_FIRST_BATTLE_GOLD: int:
+	get:return preload("res://voyage_rules.gd").integer("规则/story/money",30000)
 # Persist the briefing, never a button press. Reloading before a victory
 # leaves the captain in port, free to refit or decline the sortie.
 var ming_briefed := false
@@ -249,11 +250,90 @@ func hint(g) -> String:
 		if ming_sortie:return "闽江口 · 护送粮船驶向北方。"
 		if ming_briefed:return "福州 · 出港后有海战。换船、补员、备足水粮和炮弹后，在码头选「出航」→「出港护粮」。"
 		return "近海经商，携金达到 %d 后入福州港，与李美华商议护粮。随身 %d，存款不计。" % [MING_FIRST_BATTLE_GOLD,g.balance]
-	var note:=""
+	var entry:=journal_entry(g)
+	return "%s　%s\n%s"%[entry.title,entry.place,entry.objective]
+
+
+func _journal_visit(g) -> String:
+	var visit:=""
 	for id:String in VISITS.Inquiries.FILES:
 		if VISITS.Inquiries.eligible(id,g.captain_id,step) and not meetings.has("visit/"+id):
-			note="　可选："+str(VISITS.Inquiries.FILES[id].title)+"（当地航海日志）"
-	return str(s.title)+"　"+str(s.hint)+note+field.journal(g)
+			visit=str(VISITS.Inquiries.FILES[id].title)
+	return visit
+
+
+# Journal instructions follow the actual gate of each scene. Use the same
+# destination spelling as the world chart, keeping story aliases secondary.
+const JOURNAL_ACTIONS := {
+	"ming":[
+		"到酒馆见老舵工。",
+		"入港与李美华商议护粮。",
+		"回福州港追查片羽丸。入港前备好水手和炮弹。",
+		"到长崎查找冒牌货船。入港前做好海战准备。",
+		"进公会，把假印交给杨大人。",
+		"进造船厂，找米拉姆商量泊位。",
+		"进交易所找米拉姆。不必先买货。",
+		"进公会，请阿里核对两张关单。",
+		"到里斯本拜访法雷尔家，打听船契的来历。",
+		"到伦敦码头，随奥托的领港船前往海峡。",
+		"到马六甲接应林致远和船民。入港前做好海战准备。",
+		"赶回泉州为长风商栈解围。入港前备战。",
+		"进皇宫，呈上《请修海防疏》和西洋船图。"
+	],
+	"urano":[
+		"在博多向船行买下片羽丸。",
+		"进交易所卸货。",
+		"在福州海口护住船民。入港前备战。",
+		"到长崎查清假船印的来历。入港前备战。",
+		"到奉行所递状。",
+		"回博多找船行，准备连夜离港。",
+		"进造船厂找米拉姆。",
+		"进造船厂，赎回修船工具。",
+		"到古里掩护粮船出港。入港前备战。",
+		"到里斯本的装订铺收信，再到酒馆约船。",
+		"备好水手和炮弹，到造船厂会合，迎战群鸦丸。",
+		"在里斯本销契，再启程前往哈瓦那。",
+		"进公会，把潮簿交给书坊。",
+		"到牙买加的自由船坞决定去留。"
+	]
+}
+const JOURNAL_FOLLOWUP := {
+	"ming0":"进造船厂，找李寓西签下长风号的船契。",
+	"ming4":"进皇宫领命。",
+	"ming12":"回泉州看《海国见闻录》付梓。",
+	"urano7":"进公会，接下引船的差事。",
+	"urano12":"到牙买加接应哈瓦那商船。入港前备战。",
+	"urano13":"在牙买加翻开船坞的第一本公账。"
+}
+
+func journal_entry(g) -> Dictionary:
+	var s:=current(g)
+	if deferred or s.is_empty():return {}
+	var id:String=g.captain_id
+	var port:=int(s.port)
+	var place:String=g._snapshot_port_name(port)
+	if port==92:place="卡利卡特（古里）　印度西岸"
+	var action:=str(s.hint)
+	if step<JOURNAL_ACTIONS[id].size():
+		action=JOURNAL_ACTIONS[id][step] if first_choice<0 else JOURNAL_FOLLOWUP.get(id+str(step),action)
+	var chapter:=str(s.title).split("　",false,1)
+	var title:=str(s.title)
+	if chapter.size()==2:title="第%s章　%s"%[chapter[0],chapter[1]]
+	if s.get("battle","")=="ming1":
+		if ming_sortie:
+			place="闽江口"
+			action="护送粮船北上。"
+		elif ming_briefed:
+			action="备齐人手、水粮和炮弹。在码头选「出航」再选「出港护粮」。"
+		elif g.balance<MING_FIRST_BATTLE_GOLD:
+			action="入港须携带 %d 金，还差 %d 金。存款不计。"%[MING_FIRST_BATTLE_GOLD,MING_FIRST_BATTLE_GOLD-g.balance]
+		else:
+			action="带足 %d 金入港，与李美华商议护粮。"%MING_FIRST_BATTLE_GOLD
+	var note:=""
+	if id=="ming" and step==6:
+		note="在马六甲，你请领港人米拉姆带你去古里。"
+	return {"title":title,"place":place,"objective":action,"why":note,"visit":_journal_visit(g),"notes":field.journal_notes(g)}
+
 
 func ready(g) -> bool:
 	var s:=current(g)

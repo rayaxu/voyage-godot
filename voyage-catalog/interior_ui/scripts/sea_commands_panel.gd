@@ -709,7 +709,7 @@ func _show_fleets(direct_action := "") -> void:
 		_add_option(picker, str(fleet.get("name", fleet.id)), fleet)
 		var id:=CompanyCrests.at_sea(fleet)
 		if CompanyCrests.texture(id)!=null:
-			picker.set_item_icon(picker.item_count-1,CompanyCrests.texture(id))
+			picker.set_item_icon(picker.item_count-1,CompanyCrests.in_text(picker,id))
 			picker.get_popup().set_item_tooltip(picker.item_count-1,CompanyCrests.tip(id))
 	picker.select(selected)
 	var contact := _picked(picker)
@@ -1004,9 +1004,7 @@ func _button(caption: String, primary := false) -> Button:
 	if classic:
 		button.custom_minimum_size=Vector2(80,32)
 		button.add_theme_font_size_override("font_size",18)
-		for state in ["normal","focus","hover","pressed","disabled"]:
-			button.add_theme_stylebox_override(state,StyleBoxEmpty.new() if state in ["normal","disabled"] else Paper.selection())
-		_ink(button,Color("#ffefbf"))
+		Paper.choice(button, true)
 		button.add_theme_color_override("font_color",OCHRE if primary else Color("#352314"))
 		return button
 	button.custom_minimum_size = Vector2(96, 44)

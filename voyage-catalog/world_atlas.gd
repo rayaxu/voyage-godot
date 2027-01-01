@@ -3,6 +3,8 @@ const Terrain=preload("res://lisbon_terrain.gd")
 const Chart=preload("res://cartography.gd")
 const Nations=preload("res://court.gd")
 const Notes=preload("res://pilot_notes.gd")
+const AtlasPlate=preload("res://hd/cartouche.gd")
+var plate
 const TABS=["航路","政局","商会","贸易","舰队","探索"]
 const INK=Color("#362217")
 const SUN=Color("#ffe08b")
@@ -20,13 +22,13 @@ var scale_button:Button
 var tabs:Array[Button]=[]
 var actual:Vector2
 
-static func open(h,selected:=-1)->Control:
+static func open(h,selected:=-1,when_closed:=Callable())->Control:
 	var body:VBoxContainer=h._open_ledger("世界海图　　已绘 %d / %d　　待报告 %d"%[h.game.chart.surveyed,Chart.WORLD_CELLS,h.game.chart.pending],"VoyageChartWindow",Vector2(838,0))
 	var map=load("res://world_atlas.gd").new()
-	map.mount(h,body,selected)
+	map.mount(h,body,selected,when_closed)
 	return map
 
-func mount(h,body:VBoxContainer,selected:int)->void:
+func mount(h,body:VBoxContainer,selected:int,when_closed:=Callable())->void:
 	host=h
 	name="ChartAtlas"
 	var g=h.game
@@ -47,12 +49,14 @@ func mount(h,body:VBoxContainer,selected:int)->void:
 	detail.custom_minimum_size.y=48
 	var bar:=HBoxContainer.new()
 	body.add_child(bar)
-	for item in [["◀ 前一处",move.bind(-1)],["后一处 ▶",move.bind(1)],["放大 / 全图",zoom],["标记目的港",mark],["收图",h._close_port_popup]]:
+	h._popup_back=when_closed if when_closed.is_valid() else h._close_port_popup
+	for item in [["◀ 前一处",move.bind(-1)],["后一处 ▶",move.bind(1)],["放大 / 全图",zoom],["标记目的港",mark],["收图",h._popup_back]]:
 		var btn:Button=h._menu_button(bar,item[0],item[1],34)
 		btn.size_flags_horizontal=SIZE_EXPAND_FILL
 		if item[0]=="标记目的港":pin=btn
-		if item[0]=="放大 / 全图":scale_button=btn
-	h._popup_back=h._close_port_popup
+		if item[0]=="放大 / 全图":
+			scale_button=btn
+			btn.tooltip_text="滚轮选点，双击地图缩放。"
 	paint(g.chart,g.canal_mask())
 	if selected>=0:switch(0,selected)
 	else:home()
@@ -78,6 +82,9 @@ func paint(chart,mask:int)->void:
 				if chart.known(pix.x>>2,pix.y>>2):img.set_pixelv(pix,Color("#47757a"))
 	texture=ImageTexture.create_from_image(img)
 	texture_filter=TEXTURE_FILTER_NEAREST
+	if is_instance_valid(plate):plate.queue_free()
+	plate=AtlasPlate.new()
+	plate.prepare(self,terrain)
 
 func home()->void:
 	var notes=host.game.notes
@@ -96,14 +103,17 @@ func switch(which:int,selected:int)->void:
 		tabs[i].text=("◆ " if i==layer else "")+TABS[i]
 	points.clear()
 	var notes=g.notes
+	var known:Dictionary=board.intelligence(g) if which==2 else {}
 	if which==4:
 		var positions:={}
 		for pose in g.trade_convoys.movements():positions[pose.ship_id]=pose.position
 		for f in g.trade_convoys.snapshot():
 			var base:Dictionary=g.discoveries.PORTS.data[f.port]
-			var info:String="停靠"+g._snapshot_port_name(f.port)
-			if f.state=="sailing":info="往%s，尚余 %d 日"%[g._snapshot_port_name(f.to),f.duration-f.elapsed]
-			add(-1,positions.get(str(f.ship.id),Vector2(base.x,base.y)),f.ship.name,info+"　可领 %d 金　累计盈亏 %+d"%[f.payout,f.net],Color.AQUAMARINE)
+			var info:=preload("res://trade_convoy_view.gd").sailing_status(g,f)
+			var title:String=board.label(f.charter) if f.has("charter") else f.ship.name
+			add(-1,positions.get(str(f.ship.id),Notes.position(base)),title,info,Color.AQUAMARINE)
+
+
 	elif which==5:
 		for site in g.discoveries.village_records():
 			var id:=int(site.id)
@@ -116,6 +126,7 @@ func switch(which:int,selected:int)->void:
 			var id:=int(site.id)
 			var region:int=board.region(id)
 			if which in [2,3] and region<0:continue
+			if which==2 and not known.zones.has(region):continue
 			var info:String=host._port_region(site)
 			var color:=Color("#f9f0bb") if not site.supply else Color("#a8cbdd")
 			if which==0 and notes.visits.has(str(id)):color=Color.AQUAMARINE
@@ -132,7 +143,7 @@ func switch(which:int,selected:int)->void:
 				var r:Dictionary=board.ranking(region)
 				var top:String=r.first
 				var total:=maxi(1,int(r.total))
-				info+="　"+("并列" if top.is_empty() else "%s领跑 %d%%"%[board.label(top),int(r.scores[top])*100/total])
+				info+="　"+("尚无销售" if board.market_sum(r.scores)==0 else "并列" if top.is_empty() else "%s领跑 %d%%"%[board.label(top) if known.firms.has(top) else "未识商会",int(r.scores[top])*100/total])
 				info+="　我方 %d%%"%(int(r.scores.self)*100/total)
 				color=Color.AQUAMARINE if top=="self" else (Color.CORAL if not top.is_empty() else Color("#f9f0bb"))
 			if which==3:
@@ -189,15 +200,17 @@ func refresh()->void:
 	var focused:Vector2=actual if points.is_empty() else points[index].pos
 	center=Vector2(1080,540) if scale_level==1 else Vector2(focused.x,clampf(focused.y,180,900))
 	scale_button.text="放大三倍" if scale_level==1 else "返回全图"
+	pin.visible=layer!=4
 	pin.disabled=points.is_empty() or points[index].id<0
 	pin.text="撤销标记" if not pin.disabled and current_mark()==points[index].id else ("标记村落" if layer==5 else "标记目的港")
 	if points.is_empty():
-		detail.text="尚无分舰队。可在公会或码头委派船只。" if layer==4 else "尚未望见村落。"
+		detail.text="尚无分舰队。" if layer==4 else ("尚未望见村落。" if layer==5 else "尚无该海域的记录。")
 	else:
 		var row:Dictionary=points[index]
 		var v:=offset(row.pos,actual)
 		var direction:String="本地" if v.length()<1 else ["东","东南","南","西南","西","西北","北","东北"][posmod(roundi(v.angle()*4/PI),8)]
-		detail.text="%d / %d　%s　%s · 直距 %d 格　%s"%[index+1,points.size(),row.title,direction,roundi(v.length()),row.info]
+		var bearing:=direction if v.length()<1 else "%s · 直距 %d 格"%[direction,roundi(v.length())]
+		detail.text="%d / %d　%s　%s　%s"%[index+1,points.size(),row.title,bearing,row.info]
 	queue_redraw()
 
 func frame()->Rect2:
@@ -260,23 +273,14 @@ func legend(box:Rect2)->void:
 		else:draw_arc(pos,5,0,TAU,16,row[1],2)
 		draw_string(font,pos+Vector2(13,5),row[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,INK)
 		pos.y+=23
-	for tip in ["滚轮选点","双击缩放"]:
-		pos.y+=20
-		draw_string(font,pos-Vector2(7,0),tip,HORIZONTAL_ALIGNMENT_LEFT,-1,14,INK)
+
 
 func _draw()->void:
 	if texture==null:return
 	var box:=frame()
 	legend(box)
-	var span:=box.size/scale_level
-	var origin:=(center/6.0-span*360.0/box.size.x/2.0)
-	var src:=Rect2(origin,Vector2(360,180)/scale_level)
-	var left:=fposmod(src.position.x,360.0)
-	var first:=minf(360-left,src.size.x)
-	var part:=Rect2(box.position,Vector2(box.size.x*first/src.size.x,box.size.y))
-	draw_texture_rect_region(texture,part,Rect2(left,origin.y,first,src.size.y))
-	if first<src.size.x:
-		draw_texture_rect_region(texture,Rect2(part.end.x,box.position.y,box.size.x-part.size.x,box.size.y),Rect2(0,origin.y,src.size.x-first,src.size.y))
+	if is_instance_valid(plate):plate.redraw()
+	if not is_instance_valid(plate) or not plate.visible:_md_backing(box)
 	draw_rect(box.grow(2),INK,false,2)
 	for i in range(1,8):
 		var x:=box.position.x+i*box.size.x/8
@@ -303,3 +307,14 @@ func _draw()->void:
 	if box.has_point(here):
 		draw_colored_polygon(PackedVector2Array([here+Vector2(0,-7),here+Vector2(5,5),here+Vector2(0,3),here+Vector2(-5,5)]),Color("#ae2020"))
 		draw_polyline(PackedVector2Array([here+Vector2(-5,5),here+Vector2(0,-7),here+Vector2(5,5)]),SUN,1.5)
+
+func _md_backing(box: Rect2):
+	var span:=box.size/scale_level
+	var origin:=(center/6.0-span*360.0/box.size.x/2.0)
+	var src:=Rect2(origin,Vector2(360,180)/scale_level)
+	var left:=fposmod(src.position.x,360.0)
+	var first:=minf(360-left,src.size.x)
+	var part:=Rect2(box.position,Vector2(box.size.x*first/src.size.x,box.size.y))
+	draw_texture_rect_region(texture,part,Rect2(left,origin.y,first,src.size.y))
+	if first<src.size.x:
+		draw_texture_rect_region(texture,Rect2(part.end.x,box.position.y,box.size.x-part.size.x,box.size.y),Rect2(0,origin.y,src.size.x-first,src.size.y))

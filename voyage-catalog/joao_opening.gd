@@ -31,6 +31,7 @@ const MarketRates = preload("res://market_rates.gd")
 const Economy = preload("res://economy.gd")
 const Letters = preload("res://court_letters.gd")
 const Court = preload("res://court.gd")
+const Petition=preload("res://royal_petition.gd")
 const Diplomacy = preload("res://diplomacy.gd")
 const COURT_SHIP_MODELS := ["barcha","hansa_cog","md_ship_02","md_ship_03","md_ship_04","caravela_latina","md_ship_06","brigantine"]
 const COURT_REGIONS := ["欧洲","新大陆","西非","东非","中近东","印度","东南亚","东亚"]
@@ -308,7 +309,8 @@ const STORY_OFFICER_DETAILS := {
 	"md_crew_076": [31, 4, 18], "md_crew_077": [37, 5, 16], "md_crew_078": [19, 2, 20],
 }
 const ADMIRAL_SKILLS := {"ming":18, "urano":17, "joao": 1, "catalina": 4, "otto": 4, "ernst": 24, "pietro": 16, "ali": 3}
-const OFFICER_POST_LABELS := {"admiral": "提督", "captain": "舰长", "vice": "副官",
+const DeckDuties := preload("res://deck_duties.gd")
+const OFFICER_POST_LABELS := {"sailmaster":"操帆手", "helmsman":"操舵手", "watchman":"瞭望手", "cook":"主厨", "carpenter":"船匠", "artillerist":"炮击手", "assault":"冲锋队长", "doctor":"船医", "admiral": "提督", "captain": "舰长", "vice": "副官",
 	"accountant": "会计", "navigator": "首席航海士", "reserve": "候补", "candidate": "来客"}
 const OFFICER_SKILL_NAMES := ["测量", "制图", "炮术", "会计", "交涉", "操帆"]
 const STARTING_VICE := {"catalina":"弗朗科·萨努德","otto":"马修","pietro":"卡米洛","ernst":"斯塔滕","ali":"萨利姆"}
@@ -682,7 +684,10 @@ var departure_notice: String:
 					top_up.append("%s %d 桶" % [SUPPLY_NAMES[kind], ceili(float(lack) / SUPPLY_SCALE)])
 			return "出港前还需补充%s。" % "、".join(top_up)
 		if not _departure_confirmation: return ""
-		var at_risk := departure_crew_loss()
+		var losses := _castoff_losses()
+		if losses.y > 0 and losses.y == _sailors:
+			return "出港所职员　船长，旗舰上只剩 %d 名水手了。士气这么低，一开船就会全倒下。还要出港吗？" % _sailors
+		var at_risk := losses.x
 		if at_risk > 0:
 			var storm := "外海还有暴风雨的风险。" if departure_storm_risk() else ""
 			return "出港所职员　船上士气太低，照此配给，开船时恐有 %d 名水手倒下。%s还要出港吗？" % [at_risk, storm]
@@ -690,6 +695,10 @@ var departure_notice: String:
 			var supply := "补给也不多。" if _least_supply() < 10 * _fleet_crew_count() else ""
 			return "出港所职员　外海有起暴风雨的风险。先检查船身，备好圣香油。%s还要出港吗？" % supply
 		var crew := _fleet_crew_count()
+		var order:=MerchantBoard.Showdown.mark(merchant_board)
+		if not order.is_empty():
+			var consequences:=MerchantBoard.Agreement.warning(self,order.id)
+			return "出港所职员　%s商会的 %d 艘船已在港外列阵。粮水可用 %d 天，出港应战吗？\n%s"%[merchant_board.label(order.id),order.ships,floori(float(_least_supply())/maxi(1,crew)),consequences]
 		if _least_supply() < 10 * crew: return "出港所职员　补给不多，确定要出港吗？"
 		@warning_ignore("integer_division")
 		var days := _least_supply() / crew
@@ -874,6 +883,9 @@ var _fleet_hull := -1
 var _fleet_ammo := -1
 var _fleet_guns := -1
 var _fleet_class := ""
+# Keep the hull's old ID and movement while it carries the flag. An isthmus
+# rental temporarily replaces the fleet, but the parked hull still owns its ID.
+var _flagship_berth := {}
 const Raids = preload("res://merchant_raids.gd")
 const MerchantBoard = preload("res://merchant_board.gd")
 var merchant_board:=MerchantBoard.new()
@@ -1862,6 +1874,7 @@ func _offer_court_actions(choices: Array[Dictionary]) -> void:
 		_offer(choices,"court_register","查阅差帖")
 		_offer(choices,"court_papers","询问免税证与私掠证")
 	_offer(choices,"court_diplomacy","查看各国关系")
+	if Petition.eligible(self):_offer(choices,"court_petition","提请宣战")
 	_offer(choices,"court_influence","各海域同盟与收益")
 	if issuer==fleet_flag():
 		var grant := diplomacy.royal_gold(issuer)
@@ -1887,6 +1900,10 @@ func _offer_court_actions(choices: Array[Dictionary]) -> void:
 		_offer(choices,"court_permit",label%permit_cost if permit_cost>0 else "申请免税许可证")
 	if Court.eligible_for_privateer(issuer,fleet_flag(),_court_fame()) and not has_privateer_permit(issuer) and inventory.size()<Outfitter.PACK_LIMIT:
 		_offer(choices,"court_privateer","申请私掠证")
+
+
+func propose_war(quote:Dictionary)->bool:
+	return Petition.ratify(self,quote)
 
 
 func _court_action(action_id: String, ship_name_input := "") -> bool:
@@ -1955,10 +1972,15 @@ func _court_action(action_id: String, ship_name_input := "") -> bool:
 			court.invitation=-1
 			last_receipt="你已加入%s，舰队改悬该国旗帜。"%Court.COUNTRY_NAMES[issuer]
 			return true
+		"court_petition":
+			last_receipt="请先指明国家与战区。"
+			return true
 		"court_diplomacy":
 			var rows: Array[String] = []
 			for nation in Court.COUNTRY_IDS:
 				rows.append("%s　国间关系 %d　个人态度 %d"%[Court.COUNTRY_NAMES[nation],diplomacy.relation(issuer,nation),diplomacy.standing(nation)])
+			if issuer==fleet_flag() and merchant_board.active() and _court_rank()<Petition.rank_needed():
+				rows.append("%s达到 %d 级可向本国请战。"%[Letters.title(issuer),Petition.rank_needed()])
 			last_receipt="\n".join(rows)
 			return true
 		"court_commission":
@@ -2069,8 +2091,15 @@ var camp_cell := NO_CAMP
 var camp_spring := false
 
 
+# Only the commercial deck can be fixed by a player. Retain the original
+# campaign draw for treasure, combat and weather; a load keeps its own deck.
+func merchant_draw(seed_value:int)->int:
+	var prescribed:=preload("res://voyage_rules.gd").integer("商会/registration/draw",0)
+	return prescribed if prescribed>0 else seed_value
+
 func generate_new_treasure_layout(seed: int) -> void:
 	treasure_seed = seed
+	merchant_board.roll_presidents(merchant_draw(seed))
 	var layout := TreasureCharts.native_layout(seed)
 	_treasure_rows.assign(layout.charts)
 	discoveries.set_initial_layout(captain_id,layout.active)
@@ -2201,7 +2230,8 @@ func camp_repair_damage(index: int, part: String) -> int:
 @warning_ignore("integer_division")
 func camp_repair_limit(index: int, part: String) -> int:
 	var damage := camp_repair_damage(index, part)
-	return mini((damage + 4) / 5, fleet_supply("materials") / SUPPLY_SCALE)
+	var points:=5+deck_bonus("carpenter")
+	return mini((damage + points - 1) / points, fleet_supply("materials") / SUPPLY_SCALE)
 
 
 func camp_repair(index: int, part: String, cost: int) -> int:
@@ -2214,7 +2244,7 @@ func camp_repair(index: int, part: String, cost: int) -> int:
 		_set_ship_supply(source, "materials", stock - used)
 		remaining -= used
 		if remaining == 0: break
-	var repaired := mini(damage, cost * 5)
+	var repaired := mini(damage, cost * (5+deck_bonus("carpenter")))
 	if index > 0:
 		var vessel: Dictionary = fleet_prizes[index - 1]
 		if part == "hull": vessel.hull += repaired
@@ -2312,7 +2342,7 @@ func _fleet_crew_count() -> int:
 
 
 func _minimum_departure_supply() -> int:
-	return SeaRations.provision_cost(2 * _fleet_crew_count(),_fleet_class=="variant_ot_2")
+	return SeaRations.with_cook(SeaRations.provision_cost(2 * _fleet_crew_count(),_fleet_class=="variant_ot_2"),deck_bonus("cook"))
 
 
 func offers_trade_lesson() -> bool:
@@ -2352,7 +2382,7 @@ func _offer_departure(list: Array[Dictionary], label: String) -> void:
 	if not _ready_to_depart():
 		return
 	if _departure_confirmation:
-		_offer(list, "confirm_sail", "确认出港")
+		_offer(list, "confirm_sail", "出港决战" if merchant_board.state.has("showdown") else "确认出港")
 		_offer(list, "cancel_sail", "取消出港")
 	else:
 		_offer(list, "sail", label)
@@ -2869,6 +2899,7 @@ func _check_crown_entry() -> void:
 
 
 func _depart() -> void:
+	var agreed_port:=current_port_id()
 	if not finale.depart(current_port_id(), seville_tick, _bank_elapsed_days):
 		if location in FOREIGN_TOWNS:
 			location += "_room"
@@ -2911,6 +2942,7 @@ func _depart() -> void:
 	sailing_weather.begin_passage(_bank_elapsed_days, seville_tick)
 	regional_id = -1
 	seville_slot = -1
+	MerchantBoard.Showdown.depart(self,agreed_port)
 
 
 func realm_port_nation(port_id: int) -> int:
@@ -2943,23 +2975,36 @@ func _can_use_merchant_counter(slot: int) -> bool:
 	return _open_facility_slot() == slot and _can_use_port_services()
 
 
+# New-game opt-in and a visit to the guild use the same opening ledger.
+# Neither loading a save nor switching the global preset can start a campaign.
+func register_merchants()->bool:
+	if merchant_board.active():return false
+	economy.open_overseas()
+	market_rates.open_overseas()
+	merchant_board.bind_market(economy,market_rates)
+	merchant_board.start(_bank_elapsed_days)
+	merchant_board.meet_in_port(current_port_id())
+	MerchantBoard.World.Wars.sync(self,_bank_elapsed_days)
+	discoveries.overseas_enabled=true
+	discoveries.sighting_revision+=1
+	if regional_mode==0:regional_mode=1
+	return true
+
+
+func conclude_company_merger(quote:Dictionary)->bool:
+	return MerchantBoard.Agreement.accept(self,quote)
+
 func company_action(action:String,id:="") -> bool:
 	var z:=merchant_board.region(current_port_id())
 	if z<0 or not _can_use_merchant_counter(1 if action=="hire" else 6):return false
 	if action=="register":
-		if merchant_board.active():return false
-		economy.open_overseas()
-		market_rates.open_overseas()
-		merchant_board.bind_market(economy,market_rates)
-		merchant_board.start(_bank_elapsed_days)
-		MerchantBoard.World.Wars.sync(self,_bank_elapsed_days)
-		discoveries.overseas_enabled=true
-		discoveries.sighting_revision+=1
-		if regional_mode==0:regional_mode=1
+		if not register_merchants():return false
 		last_receipt="商会已登记。各地公会可接货单，酒馆可查转会消息。"
 		return true
 	if not merchant_board.active():return false
 	match action:
+		"challenge_boss":return MerchantBoard.Showdown.sign(self,id)
+		"cancel_boss":return MerchantBoard.Showdown.withdraw(self,id)
 		"commission","handover":
 			var result:=MerchantBoard.Commissions.handle(self,action,id)
 			if result.is_empty():return false
@@ -2970,7 +3015,7 @@ func company_action(action:String,id:="") -> bool:
 			last_receipt="货单已签。请在起港交易所买入，运至指定港卖出。"
 		"cancel":
 			if not merchant_board.cancel(id):return false
-			last_receipt="已退单，本批份额归原商会。"
+			last_receipt="已退单，这笔货单不计销售额。"
 		"hire":
 			if not merchant_board.hireable(id,z) or officer_capacity_count()>=RecruitRoster.MAX_OFFICERS:return false
 			var p:Dictionary=merchant_board.people[id]
@@ -3103,7 +3148,10 @@ func _advance_bank_calendar_base(days: int) -> void:
 	while remaining>0:
 		var step:=remaining
 		if merchant_board.active() and remaining>1:
-			step=mini(remaining,MerchantBoard._next_month(self,_bank_elapsed_days)-_bank_elapsed_days)
+			# Once the sea clock is live, NPC orders and companies share port
+			# stocks, influence and prices. Resolve them in calendar order even
+			# during a multi-day stay, before calculating the following day.
+			step=1 if fleet_contacts.has_live_clock() else mini(remaining,MerchantBoard._next_month(self,_bank_elapsed_days)-_bank_elapsed_days)
 		_settle_calendar_step(step)
 		remaining-=step
 
@@ -3124,7 +3172,11 @@ func _settle_calendar_step(days: int) -> void:
 			for issuer in Court.COUNTRY_IDS:
 				var permit: String=Outfitter.permit(issuer,true).name
 				while permit in inventory:inventory.erase(permit)
+	var fleet_month_start := previous_days
 	for month in months:
+		var boundary := MerchantBoard._next_month(self, fleet_month_start)
+		fleet_contacts.settle_days(self, fleet_month_start, boundary)
+		fleet_month_start = boundary
 		economy.settle_month()
 		var monthly_revenues:=FleetContacts.country_revenues(economy)
 		for nation in Court.COUNTRY_IDS:
@@ -3134,6 +3186,7 @@ func _settle_calendar_step(days: int) -> void:
 			else:
 				for amount in economy.regional_revenues(nation):revenue+=amount
 			diplomacy.accrue_royal_aid(nation,revenue,_court_rank())
+		fleet_contacts.plan_month(self, fleet_month_start, monthly_revenues)
 		fleet_contacts.advance_month(_sea_days,monthly_revenues)
 		market_rates.settle_month()
 		recruit_roster.advance_month()
@@ -3145,6 +3198,8 @@ func _settle_calendar_step(days: int) -> void:
 			if paid: balance -= wages
 			if is_at_sea():
 				payroll_notice = ("提督，已经给大家发了 %d 金币的薪金。" if paid else "提督，资金不足，无法发放本月的 %d 金币薪金。") % wages
+	fleet_contacts.settle_days(self, fleet_month_start, _bank_elapsed_days)
+	MerchantBoard.World.Wars.close_settled(self,_bank_elapsed_days)
 	if bank_account==0:return
 	for month in months:
 		var account := bank_account
@@ -3594,7 +3649,7 @@ func _sell_all_cargo() -> bool:
 	last_action_notice = "已卖出 %d 类船货，共 %d 箱，实收 %d 金币。" % [
 		preview.items.size(), preview.total_boxes, preview.total_gold]
 	for item: Dictionary in preview.items:
-		_company_trade(int(item.id),false,int(item.boxes))
+		_company_trade(int(item.id),false,int(item.boxes),int(item.gross_gold),item.lots)
 	return true
 
 
@@ -3738,11 +3793,13 @@ func _settle_quote(id: int, buying: bool, quantity: int, quote: Dictionary) -> D
 	var payment := "支付" if buying else "实收"
 	last_action_notice = "已%s %d 箱%s，%s %d 金币。" % [
 		operation, quantity, MARKET_DATA.data.names[id], payment, quote.paid]
-	_company_trade(id,buying,quantity)
+	_company_trade(id,buying,quantity,int(quote.total),quote.lots)
 	return quote
 
 
-func _company_trade(id:int,buying:bool,quantity:int) -> void:
+func _company_trade(id:int,buying:bool,quantity:int,gross:int,lots:Array) -> void:
+	if not buying:
+		merchant_board.record_counter_sale(current_port_id(),id,quantity,gross,lots)
 	var memo:=east.field.transaction(self,current_port_id(),id,buying,quantity)
 	if not memo.is_empty():last_action_notice+="\n"+memo
 	var msg:=merchant_board.fill(self,current_port_id(),id,buying,quantity)
@@ -3893,7 +3950,7 @@ func hire_sailors(quantity: int, ship := 0) -> bool:
 	# An unstaffed new ship has no veterans. MD FF3F6C goes from
 	# the empty record's 100 to 60 when the first crew boards.
 	if ship == 0 and _sailors == 0:
-		crew_morale.flagship = 60
+		crew_morale["flagship"] = 60
 	elif ship > 0 and int(fleet_prizes[ship-1].staff) == 0:
 		crew_morale[fleet_prizes[ship-1].id] = 60
 	if ship == 0: _sailors += quantity
@@ -4048,7 +4105,7 @@ func officer_roster_snapshot() -> Dictionary:
 		for escort: Dictionary in fleet_prizes:
 			ships.append({"id": escort.id, "name": escort.name})
 		for vessel: Dictionary in ships:
-			var posts: Array = ["vice", "accountant", "navigator"] if vessel.id == "flagship" else ["captain"]
+			var posts: Array = ["vice", "accountant", "navigator"] + DeckDuties.SLOTS if vessel.id == "flagship" else ["captain"]
 			for post: String in posts:
 				var assigned := crew_officer(vessel.id, post)
 				vessel[post] = assigned
@@ -4144,7 +4201,7 @@ func _officer_card(entry: Dictionary, post: String, vessel: String) -> Dictionar
 	var card := _officer_portrait_fields(entry, entry.id, entry.name)
 	card.merge({"id": entry.id, "name": entry.name, "nationality": nationality, "age": age,
 		"nav_lv": nav, "combat_lv": combat, "nav_xp": xp.x, "combat_xp": xp.y,
-		"attrs": attrs, "skills": skills,
+		"attrs": attrs, "skills": skills, "posted_skills": maxi(0,mask),
 		"role": OFFICER_POST_LABELS[post], "role_id": post, "ship_name": vessel,
 		"loyalty": int(entry.get("loyalty", 0)), "salary": int(entry.get("wage", 0)), "derived": derived,
 		"recruitable": false, "recruit_action": "", "treat_action": "", "already_joined": post != "candidate"})
@@ -4218,15 +4275,17 @@ func advance_sea_day() -> void:
 			_sea_distance = 0.0
 
 
-func pass_sea_ticks(ticks: int) -> void:
+func pass_sea_ticks(ticks: int, player_cell := Vector2i(-1,-1)) -> void:
 	if ticks<=0 or _midnight_dialogue() or not is_at_sea() or voyage_lost or sea_event_active or not ali.scene.is_empty():return
 	var elapsed:=seville_tick+ticks
 	var days:=floori(elapsed/48.0)
-	_advance_voyage_days(days,true)
+	_advance_voyage_days(days,true,player_cell)
 	if captain_id=="ali" and not voyage_lost:ali.sea_time(ticks,days)
-	seville_tick=0 if sea_event_active or _midnight_dialogue() or voyage_lost else elapsed%48
+	var until := 0 if sea_event_active or _midnight_dialogue() or voyage_lost else elapsed%48
+	fleet_contacts.service_offshore(self,player_cell,seville_tick if days==0 else 0,until)
+	seville_tick=until
 
-func sail_distance(distance: float) -> void:
+func sail_distance(distance: float, player_cell := Vector2i(-1,-1)) -> void:
 	if not ali.scene.is_empty() or not otto.scene.is_empty() or otto.battle != null or not campaign.scene.is_empty() or campaign.battle != null or fleet_battle != null: return
 	if not is_at_sea() or sea_event_active or finale.is_sea_scene() or massawa.is_sea_scene() or pursuit.is_sea_scene() or voyage_lost or not is_finite(distance) or distance <= 0.0:
 		return
@@ -4235,13 +4294,15 @@ func sail_distance(distance: float) -> void:
 	if not is_finite(ticks): return
 	var elapsed := ticks + seville_tick
 	var days := int(minf(floorf(elapsed / 48.0), MAX_BALANCE))
-	_advance_voyage_days(days)
+	_advance_voyage_days(days,false,player_cell)
 	if captain_id=="ali" and not voyage_lost:ali.sea_time(int(ticks),days)
-	seville_tick = 0 if sea_event_active or _midnight_dialogue() or voyage_lost else int(fmod(elapsed, 48.0))
+	var until := 0 if sea_event_active or _midnight_dialogue() or voyage_lost else int(fmod(elapsed, 48.0))
+	fleet_contacts.service_offshore(self,player_cell,seville_tick if days==0 else 0,until)
+	seville_tick = until
 	_sea_distance = 0.0 if sea_event_active or _midnight_dialogue() or voyage_lost else fmod(traveled, DISTANCE_PER_CLOCK_TICK)
 
 
-func _advance_voyage_days(days: int, roll_hazards := false) -> void:
+func _advance_voyage_days(days: int, roll_hazards := false, player_cell := Vector2i(-1,-1)) -> void:
 	if days == 0: return
 	# Bulk sailing must stop on the same midnight as 1-tick sailing.
 	if _sea_days == _departure_day and ((captain_id == "otto" and otto.stage in [Otto.SCOUT, Otto.LAUNCH]) \
@@ -4251,6 +4312,7 @@ func _advance_voyage_days(days: int, roll_hazards := false) -> void:
 	if stowaway_pending:
 		days = mini(days, STOWAWAY_TRIGGER_DAYS - _continuous_sea_days)
 	for day in days:
+		fleet_contacts.service_offshore(self,player_cell,seville_tick if day==0 else 0,48)
 		_consume_sea_days(1, roll_hazards)
 		_advance_bank_calendar(1)
 		if voyage_lost: return
@@ -4330,12 +4392,18 @@ func _ration_roster() -> Array[Dictionary]:
 # Forecast only the serving that will be issued on boarding. This must
 # never spend stocks, roll the RNG, advance the calendar or apply losses.
 func departure_crew_loss() -> int:
-	if _departed and not at_supply_pier(): return 0
+	return _castoff_losses().x
+
+
+# Whole fleet and flagship, in that order. Simulate on the disposable roster.
+func _castoff_losses() -> Vector2i:
+	if _departed and not at_supply_pier(): return Vector2i.ZERO
 	var preview := _ration_roster()
-	SeaRations.issue(preview, sea_ration_percent, false, _fleet_class == "variant_ot_2")
+	if preview.is_empty(): return Vector2i.ZERO
+	SeaRations.issue(preview, sea_ration_percent, false, _fleet_class == "variant_ot_2", deck_bonus("cook"))
 	var remaining := 0
 	for ship in preview: remaining += int(ship.crew)
-	return _fleet_crew_count() - remaining
+	return Vector2i(_fleet_crew_count() - remaining, _sailors - int(preview[0].crew))
 
 
 func low_crew_morale() -> bool:
@@ -4347,7 +4415,7 @@ func low_crew_morale() -> bool:
 
 func _issue_rations() -> void:
 	var ships := _ration_roster()
-	SeaRations.issue(ships, sea_ration_percent, camp_cell != NO_CAMP or discoveries.village_id >= 0, _fleet_class=="variant_ot_2")
+	SeaRations.issue(ships, sea_ration_percent, camp_cell != NO_CAMP or discoveries.village_id >= 0, _fleet_class=="variant_ot_2", deck_bonus("cook"))
 	for ship in ships:
 		if not ship.id.is_empty(): crew_morale[ship.id] = ship.morale
 		_set_ship_supply(ship.index, "food", ship.food)
@@ -4363,7 +4431,7 @@ func _issue_rations() -> void:
 
 func _ship_ration(index: int, kind: String) -> int:
 	var crew := _sailors if index == 0 else int(fleet_prizes[index - 1].staff)
-	return SeaRations.daily_amount(crew, int(sea_ration_percent[kind]), camp_cell != NO_CAMP or discoveries.village_id >= 0, _fleet_class=="variant_ot_2")
+	return SeaRations.daily_amount(crew, int(sea_ration_percent[kind]), camp_cell != NO_CAMP or discoveries.village_id >= 0, _fleet_class=="variant_ot_2", deck_bonus("cook"))
 
 
 func _daily_ration(kind: String) -> int:
@@ -4454,6 +4522,7 @@ func _enter_harbor(port_location: String) -> void:
 	seville_tick=arrival_tick%DAY_TICKS
 	if arrival_tick>=DAY_TICKS:_advance_bank_calendar(1)
 	notes.visit(self,true)
+	merchant_board.meet_in_port(current_port_id())
 	_arrive_used_yard(current_port_id())
 	if port_location == "pier":
 		_begin_facility_visit(3, "square", 0)
@@ -4485,7 +4554,10 @@ func can_contact_fleets() -> bool:
 
 
 func _flagship_class() -> Dictionary:
-	return _with_flagship_layout(FleetYard.flagship(_fleet_class, captain_id), _yard_fittings)
+	var spec := _with_flagship_layout(FleetYard.flagship(_fleet_class, captain_id), _yard_fittings)
+	if not _flagship_berth.is_empty() and not isthmus.hired():
+		return spec.merged({"movement":_flagship_berth.movement}, true)
+	return spec
 
 
 static func _with_flagship_layout(spec: Dictionary, fittings: Dictionary) -> Dictionary:
@@ -4501,6 +4573,7 @@ static func _with_flagship_layout(spec: Dictionary, fittings: Dictionary) -> Dic
 func configure_campaign_flagship(model_id: String) -> bool:
 	if not FleetYard.STARTER_CLASSES.has(model_id) or fleet_battle != null:
 		return false
+	if not isthmus.hired(): _flagship_berth.clear()
 	_fleet_class = model_id
 	var previous: Dictionary = _yard_fittings.get("flagship", {})
 	var assignments := {}
@@ -4585,7 +4658,10 @@ func sailing_knots(course: int, at:=Vector2.INF) -> int:
 	var score:=SailingWeather.fleet_knots(sailing_weather.direction, sailing_weather.strength, course, profiles, sailing_weather.current)
 	var wind:=posmod(sailing_weather.direction-course,8)
 	var bonus:=Regional.speed_multiplier(_fleet_class,wind,_returning_empty(course,at))
-	return mini(40,roundi(score*bonus)) if bonus!=1.0 else score
+	var base:=mini(40,roundi(score*bonus)) if bonus!=1.0 else score
+	var scale:=preload("res://voyage_rules.gd").integer("规则/sea/speed",100)
+	var deck:=DeckDuties.speed(DeckDuties.from_game(self,["sailmaster","helmsman"]),wind)
+	return clampi(roundi((base*scale/100.0)*(1.0+deck/100.0)),1,40) if base>0 else 0
 
 
 func _escort_seamanship(escort: Dictionary) -> Vector2i:
@@ -5248,7 +5324,7 @@ func _collect_local_yard_order(port: int) -> bool:
 	last_receipt = "%s已加入船队。" % quote.name
 	if treasure:
 		ming_treasure_delivered = true
-		last_receipt += "可按现有旗舰交接流程选择接任。"
+		last_receipt += "可在「船队概览」选中宝船，设为旗舰。"
 		merchant_board._note("郑和宝船在应天船厂正式交付。")
 	return true
 
@@ -5259,6 +5335,8 @@ func _available_vessel_id(base_id: String) -> String:
 
 func _reserved_vessel_ids() -> Dictionary:
 	var reserved := _yard_fittings.merged(trade_convoys.vessel_ids())
+	var flag_id: String = _flagship_berth.get("id","")
+	if not flag_id.is_empty(): reserved[flag_id] = true
 	isthmus.reserve(reserved,{})
 	for ship: Dictionary in fleet_prizes:
 		reserved[ship.id] = true
@@ -5431,10 +5509,73 @@ func flagship_resale_value() -> int:
 func _can_promote_escort(index: int) -> bool:
 	if isthmus.hired(): return false
 	var ship: Dictionary = fleet_prizes[index]
-	if FleetYard.Shipyard.native_shipyard_model(ship.type).is_empty(): return false
+	if not _whole_number(ship.get("hull_wear", 0), 10000 - int(ship.hull_max)): return false
+	# Some original captains start with an implicit ship class. Once an
+	# explicit layout is recorded we can put that same hull back in command.
+	if FleetYard.Shipyard.native_shipyard_model(ship.type).is_empty() and not (
+			ship.type == "" and _yard_fittings.get(ship.id,{}).has("layout")): return false
 	for key in ship.cargo:
 		if not str(key).is_valid_int() or str(int(key)) != str(key) or int(key) < 0 or int(key) >= MARKET_DATA.data.names.size(): return false
 	return _manifest_units(ship.cargo) + ship_supply_space(index + 1) <= _escort_capacity(ship)
+
+
+# The admiral's posts are keyed by duty ("flagship" / escort captain).
+# Sailors, stores, watch orders, fittings and damage stay with the hull.
+func flagship_change_issue(vessel_id: String) -> String:
+	if vessel_id == "flagship": return "这艘船已经是旗舰。"
+	if not _crew_management_allowed(vessel_id) or fleet_defeated or not _story_quiet() or sea_event_active \
+			or otto.duel != null or campaign.duel != null or finale.is_duel():
+		return "此时无法更换旗舰。"
+	if isthmus.hired(): return "归还租船后才能更换旗舰。"
+	var index := fleet_prizes.find_custom(func(v): return v.id == vessel_id)
+	if index < 0: return "这艘船不在本队。"
+	var vessel := fleet_prizes[index]
+	if _flagship_hull() <= 0 or int(vessel.hull) <= 0: return "船体已损毁，无法换旗。"
+	if is_at_sea() and int(vessel.staff) <= 0: return "这艘船没有水手。请先在「航行」里调配水手。"
+	if not _can_promote_escort(index):
+		return "请先腾出货舱。" if _ship_hold_remaining(index+1) < 0 else "请先核对船型和货物，这艘船暂不能接任。"
+	return ""
+
+
+func set_flagship(vessel_id: String) -> bool:
+	if not flagship_change_issue(vessel_id).is_empty(): return false
+	var index := fleet_prizes.find_custom(func(v): return v.id == vessel_id)
+	var incoming := fleet_prizes[index]
+	var gear: Dictionary = _yard_fittings.get("flagship", {}).duplicate(true)
+	var outgoing_id: String = _flagship_berth.get("id", "")
+	if outgoing_id.is_empty(): outgoing_id = _available_vessel_id("former-flag")
+	var spec := _flagship_class()
+	var gun := _installed_gun_kind({"id":"flagship"})
+	var outgoing := {
+		"id":outgoing_id, "name":ship_name, "type":_fleet_class, "cell":[0,0],
+		"hull":_flagship_hull(), "hull_max":_flagship_hull_max(), "movement":int(spec.movement),
+		"guns":_flagship_guns(), "gun_kind":gun, "ammo":_flagship_ammo(), "crew_max":int(spec.crew),
+		"cargo":cargo, "food_tenths":_food_tenths, "water_tenths":_water_tenths,
+		"materials_tenths":_materials_tenths
+	}
+	_set_escort_crew(outgoing, _sailors)
+	var morale := int(crew_morale.get("flagship",100))
+	for field in ["name", "hull_max", "officers"]:
+		gear.erase(field)
+	gear.layout = {"crew":int(spec.crew), "gunports":int(spec.guns), "hold":hold_capacity()}
+	gear.rudder_wear = sailing_weather.rudder_wear
+	gear.propulsion_wear = sailing_weather.propulsion_wear
+	# An escort stores its effective maximum. Carry only the wear not already
+	# capped by the permanent-damage floor so returning to command cannot heal it.
+	if int(spec.hull) > int(outgoing.hull_max):
+		outgoing.hull_wear = int(spec.hull) - int(outgoing.hull_max)
+	var posts: Dictionary = _yard_fittings.get(incoming.id,{}).get("officers",{})
+	if posts.has("captain"): gear.officers = {"captain":posts.captain}
+
+	# Same berth, different hull. No sale, yard receipt or passage of time.
+	_promote_escort(index)
+	fleet_prizes.insert(index,outgoing)
+	_yard_fittings[outgoing_id] = gear
+	crew_morale[outgoing_id] = morale
+	_flagship_successor = ""
+	_loaded_sale_vessel = ""
+	_departure_confirmation = _departure_confirmation and _ready_to_depart()
+	return true
 
 
 func _promote_escort(index: int) -> void:
@@ -5446,14 +5587,18 @@ func _promote_escort(index: int) -> void:
 	var posts: Dictionary = _yard_fittings.get("flagship", {}).get("officers", {}).duplicate()
 	gear.officers = posts
 	gear.layout = layout
-	gear.hull_max = int(ship.hull_max)
-	gear.name = ship.name
+	_flagship_berth = {"id":ship.id, "movement":int(ship.movement)}
+	var wear := int(ship.get("hull_wear",0))
+	gear.hull_max = int(ship.hull_max) + wear
+	gear.name = ship.name if not str(ship.name).strip_edges().is_empty() else FleetYard.flagship(ship.type,captain_id).name
 	var gun := _installed_gun_kind(ship)
 	if not gun.is_empty(): gear.gun_kind = gun
-	sailing_weather.refit()
+	sailing_weather.hull_wear = wear
 	sailing_weather.rudder_wear = int(gear.get("rudder_wear", 0))
 	sailing_weather.propulsion_wear = int(gear.get("propulsion_wear", 0))
-	crew_morale.flagship = crew_morale.get(ship.id, 100)
+	for field in ["rudder_wear", "propulsion_wear"]:
+		gear.erase(field)
+	crew_morale["flagship"] = crew_morale.get(ship.id, 100)
 	crew_morale.erase(ship.id)
 	_yard_fittings.erase(ship.id)
 	_yard_fittings.flagship = gear
@@ -5618,6 +5763,9 @@ func fleet_yard_service(vessel_id: String, service: String, first := 0, second :
 	return true
 
 
+func deck_bonus(post:String) -> int:
+	return int(DeckDuties.from_game(self,[post]).get(post,0))
+
 @warning_ignore("integer_division")
 func sea_lookout_reach() -> int:
 	var lookouts := _sailors * int(crew_watch("flagship")[1]) / 100
@@ -5625,7 +5773,7 @@ func sea_lookout_reach() -> int:
 		if index > 0:
 			var escort: Dictionary = fleet_prizes[index - 1]
 			lookouts = maxi(lookouts, int(escort.staff) * int(crew_watch(escort.id)[1]) / 100)
-	return SeaObservation.reach(lookouts, SeaObservation.SPYGLASS in inventory)
+	return SeaObservation.reach(lookouts, SeaObservation.SPYGLASS in inventory) + deck_bonus("watchman")
 
 
 func sea_lookout_intuition() -> int:
@@ -5746,6 +5894,7 @@ func _battle_stats(id:String, fit:Dictionary) -> Dictionary:
 			"sword":captain_attribute(5),"leadership":captain_attribute(0),"gunner":int((int(ADMIRAL_SKILLS[captain_id])&4)!=0)})
 		info.base_contact=NavalBattle.Damage.contact(info.sword,info.combat,true)
 		NavalBattle.Damage.assist(info,weather_officers().values())
+		info.merge(DeckDuties.from_game(self,DeckDuties.COMBAT))
 		info.rudder=maxi(0,int(info.rudder)-sailing_weather.rudder_wear)
 		info.speed=maxi(0,int(info.speed)-sailing_weather.propulsion_wear)
 	var assigned := crew_officer(id,"captain")
@@ -5943,13 +6092,9 @@ func _guild_room_dialogue() -> String:
 	if pending.is_empty():
 		if slot != 6:
 			return ""
-		var offers: Array[String] = []
-		for entry: Dictionary in _guild_listings(port).values():
-			var terms := GuildJobs.terms_for(entry)
-			if entry.kind == "letter":
-				terms = terms.merged({"destination": entry.port}, true)
-			offers.append(_guild_dialogue(entry.kind, "offer", terms))
-		return "\n\n".join(offers)
+		var count:=_guild_listings(port).size()
+		if not count:return ""
+		return "今日有 %d 桩差事。请翻翻委托簿，看看哪桩顺路。"%count
 	var kind: String = pending.kind
 	var terms := _guild_terms(pending)
 	var at_origin := port == int(terms.origin) and slot == GuildJobs.origin_slot(kind)
@@ -5990,31 +6135,40 @@ func guild_job_details(id: String) -> Dictionary:
 	var kind: String = pending.kind
 	var referral: bool = listing and pending.phase == GuildJobs.REFERRAL
 	var origin := _snapshot_port_name(int(terms.origin))
-	var parts: Array[String] = [GuildJobs.LABELS[kind]]
-	if referral:
-		parts.append("先到%s的%s洽谈，确认后起算期限。" % [origin, facility_name(GuildJobs.origin_slot(kind),int(terms.origin))])
+	var first:=origin+facility_name(GuildJobs.origin_slot(kind),int(terms.origin))
+	var fields:Dictionary={}
+	if referral:fields["洽谈"]=first+"，谈妥后开始计时。"
 	match kind:
 		"letter":
-			var letter := GuildJobs.Mail.note(int(terms.origin),int(terms.destination))
-			if not letter.is_empty(): parts.append("“"+letter+"”")
-			parts.append("送达　%s%s\n领赏　%s%s" % [_snapshot_port_name(terms.destination), facility_name(6,int(terms.destination)), origin, facility_name(6,int(terms.origin))])
+			first=_snapshot_port_name(terms.destination)+facility_name(6,int(terms.destination))
+			fields["送达"]=first
+			fields["领赏"]=origin+facility_name(6,int(terms.origin))
+			var letter:=GuildJobs.Mail.note(int(terms.origin),int(terms.destination))
+			if not letter.is_empty():fields["信中所言"]="“"+letter+"”"
 		"hunt":
-			parts.append("击败 %d 名海盗提督，回%s公会领赏。" % [GuildJobs.HUNT_TARGET, origin])
+			first="海上 · 海盗提督"
+			fields["目标"]="击败 %d 名海盗提督。"%GuildJobs.HUNT_TARGET
+			fields["领赏"]=origin+facility_name(6,int(terms.origin))
 		"debt":
-			if terms.get("name", "") != "":
-				parts.append("到%s的%s找%s。" % [_snapshot_port_name(terms.destination), facility_name(terms.facility,int(terms.destination)), terms.name])
-			parts.append("追回本金 %d 金币，交还%s银行。" % [terms.principal, origin])
-		"procure", "transport":
-			var cargo := "%d 箱%s" % [terms.quantity, MARKET_DATA.data.names[terms.good]]
-			if kind == "transport":
-				parts.append("从%s运往%s交易所。" % [origin, _snapshot_port_name(terms.destination)])
+			if terms.get("name","")!="":
+				if int(terms.destination)>=0:
+					fields["债务人"]="%s　%s%s"%[terms.name,_snapshot_port_name(terms.destination),facility_name(terms.facility,int(terms.destination))]
+				else:fields["债务人"]="%s　目前不在港内"%terms.name
+			fields["本金"]="%d 金币，追回后交还%s银行。"%[terms.principal,origin]
+		"procure","transport":
+			var quantity:=int(terms.quantity)
+			fields["预计货物" if referral else "交付货物"]="%s %d 箱"%[MARKET_DATA.data.names[terms.good],quantity]
+			if kind=="transport":
+				fields["运送"]=origin+" → "+_snapshot_port_name(terms.destination)+"交易所"
 			else:
-				parts.append("采购后交给%s交易所。预付款 %d 金币。" % [origin, terms.advance])
-			parts.append(("预计货物 · " if referral else "交付货物 · ") + cargo)
-			if referral:
-				parts.append("货物以到店时的委托和可用舱位为准。")
-	parts.append("期限 %d 个月　报酬 %d 金币" % [GuildJobs.TERM_MONTHS, terms.reward])
-	return {"text": "\n".join(parts), "referral": referral, "can_start": referral or int(terms.get("quantity", 1)) > 0}
+				fields["交货"]=origin+"交易所　预付款 %d 金币"%terms.advance
+			if referral:fields["货量"]="以到店时的委托和可用舱位为准。"
+	# Plain text and the paper sheet share the same data.
+	var parts:Array[String]=[GuildJobs.LABELS[kind]]
+	for key:String in fields:parts.append(key+"　"+str(fields[key]))
+	parts.append("期限 %d 个月　报酬 %d 金币"%[GuildJobs.TERM_MONTHS,terms.reward])
+	return {"text":"\n".join(parts),"fields":fields,"first":first,"kind":kind,"reward":terms.reward,
+		"referral":referral,"can_start":referral or int(terms.get("quantity",1))>0}
 
 
 func guild_job_status() -> String:
@@ -6027,8 +6181,8 @@ func guild_job_status() -> String:
 		return "%s · 去%s的%s确认委托" % [label, discoveries.PORTS.data[terms.origin].name, facility_name(GuildJobs.origin_slot(pending.kind),int(terms.origin))]
 	if pending.phase == GuildJobs.CLAIM:
 		if pending.kind == "debt":
-			return "%s · 到%s归还 %d 金币本金，领取报酬" % [label, discoveries.PORTS.data[terms.origin].name, terms.principal]
-		if pending.kind=="letter" and int(terms.origin)>=130:
+			return "%s · 到%s银行归还 %d 金币本金，领取报酬" % [label, discoveries.PORTS.data[terms.origin].name, terms.principal]
+		if pending.kind=="letter":
 			return "%s · 回%s%s领赏" % [label, _snapshot_port_name(int(terms.origin)), facility_name(6,int(terms.origin))]
 		return "%s · 回%s领赏" % [label, discoveries.PORTS.data[terms.origin].name]
 	var remaining := _guild_days_left(pending)
@@ -6042,7 +6196,7 @@ func guild_job_status() -> String:
 		return "%s · %s · 到%s的%s找%s" % [label, time, destination, facility_name(int(terms.get("facility", 1)),int(terms.destination)), terms.get("name", "让·拉穆西奥")]
 	if terms.has("good"):
 		return "%s · %s · 向%s交付 %d 箱%s" % [label, time, destination, int(terms.quantity) - int(pending.units), MARKET_DATA.data.names[terms.good]]
-	if pending.kind=="letter" and int(terms.origin)>=130:
+	if pending.kind=="letter":
 		return "%s · %s · 送到%s%s" % [label, time, destination, facility_name(6,int(terms.destination))]
 	return "%s · %s · 目的地%s" % [label, time, destination]
 
@@ -6396,6 +6550,8 @@ func credit_piracy_fame(amount: int) -> int:
 
 
 func _finish_fleet_battle() -> bool:
+	if fleet_battle==null:return false
+	if MerchantBoard.Showdown.underway(merchant_board):return MerchantBoard.Showdown.settle(self)
 	if not merchant_board.state.engagement.is_empty(): return Raids.settle(self)
 	var id := fleet_contacts.active_id()
 	var settlement := fleet_battle.claim_settlement(func(result: Dictionary) -> bool:
@@ -6554,6 +6710,7 @@ func to_save() -> Dictionary:
 	if notes.active():result.pilot=notes.save()
 	if _facility_word>=0:result.facility_word=_facility_word
 	if isthmus.hired():result.isthmus=isthmus.receipt.duplicate(true)
+	if not _flagship_berth.is_empty(): result.flagship_berth = _flagship_berth.duplicate()
 	if not trade_convoys.vessel_ids().is_empty():
 		result.trade_convoys = trade_convoys.save_state()
 	return result
@@ -6828,7 +6985,8 @@ func restore(data: Dictionary) -> bool:
 	var morale: Variant = data.get("crew_morale", {})
 	if not morale is Dictionary or morale.size() > 10: return false
 	for id in morale:
-		if not id is String or not _whole_number(morale[id], 100): return false
+		# In-memory departure snapshots can contain StringName keys from dot access.
+		if not (id is String or id is StringName) or not _whole_number(morale[id], 100): return false
 	var saved_loss: Variant = data.get("voyage_lost", false) if version == 2 else false
 	var saved_fleet_defeat: Variant = data.get("fleet_defeated", false)
 	var crew_capacity := int(saved_fleet_spec.crew)
@@ -6875,6 +7033,7 @@ func restore(data: Dictionary) -> bool:
 	var next_canals := CanalProjects.new()
 	if not next_canals.restore(data.get("canals", {}), int(bank_days)): return false
 	var next_board:=MerchantBoard.new()
+	next_board.roll_presidents(int(saved_treasure_seed))
 	next_board.bind_market(next_economy,next_rates)
 	if not next_board.restore(data.get("merchant_board",{}),int(bank_days),_bank_month_index(int(bank_days)),next_canals):return false
 	for flag in next_board.state.overseas_standing:
@@ -7077,7 +7236,15 @@ func restore(data: Dictionary) -> bool:
 	if saved_fleet_defeat and (data.location != "sea" or not data.departed or saved_loss or not stored_fleet.is_empty()): return false
 	if saved_fleet_hull == 0 and not (saved_fleet_defeat or storm_loss): return false
 	if not data.ship and (saved_fleet_hull != -1 or saved_earned_fame != 0): return false
-	if not next_board.state.engagement.is_empty():
+	var pact:Dictionary=MerchantBoard.Showdown.mark(next_board)
+	if not pact.is_empty():
+		if not data.ship or trade_convoys.resident_target(next_board,pact.port)<0:return false
+		if not next_contacts.active_id().is_empty():return false
+		if pact.fighting:
+			if data.location!="sea" or not MerchantBoard.Showdown.matches(next_board,stored_fleet):return false
+		elif data.location=="sea" or not stored_fleet.is_empty():return false
+		elif (int(data.get("regional_id",-1)) if data.location=="regional_pier" else int(TOWN_IDS.get(str(data.location).trim_suffix("_room"),0)))!=pact.port:return false
+	elif not next_board.state.engagement.is_empty():
 		var issuer := realm_issuer
 		var pirate: bool = next_diplomacy.pirate_flag or (saved_captain=="catalina" and next_diplomacy.allegiance<0)
 		var licensed: bool = Court._nation_valid(issuer) and not pirate and Outfitter.permit(issuer,false).get("name","") in items
@@ -7093,6 +7260,7 @@ func restore(data: Dictionary) -> bool:
 		var owned := NavalBattle.restore_captured_ship(captured)
 		if owned.is_empty() or owned.id == "flagship": return false
 		if not _whole_number(captured.get("staff", 0), owned.crew_max): return false
+		if not _whole_number(captured.get("hull_wear", 0), 10000 - int(owned.hull_max)): return false
 		reserved_ids[captured.id] = true
 		FleetCatalog.restore_prize_type(owned)
 		_set_escort_crew(owned, int(captured.get("staff", 0)))
@@ -7114,13 +7282,26 @@ func restore(data: Dictionary) -> bool:
 		if vessel_id != "flagship" and not seen_ids.has(vessel_id):
 			fittings.erase(vessel_id)
 	var all_ids := seen_ids.duplicate()
+	var saved_berth: Variant = data.get("flagship_berth", {})
+	if not saved_berth is Dictionary: return false
+	var next_berth := {}
+	if not saved_berth.is_empty():
+		if not data.ship or not saved_berth.get("id") is String or not _whole_number(saved_berth.get("movement"), 3):
+			return false
+		var flag_id: String = saved_berth.id
+		if flag_id.is_empty() or flag_id == "flagship" or saved_berth.movement < 1 or seen_ids.has(flag_id):
+			return false
+		next_berth = {"id":flag_id, "movement":int(saved_berth.movement)}
+		all_ids[flag_id] = true
 	for dock: Array in next_moorings.values():
 		for moored: Dictionary in dock:
+			if all_ids.has(moored.id): return false
 			all_ids[moored.id] = true
 	var next_trade_convoys := preload("res://trade_convoys.gd").new()
 	if not next_trade_convoys.restore(data.get("trade_convoys", {}), all_ids, fittings,
-			func(who):return next_recruits.is_hired(who) or next_board.state.hires.has(who), _restore_yard_fittings, _convoy_free_hold, next_board.active(),next_canals,int(bank_days)):
+			func(who):return next_recruits.is_hired(who) or next_board.state.hires.has(who) or next_board.is_resident_chief(who), _restore_yard_fittings, _convoy_free_hold, next_board.active(),next_canals,int(bank_days)):
 		return false
+	if not next_trade_convoys.valid_charters(next_board):return false
 	if not data.ship and not next_trade_convoys.vessel_ids().is_empty():
 		return false
 	var next_crossing:=Isthmus.new()
@@ -7198,6 +7379,7 @@ func restore(data: Dictionary) -> bool:
 	_regional_hunt_paid=data.get("regional_hunt_paid",false)
 	_used_yard_sold = deferred_sold_lots
 	_yard_fittings = fittings
+	_flagship_berth = next_berth
 	last_recruit_feedback = {}
 	last_receipt = ""
 	_earned_piracy_fame = int(saved_earned_fame)

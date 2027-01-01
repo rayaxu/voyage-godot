@@ -32,7 +32,7 @@ const RED_SEA_ROUTE := [Vector2(458,548), Vector2(458,547), Vector2(450,546),
 const RED_SEA_TIMES := [0, 14, 34, 45, 56, 61, 66, 70, 80, 86]
 const RED_SEA_RATES := [1.0, 1.09, 0.99, 1.0, 1.14]
 
-func defense_positions() -> Array[Vector2]:
+func defense_positions(legs = null) -> Array[Vector2]:
 	var result: Array[Vector2] = []
 	if defense_wave not in [0, 1]: return result
 	var elapsed := voyage_model.massawa.defense_ticks if voyage_model != null else 0
@@ -44,7 +44,11 @@ func defense_positions() -> Array[Vector2]:
 			var weight := inverse_lerp(RED_SEA_TIMES[i-1], RED_SEA_TIMES[i], tick)
 			var point: Vector2 = RED_SEA_ROUTE[i-1].lerp(RED_SEA_ROUTE[i], weight)
 			var aligned := _terrain.fit_water_position(point, point.floor())
-			if aligned.is_finite(): result.append(aligned)
+			if aligned.is_finite():
+				result.append(aligned)
+				if legs != null:
+					var course:Vector2 = RED_SEA_ROUTE[i]-RED_SEA_ROUTE[i-1]
+					legs.append(course if phase < 86.0 else -course)
 			break
 	return result
 
@@ -280,7 +284,13 @@ var _bump_helm_finger_id := -1
 var _bump_helm_mouse_held := false
 
 
+const _HDGuide=preload("res://hd/destination.gd")
+const _HDShips=preload("res://hd/flotilla.gd")
+var _story_ships = preload("res://hd/mission_sails.gd").new()
+var _painting
 func _ready() -> void:
+	_painting=preload("res://hd/ocean.gd").new()
+	_painting.mount(self)
 	MDGrid.register(self, queue_redraw)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -652,7 +662,6 @@ func merchant_targets() -> Array[Dictionary]:
 			detail.merge({"id":pose.id,"distance":distance,"direction":Opening.SailingWeather.heading(delta),
 				"actions":(["rescue"] if detail.rescue else ["engage_battle"]) if near else [],"living":true})
 			detail.merchant=true
-			detail.captain={"name":detail.commander_name,"id":""}
 			targets.append(detail)
 			continue
 		var f: Dictionary=voyage_model.merchant_board.state.fleets[pose.id.trim_prefix("merchant/")]
@@ -1830,11 +1839,12 @@ func _draw() -> void:
 	var chart := _map_rect()
 	if chart.size.x < 1:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#213e48"))
+	if not _painting.enabled:draw_rect(Rect2(Vector2.ZERO, size), Color("#213e48"))
 	var visible := _visible_chart()
 	sync_weather_chart()
 	_terrain.sync_landmarks(discoveries)
-	_draw_terrain(visible, chart)
+	if _painting.enabled:_painting.survey(_terrain,voyage_model,chart,visible)
+	else:_draw_terrain(visible, chart)
 	var cell_size := chart.size / visible.size
 	var font := ThemeDB.fallback_font
 	for port: Dictionary in PORTS.data:
@@ -1854,26 +1864,31 @@ func _draw() -> void:
 		draw_string_outline(font, label_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, PORT_LABEL_SIZE, 4, INK)
 		draw_string(font, label_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, PORT_LABEL_SIZE, PAPER)
 	var mission_position := defense_target()
-	if defense_wave >= 0 and mission_fleet_id < 0:
-		for escort: Vector2 in defense_positions():
-			if escort.is_equal_approx(mission_position): continue
-			var marker := _project(escort, chart)
-			if chart.has_point(marker):
-				draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(marker, cell_size), Rect2(96, 0, 16, 16))
-	if mission_fleet_id == 60:
-		var drawn := {mission_position:true}
-		for squadron: Vector2 in amazon_positions():
-			if drawn.has(squadron): continue
-			drawn[squadron] = true
-			var marker := _project(squadron, chart)
-			if chart.has_point(marker):
-				draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(marker, cell_size), Rect2(96, 0, 16, 16))
-	if _is_water(mission_position):
-		var fleet_pos := _project(mission_position, chart)
-		if chart.has_point(fleet_pos):
-			draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(fleet_pos, cell_size), Rect2(96, 0, 16, 16))
-			draw_string_outline(font, fleet_pos, fleet_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, INK)
-			draw_string(font, fleet_pos, fleet_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, PAPER)
+	var labelled := false
+	if _painting.enabled:
+		if mission_position.is_finite() or defense_wave >= 0:
+			labelled = _story_ships.paint(self, chart, cell_size, mission_position)
+	else:
+		if defense_wave >= 0 and mission_fleet_id < 0:
+			for escort: Vector2 in defense_positions():
+				if escort.is_equal_approx(mission_position): continue
+				var marker := _project(escort, chart)
+				if chart.has_point(marker):
+					draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(marker, cell_size), Rect2(96, 0, 16, 16))
+		if mission_fleet_id == 60:
+			var drawn := {mission_position:true}
+			for squadron: Vector2 in amazon_positions():
+				if drawn.has(squadron): continue
+				drawn[squadron] = true
+				var marker := _project(squadron, chart)
+				if chart.has_point(marker):
+					draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(marker, cell_size), Rect2(96, 0, 16, 16))
+		if _is_water(mission_position):
+			var fleet_pos := _project(mission_position, chart)
+			if chart.has_point(fleet_pos):
+				draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(fleet_pos, cell_size), Rect2(96, 0, 16, 16))
+				draw_string_outline(font, fleet_pos, fleet_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, INK)
+				draw_string(font, fleet_pos, fleet_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, PAPER)
 	if regular_fleets_enabled and regular_fleets != null:
 		sync_fleet_navigation()
 		var reach := voyage_model.sea_lookout_reach() if voyage_model != null else -1
@@ -1887,7 +1902,8 @@ func _draw() -> void:
 				continue
 			var fleet_pos := _project(position, chart)
 			if chart.has_point(fleet_pos):
-				draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(fleet_pos, cell_size),
+				if _painting.enabled:_painting.ship(_HDShips.known(regular_fleets,contact),fleet_pos,cell_size,contact.heading)
+				else:draw_texture_rect_region(SHIP_SPRITES, _ship_draw_rect(fleet_pos, cell_size),
 					_ship_sprite(contact.heading, sail_frame))
 				if not md_interface and Opening.SeaObservation.on_watch(_ship, contact.position, reach):
 					draw_string_outline(font, fleet_pos, contact.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, INK)
@@ -1895,13 +1911,16 @@ func _draw() -> void:
 	for fleet in merchant_pins(chart):
 		var pin:Vector2=fleet.pin
 		var frame:=floori(_sail_phase)%2
-		draw_texture_rect_region(SHIP_SPRITES,_ship_draw_rect(pin,cell_size),_ship_sprite(fleet.heading,frame))
 		var pennant:=Color("#4ec6b1") if fleet.get("own",false) else Color("#edb953")
-		draw_rect(Rect2(pin-Vector2(3,cell_size.y+5),Vector2(7,4)),INK)
-		draw_rect(Rect2(pin-Vector2(2,cell_size.y+4),Vector2(5,2)),pennant)
+		if _painting.enabled:
+			_painting.ship(_HDShips.merchant(fleet,voyage_model),pin,cell_size,fleet.heading,false,pennant,not fleet.get("rescue",false))
+		else:
+			draw_texture_rect_region(SHIP_SPRITES,_ship_draw_rect(pin,cell_size),_ship_sprite(fleet.heading,frame))
+			draw_rect(Rect2(pin-Vector2(3,cell_size.y+5),Vector2(7,4)),INK)
+			draw_rect(Rect2(pin-Vector2(2,cell_size.y+4),Vector2(5,2)),pennant)
 		if not md_interface and Opening.SeaObservation.on_watch(_ship,fleet.position,voyage_model.sea_lookout_reach()):
 			var anchor:=pin+Vector2(9,-cell_size.y)
-			var badge:=CompanyCrests.texture(CompanyCrests.at_sea(fleet))
+			var badge:=CompanyCrests.painting(CompanyCrests.at_sea(fleet))
 			if badge!=null:
 				var icon_size:=badge.get_size()*minf(18.0/badge.get_height(),21.0/badge.get_width())
 				draw_texture_rect(badge,Rect2((anchor-Vector2(0,5)-Vector2(0,icon_size.y*0.5)).round(),icon_size.round()),false)
@@ -1909,23 +1928,35 @@ func _draw() -> void:
 			draw_string_outline(font,anchor,fleet.name,HORIZONTAL_ALIGNMENT_LEFT,-1,14,4,INK)
 			draw_string(font,anchor,fleet.name,HORIZONTAL_ALIGNMENT_LEFT,-1,14,PAPER)
 	var ship_pin := _project_chart_position(_camera_anchor(), chart, visible)
+	var hd_course:=Vector2.ZERO
+	var visual_pin:Vector2=ship_pin+cell_size*_painting.flagship_offset if _painting.enabled else ship_pin
 	if voyage_model!=null and (voyage_model.notes.target>=0 or voyage_model.notes.destination_site>=0):
 		var goal:Dictionary=voyage_model.notes.destination(voyage_model)
 		var delta:Vector2=voyage_model.notes.position(goal)-_ship
 		delta.x=wrapf(delta.x,-1080,1080)
 		if delta.length()>2:
 			var d:=delta.normalized()
-			var tip:=ship_pin+cell_size+d*29.0
-			var side:=d.orthogonal()*5.0
-			var arrow:=PackedVector2Array([tip,tip-d*13+side,tip-d*9,tip-d*13-side])
-			draw_colored_polygon(arrow,Color("#ffe29b"))
-			arrow.append(tip)
-			draw_polyline(arrow,Color("#602817"),1.4)
+			if _painting.enabled:
+				hd_course=d
+			else:
+				var tip:=visual_pin+cell_size+d*29.0
+				var side:=d.orthogonal()*5.0
+				var arrow:=PackedVector2Array([tip,tip-d*13+side,tip-d*9,tip-d*13-side])
+				draw_colored_polygon(arrow,Color("#ffe29b"))
+				arrow.append(tip)
+				draw_polyline(arrow,Color("#602817"),1.4)
 	if _sailing_to_point:
 		var next: Vector2 = _destination if _route.is_empty() else _route.back()
-		draw_dashed_line(ship_pin + cell_size, _project(next, chart) + cell_size, Color("#eedfb0"), 1.2, 6, true)
+		draw_dashed_line(visual_pin + cell_size, _project(next, chart) + cell_size, Color("#eedfb0"), 1.2, 6, true)
 		draw_arc(_project(_destination, chart) + cell_size, 4, 0, TAU, 16, PAPER, 1.3, true)
-	draw_texture_rect_region(_flagship_sheet(), _ship_draw_rect(ship_pin, cell_size), _ship_sprite(_heading, int(_sail_phase)))
+	if _painting.enabled:
+		var model:String=voyage_model._fleet_class if voyage_model!=null else "caravela_latina"
+		_painting.ship(model,ship_pin,cell_size,_heading,true)
+		if not hd_course.is_zero_approx():
+			_HDGuide.paint(self,chart,cell_size,_painting.ship_center(ship_pin,cell_size,true),model,hd_course,md_interface)
+		if labelled:_story_ships.label(self, chart, cell_size, visual_pin)
+	else:
+		draw_texture_rect_region(_flagship_sheet(), _ship_draw_rect(ship_pin, cell_size), _ship_sprite(_heading, int(_sail_phase)))
 
 
 func _flagship_sheet() -> Texture2D:

@@ -10,9 +10,11 @@ var directory := "user://"
 var _loaded_banks: Dictionary = {}
 
 func confirm_loaded(slot: String, bank: int) -> void:
+	finish_sea_write()
 	_loaded_banks[slot] = bank
 
 func candidates(slot: String, keep_text := false) -> Array[Dictionary]:
+	finish_sea_write()
 	var records: Array[Dictionary] = []
 	for index in 2:
 		var path := directory.path_join("joao-%s-%d.json" % [slot, index])
@@ -58,12 +60,34 @@ func _keep_edition(destination: String) -> bool:
 			return false
 	return FileAccess.get_sha256(copy) == digest
 
+# Preserve exact legacy bytes before the first use or rotation by this release.
+const EDITION := "R17"
+func protect_before_use(slot: String, index: int) -> bool:
+	var original:=directory.path_join("joao-%s-%d.json"%[slot,index])
+	if not FileAccess.file_exists(original):return true
+	var stream:=FileAccess.open(original,FileAccess.READ)
+	if not stream:return false
+	var parsed:Variant=null
+	if stream.get_length()<=MAX_SAVE_BYTES:parsed=JSON.parse_string(stream.get_as_text())
+	stream.close()
+	if parsed is Dictionary and parsed.get("edition")==EDITION:return true
+	var checksum:=FileAccess.get_sha256(original)
+	if checksum=="":return false
+	var archive:=directory.path_join("before-"+EDITION).path_join(checksum)
+	if DirAccess.make_dir_recursive_absolute(archive)!=OK:return false
+	var dst:=archive.path_join(original.get_file())
+	if FileAccess.file_exists(dst):return FileAccess.get_sha256(dst)==checksum
+	var temp:=dst+".writing"
+	if DirAccess.copy_absolute(original,temp)!=OK or FileAccess.get_sha256(temp)!=checksum:return false
+	return DirAccess.rename_absolute(temp,dst)==OK and FileAccess.get_sha256(dst)==checksum
+
 func write(slot: String, game: Dictionary, sea: Dictionary) -> bool:
+	finish_sea_write()
 	var previous := candidates(slot, true)
 	if not previous.is_empty():
 		var latest: Dictionary = previous[0]
 		if _loaded_banks.get(slot, latest.bank) == latest.bank:
-			var unchanged := JSON.stringify({"version": 1, "sequence": int(latest.sequence), "game": game, "sea": sea})
+			var unchanged := JSON.stringify({"version": 1, "edition": EDITION, "sequence": int(latest.sequence), "game": game, "sea": sea})
 			if unchanged == latest.contents:
 				return true
 	var bank := 0 if previous.is_empty() else 1 - int(previous[0].bank)
@@ -74,7 +98,7 @@ func write(slot: String, game: Dictionary, sea: Dictionary) -> bool:
 		if record.bank != bank:
 			sequence = 1 if record.sequence == MAX_SEQUENCE else int(record.sequence) + 1
 			break
-	var data := JSON.stringify({"version": 1, "sequence": sequence, "game": game, "sea": sea}).to_utf8_buffer()
+	var data := JSON.stringify({"version": 1, "edition": EDITION, "sequence": sequence, "game": game, "sea": sea}).to_utf8_buffer()
 	if data.size() > MAX_SAVE_BYTES:
 		return false
 	var destination := directory.path_join("joao-%s-%d.json" % [slot, bank])
@@ -82,6 +106,7 @@ func write(slot: String, game: Dictionary, sea: Dictionary) -> bool:
 		if old.bank == bank and East.incompatible_story(old.game.get("captain_id"), old.game.get("east")):
 			if not _keep_edition(destination):
 				return false
+	if not protect_before_use(slot,bank):return false
 	var pending := destination + ".tmp"
 	var file := FileAccess.open(pending, FileAccess.WRITE)
 	if file == null:
@@ -95,3 +120,47 @@ func write(slot: String, game: Dictionary, sea: Dictionary) -> bool:
 		return false
 	_loaded_banks.erase(slot)
 	return true
+
+# Only the non-interactive sea timer and sighting reports may use this
+# writer. Make one isolated copy before dispatch. The original rotation,
+# bank validation, preservation and serialization all run unchanged on it.
+# The main store waits on *every* access and at shutdown. An in-flight
+# checkpoint is never skipped, even when consecutive sightings are close.
+var _writer: Thread
+var _pending: RefCounted
+var _failed := false
+var threaded_sea := true
+var scheduled_writes:=0
+
+func finish_sea_write() -> void:
+	if _writer == null:return
+	var done:Variant = _writer.wait_to_finish()
+	_writer=null
+	_loaded_banks=_pending.get("_loaded_banks")
+	_pending=null
+	if not (done is bool and done):_failed=true
+
+func poll_sea_write()->bool:
+	if _writer!=null and not _writer.is_alive():finish_sea_write()
+	var ok=not _failed
+	_failed=false
+	return ok
+
+func _in_worker(state:Dictionary,boat:Dictionary)->bool:
+	return preload("res://captain_archive.gd").write(self,"auto",state,boat)
+
+func sea_checkpoint(state:Dictionary,boat:Dictionary)->bool:
+	finish_sea_write()
+	if not threaded_sea or OS.has_feature("web"):
+		return _in_worker(state,boat)
+	_pending=get_script().new()
+	_pending.set("directory",directory)
+	_pending.set("_loaded_banks",_loaded_banks.duplicate(true))
+	var callback:=Callable(_pending,"_in_worker").bind(state.duplicate(true),boat.duplicate(true))
+	_writer=Thread.new()
+	if _writer.start(callback,Thread.PRIORITY_LOW)==OK:
+		scheduled_writes+=1
+		return true
+	_writer=null
+	_pending=null
+	return _in_worker(state,boat)

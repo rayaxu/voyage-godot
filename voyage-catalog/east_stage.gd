@@ -1,6 +1,9 @@
 extends Control
 ## One cue per spoken line. Animation can finish while the reader pauses.
 signal finished(choice: int)
+const HDStage=preload("res://hd/east.gd")
+const HDArt=preload("res://hd/bank.gd")
+var _hd:bool=false
 const Props=preload("res://east_stage_props.gd")
 const Bank=preload("res://rpg_stage/actor_sprite_bank.gd")
 const ROLES={
@@ -58,6 +61,9 @@ var speech_lead:=0.0
 var sheet:=Panel.new()
 var paint_ratio:=1.0
 var backdrop:=Control.new()
+var hd_proof=preload("res://hd/twilight_samples.gd").new()
+var hd_deck=preload("res://hd/forebody.gd").new()
+var hd_sea=preload("res://hd/sea_scene.gd").new()
 var answer_paper:=Panel.new()
 var last_speaker:=""
 var listener:=""
@@ -83,7 +89,8 @@ const MDGrid=preload("res://md_pixel_display.gd")
 func _ready()->void:
 	MDGrid.register(self,_refresh_pixels)
 	name="EastStage"
-	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	_hd=HDArt.on
+	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if _hd else CanvasItem.TEXTURE_FILTER_NEAREST
 	if not get_parent() is Container:set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	stage.size=Vector2(960,540)
 	stage.mouse_filter=MOUSE_FILTER_IGNORE
@@ -92,6 +99,8 @@ func _ready()->void:
 	backdrop.mouse_filter=MOUSE_FILTER_IGNORE
 	backdrop.size=Vector2(960,439)
 	stage.add_child(backdrop)
+	hd_sea.setup(self)
+	hd_deck.setup(self)
 	answer_paper.size=Vector2(646,81)
 	answer_paper.mouse_filter=MOUSE_FILTER_IGNORE
 	answer_paper.add_theme_stylebox_override("panel",Paper.paper())
@@ -119,6 +128,7 @@ func _fit()->void:
 	stage.scale=Vector2.ONE*ratio
 	if ratio<=0:return
 	stage.position=((size-stage.size*ratio)*.5).round()
+	if hd_deck.visible:hd_deck.position_water()
 	# The room remains centred above a bottom-anchored reading area.
 	var gutter:=stage.position/ratio
 	var baseline:=439.0+gutter.y
@@ -160,10 +170,13 @@ func _button(s:String,cb:Callable)->void:
 	b.set_meta("own_focus_style",true)
 	b.custom_minimum_size=Vector2(196,38) if deciding else Vector2(34,38)
 	b.add_theme_font_size_override("font_size",17 if deciding else 14)
-	for state in ["normal","focus","hover","pressed"]:
-		b.add_theme_stylebox_override(state,Paper.selection() if deciding and state!="normal" else StyleBoxEmpty.new())
-	for key in ["font_color","font_hover_color","font_focus_color","font_pressed_color"]:
-		b.add_theme_color_override(key,(INK if key=="font_color" else Color("#fff4c4")) if deciding else RED)
+	if deciding:
+		Paper.choice(b,true)
+	else:
+		for state in ["normal","focus","hover","pressed","hover_pressed"]:
+			b.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+		for key in ["font_color","font_hover_color","font_focus_color","font_pressed_color","font_hover_pressed_color"]:
+			b.add_theme_color_override(key,RED)
 	buttons.add_child(b)
 	b.pressed.connect(cb)
 	if buttons.get_child_count()==1:b.grab_focus()
@@ -254,6 +267,8 @@ func next()->void:
 		relay_origin.clear()
 		entered=index
 		cut_time=0.0
+	hd_sea.present()
+	hd_deck.present()
 	if relay:
 		water.black_flag=orders or water.black_flag or (line[0]=="林致远" and line[1]=="迎")
 	# A letter has a portrait and a voice, but only its reader is on the quay.
@@ -273,7 +288,16 @@ func next()->void:
 	_fit_speech()
 	age=0
 	var role:Array=ROLES[speaker]
+	# Pass the role with the control, never with a shared resident texture.
+	# A letter can be read by someone other than its author.
+	face.set_meta(&"hd_script_role",str(role[0]))
+	var expression=preload("res://hd/portrait_moods.gd").resolve(scene,index,speaker,cue)
+	# An actor can speak twice in a row with the very same underlying
+	# pixel texture. Changing the expression alone must also redraw it.
+	var changed_pose=not face.has_meta(&"hd_portrait_mood") or face.get_meta(&"hd_portrait_mood")!=expression
+	if changed_pose:face.set_meta(&"hd_portrait_mood",expression)
 	face.texture=_portrait(role)
+	if changed_pose:face.queue_redraw()
 	speaker=performer
 	_update_face_filter()
 	_direct()
@@ -353,7 +377,10 @@ func _fit_portrait()->void:
 	# Work in output pixels. A 40 by 48 face must fit in full, with an
 	# integer number of dots per texel, including at fractional UI scales.
 	var center:=sheet.position+Vector2(56,50)
-	if face.texture and face.texture.get_size()==Vector2(40,48) and MDGrid.enabled(self):
+	# A painted face has its own smooth 56 by 64 canvas. The underlying
+	# 40 by 48 texture is a role ID here, not the final portrait size.
+	var painted:=HDArt.on and HDArt.illustrated_faces and HDArt.round_faces
+	if not painted and face.texture and face.texture.get_size()==Vector2(40,48) and MDGrid.enabled(self):
 		var tx:=stage.get_viewport_transform()*stage.get_global_transform()
 		var px:=tx.get_scale().abs()
 		if minf(px.x,px.y)>.01:
@@ -379,7 +406,7 @@ func _fit_portrait()->void:
 
 func _update_face_filter()->void:
 	_fit_portrait()
-	var soft:bool=face.texture is AtlasTexture and not MDGrid.enabled(self)
+	var soft:bool=face.texture is AtlasTexture and (_hd or not MDGrid.enabled(self))
 	face.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR if soft else CanvasItem.TEXTURE_FILTER_NEAREST
 
 func _on_deck()->bool:
@@ -744,16 +771,25 @@ func _set_paper_alpha(value:float)->void:
 	for node:Control in [sheet,face,who,text,buttons]:node.modulate.a=value
 
 func _process(delta:float)->void:
+	if _hd!=HDArt.on:
+		_hd=HDArt.on
+		if glass:glass.set_shader_parameter("rich",_hd)
+		texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if _hd else CanvasItem.TEXTURE_FILTER_NEAREST
+		_update_face_filter()
+		_update_paint_scale()
+		queue_redraw()
 	elapsed+=delta
 	age+=delta
 	cut_time+=delta
 	if place in SEAS:water.tick(delta)
+	hd_sea.present()
+	hd_deck.present()
 	if speech_lead>0.0 and sheet.modulate.a<1.0:
 		_set_paper_alpha(smoothstep(speech_lead,speech_lead+.12,age))
 	for a:Dictionary in actors.values():_walk(a)
 	if place=="lantern":_lamp(delta)
 	if _shore_light():_signal(delta)
-	if _on_deck() or _shore_light() or (_bridge() and floori(elapsed*5)!=floori((elapsed-delta)*5)) or place in ["lantern","sakai_entry"] or (place in SEAS and not water.reading_chart) or age-delta<1.6:queue_redraw()
+	if _on_deck() or _shore_light() or (_bridge() and (_hd or floori(elapsed*5)!=floori((elapsed-delta)*5))) or place in ["lantern","sakai_entry"] or (place in SEAS and not water.reading_chart) or age-delta<1.6:queue_redraw()
 
 # Keep text, choice hitboxes and movement in the authored coordinates.
 # Only the drawn room and its lamp follow the integral pixel grid.
@@ -762,11 +798,12 @@ func _room_art()->bool:
 
 func _art_scale()->Vector2:
 	var value:=stage.scale*paint_ratio
-	return MDGrid.equal_axes(self,value.y) if MDGrid.enabled(self) and _room_art() else value
+	return MDGrid.equal_axes(self,value.y) if not _hd and MDGrid.enabled(self) and _room_art() else value
 
 func _paint_origin(paint:Vector2)->Vector2:
 	var center:=Vector2(480,221)
 	var origin:=stage.position+center*(stage.scale-paint)
+	if hd_deck.visible:return origin
 	if MDGrid.enabled(self) and _room_art():
 		var corner:=(center-room.get_size())*paint
 		var top:=origin+corner
@@ -785,8 +822,11 @@ func _md_raster()->Vector3:
 	return MDGrid.raster(self,2.0*paint.y,anchor,50.0)
 
 func _update_paint_scale()->void:
-	paint_ratio=1.0
-	if stage.scale.x>0.0 and MDGrid.enabled(self) and _room_art():
+	paint_ratio=1.125 if _hd and _bridge() else 1.0
+	if hd_deck.possible():paint_ratio=hd_deck.ZOOM
+	elif _hd and _room_art():
+		paint_ratio=minf(1.25, minf(912./(room.get_width()*2.),434./(room.get_height()*2.)))
+	elif stage.scale.x>0.0 and MDGrid.enabled(self) and _room_art():
 		var density:=MDGrid.target_scale(self)*stage.scale.x
 		var source:=room.get_size()
 		var limit:=minf(960.0/(source.x*MDGrid.equal_axes(self,1.0).x),439.0/source.y)
@@ -798,11 +838,13 @@ func _update_paint_scale()->void:
 
 func _draw()->void:
 	if not room:return
-	draw_rect(Rect2(Vector2.ZERO,size),Color.BLACK)
+	if hd_deck.visible:hd_deck.border(self)
+	else:draw_rect(Rect2(Vector2.ZERO,size),Color.BLACK)
 	draw_set_transform(stage.position,0,stage.scale)
 	if place in SEAS:
-		water.draw(self,elapsed)
-		water.weather(self,elapsed)
+		if not hd_sea.visible:
+			water.draw(self,elapsed)
+			water.weather(self,elapsed)
 	else:
 		var dim:=room.get_size()*2
 		var paint:=_art_scale()
@@ -810,18 +852,26 @@ func _draw()->void:
 		draw_set_transform(origin,0,paint)
 		var storm_cabin:bool=place=="sakai_entry" and (scene.has("bond_index") or scene.has("field") or scene.get("voyage_key","")=="urano10")
 		var sway:=roundf(2*sin(elapsed*2.0)) if storm_cabin else 0.0
-		if storm_cabin:draw_set_transform(origin+Vector2(sway,0)*paint,0,paint)
-		if _bridge():Props.crossing(self,elapsed,scene.step==12)
-		elif not _on_deck():draw_texture_rect(room,Rect2(Vector2(480,221)-dim/2,dim),false,Color("#7687ad") if storm_cabin else Color.WHITE)
+		if hd_deck.visible:draw_set_transform(origin+Vector2(hd_deck.swell,0)*paint,0,paint)
+		elif storm_cabin:draw_set_transform(origin+Vector2(sway,0)*paint,0,paint)
+		if _bridge():
+			if not HDStage.crossing(self,elapsed,int(scene.step)==12):Props.crossing(self,elapsed,scene.step==12)
+		elif not _on_deck() and not hd_deck.visible:
+			var area:=Rect2(Vector2(480,221)-dim/2,dim)
+			var ink:=Color("#7687ad") if storm_cabin else Color.WHITE
+			if not HDStage.scene(self,area,ink):draw_texture_rect(room,area,false,ink)
 		if place=="yingtian_hall" or (place=="quanzhou_pier" and scene.get("voyage_key","")=="ming4"):
-			Props.yamen(self,Vector2(480,221)-dim/2,"应天" if place=="yingtian_hall" else "宁波")
+			var city:="应天" if place=="yingtian_hall" else "宁波"
+			var corner:=Vector2(480,221)-dim/2
+			if not HDStage.caption(self,corner,city):Props.yamen(self,corner,city)
 		if _bindery():
-			draw_texture_rect_region(room,Rect2(448,277,64,48),Rect2(8,32,32,24))
+			if not HDStage.table(self):draw_texture_rect_region(room,Rect2(448,277,64,48),Rect2(8,32,32,24))
 			if scene.has("bond_index") and int(scene.step)==9 and index in [3,4,5]:
 				# A cream cuff and a few drops of paste along the right edge.
 				draw_rect(Rect2(506,296,10,6),Color("#fff1cb"))
 				draw_rect(Rect2(504,300,2,2),Color.WHITE)
-		if _on_deck():Props.deck(self,Vector2(336,53),water.chart.chunk_texture(Vector2i(85,22)),elapsed,-1,actors)
+		if hd_deck.visible:hd_deck.paint(self)
+		elif _on_deck():Props.deck(self,Vector2(336,53),water.chart.chunk_texture(Vector2i(85,22)),elapsed,-1,actors)
 		elif storm_cabin:Props.deck(self,Vector2(480,221)-dim/2,water.chart.chunk_texture(Vector2i(85,22)),elapsed,-1 if scene.get("voyage_key","")=="urano10" else (14 if scene.has("field") else index),actors)
 		if place=="rice_room":_rice_table()
 		if _chart_desk():_draw_chart()
@@ -842,10 +892,13 @@ func _draw()->void:
 			var lower:=smoothstep(.0,.65,age) if index==3 else float(index>3)
 			var lamp:=hand+Vector2(side*15,-29+roundf(17*lower))
 			if chosen==1:
-				Props.belt(self,actors,index+1,age)
+				if hd_deck.visible:hd_deck.rope.belt(self,hd_deck)
+				else:Props.belt(self,actors,index+1,age)
 				# Leave the covered lamp on the timber once both hands are needed.
 				lamp=Vector2(417,189).lerp(Vector2(397,167),smoothstep(0.,.57,age) if index==11 else 1.).round()
-			Props.cabin_light(self,lamp,index>=4,elapsed)
+			if hd_deck.visible:hd_deck.rope.lantern(self,lamp,index>=4,elapsed)
+			else:Props.cabin_light(self,lamp,index>=4,elapsed)
+		if hd_deck.visible:hd_deck.after(self)
 		draw_set_transform(stage.position,0,stage.scale)
 	if scene.get("voyage_key","")=="urano10" and place=="sakai_entry" and index==5:
 		draw_rect(Rect2(0,0,960,439),Color(0,0,0,smoothstep(.34,.92,age)))
@@ -885,10 +938,12 @@ func _cast()->void:
 		if MDGrid.enabled(self) and _room_art():
 			var base:=Vector2(480,221)-room.get_size()
 			p=base+((p-base)*.5).round()*2.0
-		if sprite:draw_texture_rect(sprite,Rect2(p-Vector2(16,32),Vector2(32,32)),false)
+		if not HDStage.actor(self,str(ROLES[key][0]),p,direction,floori(age*10) if moving else -1):
+			if sprite:draw_texture_rect(sprite,Rect2(p-Vector2(16,32),Vector2(32,32)),false)
 	if place=="lantern":
-		if lamp_cue>=0:Props.samples(self,actors,_sample_beat())
-		_wick()
+		if not hd_proof.render(self,_sample_beat()):
+			if lamp_cue>=0:Props.samples(self,actors,_sample_beat())
+			_wick()
 	if scene.get("voyage_key","")=="urano10" and place=="sunda_shipyard" and index==13:
 		Props.loosen(self,actors,age)
 	if scene.get("voyage_key","")=="urano10" and place=="ceuta_pier":
@@ -937,17 +992,20 @@ func _night_room()->void:
 		glass.shader.code="""shader_type canvas_item;
 render_mode unshaded, blend_mul;
 uniform vec2 light_pos;
+uniform bool rich=false;
 uniform vec2 room_size;
 uniform float power;
 void fragment(){
-	vec2 p=floor(UV*room_size*.5)*2.;
+	vec2 p=rich?UV*room_size:floor(UV*room_size*.5)*2.;
 	float r=distance(p,light_pos);
 	float fall=1.0-smoothstep(0.,161.,r);
 	float near_lamp=1.0-smoothstep(1.,66.,r);
 	float glow=floor((fall*0.74+near_lamp*0.55)*13.)/13.;
+	if(rich)glow=fall*.78+near_lamp*.54;
 	vec3 moon=vec3(.30,.36,.54);
 	COLOR=vec4(moon+power*glow*vec3(.89,.60,.27),1.);
 }"""
+		glass.set_shader_parameter("rich",_hd)
 		shade.material=glass
 		shade.mouse_filter=MOUSE_FILTER_IGNORE
 		stage.add_child(shade)
@@ -1020,7 +1078,7 @@ func _shore_light()->bool:
 
 # A first copy slides across the chart. The pebble marks the old well.
 func _draw_chart()->void:
-	draw_texture_rect_region(room,Rect2(448,245,64,32),Rect2(88,56,16,16))
+	if not HDStage.table(self,true):draw_texture_rect_region(room,Rect2(448,245,64,32),Rect2(88,56,16,16))
 	draw_rect(Rect2(454,243,52,26),INK)
 	draw_rect(Rect2(456,245,48,22),Color("#ffe2a0"))
 	for p in [Vector2(456,247),Vector2(484,245)]:

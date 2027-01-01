@@ -219,7 +219,7 @@ func _crew(index: int) -> int:
 
 
 func _daily_ration(kind: String, crew: int) -> int:
-	return game.SeaRations.daily_amount(crew,int(game.sea_ration_percent[kind]),false,game._fleet_class=="variant_ot_2")
+	return game.SeaRations.daily_amount(crew,int(game.sea_ration_percent[kind]),false,game._fleet_class=="variant_ot_2", game.deck_bonus("cook"))
 
 
 ## Allocate each barrel to the shorter endurance, using the ship's actual ration

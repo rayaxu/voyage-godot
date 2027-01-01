@@ -3,6 +3,8 @@ extends PanelContainer
 
 signal action_requested(action_id: String, payload: Dictionary)
 
+const DeckDuties := preload("res://deck_duties.gd")
+var _duty:="vice"
 const Digits := preload("res://fonts/md_digits.gd")
 const InteriorSkin := preload("res://interior_ui/scripts/interior_ui_theme.gd")
 const Portraits := preload("res://character_portraits.gd")
@@ -13,7 +15,7 @@ const ATTRS := [["统率力", "lead"], ["勇气", "courage"], ["航海术", "nav
 	["知识", "know"], ["魅力", "charm"], ["直觉", "intuition"]]
 const SKILLS := [["测量", "survey"], ["制图", "chart"], ["炮术", "gunnery"],
 	["会计", "account"], ["交涉", "negotiate"], ["操帆", "sail"]]
-const DOSSIER_PAGES := ["能力", "爵位与名声"]
+const DOSSIER_PAGES := ["能力", "爵位与名声", "职务表"]
 const TABS := ["舰队任命", "航海士一览", "招募酒馆来客"]
 
 enum Page { APPOINTMENTS, ROSTER, RECRUIT }
@@ -50,7 +52,7 @@ func _ready() -> void:
 ## The tavern and lodging shortcuts pass recruiting = true.
 func open_roster(snapshot: Dictionary, recruiting := false, officer_id := "") -> void:
 	_page = Page.RECRUIT if recruiting else Page.APPOINTMENTS
-	_dossier_page = 0
+	_dossier_page = 0 if recruiting else 2
 	_legend_open = false
 	_selected[_page] = officer_id
 	_choosing_captain = false
@@ -65,6 +67,9 @@ func populate(snapshot: Dictionary) -> void:
 
 
 func set_tab(page: Page) -> void:
+	if page!=Page.RECRUIT and _page!=Page.RECRUIT and not _active.is_empty():
+		_selected[page]=_active.id
+	_dossier_page=2 if page==Page.APPOINTMENTS else 0
 	_page = page
 	_legend_open = false
 	_choosing_captain = false
@@ -83,16 +88,18 @@ func cycle_roster_page(step: int) -> bool:
 func cycle_dossier_page(step: int) -> bool:
 	if _active.is_empty() or not is_node_ready() or not is_visible_in_tree():
 		return false
-	_set_dossier_page(posmod(_dossier_page + step, DOSSIER_PAGES.size()))
+	_set_dossier_page(posmod(_dossier_page + step, DOSSIER_PAGES.size() if _page==Page.APPOINTMENTS else 2))
 	_dossier_tabs[_dossier_page].grab_focus()
 	return true
 
 
 func _set_dossier_page(index: int) -> void:
 	_dossier_page = index
+	_choosing_captain=false
 	_legend_open = false
 	_dossier_scroll.scroll_vertical = 0
 	_refresh_profile()
+	_refresh_actions()
 
 
 func _build() -> void:
@@ -214,7 +221,8 @@ func _refresh() -> void:
 			# follow_focus run once, after the new positions are known.
 			_list_scroll.follow_focus = false
 			selected.grab_focus()
-			get_tree().process_frame.connect(_reveal_current, CONNECT_ONE_SHOT)
+			if not get_tree().process_frame.is_connected(_reveal_current):
+				get_tree().process_frame.connect(_reveal_current, CONNECT_ONE_SHOT)
 
 
 func _reveal_current() -> void:
@@ -223,6 +231,32 @@ func _reveal_current() -> void:
 	var current := get_viewport().gui_get_focus_owner()
 	if current != null and current.get_parent() == _list:
 		_list_scroll.ensure_control_visible(current)
+
+
+# Selecting an existing officer changes the dossier and commands. Keep
+# the list rows, their focus and the portrait textures until data changes.
+func _select_person(person: Dictionary) -> void:
+	var previous := str(_active.get("id",""))
+	for key: String in [previous, str(person.id)]:
+		if key.is_empty(): continue
+		var row := _list.get_node_or_null("Officer_" + key) as Button
+		if row:
+			var background := row.get_theme_stylebox("normal") as StyleBoxFlat
+			if background:
+				background.bg_color = Color("#ded68c") if key == person.id else Color.TRANSPARENT
+	_selected[_page] = person.id
+	_active = person
+	var selected := _list.get_node_or_null("Officer_" + str(person.id)) as Button
+	if selected:
+		if not selected.has_focus() and selected.focus_mode != Control.FOCUS_NONE:
+			selected.grab_focus()
+		if not get_tree().process_frame.is_connected(_reveal_current):
+			get_tree().process_frame.connect(_reveal_current, CONNECT_ONE_SHOT)
+	_legend_open = false
+	_choosing_captain = false
+	_refresh_profile()
+	_refresh_actions()
+	_refresh_feedback()
 
 
 func _person_button(person: Dictionary) -> void:
@@ -238,12 +272,7 @@ func _person_button(person: Dictionary) -> void:
 	hover.bg_color = Color("#e7dc96")
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", hover)
-	button.pressed.connect(func():
-		_selected[_page] = person.id
-		_legend_open = false
-		_choosing_captain = false
-		_refresh()
-	)
+	button.pressed.connect(_select_person.bind(person))
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 7)
@@ -269,10 +298,13 @@ func _person_button(person: Dictionary) -> void:
 
 func _refresh_profile() -> void:
 	_clear(_profile)
+	_profile.add_theme_constant_override("separation", 5)
 	for index in _dossier_tabs.size():
 		var tab := _dossier_tabs[index]
 		tab.disabled = _active.is_empty()
+		tab.visible = index!=2 or _page==Page.APPOINTMENTS
 		_tab_ink(tab, index == _dossier_page)
+	_legend_button.visible = _dossier_page!=2
 	_legend_button.disabled = _active.is_empty() or (_dossier_page == 1 and _active.role_id != "admiral")
 	_legend_button.text = "收起" if _legend_open else "图例"
 	if _active.is_empty():
@@ -281,6 +313,10 @@ func _refresh_profile() -> void:
 		return
 	var person := _active
 	var derived: Dictionary = person.derived
+	if _dossier_page==2:
+		_dossier_scroll.scroll_vertical=0
+		_show_deck(person)
+		return
 	_profile_identity(person, derived)
 	_dossier_scroll.scroll_vertical = 0
 	if _legend_open and not _legend_button.disabled:
@@ -533,13 +569,19 @@ func _refresh_actions() -> void:
 		var pick := _actions.get_node("ConfirmCaptain" if escorts.size()==1 else "CaptainVessel") as Button
 		pick.grab_focus()
 	)
-	for post in [["vice", "副官"], ["accountant", "会计"], ["navigator", "首席航海士"]]:
-		var command := _button(_actions, post[1], 46, 106 if post[0] == "navigator" else 0)
-		command.name = "Appoint_" + str(post[0])
-		command.disabled = not assignable or _active.role_id == post[0]
-		if post[0] == "vice":
-			command.tooltip_text = "任命旗舰副官，协助提督研判海况"
-		command.pressed.connect(_assign.bind(str(post[0]), "flagship"))
+	if _dossier_page==2:
+		var apply:=_button(_actions,"任命"+_duty_name(_duty),46)
+		apply.name="AppointDuty"
+		apply.disabled=not assignable or _active.role_id==_duty
+		apply.tooltip_text="由%s接任，原任者转为候补。"%_active.name
+		apply.pressed.connect(_assign.bind(_duty,"flagship"))
+	else:
+		var assign:=_button(_actions,"安排职务",46)
+		assign.name="ShowDutyTable"
+		assign.pressed.connect(func():
+			_set_dossier_page(2)
+			_profile.get_node("Duty_"+_duty).grab_focus()
+		)
 	var relieve := _button(_actions, "卸任候补", 46)
 	relieve.name = "RelieveOfficer"
 	relieve.disabled = not assignable or _active.role_id == "reserve"
@@ -639,9 +681,13 @@ class FaceSlot extends Control:
 	var image: TextureRect
 	var normal: Vector2
 	var large: bool
+	var _full_slot := false
 
 	func _init(picture: TextureRect, extent: Vector2) -> void:
 		image = picture
+		# The replacement painting can fill a fractional display scale.
+		# Leave both the column width and the pixel art's snap rule intact.
+		image.set_meta(&"ledger_portrait_fit", _set_full_slot)
 		normal = extent
 		large = extent.y > DOTS.y
 		custom_minimum_size = normal
@@ -659,6 +705,11 @@ class FaceSlot extends Control:
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_TRANSFORM_CHANGED and is_node_ready(): _fit()
 
+	func _set_full_slot(value: bool) -> void:
+		if _full_slot == value: return
+		_full_slot = value
+		_fit()
+
 	func _fit() -> void:
 		if not is_inside_tree(): return
 		var active := Grid.enabled(self)
@@ -667,7 +718,7 @@ class FaceSlot extends Control:
 			custom_minimum_size = slot
 		var tx := get_viewport_transform() * get_global_transform()
 		var px := tx.get_scale().abs()
-		if active and image.texture and image.texture.get_size() == DOTS and minf(px.x, px.y) > .01:
+		if active and not _full_slot and image.texture and image.texture.get_size() == DOTS and minf(px.x, px.y) > .01:
 			# A name row has a five-point inset and a seven-point gutter.
 			# Permit only four points of that space for the outermost texel.
 			var limit := slot if large else slot + Vector2(8, 10)
@@ -756,3 +807,121 @@ func _label(parent: Control, caption: String, font_size: int, color: Color) -> L
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)
 	return label
+
+
+# One table for the admiral's whole fleet. Established positions keep their
+# actual tests (skill bits / intuition) rather than gaining synthetic bonuses.
+const STAFF := {
+	"vice":["副官","自动领航","有测量特技可自动领航。兼看天候。",16],
+	"accountant":["会计","买货还价","有会计特技可帮忙还价。",2],
+	"navigator":["首席航海士","预判海况","与副官中直觉较高者报告海况。",0]
+}
+func _duty_name(post:String) -> String:
+	return STAFF[post][0] if STAFF.has(post) else DeckDuties.caption(post)
+
+func _duty_value(post:String,who:Dictionary)->int:
+	if who.is_empty():return 0
+	if not STAFF.has(post):return DeckDuties.effect(post,who)
+	if post=="navigator":return int(who.attrs.get("直觉",0))
+	return int((int(who.get("posted_skills",0)) & int(STAFF[post][3]))!=0)
+
+func _duty_text(post:String,value:int)->String:
+	if not STAFF.has(post):return DeckDuties.describe(post,value)
+	if post=="navigator":return "直觉 %d"%value if value else "—"
+	return "可" if value else "—"
+
+func _why(post:String)->String:
+	return STAFF[post][2] if STAFF.has(post) else DeckDuties.basis(post)
+
+func _show_deck(person:Dictionary) -> void:
+	var crew:Dictionary={}
+	var watch:Dictionary=_data.ships[0] if not _data.get("ships",[]).is_empty() else {}
+	for officer:Dictionary in _data.members:crew[officer.id]=officer
+	var top:=HBoxContainer.new()
+	top.add_theme_constant_override("separation",0)
+	_profile.add_child(top)
+	var active:bool=person.role_id!="admiral"
+	_watch_cell(top,"旗舰职务",116,Paper.ACTIVE)
+	_watch_cell(top,"在任航海士",144,Paper.ACTIVE,true)
+	_watch_cell(top,"职掌",105,Paper.ACTIVE)
+	_watch_cell(top,"当前",87,Paper.ACTIVE)
+	_watch_cell(top,"任命后" if active else "",92,Paper.ACTIVE)
+	_profile.add_theme_constant_override("separation",0)
+	var jobs:Array=STAFF.keys()+DeckDuties.SLOTS
+	if person.role_id in jobs:_duty=person.role_id
+	for key:String in jobs:
+		if key=="vice" or key=="sailmaster":
+			var rule:=ColorRect.new()
+			rule.custom_minimum_size.y=1
+			rule.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			rule.color=Color("#94552073" if key=="vice" else "#94552040")
+			_profile.add_child(rule)
+		var member:Dictionary=crew.get(watch.get(key,""),{})
+		var old:=_duty_value(key,member)
+		var fitted:=_duty_value(key,person) if active else 0
+		var current:bool=person.id==member.get("id")
+		var command:=_button(_profile,"",23)
+		command.name="Duty_"+key
+		command.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		command.tooltip_text=_duty_name(key)+"　"+_why(key)
+		if not member.is_empty():command.tooltip_text+="\n在任　"+member.name
+		command.clip_text=true
+		var tint:=StyleBoxFlat.new()
+		var selected:=StyleBoxFlat.new()
+		selected.bg_color=Color("#b0933430") if _duty==key and active else Color.TRANSPARENT
+		command.add_theme_stylebox_override("normal",selected)
+		tint.bg_color=Color("#a1762d28")
+		command.add_theme_stylebox_override("focus",tint)
+		command.add_theme_stylebox_override("hover",tint)
+		var row:=HBoxContainer.new()
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.add_theme_constant_override("separation",0)
+		row.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		command.add_child(row)
+		_watch_cell(row,_duty_name(key),116,Paper.ACTIVE if current else Paper.INK)
+		_watch_cell(row,member.get("name","·"),144,InteriorSkin.COL_SEPIA if member.is_empty() else Paper.INK,true)
+		_watch_cell(row,STAFF[key][1] if STAFF.has(key) else DeckDuties.ROLES[key][4],105,Paper.INK)
+		_watch_cell(row,_duty_text(key,old) if not member.is_empty() else "",87,Paper.INK)
+		var prospect:=_duty_text(key,fitted) if active else ""
+		var ink:=Color("#146145") if fitted>old else Paper.ACTIVE if fitted<old else InteriorSkin.COL_SEPIA
+		_watch_cell(row,"在任" if current else prospect,92,ink)
+		command.focus_entered.connect(_preview_duty.bind(key))
+		command.mouse_entered.connect(_preview_duty.bind(key))
+		command.mouse_exited.connect(_reset_duty_help)
+		command.pressed.connect(_pick_duty.bind(key))
+	var summary:=_label(_profile,"",15,InteriorSkin.COL_SEPIA)
+	summary.name="DutyBasis"
+	summary.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	summary.clip_text=true
+	_preview_duty(_duty)
+
+func _watch_cell(row:HBoxContainer,value:String,width:int,ink:Color,expand:=false) -> void:
+	var label:=_label(row,value,16,ink)
+	label.custom_minimum_size.x=width
+	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	label.clip_text=true
+	label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	if expand:label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+
+func _reset_duty_help()->void:
+	var target:=get_viewport().gui_get_focus_owner()
+	if target and _profile.is_ancestor_of(target) and str(target.name).begins_with("Duty_"):
+		_preview_duty(str(target.name).trim_prefix("Duty_"))
+	else:_preview_duty(_duty)
+
+func _preview_duty(post:String) -> void:
+	var caption:=_profile.get_node_or_null("DutyBasis") as Label
+	if caption:caption.text=_duty_name(post)+"　·　"+_why(post)
+
+func _pick_duty(post:String) -> void:
+	_choosing_captain=false
+	_duty=post
+	for btn in _profile.get_children():
+		if btn is Button:
+			btn.get_theme_stylebox("normal").bg_color=Color("#b0933430") if btn.name=="Duty_"+post and _active.role_id!="admiral" else Color.TRANSPARENT
+	_preview_duty(post)
+	_refresh_actions()
+	var apply:=_actions.get_node_or_null("AppointDuty") as Button
+	if apply and not apply.disabled:apply.grab_focus()
+	elif _active.role_id==post and _actions.has_node("RelieveOfficer"):_actions.get_node("RelieveOfficer").grab_focus()

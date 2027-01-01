@@ -1,6 +1,14 @@
 extends Control
 
 signal selected(index: int)
+const Art=preload("res://hd/bank.gd")
+var _hd_visible=false
+var scenery:Texture2D
+var _stage_name="port"
+func _process(_delta:float):
+	if _hd_visible!=Art.on:
+		_hd_visible=Art.on
+		queue_redraw()
 
 const ANTONIO := preload("res://art/duel/antonio.png")
 const WOOD := preload("res://art/duel/wood.png")
@@ -58,6 +66,7 @@ func show_duel(model: Variant, captain_id := "joao") -> void:
 	var opponent: String = state.get("opponent_name", "antonio")
 	var fleet_duel := opponent == "generic"
 	_on_deck = opponent in ["catalina", "hayreddin", "generic", "amazon"]
+	_stage_name="sea" if _on_deck else "cliff" if opponent in ["rudolf","matthew"] else "port"
 	_backdrop = _stage_backdrop("sea") if _on_deck else null
 	queue_redraw()
 	var opponent_on_left := opponent in ["catalina", "hayreddin", "rudolf", "matthew", "amazon"]
@@ -100,7 +109,10 @@ func show_duel(model: Variant, captain_id := "joao") -> void:
 		var hostile_name := str(state.get("hostile_name", ""))
 		if hostile_name.is_empty():
 			hostile_name = "敌方指挥官"
-		_fighter(row, hostile_name if fleet_duel else "安东尼奥·卡恩", null if fleet_duel else ANTONIO,
+		var enemy_art: Texture2D = null if fleet_duel else ANTONIO
+		if fleet_duel and state.has("branch_officer"):
+			enemy_art = preload("res://character_portraits.gd").for_officer(state.branch_officer)
+		_fighter(row, hostile_name if fleet_duel else "安东尼奥·卡恩", enemy_art,
 			their_score, InteriorTheme.COL_CRIMSON)
 
 	var bar := ProgressBar.new()
@@ -155,11 +167,13 @@ func _draw() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
 	var rect := Rect2(Vector2.ZERO, size)
-	if _backdrop != null:
-		var original := _backdrop.get_size()
+	scenery=_stage_backdrop(_stage_name) if Art.on else _backdrop
+	if Art.on:scenery=preload("res://hd/artbook.gd").printed("duel/stage_"+_stage_name,scenery)
+	if scenery != null:
+		var original := scenery.get_size()
 		var scale_to_cover := maxf(size.x / original.x, size.y / original.y)
 		var crop := size / scale_to_cover
-		draw_texture_rect_region(_backdrop, rect, Rect2((original - crop) * 0.5, crop))
+		draw_texture_rect_region(scenery, rect, Rect2((original - crop) * 0.5, crop))
 	else:
 		var stage_height := floorf(size.y * 0.65)
 		draw_texture_rect(WOOD, Rect2(0, 0, size.x, stage_height), true)
@@ -188,6 +202,7 @@ func _fighter(parent: Control, title: String, art: Texture2D, score: int, tint: 
 	stack.add_theme_constant_override("separation", 4)
 	parchment.add_child(stack)
 	var portrait := TextureRect.new()
+	if art:portrait.set_meta(&"hd_duelist",true)
 	portrait.texture = art if art != null else FLEET_SEAL
 	portrait.custom_minimum_size = Vector2(102, 122)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -256,5 +271,3 @@ func _surface(color: Color, border := InteriorTheme.COL_BRONZE) -> StyleBoxFlat:
 	style.content_margin_left = 8
 	style.content_margin_right = 8
 	return style
-
-

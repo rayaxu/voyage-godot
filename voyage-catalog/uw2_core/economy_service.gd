@@ -333,6 +333,23 @@ static func bank_transaction(state: State, operation: String, amount: int) -> Di
 
 
 @warning_ignore("integer_division")
+## JP $30E46 resolves support once a day. An NPC can still invest later
+## that day. Closing the month must not award the player for that order
+## or change ownership before the next support scan.
+static func settle_support(state: State) -> Array[Dictionary]:
+	var transfers: Array[Dictionary] = []
+	for id in Catalog.PORT_COUNT:
+		var port: Dictionary = state.ports[str(id)]
+		var owner := int(port.owner)
+		LegacyEconomy.reconcile_owner(id, port)
+		if owner != port.owner:
+			transfers.append({"port_id": id, "previous_owner": owner, "owner": port.owner})
+		if LegacyEconomy.market_opens(port):
+			for group in port.price_indices.size():
+				port.price_indices[group] = mini(150, int(port.price_indices[group]) + 10 + state.draw("market",5))
+	return transfers
+
+
 static func settle_month(state: State) -> Dictionary:
 	var before := state.bank_balance
 	state.bank_balance = State.balance_after_interest(before)
@@ -340,25 +357,14 @@ static func settle_month(state: State) -> Dictionary:
 	var transfers: Array[Dictionary] = []
 	for id in Catalog.PORT_COUNT:
 		var port: Dictionary = state.ports[str(id)]
-		var invested := int(port.commerce_pending) + int(port.industry_pending)
 		for sector: String in ["commerce", "industry"]:
 			var pending := sector + "_pending"
 			port[sector] = mini(DEVELOPMENT_CAP, int(port[sector]) + int(port[pending]) / DEVELOPMENT_COST)
 			port[pending] = 0
-		var owner: int = port.owner
-		var winner := _majority_owner(port)
-		if not port.protected and winner != owner:
-			port.owner = winner
-			transfers.append({"port_id": id, "previous_owner": owner, "owner": winner})
-			if owner != State.NEUTRAL:
-				state.nations[owner].standing = maxi(0, int(state.nations[owner].standing) - 5)
-			state.nations[winner].standing = mini(200, int(state.nations[winner].standing) + 5)
-			if invested > 0 and winner == state.nation_id:
-				state.fame.trade = mini(State.FAME_CAP, int(state.fame.trade) + int(port.commerce) + int(port.industry))
 		for group in port.price_indices.size():
 			var delta := 1 + state.draw("market", 5)
 			var current: int = port.price_indices[group]
-			port.price_indices[group] = clampi(100, current - delta, current + delta)
+			port.price_indices[group] = current - delta if current > 100 else current + delta
 	recompute_nations(state)
 	return {"interest": state.bank_balance - before, "transfers": transfers}
 
@@ -379,17 +385,9 @@ static func recompute_nations(state: State) -> void:
 			nation.owned_ports += 1
 			nation.commerce += int(port.commerce)
 			nation.industry += int(port.industry)
-			commerce[region] += int(port.commerce)
+			commerce[region] += int(port.commerce) * (2 if port.get("developing",false) else 1)
 			industry[region] += int(port.industry)
-		var revenues := [0, 0, 0, 0, 0, 0, 0, 0]
-		revenues[0] = int(commerce[0]) / int(LegacyEconomy.REGIONAL_DIVISORS[0])
-		for region: int in [1, 2, 3]:
-			if industry[region] >= 300 and (region != 3 or industry[2] >= 300 or industry[4] >= 300):
-				revenues[region] = int(commerce[region]) / int(LegacyEconomy.REGIONAL_DIVISORS[region])
-		for region in range(4, 8):
-			if industry[region] < 300:
-				break
-			revenues[region] = int(commerce[region]) / int(LegacyEconomy.REGIONAL_DIVISORS[region])
+		var revenues := LegacyEconomy.calculate_revenues(int(nation.id), commerce, industry)
 		nation.regional_revenues = revenues
 		nation.revenue = 0
 		for amount: int in revenues:

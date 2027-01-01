@@ -161,7 +161,7 @@ func tick(delta:float)->void:
 	for a in boats:
 		a.pos=a.start.lerp(a.end,minf(1,age/a.duration))
 
-func draw(canvas:Control,seconds:float)->void:
+func draw(canvas:Control,seconds:float,underpainted:bool=false)->void:
 	if reading_chart:
 		_plate(canvas)
 		return
@@ -169,15 +169,16 @@ func draw(canvas:Control,seconds:float)->void:
 	var visible:=Rect2(Vector2(ocean),Vector2(30,14))
 	var chunk:=Vector2i(visible.position/Terrain.CHUNK_CELLS)
 	var tint:=Color("#7278a6") if lantern_run or pursuit=="wake" else (Color("#9ca7d8") if storm else Color.WHITE)
-	for y in 2:
-		for x in 3:
-			var cell:=chunk+Vector2i(x,y)
-			var bounds:=Rect2(Vector2(cell*Terrain.CHUNK_CELLS),Vector2.ONE*Terrain.CHUNK_CELLS)
-			var part:=visible.intersection(bounds)
-			if not part.has_area():continue
-			canvas.draw_texture_rect_region(chart.chunk_texture(cell),
-				Rect2((part.position-visible.position)*32,part.size*32),
-				Rect2((part.position-bounds.position)*Terrain.TILE_PX,part.size*Terrain.TILE_PX),tint)
+	if not underpainted:
+		for y in 2:
+			for x in 3:
+				var cell:=chunk+Vector2i(x,y)
+				var bounds:=Rect2(Vector2(cell*Terrain.CHUNK_CELLS),Vector2.ONE*Terrain.CHUNK_CELLS)
+				var part:=visible.intersection(bounds)
+				if not part.has_area():continue
+				canvas.draw_texture_rect_region(chart.chunk_texture(cell),
+					Rect2((part.position-visible.position)*32,part.size*32),
+					Rect2((part.position-bounds.position)*Terrain.TILE_PX,part.size*Terrain.TILE_PX),tint)
 	if malacca:
 		_harbour(canvas,seconds)
 		return
@@ -382,8 +383,15 @@ func weather(canvas:Control,seconds:float)->void:
 const Paper=preload("res://interior_ui/scripts/md_parchment.gd")
 const INK=Color("#623522")
 const RED=Color("#9b321f")
+var chart_paper:StyleBox
 func _plate(canvas:Control)->void:
-	canvas.draw_style_box(Paper.paper(),Rect2(121,12,718,416))
+	var paper:StyleBox=Paper.paper()
+	if preload("res://hd/bank.gd").on:
+		if not chart_paper:
+			var sheet=preload("res://hd/artbook.gd").sample("frame/skin")
+			if sheet:chart_paper=preload("res://hd/paper.gd").new().adapt(Paper.paper(),sheet)
+		if chart_paper:paper=chart_paper
+	canvas.draw_style_box(paper,Rect2(121,12,718,416))
 	var mark:=Vector2(497,216)
 	var town:=Vector2i(628,552) if port==92 else Vector2i(1848,542)
 	var start:=town-Vector2i(44,17)

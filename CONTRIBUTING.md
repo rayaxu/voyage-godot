@@ -2,20 +2,24 @@
 
 [项目介绍](README.md) · [个人非商业许可](LICENSE.md) · [素材来源](docs/RIGHTS.md) · [本地验证](#本地验证) · [导出 Windows 版](#导出-windows-版)
 
-这份指南对应 **R31、Godot 4.5.2 标准版、Windows x64**。可在许可范围内为自己改玩法、调试和编译。若要参与仓库维护，请通过已获授权的私有协作渠道提交改动。
+这份指南对应 **高清 R17.2b、Godot 4.5.2 标准版、Windows x64**。可在许可范围内为自己改玩法、调试和编译。若要参与仓库维护，请通过已获授权的私有协作渠道提交改动。
 
 ## 先跑起来
 
-在 PowerShell 中克隆公开仓库。已有副本可以直接进入仓库根目录。
+本版使用 Godot 4.5.2 标准版、Python 3.11 或更新版本。先下载并解压[两个 Windows 分卷](https://github.com/rayaxu/voyage-godot/releases/tag/R17.2b)。已下载的玩家可直接复用解压目录内的 `Voyage.pck`。
 
 ```powershell
 git clone https://github.com/rayaxu/voyage-godot.git
 Set-Location .\voyage-godot
+python .\work\hd-r172b\restore_hd.py "D:\Games\Voyage-R17.2b-Win64\Voyage.pck"
+python .\work\hd-r172b\restore_hd.py --check
 ```
 
-下文的命令都从仓库根目录运行。**Godot 的 `res://` 对应 [voyage-catalog/](voyage-catalog/)**。在项目管理器里导入 [project.godot](voyage-catalog/project.godot)，等首次导入完成后按 F5。开发运行无需另备 ROM 或重跑素材提取。仓库的 [work/](work/) 保留了研究资料、测试和旧版工具，部分脚本依赖原开发机路径。
+将命令中的游戏路径换成实际解压位置。脚本只补齐项目清单中的 2,020 份高清图集与 18 份海面及动效数据。同名文件内容有变动时，会停止并列出冲突。完整说明见[高清版资源与复测](work/hd-r172b/README.md)。
 
-运行前先备份 `%APPDATA%\Godot\app_userdata\大航海时代 II`。编辑器和已有 PC 版可能读写同一组存档，开新游戏会更新自动档。只想验证修改可直接用下方的[隔离测试](#本地验证)。
+下文从仓库根目录操作。**Godot 的 `res://` 对应 [voyage-catalog/](voyage-catalog/)**。确认数据齐备后，在项目管理器导入 [project.godot](voyage-catalog/project.godot)，等首次导入完成后按 F5。[高清版入口](voyage-catalog/hd/visits.tscn)在普通启动时进入原来的选人流程。旧版资料和研究工具位于 [work/](work/)，部分旧工具依赖原开发机路径。
+
+运行前请备份 `%APPDATA%\Voyage-Folk-Preview`。编辑器与已发布的高清版可能使用同一份进度。验证修改时请用下方的[隔离测试](#本地验证)。
 
 ## 从画面追到规则
 
@@ -52,6 +56,8 @@ Set-Location .\voyage-godot
 | 存读档 | `joao_opening.gd` 的 `to_save()` 和 `restore()` 处理游戏状态。[opening_slots.gd](voyage-catalog/opening_slots.gd) 的 `write()` 和 `candidates()` 负责档位写入与恢复候选。另查 `captain_archive.gd`。设置保存在 `user://pc_options.cfg`。 |
 
 ## 本地验证
+
+针对 R17.2b，请先阅读[日志、分舰队和改键复测](work/hd-r172b/README.md)。下方的早期用例保留作专项参考，部分界面文字及入口在高清版已经变动。
 
 把第一行替换为本机 Godot 控制台程序的完整路径。以下示例在临时目录里为每个用例单独设置 `APPDATA` 和 `LOCALAPPDATA`，退出后恢复当前终端的原值。Godot 的资源导入缓存仍写入工程自己的 `.godot/`。临时目录保留，便于回查日志和测试存档。
 
@@ -102,13 +108,9 @@ try {
 
 ## 导出 Windows 版
 
-R31 提交的 [export_presets.cfg](voyage-catalog/export_presets.cfg) 只有早期 Android 预设。要在自己的电脑上导出，先在 Godot 中安装与 **4.5.2 stable** 完全匹配的导出模板，再通过「项目 → 导出」添加 **Windows Desktop**，命名为 `Windows`。保留原有 Android 预设。
+仓库中的 [export_presets.cfg](voyage-catalog/export_presets.cfg) 已配置 `Windows`，对应 Windows Desktop、x86_64、独立 PCK。安装与 **4.5.2 stable** 匹配的导出模板。便携版 Godot 使用程序目录下的 `editor_data/export_templates/4.5.2.stable`。命令行导出前，先按上文导入资源。
 
-| 项目 | 本地验证过的设置 |
-| --- | --- |
-| 平台与架构 | Windows Desktop，`x86_64`，使用标准模板，关闭嵌入 PCK |
-| 导出范围 | 所有资源。额外包含 `*.json,fonts/*.txt`，排除 `*.md,tests/*,*.py` |
-| 可执行文件 | 未配置图标修改工具时关闭 `Application → Modify Resources` |
+请保留预设中的 `*.json`、`hd/gpu/*.hbt` 和 `hd/media/hydro_*.bin` 等包含规则，以及旧美术试稿和测试脚本的排除规则。导出预设不依赖维护者电脑上的绝对路径。
 
 沿用上方的 `$Godot`，在仓库根目录执行以下命令。
 

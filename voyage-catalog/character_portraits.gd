@@ -1,7 +1,26 @@
 extends RefCounted
 
+const Patrol := preload("res://eastern_patrol.gd")
 const Profiles := preload("res://captain_profiles.gd")
 const PortPeople := preload("res://port_people.gd")
+const DrawnNames := preload("res://hd/named.json")
+# Alternate nameplates are script cues, not new members of the cast.
+# Scope anonymous speakers by story so the two "老人" never share a face.
+# This only tags the generated texture for the illustrated portrait layer.
+const CHAPTER_FACES := {
+	"catalina": {"佛朗哥":"story/sanudo", "弗朗哥":"story/sanudo",
+		"弗朗科":"story/sanudo", "落水军官":"story/ghisi"},
+	"pietro": {"老人":"story/fabrice"},
+	"otto": {"陌生人":"portraits_npc/ezekiel"},
+	"ali": {"老人":"citizen/ottoman_man", "酒馆女郎":"story/radia"}
+}
+const CHAPTER_JOBS := {
+	"造船师":"shipwright", "造船厂职员":"shipwright", "港务员":"harbormaster",
+	"出港所职员":"harbormaster", "俘虏":"captured_officer", "海盗头子":"pirate_chief",
+	"追捕队":"guard_captain", "港民":"townsfolk", "港口居民":"townsfolk",
+	"当地人":"townsfolk", "另一名水手":"sailor", "码头工人":"sailor"
+}
+static var _named_views := {}
 const SIZE := Vector2i(40, 48)
 const NON_SPEAKERS := ["", "旁白", "选项", "系统", "告示", "酒馆告示"]
 const VARIANTS_PER_BASE := 8 * 8 * 8
@@ -80,7 +99,23 @@ static func story_art(id: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path, "Texture2D") else null
 
 
+# Each nation has a 3 by 3 block. The numeric patrol suffix is stable across saves.
+static func _naval_face(key: String) -> AtlasTexture:
+	var slot := key.right(2).to_int() - 1
+	var row := (0 if key.begins_with("ming") else 3) + floori(slot / 3.0)
+	var face := AtlasTexture.new()
+	face.atlas = preload("res://art/officers/eastern_navy.png")
+	face.region = Rect2((slot % 3) * SIZE.x, row * SIZE.y, SIZE.x, SIZE.y)
+	return face
+
+
 static func for_officer(officer: Dictionary) -> Texture2D:
+	var id := str(officer.get("id",""))
+	if id.begins_with("branch_") and officer.has("face_code"):
+		return generated_face(int(officer.face_code))
+	if id.begins_with(Patrol.PREFIX):
+		var key := id.trim_prefix(Patrol.PREFIX)
+		if Patrol.ROSTER.has(key): return _naval_face(key)
 	var slot:=int(officer.get("portrait_slot",-1))
 	if slot>=0 and slot<28 and str(officer.get("id","")).begins_with("guild_"):
 		var face:=AtlasTexture.new()
@@ -97,7 +132,14 @@ static func for_officer(officer: Dictionary) -> Texture2D:
 		var path := "res://art/officers/md_crew_%03d.png" % record
 		if ResourceLoader.exists(path, "Texture2D"):
 			return load(path) as Texture2D
-	return for_person(str(officer.get("name", "")))
+	var spoken:=str(officer.get("name",""))
+	if spoken.is_empty() and DrawnNames.data.full.has(id):spoken=DrawnNames.data.full[id]
+	var original:=for_person(spoken)
+	# Older saves can keep a renamed *fixed* officer. The ID takes precedence
+	# over the display name, and the original texture remains recoverable.
+	if original!=null and original.has_meta(&"hd_code") and DrawnNames.data.ids.has(id):
+		return _named_view(original,DrawnNames.data.ids[id])
+	return original
 
 
 static func generated_face(code: int) -> Texture2D:
@@ -117,6 +159,7 @@ static func generated_face(code: int) -> Texture2D:
 		var origin := Vector2i(SIZE.x * variant, SIZE.y * (4 * group + layer))
 		face.blend_rect(_generated_layers, Rect2i(origin, SIZE), Vector2i.ZERO)
 	var texture := ImageTexture.create_from_image(face)
+	texture.set_meta("hd_code",code)
 	_generated_cache[code] = texture
 	return texture
 
@@ -138,10 +181,15 @@ static func _east_portrait(id:String)->Texture2D:
 			for x in 40:
 				picture.set_pixel(x,y,inks["0123456789abcdef".find(row[x])])
 		_east_faces[id]=ImageTexture.create_from_image(picture)
+		_east_faces[id].set_meta("hd_subject","cast/"+id)
 	return _east_faces[id]
 
 static func for_person(person: String, captain_id := "", region := "") -> Texture2D:
 	person = person.strip_edges()
+	for patrol_id in Patrol.ROSTER:
+		if person == Patrol.ROSTER[patrol_id][0]: return _naval_face(patrol_id)
+	if person == "南京守备太监": return preload("res://art/portraits_npc/nanjing_keeper.png")
+	if person == "朝廷公家": return preload("res://art/portraits_npc/kyoto_envoy.png")
 	if EAST_FACES.has(person):return _east_portrait(EAST_FACES[person])
 	if person in ["李光缙","浦野新八郎","新八郎"]: return Profiles.portrait("ming" if person=="李光缙" else "urano")
 	var east_resident := ["阿澄", "李寓西", "李美华"].find(person)
@@ -168,7 +216,22 @@ static func for_person(person: String, captain_id := "", region := "") -> Textur
 	if local != null:
 		return local
 	var npc := _npc_art(identity, region)
-	return npc if npc != null else _generated_for_person(person)
+	if npc != null:return npc
+	var base := _generated_for_person(person)
+	if base!=null and DrawnNames.data.names.has(person):
+		return _named_view(base,DrawnNames.data.names[person])
+	if base != null and identity.is_empty():
+		var role: String = CHAPTER_FACES.get(captain_id, {}).get(person, "")
+		if not role.is_empty():return _named_view(base, role)
+		if CHAPTER_JOBS.has(person):return _named_view(base, "portraits_npc/" + str(CHAPTER_JOBS[person]))
+	if base == null or identity != "server":return base
+	# The procedural face also belongs to the officer pool. Tag a separate
+	# full-sized atlas view so its other uses never become a tavern server.
+	var face_view := AtlasTexture.new()
+	face_view.atlas=base
+	face_view.region=Rect2(Vector2.ZERO,base.get_size())
+	face_view.set_meta("hd_villager",region+":server")
+	return face_view
 
 
 static func for_facility(facility_key: String, region := "") -> Texture2D:
@@ -190,7 +253,8 @@ static func is_portrait(texture: Texture2D) -> bool:
 	# The Eastern captains and resident portraits use square close-ups.
 	if texture.get_size() != Vector2(72,72): return false
 	var path := texture.resource_path
-	return path in ["res://art/captains/ming.png", "res://art/captains/urano.png"] \
+	return path in ["res://art/portraits_npc/nanjing_keeper.png", "res://art/portraits_npc/kyoto_envoy.png",
+		"res://art/captains/ming.png", "res://art/captains/urano.png"] \
 		or path.match("res://art/portraits_npc/resident_??.png")
 
 
@@ -204,6 +268,38 @@ static func _npc_art(identity: String, region: String) -> Texture2D:
 		if is_portrait(texture):
 			return texture
 	return null
+
+
+# These twenty new characters have fixed appearances even without the HD
+# overlay. Use a tiny per-character 3-bit RGB display cache from the same
+# approved in-game art. Keep the assigned random code for save compatibility
+# and fallback. Never replace or annotate a shared procedural face.
+const CHAIR_CELLS=preload("res://data/merchant_chair_cells.json")
+static var _chairs:={}
+static func _chair(subject:String, fallback:Texture2D)->Texture2D:
+	if _chairs.has(subject):return _chairs[subject]
+	if not CHAIR_CELLS.data.has(subject):return fallback
+	var raw:=Marshalls.base64_to_raw(CHAIR_CELLS.data[subject])
+	var pixels:=raw.decompress(SIZE.x*SIZE.y*3,FileAccess.COMPRESSION_DEFLATE)
+	if pixels.size()!=SIZE.x*SIZE.y*3:return fallback
+	var face:=Image.create_from_data(SIZE.x,SIZE.y,false,Image.FORMAT_RGB8,pixels)
+	_chairs[subject]=ImageTexture.create_from_image(face)
+	return _chairs[subject]
+
+
+static func _named_view(base:Texture2D, subject:String)->Texture2D:
+	if base.has_meta(&"hd_named") and base.get_meta(&"hd_named")==subject:return base
+	if base is AtlasTexture and base.has_meta(&"hd_named"):base=generated_face(int(base.get_meta(&"hd_code")))
+	var code:=int(base.get_meta(&"hd_code"))
+	var token:=subject+"@"+str(code)
+	if _named_views.has(token):return _named_views[token]
+	var view:=AtlasTexture.new()
+	view.atlas=_chair(subject,base)
+	view.region=Rect2(Vector2.ZERO,base.get_size())
+	view.set_meta(&"hd_named",subject)
+	view.set_meta(&"hd_code",code)
+	_named_views[token]=view
+	return view
 
 
 static func _generated_for_person(person: String) -> Texture2D:

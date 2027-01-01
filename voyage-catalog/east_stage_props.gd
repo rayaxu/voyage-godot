@@ -31,6 +31,8 @@ const SEALS={
 }
 
 static func prop(scene:Dictionary,index:int)->String:
+	# A cached draw may be flushed after next() has signalled the last line.
+	if index<0 or index>=scene.get("lines",[]).size():return ""
 	if scene.get("raised",false):return "book" if index<7 else ""
 	if scene.get("printed",false) and scene.has("patrol"):
 		if scene.patrol and index in [6,7]:return "letter"

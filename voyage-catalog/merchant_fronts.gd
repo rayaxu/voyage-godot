@@ -26,6 +26,7 @@ static func terms(id:String,station:int) -> Dictionary:
 static func sponsors(b,issuer:int) -> String:
 	var names:=PackedStringArray()
 	for firm in b.firms.values():
+		if b.absorbed(firm.id):continue
 		if firm.flag==b.Raids.FLAGS[issuer]:names.append(firm.name+"商会")
 	return "、".join(names)
 

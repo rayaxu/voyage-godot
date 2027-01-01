@@ -765,14 +765,14 @@ func _order(ship: Dictionary) -> void:
 		_leave(ship)
 		return
 	var path:Array=choice[1]
-	if choice[0]!=Tactics.key(ship.cell):
-		if path.is_empty() or not _move_path(ship,path).ok: return
+	if not path.is_empty() and choice[0]!=Tactics.key(ship.cell):
+		if not _move_path(ship,path).ok: return
 		_advance_presentation(Damage.STEP_DRAWS*path.size())
 	elif not path.is_empty():
 		if ship.heading != path[0]: turn_log.action("turn", ship, {}, path[0])
 		ship.heading=path[0]
 		ship.momentum=mini(100,ship.momentum+ai.turning)
-	if not (int(ai.mask.get(choice[0],0))&128): return
+	if not (int(ai.mask.get(Tactics.key(ship.cell),0))&128): return
 	var pick := Tactics.choose(_jp_unit(ship),enemy,0 if ship.order=="attack_flagship" else -1)
 	if pick[0]==0: return
 	if pick[0]==1: _advance_presentation(Damage.SALVO_START)

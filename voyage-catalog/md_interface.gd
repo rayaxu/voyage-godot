@@ -207,6 +207,7 @@ void fragment() {
 	}
 	COLOR.rgb = vec3(light);
 }"""
+	const CanvasPlate=preload("res://hd/portraits.gd")
 	var key: String
 	var _small: Texture2D
 	var _grey := ShaderMaterial.new()
@@ -214,7 +215,9 @@ void fragment() {
 	var _chosen := false
 
 	func _init(id: String) -> void:
+		name="CaptainPortrait"
 		key = id
+		set_meta(&"hd_choice",id)
 		texture = Records.portrait(id)
 		var shade := Shader.new()
 		shade.code = DIM_SHADER
@@ -236,6 +239,20 @@ void fragment() {
 
 	func _refresh() -> void:
 		var retro := Grid.enabled(self)
+		if CanvasPlate.Art.on and CanvasPlate.Art.illustrated_faces:
+			var bust=CanvasPlate.sample("captains/"+key)
+			if bust:
+				_grey.set_shader_parameter("md_palette", false)
+				texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+				texture=bust
+				material=null if _chosen else _grey
+				_back.visible=true
+				position=Vector2(-2,-2) if _chosen else Vector2.ZERO
+				_back.position=-position
+				size=Vector2(80,96)
+				queue_redraw()
+				return
+		texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 		_grey.set_shader_parameter("md_palette", retro)
 		material = null if _chosen else _grey
 		_back.visible = retro
@@ -263,7 +280,10 @@ void fragment() {
 		_back.position = -position
 
 	func _draw() -> void:
-		if _small and texture == _small:
+		if CanvasPlate.Art.on:
+			draw_rect(Rect2(-1., -1., 82., 98.), Color("#25180d"),false,2.0)
+			draw_rect(Rect2(0., 0., 80., 96.), Color("#ffdc79") if _chosen else Color("#775437"),false,1.35)
+		elif _small and texture == _small:
 			# Match the one-texel ink edge on the six original cards.
 			draw_rect(Rect2(1, 1, 78, 94), Color("#202020") if _chosen else Color.BLACK, false, 2.0)
 
@@ -308,7 +328,7 @@ func _title_gate(stage: Control) -> void:
 		_picture(stage,"logo",Rect2(32,124,448,132))
 	var prompt := Button.new()
 	prompt.name = "SkipIntro" if title_step == TitleStep.INTRO else "PushStart"
-	prompt.text = "" if title_step == TitleStep.INTRO else "按 START 键"
+	prompt.text = "" if title_step == TitleStep.INTRO else "按 %s 键"%preload("res://voyage_layout.gd").hint(host,"start",true).to_upper()
 	prompt.set_meta("own_focus_style",true)
 	_flat(prompt)
 	prompt.add_theme_font_size_override("font_size",24)
@@ -333,11 +353,12 @@ func opening() -> void:
 		var i := 0
 		for option in [["新游戏",host._navigate.bind("select")],
 				["继续自动存档",host._load_slot.bind("auto")],["读取即时存档",host._load_slot.bind("manual")],
-				["航海资料库",host._navigate.bind("catalog")],["船长档案",host._archives],["游戏设置",host._pc_options]]:
+				["航海资料库",host._navigate.bind("catalog")],["船长档案",host._archives],["游戏设置",host._pc_options],["内容编辑",host._open_content_editor]]:
 			var button: Button = host._menu_button(stage, option[0], option[1], 32)
 			_flat(button)
 			button.size = Vector2(160,34)
-			button.position = Vector2(70 + (i % 2)*216, 300 + (i/2)*44)
+			button.position = Vector2(70 + (i % 2)*216, 276 + (i/2)*42)
+			if i==6:button.position.x=178
 			if i == 1 or i == 2:
 				button.disabled = host.slots.candidates("auto" if i == 1 else "manual").is_empty()
 				button.visible = not button.disabled
@@ -461,6 +482,167 @@ func _set_course(id: int) -> void:
 		host.sea._sail_to_port(id)
 
 
+## One raised cel above the stationary hit targets. The original JP menu
+## alternates its two poses every 17 video frames. Use elapsed time so the
+## same poses are shown for the same duration on a 60 or 144 Hz monitor.
+class DirectionCue extends Control:
+	const Art := preload("res://hd/bank.gd")
+	const Book := preload("res://hd/artbook.gd")
+	const PIXELS := preload("res://art/md_interface/direction_frames.res")
+	const ORDER := ["helm","sail","fight","anchor","talk","book","fleet","crew","officer","cargo"]
+	const MOTION := preload("res://hd/command_gestures.gdshader")
+	const STEP := 17.0 / 60.0
+	const LIFT := 4.0
+	# Five drawings in a strip, with an extruded gutter for the mip levels.
+	const LOOKOUT_PITCH := 352
+	const LOOKOUT_PAD := 16
+	const LOOKOUT_SIDE := LOOKOUT_PITCH - 2 * LOOKOUT_PAD
+	# Sample artwork on the original selection clock. No tweening of held cels.
+	const LOOKOUT_POSES := [0,0,1,2,3,4,4,3,2,1]
+	const CEL_ROWS := ["helm","fleet","fight"]
+	const CEL_PITCH := 320
+	const CEL_PAD := 16
+	const CEL_SIDE := CEL_PITCH - 2 * CEL_PAD
+	const GESTURES := [0.0,0.18,0.34,0.50,0.77,0.965]
+	var cels: Texture2D
+	var cel_row := -1
+	var tick := 0
+	var active := -1
+	var elapsed := 0.0
+	var second := false
+	var painted := false
+	var still: Texture2D
+	var drawing: TextureRect
+	var animator: ShaderMaterial
+	var sweep: Texture2D
+	var pose := 0
+
+	func _init() -> void:
+		name = "DirectionCue"
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z_index = 1
+		set_process(false)
+		# Paint the icon on its own surface so that the selection rim, foot
+		# and hit area never move with the scene inside it.
+		animator = ShaderMaterial.new()
+		animator.shader = MOTION
+		drawing = TextureRect.new()
+		drawing.name = "Gesture"
+		drawing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		drawing.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		drawing.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		drawing.material = animator
+		drawing.show_behind_parent = true
+		drawing.hide()
+		add_child(drawing)
+
+	func follow(tile: Button) -> void:
+		tile.set_meta("own_focus_style",true)
+		tile.focus_entered.connect(_enter.bind(tile))
+		tile.focus_exited.connect(_leave.bind(tile))
+
+	func _enter(tile: Button) -> void:
+		active = ORDER.find(String(tile.name))
+		if active < 0: return
+		position = tile.position - Vector2(0,LIFT)
+		size = tile.size
+		_sync_art()
+		set_process(true)
+
+	func _leave(tile: Button) -> void:
+		if active == -1 or ORDER[active] != String(tile.name): return
+		set_process(false)
+		active = -1
+		sweep = null
+		cels = null
+		cel_row = -1
+		still = null
+		drawing.hide()
+		drawing.texture = null
+		queue_redraw()
+
+	func _sync_art() -> void:
+		painted = Art.on
+		elapsed = 0.0
+		second = false
+		pose = 0
+		tick = 0
+		cel_row = CEL_ROWS.find(ORDER[active]) if painted else -1
+		cels = Art.load_sheet("deck_cels") if cel_row >= 0 else null
+		sweep = Art.load_sheet("lookout_sweep") if painted and ORDER[active] == "sail" else null
+		still = Book.sample("md_interface/" + ORDER[active] + ".res") if painted else null
+		drawing.hide()
+		drawing.texture = null
+		if painted and cel_row < 0 and not sweep and ORDER[active] != "sail" and still is AtlasTexture:
+			var cut := still as AtlasTexture
+			var page_size := cut.atlas.get_size()
+			var origin := cut.region.position / page_size
+			var span := cut.region.size / page_size
+			animator.set_shader_parameter("region",Vector4(origin.x,origin.y,span.x,span.y))
+			animator.set_shader_parameter("command",active)
+			animator.set_shader_parameter("timing",Vector2(0.0,0.25))
+			drawing.texture = still
+			drawing.size = size
+			drawing.show()
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if painted else CanvasItem.TEXTURE_FILTER_NEAREST
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		if active < 0: return
+		if painted != Art.on: _sync_art()
+		elapsed += delta
+		if painted:
+			var frames := LOOKOUT_POSES.size() if sweep else GESTURES.size()
+			var next: int
+			if ORDER[active] == "fight":
+				# Impact and open are 17 ticks apart. Hold each key pose for 10,
+				# then use two short in-betweens (4 and 3) to reach the other.
+				elapsed = fmod(elapsed, STEP * 2.0)
+				var frame := floori((elapsed + 0.000001) * 60.0) % 34
+				var within := frame % 17
+				next = (3 if frame >= 17 else 0) + int(within >= 10) + int(within >= 14)
+			else:
+				elapsed = fmod(elapsed, STEP * frames)
+				next = floori((elapsed + 0.000001) / STEP) % frames
+			if next == tick: return
+			tick = next
+			if sweep or cels:
+				pose = LOOKOUT_POSES[tick] if sweep else tick
+				queue_redraw()
+			elif drawing.visible:
+				var phase: float = 1.6 * tick / frames if ORDER[active] == "anchor" else GESTURES[tick]
+				animator.set_shader_parameter("timing",Vector2(phase,0.25))
+			return
+		if elapsed < STEP: return
+		elapsed = fmod(elapsed, STEP * 2.0)
+		if second != (elapsed >= STEP):
+			second = not second
+			queue_redraw()
+
+	func _draw() -> void:
+		if active < 0: return
+		var face := Rect2(Vector2.ZERO,size)
+		var foot := Rect2(0,size.y,size.x,LIFT)
+		if not painted or not still:
+			draw_rect(foot,Color("#202020"))
+			draw_texture_rect_region(PIXELS,face,Rect2(24 * active,24 if second else 0,24,24))
+			return
+		draw_rect(foot,Color("#341804"))
+		draw_rect(Rect2(1,size.y,size.x-2,LIFT-1),Color("#975216"))
+		if sweep:
+			var origin := Vector2(LOOKOUT_PAD + LOOKOUT_PITCH * pose, LOOKOUT_PAD)
+			draw_texture_rect_region(sweep,face,Rect2(origin,Vector2.ONE * LOOKOUT_SIDE))
+		elif cels:
+			var origin := Vector2(CEL_PAD + CEL_PITCH * pose, CEL_PAD + CEL_PITCH * cel_row)
+			draw_texture_rect_region(cels,face,Rect2(origin,Vector2.ONE * CEL_SIDE))
+		elif not drawing.visible:
+			draw_texture_rect(still,face,false)
+		# Catch light on the lip, without obscuring the illustration.
+		draw_rect(face.grow(-1.0),Color("#fff1a0"),false,1.65,true)
+		for p in [Vector2(3,3),Vector2(size.x-3,3),size-Vector2(3,3),Vector2(3,size.y-3)]:
+			draw_circle(p,1.5,Color("#fffece"),true,-1.0,true)
+
+
 func commands(system: bool, category := "", records := false) -> bool:
 	var body: VBoxContainer = host._open_port_popup("",Vector2.ZERO,"CommandOverlay")
 	var overlay: ColorRect = host._port_popup
@@ -473,6 +655,8 @@ func commands(system: bool, category := "", records := false) -> bool:
 	var at_sea := is_instance_valid(host.sea)
 	if not system and category == "":
 		var cross := Control.new()
+		cross.name="DirectionCross"
+		overlay.set_meta("record_cross",records or not at_sea)
 		cross.custom_minimum_size = Vector2(168,170)
 		body.add_child(cross)
 		var origin := Vector2(56,56)
@@ -487,6 +671,8 @@ func commands(system: bool, category := "", records := false) -> bool:
 		label.add_theme_color_override("font_outline_color",Color.BLACK)
 		label.add_theme_constant_override("outline_size",4)
 		cross.add_child(label)
+		var cue := DirectionCue.new()
+		cross.add_child(cue)
 		var directions := [Vector2.ZERO,Vector2.UP,Vector2.LEFT,Vector2.RIGHT,Vector2.DOWN]
 		for i in items.size():
 			var tile := Button.new()
@@ -500,6 +686,7 @@ func commands(system: bool, category := "", records := false) -> bool:
 			_flat(tile)
 			cross.add_child(tile)
 			_picture(tile,key,Rect2(0,0,56,56))
+			cue.follow(tile)
 			tile.focus_entered.connect(func(): label.text = title)
 			if key == "helm":
 				tile.pressed.connect(_course_list)
@@ -611,7 +798,7 @@ func raid_amount(index: int, retry := false) -> void:
 	bind_arrows(_raid_editor,adjust_raid)
 	_raid_editor.grab_focus()
 	adjust_raid(Vector2.ZERO)
-	host._ledger_text(body,"左右选位，上下改数，确认装船，取消返回。",15)
+	host._book_tip(_raid_editor,"左右选位，上下改数。确认装船，取消返回。")
 
 
 func adjust_raid(axis: Vector2) -> bool:
@@ -686,7 +873,7 @@ func _ration_page(kind: int) -> void:
 	bind_arrows(_ration_editor,adjust_ration)
 	_ration_editor.grab_focus()
 	adjust_ration(Vector2.ZERO)
-	host._ledger_text(body,"左右选位，上下改数，确认后继续。",15)
+	host._book_tip(_ration_editor,"左右选位，上下改数。最左位再按左设为全额。")
 
 
 func adjust_ration(axis: Vector2) -> bool:
@@ -1776,6 +1963,13 @@ var collector_back := Callable()
 var collector_intro_key := ""
 
 
+func _chart_portrait_role() -> String:
+	if not host.game.at_workshop():return ""
+	match host.game.current_port_id():
+		3:return "ribeiro"
+		33:return "mercator"
+	return ""
+
 func _workshop_options() -> void:
 	collector_active = true
 	collector_back = Callable()
@@ -1784,7 +1978,7 @@ func _workshop_options() -> void:
 	var here: bool = g.chart.client == g.current_port_id()
 	var actions: Array = host._action_ids()
 	var title: String = g.Cartography.MASTERS[g.current_port_id()]
-	host._interior.set_facility_speaker(title, "有新的测绘成果了吗？" if here else "您来地图工房有何贵干？", null)
+	host._interior.set_facility_speaker(title, "有新的测绘成果了吗？" if here else "您来地图工房有何贵干？", null, _chart_portrait_role())
 	_service(list, "契约", _workshop_terms, not "sign_map" in actions)
 	_service(list, "学习制图术", _workshop_learn, g.chart.trained)
 	_service(list, "报告地理发现", _workshop_report, not here)
@@ -1840,7 +2034,7 @@ func _collector_open() -> void:
 func _collector_say(line: String, proceed: Callable, decline := Callable()) -> void:
 	var list := _clear_counter()
 	var title: String = host.game.Cartography.MASTERS[host.game.current_port_id()] if host.game.at_workshop() else "收藏家"
-	host._interior.set_facility_speaker(title,line,null)
+	host._interior.set_facility_speaker(title,line,null,_chart_portrait_role())
 	collector_back = decline if decline.is_valid() else proceed
 	if decline.is_valid():
 		_counter_question(list, "是", proceed, "否", decline)
@@ -1898,7 +2092,7 @@ func _collector_ask() -> void:
 
 func _collector_list() -> void:
 	var body: VBoxContainer = host._open_ledger("报告发现物","MDReportList",Vector2(370,0))
-	var rows: VBoxContainer = host._ledger_rows(body,246)
+	var rows: VBoxContainer = host._sheet_items(body,246)
 	for item: Dictionary in host.game.discoveries.pending_reports():
 		host._menu_button(rows,item.finding,_collector_card.bind(int(item.id)))
 	host._ledger_back(body)
@@ -1947,7 +2141,7 @@ func _hire_start() -> void:
 		binary(body, "召集", _hire_amount.bind(0), "取消", host._popup_back)
 		return
 	else:
-		var rows: VBoxContainer = host._ledger_rows(body, 235)
+		var rows: VBoxContainer = host._sheet_items(body,235)
 		for i in range(g.fleet_prizes.size()+1):
 			var vessel: String = g.ship_name if i == 0 else g.fleet_prizes[i-1].name
 			var item: Button = host._menu_button(rows, "%s　可雇 %d 人" % [vessel,g.hire_limit(i)], _hire_amount.bind(i))
@@ -1974,7 +2168,7 @@ func _hire_amount(ship: int) -> void:
 	bind_arrows(_hire_editor,adjust_hire)
 	_hire_editor.grab_focus()
 	adjust_hire(Vector2.ZERO)
-	host._ledger_text(body, "左右选位，上下改数，输入 0 返回。", 15)
+	host._book_tip(_hire_editor,"左右选位，上下改数。最左位再按左选最多，输入 0 返回。")
 
 
 func adjust_hire(axis: Vector2) -> bool:
@@ -1983,7 +2177,8 @@ func adjust_hire(axis: Vector2) -> bool:
 	var before := Vector2i(_hire_digit, _hire_count)
 	var limit: int = host.game.hire_limit(_hire_ship)
 	var width := str(limit).length()
-	_hire_digit = posmod(_hire_digit + int(axis.x), width)
+	if _hire_digit==0 and axis.x<0:_hire_count=limit
+	else:_hire_digit = posmod(_hire_digit + int(axis.x), width)
 	var digits := str(_hire_count).pad_zeros(width)
 	if axis.y != 0:
 		digits[_hire_digit] = str(posmod(int(digits[_hire_digit])-int(axis.y), 10))
@@ -2024,6 +2219,8 @@ func _hire_pay() -> void:
 # action IDs and guards as the full ledger.
 func _court_menu(audience := false) -> void:
 	var list := _clear_counter()
+	if audience or counter.get_meta("audience", false):
+		host._eastern_audience(audience)
 	counter.set_meta("audience", audience)
 	var buttons := {}
 	for b:Button in host._interior._fac_ledger_body.find_children("*","Button",true,false):
@@ -2158,7 +2355,8 @@ func _prepare_counter() -> void:
 		room.set_facility_quote(host.game.departure_notice)
 	if list.get_child_count() == 0:
 		_service(list,"办理业务",details)
-	if list.vertical and not counter.has_meta("audience") and not collector_active and lodging == Lodging.NONE and not (slot in [0, 3, 9] and not counter_allowed):
+	var has_back: bool = slot == 1 and ("tavern_services" in host._action_ids() or "host_leave" in host._action_ids())
+	if list.vertical and not has_back and not counter.has_meta("audience") and not collector_active and lodging == Lodging.NONE and not (slot in [0, 3, 9] and not counter_allowed):
 		_service(list,"离开",host._cancel_facility)
 	# The list can grow after wrapping. Keep it within the room row and scroll
 	# to the focused action, even on small screens and after a hot-plug.

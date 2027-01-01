@@ -37,7 +37,7 @@ static func valid(data:Variant) -> bool:
 
 static func prepare(profile:Dictionary, slot:int, arrival:Array, attacker:bool) -> void:
 	if slot not in PURSES:return
-	var models:Array=River.RIVER_SHIPS if slot==60 else Catalog._ships.fleets[str(slot)]
+	var models:Array=River.contact_models(slot)
 	var line:=[]
 	var hulls:=[]
 	for i in models.size():

@@ -324,6 +324,12 @@ func engage(g,position: Vector2, course:=8) -> bool:
 	scene={CHASE_ONE:"first_intercept",CHASE_TWO:"second_intercept",PEROT_FIGHT:"perot_intercept",OTTOMANS:"ottoman_intercept",MARTINEZ:"martinez_intercept"}[stage]
 	return true
 
+const BATTLE_CONTACTS := {CHASE_ONE:15, CHASE_TWO:16, PEROT_FIGHT:60, OTTOMANS:25, MARTINEZ:65}
+
+func mission_slot() -> int:
+	return BATTLE_CONTACTS.get(stage, -1)
+
+
 func _start_battle(g) -> void:
 	var flag: Dictionary=g.campaign_flagship_profile()
 	var escorts: Array=g.campaign_escort_profiles()
@@ -336,9 +342,9 @@ func _start_battle(g) -> void:
 		"sunset_clock":43,"clock_per_turn":1,"duel_variant":rival,"equipped_weapon":g.equipped_weapon,
 		"duel_attributes":{"strength":92,"fencing":10,"armor":g.duel_armor()}}.merged(experience)
 	# FF:D430 points to the player's officer in pursuit 1, to slot 16 in pursuit 2.
-	var contacts := {CHASE_ONE:15,CHASE_TWO:16,PEROT_FIGHT:60,OTTOMANS:25,MARTINEZ:65}
-	if stage in contacts:
-		StoryFleet.prepare(profile,contacts[stage],approach,stage==CHASE_TWO)
+	var slot := mission_slot()
+	if slot >= 0:
+		StoryFleet.prepare(profile,slot,approach,stage==CHASE_TWO)
 	battle=preload("res://naval_battle.gd").new(profile)
 
 func finish_battle(g) -> bool:

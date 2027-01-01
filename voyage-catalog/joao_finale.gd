@@ -483,6 +483,10 @@ const COURSES := [0,3,3,0,0,2,0,0,0,0]
 const RIVER_SHIPS := ["carrack","carrack","carrack","carrack","md_ship_10","md_ship_10","nao","md_ship_10","md_ship_10","md_ship_10"]
 
 
+static func contact_models(slot:int) -> Array:
+	return RIVER_SHIPS if slot == 60 else Contacts._ships.fleets[str(slot)]
+
+
 @warning_ignore("integer_division")
 func amazon_opponent(live:Dictionary={}) -> Dictionary:
 	if encounter_group < 60 or encounter_group > 69: return {}
@@ -502,7 +506,7 @@ func amazon_opponent(live:Dictionary={}) -> Dictionary:
 	var captain := {"id":"md_crew_%03d" % int(profile.record), "name":name, "navigation":nav, "combat_level":level,
 		"courage":int(profile.abilities[4]), "swordsmanship":int(profile.abilities[5]), "luck":int(profile.abilities[7]),
 		"weapon_id": Contacts.DUEL_WEAPONS[tier], "armor_id": Contacts.DUEL_ARMOR[mini(nav,24) / 8]}
-	var models: Array = RIVER_SHIPS if encounter_group == 60 else Contacts._ships.fleets[str(encounter_group)]
+	var models: Array = contact_models(encounter_group)
 	var ships: Array[Dictionary] = []
 	var flag := 0
 	for index in models.size():

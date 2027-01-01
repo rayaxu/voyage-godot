@@ -47,12 +47,32 @@ func offers(game) -> Dictionary:
 	all.merge(CONTRACTS)
 	return all
 
+# Offer generation and contract settlement remain independent of the fog of war.
+func visible_offers(game) -> Dictionary:
+	var board=game.merchant_board
+	var known:Dictionary=board.intelligence(game)
+	var available:=offers(game)
+	for id in available.keys():
+		var offer:Dictionary=available[id]
+		var zone:=int(offer.zone) if offer.has("zone") else int(board.region(offer.ports[0]))
+		if not known.zones.has(zone):available.erase(id)
+	return available
+
+func sponsors_seen(game,issuer:int) -> String:
+	var b=game.merchant_board
+	var known:Dictionary=b.intelligence(game)
+	var names:=PackedStringArray()
+	for firm in b.firms.values():
+		if firm.flag==b.Raids.FLAGS[issuer] and known.firms.has(firm.id):names.append(firm.name+"商会")
+	return "、".join(names) if not names.is_empty() else str(Court.COUNTRY_NAMES[issuer])+"商会"
+
 func hostile(nation: int) -> bool:
 	var active: Dictionary = state.contract
 	return not active.is_empty() and active.mode == "war" and int(terms(active.id).enemy) == nation
 
 func local_news(game) -> Array[String]:
-	var lines: Array[String] = game.merchant_board.street_news(game.current_port_id())
+	var board=game.merchant_board
+	var lines: Array[String] = board.local_dispatches(board.intelligence(game),board.street_news(game.current_port_id()))
 	var headline := bulletin(game)
 	if not headline.is_empty(): lines.push_front(headline)
 	return lines
@@ -60,9 +80,10 @@ func local_news(game) -> Array[String]:
 func bulletin(game) -> String:
 	var active: Dictionary = state.contract
 	if active.is_empty():
-		for offer in Fronts.offers(game).values():
+		for offer in visible_offers(game).values():
+			if not offer.has("issuer"):continue
 			if int(state.cooldown.get(str(offer.enemy),0))>game._bank_elapsed_days:continue
-			return "%s联合征援。前往%s或%s公会可接下%s的差遣。"%[Fronts.sponsors(game.merchant_board,offer.issuer),port_name(offer.ports[0]),port_name(offer.ports[1]),Fronts.Data.data.regions[offer.zone].name]
+			return "%s联合征援。前往%s或%s公会可接下%s的差遣。"%[sponsors_seen(game,offer.issuer),port_name(offer.ports[0]),port_name(offer.ports[1]),Fronts.Data.data.regions[offer.zone].name]
 		return ""
 	var nation: String = Court.COUNTRY_NAMES[int(terms(active.id).enemy)]
 	if has_peace():
@@ -82,7 +103,7 @@ func military_enemy(id: String) -> bool:
 
 static func escort_nation(id: String) -> int:
 	for firm in Fronts.Data.data.companies:
-		if id == "merchant/"+str(firm.id):
+		if id.get_slice("@",0) == "merchant/"+str(firm.id):
 			return Court.COUNTRY_FLAGS.find(firm.flag)
 	return -1
 

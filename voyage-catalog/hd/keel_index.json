@@ -1,0 +1,446 @@
+{
+ "caravela_latina": {
+  "n": "S01",
+  "kind": "原版",
+  "base": "caravela_latina",
+  "oars": false
+ },
+ "md_ship_10": {
+  "n": "S02",
+  "kind": "原版",
+  "base": "md_ship_10",
+  "oars": false
+ },
+ "zhenghe_treasure": {
+  "n": "S03",
+  "kind": "地区与特订",
+  "base": "zhenghe_treasure",
+  "oars": false
+ },
+ "md_ship_20": {
+  "n": "S04",
+  "kind": "原版",
+  "base": "md_ship_20",
+  "oars": true
+ },
+ "md_ship_23": {
+  "n": "S05",
+  "kind": "原版",
+  "base": "md_ship_23",
+  "oars": true
+ },
+ "turtle_ship": {
+  "n": "S06",
+  "kind": "地区与特订",
+  "base": "turtle_ship",
+  "oars": true
+ },
+ "carrack": {
+  "n": "S07",
+  "kind": "原版",
+  "base": "carrack",
+  "oars": false
+ },
+ "hansa_cog": {
+  "n": "S08",
+  "kind": "原版",
+  "base": "hansa_cog",
+  "oars": false
+ },
+ "md_ship_02": {
+  "n": "S09",
+  "kind": "原版",
+  "base": "md_ship_02",
+  "oars": false
+ },
+ "md_ship_11": {
+  "n": "S10",
+  "kind": "原版",
+  "base": "md_ship_11",
+  "oars": true
+ },
+ "fuchuan": {
+  "n": "S11",
+  "kind": "地区与特订",
+  "base": "fuchuan",
+  "oars": false
+ },
+ "md_ship_24": {
+  "n": "S12",
+  "kind": "原版",
+  "base": "md_ship_24",
+  "oars": true
+ },
+ "barcha": {
+  "n": "S13",
+  "kind": "原版",
+  "base": "barcha",
+  "oars": false
+ },
+ "md_ship_04": {
+  "n": "S14",
+  "kind": "原版",
+  "base": "md_ship_04",
+  "oars": false
+ },
+ "md_ship_06": {
+  "n": "S15",
+  "kind": "原版",
+  "base": "md_ship_06",
+  "oars": false
+ },
+ "brigantine": {
+  "n": "S16",
+  "kind": "原版",
+  "base": "brigantine",
+  "oars": false
+ },
+ "md_ship_12": {
+  "n": "S17",
+  "kind": "原版",
+  "base": "md_ship_12",
+  "oars": false
+ },
+ "md_ship_13": {
+  "n": "S18",
+  "kind": "原版",
+  "base": "md_ship_13",
+  "oars": false
+ },
+ "md_ship_03": {
+  "n": "S19",
+  "kind": "原版",
+  "base": "md_ship_03",
+  "oars": false
+ },
+ "nao": {
+  "n": "S20",
+  "kind": "原版",
+  "base": "nao",
+  "oars": false
+ },
+ "md_ship_14": {
+  "n": "S21",
+  "kind": "原版",
+  "base": "md_ship_14",
+  "oars": false
+ },
+ "md_ship_15": {
+  "n": "S22",
+  "kind": "原版",
+  "base": "md_ship_15",
+  "oars": false
+ },
+ "md_ship_16": {
+  "n": "S23",
+  "kind": "原版",
+  "base": "md_ship_16",
+  "oars": true
+ },
+ "channel_patrol": {
+  "n": "S24",
+  "kind": "地区与特订",
+  "base": "channel_patrol",
+  "oars": false
+ },
+ "light_galley": {
+  "n": "S25",
+  "kind": "原版",
+  "base": "light_galley",
+  "oars": true
+ },
+ "flanders_galley": {
+  "n": "S26",
+  "kind": "原版",
+  "base": "flanders_galley",
+  "oars": true
+ },
+ "md_ship_21": {
+  "n": "S27",
+  "kind": "原版",
+  "base": "md_ship_21",
+  "oars": true
+ },
+ "md_ship_22": {
+  "n": "S28",
+  "kind": "原版",
+  "base": "md_ship_22",
+  "oars": true
+ },
+ "panokseon": {
+  "n": "S29",
+  "kind": "地区与特订",
+  "base": "panokseon",
+  "oars": true
+ },
+ "golden_horn": {
+  "n": "S30",
+  "kind": "地区与特订",
+  "base": "golden_horn",
+  "oars": true
+ },
+ "md_ship_17": {
+  "n": "S31",
+  "kind": "原版",
+  "base": "md_ship_17",
+  "oars": false
+ },
+ "shachuan": {
+  "n": "S32",
+  "kind": "地区与特订",
+  "base": "shachuan",
+  "oars": false
+ },
+ "guangchuan": {
+  "n": "S33",
+  "kind": "地区与特订",
+  "base": "guangchuan",
+  "oars": false
+ },
+ "shuiju_ship": {
+  "n": "S34",
+  "kind": "地区与特订",
+  "base": "shuiju_ship",
+  "oars": false
+ },
+ "daming_treasure": {
+  "n": "S35",
+  "kind": "地区与特订",
+  "base": "daming_treasure",
+  "oars": false
+ },
+ "ocean_warship": {
+  "n": "S36",
+  "kind": "地区与特订",
+  "base": "ocean_warship",
+  "oars": false
+ },
+ "eight_oar_ship": {
+  "n": "S37",
+  "kind": "地区与特订",
+  "base": "eight_oar_ship",
+  "oars": true
+ },
+ "haicang": {
+  "n": "S38",
+  "kind": "地区与特订",
+  "base": "haicang",
+  "oars": false
+ },
+ "hainan_ship": {
+  "n": "S39",
+  "kind": "地区与特订",
+  "base": "hainan_ship",
+  "oars": false
+ },
+ "nan_yang_cutter": {
+  "n": "S40",
+  "kind": "地区与特订",
+  "base": "nan_yang_cutter",
+  "oars": false
+ },
+ "cangshan": {
+  "n": "S41",
+  "kind": "地区与特订",
+  "base": "cangshan",
+  "oars": true
+ },
+ "red_seal": {
+  "n": "S42",
+  "kind": "地区与特订",
+  "base": "red_seal",
+  "oars": false
+ },
+ "night_tide": {
+  "n": "S43",
+  "kind": "地区与特订",
+  "base": "night_tide",
+  "oars": false
+ },
+ "fog_lantern": {
+  "n": "S44",
+  "kind": "地区与特订",
+  "base": "fog_lantern",
+  "oars": false
+ },
+ "survey_nao": {
+  "n": "S45",
+  "kind": "地区与特订",
+  "base": "survey_nao",
+  "oars": false
+ },
+ "red_sea_trade": {
+  "n": "S46",
+  "kind": "地区与特订",
+  "base": "red_sea_trade",
+  "oars": false
+ },
+ "swahili": {
+  "n": "S47",
+  "kind": "地区与特订",
+  "base": "swahili",
+  "oars": false
+ },
+ "gujarat": {
+  "n": "S48",
+  "kind": "地区与特订",
+  "base": "gujarat",
+  "oars": false
+ },
+ "fluyt": {
+  "n": "S49",
+  "kind": "地区与特订",
+  "base": "fluyt",
+  "oars": false
+ },
+ "timber_cog": {
+  "n": "S50",
+  "kind": "地区与特订",
+  "base": "timber_cog",
+  "oars": false
+ },
+ "ragusan": {
+  "n": "S51",
+  "kind": "地区与特订",
+  "base": "ragusan",
+  "oars": false
+ },
+ "jong": {
+  "n": "S52",
+  "kind": "地区与特订",
+  "base": "jong",
+  "oars": false
+ },
+ "manila_galleon": {
+  "n": "S53",
+  "kind": "地区与特订",
+  "base": "manila_galleon",
+  "oars": false
+ },
+ "island_sloop": {
+  "n": "S54",
+  "kind": "地区与特订",
+  "base": "island_sloop",
+  "oars": false
+ },
+ "variant_pt_1": {
+  "n": "S55",
+  "kind": "衍生",
+  "base": "survey_nao",
+  "oars": false
+ },
+ "variant_pt_2": {
+  "n": "S56",
+  "kind": "衍生",
+  "base": "carrack",
+  "oars": false
+ },
+ "variant_pt_3": {
+  "n": "S57",
+  "kind": "衍生",
+  "base": "nao",
+  "oars": false
+ },
+ "variant_es_1": {
+  "n": "S58",
+  "kind": "衍生",
+  "base": "md_ship_10",
+  "oars": false
+ },
+ "variant_es_2": {
+  "n": "S59",
+  "kind": "衍生",
+  "base": "brigantine",
+  "oars": false
+ },
+ "variant_es_3": {
+  "n": "S60",
+  "kind": "衍生",
+  "base": "nao",
+  "oars": false
+ },
+ "variant_ot_1": {
+  "n": "S61",
+  "kind": "衍生",
+  "base": "md_ship_11",
+  "oars": true
+ },
+ "variant_ot_2": {
+  "n": "S62",
+  "kind": "衍生",
+  "base": "red_sea_trade",
+  "oars": false
+ },
+ "variant_en_1": {
+  "n": "S63",
+  "kind": "衍生",
+  "base": "md_ship_06",
+  "oars": false
+ },
+ "variant_en_2": {
+  "n": "S64",
+  "kind": "衍生",
+  "base": "channel_patrol",
+  "oars": false
+ },
+ "variant_it_1": {
+  "n": "S65",
+  "kind": "衍生",
+  "base": "md_ship_03",
+  "oars": false
+ },
+ "variant_it_2": {
+  "n": "S66",
+  "kind": "衍生",
+  "base": "md_ship_20",
+  "oars": true
+ },
+ "variant_nl_1": {
+  "n": "S67",
+  "kind": "衍生",
+  "base": "carrack",
+  "oars": false
+ },
+ "variant_nl_2": {
+  "n": "S68",
+  "kind": "衍生",
+  "base": "fluyt",
+  "oars": false
+ },
+ "variant_ming_1": {
+  "n": "S69",
+  "kind": "衍生",
+  "base": "fuchuan",
+  "oars": false
+ },
+ "variant_ming_2": {
+  "n": "S70",
+  "kind": "衍生",
+  "base": "guangchuan",
+  "oars": false
+ },
+ "variant_ming_3": {
+  "n": "S71",
+  "kind": "衍生",
+  "base": "shachuan",
+  "oars": false
+ },
+ "variant_jp_1": {
+  "n": "S72",
+  "kind": "衍生",
+  "base": "md_ship_23",
+  "oars": true
+ },
+ "variant_jp_2": {
+  "n": "S73",
+  "kind": "衍生",
+  "base": "md_ship_24",
+  "oars": true
+ },
+ "variant_jp_3": {
+  "n": "S74",
+  "kind": "衍生",
+  "base": "red_seal",
+  "oars": false
+ }
+}

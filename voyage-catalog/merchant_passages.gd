@@ -4,12 +4,16 @@ const MAP_ID:="E19"
 const SPICE_ID:="E20"
 const SOUNDINGS:={32:1,29:2}
 const PASSAGE:=[29,32,33]
-const SPICES:=[0,1,2,3,5]
+const SPICES:=[0,1,2,3,5,51,63,64,116]
 const COMPANIES=preload("res://data/merchant_companies.json")
 const DAYS:=120
 
 static func shipment(board,ship:Dictionary)->void:
 	if not board.active() or int(ship.get("zone",-1))!=12 or not ship.get("paid",false):return
+	landing(board,ship,int(ship.to))
+
+static func landing(board,ship:Dictionary,port:int)->void:
+	if board.region(port)!=12:return
 	var cargo:Dictionary=ship.get("freight",{})
 	if int(cargo.get("good",-1)) not in SPICES or int(cargo.get("units",0))<=0:return
 	var book:Dictionary=board.state.world.voyage
@@ -20,7 +24,7 @@ static func shipment(board,ship:Dictionary)->void:
 	var loads:Dictionary=book.get_or_add("spices",{})
 	for id in loads.keys():
 		if day-int(loads[id].day)>=DAYS:loads.erase(id)
-	loads[ship.id]={"day":day,"units":int(cargo.units),"to":int(ship.to),"good":int(cargo.good)}
+	loads[ship.id]={"day":day,"units":int(cargo.units),"to":port,"good":int(cargo.good)}
 
 static func incoming(state:Dictionary,day:int)->Dictionary:
 	var loads:Dictionary=state.get("spices",{})
@@ -135,7 +139,7 @@ static func valid(book:Dictionary,day:int)->bool:
 		if not firm is String or not COMPANIES.data.companies.any(func(c):return c.id==firm):return false
 		var row:Variant=book.spices[firm]
 		if not row is Dictionary or row.size()!=4:return false
-		if not whole(row.get("day"),0,day) or not whole(row.get("units"),1,120) or not whole(row.get("good"),0,5) or int(row.good) not in SPICES:return false
+		if not whole(row.get("day"),0,day) or not whole(row.get("units"),1,120) or not whole(row.get("good"),0,116) or int(row.good) not in SPICES:return false
 		if not whole(row.get("to"),0,145) or not COMPANIES.data.regions[12].ports.any(func(port):return port.id==row.to):return false
 		for k in row:row[k]=int(row[k])
 	return true

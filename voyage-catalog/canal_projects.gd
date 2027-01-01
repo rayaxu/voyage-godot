@@ -66,12 +66,6 @@ func requirements(id: String, board: RefCounted) -> Dictionary:
 	var ranking: Dictionary = board.ranking(region)
 	var total: int = ranking.total
 	var own := int(ranking.scores.get("self", 0))
-	# Match the merchant report while a new season has no recorded deliveries.
-	if total <= 0:
-		var prior: Dictionary = board.state.last.get(str(region), {})
-		own = int(prior.get("self", 0))
-		for value in prior.values():
-			total += int(value)
 	return {
 		"region": board.Data.data.regions[region].name,
 		"share": 100.0 * own / total if total > 0 else 0.0,

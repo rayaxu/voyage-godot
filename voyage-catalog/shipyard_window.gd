@@ -119,7 +119,7 @@ func _show_model(index: int) -> void:
 	var ship_id: String = _models[index]
 	var model: Dictionary = Shipyard.MODELS[ship_id]
 	var record: Dictionary = _catalog.record("ships", ship_id)
-	_plate.texture = ShipArt.plate(ship_id)
+	ShipArt.bind_plate(_plate,ship_id,true)
 	var lines := PackedStringArray([
 		record.name, record.description, "",
 		"工业 %d　造价 %d 金币　工期 %d 日　货舱 %d" % [

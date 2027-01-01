@@ -108,7 +108,7 @@ func _configure() -> void:
 		_spin(_first, _first_label, "航行（%）", 0, 100, watch[0])
 		_spin(_second, _second_label, "瞭望（%）", 0, 100, watch[1])
 		_post.clear()
-		var roles := ["vice", "navigator", "accountant"] if vessel.id == "flagship" else ["captain"]
+		var roles := ["vice", "navigator", "accountant"] + FleetYard.DeckDuties.SLOTS if vessel.id == "flagship" else ["captain"]
 		for role: String in roles:
 			_post.add_item(FleetYard.POSTS[role])
 			_post.set_item_metadata(_post.item_count - 1, role)

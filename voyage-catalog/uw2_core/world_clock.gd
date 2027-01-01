@@ -212,9 +212,11 @@ static func run_day_end(state: State) -> Dictionary:
 			if now > int(job.deadline):
 				job.phase = "expired"
 				expired.append(id)
+	var transfers := Economy.settle_support(state)
 	AI.advance_day(state)
 	var month := run_month_end(state)
-	return {"ok": true, "code": "day_ended", "day": state.elapsed_days,
+	if not month.is_empty(): month.transfers = transfers
+	return {"ok": true, "code": "day_ended", "transfers": transfers, "day": state.elapsed_days,
 		"finished_orders": finished, "ready_investigations": reports, "expired_jobs": expired, "month_end": month}
 
 
@@ -224,6 +226,21 @@ static func run_month_end(state: State) -> Dictionary:
 	if state.has_active_visit() or closed_month <= state.last_closed_month:
 		return {}
 	var settlement := Economy.settle_month(state)
+	var income := []
+	var standing := []
+	var owners := []
+	var total := 0
+	for i in State.NATION_COUNT:
+		income.append(int(state.nations[i].revenue))
+		standing.append(int(state.nations[i].standing))
+		total += int(state.nations[i].revenue)
+	income.append(floori(float(total) / State.NATION_COUNT))
+	standing.append(int(state.nations[State.NEUTRAL].standing) if state.nations.size() > State.NEUTRAL else 100)
+	for port in Catalog.PORT_COUNT:
+		owners.append(int(state.ports[str(port)].owner))
+	AI.plan_month(state, income, state.relations, standing, owners, state.fleet_flag())
+	for fleet: Dictionary in state.ai_fleets.values():
+		fleet.dock_revenue = income[int(fleet.nation)]
 	state.last_closed_month = closed_month
 	settlement.closed_month = closed_month
 	if date.y in [4, 10]:

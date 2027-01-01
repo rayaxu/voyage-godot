@@ -305,6 +305,8 @@ func commit_navigation(state: World, fleets: Dictionary) -> void:
 	_navigation.elapsed_days = state.elapsed_days
 	_navigation.tick = state.tick
 	_navigation.rng.ai = state.rng.ai
+	if state.flags.has("fleet_orders"):
+		_navigation.flags.fleet_orders = state.flags.fleet_orders.duplicate(true)
 	_navigation.ai_fleets = fleets.duplicate(true)
 	_apply_revenues(true)
 
@@ -510,6 +512,48 @@ func is_reformed(id: String) -> bool:
 
 
 @warning_ignore("integer_division")
+## Settle port business on elapsed days, never when a menu samples the map.
+## Older saves can have a lagging navigation snapshot. Catch that up without
+## back-charging the saved economy or changing the saved day.
+func service_offshore(game: RefCounted, cell: Vector2i, start: int, end: int) -> void:
+	if _navigation == null or not has_live_clock() or _navigation.elapsed_days != game._bank_elapsed_days: return
+	AI.service_offshore(_navigation, cell, start, end, game.economy._ports, game.market_rates)
+
+
+func settle_days(game: RefCounted, start: int, until: int) -> void:
+	if until <= start: return
+	if _navigation == null or not has_live_clock():
+		game.economy.settle_support(game.market_rates)
+		return
+	if _navigation.elapsed_days < start:
+		navigation_at(start, 0, game.sailing_weather.seed)
+	if _navigation.elapsed_days >= until:
+		game.economy.settle_support(game.market_rates)
+		return
+	_subtick = 0.0
+	_navigation.tick = 0
+	while _navigation.elapsed_days < until:
+		game.economy.settle_support(game.market_rates)
+		_navigation.elapsed_days += 1
+		AI.advance_day(_navigation, game.economy._ports, game.market_rates)
+	_relaunch_fleets()
+
+
+func plan_month(game: RefCounted, elapsed: int, revenues: Array[int]) -> void:
+	if _navigation == null or _navigation.elapsed_days > elapsed:
+		return
+	# Settle any unobserved days under the old orders first.
+	if _navigation.elapsed_days < elapsed:
+		navigation_at(elapsed, 0, game.sailing_weather.seed)
+	var owners := []
+	for id in WorldCatalog.PORT_COUNT:
+		owners.append(int(game.economy.port_state(id).owner))
+	var standing := []
+	for i in 7:
+		standing.append(game.diplomacy.standing(i))
+	AI.plan_month(_navigation, revenues, game.diplomacy._relations, standing, owners, game.fleet_flag())
+
+
 func advance_month(sea_day: int, revenues: Array[int]) -> void:
 	# Shore time may cross several months before the chart is first opened.
 	_dock_revenues=revenues.duplicate()
@@ -572,6 +616,8 @@ func save_state() -> Dictionary:
 	if has_live_clock():
 		saved.navigation = {"day": _navigation.elapsed_days, "tick": _navigation.tick, "subtick": _subtick,
 			"seed": _navigation.rng.ai, "fleets": _navigation.ai_fleets.duplicate(true)}
+		if _navigation.flags.has("fleet_orders"):
+			saved.navigation.orders = _navigation.flags.fleet_orders.duplicate(true)
 	return saved
 
 
@@ -749,6 +795,11 @@ static func _restore_navigation(saved: Variant, rebuilt: Dictionary, resolved: D
 	navigation.tick = int(saved.tick)
 	navigation.rng.ai = int(saved.seed)
 	navigation.ai_fleets = fleets
+	if saved.has("orders"):
+		var orders: Variant = WorldCatalog.plain(saved.orders)
+		if not AI.Strategy.valid(orders):
+			return null
+		navigation.flags.fleet_orders = orders
 	return navigation
 
 

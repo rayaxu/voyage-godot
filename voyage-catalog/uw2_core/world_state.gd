@@ -26,8 +26,8 @@ const MANIFEST_SLOTS := 5
 const SUPPLY_SCALE := 10
 const SUPPLY_KINDS := ["water", "food", "materials", "ammo"]
 const FAME_KINDS := ["adventure", "piracy", "trade"]
-const PLAYER_ROLES := ["admiral", "captain", "vice", "accountant", "surveyor", "reserve"]
-const ROLE_SLOTS := ["captain", "vice", "accountant", "surveyor"]
+const PLAYER_ROLES := ["sailmaster", "helmsman", "watchman", "cook", "carpenter", "artillerist", "assault", "doctor", "admiral", "captain", "vice", "accountant", "surveyor", "reserve"]
+const ROLE_SLOTS := ["sailmaster", "helmsman", "watchman", "cook", "carpenter", "artillerist", "assault", "doctor", "captain", "vice", "accountant", "surveyor"]
 const RNG_STREAMS := {
 	"visit": 0x00000000, "market": 0x6c8e9cf5, "haggle": 0xa511e9b3,
 	"yard": 0x58f38ded, "ai": 0x438aaaa7, "tavern": 0x27d4eb2d, "officers": 0x79a23c4d,
@@ -280,6 +280,9 @@ static func _valid_ports(data: Dictionary) -> bool:
 		if not entry is Dictionary or not Catalog.integer(entry.get("owner"), 0, Court.JAPAN if expanded else NEUTRAL):
 			return false
 		var protected: bool = Catalog.ECONOMY.data[id].protected or (expanded and id == 98)
+		if entry.has("developing") and (id <= 41 or id >= 100 or protected or entry.owner == NEUTRAL \
+				or not entry.developing is bool or not entry.developing):
+			return false
 		if entry.get("protected") != protected:
 			return false
 		if not Catalog.integer_row(entry.get("shares"), shares_size, 0, 100) or (expanded and entry.shares[NEUTRAL] != 0):
@@ -476,6 +479,26 @@ static func _valid_ai(data: Dictionary) -> bool:
 			return false
 		if not Catalog.integer(fleet.get("home_port"), -1, Catalog.HARBOR_COUNT - 1) or not Catalog.integer(fleet.get("target_port"), -1, Catalog.HARBOR_COUNT - 1):
 			return false
+		if fleet.has("returning_from"):
+			if slot >= 60 or slot % 10 not in [1, 2, 3, 4] or fleet.mode not in ["at_sea", "docked"] \
+					or not Catalog.integer(fleet.returning_from, 0, Catalog.PORT_COUNT - 1) \
+					or fleet.target_port != fleet.home_port or fleet.returning_from == fleet.home_port:
+				return false
+		if fleet.has("port_order") or fleet.has("freight_good") or fleet.has("freight_quantity"):
+			if slot >= 60 or slot % 10 not in [1, 2, 3, 4] or fleet.mode not in ["at_sea", "docked"]:
+				return false
+			if not Catalog.integer(fleet.get("treasury"), 0, CASH_CAP) or not Catalog.integer(fleet.target_port, 0, Catalog.PORT_COUNT - 1):
+				return false
+			if fleet.has("port_order"):
+				if not Catalog.integer(fleet.port_order, 1, 2) or fleet.target_port == fleet.home_port \
+						or fleet.has("freight_good") or fleet.has("freight_quantity"):
+					return false
+			elif fleet.target_port != fleet.home_port or not Catalog.integer(fleet.get("freight_good"), 10, 25) \
+					or not Catalog.integer(fleet.get("freight_quantity"), 0, 1000):
+				# $57FF2 records the category even when $756C yields zero units.
+				return false
+		if fleet.has("opening_return") and (not fleet.opening_return is bool or not fleet.opening_return or fleet.mode != "at_sea" or fleet.home_port < 0):
+			return false
 		if not Catalog.integer(fleet.get("port_id"), -1, Catalog.HARBOR_COUNT - 1) or not Catalog.integer(fleet.get("dock_days"), 0, MAX_DAYS):
 			return false
 		if not Catalog.integer(fleet.get("cooldown_until"), 0, MAX_DAYS) or not fleet.get("encounterable") is bool:
@@ -533,6 +556,8 @@ static func _valid_progress(data: Dictionary) -> bool:
 	for field: String in ["flags", "guild_jobs", "discoveries", "gamble", "last_payroll"]:
 		if not data[field] is Dictionary:
 			return false
+	if data.flags.has("fleet_orders") and not preload("res://uw2_core/fleet_strategy.gd").valid(data.flags.fleet_orders):
+		return false
 	if (not data.flags.get("japan_warrant", false) is bool
 			or not Catalog.integer(data.flags.get("fleet_home_port", -1), -1, 145)):
 		return false

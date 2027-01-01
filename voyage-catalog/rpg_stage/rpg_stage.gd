@@ -33,6 +33,7 @@ class Actor:
 	var foot_offset := Vector2.ZERO
 	var walk_time := 0.0
 	var npc_info: Dictionary = {}
+	var pose_frame: int = -1
 
 class Walk:
 	var path: Array[Vector2] = []
@@ -240,12 +241,12 @@ func set_free_walk_enabled(enabled: bool) -> void:
 
 
 ## Extra NPCs can add or replace a named spot using the same fields as md_rooms.json.
-func play_facility_entry(room_id: String, captain_id: String, extra_npcs: Array = [], quick_guild := true, enter_on_foot := false, resume_cell: Array = []) -> void:
+func play_facility_entry(room_id: String, captain_id: String, extra_npcs: Array = [], quick_guild := true, enter_on_foot := false, resume_cell: Array = [], port_id := "lisbon") -> void:
 	if not load_room(room_id):
 		return
 	mode = Mode.FACILITY
 	var cast := {}
-	var spots := Choreography.room_npcs(room_id)
+	var spots := Choreography.room_npcs(room_id, port_id)
 	spots.append_array(extra_npcs)
 	for spot: Variant in spots:
 		if spot is Dictionary and spot.has("id") and spot.has("sprite_id") and spot.has("cell"):
@@ -654,6 +655,7 @@ func _update_actor(actor: Actor) -> void:
 
 
 func _apply_actor_pose(actor: Actor, frame: int) -> void:
+	actor.pose_frame = frame
 	var pose := SpriteBank.get_frame(actor.sprite_id, actor.facing, frame)
 	actor.sprite.texture = pose
 	if pose != null:

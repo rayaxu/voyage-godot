@@ -147,8 +147,11 @@ func _page(step: int) -> void:
 	host._popup_back = _back
 	var top := _line(self)
 	var model:Dictionary=host.game.FleetYard.Shipyard.native_shipyard_model(vessel.type)
-	var art:=Art.register_plate(str(model.get("id",vessel.type)),true)
-	if art!=null: top.add_child(host._menu_texture(art,Vector2(128,96)))
+	var art:=preload("res://fleet_info_book.gd").HullPlate.new()
+	art.custom_minimum_size=Vector2(128,96)
+	art.ship_plate(str(vessel.type),str(model.get("id",vessel.type)),true)
+	art.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	top.add_child(art)
 	var info:=VBoxContainer.new()
 	top.add_child(info)
 	_caption(info,vessel.name,178,Paper.ACTIVE)

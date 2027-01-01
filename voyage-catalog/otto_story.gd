@@ -277,11 +277,7 @@ func engage(g,position: Vector2, course:=8) -> bool:
 	else:_start_battle(g)
 	return true
 
-func _start_battle(g) -> void:
-	var profile := {"mode":"fleet","objective":"flagship","player":g.campaign_flagship_profile(),"player_escorts":g.campaign_escort_profiles(),
-		"enemy":{"name":mission_name(),"hull":100,"guns":60,"ammo":70,"crew":150},"duel_variant":"generic",
-		"equipped_weapon":g.equipped_weapon,"duel_attributes":{"armor":g.duel_armor()},"duel_rules":{"player_defends_first":true,"draw_at_limit":true},
-		"piracy_fame":1652 if stage == FIRST_BATTLE else 0}
+func mission_slot() -> int:
 	# JP guild issues the full co-located group. A first victory removes
 	# the lead group. Keep this story deployment separate from random traffic.
 	var slot:=18
@@ -292,6 +288,15 @@ func _start_battle(g) -> void:
 		if stage == ARMADA_TWO:
 			unavailable.append(StoryFleet.armada_contact([]))
 		slot = StoryFleet.armada_contact(unavailable)
+	return slot
+
+
+func _start_battle(g) -> void:
+	var profile := {"mode":"fleet","objective":"flagship","player":g.campaign_flagship_profile(),"player_escorts":g.campaign_escort_profiles(),
+		"enemy":{"name":mission_name(),"hull":100,"guns":60,"ammo":70,"crew":150},"duel_variant":"generic",
+		"equipped_weapon":g.equipped_weapon,"duel_attributes":{"armor":g.duel_armor()},"duel_rules":{"player_defends_first":true,"draw_at_limit":true},
+		"piracy_fame":1652 if stage == FIRST_BATTLE else 0}
+	var slot := mission_slot()
 	StoryFleet.prepare(profile,slot,approach,true)
 	if stage==FIRST_BATTLE and approach==[0,0,8]:
 		profile.berth_interception=true

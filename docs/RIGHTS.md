@@ -9,6 +9,7 @@
 | 内容 | 可追溯的入口 | 使用时注意 |
 | --- | --- | --- |
 | 项目自编代码、工具及开发文档 | [项目目录](../voyage-catalog/) 和 [开发记录](../work/) | 仅其中维护者有权授权的原创部分适用[个人许可](../LICENSE.md)。脚本也可能内嵌对白、图块或外部数据，不能单凭扩展名判断。 |
+| 本作高清版 | [画面脚本与索引](../voyage-catalog/hd/) · [高清图集清单](../work/hd-r172b/hd_files.tsv) | 港口、人物、船型及界面图像由项目组结合原有素材、设定和试绘反馈制作与整理，Astra、Gemini 参与。程序许可不包含对图像、原始参考或配乐的另行授权。 |
 | MD 原作及简中资料 | [素材与对白索引](../voyage-catalog/素材与对白索引.md)、[剧情文本](../voyage-catalog/data/story_zh.json)、[美术目录](../voyage-catalog/art/) | 涉及原作图像、角色、地图、文字及其转换或翻译成果。索引是阶段性盘点，数量以具体提交为准。 |
 | 《意志之路》及东亚篇 | [对照与取舍记录](../work/扩展-意志之路/范围与待办.md)、[东亚剧情](../voyage-catalog/data/east_voyages.json)、[新增港口与商品](../voyage-catalog/data/overseas.json) | 改版参考资料、重新编排的情节与新增数据分别核对。个人许可不代替原作或其他 MOD 的授权。 |
 | DOS 版资料和船只美术 | [coldshineb/koukai2](https://github.com/coldshineb/koukai2)、[船体来源表](../voyage-catalog/art/ships/SOURCE.md)、[海战棋盘图说明](../voyage-catalog/art/ships_battle/SOURCE.md)、[DOS 对照资料](../work/dos-reference/) | 来源表列出 25 张侧视船图的对应关系。表外新增船型及俯视棋盘图需分开核对。当前未据此确认可对外再分发。 |

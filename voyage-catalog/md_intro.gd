@@ -7,6 +7,38 @@ var _frames: Array
 var _elapsed := 0.0
 var _last := -1
 
+const Art=preload("res://hd/bank.gd")
+const Book=preload("res://hd/artbook.gd")
+const Ink=preload("res://hd/portraits.gd")
+const Crest=preload("res://hd/frontispiece.gdshader")
+var frontispiece:ColorRect
+var brass:ShaderMaterial
+
+func _illuminate(tick:int):
+	var relevant=Art.on and tick>=1440
+	if not relevant:
+		if is_instance_valid(frontispiece):frontispiece.hide()
+		return
+	if brass==null:
+		var ship=Book.sample("cinema/gold")
+		var title=Book.sample("md_interface/logo.res")
+		if not ship or not title:return
+		brass=ShaderMaterial.new()
+		brass.shader=Crest
+		brass.set_shader_parameter("ship_image",ship.atlas)
+		brass.set_shader_parameter("title_image",title.atlas)
+		brass.set_shader_parameter("ship_rect",Ink.span(Ink.bounds(ship)))
+		brass.set_shader_parameter("title_rect",Ink.span(Ink.bounds(title)))
+		brass.set_shader_parameter("broad",clampf(.665*.875*ship.get_size().aspect(),.65,.939))
+		frontispiece=ColorRect.new()
+		frontispiece.name="GildedCarrack"
+		frontispiece.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		frontispiece.material=brass
+		add_child(frontispiece)
+		frontispiece.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	brass.set_shader_parameter("span",float(tick))
+	frontispiece.show()
+
 
 func _ready() -> void:
 	var movie := load("res://art/md_interface/intro.res") as Resource
@@ -34,6 +66,7 @@ func _process(delta: float) -> void:
 		set_process(false)
 		finished.emit()
 		return
+	_illuminate(tick)
 	var idx := _timeline[tick]
 	if idx == _last: return
 	_last = idx

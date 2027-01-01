@@ -51,4 +51,4 @@ static func _draw_pointer(button: Button) -> void:
 	if not button.has_focus() or button.disabled or button.has_meta("awaiting_stock"): return
 	var width := button.get_theme_font("font").get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,button.get_theme_font_size("font_size")).x
 	var x := maxf(0,floorf((button.size.x-width)*0.5)-17) if button.alignment==HORIZONTAL_ALIGNMENT_CENTER else 0.0
-	button.draw_texture_rect(Tiles.texture("pointer"),Rect2(x,floorf(button.size.y/2.0)-12,12,24),false)
+	button.draw_texture_rect(preload("res://hd/artbook.gd").printed("token/pointer",Tiles.texture("pointer")),Rect2(x,floorf(button.size.y/2.0)-12,12,24),false)

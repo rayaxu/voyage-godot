@@ -8,7 +8,15 @@ const RECORDS := {"baoen_pagoda":300, "watertight_bulkheads":301, "houzhu_settle
 static var cache := {}
 
 static func icon(site:int)->Texture2D:
-	if site==303:return preload("res://art/discoveries/177.png")
+	if site==303:
+		if not cache.has(site):
+			var same=AtlasTexture.new()
+			same.atlas=preload("res://art/discoveries/177.png")
+			same.region=Rect2(Vector2.ZERO,same.atlas.get_size())
+			same.filter_clip=true
+			same.set_meta("hd_subject","discoveries/303")
+			cache[site]=same
+		return cache[site]
 	if not ART.data.has(str(site)):return null
 	if not cache.has(site):
 		var entry:Dictionary=ART.data[str(site)]
@@ -19,4 +27,5 @@ static func icon(site:int)->Texture2D:
 			var ink:String=entry.rows[y]
 			for x in 32:plate.set_pixel(x,y,inks[ink[x]])
 		cache[site]=ImageTexture.create_from_image(plate)
+		cache[site].set_meta("hd_subject","discoveries/"+str(site))
 	return cache[site]

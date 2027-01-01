@@ -44,3 +44,12 @@ work/md-diff/godot_mirror/session/
 # Local Windows builds are distributed via GitHub Releases.
 /outputs/Voyage-*-Win64/
 /outputs/Voyage-*-Win64.zip
+
+# HD textures are restored from the matching R17.2b Windows package.
+/voyage-catalog/hd/gpu/*.hbt
+/voyage-catalog/hd/media/*.bin
+/voyage-catalog/hd/gpu/*.partial
+/voyage-catalog/hd/media/*.partial
+/work/hd-r172b/isolation/
+/work/hd-r172b/screens/
+/work/hd-r172b/sheets173/demo_*.json

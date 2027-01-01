@@ -37,6 +37,8 @@ static func has_actor(sprite_id: String) -> bool:
 static func get_animation(sprite_id: String) -> Dictionary:
 	if not _loaded:
 		_load_catalog()
+	if sprite_id in ["nanjing_keeper", "kyoto_envoy"] and not _animations.has(sprite_id):
+		_animations[sprite_id] = preload("res://rpg_stage/eastern_delegates.gd").animation(sprite_id)
 	if not _animations.has(sprite_id) and (sprite_id == "abbot" or sprite_id.begins_with("local:")):
 		var sheet := PortPeople.sprite_sheet(sprite_id)
 		_animations[sprite_id] = slice_sheet(sheet, {"frame_w": 16, "frame_h": 16, "dirs": DIRECTIONS,

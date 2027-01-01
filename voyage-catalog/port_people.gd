@@ -83,17 +83,21 @@ static func portrait(town: String, role: String, abbot := false) -> Texture2D:
 	var culture := "ming" if town in ["port_94","port_95","port_96","port_97"] else family(town)
 	var desk: Dictionary = DESK_FACES.get(culture, {})
 	if desk.has(role):
-		return _desk_face(desk[role])
+		# A shop and a house can use the very same original 40x48 cell.
+		# Retain that artwork but distinguish their speaking jobs for HD.
+		var distinguish := role=="house_steward" or (culture=="japan" and role in ["outfitter","banker"]) or (culture in ["joseon","ryukyu"] and role in ["harbormaster","banker"])
+		return _desk_face(desk[role], town+":"+role if distinguish else "")
 	if family(town).is_empty():
 		return null
 	var key := town + ":" + role
 	if not _portraits.has(key):
 		_portraits[key] = ImageTexture.create_from_image(_draw_portrait(culture, key, role))
+		_portraits[key].set_meta("hd_villager",key)
 	return _portraits[key]
 
 
-static func _desk_face(index: int) -> Texture2D:
-	var key := "counter:%d" % index
+static func _desk_face(index: int, station := "") -> Texture2D:
+	var key := "counter:%d:" % index + station
 	if not _portraits.has(key):
 		var sheet := preload("res://art/portraits_npc/east_counters.png").get_image()
 		@warning_ignore("integer_division")
@@ -103,6 +107,8 @@ static func _desk_face(index: int) -> Texture2D:
 		var face := sheet.get_region(Rect2i(Vector2i(col,row) * cell + Vector2i(2,2),cell - Vector2i(4,4)))
 		face.resize(40,48,Image.INTERPOLATE_LANCZOS)
 		_portraits[key] = ImageTexture.create_from_image(face)
+		if station.is_empty():_portraits[key].set_meta("hd_subject","desk/%02d"%index)
+		else:_portraits[key].set_meta("hd_villager",station)
 	return _portraits[key]
 
 
@@ -119,6 +125,7 @@ static func _tavern_keeper(index: int) -> Texture2D:
 		var face := source.get_region(rect)
 		face.resize(40, 48, Image.INTERPOLATE_LANCZOS)
 		_portraits[key] = ImageTexture.create_from_image(face)
+		_portraits[key].set_meta("hd_subject","tavern/%02d"%index)
 	return _portraits[key]
 
 

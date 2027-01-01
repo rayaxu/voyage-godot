@@ -117,8 +117,10 @@ func _protect(ally: Dictionary) -> void:
 		if not Rect2i(Vector2i.ZERO,SIZE).has_point(pos): continue
 		if blocked.has(pos) and pos!=actor.cell: count+=1
 		else: last = key(pos)
-		if f==ally.face: mask.erase(key(pos))
-	if count==5: mask.erase(last)
+		# $1E9BC and $1E9E2 only clear a tile when movement bit 4 is set.
+		# An attack-only facing in the bow hex survives this pass.
+		if f==ally.face and (int(mask.get(key(pos),0)) & 16): mask.erase(key(pos))
+	if count==5 and (int(mask.get(last,0)) & 16): mask.erase(last)
 
 @warning_ignore("integer_division")
 func _destination(mode: int,goal: Vector2i) -> int:
@@ -171,14 +173,17 @@ func _route(k: int, goal: Vector2i) -> Array:
 	if k==key(actor.cell):
 		if wanted<6: return [wanted]
 		var nearest := 255
-		var facing := int(actor.face)
+		var facing := -1
 		for delta in [-1,0,1]:
 			var f: int = (int(actor.face)+delta+6)%6
-			var gap := distance(step(actor.cell,f),goal)
+			# $1ECFE tests the three bows even off-map. $1D948 uses unsigned
+			# word X and doubled Y. $1EE22 compares only the low byte.
+			var bow := step(actor.cell, f)
+			var gap := distance(Vector2i(bow.x & 0xffff, bow.y & 0x7fff), goal) & 0xff
 			if gap<nearest:
 				nearest=gap
 				facing=f
-		return [facing]
+		return [facing] if facing >= 0 else []
 	var fewest := 15
 	var route := []
 	for candidate in paths.get(k,[]):
@@ -235,10 +240,6 @@ func plan(own: Array, opponents: Array, index: int, wind_dir: int, force: int, o
 	for ship in own: _protect(ship)
 	var dest := _destination(mode,lead.cell if mode in [4,6] else goal)
 	var path := _route(dest,goal)
-	# A blocked bow can leave the scorer with no traversable next hex.
-	# Cell 0 is then a sentinel, not a destination. A vessel that already
-	# has a boarding target can act from its own cell without a free turn.
-	if dest == 0 and path.is_empty() and mode < 8 and int(mask.get(key(actor.cell),0)) & 128:
-		for foe in opponents:
-			if distance(actor.cell,foe.cell) == 1: return [key(actor.cell),[]]
+	# $FFA95C retains zero when there is no eligible destination.
+	# $143C0 consumes the path, then $14388 tests the ship's actual cell.
 	return [dest,path]

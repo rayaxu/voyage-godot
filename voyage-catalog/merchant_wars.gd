@@ -2,6 +2,7 @@ extends RefCounted
 ## State belongs to the registered merchant campaign. Diplomacy and port shares
 ## are the same records that the palace, tax permits and investments consult.
 const Court=preload("res://court.gd")
+const Rules=preload("res://voyage_rules.gd")
 const DECLARE_BELOW:=10
 const PEACE:=50
 const RECOVERY:=4
@@ -34,17 +35,16 @@ static func distribution(b,war:Dictionary) -> Array[int]:
 		n[2]+=1
 	return n
 
-static func _commerce(b,z:int,nation:int) -> int:
+static func _commerce(b,z:int,nation:int) -> float:
+	var ranking:Dictionary=b.ranking(z)
 	var score:=0
-	var k:=str(z)
-	for table in [b.state.scores,b.state.last]:
-		var ledger:Dictionary=table.get(k,{})
-		for id in ledger:
-			if id!="self" and b.firms[id].flag==b.Raids.FLAGS[nation]:score+=int(ledger[id])
-	return score
+	for id in ranking.scores:
+		if id!="self" and b.firms[id].flag==b.Raids.FLAGS[nation]:score+=int(ranking.scores[id])
+	# Keep the original port and regional preferences on the same scale.
+	return 10.0*score/maxi(1,int(ranking.total))
 
 static func _target(b,a:int,c:int,preferred:int) -> int:
-	var high:=-99999
+	var high:=-99999.0
 	var picked:=-1
 	for z in b.Data.data.regions.size():
 		if b.state.world.wars.values().any(func(x):return x.zone==z):continue
@@ -53,10 +53,10 @@ static func _target(b,a:int,c:int,preferred:int) -> int:
 		if n[0]+n[1]==0 and not ports(b,z).any(func(id):return b.economy.port_state(id).owner==b.economy.NEUTRAL):continue
 		var left:=_commerce(b,z,a)
 		var right:=_commerce(b,z,c)
-		var value:=mini(left,right)*8+left+right+mini(n[0],n[1])*12+n[0]+n[1]
+		var value:=minf(left,right)*8+left+right+mini(n[0],n[1])*12+n[0]+n[1]
 		if z==preferred:value+=500
 		var eastern := a >= Court.MING or c >= Court.MING
-		if eastern and z!=preferred and z!=13 and mini(left,right)==0 and mini(n[0],n[1])==0:continue
+		if eastern and z!=preferred and z!=13 and minf(left,right)==0 and mini(n[0],n[1])==0:continue
 		if eastern and z==13:value+=25
 		if value>high:
 			high=value
@@ -103,13 +103,23 @@ static func _end_if_ready(b,game,day:int,w:Dictionary) -> bool:
 	game.merchant_realm.Fronts.refresh(game,day)
 	return true
 
-static func sync(game,day:int,origins:Dictionary={}) -> void:
+# Investment and NPC support can change the last flag AFTER the monthly
+# war step. Close existing fronts immediately, without another round of
+# pressure, healing, declarations or port transfers.
+static func close_settled(game,day:int) -> void:
 	var b=game.merchant_board
 	if not b.active():return
 	var wars:Dictionary=b.state.world.wars
+	if wars.is_empty():return
 	var ids:=wars.keys()
 	ids.sort()
 	for id in ids:_end_if_ready(b,game,day,wars[id])
+
+static func sync(game,day:int,origins:Dictionary={},causes:Dictionary={}) -> void:
+	var b=game.merchant_board
+	if not b.active():return
+	close_settled(game,day)
+	var wars:Dictionary=b.state.world.wars
 	for a in Court.COUNTRY_IDS:
 		for c in Court.COUNTRY_IDS:
 			if c<=a:continue
@@ -118,35 +128,71 @@ static func sync(game,day:int,origins:Dictionary={}) -> void:
 			if rel>=DECLARE_BELOW or wars.has(id):continue
 			var z:=_target(b,a,c,int(origins.get(id,-1)))
 			if z<0:continue
-			var w:={"a":a,"c":c,"zone":z,"since":day}
-			wars[id]=w
-			var cause:="当地商会争端升级，" if origins.has(id) else ""
-			_article(b,game,day,w,"%s与%s开战，争夺%s"%[Court.COUNTRY_NAMES[a],Court.COUNTRY_NAMES[c],_region(b,z)],
-				cause+"两国友好度降至 %d。双方已派出护航舰队，争夺当地港口。"%rel)
+			begin(b,game,day,a,c,z,str(causes.get(id,"两国友好度降至 %d。"%rel)))
 	game.merchant_realm.Fronts.refresh(game,day)
+
+# The automatic diplomacy clock and a sovereign's assent publish the
+# same state war and use the same front, port capture and peace systems.
+static func begin(b,game,day:int,a:int,c:int,z:int,cause:String)->void:
+	var w:={"a":a,"c":c,"zone":z,"since":day}
+	b.state.world.wars[key(a,c)]=w
+	_article(b,game,day,w,"%s与%s开战，争夺%s"%[Court.COUNTRY_NAMES[a],Court.COUNTRY_NAMES[c],_region(b,z)],
+		cause+"双方已派出护航舰队，争夺当地港口。")
+
+static func tension(b,pair:Dictionary,w:Dictionary)->int:
+	var conflict:Dictionary=w.rivalry
+	if conflict.get("zone",-1)==pair.zone and pair.a in conflict.members and pair.b in conflict.members:
+		return Rules.integer("商会/friction/duel",TRADE_WAR)
+	var first:float=b.prior_share(pair.zone,pair.a)
+	var second:float=b.prior_share(pair.zone,pair.b)
+	var delta:=first-second
+	var current:float=(pair.top_two-pair.gap)*0.5
+	if first<second and pair.gap>0:return Rules.integer("商会/friction/lead",FRICTION)
+	if delta-pair.gap>=2.0 and current-second>=1.0:return Rules.integer("商会/friction/chase",FRICTION)
+	return Rules.integer("商会/friction/close",FRICTION)
 
 static func friction(b,game,candidates:Array,notes:Array) -> void:
 	var origins:={}
 	var losses:={}
+	var merchants:={}
+	var causes:={}
 	var w:Dictionary=b.state.world
 	for pair in candidates:
-		if pair.gap>1 or pair.total<3 or "self" in [pair.a,pair.b]:continue
+		if pair.gap>10.0 or pair.top_two<30.0 or "self" in [pair.a,pair.b]:continue
+		if not b.state.months.is_empty():
+			var latest:Dictionary=b.state.months[0].get(str(int(pair.zone)),{})
+			if not latest.has(pair.a) and not latest.has(pair.b):continue
 		var a:int=b.Raids.FLAGS.find(b.firms[pair.a].flag)
 		var c:int=b.Raids.FLAGS.find(b.firms[pair.b].flag)
 		if not Court._nation_valid(a) or not Court._nation_valid(c) or a==c or fighting(b,a,c):continue
 		var id:=key(a,c)
-		var penalty:=TRADE_WAR if w.rivalry.get("zone",-1)==pair.zone else FRICTION
+		var penalty:=tension(b,pair,w)
 		if penalty<=int(losses.get(id,0)):continue
 		origins[id]=pair.zone
 		losses[id]=penalty
+		merchants[id]=[pair.a,pair.b]
 	for id in losses:
 		var a:=int(id.get_slice(":",0))
 		var c:=int(id.get_slice(":",1))
+		var previous:int=game.diplomacy.relation(a,c)
 		game.diplomacy._change_relation(a,c,-int(losses[id]))
 		var rel:int=game.diplomacy.relation(a,c)
+		if rel<DECLARE_BELOW:
+			# The region that brought tensions to a head can be occupied by
+			# another war. Never claim the two merchants fought in the fallback
+			# theatre; only name a known pair in a charted market.
+			var known:Dictionary=b.intelligence(game)
+			var source:="商路起争端，"
+			if known.zones.has(origins[id]):
+				var place:=_region(b,origins[id])
+				var party:Array=merchants[id]
+				source=place+"商路起争端，"
+				if known.firms.has(party[0]) and known.firms.has(party[1]):
+					source="%s商会与%s商会争夺%s商路，"%[b.label(party[0]),b.label(party[1]),place]
+			causes[id]=source+"两国友好度由 %d 降至 %d。"%[previous,rel]
 		if rel>=DECLARE_BELOW and rel<=25:
 			notes.append("%s的商路纠纷使%s与%s关系紧张，友好度降至 %d。"%[_region(b,origins[id]),Court.COUNTRY_NAMES[a],Court.COUNTRY_NAMES[c],rel])
-	sync(game,int(b.state.start+b.state.day),origins)
+	sync(game,int(b.state.start+b.state.day),origins,causes)
 
 static func month(b,game,day:int) -> void:
 	sync(game,day)

@@ -59,6 +59,9 @@ func start(owner, orders: Array[Dictionary]) -> void:
 
 func _name(index: int) -> String:
 	var n := index if index < split else index-split
+	if view._classic_chart():
+		var tag: String = "旗舰" if n==0 else "%d号舰"%n
+		return ("我方" if index<split else "敌方") + tag + view.quoted_ship(ships[index],n,9)
 	var vessel := str(ships[index].get("name","")).strip_edges()
 	if vessel.length()>10: vessel = vessel.left(9)+"…"
 	return ("我方" if index<split else "敌方") + "%d号舰" % (n+1) + ("「%s」" % vessel if not vessel.is_empty() else "")
@@ -183,9 +186,14 @@ func draw() -> void:
 	var map: Control = view._map
 	var side := maxf(12.0,roundf(size))
 	if not ships[current.actor].get("escaped",false):
-		map.draw_texture_rect(Tiles.marker(Tiles.SELECTED),Rect2((at-Vector2.ONE*side*0.5).round(),Vector2.ONE*side),false)
+		if view.HD.on:view.Effects.bracket(map,at,side,view.Effects.GOLD)
+		else:map.draw_texture_rect(Tiles.marker(Tiles.SELECTED),Rect2((at-Vector2.ONE*side*0.5).round(),Vector2.ONE*side),false)
 	if current.kind not in ["fire","board"]: return
 	var to := point(current.aim)
+	if view.HD.on:
+		if elapsed<LAUNCH:view._stamp(current.aim,Tiles.BOARD if current.kind=="board" else Tiles.FIRE)
+		else:view.Salvo.action(self)
+		return
 	if not struck:
 		if current.kind == "board" or elapsed<LAUNCH:
 			view._stamp(current.aim, Tiles.BOARD if current.kind=="board" else Tiles.FIRE)
@@ -219,4 +227,12 @@ func draw_losses() -> void:
 			x = first.end.x + 4.0 if first.end.x + width + 4.0 < map.size.x else first.position.x-width-4.0
 		else: first = box
 		var at := Vector2(x, clampf(y, float(size)+1.0, map.size.y-3.0)).round()
-		map.draw_string(Figures.LIGHT, at, digits, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1.0, 1.0, 1.0, fade))
+		if view.HD.on:
+			var h=clampf(view._view_scale*.339,11.5,15.9)
+			var anchor=Vector2(at.x+width*.5,at.y-8.)
+			var tint=Color("fff1af") if tag.cell==current.aim else Color("c1edff")
+			if figures.size()>1 and abs(point(current.aim).x-actor_point().x)<view._view_scale*.51:
+				anchor.x+=view._view_scale*(.626 if tag.cell==current.aim else -.784)
+			anchor.x=clampf(anchor.x,width*.5+1.,map.size.x-width*.5-1.)
+			view.Effects.digits(map,anchor,h,digits,Color(tint,fade),Color(.047,.089,.127,fade))
+		else:map.draw_string(Figures.LIGHT, at, digits, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1.0, 1.0, 1.0, fade))

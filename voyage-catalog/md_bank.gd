@@ -26,6 +26,7 @@ func open(view, operation: String, initial := 0) -> void:
 		return
 	digits = host._menu_button(body, "", _quote)
 	Paper.choice(digits,true)
+	if host.md_ui.enabled:host.LedgerCues.unframe(digits)
 	host.md_ui.bind_arrows(digits, adjust)
 	digits.gui_input.connect(_input)
 	digits.grab_focus()
@@ -40,7 +41,7 @@ func open(view, operation: String, initial := 0) -> void:
 	var all: Button = host._menu_button(row,"全部",_change.bind(limit))
 	all.focus_mode = Control.FOCUS_NONE
 	all.custom_minimum_size.x = 86
-	host._ledger_text(body,"左右选位，上下改数。最左位再按左选全部，确定后复核。",14)
+	host._book_tip(digits,"左右选位，上下改数。最左位再按左选全部，确定后复核。")
 	_refresh()
 
 

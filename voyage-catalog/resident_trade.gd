@@ -39,7 +39,7 @@ static func _expected(plan:Dictionary,hazard:Dictionary,escorted:bool)->float:
 	return plan.profit-value*hazard.chance*loss_fraction/100.0
 
 static func leadership(game,officer:String)->Array[int]:
-	for person in game.recruit_roster.officers()+game.merchant_board.officers():
+	for person in game.recruit_roster.officers()+game.merchant_board.officers(true):
 		if person.id != officer:continue
 		var stats:Dictionary=person.get("stats",{})
 		return [clampi(roundi((int(stats.get("知识",50))+int(stats.get("魅力",50)))/2.0),0,100),
@@ -215,14 +215,12 @@ static func homecoming(game,f:Dictionary) -> void:
 	if b.routes.size()>ROUTE_HISTORY:b.routes.pop_front()
 	b.last_net=int(f.net)
 	var key:=str(int(b.zone))
-	# Share one monthly influence credit across all of the player's offices in this region.
+	# Keep the monthly branch performance tally separate from sales.
 	if profitable and board.active() and not f.recall:
 		var month:=floori(board.state.day/30.0)
 		if board.state.branch_credit.get(key,-1)!=month:
-			board._add(b.zone,"self",1)
 			board.state.branch_credit[key]=month
 			b.score+=1
-			for firm in board.entrants(b.zone):board._update_rights(b.zone,firm)
 	var surplus:=maxi(0,int(f.cash)-int(f.capital))
 	b.reserve=mini(surplus,int(b.reserve))
 	var earned:=surplus-int(b.reserve)

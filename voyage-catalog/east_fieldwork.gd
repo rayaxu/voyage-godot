@@ -74,19 +74,36 @@ func finish(game,kind:String,answer:int)->bool:
 	game.chart.fame+=clampi(50000-int(game.adventure_fame),0,100)
 	return true
 
+func journal_notes(game)->Dictionary:
+	# Completed entries already have a permanent record on the encounters page.
+	# Once the encounter window has passed it must never look like a new errand.
+	var notes:={}
+	if game.captain_id=="ming" and game.east.step in range(5,10):
+		if route<0 and game.east.step==5:
+			notes["测水"]="南下穿过南海时，留心浅滩。"
+		if not game.east.malacca_invested and game.east.step<=6:
+			notes["修泊位"]="在马六甲的交易所或造船厂投资一次。"
+		if delivered<GOAL:
+			if origin<0:
+				notes["记货价"]="在一港买同一种货 %d 箱，运到别港卖出。"%GOAL
+			else:
+				var port:String=game._snapshot_port_name(origin)
+				var cargo:String=game.MARKET_DATA.data.names[article]
+				var rest:=GOAL-delivered-boxes
+				if rest>0:
+					notes["记货价"]="%s已售 %d/%d 箱。回%s再买 %d 箱，到别港卖出。"%[cargo,delivered,GOAL,port,rest]
+				else:
+					notes["记货价"]="%s已售 %d/%d 箱。把余下 %d 箱卖到%s以外的港口。"%[cargo,delivered,GOAL,port,boxes,port]
+	if game.captain_id=="urano" and game.east.step==12 and game.east.first_choice>=0 and route<0:
+		notes["断桨"]="留心牙买加近岸漂来的断桨。"
+	return notes
+
+
 func journal(game)->String:
-	if game.captain_id=="ming" and game.east.step>=5 and game.east.step<=10:
-		var shoal:String="南下途中留心浅滩" if route<0 else ["已测退潮水深","已记候潮泊地"][route]
-		var price:="同港购入同种货物，异港卖出十二箱。"
-		if delivered>=GOAL:price="两地收条已贴好。"
-		elif origin!=-1:price="从%s购入%s，异港已售 %d/%d 箱。"%[game._snapshot_port_name(origin),game.MARKET_DATA.data.names[article],delivered,GOAL]
-		if game.east.step>=6 and route<0:shoal="未记浅滩"
-		if game.east.step==10 and delivered<GOAL:price="货样未齐。"
-		var berth:="西滩泊位已修整。" if game.east.malacca_invested else ("可在马六甲投资修泊位。" if game.east.step<=6 else "")
-		return "　见闻录（可选）　%s　%s%s"%[shoal,price,berth]
-	if game.captain_id=="urano" and game.east.step==12 and game.east.first_choice>=0:
-		return "　留心牙买加近岸漂来的断桨。" if route<0 else "　小舟上的兄弟已获救。"
-	return ""
+	var notes:=journal_notes(game)
+	if notes.is_empty():return ""
+	return "\n可选见闻　"+"\n".join(notes.values())
+
 
 static func story(kind:String)->Dictionary:
 	if kind=="shoal":

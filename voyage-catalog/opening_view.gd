@@ -227,7 +227,14 @@ var _last_sea_clock := -1
 var _last_departure: Dictionary = {}
 
 
+var hd_view = preload("res://hd/edition.gd").new()
+
+const RuleBook = preload("res://voyage_rules.gd")
+
 func _ready() -> void:
+	RuleBook.begin()
+	add_child(hd_view, false, Node.INTERNAL_MODE_BACK)
+	preload("res://hd/decal_process.gd").prepare.call_deferred(self,preload("res://hd/flotilla.gd"))
 	set_speed_multiplier(1.0)
 	get_tree().quit_on_go_back = false
 	if "--check" in OS.get_cmdline_user_args():
@@ -355,6 +362,7 @@ func _button(parent: Control, value: String, callback: Callable, primary := fals
 	if callback.is_valid():
 		button.pressed.connect(callback)
 	parent.add_child(button)
+	if popup and md_ui.enabled:LedgerCues.plain(button,_port_popup,primary)
 	return button
 
 
@@ -490,6 +498,7 @@ func _render_opening_menu() -> void:
 		_render()
 	)
 	audio_button.tooltip_text = "切换背景音乐"
+	if page=="title":_menu_button(_header,"内容编辑",_open_content_editor)
 	_menu_button(_header,"游戏设置",_pc_options)
 	_mode = _menu_button(_header, "", _toggle_display)
 	if page == "select":
@@ -542,6 +551,7 @@ func _east_play(after_battle:=false, briefed:=false) -> void:
 	elif approach:scene=game.east.approach(game)
 	else:scene=game.east.scene_data(game)
 	scene.alias={"李光缙" if game.captain_id=="ming" else "浦野新八郎":_captain_display_name()}
+	panel.hd_sea.flotilla.bind_game(game)
 	panel.setup(scene)
 	_body.add_child(panel)
 	_register_display_art(panel)
@@ -762,7 +772,7 @@ func _add_mask(parent: Control, nearest_only := false) -> void:
 	mask.material = shader_material
 	mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mask.visible = crt
+	mask.visible = crt and not hd_view.Art.on
 	parent.add_child(mask)
 	mask.add_to_group("voyage_crt_masks")
 	if nearest_only:
@@ -776,7 +786,7 @@ func _add_mask(parent: Control, nearest_only := false) -> void:
 
 func _register_display_art(layer: Control) -> void:
 	layer.add_to_group("voyage_display_art")
-	layer.material = _hd_material if display_style == "4x" else null
+	layer.material = _hd_material if display_style == "4x" and not hd_view.Art.on else null
 
 
 func _menu_texture(texture: Texture2D, minimum := Vector2.ZERO) -> TextureRect:
@@ -789,6 +799,9 @@ func _menu_texture(texture: Texture2D, minimum := Vector2.ZERO) -> TextureRect:
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return rect
 
+
+const LedgerCues=preload("res://ledger_cues.gd")
+const JournalLead=preload("res://voyage_journal_goals.gd")
 
 func _menu_button(parent: Control, value: String, callback: Callable, height := 40, primary := false) -> Button:
 	var button := Button.new()
@@ -804,6 +817,7 @@ func _menu_button(parent: Control, value: String, callback: Callable, height := 
 	if callback.is_valid():
 		button.pressed.connect(callback)
 	parent.add_child(button)
+	if md_ui.enabled:LedgerCues.plain(button,_port_popup,primary)
 	return button
 
 
@@ -1080,11 +1094,15 @@ func _start_game(id := "joao", chosen_name := "") -> void:
 	if id == "otto":
 		game.start_otto()
 		street_cell = Vector2i(13, 8)
+	var opening_seed:=randi()
 	if id in Opening.East.IDS:
+		game.merchant_board.roll_presidents(game.merchant_draw(opening_seed))
 		game.start_east(id,true)
 		street_cell = game.facility_steps()[1 if id=="ming" else 3]
 	_apply_captain_name(game, chosen_name)
-	game.generate_new_treasure_layout(randi())
+	game.generate_new_treasure_layout(opening_seed)
+	if id not in Opening.East.IDS and RuleBook.integer("商会/registration/start",0)==1:
+		game.register_merchants()
 	game.notes.visit(game)
 	_navigate("play")
 	_autosave()
@@ -1200,6 +1218,7 @@ func _voyage_loss_page() -> void:
 	center.add_child(side)
 	var portrait := _menu_texture(Profiles.portrait(game.captain_id), Vector2(96, 120))
 	portrait.name = "LastPortrait"
+	portrait.set_meta(&"hd_last_log", true)
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var sepia := ShaderMaterial.new()
 	sepia.shader = Shader.new()
@@ -1425,7 +1444,7 @@ func _play_page() -> void:
 		_sea_chart_button = chart_button
 		chart_button.theme = chart_theme
 		chart_button.text = "航海图"
-		chart_button.tooltip_text = "WASD / 方向键操舵 · 拖曳转舵 · 点港口靠泊 · 空格 / 回车上岸"
+		_refresh_input_hints()
 		sea.add_child(chart_button)
 		chart_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 		chart_button.offset_left = -100
@@ -1777,14 +1796,19 @@ func _show_facility() -> void:
 		if game.diplomacy.requested_asylum >= 0 or not game._court_can_enter(game._court_issuer()):
 			greeting.text = game._court_status()
 		elif region == "sakai":
-			greeting.text = "奉行大人正在堂上。递状、请领免税证或私掠证，都请先行谒见。"
+			greeting.text = "京都来的公家大人在堂上。若是递状领凭，请往奉行处。"
 		else:
-			greeting.text = "有帖的请上殿。领差、请领免税证或私掠证，先行谒见。"
+			greeting.text = "守备公公在殿前候着。请出示帖子。"
 	if slot==10 and game.eastern_temple():
 		npc="方丈"
 		greeting.speaker = npc
 		greeting.text="施主远道而来，可要为船上的人上一炷平安香？"
 		icon="icon_logbook"
+	if slot==10 and game.current_port_id() in Opening.MOSQUE_PORTS:
+		npc="清真寺司事"
+		greeting.speaker=npc
+		if str(greeting.text)==PROPRIETOR_GREETINGS.church or str(greeting.text).contains("祭坛"):
+			greeting.text="远客，一路风尘，先到廊下歇歇脚吧。"
 	if game.current_port_id()==Opening.Harbors.SANTA_BARBARA:
 		if slot==2:
 			npc="滩边船工"
@@ -1846,7 +1870,7 @@ func _show_facility() -> void:
 		services = interior.create_action_tile_grid(left, 2)
 	if slot == 3:
 		if sail_prompt:
-			interior.add_action_tile(services, "舰队情报 [I]", _open_sail_ship_info, false, "icon_fleet").name = "SailFleetInfoTile"
+			interior.add_action_tile(services, "舰队情报 [%s]"%KeyLayout.hint(self,"info",true), _open_sail_ship_info, false, "icon_fleet").name = "SailFleetInfoTile"
 		else:
 			if game.isthmus.offered(game):
 				interior.add_action_tile(services, "还船取契" if game.isthmus.hired() else "陆路换海", _open_isthmus, false, "icon_chart").name = "IsthmusTile"
@@ -1858,7 +1882,11 @@ func _show_facility() -> void:
 			services.move_child(mooring, sail_index + 1)
 			if game.trade_convoys.can_manage(game):
 				interior.add_action_tile(services, "贸易分舰队", _open_trade_convoys, false, "icon_fleet").name = "PierTradeConvoyTile"
-	if slot == 1 and game._at_tavern_counter() and game.merchant_board.active():
+	# Mixing top-level commands into bottle, crew and hostess pages used
+	# to offer two unrelated ways out. Only list news, officers and
+	# gambling at the first level of the tavern.
+	var in_tavern_task: bool = slot == 1 and actions.any(func(row): return row.id in ["tavern_services","host_leave"])
+	if slot == 1 and not in_tavern_task and game._at_tavern_counter() and game.merchant_board.active():
 		interior.add_action_tile(services, "商会消息", _open_company, false, "icon_logbook").name = "MerchantNewsTile"
 	if slot == 6 and game._open_facility_slot() == slot:
 		if game.trade_convoys.can_manage(game):
@@ -1876,9 +1904,9 @@ func _show_facility() -> void:
 		services.move_child(sell, 1)
 	if game.at_workshop() and game.chart.client == game.current_port_id():
 		interior.add_action_tile(services, "查看测绘海图", _open_voyage_chart, false, "icon_chart")
-	if not game.officer_offers().is_empty():
+	if not in_tavern_task and not game.officer_offers().is_empty():
 		interior.add_action_tile(services, "会见航海士", _show_officer_roster.bind(true), false, "icon_talk")
-	if slot == 1 and game._visit_is_current() and game._open_facility_slot() == slot and game._port_interaction_available():
+	if slot == 1 and not in_tavern_task and game._visit_is_current() and game._open_facility_slot() == slot and game._port_interaction_available():
 		interior.add_action_tile(services, "牌局赌博", _open_tavern_gamble, false, "icon_gold").name = "TavernGambleTile"
 	if not game.recruitment_port().is_empty():
 		_add_recruitment(right)
@@ -1987,17 +2015,53 @@ func _mount_shipyard(interior: Interior) -> void:
 	)
 
 
-func _show_facility_fleet() -> void:
+func _try_set_flagship(index: int, vessel_id: String) -> Dictionary:
+	# The page may have been left open while the fleet changed. Resolve both
+	# the position and the stable escort ID before touching either hull.
+	if index <= 0 or index > game.fleet_prizes.size() or game.fleet_prizes[index-1].id != vessel_id:
+		return {"ok":false, "message":"舰队已变动，请重新查看。"}
+	var issue := game.flagship_change_issue(vessel_id)
+	if not issue.is_empty():
+		return {"ok":false, "message":issue}
+	var previous := game.ship_name
+	if not game.set_flagship(vessel_id):
+		return {"ok":false, "message":"此时无法更换旗舰。"}
+	var message := "%s已接任旗舰，%s转为僚舰。" % [game.ship_name,previous]
+	if previous == game.ship_name or message.length() > 28:
+		message = "第 %d 艘船已接任旗舰，原旗舰调至第 %d 位。" % [index+1,index+1]
+	if game.sailors <= 0: message += "出航前请调配水手。"
+	if is_instance_valid(sea): sea.queue_redraw()
+	if not _autosave(): message = "旗舰已更换。自动存档失败，请手动保存。"
+	return {"ok":true, "message":message}
+
+
+func _set_flagship_in_list(index: int, vessel_id: String) -> void:
+	var result := _try_set_flagship(index, vessel_id)
+	_show_facility_fleet(result.message)
+
+
+func _show_facility_fleet(receipt := "") -> void:
 	if md_ui.enabled:
 		_open_sail_ship_info()
 		return
 	var body := _open_ledger("船队概览", "FleetOverviewPanel")
 	body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
-	var rows := _ledger_rows(body)
-	rows.get_parent().name="OverviewScroll"
+	if not receipt.is_empty():
+		_ledger_text(body,receipt,16,InteriorTheme.COL_CRIMSON).name = "FlagshipReceipt"
+	var rows := _ledger_rows(body,310 if receipt.is_empty() else 250)
+	# Read-only sheets use up/down to scroll. With escorts the list follows
+	# the focused button, so the pad can select even the last of ten ships.
+	rows.get_parent().name = "OverviewScroll" if game.fleet_prizes.is_empty() else "VesselScroll"
 	_add_fleet_stamp(rows)
 	_add_fleet_specs(rows)
 	_ledger_back(body)
+	var choices := rows.find_children("SetFlagship*","Button",true,false)
+	if not choices.is_empty():
+		choices.append(body.get_child(-1))
+		for i in choices.size():
+			var item: Button = choices[i]
+			item.focus_neighbor_top = item.get_path_to(choices[i-1])
+			item.focus_neighbor_bottom = item.get_path_to(choices[(i+1)%choices.size()])
 
 
 func _add_port_actions(side: VBoxContainer, actions: Array, use_tiles := false) -> GridContainer:
@@ -2108,8 +2172,17 @@ func _add_fleet_specs(rows: VBoxContainer) -> void:
 	for index in roster.size():
 		var ship := roster[index]
 		var model := game._flagship_class() if index == 0 else Opening.FleetYard.Shipyard.native_shipyard_model(ship.type)
-		_ledger_text(rows, "%s　%s · %s" % [ship.name, "旗舰" if index == 0 else "护航船",
+		var line := HBoxContainer.new()
+		rows.add_child(line)
+		var heading := _label(line, "%s　%s · %s" % [ship.name, "旗舰" if index == 0 else "护航船",
 			model.get("name", ship.type)], 18, InteriorTheme.COL_CRIMSON)
+		heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		heading.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		heading.tooltip_text = heading.text
+		if index > 0:
+			var action := _menu_button(line,"设为旗舰",_set_flagship_in_list.bind(index,ship.id),34)
+			action.name = "SetFlagship%d" % index
+			action.tooltip_text = "保留两船的水手和货物，原旗舰转为僚舰。"
 		var blueprint:Dictionary=Opening.Regional.entries.get(ship.type,{})
 		if not blueprint.get("ability","").is_empty():
 			var ability:=str(blueprint.ability)
@@ -2125,24 +2198,21 @@ func _add_fleet_specs(rows: VBoxContainer) -> void:
 
 
 func _open_mooring_panel(message := "") -> void:
-	var body := _open_ledger("系留", "MooringPanel", Vector2(540, 0))
+	var body := _open_ledger("船只系留", "MooringPanel", Vector2(566, 0))
 	var port := game.current_port_id()
 	var dock := game.moored_ships_at(port)
 	var fleet := game.fleet_yard_roster()
 	var fleet_limit := Opening.NavalBattle.FLEET_LIMIT
-	_ledger_text(body, "本港泊位已系留 %d / %d 艘　　在役舰队 %d / %d 艘" % [
+	_ledger_text(body, "本港泊位　%d / %d　　在役船只　%d / %d" % [
 		dock.size(), Opening.MOORING_LIMIT, fleet.size(), fleet_limit], 16).name = "MooringCapacity"
-	var rows := _ledger_rows(body)
-	_ledger_text(rows, "在役船只", 16, InteriorTheme.COL_CRIMSON)
+	var rows := _sheet_items(body,304 if message.is_empty() else 257)
+	_book_heading(rows,"在役船只")
 	if not fleet.is_empty():
 		_ledger_text(rows, "%s　·　旗舰不可系留" % fleet[0].name).name = "MooringFlagship"
 	for index in range(1, fleet.size()):
 		var reason := game.moor_ship_issue(index - 1)
 		_add_mooring_row(rows, fleet[index], index - 1, true, reason)
-	rows.add_child(HSeparator.new())
-	_ledger_text(rows, "本港系留船只", 16, InteriorTheme.COL_CRIMSON)
-	if dock.is_empty():
-		_ledger_text(rows, "本港暂无系留船只。")
+	if not dock.is_empty():_book_heading(rows,"本港系留")
 	var retrieval_issue := "在役舰队已满。" if fleet.size() >= fleet_limit else ""
 	for index in dock.size():
 		_add_mooring_row(rows, dock[index], index, false, retrieval_issue)
@@ -2150,8 +2220,7 @@ func _open_mooring_panel(message := "") -> void:
 	other_ports.erase(port)
 	other_ports.sort()
 	if not other_ports.is_empty():
-		rows.add_child(HSeparator.new())
-		_ledger_text(rows, "其他港口系留船只", 16, InteriorTheme.COL_CRIMSON)
+		_book_heading(rows,"他港系留")
 		for other: int in other_ports:
 			var names := PackedStringArray()
 			for ship: Dictionary in game.moored_ships_at(other):
@@ -2168,7 +2237,8 @@ func _add_mooring_row(rows: VBoxContainer, ship: Dictionary, index: int, storing
 	var name_and_status := str(ship.name) if reason.is_empty() else "%s　·　%s" % [ship.name, reason]
 	_ledger_text(row, name_and_status)
 	var action := _menu_button(row, "系留入坞" if storing else "取船出坞",
-		_change_mooring.bind(index, storing, str(ship.name)), 44)
+		_change_mooring.bind(index, storing, str(ship.name)), 34)
+	action.custom_minimum_size.x=114
 	action.name = ("MoorShip%d" if storing else "UnmoorShip%d") % index
 	action.disabled = not reason.is_empty()
 
@@ -2214,13 +2284,13 @@ func _open_port_support() -> void:
 	if "inn_port_info" not in _action_ids():
 		return
 	var body := _open_ledger("港口支持率", "PortSupportPanel", Vector2(370, 0))
-	var rows := _ledger_rows(body, 194)
+	var rows := _sheet_items(body,194)
 	_ledger_text(rows, game.inn_port_information(), 17).name = "PortSupportDetails"
 	_ledger_back(body)
 
 
 func _guild_sheet(title:String, panel:String) -> VBoxContainer:
-	var body := _open_ledger("", panel, Vector2(456,0))
+	var body := _open_ledger("", panel, Vector2(594,0))
 	body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
 	body.add_theme_constant_override("separation",7)
 	var header := HBoxContainer.new()
@@ -2269,19 +2339,15 @@ func _inspect_guild_job(id: String) -> void:
 	var details := game.guild_job_details(id)
 	if details.is_empty():
 		return
-	var body := _guild_sheet("委托详情","GuildJobDetails")
-	var rows := _guild_rows(body,232)
-	var lines := str(details.text).split("\n",false)
-	for i in lines.size():
-		var quote := lines[i].begins_with("“")
-		var tint := Color("#75401d") if quote else InteriorTheme.COL_INK
-		if i==lines.size()-1:
-			rows.add_child(HSeparator.new())
-			tint=InteriorTheme.COL_CRIMSON
-		_ledger_text(rows,lines[i],16,tint)
+	var body:=_guild_sheet(Opening.GuildJobs.LABELS[details.kind],"GuildJobDetails")
+	var rows:=_guild_rows(body,232)
+	_book_heading(rows,"公会引荐" if details.referral else "委托详情","期限 %d 个月　%s%d 金币"%[Opening.GuildJobs.TERM_MONTHS,"预计报酬 " if details.referral else "报酬 ",details.reward])
+	for key:String in details.fields:
+		_book_line(rows,key,details.fields[key],BOOK_SEPIA if key=="信中所言" else InteriorTheme.COL_INK)
 	if details.can_start and md_ui.enabled:
-		_popup_back = _open_guild_jobs if listing else _close_port_popup
+		_popup_back = _open_guild_jobs.bind(id) if listing else _close_port_popup
 		var prompt := "请我引见这位客人吗？" if details.referral else "这桩差事，您接吗？"
+		body.add_child(HSeparator.new())
 		_ledger_text(body, prompt, 16)
 		var hands := md_ui.binary(body, "接受介绍" if details.referral else "接受委托", _act.bind(id), "返回", _popup_back, true)
 		hands.get_child(0).name = "GuildJobAccept"
@@ -2290,7 +2356,7 @@ func _inspect_guild_job(id: String) -> void:
 		_button(body, "接受介绍" if details.referral else "接受委托", _act.bind(id), true).name = "GuildJobAccept"
 	else:
 		_ledger_text(rows, "请先腾出货舱。", 15, InteriorTheme.COL_CRIMSON)
-	_ledger_back(body, _open_guild_jobs if listing else Callable())
+	_ledger_back(body, _open_guild_jobs.bind(id) if listing else Callable())
 	_guild_focus(body)
 
 
@@ -2306,7 +2372,7 @@ func _company_act(action:String,id:="") -> void:
 	if game.company_action(action,id):
 		var receipt := game.last_receipt
 		_save_receipt("",false)
-		_open_company("plans" if action in ["commission","handover"] else "orders",receipt)
+		_open_company("plans" if action in ["commission","handover"] else "people" if action=="hire" else "orders",receipt)
 	else:
 		_message("未能办理，请核对所在港口、应交物资、金钱和船队名额。","warning")
 
@@ -2329,6 +2395,7 @@ func _gazette(index:int,arrival:bool,from_log:=false) -> void:
 	var month:=int(issue.month)
 	if index==0:w.unread=false
 	var body:=_open_ledger("港 口 商 报","PortGazette",Vector2(686,0))
+	body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
 	var title:=body.get_child(0) as Label
 	body.remove_child(title)
 	var mast:=HBoxContainer.new()
@@ -2346,6 +2413,24 @@ func _gazette(index:int,arrival:bool,from_log:=false) -> void:
 	_label(mast,"%d 年 %d 月　·　%s"%[floori(month/12.0),month%12+1,"本期" if index==0 else "往期"],16,InteriorTheme.COL_SEPIA)
 	var rows:=_ledger_rows(body,338)
 	rows.get_parent().name="GazetteScroll"
+	var edge:=_label(mast,"",15,InteriorTheme.COL_CRIMSON)
+	edge.name="GazettePage"
+	edge.mouse_filter=Control.MOUSE_FILTER_STOP
+	edge.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+	var paper:=rows.get_parent() as ScrollContainer
+	var track:=paper.get_v_scroll_bar()
+	var update:=func(_value:=0.0):
+		var last:=track.max_value-track.page
+		edge.visible=last>0.5
+		edge.text="↑ 上栏" if track.value>=last-0.5 else "下栏 ↓" if track.value<0.5 else "↑ 翻阅 ↓"
+	track.changed.connect(update)
+	track.value_changed.connect(update)
+	edge.gui_input.connect(func(e:InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			var up:bool=edge.text=="↑ 上栏" or (edge.text=="↑ 翻阅 ↓" and e.position.x<edge.size.x*.5)
+			paper.scroll_vertical+=(-1 if up else 1)*maxi(74,int(track.page)-30)
+			edge.accept_event()
+	)
 	rows.add_theme_constant_override("separation",5)
 	var scroll:=rows.get_parent() as ScrollContainer
 	var cap:=scroll.custom_minimum_size.y
@@ -2356,26 +2441,33 @@ func _gazette(index:int,arrival:bool,from_log:=false) -> void:
 		var story:Dictionary=articles[i]
 		if i>0:rows.add_child(HSeparator.new())
 		if i==0:
-			_company_text(rows,story.title,21,InteriorTheme.COL_CRIMSON).name="GazetteHeadline"
+			var headline:=_company_text(rows,story.title,21,InteriorTheme.COL_CRIMSON)
+			headline.name="GazetteHeadline"
+			if story.title=="商会实力榜":_book_tip(headline,"按出刊时已知商会和海域统计。\n"+COMPANY_HINTS["实力"])
 			if story.text!="":_company_text(rows,story.text,16)
 		else:
 			var line:=HBoxContainer.new()
 			line.add_theme_constant_override("separation",14)
 			rows.add_child(line)
 			var rubric:=_label(line,story.title,16,InteriorTheme.COL_CRIMSON)
-			rubric.custom_minimum_size.x=74
+			if story.title=="商会实力榜":_book_tip(rubric,"按出刊时已知商会和海域统计。\n"+COMPANY_HINTS["实力"])
+			rubric.custom_minimum_size.x=81
 			rubric.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
-			_company_text(line,story.text,15)
+			var items:=VBoxContainer.new()
+			items.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			items.add_theme_constant_override("separation",6)
+			line.add_child(items)
+			for item in str(story.text).split("\n",false):_company_text(items,item,15)
 	var actions:=HBoxContainer.new()
 	body.add_child(actions)
 	for step in [1,-1]:
-		var turn:=_button(actions,"上期" if step==1 else "下期",_gazette.bind(index+step,arrival,from_log))
+		var turn:=_menu_button(actions,"上期" if step==1 else "下期",_gazette.bind(index+step,arrival,from_log),38)
 		turn.name="GazetteOlder" if step==1 else "GazetteNewer"
 		turn.disabled=(index+step) not in range(w.issues.size())
 		turn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_popup_back=_close_port_popup if arrival else _open_company.bind("news")
 	if from_log:_popup_back=_open_voyage_log.bind(4)
-	var close:=_button(actions,"返回日志" if from_log else ("收起商报" if arrival else "返回商会"),_popup_back,true)
+	var close:=_menu_button(actions,"返回日志" if from_log else ("收起商报" if arrival else "返回商会"),_popup_back,38)
 	close.name="GazetteClose"
 	close.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	close.grab_focus()
@@ -2387,11 +2479,19 @@ static func _gazette_sentence(raw:String) -> String:
 	if split_at>=0 and split_at<=6:line=line.substr(split_at+2)
 	if line.contains("本季自行交货"):line=line.get_slice("，",0)+"。"
 	if line.contains("完成 ") and line.contains(" 单"):line=line.get_slice("，",0)+"。"
+	if line.contains("商会") and line.contains("舰队，聘"):
+		for action in ["购置第","组建第"]:
+			if not line.contains(action):continue
+			var prefix:=line.get_slice(action,0)
+			var captain:=line.get_slice("舰队，聘",1).get_slice("领航",0)
+			if not captain.is_empty():return prefix+"增派舰队，由"+captain+"领航。"
 	return line.replace("共同经营商会","共同经营")
 
 func _gazette_articles(board,issue:Dictionary,current:bool) -> Array:
+	var known:Dictionary=board.intelligence(game)
 	var articles:=[]
 	var politics:=PackedStringArray()
+	var departures:=PackedStringArray()
 	var commerce:=PackedStringArray()
 	var trade:=PackedStringArray()
 	var main:=PackedStringArray()
@@ -2411,13 +2511,17 @@ func _gazette_articles(board,issue:Dictionary,current:bool) -> Array:
 		var contract:=game.merchant_realm.bulletin(game)
 		if contract!="":politics.append(contract)
 		var ring:String=board.World.coalition_line(board)
-		if ring!="":main.append(ring)
+		if ring!="" and board.public_dispatch(known,ring):main.append(ring)
 		var contest:String=board.World.front(board,"rivalry")
-		if contest!="":main.append(contest)
-	for raw in issue.news:
+		if contest!="" and board.public_dispatch(known,contest):main.append(contest)
+	for raw in board.local_dispatches(known,issue.news):
 		var line:=_gazette_sentence(raw)
 		if line in main:continue
 		if line.contains("包围网") or line.contains("商战"):main.append(line)
+		elif line.contains("远征舰队已从") and line.contains("启航，驶向"):
+			var route:=line.replace("远征舰队已从","　").replace("启航，驶向"," → ").trim_suffix("。")
+			if route not in departures:departures.append(route)
+		elif line.contains("商会") and (line.contains("增派舰队") or line.contains("购置第") or line.contains("组建第")):trade.append(line)
 		elif line.contains("运河通航") or line.begins_with("《") or line.contains("旧钟") or line.contains("旧船契") or line.contains("拓展") or line.contains("商站") or line.contains("撤出") or line.contains("脚跟"):trade.append(line)
 		elif line.contains("首席"):commerce.append(line)
 		elif line.begins_with("行情 · ") or line.begins_with("商会来信 · ") or line.begins_with("远洋回信 · "):trade.append(line)
@@ -2431,13 +2535,15 @@ func _gazette_articles(board,issue:Dictionary,current:bool) -> Array:
 			elif lead.contains("打响商战"):
 				title=lead.get_slice("打响商战",0).get_slice("在",1)+"商战升温"
 			elif lead.contains("解散"):title="商会联盟解散"
-		articles.append({"title":title,"text":"".join(main)})
-	if not politics.is_empty():articles.append({"title":"各国动向","text":"".join(politics)})
-	if not trade.is_empty():articles.append({"title":"商路变迁","text":"".join(trade)})
-	if not commerce.is_empty():articles.append({"title":"首席更替","text":"".join(commerce)})
-	if not issue.markets.is_empty():
-		var markets:=PackedStringArray()
-		for raw in issue.markets:markets.append(_gazette_sentence(raw))
+		articles.append({"title":title,"text":"\n".join(main)})
+	var standings:String=board.league_article(issue,known)
+	if standings not in ["","本期暂无商会上榜。"]:articles.insert(mini(1,articles.size()),{"title":"商会实力榜","text":standings})
+	if not politics.is_empty():articles.append({"title":"各国动向","text":"\n".join(politics)})
+	if not trade.is_empty():articles.append({"title":"商路变迁","text":"\n".join(trade)})
+	if not commerce.is_empty():articles.append({"title":"首席更替","text":"\n".join(commerce)})
+	var markets:=PackedStringArray()
+	for raw in board.local_dispatches(known,issue.markets):markets.append(_gazette_sentence(raw))
+	if not markets.is_empty():
 		if articles.is_empty():
 			var lead:=markets[0]
 			var focus:=lead.get_slice("　",0)
@@ -2445,12 +2551,549 @@ func _gazette_articles(board,issue:Dictionary,current:bool) -> Array:
 			articles.append({"title":title,"text":lead})
 			markets.remove_at(0)
 		if not markets.is_empty():articles.append({"title":"各地商情","text":"\n".join(markets)})
+	if not departures.is_empty():articles.append({"title":"远征舰队","text":"\n".join(departures)})
 	if current and not issue.digest.is_empty():
 		var prior:=PackedStringArray()
-		for raw in issue.digest:prior.append(_gazette_sentence(raw))
-		articles.append({"title":"前情回顾","text":"".join(prior)})
-	if articles.is_empty():articles.append({"title":"各港通航如常","text":"本月尚无新的争端。"})
+		for raw in board.local_dispatches(known,issue.digest):prior.append(_gazette_sentence(raw))
+		if not prior.is_empty():articles.append({"title":"前情回顾","text":"\n".join(prior)})
+	if current and board.state.world.has("warning") and "self" in board.state.world.warning.members:
+		var plan:Dictionary=board.state.world.warning
+		var threat:String=board.World.warning_line(board)
+		if not board.public_dispatch(known,threat):
+			var area:String=board.World.region(board,plan.zone) if known.zones.has(plan.zone) else "外海"
+			articles.push_front({"title":"商战预警","text":"%s有商会准备向本会发起商战，距开战还有 %d 天。"%[area,int(plan.due-board.state.day)]})
+	if articles.is_empty():articles.append({"title":"本期简讯","text":"本期尚未收到已知海域的商讯。"})
 	return articles
+
+# All columns share the same ratios within each table. Labels may wrap without
+# moving the next row's figures or hiding the rest of a long name.
+func _book_columns(rows:Control,values:Array,ratios:Array,head:=false,firm:="",numbers:Array=[]) -> HBoxContainer:
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",9)
+	rows.add_child(row)
+	for i in values.size():
+		var cell:=HBoxContainer.new()
+		cell.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		cell.size_flags_stretch_ratio=ratios[i]
+		cell.add_theme_constant_override("separation",6)
+		row.add_child(cell)
+		if i==0 and not firm.is_empty() and firm!="self":cell.add_child(CompanyCrests.icon(firm))
+		var tint:=BOOK_SEPIA if head else InteriorTheme.COL_INK
+		if i==0 and firm=="self":tint=InteriorTheme.COL_CRIMSON
+		var text:=_ledger_text(cell,str(values[i]),16,tint)
+		text.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		if i in numbers:text.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	return row
+
+
+func _book_firm(rows:Control,firm:String,caption:String,aside:String) -> Label:
+	var row:=HBoxContainer.new()
+	rows.add_child(row)
+	row.add_theme_constant_override("separation",8)
+	row.add_child(CompanyCrests.icon(firm))
+	var title:=_ledger_text(row,caption,16,InteriorTheme.COL_CRIMSON)
+	title.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	var end:=_label(row,aside,16,BOOK_SEPIA)
+	end.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	return title
+
+
+const COMPANY_HINTS:={
+	"份额":"每月一日按销售金额结算，旧账逐月减重。\n即使没有竞争对手，停卖也会流失份额。",
+	"改选":"每 90 天改选。仅第一名参选。\n本会至少 %d%%，领先 %d 个百分点。\n其他商会至少 %d%%，领先 %d 个百分点。\n无人达标则原首席留任，原本空缺则继续空缺。",
+	"货款":"自营和分舰队销售记入本会。\n合作货单按交货箱数记入委托方，运费不计。",
+	"实力":"最强的一区每占 1% 得 10 分，其余各区每占 1% 得 5 分。\n只计已开图地区，月初结算。同分并列。",
+	"区数":"在已开图的地区中，有销售份额的经营区数量。",
+	"转会":"两条途径任选其一。合作交货加 10 友好，各区通算。\n独营须本区第一，本会至少 35%，对方至多 15%，领先 20 个百分点。\n本区近 90 天的独营货单，同一对港口往返只算一条。收到邀请后到酒馆面谈。",
+	"图纸":"在经营区公会接单，依次前往各站公会交接。不限期，可兼办多家。\n母港区首席可凭合作或聘到资深航海士直接领图，图纸长期有效。",
+	"货单":"自费买货，运费另付。合作交齐加 10 友好，销售额归对方。\n独营的销售额归本会，每 12 天换一批货单。",
+	"商会排名":"仅统计已结识的商会和已开图海域。\n入港遇到当地有份额的商会、目击商船或签下货单即可结识。",
+	"地区份额":"本月销售在下月一日结算。停卖后市场份额会逐月下降。",
+	"商报":"查阅最近十二期，往期排名保留当时的统计结果。"
+}
+
+func _book_tip(node:Control,tip:String)->void:
+	if tip.is_empty():return
+	node.tooltip_text=tip
+	if not node is BaseButton:node.mouse_filter=Control.MOUSE_FILTER_PASS
+
+func _company_columns(line:Control,tips:Dictionary)->void:
+	for idx in tips:
+		var cell:=line.get_child(idx) as Control
+		_book_tip(cell,tips[idx])
+		_book_tip(cell.get_child(-1),tips[idx])
+
+func _back_to_company(id:String,tab:String)->void:
+	_open_company(tab)
+	_restore_firm_focus.call_deferred(id,tab)
+
+func _restore_firm_focus(id:String,tab:String)->void:
+	if not is_instance_valid(_port_popup):return
+	var node:=_port_popup.find_child("LocalSeat" if tab=="standings" else "CompanyRank_"+id,true,false) as Control
+	if node!=null:
+		node.grab_focus()
+		var scroll:=_port_popup.find_child("JournalScroll",true,false) as ScrollContainer
+		if scroll!=null:scroll.ensure_control_visible.call_deferred(node)
+
+func _track_company(id:String,tab:String,cancel:bool,local_zone:=-1)->void:
+	var board:=game.merchant_board
+	if cancel:board.Rival.cancel(board,id)
+	else:board.Rival.follow(board,board.intelligence(game),id,local_zone)
+	_firm_detail(id,tab,local_zone)
+	_focus_challenge.call_deferred()
+
+func _focus_challenge()->void:
+	if not is_instance_valid(_port_popup):return
+	var button:=_port_popup.find_child("TrackRival",true,false) as Button
+	if button:button.grab_focus()
+
+func _competition_card(rows:Control,id:String,tab:String,known:Dictionary,local_zone:int)->void:
+	var board:=game.merchant_board
+	var pursuit:Dictionary=board.Rival.view(board,known,"pursuit")
+	var victor:Dictionary=board.Rival.view(board,known,"victory")
+	if not victor.is_empty() and id in [victor.id,"self"]:
+		_book_line(rows,"夺席记录","%s　·　胜过%s商会　　用时 %d 天"%[board.World.region(board,victor.zone),board.label(victor.id),int(victor.day)-int(victor.since)],InteriorTheme.COL_CRIMSON)
+	var active:=not pursuit.is_empty()
+	var focus:Dictionary=pursuit
+	if not active:
+		focus=board.Rival.local_seat(board,known,local_zone) if local_zone>=0 else board.Rival.target_for(board,known,id)
+	if focus.is_empty() or (focus.id!=id and id!="self"):return
+	var area:String=board.World.region(board,int(focus.zone))
+	var target:String=board.label(focus.id)+"商会"
+	var market:Dictionary=board.Rival.race(board,int(focus.zone))
+	var status:="达标" if market.winning else "未达标"
+	var note:="取得首席须占至少 %d%%，领先第二名至少 %d 个百分点。按季评选，只计实际销售。"%[market.share,market.lead]
+	note+="\n跟踪地区后，对手更替不改变目标。可随时取消，不影响主线。"
+	if id=="self" and not active:return
+	var progress:="本会 %.1f%%　对手最高 %.1f%%　%s　距评选 %d 天"%[market.own,market.other,status,market.days]
+	var forecast:=board.Rival.guidance(board,game,int(focus.zone))
+	note+="\n"+forecast+"\n估算只看本区卖价总额，假定同行不再售货。份额每月更新，实际结果以评选日为准。"
+	if id=="self":
+		_book_tip(_book_line(rows,"挑战中",target+"　·　"+area+"首席"),note)
+	else:
+		var action:="争夺首席" if focus.get("district",false) else "挑战首席"
+		if focus.get("vacant",false):
+			action="竞逐空席"
+			note="本区尚无首席。所列为当地主要对手，评选仍与全区所有商会比较。\n"+note
+		var text:=("取消跟踪　·　" if active else action+"　·　")+area
+		var launch:=_menu_button(rows,text,_track_company.bind(id,tab,active,local_zone),31)
+		launch.name="TrackRival"
+		_book_tip(launch,note)
+	_book_tip(_book_line(rows,"夺席进度",progress,InteriorTheme.COL_CRIMSON if market.winning else InteriorTheme.COL_INK),note)
+	if active:_book_tip(_book_line(rows,"下月估算",forecast),note)
+
+func _rival_heading(rows:Control,known:Dictionary,z:int,local_tab:=false)->void:
+	var b:=game.merchant_board
+	var mark:Dictionary=b.Rival.view(b,known,"pursuit")
+	var active:=not mark.is_empty()
+	if not active and b.state.get("challenge",{}).has("pursuit"):return
+	if active and local_tab and mark.zone!=z:return
+	if not active and not local_tab:mark=b.Rival.view(b,known)
+	if mark.is_empty():mark=b.Rival.local_seat(b,known,z)
+	if mark.is_empty():return
+	var area:String=b.World.region(b,int(mark.zone))
+	var nameplate:String=b.label(mark.id)+"商会"
+	var title:String
+	var tip:String
+	var district:bool=mark.get("district",false)
+	if active:
+		var race:Dictionary=b.Rival.race(b,int(mark.zone))
+		title="挑战中　·　%s首席　　对手 %s　　本会 %.1f%%　距评选 %d 天"%[area,nameplate,race.own,race.days]
+		tip="查看夺席进度或取消跟踪。"
+	elif district:
+		var vacancy:bool=mark.vacant
+		title=("本区竞席" if vacancy else "本区首席")+"　·　%s　　%s　　%d 支舰队"%[area,nameplate,b.owned_slots(mark.id).size()]
+		tip="本区首席空缺。这里列出已结识的大商会中本区份额最高的一家，夺席要领先全区其他商会。" if vacancy else "现任首席可能是上季留任。点击查看商会详情，争夺本区首席。"
+	else:
+		title="商海劲敌　·　%s　　%s首席　　%d 支舰队"%[nameplate,area,b.owned_slots(mark.id).size()]
+		tip="上季凭销售取得首席，且舰队规模、出勤和地区份额达标。点击查看或跟踪，不影响主线。"
+	var tab:="standings" if local_tab else "nations"
+	var btn:=_menu_button(rows,title,_firm_detail.bind(mark.id,tab,z if local_tab or district else -1),33)
+	btn.name="LocalSeat" if local_tab else "RivalCard"
+	_book_tip(btn,tip)
+
+func _firm_detail(id:String,tab:String,local_zone:=-1)->void:
+	var b:=game.merchant_board
+	if not b.acquainted(id) or id.is_empty() or b.absorbed(id):return
+	var known:=b.intelligence(game)
+	var mine:=id=="self"
+	var slots:=b.owned_slots(id)
+	var friendly:=game.trade_convoys.snapshot()
+	var count:=1+friendly.size() if mine else slots.size()
+	var title:=b.label(id)+("" if mine else "商会")
+	var body:=_open_ledger(title+" · 详情","CompanyDetail",Vector2(732,0))
+	body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
+	var table:=b.strength_table(known)
+	var scores:={}
+	for who in table:scores[who]=table[who].score
+	var position:="未上榜"
+	for entry in b.league_order(scores):
+		if entry.id==id and entry.place>0:position="第 %d 名"%entry.place
+	var rows:=_book_rows(body,361,game.calendar_text())
+	rows.add_theme_constant_override("separation",5)
+	var heading:="本会" if mine else str(b.firms[id].nation)
+	_book_heading(rows,heading+"　"+position,"实力 %d　　经营区 %d　　舰队 %d 支"%[scores[id],table[id].areas,count])
+	_book_tip(rows.get_child(-1).get_child(-1),COMPANY_HINTS["实力"])
+	if not mine:
+		_merchant_history(rows,id,known)
+		_firm_treaties(rows,id,tab,local_zone)
+		var conflict:Dictionary=b.state.world.rivalry
+		var plan:Dictionary=b.state.world.get("warning",{})
+		for incident in [conflict,plan]:
+			if id not in incident.get("members",[]):continue
+			var rival:String=incident.members[1] if incident.members[0]==id else incident.members[0]
+			var opponent:=b.label(rival) if known.firms.has(rival) else "未识商会"
+			var arena:String=b.Data.data.regions[int(incident.zone)].name if known.zones.has(int(incident.zone)) else "未探明海域"
+			_book_line(rows,"商战",arena+"　对手 "+opponent+("　%d 天后开战"%[int(incident.due-b.state.day)] if incident.has("due") else "　交战中"),InteriorTheme.COL_CRIMSON)
+		if b.World.Growth.rebuilding(b,id)>0:_book_line(rows,"战损","舰队整编中")
+	_competition_card(rows,id,tab,known,local_zone)
+	_book_heading(rows,"旗下舰队")
+	if mine:
+		_book_line(rows,"本队","提督领航　·　"+game._snapshot_port_name(game.current_port_id()))
+		for fleet in friendly:
+			var vessel:String=fleet.ship.name
+			if fleet.has("charter"):
+				var row:=_book_line(rows,b.label(fleet.charter)+"驻队",b.president(fleet.charter).name+"　"+vessel+"　"+game._snapshot_port_name(fleet.home))
+				row.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+				var old_paper:=_menu_button(row.get_parent(),"商会旧档",_charter_history.bind(fleet.charter,tab,local_zone),32)
+				old_paper.name="CharterRead_"+str(fleet.charter)
+				old_paper.custom_minimum_size.x=118
+			else:_book_line(rows,"分舰队",vessel+"　"+("已召回" if fleet.state=="recalled" else "在外经营"))
+	else:
+		var widths:=[0.78,1.84,1.14,1.02,1.95]
+		_book_columns(rows,["编队","船长","动向","商 / 护","驻港与航路"],widths,true)
+		for n in slots.size():
+			var fleet:Dictionary=b.state.fleets.get(slots[n],{})
+			var skipper:String=fleet.get("captain","branch_"+id+"_"+str(n+1) if n>0 else "")
+			var officer:Dictionary=b.registry.get(skipper,{})
+			var days:=int(fleet.get("ready",0)-b.state.day)
+			var sailing:bool=days>0 and fleet.has("zone")
+			var status:="整修 %d 天"%days if days>0 else "候航"
+			var berth:=int(b.state.docks[slots[n]])
+			var home_name:String=b.Map.data[berth].name if b.on_chart(known,berth) else "未探明港"
+			var route:="驻"+home_name
+			var destination:=""
+			var hulls:="—"
+			if sailing:
+				var seen:bool=known.zones.has(int(fleet.zone))
+				status="返港中" if fleet.paid else "运货中"
+				if seen and fleet.has("trade"):
+					if fleet.paid:status="载货返港" if fleet.freight.units>0 else "空船返港"
+					elif fleet.freight.units==0:status="前往进货"
+				route="未探明海域"
+				if seen:
+					var target:=int(fleet.source if fleet.paid else fleet.to)
+					var start:=int(fleet.to if fleet.paid else fleet.source)
+					var origin:String=b.Map.data[start].name if b.on_chart(known,start) else "未探明港"
+					var arrival:String=b.Map.data[target].name if b.on_chart(known,target) else "未探明港"
+					destination=origin+" → "+arrival
+					route=destination if destination.length()<=10 else "往"+arrival
+					var profile:=b.Raids.strength(game,fleet)
+					hulls="%d / %d"%[int(profile.traders),int(profile.guards)]
+			var line:=_book_columns(rows,["第%d队"%(n+1),officer.get("name","待命"),status,hulls,route],widths)
+			var dock_note:=("本港　" if slots[n]==id else "常驻　")+home_name
+			if not destination.is_empty():dock_note+="\n"+destination
+			if b.state.recall.has(slots[n]):dock_note+="\n交清旧货后调驻"
+			_company_columns(line,{4:dock_note,3:"商船与护航船的艘数。"})
+			if sailing and fleet.has("trade") and known.zones.has(int(fleet.zone)):
+				var cargo:Dictionary=fleet.freight
+				var eta:int=int(fleet.ready if fleet.paid else fleet.due)-int(b.state.day)
+				var manifest:="空舱" if cargo.units==0 else "%s %d 箱"%[b.Markets.data.names[cargo.good],cargo.units]
+				_company_columns(line,{2:"%s　预计 %d 天后到港"%[manifest,eta]})
+			if not officer.is_empty():
+				var cell:=line.get_child(1)
+				var face:=preload("res://character_portraits.gd").for_officer(officer)
+				if face:
+					var art:=MerchantPortrait.mount(_menu_texture(face,Vector2(30,36)),true)
+					cell.add_child(art)
+					cell.move_child(art,0)
+				_book_tip(cell.get_child(-1),"航海 %d　战斗 %d　　完成 %d 航次"%[b.World.Growth.navigation(b,officer),officer.combat,fleet.get("trips",0)])
+	_book_heading(rows,"经营区","已知海域")
+	var named:=false
+	var columns:=["地区与外埠","份额","经营情况"]
+	var ratios:=[2.65,0.95,1.4]
+	var numeric:=[1]
+	if mine:
+		columns.insert(2,"本月已售")
+		ratios.insert(2,1.48)
+		numeric.append(2)
+	var last:=columns.size()-1
+	for z in b.Data.data.regions.size():
+		if not known.zones.has(z):continue
+		var region:=b.ranking(z)
+		var value:=int(region.scores.get(id,0))
+		# An unreported sale must not reveal a rival's presence before settlement.
+		var fresh:=int(b.state.sales.get(str(z),{}).get("self",0)) if mine else 0
+		var office:=b.World.office_at(b.state.world,id,z)
+		if value==0 and fresh==0 and office.is_empty():continue
+		if not named:
+			var fields:=_book_columns(rows,columns,ratios,true,"",numeric)
+			if mine:
+				LedgerCues.currency_header(fields.get_child(2))
+				_company_columns(fields,{2:COMPANY_HINTS["货款"]})
+			fields.get_child(last).get_child(0).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			named=true
+		var seat:="地区首席" if b.state.chairs.get(str(z),"")==id else ""
+		var area:String=b.Data.data.regions[z].name
+		if not office.is_empty():
+			var port:=int(office.port)
+			area+=" · "+(str(b.Map.data[port].name) if b.on_chart(known,port) else "未探明港")
+			if seat.is_empty():seat="外埠" if office.established else "试营"
+		var cells:=[area,"%.1f%%"%(100.0*value/region.total),seat if not seat.is_empty() else "—"]
+		if mine:cells.insert(2,str(fresh))
+		var line:=_book_columns(rows,cells,ratios,false,"",numeric)
+		line.get_child(last).get_child(0).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		if not office.is_empty():
+			var origin:=int(office.origin)
+			var source:String=b.Data.data.regions[origin].name if known.zones.has(origin) else "未探明海域"
+			var detail:="从%s开埠，常驻 %d 队。"%[source,b.Stations.count_at(b,id,int(office.port))]
+			_company_columns(line,{0:detail,last:detail})
+	if not named:_ledger_text(rows,"已知海域暂无经营记录。",16,BOOK_SEPIA)
+	_ledger_back(body,_back_to_company.bind(id,tab))
+
+func _show_league(rows:VBoxContainer,z:int,known:Dictionary)->void:
+	var b:=game.merchant_board
+	var table:=b.strength_table(known)
+	var figures:={}
+	for id in table:figures[id]=table[id].score
+	_book_heading(rows,"商会实力榜","已结识 %d / %d"%[known.firms.size()-2,b.firms.size()-b.state.world.get("absorbed",{}).size()])
+	_book_tip(rows.get_child(-1).get_child(0),COMPANY_HINTS["商会排名"])
+	_rival_heading(rows,known,z)
+	var ratios:=[0.54,1.23,1.96,0.59,0.62,0.62,0.59,0.97]
+	var header:=_book_columns(rows,["名次","商会","会长","性格","实力","舰队","区数","最高份额"],ratios,true,"",[4,5,6,7])
+	var head_pad:=MarginContainer.new()
+	head_pad.add_theme_constant_override("margin_left",16)
+	rows.add_child(head_pad)
+	header.reparent(head_pad,false)
+	header.get_child(0).get_child(0).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	header.get_child(7).get_child(0).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_company_columns(header,{0:COMPANY_HINTS["实力"],1:COMPANY_HINTS["商会排名"],3:"将指针停在性格上，可查看这位会长的做法。",4:COMPANY_HINTS["实力"],5:"独立航行的舰队数量，含整修中的舰队。",6:COMPANY_HINTS["区数"],7:"仅比较已探明的地区。指向数值可查看所在地和本区份额。"})
+	rows.add_child(HSeparator.new())
+	var local:=b.ranking(z)
+	var peaks:={}
+	for zone in known.zones:
+		var district:=b.ranking(int(zone))
+		for who in table:
+			var amount:=int(district.scores.get(who,0))
+			if amount<=0 or peaks.has(who):continue
+			if is_equal_approx(100.0*amount/district.total,float(table[who].peak)):
+				peaks[who]=b.World.region(b,int(zone))
+	for entry in b.league_order(figures):
+		var id:String=entry.id
+		var mine:=id=="self"
+		var portion:float=100.0*int(local.scores.get(id,0))/local.total
+		var peak_help:="本区份额 %.1f%%"%portion+"\n"+COMPANY_HINTS["份额"]
+		if peaks.has(id):peak_help="最高份额　%s\n"%peaks[id]+peak_help
+		var leader:String="提督" if mine else b.president(id).name
+		var kind:String="自主" if mine else b.policy(id)
+		var count:=1+game.trade_convoys.snapshot().size() if mine else b.owned_slots(id).size()
+		var cells:=[str(entry.place) if entry.place>0 else "—",b.label(id),leader,kind,str(entry.score),str(count),str(table[id].areas),"%.1f%%"%table[id].peak if peaks.has(id) else "—"]
+		var pick:=_menu_button(rows,"",_firm_detail.bind(id,"nations"),32)
+		pick.name="CompanyRank_"+id
+		pick.accessibility_name="　".join(cells)+"　"+peak_help
+		var line:=_book_columns(pick,cells,ratios,false,"",[4,5,6,7])
+		line.get_child(0).get_child(0).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		line.get_child(7).get_child(0).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		line.mouse_filter=Control.MOUSE_FILTER_PASS
+		line.offset_left=16
+		for cell in line.get_children():cell.mouse_filter=Control.MOUSE_FILTER_PASS
+		if mine:
+			for label in line.find_children("*","Label",true,false):label.add_theme_color_override("font_color",InteriorTheme.COL_CRIMSON)
+		else:
+			var name_cell:=line.get_child(1)
+			var emblem:=CompanyCrests.icon(id)
+			name_cell.add_child(emblem)
+			name_cell.move_child(emblem,0)
+			_book_tip(emblem,b.firms[id].nation)
+		LedgerCues.table(pick,line)
+		_company_columns(line,{3:"由你决定商会的经营方向。" if mine else b.DISPOSITIONS[kind],4:COMPANY_HINTS["实力"],6:COMPANY_HINTS["区数"],7:peak_help})
+		pick.custom_minimum_size.y=maxf(32,line.get_combined_minimum_size().y+4)
+	if known.firms.size()==2:_ledger_text(rows,"还没有结识其他商会。",16,BOOK_SEPIA)
+
+func _company_ranking(rows:VBoxContainer,z:int) -> void:
+	var board:=game.merchant_board
+	var state:=board.state
+	var rank:=board.ranking(z)
+	var known:=board.intelligence(game)
+	var chair:String=state.chairs.get(str(z),"")
+	var caption:="首席　"+("空缺" if chair=="" else (board.label(chair) if known.firms.has(chair) else "尚未结识"))
+	var until_vote:=board.PERIOD-int(state.day)%board.PERIOD
+	_book_heading(rows,caption,"距改选 %d 天"%until_vote)
+	var minimum:=RuleBook.integer("商会/chair/share",30)
+	var lead:=RuleBook.integer("商会/chair/lead",10)
+	var election:String=COMPANY_HINTS["改选"]%[minimum,lead,board.chair_minimum(false),board.chair_gap(false)]
+	var privileges:="在目标商会的母区担任首席并与其合作，可取得限定船图纸。\n已有自治港区时，还可在本区办理特许代运或转厂。"
+	privileges+="\n其他商会任首席时，本区交货扣除货本与本程费用后，盈利另加 %d%%。"%board.chair_relief()
+	if board.active():
+		var rival:int=0
+		for id in rank.ids:
+			if id!="self":rival=maxi(rival,int(rank.scores[id]))
+		var total:int=maxi(1,int(rank.total))
+		var own:int=int(rank.scores.get("self",0))
+		if known.zones.has(z) and rank.ids.all(func(id):return id=="self" or known.firms.has(id) or int(rank.scores[id])==0):
+			if rank.chair=="self":election+="\n按本月份额已达标，待改选。"
+			else:election+="\n本会 %.2f%%，最强对手 %.2f%%。"%[own*100.0/total,rival*100.0/total]
+	_book_tip(rows.get_child(-1).get_child(0),privileges)
+	_book_tip(rows.get_child(-1).get_child(-1),election)
+	_rival_heading(rows,known,z,true)
+	var world:Dictionary=state.world
+	if z in world.coalition.get("zones",[]):
+		var summary:String=board.World.coalition_line(board)
+		_company_text(rows,summary if board.public_dispatch(known,summary) else "本区有商会联合竞标。",16,InteriorTheme.COL_CRIMSON)
+	for war in world.wars.values():
+		if war.zone==z:_ledger_text(rows,board.World.Wars.headline(board,game,war),16,InteriorTheme.COL_CRIMSON)
+	if world.rivalry.get("zone",-1)==z:
+		var conflict:String=board.World.front(board,"rivalry")
+		_company_text(rows,conflict if board.public_dispatch(known,conflict) else "本区商会正在争抢航路。",16,InteriorTheme.COL_CRIMSON)
+	if world.get("warning",{}).get("zone",-1)==z:
+		var message:=board.World.warning_line(board)
+		if not board.public_dispatch(known,message):
+			message="有商会准备向本会发起商战。" if "self" in world.warning.members else "本区商战一触即发。"
+		_company_text(rows,"还有 %d 天　%s"%[int(world.warning.due-state.day),message],16,InteriorTheme.COL_CRIMSON)
+	var ratios:=[2.4,1.25,1.25]
+	var headings:=_book_columns(rows,["商会","当前份额","上月份额"],ratios,true,"",[1,2])
+	_company_columns(headings,{0:COMPANY_HINTS["商会排名"],1:COMPANY_HINTS["份额"],2:COMPANY_HINTS["份额"]})
+	rows.add_child(HSeparator.new())
+	var previous:Dictionary=state.last.get(str(z),{})
+	var past_total:=board.market_sum(previous)+board.local_market(z)+int(state.get("previous_vacated",{}).get(str(z),0))
+	var prior:bool=state.get("months",[]).size()>=2
+	var hidden:=0
+	var old_hidden:=0
+	var ids:Array=rank.ids.duplicate()
+	ids.erase("self")
+	ids.push_front("self")
+	for id in previous:
+		if not ids.has(id):ids.append(id)
+	for id in ids:
+		var n:=int(rank.scores.get(id,0))
+		var old:=int(previous.get(id,0))
+		if not known.firms.has(id):
+			hidden+=n
+			old_hidden+=old
+			continue
+		var office:=board.World.office_at(world,id,z)
+		var tag:=" · 驻点" if office.get("established",false) else " · 试营"
+		var firm:=board.label(id)+(tag if not office.is_empty() else "")
+		if not rank.scores.has(id):firm+=" · 已撤"
+		var cells:=[firm,"%.1f%%"%(100.0*n/rank.total),"%.1f%%"%(100.0*old/past_total) if prior else "—"]
+		var line:=_book_columns(rows,cells,ratios,false,id,[1,2])
+		_company_columns(line,{1:COMPANY_HINTS["份额"],2:COMPANY_HINTS["份额"]})
+		if id=="self":
+			var own_sales:=int(state.get("sales",{}).get(str(z),{}).get("self",0))
+			_company_columns(line,{0:"本会本月已售 %d 金。\n"%own_sales+COMPANY_HINTS["货款"]})
+	if hidden>0 or old_hidden>0:
+		_book_columns(rows,["未结识商会合计","%.1f%%"%(100.0*hidden/rank.total),"%.1f%%"%(100.0*old_hidden/past_total) if prior else "—"],ratios,false,"",[1,2])
+	var blank:float=100.0*(rank.total-board.market_sum(rank.scores))/rank.total
+	var before:float=100.0*(past_total-board.market_sum(previous))/past_total
+	var unclaimed:=_book_columns(rows,["未占市场","%.1f%%"%blank,"%.1f%%"%before if prior else "—"],ratios,false,"",[1,2])
+	_company_columns(unclaimed,{0:"本地散商与各家撤出后留下的空缺，不归任何商会。"})
+
+func _company_people(rows:VBoxContainer,z:int,firms:Array,tavern:bool) -> void:
+	var board:=game.merchant_board
+	var state:=board.state
+	if firms.is_empty():
+		_ledger_text(rows,"尚未结识在本区经营的商会。",16)
+		return
+	var ratios:=[1.53,0.9,0.48,0.48,1.02,1.86]
+	var header:=_book_columns(rows,["姓名","职务","航海","战斗","专长","面谈条件"],ratios,true)
+	_company_columns(header,{5:COMPANY_HINTS["转会"]})
+	for id in firms:
+		rows.add_child(HSeparator.new())
+		if board.absorbed(id):
+			_book_firm(rows,id,board.label(id)+"驻队","领队　"+board.president(id).name)
+		else:
+			var total:=board.ranking(z)
+			var percent:="友好 %d　独营 %d 线　　本会 %.1f%%　对方 %.1f%%"%[board.Agreement.goodwill(board,id),board._route_count(z,id),100.0*total.scores.self/total.total,100.0*int(total.scores.get(id,0))/total.total]
+			var banner:=_book_firm(rows,id,board.label(id)+"商会",percent+("　份额达标" if board.hiring_lead(z,id) else "　份额未足"))
+			_book_tip(banner.get_parent().get_child(-1),COMPANY_HINTS["转会"])
+			_book_tip(banner,RELATIONS_TIP)
+		for p in board.people.values():
+			if p.company!=id:continue
+			var status:="友好 %d 或独营 %d 线"%[int(p.backup_referrals)*board.Agreement.STEP,maxi(2,p.proof)]
+			if state.hires.has(p.id):status="已入伙"
+			if state.invitations.has(p.id):
+				status="可在酒馆面谈" if board.hireable(p.id,z) else "航行中，%d 天后回港"%board.away(p.id)
+			var detail:=_book_columns(rows,[p.name,p.role,int(p.navigation),int(p.combat),"、".join(p.specialties),status],ratios)
+			_company_columns(detail,{5:COMPANY_HINTS["转会"]})
+			if state.invitations.has(p.id):detail.get_child(5).get_child(-1).add_theme_color_override("font_color",InteriorTheme.COL_CRIMSON)
+			if tavern and board.hireable(p.id,z):
+				var action:=detail.get_child(5)
+				action.get_child(-1).hide()
+				var hire:=_menu_button(action,"聘请 %d · 月薪 %d"%[2*p.wage,p.wage],_company_act.bind("hire",p.id),29)
+				hire.name="RecruitVendor_"+p.id
+				hire.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+				hire.add_theme_color_override("font_color",InteriorTheme.COL_CRIMSON)
+				_book_tip(hire,"%s　聘金 %d 金，月薪 %d 金。"%[p.name,2*p.wage,p.wage])
+
+
+func _company_offer(rows:Control,j:Dictionary={}) -> void:
+	var board:=game.merchant_board
+	var heading:=j.is_empty()
+	var line:=HBoxContainer.new()
+	line.add_theme_constant_override("separation",8)
+	rows.add_child(line)
+	var fields:=["商会","交货港","本港购入","期限","净运费"]
+	if not heading:
+		fields=[board.label(j.firm) if board.acquainted(j.firm) else "未结识",board.Map.data[j.to].name,"%s × %d"%[board.Markets.data.names[j.good],j.qty],
+			"%d 天"%(j.deadline-board.state.day),str(board.reward(j,game._fleet_class))]
+	var ratios:=[1.14,1.33,1.38,0.72,0.94]
+	for i in fields.size():
+		var cell:=HBoxContainer.new()
+		line.add_child(cell)
+		cell.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		cell.size_flags_stretch_ratio=ratios[i]
+		cell.add_theme_constant_override("separation",6)
+		if i==0 and not heading and board.acquainted(j.firm):cell.add_child(CompanyCrests.icon(j.firm))
+		var text:=_ledger_text(cell,str(fields[i]),16,BOOK_SEPIA if heading else InteriorTheme.COL_INK)
+		if heading:_book_tip(text,COMPANY_HINTS["货单"])
+		text.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		if i>=3:text.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+		if heading and i==4:LedgerCues.currency_header(cell)
+	var actions:=HBoxContainer.new()
+	actions.name="ContractActions"
+	actions.custom_minimum_size.x=152
+	line.add_child(actions)
+	if heading:
+		var label:=_label(actions,"承运方式",16,BOOK_SEPIA)
+		label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		return
+	for kind in ["partner","solo"]:
+		var caption:="合作" if kind=="partner" else "独营"
+		var accept:=_menu_button(actions,caption,_company_act.bind(kind,j.id),31)
+		accept.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		accept.accessibility_name="%s　%s　%s　%s"%[fields[0],fields[1],fields[2],caption]
+		accept.tooltip_text="自己垫款进货，卖出得货款和运费。\n这批销售额记对方商号，交齐加 10 友好，可获引荐、商谈合并。" if kind=="partner" else "自己垫款进货，卖出得货款和运费。\n这批销售额记本会，交齐记一条独营航线。"
+		accept.add_theme_color_override("font_color",InteriorTheme.COL_CRIMSON if kind=="solo" else BOOK_SEPIA)
+
+
+func _company_orders(rows:VBoxContainer) -> void:
+	var board:=game.merchant_board
+	var state:=board.state
+	MerchantRealmView.charter_line(self,rows)
+	if not state.jobs.is_empty():_book_heading(rows,"已签货单")
+	for j in state.jobs:
+		var source:int=j.carrier.port if j.has("carrier") else j.origin
+		var route:="%s → %s"%[board.Map.data[source].name,board.Map.data[j.to].name]
+		var freight:="%s %d 箱"%[board.Markets.data.names[j.good],j.qty-j.sold if j.has("carrier") else j.qty]
+		if j.has("carrier"):
+			_company_text(rows,"%s商会　%s　%s"%[board.label(j.firm),route,freight],16,InteriorTheme.COL_INK,j.firm)
+		else:
+			_book_firm(rows,j.firm,"%s商会 · %s　%s"%[board.label(j.firm),"合作" if j.partner else "独营",route],"余 %d 天"%(j.deadline-state.day))
+			_book_line(rows,"交货", "%s　已购 %d　已交 %d　净运费 %d 金"%[freight,j.bought,j.sold,board.reward(j,game._fleet_class)])
+		MerchantRealmView.freight_line(self,rows,j)
+		if not j.has("carrier"):_menu_button(rows,"退回货单",_company_act.bind("cancel",j.id),34)
+	var offers:=board.offers(game)
+	if offers.is_empty():
+		if state.jobs.is_empty():_ledger_text(rows,"本港暂无新单。距下一批还有 %d 天。"%[board.BATCH-int(state.day)%board.BATCH])
+		return
+	if not state.jobs.is_empty():_book_heading(rows,"本港新单")
+	_company_offer(rows)
+	rows.add_child(HSeparator.new())
+	for j in offers:_company_offer(rows,j)
+	rows.add_child(HSeparator.new())
+
 
 func _open_company(tab:="orders",receipt:="") -> void:
 	var board:=game.merchant_board
@@ -2458,12 +3101,12 @@ func _open_company(tab:="orders",receipt:="") -> void:
 	if z<0:return
 	var tavern:=game._at_tavern_counter()
 	if tavern and tab=="orders":tab="people"
-	var body:=_open_ledger(board.Data.data.regions[z].name+" · 商会","CompanyPanel")
+	var body:=_open_ledger(board.Data.data.regions[z].name+" · 商会","CompanyPanel",Vector2(732,0))
 	body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
 	var state:=board.state
 	if not board.active():
-		_ledger_text(body,"登记后开启地区竞争、商会货单和转会，船厂可查看地区船型。每 12 天换一批货单，每 90 天推选地区首席。原公会委托可同时接取。")
-		_button(body,"登记商会 · 不收费用",_company_act.bind("register"),true)
+		_ledger_text(body,"尚未登记商会。")
+		_book_tip(_button(body,"登记商会 · 不收费用",_company_act.bind("register"),true),"登记后各地商会开始经营，可争夺地区份额、承接货单、聘请他会航海士。\n在船厂可查各地船型。货单每 12 天更新，每 90 天推选地区首席。\n公会委托仍可接取。")
 		_ledger_back(body)
 		return
 	var top:=HBoxContainer.new()
@@ -2472,148 +3115,198 @@ func _open_company(tab:="orders",receipt:="") -> void:
 	body.add_child(top)
 	for page_id in ["orders","standings","people","plans","news","nations"]:
 		if tavern and page_id=="orders":continue
-		var btn:=_button(top,{"orders":"货单","standings":"地区份额","people":"转会","plans":"图纸","news":"商报","nations":"各国商会"}[page_id],_open_company.bind(page_id),tab==page_id)
+		var btn:=_menu_button(top,{"orders":"货单","standings":"地区份额","people":"转会","plans":"图纸","news":"商报","nations":"商会排名"}[page_id],_open_company.bind(page_id),33,tab==page_id)
+		_book_tip(btn,COMPANY_HINTS.get(btn.text,""))
 		btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		if tab == page_id:
 			top.set_meta("page", btn.get_index())
-	_button(body, "联合委托 · 海上争端", _open_realm_commissions).name = "MerchantRealmCommissionsTile"
-	_button(body, "海上传闻与行情", MerchantRealmView.show_voyage_events.bind(self)).name = "MerchantVoyageEventsTile"
+	var links:=HBoxContainer.new()
+	body.add_child(links)
+	var commissions:=_menu_button(links,"联合委托 · 海上争端",_open_realm_commissions,32)
+	commissions.name="MerchantRealmCommissionsTile"
+	var events:=_menu_button(links,"海上传闻与行情",MerchantRealmView.show_voyage_events.bind(self),32)
+	events.name="MerchantVoyageEventsTile"
+	if state.has("showdown"):
+		var pact:=_menu_button(links,"战书 · "+board.label(state.showdown.id),_pact_preview.bind(state.showdown.id,"nations",-1),32,true)
+		pact.name="SignedPact"
+	for link in [commissions,events]:
+		link.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		link.add_theme_color_override("font_color",BOOK_SEPIA)
 	_add_east_visit(body,_open_company.bind(tab))
-	var rows:=_journal_rows(body,270)
+	var rows:=_book_rows(body,281 if body.has_node("EastVisitButton") else 307,game._snapshot_port_name(game.current_port_id())+"　"+game.calendar_text())
+	rows.add_theme_constant_override("separation",3 if tab=="orders" else 6)
 	if not receipt.is_empty():
 		_ledger_text(rows,receipt,16,InteriorTheme.COL_CRIMSON).name="CompanyReceipt"
 	if tab in ["plans","people"]:
 		var introduction:String=board.Voyage.Rare.introduction(board)
 		if not introduction.is_empty():
 			_ledger_text(rows,introduction,15).name="ShipyardIntroduction"
-	var firms:=board.entrants(z)
+	var known:=board.intelligence(game)
+	var firms:=board.entrants(z).filter(func(id):return known.firms.has(id))
 	match tab:
-		"nations":
-			rows.add_theme_constant_override("separation",5)
-			_ledger_text(rows,"朱字为本区经营的商会。将光标移到商会名上可查看本港和专长。",15)
-			var lines:={}
-			for firm in board.Data.data.companies:
-				if not lines.has(firm.flag):
-					var line:=HBoxContainer.new()
-					line.name="NationCompanies_"+firm.flag
-					line.add_theme_constant_override("separation",10)
-					rows.add_child(line)
-					var crest:=CompanyCrests.icon(firm.id)
-					crest.tooltip_text=firm.nation
-					line.add_child(crest)
-					_label(line,firm.nation,17).custom_minimum_size.x=108
-					lines[firm.flag]=line
-				var item:=_label(lines[firm.flag],firm.name+"商会",16,InteriorTheme.COL_CRIMSON if firm.id in firms else InteriorTheme.COL_INK)
-				item.custom_minimum_size.x=134
-				item.tooltip_text="%s · %s商会\n本港　%s　　专长　%s"%[firm.nation,firm.name,firm.home,firm.trade]
-				item.mouse_filter=Control.MOUSE_FILTER_PASS
+		"nations":_show_league(rows,z,known)
 		"plans":board.Commissions.draw(self,rows,game,z,tavern)
-		"orders":
-			MerchantRealmView.charter_line(self,rows)
-			for j in state.jobs:
-				if j.has("carrier"):
-					_company_text(rows,"%s商会 · %s → %s　%s %d 箱"%[board.label(j.firm),board.Map.data[j.carrier.port].name,board.Map.data[j.to].name,board.Markets.data.names[j.good],j.qty-j.sold],16,InteriorTheme.COL_INK,j.firm)
-					MerchantRealmView.freight_line(self,rows,j)
-					continue
-				_company_text(rows,"%s · %s　%s → %s　%s %d 箱\n已购 %d　已交 %d　余 %d 天　净运费 %d 金"%[
-					board.label(j.firm),"合作" if j.partner else "独营",board.Map.data[j.origin].name,board.Map.data[j.to].name,
-					board.Markets.data.names[j.good],j.qty,j.bought,j.sold,j.deadline-state.day,board.reward(j,game._fleet_class)],16,InteriorTheme.COL_INK,j.firm)
-				MerchantRealmView.freight_line(self,rows,j)
-				_button(rows,"退单 · 份额归原商会",_company_act.bind("cancel",j.id))
-			var offers:=board.offers(game)
-			if not offers.is_empty():
-				_ledger_text(rows,"签约后在本港买货，运至指定港卖出。货款自理，运费另付。合作给对方份额并积累引荐，独营争取本会份额。")
-			elif state.jobs.is_empty():
-				_ledger_text(rows,"本港暂无新单。距下一批还有 %d 天。"%[board.BATCH-int(state.day)%board.BATCH])
-			for j in offers:
-				_company_text(rows,"%s商会 → %s　%s × %d　限 %d 天　净运费 %d 金"%[board.label(j.firm),board.Map.data[j.to].name,
-					board.Markets.data.names[j.good],j.qty,j.deadline-state.day,board.reward(j,game._fleet_class)],16,InteriorTheme.COL_INK,j.firm)
-				var line:=HBoxContainer.new()
-				rows.add_child(line)
-				for kind in ["partner","solo"]:
-					var accept:=_button(line,"合作承运" if kind=="partner" else "独营竞标",_company_act.bind(kind,j.id))
-					accept.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		"standings":
-			var rank:=board.ranking(z)
-			_company_text(rows,"本季首席 · %s　距改选 %d 天\n份额达 30%% 且领先 3 个百分点当选。无人达标时可留任一季。"%[board.label(state.chairs.get(str(z),"")),board.PERIOD-int(state.day)%board.PERIOD],15,InteriorTheme.COL_INK,state.chairs.get(str(z),""))
-			var world:Dictionary=state.world
-			if z in world.coalition.get("zones",[]):_company_text(rows,board.World.coalition_line(board),16,InteriorTheme.COL_CRIMSON)
-			for war in world.wars.values():
-				if war.zone==z:_ledger_text(rows,board.World.Wars.headline(board,game,war),16,InteriorTheme.COL_CRIMSON)
-			for key in ["rivalry"]:
-				if world[key].get("zone",-1)==z:_company_text(rows,board.World.front(board,key),16,InteriorTheme.COL_CRIMSON)
-			for id in rank.ids:
-				var n:=int(rank.scores[id])
-				var office:Dictionary=world.offices.get(id,{})
-				var tag:=" · 驻点" if office.get("established",false) else " · 试营"
-				var label:=board.label(id)+(tag if office.get("zone",-1)==z else "")
-				_company_text(rows,"%s　%d 单　%.1f%%"%[label,n,100.0*n/maxi(1,rank.total)],17,InteriorTheme.COL_INK,id)
-				if id=="self":continue
-				var ship:Dictionary=board.Ships.entries[board.firms[id].ship]
-				_ledger_text(rows,"%s · %s　%s船厂 · 工业 %d"%[board.firms[id].nation,board.route_info(z,id),board.yard_name(ship),ship.industry])
-			_ledger_text(rows,"合作次数跨区累计，聘到该会资深航海士也可替代合作。独营按近 90 天本区不同航线统计，往返算同一线。图纸取得后不会失效。")
-		"people":
-			_ledger_text(rows,"合作达到引荐次数，或独营达到指定线数且本会居首、份额至少 35%、对方不超过 15%，即可在当地酒馆面谈。")
-			for id in firms:
-				_company_text(rows,"%s商会　合作 %d 次　独营 %d 线"%[board.label(id),state.partners.get(id,0),board._route_count(z,id)],17,InteriorTheme.COL_INK,id)
-				for p in board.people.values():
-					if p.company!=id:continue
-					var status:="需合作 %d 次或压制 %d 线"%[p.backup_referrals,maxi(2,p.proof)]
-					if state.hires.has(p.id):status="已入伙"
-					if state.invitations.has(p.id):
-						status="可在酒馆面谈" if board.hireable(p.id,z) else "航行中，%d 天后回港"%board.away(p.id)
-					_ledger_text(rows,"%s · %s　航 %d 战 %d　%s　%s"%[p.name,p.role,p.navigation,p.combat,"、".join(p.specialties),status])
-					if tavern and board.hireable(p.id,z):
-						_button(rows,"聘请%s · 聘金 %d / 月薪 %d"%[p.name,2*p.wage,p.wage],_company_act.bind("hire",p.id))
+		"orders":_company_orders(rows)
+		"standings":_company_ranking(rows,z)
+		"people":_company_people(rows,z,board.Surrender.district(board,z)+firms,tavern)
 		"news":
-			_button(rows,"翻阅《港口商报》 · 近十二期",_gazette.bind(0,false)).name="GazetteArchive"
-			var sailings:=board.reports(z)
-			var headline:=game.merchant_realm.bulletin(game)
-			if not headline.is_empty(): sailings.push_front(headline)
-			for report in sailings:_company_text(rows,report,16)
-			if state.news.is_empty() and sailings.is_empty():_ledger_text(rows,"暂无交割和人事消息。")
-			for entry in state.news:_company_text(rows,entry)
+			_menu_button(rows,"翻阅《港口商报》",_gazette.bind(0,false),34).name="GazetteArchive"
+			_local_sailings(rows,z,known)
 	_ledger_back(body)
+
+
+# Keep the captain's own orders and any threat in plain sight. Passing
+# merchants are only shown when the chart knows both ends of the route.
+func _local_sailings(rows:VBoxContainer,z:int,known:Dictionary)->void:
+	var board:=game.merchant_board
+	var recent:=board.local_dispatches(known,board.state.news)
+	var alerts:=PackedStringArray()
+	var headline:=game.merchant_realm.bulletin(game)
+	if not headline.is_empty():alerts.append(headline)
+	var vessels:Array[Dictionary]=[]
+	for item:Dictionary in board.sailing_reports(z):
+		if not known.firms.has(item.id) or not board.public_dispatch(known,item.text):continue
+		if not item.has("ship"):
+			alerts.append(item.text)
+			continue
+		var f:Dictionary=item.ship
+		if board.state.day>=f.ready or not board.on_chart(known,f.source) or not board.on_chart(known,f.to):continue
+		vessels.append(item)
+	if not alerts.is_empty():
+		_book_heading(rows,"本区警讯")
+		for alert in alerts:_company_text(rows,alert,16)
+	if not vessels.is_empty():
+		_book_heading(rows,"本区航讯")
+		var widths:=[1.08,1.59,2.09,0.90,0.62]
+		_book_columns(rows,["船队","领队","航向","动向","预计"],widths,true,"",[4])
+		for item:Dictionary in vessels:
+			var f:Dictionary=item.ship
+			var returning:bool=f.paid if f.has("trade") else board.state.day>=f.due
+			var start:int=f.to if returning else f.source
+			var end:int=f.source if returning else f.to
+			var eta:=maxi(0,(f.ready if returning else f.due)-board.state.day)
+			var empty:bool=f.has("trade") and f.freight.units==0
+			var trip:=game._snapshot_port_name(start)+" → "+game._snapshot_port_name(end)
+			var state_text:=("空船返港" if empty else "返港") if returning else ("进货" if empty else "交货")
+			var line:=_book_columns(rows,[board.fleet_label(f).replace("商会","").replace("第"," "),board.registry[f.captain].name,
+					trip,state_text,str(eta)+" 日" if eta else "今日"],widths,false,item.id,[4])
+			_company_columns(line,{2:item.text,3:item.text,4:item.text})
+	if not recent.is_empty():
+		_book_heading(rows,"商会近事")
+		for entry in recent:_company_text(rows,_gazette_sentence(entry))
+	elif vessels.is_empty() and alerts.is_empty():_ledger_text(rows,"暂无本区航讯。")
 
 
 func _open_trade_convoys(receipt := "", draft := {}) -> void:
 	if not game.trade_convoys.can_manage(game):
 		return
-	var body := _open_ledger("贸易分舰队", "TradeConvoyPanel", Vector2(806,0))
-	body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
-	var rows := _ledger_rows(body,340)
+	var body := _open_ledger("贸易分舰队", "TradeConvoyPanel", Vector2(728,0))
 	var panel := preload("res://trade_convoy_view.gd").new()
 	panel.name = "TradeConvoyLedger"
-	rows.add_child(panel)
-	panel.mount(self, game, receipt, draft)
-	_ledger_back(body)
+	panel.mount(self, game, body, receipt, draft)
 
 
-func _trade_convoy_receipt(receipt: String) -> void:
+func _trade_convoy_receipt(receipt: String, draft:Dictionary={}) -> void:
 	if not _autosave():
 		receipt += "\n自动存档失败，请在离开游戏前重新保存。"
-	_open_trade_convoys(receipt)
+	_open_trade_convoys(receipt,draft)
 
 
-func _open_guild_jobs() -> void:
+# The whole entry is one focus target. Child labels never intercept a click.
+func _guild_columns(parent:Control, fields:Array, heading:bool) -> void:
+	var line:=HBoxContainer.new()
+	parent.add_child(line)
+	line.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if not heading:
+		line.offset_left=18
+		line.offset_right=-10
+		LedgerCues.table(parent,line)
+		line.offset_top=4
+		line.offset_bottom=-4
+	else:
+		var margin:=_guild_gutter()
+		margin.custom_minimum_size.x+=8
+		line.add_child(margin)
+	var widths:=[100,0,81,112]
+	for i in fields.size():
+		if heading and i==3:
+			var award:=HBoxContainer.new()
+			award.custom_minimum_size.x=widths[i]
+			line.add_child(award)
+			_label(award,str(fields[i]),16,BOOK_SEPIA)
+			LedgerCues.currency_header(award)
+			continue
+		var cell:=_label(line,str(fields[i]),16,BOOK_SEPIA if heading else InteriorTheme.COL_INK)
+		cell.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		cell.custom_minimum_size.x=widths[i]
+		if i==1:
+			cell.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			cell.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		elif i>=2:cell.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	if heading:line.add_child(_guild_gutter())
+	else:
+		var fit:=func():
+			if is_instance_valid(line):
+				parent.custom_minimum_size.y=maxf(36,line.get_combined_minimum_size().y+10)
+		line.minimum_size_changed.connect(fit)
+		fit.call_deferred()
+
+
+func _guild_gutter() -> Control:
+	var gap:=Control.new()
+	gap.custom_minimum_size.x=6
+	gap.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	return gap
+
+
+func _open_guild_jobs(selected:="") -> void:
 	var body := _guild_sheet("委托斡旋","GuildJobsPanel")
 	var rows := _guild_rows(body,184)
-	var status := game.guild_job_status()
+	rows.add_theme_constant_override("separation",5)
+	var status:=game.guild_job_status()
 	if not status.is_empty():
-		_ledger_text(rows, status, 16)
-	for action: Dictionary in game.actions():
-		if str(action.id).begins_with("guild_job_"):
-			var id := str(action.id)
-			var preview := id.begins_with("guild_job_list_") or id == "guild_job_start"
-			_button(rows, str(action.label), _inspect_guild_job.bind(id) if preview else _act.bind(id))
-	if rows.get_child_count() == 0:
-		_ledger_text(rows, "目前没有可接的委托。")
+		_book_heading(rows,"在办差事")
+		_ledger_text(rows,status,16)
+	var first:Button
+	var offers:=0
+	var notices:Dictionary={}
+	for action:Dictionary in game.actions():
+		var id:=str(action.id)
+		if not id.begins_with("guild_job_"):continue
+		var button:Button
+		if id.begins_with("guild_job_list_"):
+			var info:=game.guild_job_details(id)
+			if info.is_empty():continue
+			# Identical pirate notices share the same terms and the same target.
+			if info.kind=="hunt" and notices.has(info.text):
+				var prior:Button=notices[info.text]
+				var count:=int(prior.get_meta("notices",1))+1
+				prior.set_meta("notices",count)
+				var caption:="海上（相同告示 %d 份）"%count
+				prior.get_child(0).get_child(1).text=caption
+				prior.accessibility_name="讨伐海盗　"+caption+"　"+info.text
+				continue
+			if offers==0:
+				_guild_columns(rows,["差事","先往何处","期限","报酬"],true)
+				rows.add_child(HSeparator.new())
+			offers+=1
+			var cells:=[Opening.GuildJobs.LABELS[info.kind],info.first,"%d 个月"%Opening.GuildJobs.TERM_MONTHS,str(info.reward)]
+			if info.referral:
+				cells[1]+="（洽谈）"
+			button=_menu_button(rows,"",_inspect_guild_job.bind(id),36)
+			button.tooltip_text=info.text+("\n到店谈妥才计时，报酬以当时为准。" if info.referral else "")
+			button.accessibility_name="　".join(cells)+" 金币"
+			_guild_columns(button,cells,false)
+			notices[info.text]=button
+		else:
+			button=_button(rows,str(action.label),_inspect_guild_job.bind(id) if id=="guild_job_start" else _act.bind(id))
+		button.name=id
+		if not first or id==selected:first=button
+	if rows.get_child_count()==0:_ledger_text(rows,"目前没有可接的委托。")
 	_ledger_back(body)
 	_guild_focus(body)
-	for row in rows.get_children():
-		if row is Button and not row.disabled:
-			row.grab_focus()
-			break
+	if first:first.grab_focus()
 
 
 func _open_shop_items(buying: bool) -> void:
@@ -2765,6 +3458,12 @@ func _open_port_popup(title: String, minimum := Vector2(432, 0), node_name := "P
 	var shade := ColorRect.new()
 	shade.name = node_name
 	shade.color = Color(InteriorTheme.COL_INK, 0.20 if md_ui.enabled else 0.42)
+	# A room, its menu and its dialogue occupy separate frames. Cover the entire
+	# composition for a full sheet. Keep contextual prompts and trade quotes live.
+	if md_ui.enabled and is_instance_valid(_interior) and (LedgerCues.is_book(node_name) or
+			node_name in ["PCOptionsPanel","VoyageChartWindow","ShowdownPreview","UnionProposal","UnionConfirm","CourtWarConfirm",
+					"CharterFreightPreview"]):
+		shade.color = Color.BLACK
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2773,7 +3472,7 @@ func _open_port_popup(title: String, minimum := Vector2(432, 0), node_name := "P
 	# Leave both slots in the layout, keeping the room and actors motionless.
 	if md_ui.enabled and is_instance_valid(_interior) and (
 			node_name.begins_with("MDMarket") or node_name.begins_with("MDProvision") or
-			node_name in ["MDFigurehead","MDHullOffer","SailShipInfoPanel","OutfitStock","OutfitQuote","ShopBuyPanel","ShopSellPanel"]):
+			node_name in ["PresidentFarewell","MDFigurehead","MDHullOffer","SailShipInfoPanel","OutfitStock","OutfitQuote","ShopBuyPanel","ShopSellPanel"]):
 		for layer in [md_ui.counter, _interior._fac_dialogue]:
 			if not is_instance_valid(layer): continue
 			var original: Color = layer.modulate
@@ -2789,6 +3488,18 @@ func _open_port_popup(title: String, minimum := Vector2(432, 0), node_name := "P
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var frame := PanelContainer.new()
 	frame.theme = InteriorTheme.build_theme()
+	var hint:=StyleBoxFlat.new()
+	hint.bg_color=Color("#fff0cd")
+	hint.border_color=Color("#8b5324")
+	hint.set_border_width_all(1)
+	hint.set_corner_radius_all(3)
+	hint.content_margin_left=10
+	hint.content_margin_right=10
+	hint.content_margin_top=6
+	hint.content_margin_bottom=6
+	frame.theme.set_stylebox("panel","TooltipPanel",hint)
+	frame.theme.set_color("font_color","TooltipLabel",InteriorTheme.COL_INK)
+	frame.theme.set_font_size("font_size","TooltipLabel",16)
 	_set_button_state_colors(frame.theme)
 	frame.theme_type_variation = "LedgerPanel"
 	if md_ui.enabled: frame.add_theme_stylebox_override("panel",md_ui._paper())
@@ -2810,7 +3521,7 @@ func _close_port_popup() -> void:
 	if _port_popup.name==&"SightingReport":
 		var pad:=get_node_or_null("VoyageGamepad")
 		if pad!=null:pad.release_report_input()
-	var resume_helm := _port_popup.name in [&"PortDockConfirm",&"VoyageChartWindow",&"SightingReport",&"StormWarning",&"StormHit"]
+	var resume_helm := _port_popup.name in [&"PortDockConfirm",&"VoyageChartWindow",&"SightingReport",&"StormWarning",&"StormHit",&"PresidentFarewell"]
 	_retire_page(_port_popup)
 	_port_popup = null
 	_street_equipment = null
@@ -2835,6 +3546,12 @@ func _open_ledger(title: String, node_name: String, maximum := Vector2(600, 0)) 
 	var available := get_viewport_rect().size - Vector2(layout.safe_left + layout.safe_right,
 		layout.safe_top + layout.safe_bottom)
 	var body := _open_port_popup(title, maximum.min(available - Vector2(16, 16)), node_name)
+	if md_ui.enabled and (StringName(node_name) in LedgerCues.COUNTER_FORMS or node_name in ["VoyageFolio","VoyageBookPanel",
+			"TradeConvoyPanel","TownInfoPanel","NationInfoPanel","SailorTransferPanel",
+			"CargoInfoPanel","CargoListPanel","PortSupportPanel","ExpeditionLog","DiscoveriesPanel","CrewRationsPanel",
+			"ArchiveProfiles","CaptainArchive","ConfirmArchive","CargoFormationPanel","LoadSavePanel","MooringPanel","OfficerWagesPanel"]):
+		body.get_parent().add_theme_stylebox_override("panel",md_ui.Parchment.paper())
+		body.get_child(0).add_theme_color_override("font_color",InteriorTheme.COL_CRIMSON)
 	var center := body.get_parent().get_parent() as CenterContainer
 	center.offset_left = layout.safe_left
 	center.offset_right = -layout.safe_right
@@ -2845,8 +3562,8 @@ func _open_ledger(title: String, node_name: String, maximum := Vector2(600, 0)) 
 
 # These logs mix choices with long passages of read-only text. Move
 # horizontally to read past the last option without activating it.
-func _journal_rows(body:VBoxContainer, max_height:int)->VBoxContainer:
-	var rows:=_ledger_rows(body,max_height)
+func _journal_rows(body:VBoxContainer, max_height:int, content:VBoxContainer=null)->VBoxContainer:
+	var rows:=_ledger_rows(body,max_height,content)
 	var scroll:=rows.get_parent() as ScrollContainer
 	scroll.name="JournalScroll"
 	var title:=body.get_child(0) as Label
@@ -2856,6 +3573,15 @@ func _journal_rows(body:VBoxContainer, max_height:int)->VBoxContainer:
 	title.reparent(line,false)
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	var hint:=_label(line,"",15,InteriorTheme.COL_CRIMSON)
+	hint.mouse_filter=Control.MOUSE_FILTER_STOP
+	hint.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+	hint.gui_input.connect(func(e:InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			var left:bool=e.position.x<hint.size.x*.5
+			var step:=-1 if hint.text=="← 上页" or (hint.text=="← 翻页 →" and left) else 1
+			_turn_journal(step,true)
+			hint.accept_event()
+	)
 	hint.name="PageHint"
 	var bar:=scroll.get_v_scroll_bar()
 	var refresh:=func(_position:=0.0):
@@ -2883,18 +3609,29 @@ func _turn_paper_page(step: int) -> bool:
 
 
 func _turn_journal(step:int,force_page:=false)->bool:
-	if not is_instance_valid(_port_popup) or _port_popup.name not in [&"VoyageLogPanel",&"MerchantVoyageEvents",&"CompanyPanel",&"VoyageFolio"]:return false
+	if not is_instance_valid(_port_popup):return false
 	var scroll:=_port_popup.find_child("JournalScroll",true,false) as ScrollContainer
 	if not is_instance_valid(scroll):return false
 	var bar:=scroll.get_v_scroll_bar()
 	if bar.page>=bar.max_value:return false
 	var focused:=get_viewport().gui_get_focus_owner()
+	if _port_popup.name==&"VoyageFolio" and scroll.get_child(0).name==&"FolioPorts":
+		if force_page or (is_instance_valid(focused) and scroll.is_ancestor_of(focused)):
+			if LedgerCues.page_choices(scroll.get_child(0),step,focused):return true
+	if _port_popup.name==&"TradeConvoyPanel":
+		var index:=scroll.get_child(0)
+		if index.has_method("page_fleets") and index.page_fleets(step,focused):return true
 	# The top row still uses left/right for tab selection.
-	if not force_page and is_instance_valid(focused) and focused.get_parent() is HBoxContainer:
-		if _port_popup.name==&"CompanyPanel" or focused.get_parent().name==&"ReadingTabs":return false
+	if not force_page and is_instance_valid(focused) and (focused.get_parent() is HBoxContainer or focused.get_parent().name==&"ReadingTabs"):
+		var group:=focused.get_parent()
+		if _port_popup.name==&"CompanyPanel" or group.name==&"ReadingTabs":return false
+		for other in group.get_children():
+			if other!=focused and other is BaseButton and not other.disabled and other.is_visible_in_tree() and other.focus_mode!=Control.FOCUS_NONE:
+				return false
 	# ScrollContainer moves its child at layout time. Predict motion before
 	# that frame, so a hidden offer cannot retain the confirm action.
 	var dest:=clampi(scroll.scroll_vertical+step*maxi(60,int(bar.page)-42),0,int(bar.max_value-bar.page))
+	dest=LedgerCues.turn(scroll,dest,step)
 	if is_instance_valid(focused) and scroll.is_ancestor_of(focused):
 		var next:=focused.get_global_rect()
 		next.position.y-=dest-scroll.scroll_vertical
@@ -2905,14 +3642,14 @@ func _turn_journal(step:int,force_page:=false)->bool:
 	return true
 
 
-func _ledger_rows(body: VBoxContainer, max_height := 310) -> VBoxContainer:
+func _ledger_rows(body: VBoxContainer, max_height := 310, content: VBoxContainer = null) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	scroll.follow_focus = true
 	scroll.custom_minimum_size.y = clampf(get_viewport_rect().size.y - 196.0, 120, max_height)
 	body.add_child(scroll)
-	var rows := VBoxContainer.new()
+	var rows := content if content != null else VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 8)
 	scroll.add_child(rows)
@@ -2937,6 +3674,14 @@ func _ledger_back(body: VBoxContainer, back := Callable()) -> void:
 	_menu_button(body, "返回", back if back.is_valid() else _close_port_popup, 44).grab_focus()
 
 
+const KeyLayout=preload("res://voyage_layout.gd")
+
+func _refresh_input_hints()->void:
+	if is_instance_valid(_command_menu_button):
+		_command_menu_button.tooltip_text="菜单 [%s / %s / %s] · 系统 [%s / %s]"%[KeyLayout.hint(self,"back"),KeyLayout.hint(self,"menu"),KeyLayout.hint(self,"orders"),KeyLayout.hint(self,"system"),KeyLayout.hint(self,"start",true)]
+	if is_instance_valid(_sea_chart_button):
+		_sea_chart_button.tooltip_text="操舵 [%s %s %s %s] · 点港口靠泊 · %s / %s 上岸"%[KeyLayout.hint(self,"up"),KeyLayout.hint(self,"down"),KeyLayout.hint(self,"left"),KeyLayout.hint(self,"right"),KeyLayout.hint(self,"space"),KeyLayout.hint(self,"ok")]
+
 func _mount_command_triggers() -> void:
 	if game.has_reached_ending() or story_preview_active or (is_instance_valid(port_ui) and port_ui.is_cutscene_active()):
 		return
@@ -2956,7 +3701,7 @@ func _mount_command_triggers() -> void:
 	_command_menu_button = _menu_button(group, "菜单", _open_command_overlay, 34)
 	_command_menu_button.name = "CommandMenuButton"
 	_command_menu_button.focus_mode = Control.FOCUS_NONE
-	_command_menu_button.tooltip_text = "菜单 [Esc / Tab / B] · 系统 [F1 / Start]"
+	_refresh_input_hints()
 	_command_menu_button.icon = PortTheme.get_tex("wax_seal_crimson")
 	_command_menu_button.expand_icon = true
 	_command_menu_button.add_theme_constant_override("icon_max_width", 14)
@@ -3066,7 +3811,7 @@ func _open_command_overlay(system_menu := false, from_menu := false) -> bool:
 	body.add_child(_command_grid)
 	if not system_menu:
 		if not game.is_at_sea():
-			_add_command_tile("CommandTownInfoTile", "港口情报 [I]", _open_town_info, "icon_pier")
+			_add_command_tile("CommandTownInfoTile", "港口情报 [%s]"%KeyLayout.hint(self,"info",true), _open_town_info, "icon_pier")
 		else:
 			_add_command_tile("CommandSeaTile", "海务指令", _open_sea_commands.bind("lookout"), "icon_chart")
 		_add_command_tile("CommandFleetTile", "船队概览", _show_facility_fleet, "icon_fleet")
@@ -3105,6 +3850,14 @@ func _return_to_command_menu(system_menu := false) -> void:
 
 const PcOptions=preload("res://pc_options.gd")
 
+func _open_content_editor() -> void:
+	if get_node_or_null("ContentEditor")!=null:return
+	if page!="title" and (page!="play" or game==null or is_instance_valid(_epilogue) or game.voyage_lost):return
+	var book=preload("res://content_editor.gd").new()
+	book.name="ContentEditor"
+	book.host=self
+	add_child(book)
+
 func _pc_options()->void:
 	PcOptions.show_options(self)
 
@@ -3113,25 +3866,40 @@ func _archives()->void:
 
 
 func _open_load_menu() -> void:
-	var body := _open_ledger("存读航程", "LoadSavePanel", Vector2(430, 0))
+	var body := _open_ledger("存读航程　·　本船长", "LoadSavePanel", Vector2(430, 0))
 	var manual := _menu_button(body, "读取即时存档", _load_from_gameplay.bind("manual"), 44, true)
 	manual.name = "LoadManualSave"
-	manual.disabled = slots.candidates("manual").is_empty()
+	manual.disabled = not _has_captain_record("manual")
 	var automatic := _menu_button(body, "继续自动存档", _load_from_gameplay.bind("auto"), 44)
 	automatic.name = "LoadAutomaticSave"
-	automatic.disabled = slots.candidates("auto").is_empty()
-	_menu_button(body,"本船长手记　·　存入或读取",preload("res://captain_archive.gd").browse.bind(self,game.captain_id),42)
+	automatic.disabled = not _has_captain_record("auto")
+	var journals := _menu_button(body,"本船长手记　·　存入或读取",preload("res://captain_archive.gd").browse.bind(self,game.captain_id),42)
 	_menu_button(body,"全部船长档案",_archives,42)
 	_ledger_back(body, _return_to_command_menu.bind(true))
 	if not manual.disabled:
 		manual.grab_focus()
 	elif not automatic.disabled:
 		automatic.grab_focus()
+	else:
+		journals.grab_focus()
+
+
+func _captain_matches(saved: Dictionary, id: String) -> bool:
+	var author: Variant = saved.get("captain_id", "joao")
+	return author is String and author == id
+
+
+func _has_captain_record(key: String) -> bool:
+	var id: String = game.captain_id
+	for slot in [id + "-" + key, key]:
+		for record in slots.candidates(slot):
+			if _captain_matches(record.game, id): return true
+	return false
 
 
 func _load_from_gameplay(slot: String) -> void:
 	_close_port_popup()
-	_load_slot(slot)
+	_load_captain_record(slot)
 
 
 func _add_command_tile(node_name: String, caption: String, action: Callable,
@@ -3262,6 +4030,10 @@ func _cancel_facility() -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.keycode==KEY_F4 and event.pressed and not event.echo and not (event.alt_pressed or event.ctrl_pressed or event.meta_pressed) and page in ["title","play"] and not is_instance_valid(_port_popup) and not get_viewport().has_meta(&"naval_playback") and not is_instance_valid(_east_page) and not is_instance_valid(_east_visit_layer) and not is_instance_valid(_inn_sleep_layer):
+		get_viewport().set_input_as_handled()
+		_open_content_editor()
+		return
 	if get_viewport().has_meta(&"naval_playback"): return
 	if is_instance_valid(_east_page) and _east_page.is_inside_tree():return
 	if is_instance_valid(_port_popup) and _port_popup.name==&"SightingReport" and event is InputEventKey:
@@ -3284,6 +4056,18 @@ func _input(event: InputEvent) -> void:
 		return
 	var handled := false
 	if event is InputEventKey and event.pressed and is_instance_valid(_port_popup):
+		if _port_popup.name==&"CommandOverlay" and _port_popup.has_meta("record_cross") and not (event.alt_pressed or event.ctrl_pressed or event.meta_pressed or event.shift_pressed):
+			var code:Key=event.keycode if event.keycode!=KEY_NONE else event.physical_keycode
+			if code==KEY_C:
+				var focus:=get_viewport().gui_get_focus_owner()
+				if focus is Button and not focus.disabled and focus.is_visible_in_tree() and focus.get_parent().name==&"DirectionCross" and _port_popup.is_ancestor_of(focus):
+					get_viewport().set_input_as_handled()
+					if not event.echo: focus.pressed.emit()
+					return
+			elif code==KEY_B or (code==KEY_V and _port_popup.get_meta("record_cross") and is_instance_valid(sea)):
+				get_viewport().set_input_as_handled()
+				if not event.echo:_cancel_gameplay_modal()
+				return
 		if _port_popup.name==&"VoyageChartWindow" and event.keycode in [KEY_PAGEDOWN,KEY_PAGEUP,KEY_HOME]:
 			var atlas=_port_popup.find_child("ChartAtlas",true,false)
 			if atlas!=null:
@@ -3303,6 +4087,13 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if is_instance_valid(_port_popup) and _port_popup.name==&"SailShipInfoPanel" and event is InputEventKey:
+		if event.pressed and not event.is_echo() and not (event.alt_pressed or event.ctrl_pressed or event.meta_pressed) \
+				and (event.keycode==KEY_F or (event.keycode==KEY_NONE and event.physical_keycode==KEY_F)):
+			var flag_button:=_port_popup.find_child("SetFlagship",true,false) as Button
+			if is_instance_valid(flag_button) and flag_button.is_visible_in_tree() and not flag_button.disabled:
+				flag_button.pressed.emit()
+				get_viewport().set_input_as_handled()
+				return
 		var page_step:=int(event.is_action_pressed("ui_right",true))-int(event.is_action_pressed("ui_left",true))
 		if page_step!=0 and _fleet_page(page_step):
 			get_viewport().set_input_as_handled()
@@ -3316,7 +4107,14 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-		handled = _cancel_gameplay_modal(true) or (page == "play" and _cancel_facility())
+		# The classic counter can be visible even when the host's facility
+		# view is in story mode. Let the same Back action as the pad dismiss
+		# that layer before asking for a generic exit to the street.
+		handled = _cancel_gameplay_modal(true)
+		if not handled and page=="play":
+			if md_ui.enabled and md_ui.menu_open:
+				handled=md_ui.back_at_counter()
+			if not handled:handled=_cancel_facility()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
 		if key in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] and md_ui.enabled and not _has_gameplay_modal() and is_instance_valid(_log_next):
@@ -3326,20 +4124,39 @@ func _input(event: InputEvent) -> void:
 			_skip_ending_scene()
 			handled=true
 		elif key == KEY_ESCAPE:
-			handled = _cancel_gameplay_modal() or _open_command_overlay()
+			# A counter owns Back before the town menu. Opening a command
+			# overlay on top leaves keyboard users cycling between two menus.
+			handled = _cancel_gameplay_modal()
+			if not handled and page == "play" and md_ui.enabled and md_ui.menu_open:
+				handled = md_ui.back_at_counter()
+			if not handled:
+				handled = _open_command_overlay()
 		elif page == "play" and _commands_available():
 			match key:
 				KEY_TAB, KEY_B:
 					handled = _open_command_overlay()
+				KEY_F5, KEY_F6:
+					if not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed or event.shift_pressed):
+						handled = true
+						get_viewport().set_input_as_handled()
+						if key == KEY_F5:
+							_save_manual()
+						else:
+							_load_captain_quick_save()
+						return
 				KEY_F1, KEY_PAUSE:
 					handled = _open_command_overlay(true)
 				KEY_I:
-					if _sail_info_available():
+					if _sail_info_available() or (is_instance_valid(sea) and sea.is_visible_in_tree() and game.is_at_sea()):
 						_open_sail_ship_info()
 						handled = true
 					elif game.location_kind() in ["street", "square", "foreign_street"]:
 						_open_town_info()
 						handled = true
+				KEY_V:
+					if not (event.alt_pressed or event.ctrl_pressed or event.meta_pressed or event.shift_pressed) and is_instance_valid(sea) and sea.is_visible_in_tree():
+						music.menu_chime("ui_cursor")
+						handled = md_ui.commands(false,"",true)
 				KEY_C:
 					if is_instance_valid(sea) and sea.is_visible_in_tree():
 						_open_sea_commands("lookout")
@@ -3348,6 +4165,16 @@ func _input(event: InputEvent) -> void:
 		handled = _open_command_overlay(true)
 	if handled:
 		get_viewport().set_input_as_handled()
+
+
+func _sheet_items(body:VBoxContainer,cap:=306)->VBoxContainer:
+	var items:=_journal_rows(body,cap)
+	items.add_theme_constant_override("separation",6)
+	LedgerCues.fit_rows(items,42)
+	var align:=LedgerCues.align_tail.bind(items)
+	items.resized.connect(align,CONNECT_DEFERRED)
+	items.get_parent().resized.connect(align,CONNECT_DEFERRED)
+	return items
 
 
 func _open_town_info() -> void:
@@ -3360,8 +4187,9 @@ func _open_town_info() -> void:
 	if not state.is_empty():
 		_ledger_text(body, "商业 %d　工业 %d　物价指数 %d%%" % [state.commerce, state.industry,
 			game.market_rates.average_percent(port)], 16).name = "TownEconomy"
-	var rows := _ledger_rows(body)
-	_ledger_text(rows, "当地设施　·　现时 %s" % Opening.Seville.clock_text(game.seville_tick), 16, InteriorTheme.COL_SEPIA)
+	var rows := _sheet_items(body,290)
+	var widths:=[1.05,2.7,1.05]
+	_book_columns(rows,["设施","开放时间","现时 "+Opening.Seville.clock_text(game.seville_tick)],widths,true,"",[2])
 	var facilities := game.facility_steps().keys()
 	facilities.sort()
 	if game.location == "regional_pier":
@@ -3370,8 +4198,11 @@ func _open_town_info() -> void:
 		if Opening.Harbors.exterior_only(port, slot):
 			continue
 		var open := game.location == "regional_pier" or game._facility_open_at(slot, game.seville_tick)
-		_ledger_text(rows, "%s　%s　·　%s" % [game.facility_name(slot), _facility_hours(slot),
-			"营业中" if open else "关闭"]).name = "TownFacility%d" % slot
+		var line:=_book_columns(rows,[game.facility_name(slot),_facility_hours(slot),"开放" if open else "关闭"],widths,false,"",[2])
+		line.name="TownFacility%d"%slot
+		if not open:line.get_child(2).get_child(-1).add_theme_color_override("font_color",InteriorTheme.COL_CRIMSON)
+
+
 	_ledger_back(body)
 
 
@@ -3402,20 +4233,30 @@ func _open_voyage_book() -> void:
 
 func _open_expedition_log() -> void:
 	var body := _open_ledger("村落见闻", "ExpeditionLog", Vector2(520, 0))
-	var rows := _ledger_rows(body)
-	for site: Dictionary in game.discoveries.Expedition.villages:
-		var id := int(site.id)
-		var status := "已记录" if game.discoveries.finding_known(id) else ("已望见" if game.discoveries.has_sighted(id) else "待探访")
-		if game.discoveries.site_locked(site):
-			status = "待开放应天航线"
-		_ledger_text(rows, "%s　·　%s" % [site.name, status], 17, InteriorTheme.COL_CRIMSON)
-		_ledger_text(rows, game.SeaObservation.bearing(Vector2(site.x, site.y), 1))
+	var rows := _sheet_items(body)
+	var widths:=[1.17,1.15,1.03]
+	var diary:=game.discoveries
+	for site:Dictionary in diary.village_records():
+		var id:=int(site.id)
+		if diary.site_locked(site) or not (diary.has_sighted(id) or diary.finding_known(id)):continue
+		if rows.get_child_count()==0:_book_columns(rows,["村落","方位","见闻"],widths,true,"",[2])
+		var found:=diary.finding_known(id)
+		var status:="已望见"
+		if found:status="已报告" if diary.report_known(id) else "待报告"
+		var entry:=_book_columns(rows,[site.name,game.SeaObservation.bearing(Vector2(site.x,site.y),1),status],widths,false,"",[2])
+		var cell:Label=entry.get_child(2).get_child(-1)
+		if found:
+			cell.add_theme_color_override("font_color",BOOK_SEPIA if diary.report_known(id) else InteriorTheme.COL_CRIMSON)
+			_book_tip(cell,site.finding)
+	if rows.get_child_count()==0:_ledger_text(rows,"尚未望见村落。",16,BOOK_SEPIA)
+
+
 	_ledger_back(body, _open_voyage_book)
 
 
 func _open_discovery_list() -> void:
 	var body := _open_ledger("发现物", "DiscoveriesPanel")
-	var rows := _ledger_rows(body)
+	var rows := _sheet_items(body)
 	var ledger := game.discoveries.export_state()
 	for id: int in ledger.findings:
 		var site: Dictionary = game.discoveries.village_data(id)
@@ -3434,7 +4275,7 @@ func _add_east_visit(body: Control, return_to: Callable) -> void:
 	if story_preview_active:return
 	var visit := EastVisits.entry(game)
 	if visit.is_empty():return
-	var button := _button(body,"交会 · "+str(visit.title),_open_east_visit.bind(str(visit.id),return_to))
+	var button := _menu_button(body,"交会 · "+str(visit.title),_open_east_visit.bind(str(visit.id),return_to),32)
 	button.name="EastVisitButton"
 	button.tooltip_text=visit.hint
 
@@ -3450,6 +4291,7 @@ func _open_east_visit(id: String, return_to: Callable) -> void:
 	_east_visit_layer.layer=50
 	add_child(_east_visit_layer)
 	var panel := EastVisitStage.new()
+	panel.hd_sea.flotilla.bind_game(game)
 	panel.setup(visit)
 	panel.finished.connect(_finish_east_visit.bind(id),CONNECT_ONE_SHOT)
 	_east_visit_layer.add_child(panel)
@@ -3473,8 +4315,330 @@ func _close_east_visit() -> void:
 	_east_visit_return=Callable()
 
 
+# Shared typesetting for the ship's log and the guild. A line's value wraps
+# independently of its caption, including long port and character names.
+const BOOK_SEPIA := Color("#754523")
+
+
+func _book_heading(parent:Control, title:String, aside:="", tip:="") -> void:
+	var row:=HBoxContainer.new()
+	parent.add_child(row)
+	row.add_theme_constant_override("separation",10)
+	_label(row,title,16,InteriorTheme.COL_CRIMSON)
+	var rule:=HSeparator.new()
+	rule.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.add_child(rule)
+	if not aside.is_empty():_book_tip(_label(row,aside,15,BOOK_SEPIA),tip)
+
+
+func _book_line(parent:Control, key:String, value:String, tint:=InteriorTheme.COL_INK) -> Label:
+	var row:=HBoxContainer.new()
+	parent.add_child(row)
+	row.add_theme_constant_override("separation",12)
+	var caption:=_label(row,key,16,BOOK_SEPIA)
+	caption.custom_minimum_size.x=72
+	caption.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+	return _ledger_text(row,value,16,tint)
+
+
+func _book_rows(body:VBoxContainer,height:int,context:String,minimum:=172.0,content:VBoxContainer=null) -> VBoxContainer:
+	body.add_theme_constant_override("separation",6)
+	var rows:=_journal_rows(body,height,content)
+	rows.add_theme_constant_override("separation",7)
+	var mast:=body.get_child(0)
+	mast.get_child(0).add_theme_color_override("font_color",InteriorTheme.COL_CRIMSON)
+	var place:=_label(mast,context,16,BOOK_SEPIA)
+	place.name="VoyageStoryProgress"
+	mast.move_child(place,1)
+	var badge:=TextureRect.new()
+	badge.texture=preload("res://port_ui/assets/ui/icon_logbook.png") if _port_popup.name==&"VoyageLogPanel" else preload("res://port_ui/assets/ui/icon_guild.png")
+	if _port_popup.name==&"VoyageFolio":badge.texture=preload("res://port_ui/assets/ui/icon_chart.png")
+	if _port_popup.name==&"TradeConvoyPanel":badge.texture=preload("res://port_ui/assets/ui/icon_ship.png")
+	badge.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	badge.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	badge.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	badge.custom_minimum_size=Vector2(24,24)
+	mast.add_child(badge)
+	mast.move_child(badge,0)
+	mast.add_theme_constant_override("separation",9)
+	var scroll:=rows.get_parent() as ScrollContainer
+	var maximum:=scroll.custom_minimum_size.y
+	var resize:=func():
+		if is_instance_valid(rows) and is_instance_valid(scroll):
+			var fit:=rows.get_combined_minimum_size().y+6
+			if fit>maximum:fit=LedgerCues.whole_rows(rows,maximum)
+			scroll.custom_minimum_size.y=clampf(fit,minf(minimum,maximum),maximum)
+	rows.minimum_size_changed.connect(resize)
+	if _port_popup.name in [&"CompanyDetail",&"CompanyPanel",&"VoyageLogPanel",&"VoyageFolio",&"TradeConvoyPanel"]:
+		var align:=LedgerCues.align_tail.bind(rows)
+		rows.resized.connect(align,CONNECT_DEFERRED)
+		scroll.resized.connect(align,CONNECT_DEFERRED)
+	resize.call_deferred()
+	return rows
+
+
+func _journal_story(rows:VBoxContainer,full:bool) -> void:
+	if game.captain_id in Opening.East.IDS:
+		var entry:=game.east.journal_entry(game)
+		if not entry.is_empty():
+			_book_heading(rows,entry.title)
+			_book_line(rows,"目的地",entry.place).name="ChapterDestination"
+			_book_line(rows,"下一步",entry.objective).name="ChapterAction"
+			if not full:return
+			if not entry.why.is_empty():_book_line(rows,"前情",entry.why,BOOK_SEPIA)
+			if not entry.visit.is_empty() or not entry.notes.is_empty():
+				_book_heading(rows,"沿途见闻","可选")
+				if not entry.visit.is_empty():
+					_book_tip(_book_line(rows,"访友",entry.visit),"到港后从「交会」进入。")
+				for key:String in entry.notes:_book_line(rows,key,entry.notes[key])
+			return
+	if game.captain_id not in Opening.East.IDS:
+		var lead:=JournalLead.current(game)
+		if not lead.is_empty():
+			_book_heading(rows,"主线")
+			_book_line(rows,"记事" if game.has_reached_ending() else "下一步",lead).name="ChapterAction"
+			if full and (not game._story_quiet() or (game.captain_id=="joao" and game.location in Opening.INTRO)):
+				var context:=InteriorTheme.clean_dialogue_text(game.narrative_text().strip_edges())
+				if not context.is_empty():_book_line(rows,"前情",context,BOOK_SEPIA)
+			return
+	var raw:=game.narrative_text().strip_edges()
+	if game.captain_id not in Opening.East.IDS and game._story_quiet() and (raw.begins_with(game.calendar_text()+"　") or raw.ends_with("正在航行。") or (not raw.is_empty() and raw==game._guild_room_dialogue())):
+		raw=""
+	var story:=InteriorTheme.clean_dialogue_text(raw)
+	if story.is_empty() and not full:return
+	_book_heading(rows,"主线")
+	if story.is_empty():
+		_ledger_text(rows,"尚无新的主线消息。",16,BOOK_SEPIA)
+	elif story.contains("\n") and (full or story.length()<=60):
+		for line in story.split("\n",false):
+			var speaker:=line.get_slice("　",0)
+			if speaker.length()<=4 and line.contains("　"):_book_line(rows,speaker,line.substr(speaker.length()+1))
+			else:_ledger_text(rows,line,16)
+	elif full or story.length()<=60:
+		_book_line(rows,"近况",story)
+	else:
+		# Do not spill an entire conversation into the overview.
+		var preview:=story.get_slice("\n",0)
+		_book_tip(_book_line(rows,"近况",preview.left(44)+("…" if preview.length()>44 else "")),"在「主线」查看下文。")
+
+
+func _journal_papers(rows:VBoxContainer,full:bool) -> void:
+	# Keep time-sensitive route instructions visible at sea. Longer records
+	# stay available on the encounters page.
+	if game.captain_id!="urano":return
+	var deed:=game.isthmus.note(game)
+	var writ:=game.east.writ_log(game.captain_id)
+	if not deed.is_empty():
+		if not full and game.isthmus.hired():
+			deed="到巴拿马出港所还船，凭契过山取回原船。寄船明细见「交会」。"
+		_book_line(rows,"寄船契" if game.isthmus.hired() else "可选航路",deed.trim_prefix("寄船契　").trim_prefix("可选航路：")).name="IsthmusDeed"
+	if not writ.is_empty():
+		if full:
+			_book_heading(rows,"浦野家追牒")
+			_ledger_text(rows,writ.trim_prefix("浦野家追牒　"),16).name="LocalWrit"
+		else:_book_line(rows,"追牒",writ.get_slice("\n",0).trim_prefix("浦野家追牒　")+"　详见「交会」").name="LocalWrit"
+
+
+func _journal_meetings(rows:VBoxContainer) -> void:
+	var board:=game.merchant_board
+	if board.active():_add_east_visit(rows,_open_voyage_log.bind(2))
+	if game.captain_id in Opening.East.IDS:
+		_journal_papers(rows,true)
+		var memories:=game.east.memories(game,false)
+		var notes:=game.east.bonds.notes(game.captain_id)
+		if not memories.is_empty() or not notes.is_empty():
+			_book_heading(rows,"航途手记")
+			for note in memories:_ledger_text(rows,note,16)
+			for note in notes:_ledger_text(rows,note,16)
+	if board.active():
+		var visits:=EastVisits.history(game)
+		if not visits.is_empty():_book_heading(rows,"故人往来")
+		for visit in visits:_book_line(rows,visit.title,visit.result)
+	if rows.get_child_count()==0:_ledger_text(rows,"尚无交会手记。",16,BOOK_SEPIA)
+
+
+func _journal_contracts(rows:VBoxContainer,full:bool) -> void:
+	var board:=game.merchant_board
+	var realm:=game.merchant_realm
+	var dispute:Dictionary=realm.state.contract
+	var job:=game.guild_job_status()
+	var court:=Opening.Letters.journal(game)
+	var jobs:Array=board.state.jobs.duplicate()
+	jobs.sort_custom(func(a,b):return a.deadline<b.deadline)
+	var target:Dictionary=board.Rival.view(board,board.intelligence(game),"pursuit") if board.state.get("challenge",{}).has("pursuit") else {}
+	var record:Dictionary={}
+	if full and target.is_empty() and board.state.get("challenge",{}).has("victory"):
+		record=board.Rival.view(board,board.intelligence(game),"victory")
+		if not record.is_empty():
+			var elapsed:=int(record.day)-int(record.since)
+			var result:="夺得%s首席　·　胜过%s商会　　用时 %d 天"%[board.World.region(board,record.zone),board.label(record.id),elapsed]
+			_book_line(rows,"上次夺席",result,InteriorTheme.COL_CRIMSON).name="VoyageSeatWon"
+	if not target.is_empty():
+		var race:=board.Rival.race(board,int(target.zone))
+		var line:="%s首席　·　%s商会　余 %d 天"%[board.World.region(board,target.zone),board.label(target.id),race.days]
+		var focus:=_book_line(rows,"夺席目标",line,InteriorTheme.COL_CRIMSON)
+		focus.name="VoyageRival"
+		var forecast:=board.Rival.guidance(board,game,target.zone)
+		_book_tip(focus,forecast+"\n商会排名中可查看详情或取消跟踪。")
+		if full:
+			_book_line(rows,"当前份额","本会 %.1f%%　对手最高 %.1f%%　需占 %d%% 并领先 %d 个百分点"%[race.own,race.other,race.share,race.lead])
+			_book_tip(_book_line(rows,"下月估算",forecast),"假定各家不再售货，按已入账的销售和旧账衰减推算。")
+	var any_work:bool=not jobs.is_empty() or not board.state.expeditions.is_empty() or not dispute.is_empty() or not job.is_empty() or not court.is_empty()
+	if any_work:
+		if not full or not job.is_empty() or not dispute.is_empty() or not court.is_empty():
+			_book_heading(rows,"在办委托")
+	else:
+		if not full:return
+		if not target.is_empty() or not record.is_empty():return
+		_book_line(rows,"委托","暂无在办差事。",BOOK_SEPIA).name="VoyageGuildJob"
+		return
+	if not job.is_empty():_book_line(rows,"公会委托",job).name="VoyageGuildJob"
+	if not court.is_empty():_ledger_text(rows,court,16).name="VoyageCourtOrder"
+	if not dispute.is_empty():
+		var front:=realm.terms(dispute.id)
+		_book_line(rows,"联合委托","%s　余 %d 天"%[front.name,int(dispute.deadline)-game._bank_elapsed_days])
+		if full:
+			_ledger_text(rows,MerchantRealmView.commission_parties(game,front),16)
+			if dispute.has("station"):_book_line(rows,"接应港",Opening.MerchantRealm.port_name(dispute.station))
+			MerchantRealmView.current_assignment(self,rows,dispute)
+	if not full:
+		if not jobs.is_empty():
+			var j:Dictionary=jobs[0]
+			var lead:="共 %d 单　最早到期　"%jobs.size() if jobs.size()>1 else ""
+			var due:="余 %d 天"%(j.deadline-board.state.day)
+			if j.has("carrier"):due="封锁中，交期顺延" if game.realm_port_blocked(j.to) else "代运还需 %d 天"%(j.carrier.due-board.state.day)
+			_book_line(rows,"商会货单",lead+"%s → %s　%s %d 箱　%s"%[board.Map.data[j.origin].name,board.Map.data[j.to].name,board.Markets.data.names[j.good],j.qty-j.sold,due]).name="VoyageMerchantJob"
+		if not board.state.expeditions.is_empty():_book_line(rows,"船图差事","在办 %d 件"%board.state.expeditions.size())
+		return
+	if not jobs.is_empty():_book_heading(rows,"商会货单","按到期先后" if jobs.size()>1 else "")
+	for order in jobs:
+		var term:="代运中" if order.has("carrier") else "余 %d 天"%(order.deadline-board.state.day)
+		_book_firm(rows,order.firm,"%s商会　%s → %s"%[board.label(order.firm),board.Map.data[order.origin].name,board.Map.data[order.to].name],term).name="VoyageMerchantJob"
+		var goods:="%s %d 箱"%[board.Markets.data.names[order.good],order.qty]
+		if order.bought>0:goods+="　已购 %d 箱"%order.bought
+		if order.sold>0:goods+="　已交 %d 箱，余 %d 箱"%[order.sold,order.qty-order.sold]
+		_book_line(rows,"货物",goods)
+		if order.has("carrier"):MerchantRealmView.freight_line(self,rows,order)
+	if not board.state.expeditions.is_empty():_book_heading(rows,"船图差事")
+	for firm in board.state.expeditions:
+		var stage:int=board.state.expeditions[firm]
+		_company_text(rows,"%s　%s"%[board.label(firm),board.Commissions.text(board.Commissions.RUNS[firm][stage])],16,InteriorTheme.COL_INK,firm)
+
+
+# Give news its own page. Put player orders and correspondence on the
+# overview as well, without duplicating a complete newspaper in the log.
+func _journal_news(rows:VBoxContainer,full:bool) -> void:
+	var board:=game.merchant_board
+	var letter:=MerchantRealmView.letter_hint(game)
+	if board.active() and (full or not letter.is_empty()):
+		var caption:="海上传闻与行情" if letter.is_empty() else letter
+		var reports:=_menu_button(rows,caption,MerchantRealmView.show_voyage_events.bind(self,"",true),31)
+		reports.name="VoyageEventsTile"
+		reports.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		reports.add_theme_color_override("font_color",BOOK_SEPIA)
+	if not full:
+		MerchantRealmView.voyage_status(self,rows)
+		return
+	var issues:Array=board.state.world.get("issues",[])
+	if issues.is_empty():
+		var recent:=board.local_dispatches(board.intelligence(game),board.state.news)
+		if not recent.is_empty():
+			_book_heading(rows,"港口近讯")
+			for item in recent.slice(0,3):_company_text(rows,_gazette_sentence(str(item)),16)
+		else:_ledger_text(rows,"本月商报尚未送到。",16,BOOK_SEPIA)
+		return
+	var latest:Dictionary=issues[0]
+	var month:=int(latest.month)
+	var open:=_menu_button(rows,"翻阅《港口商报》　%d 年 %d 月号"%[month/12,month%12+1],_gazette.bind(0,false,true),32)
+	open.name="LogGazette"
+	_book_tip(open,"共存 %d 期，可翻阅往期商报。"%issues.size())
+	var summary:=PackedStringArray()
+	# Preserve the entire warning and its countdown. Give each subsequent
+	# topic one headline. Keep the complete dispatches and rankings in print.
+	for article in _gazette_articles(board,latest,true):
+		var title:=str(article.title)
+		var lead:=str(article.text).get_slice("\n",0)
+		if title in ["前情回顾","商会实力榜","远征舰队"]:continue
+		if title.contains("战况") and title.contains("　"):
+			lead=title.get_slice("　",1)
+			title=title.get_slice("　",0)
+		elif title=="各国动向":
+			lead=lead.get_slice("。",0)+"。"
+		if lead.is_empty() or lead in summary:continue
+		summary.append(lead)
+		if summary.size()==1:_book_heading(rows,"本期要闻")
+		var line:=HBoxContainer.new()
+		rows.add_child(line)
+		line.add_theme_constant_override("separation",12)
+		var rubric:=_label(line,title,16,InteriorTheme.COL_CRIMSON if title=="商战预警" else BOOK_SEPIA)
+		rubric.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+		rubric.custom_minimum_size.x=86
+		rubric.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		rubric.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+		_company_text(line,lead,16)
+		if summary.size()>=4:break
+
+
+func _journal_fleets(rows:VBoxContainer)->void:
+	var detached:=game.trade_convoys.snapshot()
+	if detached.is_empty():return
+	var total:=0
+	var recalled:=0
+	var home:=""
+	var away:=false
+	for fleet in detached:
+		total+=int(fleet.payout)
+		if fleet.state=="recalled":
+			recalled+=1
+			if home.is_empty():home=game._snapshot_port_name(fleet.home)
+			elif home!=game._snapshot_port_name(fleet.home):away=true
+	var brief:="%d 支"%detached.size()
+	if recalled>0:brief+="　%d 支在%s待归队"%[recalled,"母港" if away else home]
+	if total>0:brief+="　可领 %d 金"%total
+	var entry:=_menu_button(rows,"",_locate_detachments,31)
+	entry.name="VoyageConvoys"
+	entry.accessibility_name="分舰队　"+brief
+	var line:=_book_columns(entry,["分舰队",brief],[0.8,5.8])
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	line.offset_left=16
+	line.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	for child in line.find_children("*","Control",true,false):child.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	line.get_child(0).get_child(-1).add_theme_color_override("font_color",BOOK_SEPIA)
+	if md_ui.enabled:LedgerCues.table(entry,line)
+	_book_tip(entry,"在海图上查看位置。到公会或码头管理船队、领取收益。归队须到各队母港办理。")
+
+
+func _locate_detachments()->void:
+	_open_voyage_chart(-1,_return_to_detachments)
+	if is_instance_valid(_port_popup) and _port_popup.name==&"VoyageChartWindow":
+		var chart:=_port_popup.find_child("ChartAtlas",true,false)
+		if is_instance_valid(chart):chart.switch(4,-1)
+
+
+func _return_to_detachments()->void:
+	_open_voyage_log(0)
+	var row:=_port_popup.find_child("VoyageConvoys",true,false) as Button
+	if is_instance_valid(row):
+		row.grab_focus()
+		row.get_parent().get_parent().call_deferred("ensure_control_visible",row)
+
+
+func _journal_reputation(rows:VBoxContainer)->void:
+	var rank:=game._court_rank()
+	var values:=PackedStringArray()
+	if game.adventure_fame>0:values.append("冒险 %d"%game.adventure_fame)
+	if game.economy.trade_fame>0:values.append("贸易 %d"%game.economy.trade_fame)
+	if game.piracy_fame>0:values.append("海盗 %d"%game.piracy_fame)
+	if rank>0:values.append("%s %d"%[Opening.Letters.title(game.country_id),rank])
+	if not values.is_empty():
+		_book_line(rows,"名声","　　 ".join(values),BOOK_SEPIA).name="VoyageFameAndRank"
+
+
+var _last_log_section:=0
+
 func _open_voyage_log(section:=0) -> void:
-	var body := _open_ledger("航海日志", "VoyageLogPanel")
+	_last_log_section=section
+	var body:=_open_ledger("航海日志","VoyageLogPanel",Vector2(662,0))
 	if md_ui.enabled:body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
 	var tabs:=HBoxContainer.new()
 	body.add_child(tabs)
@@ -3485,79 +4649,28 @@ func _open_voyage_log(section:=0) -> void:
 		var tab:=_menu_button(tabs,chapters[i],_open_voyage_log.bind(i),33,i==section)
 		tab.name="JournalTab%d"%i
 		tab.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	var rows := _journal_rows(body,260)
-	_ledger_text(rows, "%s　%s" % [_captain_display_name(), game.calendar_text()], 18, InteriorTheme.COL_CRIMSON)
-	var phase := "准备出航"
-	if game._departed:
-		phase = "海上航行 · 第 %d 天" % _voyage_day() if game.is_at_sea() else "停靠%s" % game._snapshot_port_name()
-	_ledger_text(rows, "航程进度　%s" % phase, 16).name = "VoyageStoryProgress"
-	var letter:=MerchantRealmView.letter_hint(game)
-	if section in [0,4]:
-		if not letter.is_empty():
-			_button(rows,"海上传闻与行情　"+letter,MerchantRealmView.show_voyage_events.bind(self,"",true)).name="VoyageEventsTile"
-	if section in [0,2]:
-		if game.captain_id in Opening.East.IDS:
-			var deed:=game.isthmus.note(game)
-			if not deed.is_empty():_ledger_text(rows,deed,16,InteriorTheme.COL_CRIMSON).name="IsthmusDeed"
-			var writ:String=game.east.writ_log(game.captain_id)
-			if not writ.is_empty():_ledger_text(rows,writ,16,InteriorTheme.COL_CRIMSON).name="LocalWrit"
-			for row in game.east.memories(game,false):_ledger_text(rows,row,14)
-			for row in game.east.bonds.notes(game.captain_id):_ledger_text(rows,row,14)
-	if section in [0,1]:
-		var story := game.narrative_text().strip_edges()
-		if not story.is_empty():
-			_ledger_text(rows, InteriorTheme.clean_dialogue_text(story))
-	var board:=game.merchant_board
-	if section in [0,3]:
-		for order in board.state.jobs:
-			_company_text(rows,"商会货单 · %s　%s → %s　%s %d 箱　已购 %d　已交 %d　余 %d 天"%[
-				board.label(order.firm),board.Map.data[order.origin].name,board.Map.data[order.to].name,
-				board.Markets.data.names[order.good],order.qty,order.bought,order.sold,order.deadline-board.state.day],16,InteriorTheme.COL_INK,order.firm).name="VoyageMerchantJob"
-			if order.has("carrier"):MerchantRealmView.freight_line(self,rows,order)
-		for firm in board.state.expeditions:
-			var stage:int=board.state.expeditions[firm]
-			_company_text(rows,"图纸 · %s　%s"%[board.label(firm),board.Commissions.text(board.Commissions.RUNS[firm][stage])],15,InteriorTheme.COL_INK,firm)
-	if section in [0,4]:
-		var issues:Array=board.state.world.get("issues",[])
-		if not issues.is_empty():
-			var latest:Dictionary=issues[0]
-			var month:=int(latest.month)
-			var articles:=_gazette_articles(board,latest,true)
-			if section==0:
-				_company_text(rows,"商报　"+str(articles[0].title)+"　"+str(articles[0].text))
-			else:
-				_menu_button(rows,"翻阅《港口商报》　%d 年 %d 月起 · 共 %d 期"%[month/12,month%12+1,issues.size()],_gazette.bind(0,false,true),34).name="LogGazette"
-				for article in articles:
-					_company_text(rows,str(article.title),17,InteriorTheme.COL_CRIMSON)
-					_company_text(rows,str(article.text))
-		elif section==4:
-			_ledger_text(rows,"暂未收到商报。")
-		elif not board.state.news.is_empty():
-			_company_text(rows,"商报　"+_gazette_sentence(str(board.state.news[0])))
-	if section in [0,4]:MerchantRealmView.voyage_status(self,rows)
-	if board.active():
-		if section in [0,4] and letter.is_empty():_button(rows,"海上传闻与行情",MerchantRealmView.show_voyage_events.bind(self,"",true)).name="VoyageEventsTile"
-	if board.active() and section in [0,2]:
-		_add_east_visit(rows,_open_voyage_log)
-		for visit in EastVisits.history(game):
-			_ledger_text(rows,"交会 · %s　%s"%[visit.title,visit.result],16)
-	if section in [0,3]:
-		var dispute: Dictionary = game.merchant_realm.state.contract
-		if not dispute.is_empty():
-			var front:=game.merchant_realm.terms(dispute.id)
-			_ledger_text(rows,MerchantRealmView.commission_parties(game,front)+("　接应港　"+Opening.MerchantRealm.port_name(dispute.station) if dispute.has("station") else ""),16)
-			_ledger_text(rows,"联合委托 · %s　战果 %d　互信 %d　余 %d 天" % [game.merchant_realm.terms(dispute.id).name,dispute.progress,dispute.trust,int(dispute.deadline)-game._bank_elapsed_days],16)
-		var job := game.guild_job_status()
-		_ledger_text(rows, "公会委托　%s" % (job if not job.is_empty() else "暂无"), 16).name = "VoyageGuildJob"
-		var order:=Opening.Letters.journal(game)
-		if not order.is_empty():_ledger_text(rows,order,16).name="VoyageCourtOrder"
-	if section==2 and rows.get_child_count()<=2:_ledger_text(rows,"尚无交会手记。")
-	if section==1 and rows.get_child_count()<=2:_ledger_text(rows,"当前没有新的主线提示。")
-	_ledger_text(rows, "冒险声望 %d　贸易声望 %d　海盗声望 %d　%s %d" % [game.adventure_fame,
-		game.economy.trade_fame, game.piracy_fame, Opening.Letters.title(game.country_id), game._court_rank()], 16).name = "VoyageFameAndRank"
+	var phase:="航海第 %d 天"%_voyage_day() if game.is_at_sea() else "停靠"+game._snapshot_port_name()
+	var rows:=_book_rows(body,295,"%s　%s　%s"%[_captain_display_name(),phase,game.calendar_text()],75)
+
+
+	match section:
+		0:
+			_journal_story(rows,false)
+			_journal_papers(rows,false)
+			if game.merchant_board.active():_add_east_visit(rows,_open_voyage_log)
+			_journal_contracts(rows,false)
+			_journal_fleets(rows)
+			_journal_news(rows,false)
+			_journal_reputation(rows)
+			if rows.get_child_count()==0:_ledger_text(rows,"暂无待办事项。",16,BOOK_SEPIA)
+
+
+		1:_journal_story(rows,true)
+		2:_journal_meetings(rows)
+		3:_journal_contracts(rows,true)
+		4:_journal_news(rows,true)
 	_ledger_back(body, _open_voyage_book)
-	# From the reading position the right shoulder goes to the first action in
-	# the text. The left shoulder or up from that action can reach the tabs.
+	# Tab walks actions in reading order. Shoulder buttons turn sections.
 	var back:=body.get_child(-1) as Button
 	var actions:=rows.find_children("*","BaseButton",true,false)
 	var previous:Control=back
@@ -3595,6 +4708,7 @@ func _open_cargo_formation(source_index := 0, target_index := 1, selected_item :
 		_ledger_back(body, _open_cargo_menu)
 		return
 	var rows := _ledger_rows(body)
+	LedgerCues.fit_rows(rows,80)
 	var ships := HBoxContainer.new()
 	ships.add_theme_constant_override("separation", 10)
 	rows.add_child(ships)
@@ -3619,6 +4733,7 @@ func _open_cargo_formation(source_index := 0, target_index := 1, selected_item :
 	quantity.get_line_edit().accessibility_name = quantity_label.text
 	quantity.get_line_edit().virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL
 	actions.add_child(quantity)
+	if md_ui.enabled:LedgerCues.number(quantity)
 	var confirm := _menu_button(actions, "确认转移", func():
 		var item := str(manifest.get_selected_metadata())
 		var scale := Opening.SUPPLY_SCALE if Opening.SUPPLY_NAMES.has(item) else 1
@@ -3631,11 +4746,13 @@ func _open_cargo_formation(source_index := 0, target_index := 1, selected_item :
 			"已完成舰队调配。" if moved else "当前无法调配该数量。")
 	, 44, true)
 	confirm.name = "CargoTransferConfirm"
+	confirm.custom_minimum_size.x=116
 	_menu_button(actions, "调配水手", func():
 		var item := str(manifest.get_selected_metadata()) if manifest.selected >= 0 else ""
 		var back := _open_cargo_formation.bind(source.selected, target.selected, item)
 		_open_sailor_transfer(back, source.selected, target.selected)
 	, 44).name = "CargoTransferSailors"
+	actions.get_child(-1).custom_minimum_size.x=116
 	var update := func(_selection: int):
 		var item := str(manifest.get_selected_metadata()) if manifest.selected >= 0 else ""
 		var scale := Opening.SUPPLY_SCALE if Opening.SUPPLY_NAMES.has(item) else 1
@@ -3696,6 +4813,7 @@ func _cargo_formation_picker(parent: Control, title: String, node_name: String) 
 	picker.custom_minimum_size.y = 44
 	picker.add_theme_color_override("font_focus_color", InteriorTheme.COL_INK)
 	column.add_child(picker)
+	if md_ui.enabled:LedgerCues.ruled(picker)
 	return picker
 
 
@@ -3707,64 +4825,93 @@ func _cargo_good_name(good: String) -> String:
 
 func _open_cargo_ledger(manifest_first: bool) -> void:
 	var body := _open_ledger("积货一览" if manifest_first else "积货信息", "CargoListPanel" if manifest_first else "CargoInfoPanel")
-	var rows := _ledger_rows(body)
+	var rows := _sheet_items(body,328)
 	var roster := game.fleet_yard_roster()
 	if roster.is_empty():
 		_ledger_text(rows, "尚无船只可装载货物。")
 	for index in roster.size():
 		var ship := roster[index]
-		_ledger_text(rows, str(ship.name), 18, InteriorTheme.COL_CRIMSON)
+		var entry:=VBoxContainer.new()
+		entry.add_theme_constant_override("separation",6)
+		rows.add_child(entry)
+		_book_heading(entry,str(ship.name),"货舱 %d / %d　空余 %d"%[ship.occupied,ship.hold,game.ship_hold_space(index)])
 		var report := PackedStringArray()
 		var manifest := game.ship_manifest(index)
 		for good in manifest:
 			report.append("%s ×%d" % [_cargo_good_name(str(good)), manifest[good]])
-		var cargo := "货物　" + ("、".join(report) if not report.is_empty() else "空舱")
+		var cargo := "、".join(report) if not report.is_empty() else "空舱"
 		if manifest_first:
-			_ledger_text(rows, cargo)
-		_ledger_text(rows, "货舱　已用 %d / %d　空余 %d" % [ship.occupied, ship.hold, game.ship_hold_space(index)])
+			_book_line(entry,"货物",cargo)
 		var stores := PackedStringArray()
 		for kind: String in Opening.SUPPLY_NAMES:
 			stores.append("%s %s" % [Opening.SUPPLY_NAMES[kind], game.stock_text(kind, index)])
-		_ledger_text(rows, "补给　" + "　".join(stores))
+		_book_line(entry,"补给","　".join(stores))
 		if not manifest_first:
-			_ledger_text(rows, cargo)
+			_book_line(entry,"货物",cargo)
 	_ledger_back(body, _open_cargo_menu)
 
 
 func _open_nation_info() -> void:
-	var body := _open_ledger("国家情报", "NationInfoPanel")
+	var body := _open_ledger("国家情报", "NationInfoPanel", Vector2(628,0))
 	var nations := Opening.Court.COUNTRY_NAMES
 	var flag := game.fleet_flag()
-	var colors: String = "未悬国旗" if game.stateless() and flag == Opening.Court.STATELESS else Opening.Court.country_name(flag)
-	_ledger_text(body, "所属国 %s　舰队旗帜 %s　%s %d" % [Opening.Court.country_name(game.country_id), colors, Opening.Letters.title(game.country_id), game._court_rank()],
-		16, InteriorTheme.COL_CRIMSON)
-	var rows := _ledger_rows(body)
-	var commerce: bool = game.merchant_board.active()
+	var commerce:bool=game.merchant_board.active()
+	var country:=game.country_id
+	var allegiance:="所属国　"+Opening.Court.country_name(country)
+	if flag!=country:
+		allegiance+="　　舰队旗帜　"+Opening.Court.country_name(flag)
+	elif game.stateless():
+		allegiance="无国籍　　未悬国旗"
+	if game._court_rank()>0:allegiance+="　　%s %d"%[Opening.Letters.title(country),game._court_rank()]
+	var rows:=_sheet_items(body,330)
+	_ledger_text(rows,allegiance,16,InteriorTheme.COL_CRIMSON).name="DiplomaticStatus"
 	if commerce:
-		_ledger_text(rows, "本国私掠证生效　可截击交战国与敌对国商船" if game.has_privateer_permit(flag) else "当前旗帜无有效私掠证",16)
-		_ledger_text(rows, "国家间友好度低于 10 开战，达到 50 或全区可争港口归属一方时议和。你的舰队可自愿参战。",15)
-		for war in game.merchant_board.state.world.wars.values():
-			_ledger_text(rows,Opening.MerchantBoard.World.Wars.headline(game.merchant_board,game,war),16,InteriorTheme.COL_CRIMSON)
+		var writ:="私掠证有效，可截击交战国与敌对国商船。" if game.has_privateer_permit(flag) else "当前旗帜无有效私掠证"
+		_book_tip(_ledger_text(rows,writ,16),"两国友好度低于 10 时开战。恢复到 50 或一方占尽战区内可争港口时议和。")
+	var columns:=["国家","对我态度","两国关系","同盟港"]
+	var widths:=[1.25,1.05,1.05,0.95]
+	if commerce:
+		columns.insert(1,"立场")
+		widths.insert(1,0.88)
+	var size:=columns.size()
+	var nums:=[size-3,size-2,size-1]
+	var header:=_book_columns(rows,columns,widths,true,"",nums)
+	_company_columns(header,{size-3:"该国对提督本人的态度。",size-2:"该国与我方所属国的友好度。",size-1:"该国目前拥有的同盟港数量。"})
+	var base:=country if commerce else flag
 	for nation in Opening.Court.COUNTRY_IDS:
-		var label: String = nations[nation]
+		var relationship:=str(game.diplomacy.relation(base,nation)) if nation!=base and Opening.Court._nation_valid(base) else "—"
+		var fields:=[nations[nation],game.diplomacy.standing(nation),relationship,game.economy.allied_port_count(nation)]
 		if commerce:
-			var kind := Opening.Raids.category(game.diplomacy,game.country_id,nation,game.merchant_realm.hostile(nation) or Opening.MerchantBoard.World.Wars.fighting(game.merchant_board,game.country_id,nation))
-			label += "·"+str(Opening.Raids.WRITS[kind].name)
-		_ledger_text(rows, "%s　个人态度 %d　国间关系 %d　同盟港 %d" % [label,
-			game.diplomacy.standing(nation), game.diplomacy.relation(game.country_id if commerce else flag, nation),
-			game.economy.allied_port_count(nation)], 16).name = "Nation%d" % nation
+			var kind:=Opening.Raids.category(game.diplomacy,country,nation,game.merchant_realm.hostile(nation) or Opening.MerchantBoard.World.Wars.fighting(game.merchant_board,country,nation))
+			fields.insert(1,Opening.Raids.WRITS[kind].name)
+		var line:=_book_columns(rows,fields,widths,false,"",nums)
+		line.name="Nation%d"%nation
+		if commerce and fields[1] in ["敌对","交战"]:
+			line.get_child(1).get_child(-1).add_theme_color_override("font_color",InteriorTheme.COL_CRIMSON)
+	if commerce and not game.merchant_board.state.world.wars.is_empty():
+		_book_heading(rows,"交战海域","双方控制港口")
+		for war in game.merchant_board.state.world.wars.values():
+			var b:=game.merchant_board
+			var tally:=Opening.MerchantBoard.World.Wars.distribution(b,war)
+			var status:="%s %d　对　%s %d"%[nations[war.a],tally[0],nations[war.c],tally[1]]
+			var entry:=_book_columns(rows,[b.Data.data.regions[war.zone].name,status],[1.0,1.7],false,"",[1])
+			var report:=Opening.MerchantBoard.World.Wars.headline(b,game,war)
+			_company_columns(entry,{0:report,1:report})
 	_ledger_back(body)
 
 
 func _open_port_lookup(at_guild: bool) -> void:
 	var body := _open_ledger("港口位置" if at_guild else "港名检索", "PortLocationPanel" if at_guild else "PortLookupPanel")
+	body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
 	var search := LineEdit.new()
 	search.name = "PortNameSearch"
 	search.custom_minimum_size.y = 42
 	search.placeholder_text = "输入港名或地区"
 	search.clear_button_enabled = true
 	body.add_child(search)
+	if md_ui.enabled:LedgerCues.ruled(search)
 	var rows := _ledger_rows(body)
+	LedgerCues.fit_rows(rows,82,42)
 	rows.name = "KnownPortRows"
 	var ports: Array[Dictionary] = []
 	var starting_ports: Array = game.discoveries.STARTS.data[game.captain_id].ports
@@ -3783,8 +4930,21 @@ func _open_port_lookup(at_guild: bool) -> void:
 			if not query.is_empty() and query not in (port.name + port.region).to_lower():
 				continue
 			var point: Vector2 = port.coordinates
-			_menu_button(rows, "%s　·　%s　·　%s %.1f°　%s %.1f°" % [port.name, port.region,
-				"北纬" if point.y >= 0 else "南纬", absf(point.y), "东经" if point.x >= 0 else "西经", absf(point.x)], _open_voyage_chart.bind(port.id), 34)
+			var labels:=[port.name,port.region,("北纬" if point.y>=0 else "南纬")+" %.1f°"%absf(point.y),("东经" if point.x>=0 else "西经")+" %.1f°"%absf(point.x)]
+			var entry:=_menu_button(rows,"",_open_voyage_chart.bind(port.id),34)
+			entry.name="PortEntry_"+str(port.id)
+			entry.accessibility_name="　".join(labels)
+			var line:=_book_columns(entry,labels,[1.55,1.15,1.04,1.15],false,"",[2,3])
+			line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			line.offset_left=20
+			line.offset_right=-8
+			line.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			for child in line.find_children("*","Control",true,false):child.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			LedgerCues.table(entry,line)
+			var fit:=func():
+				if is_instance_valid(entry):entry.custom_minimum_size.y=maxf(34,line.get_combined_minimum_size().y+4)
+			line.minimum_size_changed.connect(fit)
+			fit.call_deferred()
 			matches += 1
 		if matches == 0:
 			_ledger_text(rows, "没有符合条件的已知港口。")
@@ -3811,12 +4971,13 @@ func _port_region(site: Dictionary) -> String:
 
 
 func _open_equipment(from_book := false) -> void:
-	var body := _open_port_popup("", Vector2.ZERO)
+	var body := _open_port_popup("", Vector2.ZERO,"EquipmentPanel")
 	var back := _open_voyage_book if from_book else _close_port_popup
 	if from_book:
 		_popup_back = back
 	_street_equipment = EquipmentPanel.new()
 	_street_equipment.name = "EquipmentDrawer"
+	_street_equipment.paper_sheet = md_ui.enabled
 	_street_equipment.populate(game.equipment_summary())
 	_street_equipment.closed.connect(back)
 	_street_equipment.action_requested.connect(_equipment_action)
@@ -3900,6 +5061,7 @@ func _open_ration_settings() -> void:
 		percent.max_value = 100
 		percent.value = float(game.sea_ration_percent[kind])
 		row.add_child(percent)
+		if md_ui.enabled:LedgerCues.number(percent)
 		controls[kind] = percent
 	_menu_button(body, "应用配给", func():
 		game.sea_ration_percent = {"water": float(controls.water.value), "food": float(controls.food.value)}
@@ -4233,7 +5395,7 @@ func _start_facility_entry(stage: Stage, room: String, port: String, slot: int, 
 		on_foot = not same_visit or stage.get_meta("resume_walk", false)
 		if on_foot and same_visit:
 			resume_cell = Choreography.room_definition(room).entry_walk_path.back()
-	stage.play_facility_entry(room, game.captain_id, spots, slot == 6 and not on_foot, enter_on_foot or on_foot, resume_cell)
+	stage.play_facility_entry(room, game.captain_id, spots, slot == 6 and not on_foot, enter_on_foot or on_foot, resume_cell, port)
 	if on_foot:
 		stage.set_meta("step_onto_door", true)
 		stage.set_meta("resume_walk", true)
@@ -4298,7 +5460,7 @@ func _focus_facility_npc(id: String) -> void:
 			"carlota":
 				speaker = "卡洛塔"
 	var portrait := Portraits.for_person(speaker, game.captain_id, _portrait_region())
-	_interior.set_facility_speaker(speaker, quote, portrait)
+	_interior.set_facility_speaker(speaker, quote, portrait, id if _facility_slot() == 1 else "")
 
 
 func _start_story_walk(stage: Stage, room: String, setup: Dictionary, scene: Dictionary, first_beat: String) -> void:
@@ -4471,6 +5633,20 @@ func _room_art(crown_story := false) -> String:
 func _set_interior_art(interior: Interior, path: String, title: String) -> void:
 	var art_path := path if ResourceLoader.exists(path, "Texture2D") else "res://art/lisbon/pier.png"
 	interior.set_room_artwork(load(art_path) as Texture2D, title)
+	var art_view=interior.active_art()
+	for old_node in art_view.get_children():
+		if old_node.name in ["HDStoryPainting","HDFormation"]:
+			art_view.remove_child(old_node)
+			old_node.queue_free()
+	var sequence=preload("res://hd/tableau.gd")
+	var sortie=preload("res://hd/formation.gd")
+	var item=art_path.get_file().get_basename()
+	if art_path.begins_with("res://art/story/") and sortie.CHARTS.has(item):
+		var diagram=sortie.new()
+		diagram.assign(interior.active_art(),item,game._fleet_class)
+	elif (art_path.begins_with("res://art/story/") and sequence.BASE.has(item)) or art_path=="res://art/lisbon/pier.png":
+		var tableau=sequence.new()
+		tableau.attach(art_view,item,game)
 	_add_mask(interior.active_art())
 
 
@@ -4958,7 +6134,7 @@ func _show_officer_roster(recruiting := false, back := Callable()) -> void:
 	var inset := Vector2(maxf(metrics.safe_left, metrics.safe_right) + 12.0,
 		maxf(metrics.safe_top, metrics.safe_bottom) + 8.0)
 	var popup_size := (get_viewport_rect().size - inset * 2.0).min(Vector2(1024, 464))
-	var body := _open_port_popup("", popup_size)
+	var body := _open_port_popup("", popup_size,"OfficerRosterPage")
 	var panel := OfficerPanel.new()
 	panel.name = "OfficerAssignmentPanel"
 	if recruiting:game.notes.remember_crew(game,game.officer_offers())
@@ -4979,10 +6155,15 @@ func _officer_roster_snapshot() -> Dictionary:
 
 func _open_officer_payroll(back := Callable()) -> void:
 	var body := _open_ledger("航海士薪金", "OfficerWagesPanel", Vector2(500, 0))
-	_ledger_text(body, "每月支出　%d 金币" % game.monthly_wages(), 17, InteriorTheme.COL_CRIMSON)
+	body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
+	var wages:=_book_line(body,"每月支出",str(game.monthly_wages()),InteriorTheme.COL_CRIMSON)
+	LedgerCues.coin(wages.get_parent(),1)
 	var rows := _ledger_rows(body)
+	LedgerCues.fit_rows(rows,98)
+	_book_columns(rows,["航海士","职务","月薪"],[2.8,1.2,1.0],true,"",[2])
+	rows.add_child(HSeparator.new())
 	for officer: Dictionary in _officer_roster_snapshot().members:
-		_ledger_text(rows, "%s　月薪 %d 金币" % [officer.name, officer.salary])
+		_book_columns(rows,[officer.name,officer.role,str(officer.salary)],[2.8,1.2,1.0],false,"",[2])
 	_ledger_back(body, _show_officer_roster.bind(false,back))
 
 
@@ -5335,9 +6516,9 @@ func _confirm_canal_project(id: String) -> void:
 		_ledger_back(body, _open_canal_project)
 
 
-func _open_voyage_chart(selected:=-1) -> void:
+func _open_voyage_chart(selected:=-1,when_closed:=Callable()) -> void:
 	if game.is_at_sea() and (not is_instance_valid(sea) or sea.dialogue_paused): return
-	preload("res://world_atlas.gd").open(self,selected)
+	preload("res://world_atlas.gd").open(self,selected,when_closed)
 	if is_instance_valid(sea):sea.dialogue_paused=true
 
 
@@ -5571,7 +6752,7 @@ func _on_sailing(distance: float) -> void:
 	var found := game.discoveries.scan(Vector2(state.x, state.y))
 	if not sea.clocked_motion:
 		var before := game._sea_days*48 + game.seville_tick
-		game.sail_distance(distance)
+		game.sail_distance(distance, Vector2i(sea._ship.floor()))
 		_advance_sea_fleets(game._sea_days*48 + game.seville_tick - before)
 	if game.captain_id == "otto" and game.otto.target.x >= 0 and sea.mission_fleet_position != game.otto.target:
 		sea.mission_fleet_id = 1001
@@ -5613,6 +6794,7 @@ func _field_interlude(kind:String)->void:
 	var panel:=preload("res://east_stage.gd").new()
 	var scene:=Opening.East.Fieldwork.story(kind)
 	scene.alias={"浦野新八郎" if game.captain_id=="urano" else "李光缙":_captain_display_name()}
+	panel.hd_sea.flotilla.bind_game(game)
 	panel.setup(scene)
 	_east_page=panel
 	_body.add_child(panel)
@@ -5634,6 +6816,7 @@ func _pursuit_scene(kind:String,returning:bool)->void:
 	var panel:=preload("res://east_stage.gd").new()
 	var scene:=Opening.East.Pursuit.scene(kind,returning,game.east.pursuits)
 	scene.alias={"浦野新八郎":_captain_display_name()}
+	panel.hd_sea.flotilla.bind_game(game)
 	panel.setup(scene)
 	_east_page=panel
 	_body.add_child(panel)
@@ -5688,7 +6871,7 @@ func _report_sea_sightings(found: Array[Dictionary]) -> void:
 			_menu_button(body, "继续", _acknowledge_sighting).grab_focus()
 	else:
 		_queue_sightings(found)
-	_autosave()
+	_store_checkpoint(true)
 
 
 # Both B and C acknowledge a JP lookout message with 07. Clicking the
@@ -5718,7 +6901,7 @@ func _take_sightings() -> Array[Dictionary]:
 func _at_anchor(ticks: int) -> void:
 	if not is_instance_valid(sea) or sea.dialogue_paused:return
 	var before := game._sea_days*48 + game.seville_tick
-	game.pass_sea_ticks(ticks)
+	game.pass_sea_ticks(ticks, Vector2i(sea._ship.floor()))
 	_advance_sea_fleets(game._sea_days*48 + game.seville_tick - before)
 	var found := _take_sightings()
 	if not game.sailing_weather.storm and not game.voyage_lost:
@@ -5837,7 +7020,7 @@ func _open_shore() -> void:
 	)
 	shore.waited.connect(func(ticks: int):
 		var before := game._sea_days*48 + game.seville_tick
-		game.pass_sea_ticks(ticks)
+		game.pass_sea_ticks(ticks, Vector2i(sea._ship.floor()))
 		var storm_before := game.sailing_weather.storm
 		game.update_sailing_weather(helm.ship_position())
 		if storm_before and not game.sailing_weather.storm:
@@ -6245,7 +7428,7 @@ func _wait_in_village() -> void:
 	timer.timeout.connect(func():
 		if sea._application_suspended:return
 		var before:int=game._sea_days*48+game.seville_tick
-		game.pass_sea_ticks(1)
+		game.pass_sea_ticks(1, Vector2i(sea._ship.floor()))
 		var was_storm := game.sailing_weather.storm
 		game.update_sailing_weather(sea.ship_position())
 		var notice := ""
@@ -6550,6 +7733,9 @@ func _asylum_answer(action: String) -> void:
 func _act(id: String, prize_name := "", inn_hour: int = 8, donation: int = 0, yard_payload := {}) -> void:
 	if is_instance_valid(_inn_sleep_layer):
 		return
+	if id=="court_petition":
+		_appeal_list()
+		return
 	if id.begins_with("court_asylum") and id not in ["court_asylum_enter","court_asylum_cancel"]:
 		if game.act(id): _asylum_page()
 		return
@@ -6608,6 +7794,9 @@ func _apply_action(id: String, prize_name: String, inn_hour: int, donation: int,
 	if is_instance_valid(port_ui):
 		_street_facing = port_ui.player_dir
 	var departure := _campaign_save_state() if id in ["sail", "confirm_sail"] else {}
+	var former:=""
+	if id=="fleet_finish" and game.merchant_board.Showdown.underway(game.merchant_board):
+		former=str(game.merchant_board.Showdown.mark(game.merchant_board).id)
 	var departure_port := game.current_port_id() if id == "confirm_sail" else -1
 	var initial_voyage := not game._departed
 	if not game.act(id, inn_hour, donation, prize_name):
@@ -6673,18 +7862,25 @@ func _apply_action(id: String, prize_name: String, inn_hour: int, donation: int,
 	_render()
 	if departure_port >= 0 and is_instance_valid(sea):
 		sea.begin_departure(initial_voyage, departure_port, game.captain_id)
-	if before == "sea" and is_instance_valid(sea) and not ship_position.is_empty():
-		sea.restore_ship(ship_position)
-	elif before.trim_suffix("_room") in Opening.FOREIGN_TOWNS and game.is_at_sea():
-		sea.depart_from(before.trim_suffix("_room"), game.dock_cell)
-	elif before == "regional_pier" and game.is_at_sea():
-		sea.depart_from("pier_%d" % before_pier, game.dock_cell)
-	elif before == "pier" and game.is_at_sea() and not game.dock_cell.is_empty():
-		sea.depart_from("lisbon", game.dock_cell)
+	# Issuing rations can cost the last helmsman. In that case _render()
+	# mounted the shipwreck log instead of a chart.
+	if is_instance_valid(sea):
+		if before == "sea" and not ship_position.is_empty():
+			sea.restore_ship(ship_position)
+		elif game.is_at_sea():
+			if before.trim_suffix("_room") in Opening.FOREIGN_TOWNS:
+				sea.depart_from(before.trim_suffix("_room"), game.dock_cell)
+			elif before == "regional_pier":
+				sea.depart_from("pier_%d" % before_pier, game.dock_cell)
+			elif before == "pier" and not game.dock_cell.is_empty():
+				sea.depart_from("lisbon", game.dock_cell)
 	if id == "recruit" and game.location == "church" and md_ui.enabled:
 		md_ui.counter_allowed = false
 		md_ui.refresh()
 	_save_receipt("")
+	if not former.is_empty() and game.merchant_board.absorbed(former):
+		_president_farewell(former)
+		return
 	# In MD counter mode the notice strip lives behind the transaction list.
 	# Keep the actual reply in the dialogue window until the next action.
 	if (id.begins_with("court_") or id=="worship_donate") and md_ui.enabled and not notice.is_empty() and is_instance_valid(_interior) and _interior.view_mode==Interior.Mode.FACILITY:
@@ -6711,7 +7907,7 @@ func _tavern_reply(id: String, cash_before: int) -> void:
 	if not reply.is_empty():
 		if waitress:
 			var who := str(game.local_host().get("name","女招待"))
-			_interior.set_facility_speaker(who, reply, Portraits.for_person(who, game.captain_id, _portrait_region()))
+			_interior.set_facility_speaker(who, reply, Portraits.for_person(who, game.captain_id, _portrait_region()), "server")
 		else:
 			_interior.set_facility_quote(reply)
 	if cash_before != game.balance:
@@ -6720,15 +7916,32 @@ func _tavern_reply(id: String, cash_before: int) -> void:
 		md_ui.receipt_funds(-1, 1, true, Opening.TAVERN_BOTTLE_PRICE * game._tavern_quantity)
 
 
+func _eastern_audience(enter: bool, reply := "") -> void:
+	var issuer := game._court_issuer()
+	if issuer not in [Opening.Court.MING, Opening.Court.JAPAN]: return
+	var ming := issuer == Opening.Court.MING
+	var speaker := "南京守备太监" if ming else "朝廷公家"
+	var line := "不必多礼。你从海上来，沿海各卫可还安稳？" if ming else "我从京里来，正想听听海上的事。请讲。"
+	if not enter or not game._court_can_enter(issuer):
+		speaker = "宫门侍卫" if ming else "奉行所与力"
+		line = game._court_status() if not game._court_can_enter(issuer) else ("公公在殿前，请进。" if ming else "请往堂上谒见。")
+	_interior.set_facility_speaker(speaker, reply if reply != "" else line,
+		Portraits.for_person(speaker, game.captain_id, _portrait_region()))
+
+
 func _show_counter_reply(action: String, text: String) -> void:
 	# Retain the guard for admission. An audience reply uses the ruler
 	# of the court being visited, regardless of the player's nationality.
 	var role := text.get_slice("　", 0)
 	var nation := game._court_issuer()
-	if action.begins_with("court_") and nation in [0, 1, 2, 3, 4, 5] and role in ["君主", "他国君主"]:
+	if action.begins_with("court_") and nation in [Opening.Court.MING, Opening.Court.JAPAN]:
+		_eastern_audience(true, text)
+	elif action.begins_with("court_") and nation in [0, 1, 2, 3, 4, 5] and role in ["君主", "他国君主"]:
 		var speaker: String = {0: "葡萄牙国王", 2: "苏莱曼大帝", 3: "亨利八世"}.get(nation, role)
 		var portrait := Portraits.for_person(speaker, game.captain_id, _portrait_region())
-		_interior.set_facility_speaker(speaker, text.trim_prefix(role + "　"), portrait)
+		var local_role:=""
+		if game.current_port_id() in [8,33]:local_role="court_%02d"%game.current_port_id()
+		_interior.set_facility_speaker(speaker, text.trim_prefix(role + "　"), portrait, local_role)
 	else:
 		_interior.set_facility_quote(text)
 
@@ -6760,6 +7973,7 @@ func _dock() -> void:
 
 
 func _navigate(target: String) -> void:
+	if target in ["title","select"]:RuleBook.begin()
 	_after_east_receipt=""
 	page = target
 	notice = ""
@@ -6792,9 +8006,15 @@ func _message(value: String, kind := "info") -> void:
 		_interior.set_story_notice(value)
 
 
-func _save(slot: String) -> bool:
+func _save(slot: String, background := false) -> bool:
 	if game == null or page != "play":
 		return false
+	var saved := _slot_snapshot()
+	if background and slot == "auto" and is_instance_valid(sea):
+		return slots.sea_checkpoint(saved,sea.ship_state())
+	return preload("res://captain_archive.gd").write(slots,slot,saved,sea.ship_state() if is_instance_valid(sea) else {})
+
+func _slot_snapshot() -> Dictionary:
 	var saved := _campaign_save_state()
 	if is_instance_valid(_epilogue):saved["epilogue_seconds"]=fmod(_epilogue.seconds,108.0)
 	if game.is_at_sea() and not _last_departure.is_empty():
@@ -6803,11 +8023,12 @@ func _save(slot: String) -> bool:
 	var cell_key := game.location + "_cell" if game.location in Opening.FOREIGN_TOWNS else "street_cell"
 	saved[cell_key] = [position_cell.x, position_cell.y]
 	if _on_quay and game.can_name_harbor(): saved["on_quay"] = true
-	return preload("res://captain_archive.gd").write(slots,slot,saved,sea.ship_state() if is_instance_valid(sea) else {})
+	return saved
 
 
 func _campaign_save_state() -> Dictionary:
 	var saved := game.to_save()
+	if not RuleBook.active.is_empty():saved["rule_book_v1"]=RuleBook.active.duplicate()
 	if game.has_meta(CAPTAIN_NAME_META):
 		saved.captain_display_name = _captain_display_name()
 	if float(game.sea_ration_percent.water) != 100.0 or float(game.sea_ration_percent.food) != 100.0:
@@ -6850,7 +8071,10 @@ func _save_receipt(receipt: String, refresh := false) -> void:
 
 
 func _autosave() -> bool:
-	if not _save("auto"):
+	return _store_checkpoint(false)
+
+func _store_checkpoint(background:bool) -> bool:
+	if not _save("auto",background):
 		_message("自动存档失败，请检查可用存储空间。")
 		return false
 	if is_instance_valid(sea):
@@ -6863,15 +8087,53 @@ func _save_manual() -> void:
 	_message("即时存档已保存" if _save("manual") else "即时存档失败，请检查可用存储空间。")
 
 
-func _load_slot(slot: String, bank:=-1) -> void:
+enum LoadOutcome { EMPTY, INVALID, OTHER_EDITION, LOADED }
+
+
+func _load_captain_quick_save() -> void:
+	_load_captain_record("manual")
+
+
+func _load_captain_record(key: String) -> void:
+	# Require successful decoding (including the sea state) before choosing
+	# a bank. An intact JSON envelope can still contain an unusable campaign.
+	var id: String = game.captain_id
+	var recent := _try_load_slot(id + "-" + key, -1, id)
+	if recent in [LoadOutcome.LOADED, LoadOutcome.OTHER_EDITION]: return
+	# Pre-archive saves share a pair of files across captains. Inspect only
+	# the current captain's records and never rewrite a file during recovery.
+	var legacy := _try_load_slot(key, -1, id, recent == LoadOutcome.INVALID)
+	if legacy in [LoadOutcome.LOADED, LoadOutcome.OTHER_EDITION]: return
+	if recent == LoadOutcome.EMPTY and legacy == LoadOutcome.EMPTY:
+		_message("本船长还没有即时存档。" if key == "manual" else "本船长还没有自动存档。")
+	else:
+		_message("存档无法读取，请尝试另一个存档。")
+
+
+func _load_slot(slot: String, bank:=-1, only_captain: String = "") -> void:
+	var outcome := _try_load_slot(slot, bank, only_captain)
+	if outcome in [LoadOutcome.EMPTY, LoadOutcome.INVALID]:
+		_message("存档无法读取，请尝试另一个存档。")
+
+
+func _try_load_slot(slot: String, bank: int, only_captain: String, backup := false) -> LoadOutcome:
+	var status := LoadOutcome.EMPTY
+	var previous_pack := RuleBook.active
 	for candidate in slots.candidates(slot):
-		if bank>=0 and candidate.bank!=bank:continue
+		if only_captain != "" and not _captain_matches(candidate.game, only_captain): continue
+		if bank >= 0 and candidate.bank != bank: continue
+		status = LoadOutcome.INVALID
+		if not slots.protect_before_use(slot,candidate.bank):
+			_message("无法备份旧档，原文件已保留，请检查存储空间。")
+			return LoadOutcome.OTHER_EDITION
+		if not RuleBook.apply_values(candidate.game.get("rule_book_v1",{})):continue
 		var next := Opening.new()
 		if not next.restore(candidate.game):
 			# Try the explicit chapter migration before declining a foreign edition.
+			RuleBook.apply_values(previous_pack)
 			if Opening.East.incompatible_story(candidate.game.get("captain_id"), candidate.game.get("east")):
 				_message("此存档属于另一版剧情，请用对应版本继续。")
-				return
+				return LoadOutcome.OTHER_EDITION
 			continue
 		var ship_state := {}
 		if next.is_at_sea() and not next.voyage_lost and not next.has_reached_ending():
@@ -6880,8 +8142,10 @@ func _load_slot(slot: String, bank:=-1) -> void:
 			ship_state = chart.decode_ship_state(candidate.sea)
 			chart.free()
 			if ship_state.is_empty():
+				RuleBook.apply_values(previous_pack)
 				continue
 			if next.camp_cell != Opening.NO_CAMP and not next.shore_landing_allowed(Vector2i(ship_state.position.floor()), next.camp_cell):
+				RuleBook.apply_values(previous_pack)
 				continue
 		street_cell = next.facility_steps()[3] if next.location in Opening.FOREIGN_TOWNS else Street.MANOR
 		var cell_key := next.location + "_cell" if next.location in Opening.FOREIGN_TOWNS else "street_cell"
@@ -6913,9 +8177,12 @@ func _load_slot(slot: String, bank:=-1) -> void:
 		var original=preload("res://pilot_notes.gd").new()
 		if original.read(stored_notes):game.notes=original
 		slots.confirm_loaded(slot, int(candidate.bank))
-		_message("已读取即时存档" if slot == "manual" else "已继续上次航程")
-		return
-	_message("存档无法读取，请尝试另一个存档。")
+		if backup:
+			_message("个人档无法读取，已从同一船长的备用%s档恢复。" % ("即时" if slot == "manual" else "自动"))
+		else:
+			_message("已读取即时存档" if slot == "manual" or slot.ends_with("-manual") else "已继续上次航程")
+		return LoadOutcome.LOADED
+	return status
 
 
 func _valid_departure(snapshot: Dictionary) -> bool:
@@ -6976,9 +8243,9 @@ func _update_display() -> void:
 	if DisplayServer.get_name()!="headless" and _hd_material.shader==null:
 		_hd_material.shader = SCALE4X
 	for layer in get_tree().get_nodes_in_group("voyage_display_art"):
-		if is_ancestor_of(layer): layer.material = _hd_material if display_style == "4x" else null
+		if is_ancestor_of(layer): layer.material = _hd_material if display_style == "4x" and not hd_view.Art.on else null
 	for mask in get_tree().get_nodes_in_group("voyage_crt_masks"):
-		if is_ancestor_of(mask): mask.visible = crt
+		if is_ancestor_of(mask): mask.visible = crt and not hd_view.Art.on
 
 
 func _notification(what: int) -> void:
@@ -7000,17 +8267,78 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	slots.finish_sea_write()
+	if not slots.poll_sea_write():
+		push_error("退出时自动存档写入失败，旧的记录仍保留。")
 	fast_speed = false
 	Engine.time_scale = 1.0
 
 
+var _commerce_banner:PanelContainer
+var _commerce_remaining:=0.0
+var _commerce_scan:=0.0
+var _commerce_owner:=0
+
+func _company_discoveries(delta:float)->void:
+	var playing:bool=page=="play" and game!=null and game.merchant_board.active()
+	if not playing or _commerce_owner!=game.merchant_board.get_instance_id():
+		if is_instance_valid(_commerce_banner):
+			_commerce_banner.hide()
+			_commerce_banner.queue_free()
+		_commerce_owner=game.merchant_board.get_instance_id() if playing else 0
+		_commerce_remaining=0.0
+		_commerce_scan=0.0
+		if not playing:return
+	var b:=game.merchant_board
+	var blocked:=_has_gameplay_modal() or not game._story_quiet() or game.sea_event_active or game.voyage_lost
+	if is_instance_valid(_commerce_banner):
+		_commerce_banner.visible=not blocked and _commerce_remaining>0.0
+	if blocked:return
+	_commerce_scan-=delta
+	if _commerce_scan<=0.0 and is_instance_valid(sea) and sea.regular_fleets_enabled and game.can_contact_fleets():
+		_commerce_scan=0.18
+		var eye:=sea.ship_position()
+		var reach:=game.sea_lookout_reach()
+		for pose in sea.merchant_contacts():b.meet_at_sea(pose,eye,reach)
+	if _commerce_remaining>0.0:
+		_commerce_remaining-=delta
+		if _commerce_remaining>0.0:return
+		if is_instance_valid(_commerce_banner):_commerce_banner.hide()
+	if b.introductions.is_empty():return
+	var names:=PackedStringArray()
+	while not b.introductions.is_empty() and names.size()<3:
+		names.append(b.label(b.introductions.pop_front()))
+	if not is_instance_valid(_commerce_banner) or _commerce_banner.is_queued_for_deletion():
+		_commerce_banner=PanelContainer.new()
+		_commerce_banner.name="CompanyIntroduction"
+		_commerce_banner.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		_commerce_banner.z_index=48
+		add_child(_commerce_banner)
+		_commerce_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_commerce_banner.grow_horizontal=Control.GROW_DIRECTION_BOTH
+		_commerce_banner.position.y=22
+		var lettering:=_label(_commerce_banner,"",17,InteriorTheme.COL_CRIMSON)
+		lettering.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		lettering.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_commerce_banner.add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
+	_commerce_banner.get_child(0).text="  发现新商会　"+"、".join(names)+"  "
+	_commerce_banner.set_offsets_preset(Control.PRESET_CENTER_TOP,Control.PRESET_MODE_MINSIZE,22)
+	_commerce_banner.show()
+	_commerce_remaining=3.4
+
+
 func _process(delta: float) -> void:
+	if not slots.poll_sea_write():
+		_last_sea_checkpoint={}
+		_last_sea_clock=-1
+		_message("自动存档失败，请检查可用存储空间。")
 	md_ui.refresh()
+	_company_discoveries(delta)
 	if not is_instance_valid(sea):
 		return
 	if sea.has_meta("pending_sightings") and not _has_gameplay_modal():
 		_report_sea_sightings(_take_sightings())
-	if not _sea_receipt.is_empty():
+	if not _sea_receipt.is_empty() and not (is_instance_valid(_port_popup) and _port_popup.name==&"PresidentFarewell"):
 		_receipt_remaining-=delta/maxf(.01,Engine.time_scale)
 		if notice!=_sea_receipt:_sea_receipt=""
 		elif _receipt_remaining<=0 or _receipt_day!=game._bank_elapsed_days:_message("")
@@ -7018,7 +8346,7 @@ func _process(delta: float) -> void:
 	if _sea_save_tick >= 15.0:
 		_sea_save_tick = 0.0
 		if sea.ship_state() != _last_sea_checkpoint or _last_sea_clock != game._sea_days*48+game.seville_tick:
-			_autosave()
+			_store_checkpoint(true)
 
 func _lodging_counter(side: VBoxContainer) -> void:
 	var hour := SpinBox.new()
@@ -7100,3 +8428,415 @@ func _investment_counter(side: VBoxContainer) -> void:
 			else:
 				_save_receipt(receipt, true)
 	, "icon_market" if sector == "commerce" else "icon_shipyard")
+
+
+func _pact_preview(id:String,tab:String,local_zone:int,notice:="")->void:
+	var b:=game.merchant_board
+	if not b.firms.has(id) or b.absorbed(id) or not b.acquainted(id):return
+	var boss:=b.president(id)
+	var order:=b.Showdown.mark(b)
+	var signed:bool=order.get("id")==id
+	var port:=game.current_port_id()
+	var zone:=b.region(port)
+	if zone<0:return
+	var rank:=b.ranking(zone)
+	var share:=100.0*int(rank.scores.get("self",0))/int(rank.total)
+	var title:="决战书" if signed else "约战会长"
+	var body:=_open_ledger(title,"ShowdownPreview",Vector2(655,0))
+	body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
+	var rows:=_book_rows(body,325,game._snapshot_port_name(port)+"　"+game.calendar_text())
+	var head:=HBoxContainer.new()
+	head.add_theme_constant_override("separation",16)
+	rows.add_child(head)
+	var face:=preload("res://character_portraits.gd").for_officer(boss)
+	if face:
+		var picture:=_menu_texture(face,Vector2(90,108))
+		picture.name="PresidentPortrait"
+		picture.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		head.add_child(MerchantPortrait.mount(picture))
+	var right:=VBoxContainer.new()
+	right.add_theme_constant_override("separation",5)
+	right.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	head.add_child(right)
+	var ships:int=order.ships if signed else b.Showdown.strength(b,id)
+	var name:String=b.Ships.entries[b.firms[id].ship].name
+	_book_firm(right,id,b.label(id)+"商会",b.firms[id].nation+"　"+b.policy(id))
+	_book_line(right,"会长",boss.name+"　　战斗等级 %d"%boss.combat)
+	_book_line(right,"旗舰",name+"　　共 %d 艘"%ships)
+	var force:=1+game.campaign_escort_profiles().size()
+	_book_line(right,"本队","出战 %d 艘　　旗舰 %s"%[force,game.ship_name])
+	var area:String=b.World.region(b,zone)
+	var terms:="本会 %.1f%%　　约战须 %d%% 或本区首席"%[share,b.Showdown.minimum()]
+	if b.state.chairs.get(str(zone),"")=="self":terms="本会 %.1f%%　　现任首席"%share
+	elif b.Showdown.qualified(b,id,zone) and share<b.Showdown.minimum():terms="本会 %.1f%%　　已向该会夺席"
+	if signed:terms="已签约　　尚余 %d 日"%[b.Showdown.TERM-(int(b.state.day)-int(order.day))]
+	_book_heading(rows,area,terms)
+	var appointment:="从%s出港即战，击败%s即可。"%[game._snapshot_port_name(port),name]
+	if ships>10:appointment+="第 3 轮增援 %d 艘。"%(ships-9)
+	_book_line(rows,"赴约",appointment)
+	_book_line(rows,"胜约","对方解散，会长率驻队在本港经营。旧部可在本区酒馆聘请。")
+	var wait_days:=RuleBook.integer("商会/showdown/rest",60)
+	_book_line(rows,"开战",b.Agreement.warning(game,id),InteriorTheme.COL_CRIMSON)
+	_book_line(rows,"战损","双方自负，不分战利品。"+("未取胜则休战 %d 日。"%wait_days if wait_days>0 else ""))
+	var reason:String="" if signed else b.Showdown.problem(game,id)
+	if notice!="":_ledger_text(rows,notice,16,InteriorTheme.COL_CRIMSON)
+	elif not reason.is_empty():_ledger_text(rows,reason,16,InteriorTheme.COL_CRIMSON)
+	else:_ledger_text(rows,"战书自递交之日起三十日内有效，出港前可在公会撤回。",16,BOOK_SEPIA)
+	var bar:=HBoxContainer.new()
+	body.add_child(bar)
+	var callback:=_firm_detail.bind(id,tab,local_zone)
+	_popup_back=callback
+	var submit:=_menu_button(bar,"撤回战书" if signed else "递交战书",_post_pact.bind(id,tab,local_zone,signed),39)
+	submit.name="PactWithdraw" if signed else "PactSign"
+	MerchantPortrait.mark(submit,not signed)
+	submit.disabled=not reason.is_empty() or not game._can_use_merchant_counter(6)
+	submit.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var close:=_menu_button(bar,"返回",callback,39)
+	close.name="PactReturn"
+	close.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	close.grab_focus()
+
+func _post_pact(id:String,tab:String,local_zone:int,withdraw:bool)->void:
+	if game.company_action("cancel_boss" if withdraw else "challenge_boss",id):
+		var notice:=game.last_receipt
+		_save_receipt("",false)
+		_pact_preview(id,tab,local_zone,notice)
+	else:_pact_preview(id,tab,local_zone)
+
+
+const RELATIONS_TIP:="合作交货、完成一次造船委托各加 10 点。主动袭击会损害交情。\n平时投资、出售货物不影响。已收到的邀请始终有效。"
+
+func _firm_treaties(rows:Control,id:String,tab:String,zone:int)->void:
+	var board:=game.merchant_board
+	var signed:bool=board.Showdown.mark(board).get("id")==id
+	var value:=board.Agreement.goodwill(board,id)
+	var note:=_book_line(rows,"商会友好","%d / 100"%value)
+	_book_tip(note,RELATIONS_TIP)
+	var bar:=note.get_parent()
+	bar.get_child(0).size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	note.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	var join:=_menu_button(bar,"商谈合并",_accord.bind(id,tab,zone),36)
+	join.name="UnionInspect"
+	_book_tip(join,"查阅会长的条件、安置金和合并后的驻港。签约前会再次确认。")
+	var battle:=_menu_button(bar,"查看战书" if signed else "约战会长",_pact_preview.bind(id,tab,zone),36,signed)
+	battle.name="PactInspect"
+	_book_tip(battle,"查阅对方阵容、私掠证效力和战后安排。出港开战前可以撤回。")
+	for item in [join,battle]:
+		item.custom_minimum_size.x=146
+		MerchantPortrait.mark(item,item==battle)
+	join.focus_neighbor_right=join.get_path_to(battle)
+	battle.focus_neighbor_left=battle.get_path_to(join)
+
+func _accord(id:String,tab:String,zone:int)->void:
+	var b:=game.merchant_board
+	var q:=b.Agreement.offer(game,id)
+	if q.is_empty():return
+	var chief:=b.president(id)
+	var region:=b.region(q.port)
+	var shown:=b.on_chart(b.intelligence(game),b.firms[id].home_id)
+	var area:=b.World.region(b,q.home) if shown else "未探明"
+	var proposal:=_open_ledger("商谈合并","UnionProposal",Vector2(660,0))
+	proposal.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
+	var port:=game._snapshot_port_name(q.port)
+	var rows:=_book_rows(proposal,330,port+"　"+game.calendar_text())
+	var head:=HBoxContainer.new()
+	head.add_theme_constant_override("separation",16)
+	rows.add_child(head)
+	var image:=preload("res://character_portraits.gd").for_officer(chief)
+	if image:
+		var portrait:=_menu_texture(image,Vector2(90,108))
+		portrait.name="UnionPortrait"
+		portrait.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		head.add_child(MerchantPortrait.mount(portrait))
+	var right:=VBoxContainer.new()
+	right.add_theme_constant_override("separation",5)
+	right.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	head.add_child(right)
+	_book_firm(right,id,b.label(id)+"商会",b.firms[id].nation+"　"+b.policy(id))
+	_book_line(right,"会长",chief.name+"　　舰队 %d 支"%q.fleets)
+	_book_tip(_book_line(right,"商会友好","%d　　须 %d"%[q.friendly,b.Agreement.threshold()],InteriorTheme.COL_INK if q.friendly>=b.Agreement.threshold() else InteriorTheme.COL_CRIMSON),RELATIONS_TIP)
+	var own:="%.1f%%"%[100.0*q.share/q.total] if shown else "—"
+	_book_line(right,"母港区","%s　　本会 %s　　须 %d%%"%[area,own,b.Agreement.minimum()],InteriorTheme.COL_INK if region==q.home and q.share*100>=b.Agreement.minimum()*q.total else InteriorTheme.COL_CRIMSON)
+	_book_heading(rows,"合并条件","会长要求本会实力至少为对方的 %d%%"%q.ratio)
+	var test:="已达标" if q.mine>=q.required else "尚未达标"
+	var strength:=_book_line(rows,"实力", "本会 %d　　%s"%[q.mine,test],InteriorTheme.COL_INK if q.mine>=q.required else InteriorTheme.COL_CRIMSON)
+	_book_tip(strength,"会长按全部经营区核算实力。商报排名只计已开图地区。")
+	if b.intelligence(game).zones.size()==b.Data.data.regions.size():
+		strength.text="本会 %d　　对方 %d　　须 %d"%[q.mine,q.other,q.required]
+	var cost:=_book_line(rows,"安置金","%d　　现款 %d"%[q.price,game.balance],InteriorTheme.COL_INK if game.balance>=q.price else InteriorTheme.COL_CRIMSON)
+	LedgerCues.coin(cost.get_parent(),1)
+	_book_tip(cost,"按舰队和首席数计算。友好比门槛每高 10 点减一成，最高减两成。")
+	_book_line(rows,"合并后","会长率一支分舰队留驻签约港。旧部可在本区酒馆聘请。")
+	var reason:String=q.issue if not q.issue.is_empty() else "会长愿意签约。原商会将撤旗，各地份额让出。"
+	_ledger_text(rows,reason,16,BOOK_SEPIA if q.issue.is_empty() else InteriorTheme.COL_CRIMSON).name="UnionIssue"
+	var bar:=HBoxContainer.new()
+	proposal.add_child(bar)
+	var submit:=_menu_button(bar,"拟定契约",_review_union.bind(q,tab,zone),39)
+	submit.name="UnionReview"
+	MerchantPortrait.mark(submit,false)
+	submit.disabled=not q.issue.is_empty()
+	submit.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_popup_back=_firm_detail.bind(id,tab,zone)
+	var back:=_menu_button(bar,"返回",_popup_back,39)
+	back.name="UnionReturn"
+	back.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	back.grab_focus()
+
+func _review_union(q:Dictionary,tab:String,zone:int)->void:
+	var b:=game.merchant_board
+	if b.Agreement.offer(game,q.id)!=q or not q.issue.is_empty():
+		_accord(q.id,tab,zone)
+		return
+	var body:=_open_ledger("合并契约","UnionConfirm",Vector2(570,0))
+	body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
+	var chief:=b.president(q.id)
+	var port:=game._snapshot_port_name(q.port)
+	_book_heading(body,b.label(q.id)+"商会",game.calendar_text())
+	_book_line(body,"驻队",chief.name+"　常驻"+port+"，不可召回。")
+	var wallet:=_book_line(body,"现款","%d　→　%d"%[game.balance,game.balance-q.price])
+	LedgerCues.coin(wallet.get_parent(),1)
+	_ledger_text(body,"签约后对方永久退出经营。原有市场份额不随契约转让。",16,InteriorTheme.COL_CRIMSON)
+	var bar:=HBoxContainer.new()
+	body.add_child(bar)
+	var sign:=_menu_button(bar,"付 %d 金币签约"%q.price,_execute_union.bind(q,tab,zone),40)
+	sign.name="UnionSign"
+	MerchantPortrait.mark(sign,false)
+	sign.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_popup_back=_accord.bind(q.id,tab,zone)
+	var back:=_menu_button(bar,"暂不签约",_popup_back,40)
+	back.name="UnionCancel"
+	back.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	back.grab_focus()
+
+func _execute_union(q:Dictionary,tab:String,zone:int)->void:
+	if not game.conclude_company_merger(q):
+		_accord(q.id,tab,zone)
+		return
+	_save_receipt("",false)
+	_president_farewell(q.id,true)
+
+
+func _appeal_list(previous:=-1)->void:
+	if not game.Petition.eligible(game) or "court_petition" not in _action_ids():return
+	var home:=game.country_id
+	var paper:=_open_ledger("提请宣战","CourtWarPetition",Vector2(574,0))
+	paper.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
+	var rows:=_book_rows(paper,332,game.Letters.office(home)+"　"+game.Letters.title(home)+" %d"%game._court_rank())
+	rows.add_theme_constant_override("separation",4)
+	_book_heading(rows,"选择国家","两国友好度不高于 %d 可请战"%game.Petition.limit())
+	var choice:Button
+	var fallback:Button
+	for target:int in game.Court.COUNTRY_IDS:
+		if target==home:continue
+		var q:=game.Petition.estimate(game,target)
+		if q.is_empty():continue
+		var row:=HBoxContainer.new()
+		row.add_theme_constant_override("separation",12)
+		rows.add_child(row)
+		var flag:=_menu_texture(CompanyCrests.painting("self",target),Vector2(28,25))
+		flag.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		row.add_child(flag)
+		var nameplate:=_menu_button(row,game.Court.country_name(target),_appeal_confirm.bind(target),33)
+		nameplate.name="CourtTarget%d"%target
+		nameplate.custom_minimum_size.x=118
+		if fallback==null:fallback=nameplate
+		var active:bool=q.issue.is_empty()
+		if target==previous or (previous<0 and choice==null and active):choice=nameplate
+		var rel:=_label(row,"友好度 %d"%q.rel,16,BOOK_SEPIA)
+		rel.custom_minimum_size.x=110
+		var region:=game.merchant_board.World.region(game.merchant_board,q.zone) if q.zone>=0 else "—"
+		var region_text:=_label(row,region,16,InteriorTheme.COL_INK)
+		region_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		var status:=_label(row,q.label,16,InteriorTheme.COL_CRIMSON if active or q.label=="交战中" else BOOK_SEPIA)
+		status.custom_minimum_size.x=72
+		for item in [rel,status,region_text]:
+			item.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+			item.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+			item.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		_book_tip(nameplate,q.issue if not active else "查阅可争夺的港口和出战条件。递交前须再确认。")
+	_ledger_back(paper)
+	if choice!=null:choice.grab_focus()
+	elif fallback!=null:fallback.grab_focus()
+
+func _appeal_confirm(target:int)->void:
+	var q:=game.Petition.estimate(game,target)
+	if q.is_empty():return
+	var home:=game.Court.country_name(q.home)
+	var nation:=game.Court.country_name(target)
+	var question:=_open_ledger("向"+nation+"宣战","CourtWarConfirm",Vector2(544,0))
+	question.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
+	_book_heading(question,game.Letters.office(q.home),game.calendar_text())
+	_book_line(question,"两国关系","%s与%s　友好度 %d"%[home,nation,q.rel])
+	if q.zone>=0:
+		var b:=game.merchant_board
+		var n:=b.World.Wars.distribution(b,{"zone":q.zone,"a":q.home,"c":q.nation})
+		_book_line(question,"争夺地区","%s　共 %d 港"%[b.World.region(b,q.zone),n[2]])
+		_book_line(question,"港口归属","%s %d　　%s %d　　其余 %d"%[home,n[0],nation,n[1],n[2]-n[0]-n[1]])
+	_popup_back=_appeal_list.bind(target)
+	if q.issue!="":
+		_ledger_text(question,q.issue,16,InteriorTheme.COL_CRIMSON).name="CourtWarRefusal"
+		_ledger_back(question,_popup_back)
+		return
+	_book_line(question,"私掠证","已持有本国私掠证" if q.permit else "未持证，须另行申领。")
+	_book_line(question,"议和","友好度回升至 %d，或一方控制全区可争夺港口。"%game.Petition.Wars.PEACE)
+	_ledger_text(question,"递交后即刻开战。两国友好度将降至 %d。"%q.new_rel,16,InteriorTheme.COL_CRIMSON)
+	var bar:=HBoxContainer.new()
+	question.add_child(bar)
+	var yes:=_menu_button(bar,"递交请战书",_submit_appeal.bind(q),40)
+	yes.name="CourtSubmit"
+	MerchantPortrait.mark(yes,true)
+	yes.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var no:=_menu_button(bar,"暂缓",_popup_back,40)
+	no.name="CourtWait"
+	no.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	no.grab_focus()
+
+func _submit_appeal(q:Dictionary)->void:
+	if game.propose_war(q):
+		_close_port_popup()
+		_save_receipt("")
+		if is_instance_valid(_interior) and _interior.view_mode==Interior.Mode.FACILITY:
+			_show_counter_reply("court_petition",notice)
+	elif game.Petition.eligible(game):
+		_appeal_list(q.nation)
+	else:
+		_close_port_popup()
+
+
+# Both paths get one spoken line between the irrevocable settlement and
+# the existing receipt. Closing this panel must never settle the deal again.
+const PresidentVoice=preload("res://merchant_farewells.gd")
+
+func _president_farewell(id:String,return_to_guild:=false)->void:
+	var b:=game.merchant_board
+	var words:=PresidentVoice.line(b,id)
+	var receipt:=notice
+	if words.is_empty():
+		if return_to_guild:_open_company("people",receipt)
+		return
+	var chief:=b.president(id)
+	var contents:=_open_port_popup("",Vector2.ZERO,"PresidentFarewell")
+	var ticket:=_port_popup.get_instance_id()
+	# The receipt is the next beat. Keep it behind the sheet, including
+	# during a long read, and restore warnings as well as win notices.
+	var reveal:=is_instance_valid(_status) and _status.visible
+	if reveal:_status.hide()
+	var done:=func():
+		if not is_instance_valid(_port_popup) or _port_popup.get_instance_id()!=ticket:return
+		_close_port_popup()
+		if reveal and is_instance_valid(_status):_status.visible=_notice_visible(notice)
+		if return_to_guild:_open_company("people",receipt)
+		elif is_instance_valid(sea):
+			_refresh_sailing_status()
+	_popup_back=done
+	if is_instance_valid(sea):sea.dialogue_paused=true
+	_port_popup.color=Color.TRANSPARENT
+	var frame:=contents.get_parent() as PanelContainer
+	var center:=frame.get_parent()
+	frame.reparent(_port_popup,false)
+	center.queue_free()
+	SeaReport.pin_bottom(frame)
+	var slip:=PanelContainer.new()
+	slip.name="PresidentSpeech"
+	slip.add_theme_stylebox_override("panel",SeaReport.Paper.inset(22,13))
+	contents.add_child(slip)
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",16)
+	slip.add_child(row)
+	var face:=Portraits.for_officer(chief)
+	if face:
+		var image:=_menu_texture(face,Vector2(80,96))
+		image.name="PresidentPortrait"
+		image.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		row.add_child(MerchantPortrait.mount(image))
+	var text:=VBoxContainer.new()
+	text.add_theme_constant_override("separation",6)
+	text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	row.add_child(text)
+	var signature:=HBoxContainer.new()
+	signature.add_theme_constant_override("separation",14)
+	text.add_child(signature)
+	var speaker:=_label(signature,chief.name,18,SeaReport.Paper.ACTIVE)
+	speaker.name="PresidentName"
+	_label(signature,b.label(id)+"商会",16,BOOK_SEPIA)
+	var quote:=_label(text,words,18,SeaReport.Paper.INK)
+	quote.name="PresidentWords"
+	quote.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	quote.add_theme_constant_override("line_spacing",4)
+	var next:=SeaReport.advance(self,row,done)
+	for child in [row,text,signature,speaker,signature.get_child(1),quote]:
+		child.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	slip.mouse_filter=Control.MOUSE_FILTER_STOP
+	slip.gui_input.connect(func(event):
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+			get_viewport().set_input_as_handled()
+			next.pressed.emit()
+	)
+
+const MerchantPortrait=preload("res://merchant_ledger_style.gd")
+const CompanyOrigins=preload("res://data/merchant_origins.json")
+
+func _merchant_history(rows:Control,id:String,known:Dictionary,archived:=false)->void:
+	var b:=game.merchant_board
+	var firm:Dictionary=b.firms[id]
+	var chief:=b.president(id)
+	var kind:=b.policy(id)
+	var harbour:String=firm.home if b.on_chart(known,firm.home_id) else "未探明"
+	var group:=HBoxContainer.new()
+	group.name="FirmProfile"
+	group.add_theme_constant_override("separation",14)
+	rows.add_child(group)
+	var face:=Portraits.for_officer(chief)
+	if face:
+		var icon:=_menu_texture(face,Vector2(80,96))
+		icon.name="FirmPortrait"
+		group.add_child(MerchantPortrait.mount(icon))
+	var sheet:=VBoxContainer.new()
+	sheet.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	sheet.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	sheet.add_theme_constant_override("separation",6)
+	group.add_child(sheet)
+	var line:=HBoxContainer.new()
+	line.add_theme_constant_override("separation",12)
+	sheet.add_child(line)
+	_label(line,"原会长" if archived else "会长",16,BOOK_SEPIA)
+	var who:=_label(line,chief.name,16,InteriorTheme.COL_CRIMSON)
+	who.name="FirmChair"
+	var disposition:=_label(line,kind,16,Color("#195244"))
+	disposition.name="FirmTemper"
+	_book_tip(disposition,b.DISPOSITIONS[kind])
+	var place:=_label(line,"母港 "+harbour+"　　"+str(firm.trade),16,BOOK_SEPIA)
+	place.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	place.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	place.name="FirmHome"
+	# The history is public once the company has been encountered. No port
+	# names, estimates of present strength, or randomized traits are baked in.
+	var origin:Array=CompanyOrigins.data.get(id,[])
+	for i in origin.size():
+		var para:=_ledger_text(sheet,origin[i],16)
+		para.name="FirmOrigin"+str(i)
+		para.mouse_filter=Control.MOUSE_FILTER_IGNORE
+
+func _charter_history(id:String,tab:String,local_zone:int)->void:
+	var b:=game.merchant_board
+	if not b.firms.has(id) or not b.absorbed(id):return
+	var record:Dictionary=b.state.world.absorbed[id]
+	var title:=b.label(id)+"商会 · 旧档"
+	var body:=_open_ledger(title,"CharterHistory",Vector2(732,0))
+	body.get_parent().add_theme_stylebox_override("panel",preload("res://interior_ui/scripts/md_parchment.gd").paper())
+	var rows:=_book_rows(body,273,game.calendar_text())
+	_merchant_history(rows,id,b.intelligence(game),true)
+	var port:=game._snapshot_port_name(int(record.port))
+	_book_heading(rows,"订立契约" if record.has("settlement") else "决战归附","现驻　"+port)
+	_ledger_text(rows,"「"+PresidentVoice.line(b,id)+"」",16,BOOK_SEPIA).name="CharterQuote"
+	_ledger_back(body,_return_to_roster.bind(id,tab,local_zone))
+
+func _return_to_roster(id:String,tab:String,local_zone:int)->void:
+	_firm_detail("self",tab,local_zone)
+	if not is_instance_valid(_port_popup):return
+	var row:=_port_popup.find_child("CharterRead_"+id,true,false) as Control
+	if row==null:return
+	row.grab_focus()
+	var scroll:=_port_popup.find_child("JournalScroll",true,false) as ScrollContainer
+	if scroll:scroll.ensure_control_visible.call_deferred(row)

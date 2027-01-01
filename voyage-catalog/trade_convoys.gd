@@ -191,7 +191,7 @@ static func _profile(game, vessel: Dictionary, stats: Dictionary, freight: int) 
 # Average all headings at force 5. Use the same minimum across ships as manual sailing.
 static func pace(game, fleet: Dictionary, freight: int) -> int:
 	var stats: Dictionary={}
-	for actor in game.recruit_roster.officers()+game.merchant_board.officers():
+	for actor in game.recruit_roster.officers()+game.merchant_board.officers(true):
 		if actor.id==fleet.officer:
 			stats=actor.stats
 			break
@@ -302,7 +302,7 @@ func guard_ships(game, ship_id: String) -> Array:
 func dispatch(game, ship_id: String, officer_id: String, port: int, capital: int, guard_id:="") -> String:
 	if not can_manage(game):
 		return "请在开放的公会或码头登记。"
-	if _fleets.size() >= LIMIT:
+	if regular_count() >= LIMIT:
 		return "分舰队编制已满。"
 	if capital < MIN_CAPITAL or capital > MAX_CAPITAL or capital > game.balance:
 		return "营运金须在 %d 至 %d 金币之间，并由现有现金支付。" % [MIN_CAPITAL, MAX_CAPITAL]
@@ -341,6 +341,7 @@ func dispatch(game, ship_id: String, officer_id: String, port: int, capital: int
 
 func recall(game, ship_id: String) -> String:
 	var fleet := _find(ship_id)
+	if fleet.has("charter"):return "归附的驻队常驻本区，不能召回。"
 	if not can_manage(game) or fleet.is_empty() or fleet.recall:
 		return "无法发出召回令。"
 	fleet.recall = true
@@ -364,6 +365,7 @@ func claim(game, ship_id: String) -> String:
 
 func recover(game, ship_id: String) -> String:
 	var fleet := _find(ship_id)
+	if fleet.has("charter"):return "此船归驻队使用。"
 	if not can_manage(game) or fleet.is_empty() or fleet.state != "recalled" or fleet.home != game.current_port_id():
 		return "请在船只抵达母港后办理归队。"
 	var room: bool = game.realm_ship_room() if game.has_method("realm_ship_room") \
@@ -513,6 +515,7 @@ func _arrive(game, fleet: Dictionary) -> void:
 			var profit := sale - int(fleet.cost)
 			game.merchant_board.record_export(port,good,units)
 			fleet.cash += sale
+			board.record_sale(port,"self",sale)
 			fleet.net = clampi(int(fleet.net) + profit, -BALANCE_LIMIT, BALANCE_LIMIT)
 			fleet.event = "在%s售出 %d 箱%s，成交 %d 金。" % [
 				game._snapshot_port_name(port), units, game.MARKET_DATA.data.names[good], sale]
@@ -691,7 +694,7 @@ func restore(raw: Variant, occupied_ids: Dictionary, fittings: Dictionary, hired
 		_fleets.clear()
 		return true
 	var rows: Variant = raw.get("fleets")
-	if raw.get("version") != 1 or not rows is Array or rows.size() > LIMIT:
+	if raw.get("version") != 1 or not rows is Array or rows.size() > LIMIT + COMPANIES.data.companies.size():
 		return false
 	var ship_ids := occupied_ids.duplicate()
 	var officers := {}
@@ -720,6 +723,9 @@ func restore(raw: Variant, occupied_ids: Dictionary, fittings: Dictionary, hired
 		if not posts.is_empty() and posts != {"captain": officer}:
 			return false
 		var fleet := {"ship": ship, "fittings": gear[ship.id], "officer": officer}
+		if row.has("charter"):
+			if not row.charter is String or not row.has("branch") or officer!="guild_"+row.charter+"_0":return false
+			fleet.charter=row.charter
 		var market_limit: int = mini(MarketRates.RULES.data.ports.size(), Discoveries.PORTS.data.size()) - 1
 		var bounds := {"home": [0, market_limit], "port": [0, market_limit],
 			"target": [0, market_limit], "source": [0, market_limit], "to": [0, market_limit],
@@ -779,6 +785,10 @@ func restore(raw: Variant, occupied_ids: Dictionary, fittings: Dictionary, hired
 			if fleet.state=="docked" and fleet.port==fleet.home:fleet.state="recalled"
 			fleet.event="旧航线已超出经营区，完成在途运输后自动归队待领。"
 		restored.append(fleet)
+	var regular:=0
+	for f in restored:
+		if not f.has("charter"):regular+=1
+	if regular>LIMIT:return false
 	_legacy_omissions=omissions
 	_fleets = restored
 	return true
@@ -812,3 +822,61 @@ static func _invalid_cargo(cargo: Dictionary, hold: int, cost: int) -> bool:
 
 static func _within(value: Variant, low: int, high: int) -> bool:
 	return (value is int or value is float) and is_finite(value) and value == floor(value) and value >= low and value <= high
+
+
+# A ceded fleet has a separate charter. The admiral may set its policy
+# and draw earned profits, never recall or sell the settlement a second time.
+func regular_count()->int:
+	var count:=0
+	for f in _fleets:
+		if not f.has("charter"):count+=1
+	return count
+
+func resident_target(b,port:int)->int:
+	var z:int=b.region(port)
+	if z<0 or not _market_port(port):return -1
+	for p in b.Data.data.regions[z].ports:
+		var other:int=p.id
+		if _market_port(other) and allowed(port,other) and _duration(port,other)>0 and _duration(other,port)>0:return other
+	return -1
+
+func company_model(b,id:String)->String:
+	var model:String=b.Ships.entries[b.firms[id].ship].base_id
+	var q:Dictionary=Office.Yard.campaign_build(model)
+	if q.is_empty() or int(q.hold)<30 or b.Ships.entries.get(model,{}).get("unique",false):return "carrack"
+	return model
+
+func enroll_local(game,id:String,port:int,capital:int)->bool:
+	var b=game.merchant_board
+	if not b.active() or not b.firms.has(id) or b.absorbed(id) or b.Surrender.busy(b,id):return false
+	if capital<MIN_CAPITAL or capital>MAX_CAPITAL:return false
+	var target:=resident_target(b,port)
+	if target<0:return false
+	var boss:Dictionary=b.president(id)
+	if boss.is_empty() or owns_officer(boss.id):return false
+	var vessel:String=game._available_vessel_id("resident-"+id+"-1")
+	var fleet:=Office._vessel(vessel,company_model(b,id))
+	if fleet.is_empty():return false
+	var z:int=b.region(port)
+	fleet.merge({"charter":id,"officer":boss.id,"home":port,"port":port,"target":target,
+		"source":port,"to":port,"elapsed":0,"duration":0,"state":"docked","recall":false,
+		"capital":capital,"cash":capital,"payout":0,"net":0,"voyages":0,
+		"hold":game._convoy_free_hold(fleet.ship,fleet.fittings),"cost":0,
+		"event":"归入本会，明日起在本区寻访商路。","branch":Office.create(z,false),
+		"hazard":{},"last_loss":""})
+	b.Surrender.sign_over(b,id,port,vessel,capital)
+	_fleets.append(fleet)
+	return true
+
+func valid_charters(b)->bool:
+	var unfilled:Dictionary=b.state.world.get("absorbed",{}).duplicate()
+	for f in _fleets:
+		if not f.has("charter"):
+			if b.is_resident_chief(f.officer):return false
+			continue
+		if not unfilled.has(f.charter) or not f.has("branch") or f.branch.wide or f.recall or f.has("guard"):return false
+		var deal:Dictionary=unfilled[f.charter]
+		if deal.port!=f.home or deal.zone!=f.branch.zone or deal.ship!=f.ship.id or deal.capital!=f.capital:return false
+		if f.officer!=b.president(f.charter).id or f.ship.type!=company_model(b,f.charter):return false
+		unfilled.erase(f.charter)
+	return unfilled.is_empty() and regular_count()<=LIMIT

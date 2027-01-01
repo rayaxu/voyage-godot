@@ -159,6 +159,42 @@ func settlement_failed(message: String) -> void:
 	_refresh_battle(message)
 
 
+## The negotiated engine requires a broadside at range two or greater.
+## Explain missing orders using that engine's firing arc and ammunition unit.
+func _firing_note(foe:Dictionary) -> String:
+	var vessel:=_active_ship()
+	if vessel.acted:return "本舰本轮已攻击"
+	if foe.get("status","")!="afloat":return "敌舰已失去战力"
+	var gap:=HexBattle.hex_distance(vessel.cell,foe.cell)
+	if gap==1:return _boarding_blocked(vessel)
+	var gun:Dictionary=HexBattle.Battery.CANNONS.get(vessel.gun_kind,{})
+	if gun.is_empty() or not vessel.guns:return "本舰未装炮"
+	if HexBattle._fighting_crew(vessel)<=0:return "战斗班无人"
+	if vessel.supplies.ammo<HexBattle.AMMO_PER_SALVO:return "弹药已尽"
+	if gap>int(gun.range):return "超出%d格炮程"%int(gun.range)
+	if not HexBattle.in_firing_arc(vessel.cell,foe.cell,vessel.heading,gun.range):
+		return "请侧舷对敌"
+	return "本舰暂无攻击机会"
+
+
+func _reason_to_close() -> String:
+	var closest:Dictionary={}
+	var best:=1000
+	var ship:=_active_ship()
+	for foe:Dictionary in _state.enemy_fleet:
+		if foe.get("status","")!="afloat":continue
+		var distance:=HexBattle.hex_distance(ship.cell,foe.cell)
+		if distance<best:
+			closest=foe
+			best=distance
+	if closest.is_empty():return "没有可攻击的敌舰"
+	var note:=_firing_note(closest)
+	if note=="本舰本轮已攻击":return note
+	if note in ["本舰未装炮","弹药已尽"]:return note+"　接舷须相邻"
+	if note=="战斗班无人":return "战斗班无人　无法接舷或开炮"
+	return "最近敌舰%d格　%s"%[best,note]
+
+
 func _summary_log(state: Dictionary, log: String) -> String:
 	if state.mission_id != "amazon" or state.outcome != "win": return log
 	if state.reason == "enemy_withdrew": return "敌方撤离，未获战利金。"

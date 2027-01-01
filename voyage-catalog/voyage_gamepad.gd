@@ -36,6 +36,7 @@ var engaged := false
 var choice_field: OptionButton
 var choice_list: PanelContainer
 var choice_cursor := -1
+var keyboard_choices:=false
 
 
 func _ready() -> void:
@@ -83,6 +84,7 @@ func _notification(what: int) -> void:
 
 
 func _reset() -> void:
+	_forget_helm()
 	_close_choices(false)
 	if pointer_down: _click(false)
 	buttons.clear()
@@ -164,6 +166,7 @@ func _input(event: InputEvent) -> void:
 		_click(false)
 		return
 	if not event.pressed: return
+	if _helm_chart:_flush_helm(true)
 	engaged = true
 	if pointer_mode and code == JOY_BUTTON_A:
 		_click(true)
@@ -183,6 +186,8 @@ func _input(event: InputEvent) -> void:
 			JOY_BUTTON_RIGHT_SHOULDER: hands.step(1)
 			JOY_BUTTON_Y:
 				if not hands.cancelling and host.page == "play" and not host._has_gameplay_modal() and host._sail_info_available(): host._open_sail_ship_info()
+		return
+	if code in [JOY_BUTTON_A,JOY_BUTTON_B] and preload("res://ledger_cues.gd").number_press(_focused(),code==JOY_BUTTON_A):
 		return
 	match code:
 		JOY_BUTTON_A: _accept()
@@ -320,6 +325,72 @@ func release_report_input() -> void:
 	_move(Vector2.ZERO)
 
 
+# A stick packet reaches Godot as separate X and Y events. Resolving each
+# immediately plots two legs on a diagonal and a third one on release.
+# Defer *only* the tactical cursor long enough to pair the two components.
+# The rest of the controller keeps its original timing.
+const CHART_SETTLE:=0.030
+var _helm_pending:=Vector2.ZERO
+var _helm_last:=Vector2.ZERO
+var _helm_chart:=0
+var _helm_wait:=0.0
+var _helm_easing:=false
+
+func _forget_helm() -> void:
+	_helm_pending=Vector2.ZERO
+	_helm_last=Vector2.ZERO
+	_helm_chart=0
+	_helm_wait=0.0
+	_helm_easing=false
+
+func _compass_stroke(v:Vector2) -> Vector2:
+	if v.is_zero_approx():return Vector2.ZERO
+	# A small second component is ordinary axis noise near a cardinal.
+	var h:=absf(v.x)
+	var k:=absf(v.y)
+	var line:=v.sign()
+	if h<k*0.38:line.x=0
+	elif k<h*0.38:line.y=0
+	return line
+
+func _order_stroke(fight,axis:Vector2) -> void:
+	if fight.get_instance_id()!=_helm_chart:
+		_forget_helm()
+		_helm_chart=fight.get_instance_id()
+	var step:=_compass_stroke(axis)
+	if step==_helm_pending:return
+	# After a diagonal, the first axis to settle is merely half a release.
+	# If both arrive during the grace period, keep the original short tap.
+	var prior:=_helm_pending if _helm_pending!=Vector2.ZERO else _helm_last
+	var midway:bool=prior.x!=0 and prior.y!=0 and step.length_squared()==1 and prior.dot(step)>0
+	if midway and _helm_pending!=Vector2.ZERO and not _helm_easing:
+		return
+	if step==_helm_last:
+		_helm_pending=Vector2.ZERO
+		_helm_easing=false
+		return
+	_helm_pending=step
+	_helm_wait=CHART_SETTLE if not midway else CHART_SETTLE*2.
+	_helm_easing=midway
+	repeat_delay=.36
+
+func _flush_helm(stopping:=false) -> void:
+	if _helm_pending==Vector2.ZERO or (_helm_easing and stopping):
+		if stopping:_forget_helm()
+		return
+	var chart=_cursor_battle()
+	var step:=_helm_pending
+	_helm_pending=Vector2.ZERO
+	_helm_easing=false
+	if chart==null or chart.get_instance_id()!=_helm_chart or not chart.has_method("is_cursor_active") or not chart.is_cursor_active():
+		_forget_helm()
+		return
+	if step!=_helm_last:
+		_helm_last=step
+		chart.steer_cursor(step)
+	if stopping:_forget_helm()
+
+
 func _direction() -> void:
 	var axis := Vector2.ZERO
 	for button in buttons: axis += PAD_DIR[button]
@@ -333,9 +404,9 @@ func _direction() -> void:
 		held = axis
 		return
 	var prev := _cardinal(held)
-	var previous := held
 	held = axis
 	if axis == Vector2.ZERO:
+		if _helm_chart:_flush_helm(true)
 		_move(Vector2.ZERO)
 		return
 	engaged = true
@@ -348,9 +419,8 @@ func _direction() -> void:
 		owner_id = _context_id()
 		_move(axis.normalized())
 	elif _cursor_battle()!=null and _cursor_battle().has_method("is_cursor_active") and _cursor_battle().is_cursor_active():
-		if axis.sign()!=previous.sign():
-			repeat_delay=0.36
-			_focus_step(axis.sign())
+		owner_id=_context_id()
+		_order_stroke(_cursor_battle(),axis)
 	elif _cardinal(axis) != prev:
 		repeat_delay = 0.36
 		_focus_step(_cardinal(axis))
@@ -415,7 +485,8 @@ func _move(axis: Vector2) -> void:
 
 # A native OptionButton popup owns a separate Window and can swallow pad
 # input. Keep controller choices on the same canvas as the focused field.
-func _open_choices(field: OptionButton) -> void:
+func _open_choices(field: OptionButton, by_keys:=false) -> void:
+	keyboard_choices=by_keys
 	if field.item_count < 1: return
 	choice_field = field
 	choice_cursor = field.selected
@@ -458,7 +529,9 @@ func _draw_choices() -> void:
 		var marker := "▶ " if i == choice_cursor else "　"
 		var suffix := "（不可选）" if choice_field.is_item_disabled(i) else ""
 		rows.append(marker + choice_field.get_item_text(i) + suffix)
-	var legend := "○ 确定    × 返回" if circle_accept else "× 确定    ○ 返回"
+	var keys=preload("res://voyage_layout.gd")
+	var legend:="%s 确定    %s 返回"%[keys.hint(self,"accept",true),keys.hint(self,"cancel",true)]
+	if keyboard_choices:legend="%s 确定    %s 返回"%[keys.hint(self,"ok",true),keys.hint(self,"back",true)]
 	rows.append("─  %d / %d    %s" % [choice_cursor + 1, total,legend])
 	var label := choice_list.get_node("Choices") as Label
 	label.text = "\n".join(rows)
@@ -473,6 +546,7 @@ func _close_choices(commit: bool) -> void:
 	choice_list.hide()
 	choice_list.queue_free()
 	choice_list = null
+	keyboard_choices=false
 	var field := choice_field
 	choice_field = null
 	held = Vector2.ZERO
@@ -587,9 +661,10 @@ func _focus_step(axis: Vector2, cycle := 0) -> void:
 	if hands != null:
 		hands.step(int(_cardinal(axis).x))
 		return
+	if preload("res://ledger_cues.gd").step_amount(_focused(),axis):return
 	if axis.x != 0 and host._turn_journal(int(axis.x)): return
-	if is_instance_valid(host._port_popup) and host._port_popup.name==&"FleetOverviewPanel" and axis.y!=0:
-		var scroll:=host._port_popup.find_child("OverviewScroll",true,false) as ScrollContainer
+	if is_instance_valid(host._port_popup) and host._port_popup.name in [&"FleetOverviewPanel",&"PortGazette"] and axis.y!=0:
+		var scroll:=host._port_popup.find_child("GazetteScroll" if host._port_popup.name==&"PortGazette" else "OverviewScroll",true,false) as ScrollContainer
 		if is_instance_valid(scroll):
 			scroll.scroll_vertical+=roundi(axis.y*100.0)
 			return
@@ -692,6 +767,7 @@ func _click(pressed: bool) -> void:
 
 
 func _clear_battle_hold() -> void:
+	_forget_helm()
 	buttons.clear()
 	held = Vector2.ZERO
 	left = Vector2.ZERO
@@ -724,6 +800,13 @@ func _process(delta: float) -> void:
 		focus_mode = false
 		held = Vector2.ZERO
 		owner_id = _context_id()
+	if _helm_chart:
+		var target=_cursor_battle()
+		if pointer_mode or held==Vector2.ZERO or target==null or target.get_instance_id()!=_helm_chart or not target.has_method("is_cursor_active") or not target.is_cursor_active():
+			_forget_helm()
+		elif _helm_pending!=Vector2.ZERO:
+			_helm_wait-=minf(dt,.020)
+			if _helm_wait<=0:_flush_helm()
 	if _pending_turn>=0:
 		_turn_delay-=dt
 		if not is_instance_valid(host.sea) or not _walking() or held.is_zero_approx():
@@ -738,7 +821,7 @@ func _process(delta: float) -> void:
 		repeat_delay -= dt
 		if repeat_delay <= 0:
 			var fight=_cursor_battle()
-			_focus_step(held.sign() if fight!=null and fight.has_method("is_cursor_active") and fight.is_cursor_active() else _cardinal(held))
+			_focus_step(_compass_stroke(held) if fight!=null and fight.has_method("is_cursor_active") and fight.is_cursor_active() else _cardinal(held))
 			repeat_delay = 0.15
 	pointer.visible = pointer_mode
 	ring.hide()

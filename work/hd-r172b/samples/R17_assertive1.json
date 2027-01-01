@@ -1,0 +1,15 @@
+{
+  "format": "voyage-rules-1",
+  "changes": {
+    "商会/registration/start": 1,
+    "商会/purchase/trips": 4,
+    "商会/purchase/achieved": 3,
+    "商会/purchase/use": 40,
+    "商会/purchase/p2": 10,
+    "商会/purchase/p3": 16,
+    "商会/scale/scale": 62,
+    "商会/overseas/openings": 5,
+    "商会/scale/expansion": 46,
+    "商会/ocean/tender_batches": 1
+  }
+}

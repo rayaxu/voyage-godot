@@ -429,7 +429,8 @@ func collect_water(index: int, count: SpinBox) -> void:
 		water_menu("已装水 %d 桶。" % quantity)
 		searched.emit()
 
-func repair_menu(note := "应急修理每桶资材修复 5 点。") -> void:
+func repair_menu(note := "") -> void:
+	if note.is_empty():note="应急修理每桶资材修复 %d 点。"%(5+game.deck_bonus("carpenter"))
 	_clear()
 	_caption(note)
 	_caption("舰队资材　%s 桶" % game.stock_text("materials",game.ALL_SHIPS))
@@ -446,7 +447,7 @@ func review_fleet_repair() -> void:
 	var needed := 0
 	for index: int in game.cargo_ships():
 		for part: String in REPAIR_PARTS:
-			needed += ceili(game.camp_repair_damage(index,part) / 5.0)
+			needed += ceili(game.camp_repair_damage(index,part) / (5.0 + game.deck_bonus("carpenter")))
 	var available := floori(game.fleet_supply("materials") / float(game.SUPPLY_SCALE))
 	if needed <= 0 or available <= 0:
 		repair_menu("无需修理。" if needed <= 0 else "资材不足。")

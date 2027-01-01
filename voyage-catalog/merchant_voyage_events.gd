@@ -176,6 +176,7 @@ static func deliver_order(game, port: int, good: int) -> String:
 	if quote.is_empty() or not game.take_goods(good,int(quote.units)): return ""
 	settle_order(game,quote)
 	var paid: int = game.credit_cash(int(quote.gold))
+	game.merchant_board.record_sale(port,"self",int(quote.gold))
 	return "交割 %d 箱，实收 %d 金。"%[int(quote.units),paid]
 
 static func dock(game, passage: int) -> void:

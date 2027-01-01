@@ -137,9 +137,9 @@ func _roll_hazard(position: Vector2, month: int, luck: int, figurehead: int, yea
 	var fog_region := NATIVE.data.fog_sectors.has(float(region))
 	if (local & 128) == 0 or not (storm_region or calm_region or fog_region):
 		return ""
-	if _roll(155) <= luck + 50 or _roll(11) <= figurehead:
+	if _roll(preload("res://voyage_rules.gd").integer("规则/weather/range",155)) <= luck + 50 or _roll(11) <= figurehead:
 		return ""
-	if storm_region and 3 + _roll(7) >= strength and oil_days == 0:
+	if storm_region and preload("res://voyage_rules.gd").integer("规则/weather/wind",3) + _roll(7) >= strength and oil_days == 0:
 		storm = true
 		signal_ready = false
 		storm_pending = true
@@ -274,8 +274,8 @@ static func fittings(ship_id: String, model: Dictionary) -> Dictionary:
 @warning_ignore("integer_division")
 func damage(navigation_level: int, navigation_skill: int, seaworthy: bool) -> int:
 	var variation := _roll(2)
-	var points := mini(10, 1 + (100 - navigation_skill) / (3 + navigation_level / 5)) + variation
-	return points if seaworthy else 5 * points
+	var points := mini(preload("res://voyage_rules.gd").integer("规则/weather/cap",10), 1 + (100 - navigation_skill) / (3 + navigation_level / 5)) + variation
+	return points if seaworthy else preload("res://voyage_rules.gd").integer("规则/weather/mult",5) * points
 
 
 func repair() -> void:

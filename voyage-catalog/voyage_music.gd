@@ -94,11 +94,22 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	# Godot mixes on another thread. A stop issued in the last frame
+	# may still own the Vorbis stream until the next mix block.
+	var remaining:WeakRef
+	# Paused streams can report playing == false and still own a voice.
+	if has_stream_playback():remaining=weakref(get_stream_playback())
 	_menu_serial += 1
+	stream_paused = false
 	stop()
+	stream = null
 	_delayed_samples.clear()
 	if is_instance_valid(_sleep_layer):
 		_sleep_layer.queue_free()
+	if remaining:
+		var last=Time.get_ticks_msec()+108
+		while remaining.get_ref()!=null and Time.get_ticks_msec()<last:
+			OS.delay_msec(3)
 
 
 static func sfx(id: String) -> void:

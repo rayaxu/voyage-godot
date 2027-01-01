@@ -2,9 +2,11 @@ config_version=5
 
 [application]
 
-config/name="大航海时代 II"
+config/name="大航海时代 II · 高清试航 · 74 型舰船"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Voyage-Folk-Preview"
 config/icon="res://art/naval/flagship.png"
-run/main_scene="res://opening.tscn"
+run/main_scene="res://hd/visits.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 
 [display]

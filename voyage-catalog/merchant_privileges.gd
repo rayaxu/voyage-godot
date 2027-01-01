@@ -20,6 +20,7 @@ static func partner_at(game,port:int) -> String:
 	if z<0:return ""
 	if port==game.merchant_realm.state.charter or b.state.chairs.get(str(z),"")=="self":return "self"
 	for firm in b.entrants(z):
+		if b.Showdown.mark(b).get("id")==firm:continue
 		if b._contact(firm) and not game.merchant_realm.hostile(b.Raids.FLAGS.find(b.firms[firm].flag)):
 			return firm
 	return ""
@@ -137,8 +138,8 @@ static func settle(game,j:Dictionary) -> void:
 	game.market_rates.record_trade(j.to,j.good,false,units,c.price,trade)
 	b.record_export(j.to,j.good,units)
 	b.state.jobs.erase(j)
-	b._add(j.zone,j.firm,1)
-	if j.partner:b.state.partners[j.firm]=int(b.state.partners.get(j.firm,0))+1
+	b.record_sale(j.to,j.firm if j.partner else "self",gross)
+	b.record_delivery(j)
 	var paid:int=game.credit_cash(proceeds)
 	if paid<proceeds:game.merchant_realm.state.remittance+=proceeds-paid
 	b._note("%s商会在%s交割 %d 箱%s，扣代运费 %d 金，实收 %d 金。"%[

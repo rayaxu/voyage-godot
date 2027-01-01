@@ -55,10 +55,10 @@ static func contact(sword:int, level:int, lead:bool) -> int:
 func _loss(a:Dictionary) -> int:
 	var hands := (int(a.crew)+roll(10))*int(a.troops)/100
 	var base := hands*int(a.contact)/100
-	return clampi(base*(50+roll(int(a.sword)/2))/100,1,50)
+	return clampi(base*(50+roll(int(a.sword)/2))/100,1,preload("res://voyage_rules.gd").integer("规则/boarding/limit",50))
 
 static func boarding_loss(loss: int, protected: bool) -> int:
-	return loss-floori(loss*0.15) if protected else loss
+	return loss-floori(loss*preload("res://voyage_rules.gd").integer("规则/boarding/mitigation",15)/100.0) if protected else loss
 
 func board(a:Dictionary,b:Dictionary,protect_a:=false,protect_b:=false) -> void:
 	b.crew=maxi(0,b.crew-boarding_loss(_loss(a),protect_b))
@@ -81,7 +81,8 @@ func fire(a:Dictionary,b:Dictionary,gap:int,guard := false) -> int:
 		wear = [1,1,1,1,2,2,2,2,4,4,4,4,3,3,5,5,6,6,7][roll(19)]
 	if hit>=20: wear = [3,3,5,5,6,6,7][roll(7)]
 	if hit>=40: wear=7
-	var prevented := floori(hit/5.0) if guard else 0
+	hit = roundi(hit*preload("res://voyage_rules.gd").integer("规则/boarding/power",100)/100.0)
+	var prevented := floori(hit*preload("res://voyage_rules.gd").integer("规则/boarding/guard",20)/100.0) if guard else 0
 	b.hull=clampi(b.hull-hit+prevented,0,b.hull_max)
 	b.crew=maxi(0,b.crew-hit/2-roll(3))
 	if wear&1: b.hull_max=maxi(b.hull_max-1,int(b.stock)/4)

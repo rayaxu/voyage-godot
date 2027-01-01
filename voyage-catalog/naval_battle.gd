@@ -1,5 +1,6 @@
 extends RefCounted
 
+const DeckDuties := preload("res://deck_duties.gd")
 const Battery := preload("res://fleet_shipyard.gd")
 const VoyageMusic := preload("res://voyage_music.gd")
 
@@ -852,6 +853,9 @@ func _deploy(profile:Dictionary) -> void:
 			for k in LIMITS: row[k]=clampi(int(info[k]),0,LIMITS[k])
 			for k in WEAR: row[k]=0
 			row.base_contact=clampi(int(info.get("base_contact",-1)),-1,150)
+			if friendly and i==0:
+				for key in DeckDuties.COMBAT:
+					if int(info.get(key,0))>0:row[key]=clampi(int(info[key]),0,25)
 			_combatants.append(row)
 	if berth_interception:
 		# JP pursuit has populated the orders before drawing weather.
@@ -891,6 +895,14 @@ func _restore_formation(data:Dictionary,count:int) -> bool:
 			row[k]=int(ship.get(k,0))
 		if not _valid_integer(ship.get("base_contact",-1),-1,150):return false
 		row.base_contact=int(ship.get("base_contact",-1))
+		for key in DeckDuties.COMBAT:
+			var carry:String=key+"_carry"
+			if ship.has(carry):
+				if not ship.has(key) or not _valid_integer(ship[carry],0,99):return false
+				row[carry]=int(ship[carry])
+			if not ship.has(key):continue
+			if not rows.is_empty() or not _valid_integer(ship[key],1,25):return false
+			row[key]=int(ship[key])
 		rows.append(row)
 	_combatants=rows
 	_wind=int(data.wind)
@@ -945,11 +957,11 @@ func _enemy_slice(begin:int, end:=-1) -> void:
 				return
 			ship.escaped=true
 			continue
-		var moving:bool = move[0]!=Tactics.key(ship.cell)
+		var moving:bool = not move[1].is_empty() and move[0]!=Tactics.key(ship.cell)
 		var dest:Vector2i = ship.cell
 		for f in move[1]:
 			if moving: dest=Tactics.step(dest,f)
-		if Tactics.key(dest)!=move[0] or (moving and _occupied_except(ship).has(dest)): continue
+		if moving and (Tactics.key(dest)!=move[0] or _occupied_except(ship).has(dest)): continue
 		for f in move[1]:
 			actor.momentum=0 if moving and f!=actor.face else mini(100,actor.momentum+ai.turning)
 			actor.face=f
@@ -958,7 +970,7 @@ func _enemy_slice(begin:int, end:=-1) -> void:
 		ship.cell=dest
 		if moving: turn_log.sail(ship, origin, move[1])
 		elif not move[1].is_empty(): turn_log.action("turn", ship, {}, actor.face)
-		if not (int(ai.mask.get(move[0],0))&128):
+		if not (int(ai.mask.get(Tactics.key(ship.cell),0))&128):
 			if move[1].is_empty(): turn_log.action("wait", ship)
 			continue
 		var attack := Tactics.choose(_unit(ship),targets,int(actor.lock)-1)
@@ -1002,6 +1014,25 @@ func take_fx_events() -> Array[Dictionary]:
 	return out
 
 
+# The player has one specialist per office, on the admiral's ship.
+# Apply the flagship order once per exchange, never to visiting allies.
+# Carry fractional points between hits. A 10% improvement on ten
+# one-point shots should be worth one point, not ten points or nothing.
+func _watch_damage(ship:Dictionary,from_value:int,to_value:int,role:String)->int:
+	var percent:=_watch_bonus(ship,role)
+	if percent==0 or to_value<=0 or from_value<=to_value:return to_value
+	var carry:String=role+"_carry"
+	var points:=int(_combatants[0].get(carry,50))+(from_value-to_value)*percent
+	_combatants[0][carry]=points%100
+	return clampi(to_value+floori(points/100.0)*(1 if role=="doctor" else -1),0,from_value)
+
+func _watch_bonus(ship:Dictionary,role:String)->int:
+	if _combatants.is_empty() or not _alive(_player) or not _combatants[0].has(role):return 0
+	var side:=_fleet(true)
+	var i:=side.find(ship)
+	if i<0 or (_field!=null and i>=_field.owned_count):return 0
+	return int(_combatants[0][role])
+
 func _fire(attacker: Dictionary, defender: Dictionary) -> void:
 	attacker.ammo -= 1
 	if turn_log.ships.is_empty(): VoyageMusic.sfx("cannon")
@@ -1010,6 +1041,7 @@ func _fire(attacker: Dictionary, defender: Dictionary) -> void:
 	var round_number:=_turn if _enemy_leads else _turn-1
 	var guard := round_number in [1,2,3] and str(_player.type)=="variant_it_2" and _alive(_player) and _fleet(true).has(defender)
 	_dice.fire(_unit(attacker),target,_distance(attacker.cell,defender.cell),guard)
+	target.hull=_watch_damage(attacker,defender.hull,target.hull,"artillerist")
 	var damaged := _station(defender)
 	damaged.hull_loss+=maxi(0,int(defender.hull_max)-int(target.hull_max))
 	damaged.rudder_loss+=maxi(0,int(damaged.rudder)-int(target.rudder))
@@ -1032,6 +1064,9 @@ func _board(attacker: Dictionary, defender: Dictionary) -> void:
 	var second := _unit(defender)
 	var guarded:bool=_player.type=="golden_horn" and _alive(_player)
 	_dice.board(first,second,guarded and _fleet(true).has(attacker),guarded and _fleet(true).has(defender))
+	first.crew=_watch_damage(attacker,attacker.crew,first.crew,"doctor")
+	second.crew=_watch_damage(attacker,defender.crew,second.crew,"assault")
+	second.crew=_watch_damage(defender,defender.crew,second.crew,"doctor")
 	attacker.crew=first.crew
 	defender.crew=second.crew
 	turn_log.action("board", attacker, defender)

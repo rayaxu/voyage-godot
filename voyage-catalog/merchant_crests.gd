@@ -41,6 +41,14 @@ static func code(id:String,flag:=-1) -> String:
 static func texture(id:String,flag:=-1) -> Texture2D:
 	return _icons.get(code(id,flag))
 
+static func painting(id:String,flag:=-1)->Texture2D:
+	var original=texture(id,flag)
+	if not original or not preload("res://hd/bank.gd").on:return original
+	var book=preload("res://hd/portraits.gd")
+	var badge=book.sample(book.identity(original))
+	return badge if badge else original
+static func in_text(container:Control,id:String,flag:=-1)->Texture2D:
+	return preload("res://hd/blazon.gd").registered(container,texture(id,flag))
 static func tip(id:String,flag:=-1) -> String:
 	if id=="self":
 		var nation:=Court.country_name(flag) if Court._nation_valid(flag) else "海盗旗"
@@ -51,7 +59,7 @@ static func tip(id:String,flag:=-1) -> String:
 
 static func at_sea(row:Dictionary) -> String:
 	var value:=str(row.get("id",row.get("fleet_id","")))
-	return value.trim_prefix("merchant/") if value.begins_with("merchant/") else ""
+	return value.trim_prefix("merchant/").get_slice("@",0) if value.begins_with("merchant/") else ""
 
 static func icon(id:String) -> TextureRect:
 	var badge:=TextureRect.new()
@@ -106,7 +114,7 @@ static func inline_text(parent:Control,value:String,marks:Dictionary,flag:int,fo
 	var ids:=PackedStringArray()
 	for at:int in indexes:
 		var id:String=marks[at]
-		var art:=texture(id,flag)
+		var art:=in_text(row,id,flag)
 		var name:String="本商会" if id=="self" else _firms[id].name
 		var size:=Vector2(art.get_size())
 		var scale_factor:=minf(float(px+4)/size.y,float(px+7)/size.x)

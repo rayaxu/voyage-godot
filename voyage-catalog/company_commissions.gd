@@ -69,7 +69,8 @@ static func handle(game,action:String,id:String) -> String:
 	if state.licenses.has(h.id):return ""
 	var progress:Dictionary=state.expeditions
 	if action=="commission":
-		if progress.has(id) or id not in board.entrants(board.region(game.current_port_id())):return ""
+		var zone:int=board.region(game.current_port_id())
+		if progress.has(id) or id not in board.entrants(zone)+board.Surrender.district(board,zone):return ""
 		progress[id]=0
 		return "已承接%s。下一站　%s"%[h.contract,text(RUNS[id][0])]
 	if action!="handover" or not progress.has(id):return ""
@@ -79,7 +80,7 @@ static func handle(game,action:String,id:String) -> String:
 		progress[id]=index+1
 		return "已办妥。下一站　"+text(RUNS[id][index+1])
 	progress.erase(id)
-	state.partners[id]=int(state.partners.get(id,0))+1
+	board.Agreement.earn(board,id)
 	state.licenses[h.id]=true
 	board.Voyage.Rare.refer(board)
 	board._update_rights(board.region(game.current_port_id()),id)
@@ -88,27 +89,32 @@ static func handle(game,action:String,id:String) -> String:
 static func draw(view,rows,game,z:int,tavern:bool) -> void:
 	var board=game.merchant_board
 	var state:Dictionary=board.state
-	view._ledger_text(rows,"在经营区公会承接，到各站公会按序交接。没有时限，可同时办理多家委托。母港区首席与该会合作后可直接领图。")
+	var known:Dictionary=board.intelligence(game)
 	var ids:Array=state.expeditions.keys()
-	for id in board.entrants(z):
-		if not ids.has(id):ids.append(id)
+	for id in board.entrants(z)+board.Surrender.district(board,z):
+		if (board.acquainted(id) or board.absorbed(id)) and not ids.has(id):ids.append(id)
 	for id in ids:
 		var h:Dictionary=Ships.entries[board.firms[id].ship]
-		var title:="%s · %s　%s（%s船厂 · 工业 %d）"%[board.label(id),h.contract,h.name,h.yard,h.industry]
-		if state.licenses.has(h.id):
-			view._company_text(rows,"已获图纸　"+title,15,view.InteriorTheme.COL_INK,id)
-			continue
-		view._company_text(rows,title,16,view.InteriorTheme.COL_INK,id)
+		rows.add_child(HSeparator.new())
+		var registered:bool=state.licenses.has(h.id)
+		var title:="%s · %s　%s"%[board.label(id)+("驻队" if board.absorbed(id) else "商会"),h.name,"已获图纸" if registered else h.contract]
+		var signed:bool=registered or state.expeditions.has(id)
+		var yard:="船厂尚未探明"
+		if signed or board.on_chart(known,h.yard_id):yard="%s船厂 · 工业 %d"%[board.yard_name(h),h.industry]
+		view._book_firm(rows,id,title,yard)
+		if registered:continue
 		var index:=int(state.expeditions.get(id,-1))
-		var route:=PackedStringArray()
+		view._book_line(rows,"母港区",str(board.Data.data.regions[int(h.home_region)].name) if signed or known.zones.has(int(h.home_region)) else "尚未探明")
 		for i in RUNS[id].size():
-			route.append(("✓ " if i<index else "▶ " if i==index else "　")+text(RUNS[id][i]))
-		view._ledger_text(rows,"\n".join(route))
+			var tag:="已交接" if i<index else "下一站" if i==index else "第 %d 站"%(i+1)
+			var stage:String=text(RUNS[id][i]) if signed or board.on_chart(known,RUNS[id][i][0]) else "远方港口，接单后告知去处。"
+			view._book_line(rows,tag,stage,view.InteriorTheme.COL_CRIMSON if i==index else view.InteriorTheme.COL_INK)
 		if tavern:continue
-		if index<0:view._button(rows,"承接"+h.contract,view._company_act.bind("commission",id))
+		if index<0:view._menu_button(rows,"承接"+h.contract,view._company_act.bind("commission",id),33,true)
 		elif game.current_port_id()==RUNS[id][index][0]:
 			view._button(rows,"办理 · "+text(RUNS[id][index]),view._company_act.bind("handover",id))
-	view._ledger_text(rows,"特产船型 · 将下列货品卖到外港，达到累计数量后，可在对应船厂订造。",16)
+	view._book_heading(rows,"特产船型")
+	view._book_tip(rows.get_child(-1).get_child(0),"将货品卖到外港，达到累计数量后可在对应船厂订造。")
 	for h in Ships.entries.values():
 		if h.get("sales",{}).is_empty():continue
 		var details:=PackedStringArray()

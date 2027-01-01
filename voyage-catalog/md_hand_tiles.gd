@@ -123,4 +123,5 @@ static func texture(frame: int) -> Texture2D:
 				var index := String(rows[y])[x].hex_to_int()
 				tile.set_pixel(x, y, Color(INK[index]))
 		_cache[frame] = ImageTexture.create_from_image(tile)
+		_cache[frame].set_meta(&"hd_subject","hand/"+str(frame))
 	return _cache[frame]

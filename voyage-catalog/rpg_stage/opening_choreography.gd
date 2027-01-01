@@ -152,6 +152,14 @@ static func room_npcs(room_id: String, port_id := "lisbon") -> Array:
 	var room := room_definition(room_id)
 	var cast: Array = []
 	for spot: Dictionary in room.get("npc_spots", []):
+		if room_id == "palace" and port_id in ["port_136", "sakai", "port_98"]:
+			if spot.id == "second_throne_occupant": continue
+			if spot.id == "king_henry_viii":
+				var delegate := "nanjing_keeper" if port_id == "port_136" else "kyoto_envoy"
+				# Keep both seats vacant. Stand by the dais, clear of the entry path.
+				cast.append({"id":delegate,"sprite_id":delegate,"cell":[8,5],
+					"face":"down","sprite_top_left_px":[120,80]})
+				continue
 		var npc := spot.duplicate(true)
 		npc["sprite_id"] = npc.get("sprite_id", ROLE_SPRITES.get(npc["id"], "proprietor"))
 		if room_id == "tavern" and port_id != "lisbon":

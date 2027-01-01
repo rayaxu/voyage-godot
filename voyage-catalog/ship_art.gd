@@ -1,4 +1,5 @@
 extends RefCounted
+const Models=preload("res://hd/flotilla.gd")
 const Regional = preload("res://regional_ships.gd")
 ## Ship plates for the 25 hull types.
 ##
@@ -21,6 +22,7 @@ static var _cache := {}
 
 
 static func plate(model: String) -> Texture2D:
+	if Models.Art.on and Models.resolve(model)!="":return Models.plate(model)
 	if model.is_empty():
 		return null
 	if _cache.has(model):
@@ -34,6 +36,7 @@ static func plate(model: String) -> Texture2D:
 # Original plates include the waterline and the waves at their actual
 # palette index. Regional vessels keep their own illustrations.
 static func register_plate(model: String, yard := false) -> Texture2D:
+	if Models.Art.on and Models.resolve(model)!="":return Models.plate(model)
 	if model in MODELS:
 		return preload("res://md_counter_tiles.gd").texture(("ship_" if yard else "fleet_") + model)
 	return plate(model)
@@ -47,6 +50,7 @@ static func plate_at(index: int) -> Texture2D:
 
 ## 32x32 top-down sprite used on the battle board (ship head up).
 static func battle_plate(model: String) -> Texture2D:
+	if Models.Art.on and Models.Art.REALISTIC_TACTICS and Models.resolve(model)!="":return Models.frame(model,8)
 	if model.is_empty():
 		return null
 	var key := "b:" + model
@@ -78,3 +82,16 @@ static func missing() -> Array:
 		if not ResourceLoader.exists(DIR + model + ".png"):
 			gaps.append(model)
 	return gaps
+
+
+# Keep a handle only on the view, never on its gameplay model. F8 should not
+# reload a menu, move focus, abandon an estimate, or discard the current bid.
+static func bind_plate(node:TextureRect,model:String,yard:=false)->void:
+	node.set_meta(&"plate_model",model)
+	node.set_meta(&"plate_yard",yard)
+	if not node.is_in_group(&"switchable_ship_plates"):node.add_to_group(&"switchable_ship_plates")
+	refresh_plate(node)
+
+static func refresh_plate(node:TextureRect)->void:
+	node.texture=register_plate(node.get_meta(&"plate_model"),node.get_meta(&"plate_yard"))
+	node.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if Models.Art.on else CanvasItem.TEXTURE_FILTER_NEAREST

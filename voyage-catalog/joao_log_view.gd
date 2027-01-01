@@ -3,6 +3,9 @@ extends Control
 ## MD JP end journal. One page per save checkpoint. The four flashbacks
 ## animate actor tiles over the room layer, using offsets in NTSC frames.
 signal next_page
+const BookArt=preload("res://hd/bank.gd")
+var ink=preload("res://hd/journal.gd").new()
+var painted=false
 
 const PAGES := preload("res://art/story/joao_log_pages.png")
 const ACTORS := preload("res://art/story/joao_log_actors.png")
@@ -36,6 +39,7 @@ var advancing := false
 
 static func ocean() -> AtlasTexture:
 	var tile := AtlasTexture.new()
+	tile.set_meta(&"hd_subject","memo/1")
 	tile.atlas = PAGES
 	tile.region = Rect2(256,0,256,224)
 	return tile
@@ -90,11 +94,18 @@ func advance() -> void:
 
 
 func _process(delta: float) -> void:
+	if painted!=BookArt.on:
+		painted=BookArt.on
+		canvas.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if painted else CanvasItem.TEXTURE_FILTER_NEAREST
+		canvas.queue_redraw()
 	if advancing or not is_visible_in_tree() or not get_window().has_focus(): return
 	elapsed += delta * 60.0
 	if elapsed >= LENGTH[page]:
 		advance()
 		return
+	seek_view()
+
+func seek_view()->void:
 	if not CUES.has(page): return
 	var frames: Array = TRACKS.data[(page >> 1)-1]
 	var previous := track_index
@@ -120,9 +131,11 @@ func _process(delta: float) -> void:
 func _paint() -> void:
 	var sheet := (page >> 1) + 1 if CUES.has(page) else 0
 	var origin := Vector2((sheet % 2) * 256, (sheet >> 1) * 224)
-	canvas.draw_texture_rect_region(PAGES,Rect2(Vector2.ZERO,canvas.size),Rect2(origin,Vector2(256,224)))
+	if not ink.base(canvas,sheet,Rect2(Vector2.ZERO,canvas.size)):
+		canvas.draw_texture_rect_region(PAGES,Rect2(Vector2.ZERO,canvas.size),Rect2(origin,Vector2(256,224)))
 	if not CUES.has(page): return
 	for sprite: Array in TRACKS.data[sheet-2][track_index][1]:
 		var cell := int(sprite[2])
 		var dst := Rect2(int(sprite[0])*2,int(sprite[1])*2,32,32)
-		canvas.draw_texture_rect_region(ACTORS,dst,Rect2(cell%16*16,(cell>>4)*16,16,16))
+		if not ink.part(canvas,cell,dst):
+			canvas.draw_texture_rect_region(ACTORS,dst,Rect2(cell%16*16,(cell>>4)*16,16,16))

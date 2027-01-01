@@ -136,7 +136,7 @@ func _card(ship: Dictionary, offer: bool) -> void:
 	art.name="HullPlate"
 	art.custom_minimum_size=Vector2(160,120)
 	art.texture_filter=TEXTURE_FILTER_NEAREST
-	art.show_hull(Art.register_plate(id,true),id in Art.MODELS)
+	art.ship_plate(id if offer else str(ship.type),id,true)
 	identity.add_child(art)
 	var title: Label = host._label(identity,ship.name,18,Paper.INK)
 	title.name="HullName"

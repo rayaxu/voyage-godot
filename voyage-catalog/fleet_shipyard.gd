@@ -31,7 +31,8 @@ const CANNONS := {
 	"saker": {"name": "隼炮", "price": 5, "range": 2, "power": 4},
 }
 const FIGUREHEADS := ["海兽", "提督", "独角兽", "狮子", "大鹰", "伟人", "波塞冬", "龙"]
-const POSTS := {"vice": "副长", "navigator": "首席航海士", "accountant": "会计长", "captain": "船长"}
+const DeckDuties := preload("res://deck_duties.gd")
+const POSTS := {"sailmaster":"操帆手", "helmsman":"操舵手", "watchman":"瞭望手", "cook":"主厨", "carpenter":"船匠", "artillerist":"炮击手", "assault":"冲锋队长", "doctor":"船医", "vice": "副长", "navigator": "首席航海士", "accountant": "会计长", "captain": "船长"}
 const DEFAULT_WATCH := [50, 25, 25]
 
 
@@ -86,6 +87,7 @@ static func restore_fittings(raw: Variant) -> Variant:
 				"officers":
 					if not value is Dictionary: return null
 					for post: Variant in value:
+						if post in DeckDuties.SLOTS and id != "flagship": return null
 						if not POSTS.has(post) or not value[post] is String or (value[post].is_empty() and post != "vice"): return null
 					restored[field] = value.duplicate()
 				_:

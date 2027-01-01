@@ -3,6 +3,12 @@ extends Control
 signal selected(action_id: String)
 signal turn_finished
 
+const HD=preload("res://hd/bank.gd")
+const Boats=preload("res://hd/flotilla.gd")
+const Effects=preload("res://hd/battle.gd")
+const Salvo=preload("res://hd/broadside.gd")
+const Water=preload("res://hd/ocean.gd")
+var _coast
 const Playback := preload("res://naval_turn_playback.gd")
 var _presentation: Playback
 const WATER = preload("res://art/naval/water.png")
@@ -17,6 +23,8 @@ const BOW = preload("res://art/naval/bow.png")
 
 const Battle = preload("res://naval_battle.gd")
 const MDGrid = preload("res://md_pixel_display.gd")
+const Signals=preload("res://hd/tactical_ink.gd")
+const BookShips=preload("res://hd/sea_tokens.gd")
 const ShipArt = preload("res://ship_art.gd")
 const MDShips = preload("res://md_battle_tiles.gd")
 const DuelView = preload("res://joao_duel_view.gd")
@@ -97,6 +105,7 @@ func _pixels_changed() -> void:
 	if is_instance_valid(_map): _map.queue_redraw()
 
 func _ready() -> void:
+	add_to_group(&"hd_chart_battle")
 	MDGrid.register(self, _pixels_changed)
 	get_viewport().size_changed.connect(_inset_commands)
 	item_rect_changed.connect(_inset_commands)
@@ -168,6 +177,7 @@ func _process(delta: float) -> void:
 		return
 	if _battle == null:
 		return
+	if _md_orders!=null:_md_orders.poll_controls()
 	var incoming := _battle.take_fx_events()
 	for event: Dictionary in incoming:
 		_fx.append({"kind": str(event.get("kind", "")), "cell": event.get("cell", Vector2i.ZERO), "age": 0.0})
@@ -237,6 +247,10 @@ func _show_battle_state(state: Dictionary, offer_settlement: bool, captain_id: S
 		if str(duel_state.opponent_name) == "generic":
 			duel_state.friendly_name = str(_state.player.name)
 			duel_state.hostile_name = str(_state.enemy.name)
+			var branch := _branch_commander(_state.enemy)
+			if not branch.is_empty():
+				duel_state.hostile_name = branch.name
+				duel_state.branch_officer = branch
 		cards.show_duel(duel_state, captain_id)
 		return
 	if theme == null:
@@ -282,6 +296,8 @@ func _build_chart(parent: Control) -> void:
 	_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_map.draw.connect(_draw_chart)
 	parent.add_child(_map)
+	_coast=Water.new()
+	_coast.mount(_map,true)
 
 
 func _build_direct_orders(frame: Control, offer_settlement: bool) -> void:
@@ -582,8 +598,8 @@ func _add_label(parent: Control, label_name: String, caption: String, font_size:
 
 func _battle_log() -> String:
 	if _state.get("actions", []).any(func(a): return str(a.id).begins_with("ship_")):
-		var active := "旗舰" if _state.active_ship == 0 else "%d号舰" % (_state.active_ship+1)
-		var title := "第%d回合　指挥%s「%s」" % [_state.turn, active, str(_active_ship().get("name", "")).left(10)]
+		var active := "旗舰" if _state.active_ship == 0 else "%d号舰" % (_state.active_ship if _classic_chart() else _state.active_ship+1)
+		var title := "第%d回合　指挥%s"%[_state.turn,active]+quoted_ship(_active_ship(),_state.active_ship,10)
 		if _battle != null and not _state.has("battlefield"):
 			return title + "\n旗舰行动后余舰自动支援。"
 		return title + "\n" + str(_state.log).left(16)
@@ -594,10 +610,25 @@ func _active_ship() -> Dictionary:
 	return _state.player_fleet[maxi(0, _state.active_ship)]
 
 
+## Do not show a generic generated “2号舰” inside the name of escort 1.
+## This presentation never changes the name in the fleet or in a save.
+func _chart_name(hull:Dictionary,n:int) -> String:
+	var name_on_record:=str(hull.get("name","")).strip_edges()
+	if _classic_chart() and name_on_record in ["旗舰","我方旗舰","敌方旗舰","敌旗舰","僚舰","%d号舰"%(n+1),"%d号舰"%n]:
+		return ""
+	return name_on_record
+
+
+func quoted_ship(hull:Dictionary,n:int,limit:int=7) -> String:
+	var detail:=_chart_name(hull,n)
+	return "「"+detail.left(limit)+"」" if detail!="" else ""
+
+
 func _ship_caption(ship: Dictionary, index: int) -> String:
-	var ship_name: String = ship.name
+	var ship_name: String = _chart_name(ship,index)
 	if ship_name.is_empty():
 		ship_name = "旗舰" if index == 0 else "僚舰"
+	if _classic_chart():return ("＋  " if index==0 else "%02d  "%index)+ship_name
 	return "%02d  %s" % [index + 1, ship_name]
 
 
@@ -780,7 +811,17 @@ func _info_row(table: GridContainer, values: Array, prefix: String, font_size: i
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
+func _branch_commander(ship: Dictionary) -> Dictionary:
+	if _voyage == null or not str(ship.get("id","")).begins_with("trade-"):return {}
+	var board = _voyage.merchant_board
+	var fleet: Dictionary = board.state.fleets.get(board.state.engagement.get("id",""),{})
+	var who := str(fleet.get("captain",""))
+	return board.registry.get(who,{}) if who.begins_with("branch_") else {}
+
 func _commander_name(ship: Dictionary, friendly: bool, index: int) -> String:
+	if not friendly and index == 0:
+		var branch := _branch_commander(ship)
+		if not branch.is_empty():return str(branch.name)
 	var recorded := str(ship.get("commander", ship.get("captain", {}).get("name", "")))
 	if not recorded.is_empty() or _voyage == null:
 		return recorded if not recorded.is_empty() else "—"
@@ -854,6 +895,8 @@ func _input(event: InputEvent) -> void:
 			var axis := Vector2(
 				int(event.is_action_pressed("ui_right", true)) - int(event.is_action_pressed("ui_left", true)),
 				int(event.is_action_pressed("ui_down", true)) - int(event.is_action_pressed("ui_up", true)))
+			if axis.is_zero_approx() and not event.ctrl_pressed and not event.alt_pressed and not event.meta_pressed:
+				axis=_keypad_course(event.keycode)
 			handled = steer_cursor(axis)
 	if handled:
 		get_viewport().set_input_as_handled()
@@ -990,6 +1033,7 @@ func _undo_leg() -> void:
 	_cursor_cell = _focus_cell()
 	for index in path.size() - 1:
 		_cursor_cell = Battle.Tactics.step(_cursor_cell, path[index])
+	_cursor_anchor = _cursor_cell
 	_update_cursor()
 
 
@@ -1018,15 +1062,76 @@ func _free_helm() -> bool:
 	return not _aiming and _battle != null and not _state.get("pursuit_helm", false) and not _state.get("choose_heading", false)
 
 
+## A pending line belongs to an uncommitted movement order. Browsing a ship
+## which can be hit from the current location must not submit that movement.
+func _resume_course() -> bool:
+	if _manual_legs.is_empty() or not _free_helm() or not _attacks.has(_cursor_cell):
+		return false
+	var cell := _focus_cell()
+	for direction in _manual_legs:
+		cell = Battle.Tactics.step(cell, direction)
+	if _cursor_orders.get(cell, {}).get("path", []) != _manual_legs:
+		_manual_legs.clear()
+		return false
+	_cursor_cell = cell
+	_cursor_anchor = cell
+	_update_cursor()
+	return true
+
+## When the ship has no legal target, say why in the order line. Never
+## invent an action from distance alone (e.g. a masked gun in the pursuit).
+func _firing_note(_foe:Dictionary) -> String:
+	return ""
+
+
+func _reason_to_close() -> String:
+	if _battle == null or not _state.get("fleet_mode",false) or _state.get("player_fleet",[]).is_empty():
+		return "射程内没有可攻击的敌船"
+	var ship := _active_ship()
+	if _state.get("battlefield",{}).get("spent",[]).has(_state.active_ship):
+		return "本舰本轮已经行动"
+	var gap:=1000
+	for foe:Dictionary in _state.enemy_fleet:
+		if _draws_as_ship(foe):gap=mini(gap,Battle.Tactics.distance(ship.cell,foe.cell))
+	if gap>=1000:return "没有可攻击的敌舰"
+	if gap==1:return str(_state.get("boarding_blocked","此刻无法接舷"))
+	if not ship.guns:return "本舰未装炮　接舷须相邻"
+	if not ship.ammo:return "弹药已尽　接舷须相邻"
+	var reach:int=_battle._fire_range(ship)
+	if gap>reach:return "射程%d格　最近敌舰%d格"%[reach,gap]
+	if _state.get("pursuit_helm",false):return "转舵使船舷朝向敌舰"
+	return "本舰暂无攻击机会"
+
+
+## Numeric keypad keys map to the six neighbours of a staggered column.
+## In particular a diagonal step does not require spending two moves.
+func _keypad_course(code:Key) -> Vector2:
+	match code:
+		KEY_KP_7:return Vector2(-1,-1)
+		KEY_KP_8:return Vector2.UP
+		KEY_KP_9:return Vector2(1,-1)
+		KEY_KP_1:return Vector2(-1,1)
+		KEY_KP_2:return Vector2.DOWN
+		KEY_KP_3:return Vector2(1,1)
+		KEY_KP_4:return Vector2.LEFT
+		KEY_KP_6:return Vector2.RIGHT
+	return Vector2.ZERO
+
+
 func _follow_cursor(cell: Vector2i) -> bool:
 	if not _free_helm(): return true
 	var current: Dictionary = _cursor_orders.get(_cursor_cell, {})
 	var route: Array = current.get("path", [])
-	if _cursor_cell != _focus_cell() and route.is_empty(): return true
+	# D-pad, keys and the mouse share the set of immediately legal targets.
+	# A target appearing only *after* a move is not in _attacks.
+	if _attacks.has(cell): return true
+	if _cursor_cell != _focus_cell() and route.is_empty():
+		if not _manual_legs.is_empty():
+			_manual_legs = _cursor_orders.get(cell, {}).get("path", []).duplicate()
+		return true
 	if cell == _focus_cell():
 		_manual_legs.clear()
 		return true
-	if _attacks.has(cell) and route.is_empty(): return true
 	if not route.is_empty() and cell == _previous_cell(route):
 		_undo_leg()
 		return false
@@ -1097,6 +1202,7 @@ func cancel_cursor() -> bool:
 		_set_command_page(CommandPage.ROOT)
 		_command_tabs.get_node("AttackTab").grab_focus()
 		return true
+	if _resume_course():return true
 	if not _manual_legs.is_empty():
 		_undo_leg()
 		return true
@@ -1139,14 +1245,28 @@ func _update_cursor_status() -> void:
 	_cursor_status.visible = is_cursor_active()
 	if not _cursor_status.visible:
 		return
+	var contact:=Signals.hint(self)
+	if not contact.is_empty():
+		_cursor_status.text=contact
+		return
 	var action: Dictionary = _cursor_orders.get(_cursor_cell, {})
 	if _aiming:
 		if action.is_empty():
-			_cursor_status.text = "射程内没有可攻击的敌船"
+			_cursor_status.text = _reason_to_close()
 		else:
 			var index := str(action.id).get_slice("_", 1).to_int()
 			var verb := str({"board":"接舷","fire":"炮击","challenge":"单挑"}.get(str(action.id).get_slice("_", 0), "进攻"))
-			_cursor_status.text = "%s　敌%d号舰「%s」" % [verb, index + 1, str(_state.enemy_fleet[index].get("name", "")).left(7)]
+			var ship_code := "敌旗舰" if _classic_chart() and index==0 else "敌%d号舰"%(index if _classic_chart() else index+1)
+			_cursor_status.text = verb+"　"+ship_code+quoted_ship(_state.enemy_fleet[index],index)
+		return
+	if _classic_chart() and _attacks.has(_cursor_cell) and not action.is_empty():
+		var enemy_no := str(action.id).get_slice("_",1).to_int()
+		var mark:="敌旗舰" if enemy_no==0 else "敌%d号舰"%enemy_no
+		var intent:=str({"board":"接舷","fire":"炮击","challenge":"单挑"}.get(str(action.id).get_slice("_",0),"进攻"))
+		_cursor_status.text=("原地" if not _manual_legs.is_empty() else "确认")+intent+"　"+mark+quoted_ship(_state.enemy_fleet[enemy_no],enemy_no,6)
+		return
+	if not _manual_legs.is_empty() and _attacks.has(_cursor_cell):
+		_cursor_status.text = "原地" + str(action.label).left(12)
 		return
 	if not _manual_legs.is_empty() and action.has("path"):
 		_cursor_status.text = "航线 %d/%d 格　取消退一格" % [_manual_legs.size(),_active_ship().movement]
@@ -1171,6 +1291,10 @@ func _update_cursor_status() -> void:
 		return
 	for ship: Dictionary in _state.enemy_fleet:
 		if ship.cell == _cursor_cell and _draws_as_ship(ship):
+			var own_reason:=_firing_note(ship)
+			if not own_reason.is_empty():
+				_cursor_status.text = str(ship.name).left(6)+"　"+own_reason
+				return
 			var adjacent := Battle.Tactics.distance(home, ship.cell) == 1
 			var blocked := str(_state.get("boarding_blocked", "本舰当前无法接舷"))
 			if _state.get("battlefield", {}).get("spent", []).has(_state.active_ship):
@@ -1181,6 +1305,14 @@ func _update_cursor_status() -> void:
 				elif not gunner.ammo:_cursor_status.text="弹药已尽"
 				elif Battle.Tactics.distance(home,ship.cell)>_state.gun_range:_cursor_status.text="敌舰在射程之外"
 				else:_cursor_status.text="请转舵，让船舷朝向敌舰"
+				return
+			if not adjacent and _battle != null and _state.fleet_mode:
+				var battery := _active_ship()
+				if not battery.guns:blocked = "本舰未装炮"
+				elif not battery.ammo:blocked = "弹药已尽"
+				elif Battle.Tactics.distance(home,ship.cell)>_battle._fire_range(battery):blocked = "敌舰在射程之外"
+				else:blocked = "暂无攻击机会"
+				_cursor_status.text = str(ship.name).left(7) + "　" + blocked
 				return
 			_cursor_status.text = str(ship.name) + "　" + (blocked if adjacent else "接舷须相邻")
 			return
@@ -1250,18 +1382,23 @@ func _md_raster() -> Vector3:
 	return MDGrid.raster(_map, maxf(1.0, _ship_pixel_step) / density, Vector2.ZERO, 40.0)
 
 
+var _v28_flags:Array=[]
 func _draw_chart() -> void:
+	_v28_flags.clear()
 	_ship_pixel_step = 0.0
 	var area := Rect2(Vector2.ZERO, _map.size)
 	var water := area if _classic_chart() else area.grow(-6)
 	if not _classic_chart(): _map.draw_style_box(_chart_paper, area)
-	_map.draw_rect(water, CHART_SEA)
+	var painted:bool=HD.on and is_instance_valid(_coast) and _coast.enabled
+	if not painted:_map.draw_rect(water, CHART_SEA)
 	_view_center = _layout_view()
 	var scale_factor := _view_scale
 	var origin := _view_origin
 	if _md_orders==null or not _md_orders.enabled: _draw_grid()
 	var shimmer := 0.20 if _direct_commands else (1.0 if _sea_state == "wave" else 0.78)
-	if _classic_chart():
+	if painted:
+		_coast.tactics(water,origin,scale_factor,_sea_state)
+	elif _classic_chart():
 		var density := MDGrid.target_scale(_map)
 		var step := maxf(1.0, roundf(scale_factor * density / 16.0))
 		var pitch := MDGrid.equal_axes(_map, step / density)
@@ -1270,7 +1407,7 @@ func _draw_chart() -> void:
 		_map.draw_set_transform(Vector2.ZERO)
 	else:
 		_map.draw_texture_rect(_waves(), water, true, Color(1, 1, 1, shimmer))
-	if _sea_state in ["reef", "storm"]:
+	if not painted and _sea_state in ["reef", "storm"]:
 		_map.draw_texture_rect(_sea_texture(), water, true, Color(1, 1, 1, 0.14))
 	if _state.has("battlefield"):
 		_draw_reefs(origin, scale_factor)
@@ -1302,6 +1439,7 @@ func _draw_chart() -> void:
 			if action_id.get_slice("_", 0) in ["fire", "board"]:
 				# Single-ship orders have no suffix and target the flagship at index 0.
 				targets[action_id.get_slice("_", 1).to_int()] = true
+	if painted and presenting() and _presentation.current.kind=="move":Salvo.wake(_presentation)
 	for index in _state.player_fleet.size():
 		var ship: Dictionary = _state.player_fleet[index]
 		if _draws_as_ship(ship):
@@ -1318,7 +1456,14 @@ func _draw_chart() -> void:
 			_draw_classic_targets()
 		else:
 			_draw_cursor()
+	for flag in _v28_flags:
+		if not Signals.pennant(_map,flag[0],scale_factor,flag[1],flag[2]):
+			BookShips.flag(_map,flag[0],scale_factor,flag[1],flag[2])
 	for item: Dictionary in _fx:
+		if painted:
+			if presenting() and _presentation.current.kind in ["board","fire"]:continue
+			Effects.fx(_map,str(item.get("kind","")),_project_cell(item["cell"],origin,scale_factor),scale_factor,clampf(float(item["age"])/FX_TTL,0.,1.))
+			continue
 		var texture := _fx_texture(str(item.get("kind", "")))
 		if texture == null:
 			continue
@@ -1333,6 +1478,9 @@ func _draw_chart() -> void:
 func _draw_reefs(origin: Vector2, scale_factor: float) -> void:
 	for cell: Vector2i in _state.battlefield.reefs:
 		var center := _project_cell(cell, origin, scale_factor)
+		if HD.on:
+			Effects.reef(_map,center,scale_factor,cell)
+			continue
 		var shape := _hex_outline(center, scale_factor * 0.92)
 		_map.draw_colored_polygon(shape, Color("#305c60"))
 		var rim := shape.duplicate()
@@ -1388,6 +1536,9 @@ func _draw_grid() -> void:
 # numbers and arrows come from the battle planes, not the sea chart.
 func _stamp(cell: Vector2i, symbol: int) -> void:
 	var center := _project_cell(cell, _view_origin, _view_scale)
+	if HD.on:
+		if not Signals.stamp(_map,center,_view_scale,symbol):Effects.mark(_map,center,_view_scale,symbol)
+		return
 	var density := MDGrid.target_scale(_map)
 	var step := _hull_pitch(_view_scale * density, 16.0)
 	var size_px := 16.0 * MDGrid.equal_axes(_map, step / density) if step > 0 else Vector2.ONE * _view_scale
@@ -1499,6 +1650,7 @@ func _draw_cell_highlight(center: Vector2, scale_factor: float, active: bool) ->
 
 ## Hull plate for this ship, falling back to the old placeholder art.
 func _ship_art(ship: Dictionary, fallback: Texture2D) -> Texture2D:
+	if HD.on and HD.REALISTIC_TACTICS:return fallback
 	var plate := ShipArt.battle_plate(str(ship.get("type", "")))
 	return plate if plate != null else fallback
 
@@ -1568,12 +1720,36 @@ func _draw_ship(cell: Vector2i, origin: Vector2, scale_factor: float, art: Textu
 		var radius := scale_factor * 0.46
 		_map.draw_arc(center, radius, 0, TAU, 48, CHART_LOCK_RIM, 5.0, true)
 		_map.draw_arc(center, radius, 0, TAU, 48, CHART_LOCK, 3.0, true)
+	if HD.on and HD.REALISTIC_TACTICS:
+		var side:Array=_state.player_fleet if friendly else _state.enemy_fleet
+		var position_in_line:=number-1+int(0 if friendly else _state.player_fleet.size())
+		var bearing:int=0 if friendly else 3
+		if _state.has("courses") and position_in_line<_state.courses.size():
+			bearing=posmod(int(_state.courses[position_in_line]),6)
+		var current:Dictionary=side[number-1]
+		var id:String=Boats.fallback(current)
+		var seconds:=-1.
+		if presenting() and _presentation.current.kind=="move" and _presentation.current.actor==position_in_line:
+			var moved_time:float=_presentation.elapsed-Playback.SELECT
+			if moved_time>=0. and moved_time<Playback.PER_HEX*_presentation.current.faces.size():
+				seconds=moved_time
+		Boats.tactical(_map,id,bearing,center,scale_factor,friendly,active and not _classic_chart(),targeted and not _classic_chart(),seconds)
+		Effects.badge(_map,center,scale_factor,friendly,number)
+		if _ship_pixel_step==0.0:_ship_pixel_step=1.0
+		return
 	var original := false
 	if _state.has("courses"):
 		var fleet: Array = _state.player_fleet if friendly else _state.enemy_fleet
 		var slot: int = number - 1 + (0 if friendly else _state.player_fleet.size())
 		var record: Dictionary = fleet[number - 1]
 		var model := str(record.get("type", ""))
+		# The art lookup must never change the ship record, course or hit area.
+		if HD.on and HD.paint_battle and slot<_state.courses.size():
+			if BookShips.draw_unit(_map,BookShips.chart_model(record),int(_state.courses[slot]),center,scale_factor):
+				if _classic_chart():_v28_flags.append([center,number,friendly])
+				else:Effects.badge(_map,center,scale_factor,friendly,number)
+				if _ship_pixel_step==0.:_ship_pixel_step=1.
+				return
 		# Some scripted enemies only have a name and crew limit.
 		if MDShips.family(model) < 0:
 			model = "galleon" if int(record.get("crew_max", 0)) >= 180 else "carrack"
@@ -1596,6 +1772,9 @@ func _draw_ship(cell: Vector2i, origin: Vector2, scale_factor: float, art: Textu
 		corner = MDGrid.align(center - extent * .5, _map)
 	_map.draw_texture_rect(art, Rect2(corner, extent), false)
 	if original and _classic_chart() and number <= 10:
+		if HD.on and HD.paint_battle:
+			_v28_flags.append([center,number,friendly])
+			return
 		_map.draw_texture_rect(MDShips.number(number, friendly), Rect2(corner, extent * 0.5), false)
 		return
 	var badge := _badge_rect(center, scale_factor, number)
@@ -1649,9 +1828,9 @@ func _chart_input(event: InputEvent) -> void:
 		if not is_cursor_active():
 			_activate_cursor()
 		_cursor_cell = cell
-		_update_cursor()
-		if not _manual_legs.is_empty():
+		if not _manual_legs.is_empty() and not _attacks.has(cell):
 			_manual_legs = _cursor_orders.get(cell, {}).get("path", []).duplicate()
+		_update_cursor()
 		if commit:
 			_map.accept_event()
 			confirm_cursor()
@@ -1664,3 +1843,15 @@ func _select(action_id: String) -> void:
 		if is_instance_valid(_map):
 			_map.queue_redraw()
 		selected.emit(action_id)
+
+## On the MD chart, the leading cross belongs to the flagship. The nine
+## numbered pennants start on the next vessel. The order IDs remain zero based.
+## The order panel is attached after the initial text has been laid out.
+func refresh_chart_captions() -> void:
+	if _state.is_empty() or not _state.has("player_fleet") or _state.player_fleet.is_empty():return
+	var log_label:=find_child("BattleLog",true,false) as Label
+	var title:=find_child("SelectedShip",true,false) as Label
+	if log_label!=null:log_label.text=_battle_log()
+	if title!=null:title.text=_ship_caption(_active_ship(),maxi(0,_state.active_ship))
+	if is_instance_valid(_inspection) and _inspection.name=="BattleInfoSheet":
+		_inspect_fleet(bool(_inspection.get_meta("friendly",true)))

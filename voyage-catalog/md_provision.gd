@@ -234,7 +234,7 @@ func _prompt(index: int) -> void:
 
 func _key(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
-		var axis := Input.get_vector("ui_left","ui_right","ui_up","ui_down").round()
+		var axis := Vector2.ZERO
 		match event.keycode:
 			KEY_LEFT: axis = Vector2.LEFT
 			KEY_RIGHT: axis = Vector2.RIGHT

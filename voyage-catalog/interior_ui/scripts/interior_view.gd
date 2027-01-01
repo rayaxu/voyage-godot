@@ -175,7 +175,21 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_responsive)
 
 
+const PortArt=preload("res://hd/bank.gd")
+var _mapmaker:=""
+var _show_mapmaker:=false
+func _refresh_mapmaker():
+	if _mapmaker.is_empty():return
+	var enabled:=PortArt.on and PortArt.round_faces and PortArt.illustrated_faces and PortArt.portrait_style=="f"
+	if _show_mapmaker==enabled:return
+	_show_mapmaker=enabled
+	if enabled:_fac_npc_portrait.set_meta(&"hd_chart_maker",_mapmaker)
+	elif _fac_npc_portrait.has_meta(&"hd_chart_maker"):_fac_npc_portrait.remove_meta(&"hd_chart_maker")
+	_fac_npc_portrait.texture=PortArt.journal(_mapmaker) if enabled else null
+	_fac_portrait_frame.visible=_fac_npc_portrait.texture!=null
+
 func _process(_delta: float) -> void:
+	if not _mapmaker.is_empty():_refresh_mapmaker()
 	if is_instance_valid(_live_stage):
 		_refresh_stage_chrome()
 
@@ -516,12 +530,24 @@ func set_facility_header(icon_name: String, title: String, subtitle: String, npc
 	set_facility_speaker(npc_name, npc_quote, npc_portrait)
 
 
-func set_facility_speaker(npc_name: String, npc_quote: String, npc_portrait: Texture2D) -> void:
+func set_facility_speaker(npc_name: String, npc_quote: String, npc_portrait: Texture2D, counter_role: String = "") -> void:
+	# This window is reused for the entire visit. A sailor at a table and the
+	# innkeeper may share a pixel face. Never tag their shared resource.
+	if counter_role in ["server", "patron", "court_08", "court_33"]:
+		_fac_npc_portrait.set_meta(&"hd_counter_role",counter_role)
+	elif _fac_npc_portrait.has_meta(&"hd_counter_role"):
+		_fac_npc_portrait.remove_meta(&"hd_counter_role")
 	_fac_npc_name.text = npc_name
 	set_facility_quote(npc_quote)
 	_fac_npc_portrait.texture = npc_portrait if Portraits.is_portrait(npc_portrait) else null
+	# A change of speaker can retain the same base texture.
+	_fac_npc_portrait.queue_redraw()
 	_fac_portrait_frame.visible = _fac_npc_portrait.texture != null
 	_fac_npc_name.visible = not npc_name.is_empty()
+	if _fac_npc_portrait.has_meta(&"hd_chart_maker"):_fac_npc_portrait.remove_meta(&"hd_chart_maker")
+	_mapmaker={"mercator":"story/mercator","ribeiro":"special/ribeiro"}.get(counter_role,"") if npc_portrait==null else ""
+	_show_mapmaker=false
+	_refresh_mapmaker()
 
 
 func mark_facility_interaction() -> void:

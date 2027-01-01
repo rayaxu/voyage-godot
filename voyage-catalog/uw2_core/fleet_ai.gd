@@ -1,6 +1,8 @@
 class_name UW2FleetAI
 extends RefCounted
 
+const PortCall := preload("res://uw2_core/fleet_port_call.gd")
+const Strategy := preload("res://uw2_core/fleet_strategy.gd")
 const State := preload("res://uw2_core/world_state.gd")
 const Catalog := preload("res://uw2_core/catalog.gd")
 const Route := preload("res://fleet_route.gd")
@@ -10,8 +12,15 @@ const PEERS := preload("res://data/otto_fleet_35.json")
 const FLAG_NAMES := ["葡萄牙", "西班牙", "奥斯曼", "英格兰", "意大利", "荷兰", "海盗"]
 const RESERVED_HOMES := [0, 1, 2, 29, 8, 33, -1]
 const OBSERVED_ORDERS := [5, 6, 35, 36]
-# Valencia, Palma, Venice, Genoa and the approaches to Ceuta.
-const REGIONAL_ORDERS := {15: 6, 16: 12, 45: 13, 46: 8, 48: 26, 59: 26}
+# The commander catalog mixes the initial register with later observations.
+# Restore the corresponding opening waypoint only when building a new world.
+const OPENING_NODES := {
+	5:142, 6:124, 54:227, 55:116, 56:116, 57:15, 58:111, 59:459,
+	61:721, 62:644, 63:161, 64:498, 65:106, 66:474, 67:561, 68:340, 69:650,
+}
+# The ROM already has the first hop queued for these three forks.
+# A fresh route lookup picks a parallel channel. Node 0 is a real hop.
+const OPENING_FORK := {6: 0, 47: 473, 66: 111}
 const CONTACT_RANGE := 2.5
 const CONTACT_ORIGIN := &"_fleet_contact_origin"
 const ORDER_OPTIONS := 5
@@ -48,24 +57,29 @@ static func initialize(state: State) -> void:
 			entry.treasury = int(officer.treasury)
 			entry.ships = _ship_profiles(slot)
 			var target := _initial_target(slot)
-			if target < 0 or not _set_course(entry, target):
+			var opening: int = OPENING_NODES.get(slot, -1)
+			if opening >= 0:
+				var point := Route.node_cell(opening)
+				entry.position = [point.x, point.y]
+			if target < 0 or not _set_course(entry, target, opening, OPENING_FORK.get(slot, -1)):
 				var choices := _regional_ports(_cell(entry.position), entry.home_port, 36.0)
 				if choices.is_empty() or not _try_ports(entry, choices, slot % mini(ORDER_OPTIONS, choices.size())):
 					_set_course(entry, entry.home_port)
+			else:
+				# The opening sea coordinates (+4) and docking order (+$1c)
+				# are independent. $26ECC resolves the latter only on arrival.
+				entry.opening_return = true
 			_refresh_contact(entry, state.elapsed_days)
 		state.ai_fleets[id] = entry
 
 
 static func _initial_target(slot: int) -> int:
-	if not OBSERVED_ORDERS.has(slot):
-		return REGIONAL_ORDERS.get(slot, -1)
-	var filename := "joao" if slot < 10 else "otto"
-	var sample := load("res://data/%s_fleet_%02d.json" % [filename, slot]) as JSON
-	var destination: Array = sample.data.destination
-	for port: Dictionary in Catalog.PORTS.data:
-		if port.x == destination[0] and port.y == destination[1]:
-			return int(port.id)
-	return -1
+	# MD JP $0D3CE8 + $90 * slot, destination coordinates at +4.
+	# Active records 1..41 share port numbers, then restart at Lisbon.
+	# The pirate range resumes at port 18 (slot 60 is reserved).
+	if slot<1 or slot>69 or slot%10==0: return -1
+	if slot < 42: return slot
+	return slot - (43 if slot >= 61 else 42)
 
 
 static func _ship_profiles(slot: int) -> Array:
@@ -111,18 +125,23 @@ static func _build_port_index() -> Array:
 
 
 ## One offshore waypoint per day, followed by a separate arrival at the ordered berth.
-static func _set_course(fleet: Dictionary, target: int) -> bool:
+static func _set_course(fleet: Dictionary, target: int, opening := -1, fork := -1) -> bool:
 	var start := _cell(fleet.position)
-	var origin := Route.anchor_node(start)
+	var origin := opening if opening >= 0 else Route.anchor_node(start)
 	var destination: int = _port_nodes[target]
 	if origin < 0 or _water_leg(start, Route.node_cell(origin)).is_empty() \
 			or _water_leg(Route.node_cell(destination), _berth(target)).is_empty():
 		return false
-	var route := _charted_route(origin, destination)
+	var route := _charted_route(fork if fork >= 0 else origin, destination)
 	if route.is_empty():
 		return false
+	if fork >= 0:
+		if _water_leg(Route.node_cell(origin), Route.node_cell(fork)).is_empty():
+			return false
+		route.push_front(origin)
 	if start == Route.node_cell(origin):
 		route.pop_front()
+	fleet.erase("opening_return")
 	fleet.merge({"route": route, "route_step": 0, "mode": "at_sea", "target_port": target,
 		"port_id": -1, "dock_days": 0}, true)
 	return true
@@ -191,11 +210,89 @@ static func _try_ports(fleet: Dictionary, choices: Array[int], first: int) -> bo
 	return false
 
 
+## Re-evaluate at a month boundary. The original dispatch table only
+## addresses countries 0..5 and pirates. Never interpret Ming/Japan as
+## legacy fleet slots 70..89 or claim their ports belong to a pirate.
+static func plan_month(state: State, income: Array, relations: Array, standing: Array, owners: Array, flag: int) -> void:
+	var ratings := standing.duplicate()
+	if flag < 0 or flag > 6:
+		ratings.fill(100)
+		flag = 0 # Player-specific orders cannot be selected at neutral standing.
+	owners = owners.duplicate()
+	for i in owners.size():
+		if int(owners[i]) not in range(7):
+			owners[i] = -1
+	state.flags.fleet_orders = Strategy.plan(income, relations, ratings, owners, flag,
+			func(n: int) -> int: return state.draw("ai", n))
+	# Resolve the player-allegiance sentinel at dispatch, before a possible
+	# change of colors or save/load between the plan and its execution.
+	for order: Dictionary in state.flags.fleet_orders:
+		if order.opponent == 7:
+			order.opponent = flag
+
+
+## Do not send an interceptor after a ship already too far ahead.
+## One charted node per day, with an extra day to close on the pier.
+static func _days_to_berth(fleet: Dictionary) -> int:
+	var left: int = fleet.route.size() - int(fleet.route_step)
+	if left <= 0: return 1
+	return left + int(Route.node_cell(fleet.route[-1]) != _berth(fleet.target_port))
+
+
+@warning_ignore("integer_division")
 static func _depart(state: State, fleet: Dictionary) -> bool:
 	var current: int = fleet.port_id
-	var observed := OBSERVED_ORDERS.has(int(fleet.slot))
-	if observed and current != fleet.home_port and _set_course(fleet, fleet.home_port):
+	var slot := int(fleet.slot)
+	var side := slot / 10
+	var home := int(fleet.home_port)
+	# Release the destination when the captain has finished the home
+	# stay. Other ports and other nations remain free to send ships.
+	if current == home: fleet.erase("returning_from")
+	if current != home and _set_course(fleet, home):
 		return true
+	# $57956 assigns mode 0 to captains away from their faction's
+	# command port. Pirate stations outside Algiers sail out to their
+	# offshore navigation node and back instead of choosing a trade port.
+	if side == 6 and current == home and home != Strategy.HOME[6]:
+		return _set_course(fleet, home)
+	if side < 6 and state.flags.has("fleet_orders"):
+		var policy: Dictionary = state.flags.fleet_orders[side]
+		var order := Route.sailing_order(slot, current, home, policy,
+				{"fleet":0, "nation":0, "campaign_byte_13":0},
+				func(n: int) -> int: return state.draw("ai", n))
+		var target := int(order.get("port", -1))
+		# The player can be in a separate local voyage. Only take
+		# destination snapshots from active, identified NPCs.
+		var deadline := -1
+		var peer := int(order.get("fleet", -1))
+		if peer > 0:
+			var other: Dictionary = state.ai_fleets.get("md-%02d" % peer, {})
+			if other.get("mode") == "at_sea":
+				target = int(other.target_port)
+				if order.mode != 8:
+					# A one-day margin includes the other ship's arrival day,
+					# independently of which slot advances first.
+					deadline = _days_to_berth(other) + 1
+		# Same mission and destination, not a limit on visible fleets.
+		if target >= 0 and target != current and not Catalog.PORTS.data[target].locked:
+			for other: Dictionary in state.ai_fleets.values():
+				if order.mode in [1, 2] and other.nation == fleet.nation \
+						and (other.get("returning_from") == target or (other.has("port_order") and other.target_port == target)):
+					target = -1
+					break
+				if other.mode == "at_sea" and other.nation == fleet.nation and other.target_port == target \
+						and (int(other.slot) % 10 < 5) == (slot % 10 < 5):
+					target = -1
+					break
+			if target >= 0:
+				var course := fleet.duplicate()
+				if _set_course(course, target) and (deadline < 0 or _days_to_berth(course) <= deadline):
+					fleet.merge(course, true)
+					if order.mode in [1, 2]: fleet.port_order = order.mode
+					return true
+		fleet.dock_days = 5
+		return false
+	var observed := OBSERVED_ORDERS.has(slot)
 	var choices := _regional_ports(_cell(fleet.position), current, 0.0 if observed else 12.0)
 	var options := 3 if not observed and int(fleet.slot) % 10 < 5 and fleet.nation != State.NEUTRAL else ORDER_OPTIONS
 	return not choices.is_empty() and _try_ports(fleet, choices, state.draw("ai", mini(options, choices.size())))
@@ -206,6 +303,11 @@ static func _depart(state: State, fleet: Dictionary) -> bool:
 # pays out slot zero. Keep all four to preserve subsequent draws.
 @warning_ignore("integer_division")
 static func stock_departure(state:State, fleet:Dictionary, revenue:int) -> void:
+	# $57BFE..$57C16 restores hulls of the remaining NPC ships.
+	# Do not reconstruct ships lost to combat or change the crew.
+	for ship: Dictionary in fleet.get("ships", []):
+		if ship.get("hull", 0) > 0 and ship.has("hull_max"):
+			ship.hull = ship.hull_max
 	var items:Array=fleet.get("dock_items",[255,255,255,255])
 	for i in 4:
 		if state.draw("ai",2+2*i)!=0:break
@@ -216,24 +318,83 @@ static func stock_departure(state:State, fleet:Dictionary, revenue:int) -> void:
 	fleet.erase("treasury_coins")
 
 
-static func advance_day(state: State) -> void:
+## An order travels with the fleet, even if the nation changes policy
+## during the voyage. Do not charge a fleet for an aborted departure.
+static func _business(state: State, fleet: Dictionary, berth: int, order: int, ports: Dictionary, market: RefCounted) -> void:
+	var port: Dictionary = ports.get(berth, state.ports.get(str(berth), {}))
+	var good := int(fleet.get("freight_good", -1))
+	if order > 0:
+		fleet.erase("port_order")
+		fleet.returning_from = berth
+	if good >= 0:
+		fleet.erase("freight_good")
+		fleet.erase("freight_quantity")
+	if port.is_empty() or berth < 0 or berth >= Catalog.PORT_COUNT: return
+	if order == 1:
+		fleet.treasury = PortCall.invest(port, fleet.nation, int(fleet.treasury))
+		return
+	var indices: Array = port.get("price_indices", [])
+	if market != null:
+		for i in 10: indices.append(50 + market._indices[10 * berth + i])
+	if indices.size() != 10: return
+	var draw := func(n: int) -> int: return state.draw("ai", n)
+	if good >= 0:
+		PortCall.unload(good, indices, draw)
+	elif order == 2:
+		var shipment := PortCall.buy(berth, indices, int(fleet.treasury), draw)
+		if not shipment.is_empty():
+			fleet.freight_good = shipment.good
+			fleet.freight_quantity = shipment.quantity
+			fleet.treasury -= shipment.cost
+	if market != null:
+		for i in 10: market._indices[10 * berth + i] = indices[i] - 50
+
+
+# Shared by the daily pass and the staggered offshore pass. Release the cargo
+# and spend the national budget only on an actual departure.
+static func _service_berth(state: State, fleet: Dictionary, ports: Dictionary, market: RefCounted) -> void:
+	fleet.dock_days -= 1
+	if fleet.dock_days == 0:
+		var berth := int(fleet.port_id)
+		var service := int(fleet.get("port_order", 0))
+		if not _depart(state, fleet):
+			fleet.dock_days = maxi(1, fleet.dock_days)
+		elif service != 0:
+			_business(state, fleet, berth, service, ports, market)
+		else:
+			if fleet.has("freight_good"):
+				_business(state, fleet, berth, 0, ports, market)
+			var revenue:=int(fleet.get("dock_revenue",0))
+			if state.nations.size()==State.NATION_COUNT:
+				if fleet.nation==State.NEUTRAL:
+					var total:=0
+					for nation:Dictionary in state.nations:total+=int(nation.revenue)
+					revenue=floori(total/float(State.NATION_COUNT))
+				else:revenue=int(state.nations[fleet.nation].revenue)
+			stock_departure(state,fleet,revenue)
+
+
+# MD $284C6 calls $27C94 for a pair of slots per half-hour. In the
+# 72-by-72 local window $3C9BE excludes the ship from this extra pass.
+# Midnight is handled separately by advance_day. Times are (start, end].
+static func service_offshore(state: State, cell: Vector2i, start: int, end: int,
+		ports: Dictionary = {}, market: RefCounted = null) -> void:
+	if start >= end or start >= 35 or cell.x < 0 or cell.y < 0: return
+	var window := Route.local_window(cell)
+	for slot in range(maxi(1,start*2),mini(70,end*2)):
+		if slot % 10 == 0: continue
+		var fleet: Dictionary = state.ai_fleets["md-%02d" % slot]
+		if fleet.mode != "docked" or window.has_point(_cell(fleet.position)): continue
+		_service_berth(state, fleet, ports, market)
+		_refresh_contact(fleet, state.elapsed_days)
+
+
+static func advance_day(state: State, ports: Dictionary = {}, market: RefCounted = null) -> void:
 	for slot in Catalog.FLEET_SLOTS:
 		var fleet: Dictionary = state.ai_fleets["md-%02d" % slot]
 		match fleet.mode:
 			"docked":
-				fleet.dock_days -= 1
-				if fleet.dock_days == 0:
-					if not _depart(state, fleet):
-						fleet.dock_days = 1
-					else:
-						var revenue:=int(fleet.get("dock_revenue",0))
-						if state.nations.size()==State.NATION_COUNT:
-							if fleet.nation==State.NEUTRAL:
-								var total:=0
-								for nation:Dictionary in state.nations:total+=int(nation.revenue)
-								revenue=floori(total/float(State.NATION_COUNT))
-							else:revenue=int(state.nations[fleet.nation].revenue)
-						stock_departure(state,fleet,revenue)
+				_service_berth(state, fleet, ports, market)
 			"at_sea":
 				var step: int = fleet.route_step
 				if step < fleet.route.size():
@@ -242,13 +403,20 @@ static func advance_day(state: State) -> void:
 					fleet.route_step += 1
 				var berth := _berth(fleet.target_port)
 				if step == fleet.route.size() or (fleet.route_step == fleet.route.size() and _cell(fleet.position) == berth):
-					fleet.position = [berth.x, berth.y]
-					fleet.port_id = fleet.target_port
-					fleet.mode = "docked"
-					fleet.dock_days = 7 + state.draw("ai", 8)
+					_enter_port(state, fleet)
 		if fleet.mode == "docked":
 			fleet.erase("sea_supplies")
 		_refresh_contact(fleet, state.elapsed_days)
+
+
+static func _enter_port(state: State, fleet: Dictionary) -> void:
+	if fleet.erase("opening_return"):
+		fleet.target_port = fleet.home_port
+	var berth := _berth(fleet.target_port)
+	fleet.position = [berth.x, berth.y]
+	fleet.port_id = fleet.target_port
+	fleet.mode = "docked"
+	fleet.dock_days = 7 + state.draw("ai", 8)
 
 
 static func relaunch(state: State, fleet: Dictionary) -> void:
@@ -260,6 +428,8 @@ static func relaunch(state: State, fleet: Dictionary) -> void:
 
 
 static func deactivate(fleet: Dictionary) -> void:
+	for key in ["opening_return", "port_order", "returning_from", "freight_good", "freight_quantity"]:
+		fleet.erase(key)
 	fleet.merge({"mode": "inactive", "port_id": -1, "dock_days": 0, "encounterable": false,
 		"route": [], "route_step": 0}, true)
 

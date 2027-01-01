@@ -30,7 +30,7 @@ const POCKET_WATCH := "怀表"
 const CAT := "猫"
 const CONSUMABLE_KIND := 9
 
-static var _icon_cache: Dictionary[Rect2i, AtlasTexture] = {}
+static var _icon_cache: Dictionary[int, AtlasTexture] = {}
 
 
 @warning_ignore("integer_division")
@@ -53,13 +53,15 @@ static func icon_texture(item_id_or_name: Variant) -> Texture2D:
 	var region := icon_region(id)
 	if not region.has_area():
 		return null
-	if not _icon_cache.has(region):
+	if not _icon_cache.has(id):
 		var texture := AtlasTexture.new()
 		texture.atlas = ICON_ATLAS
 		texture.region = region
 		texture.filter_clip = true
-		_icon_cache[region] = texture
-	return _icon_cache[region]
+		# The original sheet shares cells for permits. Each HD object has its own plate.
+		texture.set_meta(&"hd_subject","outfit/%02d" % id)
+		_icon_cache[id] = texture
+	return _icon_cache[id]
 
 
 static func permit(issuer: int, tax: bool) -> Dictionary:

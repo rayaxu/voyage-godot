@@ -166,6 +166,7 @@ func _render_main(categories: Array) -> void:
 	if not ship_models.is_empty():
 		var illustration := _texture(_detail, ShipArt.register_plate(ship_models[0].model, true), Vector2(0, 134))
 		illustration.name = "YardShipPlate"
+		ShipArt.bind_plate(illustration,ship_models[0].model,true)
 		illustration.tooltip_text = ship_models[0].name
 	var ledger := _inset(_detail)
 	_metric(ledger, "本港工业", str(_data.industry))
@@ -347,7 +348,7 @@ func _render_hull(item: Dictionary) -> void:
 	_inset(_detail).add_child(row)
 	var art := ShipArt.register_plate(str(item.get("model", "")), true)
 	if art != null:
-		_texture(row, art, Vector2(64, 48))
+		ShipArt.bind_plate(_texture(row, art, Vector2(64, 48)),str(item.get("model","")),true)
 	var identity := VBoxContainer.new()
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(identity)

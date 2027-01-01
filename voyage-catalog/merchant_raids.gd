@@ -27,9 +27,25 @@ static func load_freight(board, f: Dictionary) -> void:
 		if source >= 130 or source == 88 or index%3!=0:
 			var local := stock.filter(func(i): return i >= 46)
 			if not local.is_empty(): good = local[index % local.size()]
+	# When a home route is under pressure or a long voyage would tie the
+	# fleet up, compare achievable selling prices at the actual destination.
+	if good>=0 and board.rates!=null and board.economy!=null and (board.policy(f.id)=="逐利" or int(f.due)-int(f.departure)>=12 or board.defense_need(f.id,int(f.zone))>=50):
+		var target:=int(board.economy.port_state(int(f.to)).commerce)
+		var best:=-INF
+		for candidate in stock:
+			var ask:=int(board.rates.price(source,candidate,true,commerce,false))
+			var bid:=int(board.rates.price(f.to,candidate,false,target,false))
+			if ask<=0 or bid<=0:continue
+			var value:=float(bid-ask)+minf(80,0.2*bid)
+			if value>best:
+				good=candidate
+				best=value
 	var units := 0
 	if good >= 0:
 		units = mini(40+20*((floori(f.departure/12.0)+int(f.zone))%5),int(board.Ships.entries[board.firms[f.id].ship].hold)-10)
+		if units<=0:
+			units=0
+			good=-1
 	f.freight = {"good":good,"units":units,"purse":clampi(roundi(f.net*0.45),35,380)}
 	f.engaged = false
 
@@ -66,20 +82,48 @@ static func escort_tier(fleet: Dictionary) -> int:
 	if int(fleet.trips)>=12:return 2
 	return int(int(fleet.trips)>=4)
 
+# The visible lead ship and the combat lineup share this calculation.
+# Do not build an encounter or touch diplomacy while painting a contact.
+static func _trade_size(board, f: Dictionary, id: String) -> Dictionary:
+	if f.has("trade"):
+		return {"tier":int(f.trade.tier),"roll":("%s:%d"%[id,f.departure]).hash(),"traders":int(f.trade.traders)}
+	var rank:Dictionary=board.ranking(int(f.zone))
+	var share:=100.0*int(rank.scores.get(id,0))/maxi(1,int(rank.total))
+	var tier := maxi(escort_tier(f),2 if share>=45.0 else int(share>=18.0))
+	var roll := ("%s:%d"%[id,f.departure]).hash()
+	if board.World.Growth.rebuilding(board,id)>=board.World.Growth.EXPANSION_LIMIT:tier=maxi(0,tier-1)
+	var traders := mini(12,1+tier*2+roll%3+int(tier>=4))
+	return {"tier":tier,"roll":roll,"traders":traders}
+
+static func _merchant_model(traders: int) -> String:
+	return "caravela_latina" if traders<=3 else "nao" if traders<=5 else "carrack"
+
+static func chart_model(board, f: Dictionary) -> String:
+	if f.get("slot",f.id)==f.id and board.OldHull.on_voyage(board,f):
+		return str(board.OldHull.logbook(board).model)
+	return _merchant_model(_trade_size(board,f,f.id).traders)
+
+static func muster(board,id:String,z:int,fleet:Dictionary) -> Dictionary:
+	var size:=_trade_size(board,{"zone":z,"trips":fleet.trips,"profit":fleet.profit,"departure":board.state.day},id)
+	var tier:=int(size.tier)
+	var cap:=8 if tier>=4 else 6 if tier==3 else 3
+	size.escorts=mini(cap,tier+int(tier>0 and int(size.roll)%2==0)+heat(board,id)+board.World.guards(board,id,z)+board.World.Living.crisis_guard(board,z))
+	return size
+
 static func strength(game, f: Dictionary) -> Dictionary:
 	var board = game.merchant_board
 	var id: String = f.id
 	var nation := FLAGS.find(board.firms[id].flag)
 	var war: bool = game.merchant_realm.hostile(nation)
 	var level := heat(board,id)
-	var score := int(board.state.scores.get(str(int(f.zone)),{}).get(id,0))
-	var tier := maxi(escort_tier(f),2 if score>=6 else int(score>=2))
-	var roll := ("%s:%d"%[id,f.departure]).hash()
-	if board.World.Growth.rebuilding(board,id)>=board.World.Growth.EXPANSION_LIMIT:tier=maxi(0,tier-1)
-	var traders := mini(12,1+tier*2+roll%3+int(tier>=4))
+	var size:=_trade_size(board,f,id)
+	var tier:int=size.tier
+	var roll:int=size.roll
+	var traders:int=size.traders
 	var cap := 8 if tier>=4 else 6 if tier==3 else 3
 	var guards := mini(cap,tier+int(tier>0 and roll%2==0)+int(war)+level+board.World.guards(board,id,int(f.zone))+board.World.Living.crisis_guard(board,int(f.zone)))
-	return {"id":id,"departure":f.departure,"traders":traders,"guards":guards,"war":war,"nation":nation,
+	if f.has("trade"):guards=mini(cap,int(f.trade.escorts)+int(war))
+	return {"id":f.get("slot",id),"departure":f.departure,"traders":traders,"guards":guards,"war":war,"nation":nation,
 		"revenge":level>=2 and not war and not board.World.Living.has_reprisal(board,id),"home":nation>=0 and nation==game.country_id}
 
 # A war contract authorizes the target even without a royal permit.
@@ -152,22 +196,22 @@ static func describe(game, f: Dictionary) -> Dictionary:
 	var a := strength(game,f)
 	var firm: Dictionary = board.firms[f.id]
 	var cargo := "空舱返港" if f.paid else "空舱"
-	if not f.paid and f.freight.units>0: cargo = "%s %d 箱"%[board.Markets.data.names[f.freight.good],f.freight.units]
-	if board.OldHull.on_voyage(board,f):cargo+=" · 旧船"+str(board.OldHull.logbook(board).name)
+	if (not f.paid or f.has("trade")) and f.freight.units>0: cargo = "%s %d 箱"%[board.Markets.data.names[f.freight.good],f.freight.units]
+	if f.get("slot",f.id)==f.id and board.OldHull.on_voyage(board,f):cargo+=" · 旧船"+str(board.OldHull.logbook(board).name)
 	var risk := warning(game,a)
 	if f.engaged: risk = "本航次已交战"
-	return {"captain":board.registry[f.captain],"nation_name":firm.nation,"commander_name":board.registry[f.captain].name,
+	return {"name":board.fleet_label(f),"captain":board.registry[f.captain],"nation_name":firm.nation,"commander_name":board.registry[f.captain].name,
 		"ship_count":a.traders+a.guards,"target_port_name":board.Map.data[f.source if f.paid else f.to].name,
 		"merchant":true,"freight":"%s · 商船 %d，护航 %d"%[cargo,a.traders,a.guards],"warning":risk}
 
 static func _ship_id(f: Dictionary,i: int) -> String:
-	return "trade-%s-%d-%d"%[f.id,f.departure,i]
+	return "trade-%s-%d-%d"%[f.get("slot",f.id),f.departure,i]
 
 static func _line(board, f: Dictionary, a: Dictionary) -> Array:
 	var line := []
 	for i in int(a.traders+a.guards):
 		var guard: bool = i>=a.traders
-		var model := "caravela_latina" if a.traders<=3 else "nao" if a.traders<=5 else "carrack"
+		var model := _merchant_model(a.traders)
 		if guard: model = "md_ship_10" if a.guards>=3 and (a.guards<=3 or i%3==0) else "md_ship_11" if a.guards>=2 else "brigantine"
 		var ship: Dictionary = Catalog.encounter_specs(model).duplicate()
 		if not guard:
@@ -175,8 +219,8 @@ static func _line(board, f: Dictionary, a: Dictionary) -> Array:
 			ship.guns = roundi(ship.guns*0.3)
 		var tag := "商船" if not guard else "私掠船" if a.defense else "海军护航" if a.war else "护航船"
 		ship.merge({"id":_ship_id(f,i),"type":model,"ammo":ship.guns,
-			"name":board.label(f.id)+"商会" if i==0 else "%s%d"%[tag,i+1]})
-		if i==0:board.OldHull.mark(board,f,ship)
+			"name":board.fleet_label(f) if i==0 else "%s%d"%[tag,i+1]})
+		if i==0 and f.get("slot",f.id)==f.id:board.OldHull.mark(board,f,ship)
 		line.append(ship)
 	return line
 
@@ -184,6 +228,7 @@ static func begin(game, id: String, player: Vector2, course: int, fraction: floa
 	if id.begins_with("living/"):return game.merchant_board.World.Living.begin(game,id,player,course,fraction,defense)
 	var board = game.merchant_board
 	var f: Dictionary = board.state.fleets.get(id,{})
+	var owner := id.get_slice("@",0)
 	if not f.has("zone") or f.engaged or not board.state.engagement.is_empty() or not game.can_contact_fleets(): return null
 	var now: float = board.state.day+(game.seville_tick+clampf(fraction,0,1))/48.0
 	if not player.is_finite() or now>=f.ready: return null
@@ -211,21 +256,22 @@ static func begin(game, id: String, player: Vector2, course: int, fraction: floa
 	board.state.engagement=a
 	f.engaged=true
 	if not defense:
-		board.state.incidents[id]={"heat":mini(3,heat(board,id)+1),"until":int(board.state.day)+TERM}
-		board.state.partners[id]=maxi(0,int(board.state.partners.get(id,0))-1)
+		board.state.incidents[owner]={"heat":mini(3,heat(board,owner)+1),"until":int(board.state.day)+TERM}
+		board.Agreement.attack(board,owner)
 		_charge(game,a)
-		board._note("%s商会遇袭，已要求增派护航。"%board.label(id))
+		board._note("%s商会遇袭，已要求增派护航。"%board.label(owner))
 		board.World.Living.reprisal(game,f)
 	else:
-		board.state.incidents.erase(id)
-		board._note("%s商会的私掠船发起报复，自卫不扣好感。"%board.label(id))
+		board.state.incidents.erase(owner)
+		board._note("%s商会的私掠船发起报复，自卫不扣好感。"%board.label(owner))
 	return battle
 
 static func matches(board, saved: Dictionary, realm, diplomacy, country: int, licensed: bool, fleet_flag := -1) -> bool:
 	var a: Dictionary = board.state.engagement
 	if str(a.get("id","")).begins_with("living/"):return board.World.Living.matches(board, saved, realm, diplomacy, country if fleet_flag < 0 else fleet_flag)
-	var f: Dictionary = board.state.fleets[a.id]
-	var nation := FLAGS.find(board.firms[a.id].flag)
+	var f: Dictionary = board.state.fleets.get(a.id,{})
+	if not f.get("engaged",false) or f.get("slot",f.id)!=a.id or f.departure!=a.departure:return false
+	var nation := FLAGS.find(board.firms[f.id].flag)
 	if a.war != realm.hostile(nation) or (a.defense and a.war): return false
 	if a.has("writ"):
 		var writ_nation := -1 if int(a.get("nation",nation)) == -1 and nation in [7,8] else nation
@@ -252,7 +298,7 @@ static func settle(game) -> bool:
 	board.state.engagement={}
 	game.fleet_battle=null
 	if s.result!="win" or s.resolution=="enemy_escaped":
-		board.OldHull.after_battle(board,f,s,"",_ship_id(f,0))
+		if a.id==f.id:board.OldHull.after_battle(board,f,s,"",_ship_id(f,0))
 		game.last_receipt="交战结束，未夺得货物或船只。该船团已脱离接触。"
 		return true
 	var sunk := 0
@@ -269,7 +315,7 @@ static func settle(game) -> bool:
 			prize=ship.name
 			prize_id=ship.id
 			break
-	board.OldHull.after_battle(board,f,s,prize_id,_ship_id(f,0))
+	if a.id==f.id:board.OldHull.after_battle(board,f,s,prize_id,_ship_id(f,0))
 	var gold: int = game.credit_cash(int(f.freight.purse))
 	# Legacy engagements paid their old costs and carry no royal reward.
 	var writ: String = a.get("writ","")
@@ -280,12 +326,13 @@ static func settle(game) -> bool:
 		reward += floori(reward * 0.5)
 		favor = game.diplomacy.adjust_merchant_standing(game.country_id,WRITS[writ].home)
 	var fame: int = game.credit_piracy_fame(reward)
-	var report := "截获%s商会船团，实收 %d 金，海盗声望 +%d。"%[board.label(a.id),gold,fame]
-	var release:String=board.Voyage.Rare.Witness.returned(game,f,a,s)
+	var report := "截获%s，实收 %d 金，海盗声望 +%d。"%[board.fleet_label(f),gold,fame]
+	var release: String = ""
+	if a.id==f.id:release=board.Voyage.Rare.Witness.returned(game,f,a,s)
 	if not release.is_empty():report+="\n"+release
 	if legal: report+=" 合法私掠，已计加成，本国好感 +%d。"%favor
 	if not prize.is_empty(): report+=" 接收 %s。"%prize
-	if not f.paid and f.freight.units>0:
+	if (not f.paid or f.has("trade")) and f.freight.units>0:
 		var good := int(f.freight.good)
 		var salvage := mini(24,floori(f.freight.units*0.5*afloat/a.traders))
 		var units := mini(salvage,game.merchant_space(good))
@@ -294,13 +341,11 @@ static func settle(game) -> bool:
 		if units<salvage: report+=" 余货因舱位不足放弃。"
 	else: report+=" 船上未载货。"
 	var cost: int = int(f.freight.purse)+sunk*80+s.captured_ships.size()*60
-	board.World.Growth.record_loss(board,str(a.id),sunk*140+s.captured_ships.size()*110+int(f.freight.purse))
+	board.World.Growth.record_loss(board,str(f.id),sunk*140+s.captured_ships.size()*110+int(f.freight.purse))
 	var downtime := mini(45,18+3*sunk+2*s.captured_ships.size())
-	board.state.fleets[a.id]={"ready":int(board.state.day)+downtime,"profit":maxi(0,int(f.profit)-cost),"trips":f.trips}
-	var score := int(board.state.scores.get(str(int(f.zone)),{}).get(a.id,0))
-	board._add(int(f.zone),a.id,-mini(score,1))
-	board._note("%s商会损失 %d 艘，休整 %d 天。"%[board.label(a.id),sunk+s.captured_ships.size(),downtime])
-	if a.war and not a.defense and game.merchant_realm.hostile(FLAGS.find(board.firms[a.id].flag)):
+	board.Books.wreck(board,f,downtime,cost)
+	board._note("%s损失 %d 艘，休整 %d 天。"%[board.fleet_label(f),sunk+s.captured_ships.size(),downtime])
+	if a.war and not a.defense and game.merchant_realm.hostile(FLAGS.find(board.firms[f.id].flag)):
 		var credit: String = ""
 		var escorts: Array = s.defeated_fleet.slice(a.traders)
 		if escorts.any(func(ship): return not ship.get("escaped",false)):

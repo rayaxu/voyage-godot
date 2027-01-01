@@ -1,29 +1,8 @@
 {
  "source": "MD JP ROM E040F0DA, pointer tables 0x0980D8 / 0x098164 / 0x0981F0",
- "note": "name 来自工程 adventure_villages.json，name_ja 从 ROM 表读出；gaps 是 15 个未定位到表的 id，未做猜测。",
- "mapped": 78,
- "gaps": [
-  148,
-  158,
-  159,
-  160,
-  161,
-  162,
-  163,
-  164,
-  169,
-  185,
-  194,
-  195,
-  196,
-  197,
-  198,
-  199,
-  212,
-  225,
-  226,
-  227
- ],
+ "note": "name 取自 adventure_villages.json。name_ja 逐条读取至 NUL，去掉字体切换符，按 CP932 和 NFKC 转为全角假名，未按现代日语改写。",
+ "mapped": 98,
+ "gaps": [],
  "discoveries": {
   "130": {
    "id": 130,
@@ -35,7 +14,7 @@
   "131": {
    "id": 131,
    "name": "罗塞塔石碑",
-   "name_ja": "ロゼッタ",
+   "name_ja": "ロゼッタ石",
    "rom_address": "0x07B6A6",
    "table": "0x0980D8"
   },
@@ -63,14 +42,14 @@
   "135": {
    "id": 135,
    "name": "蒂斯伊萨特瀑布",
-   "name_ja": "ティシサット",
+   "name_ja": "ティシサット滝",
    "rom_address": "0x07B66E",
    "table": "0x0980D8"
   },
   "136": {
    "id": 136,
    "name": "努瓦族",
-   "name_ja": "ヌヴァ",
+   "name_ja": "ヌヴァ族",
    "rom_address": "0x07B662",
    "table": "0x0980D8"
   },
@@ -84,28 +63,28 @@
   "138": {
    "id": 138,
    "name": "维多利亚湖",
-   "name_ja": "ビクトリア",
+   "name_ja": "ビクトリア湖",
    "rom_address": "0x07B648",
    "table": "0x0980D8"
   },
   "139": {
    "id": 139,
    "name": "迪奥戈石碑",
-   "name_ja": "ディオゴ",
+   "name_ja": "ディオゴノ石碑",
    "rom_address": "0x07B638",
    "table": "0x0980D8"
   },
   "140": {
    "id": 140,
    "name": "多贡族",
-   "name_ja": "ドゴン",
+   "name_ja": "ドゴン族",
    "rom_address": "0x07B62C",
    "table": "0x0980D8"
   },
   "141": {
    "id": 141,
    "name": "马查伊族",
-   "name_ja": "マチャイ",
+   "name_ja": "マチャイ族",
    "rom_address": "0x07B620",
    "table": "0x0980D8"
   },
@@ -133,22 +112,29 @@
   "145": {
    "id": 145,
    "name": "桑族",
-   "name_ja": "サン",
+   "name_ja": "サン族",
    "rom_address": "0x07B5EE",
    "table": "0x0980D8"
   },
   "146": {
    "id": 146,
    "name": "迪亚士石碑",
-   "name_ja": "ディアス",
+   "name_ja": "ディアスノ石碑",
    "rom_address": "0x07B5DE",
    "table": "0x0980D8"
   },
   "147": {
    "id": 147,
    "name": "科伊族",
-   "name_ja": "コイ",
+   "name_ja": "コイ族",
    "rom_address": "0x07B5D4",
+   "table": "0x0980D8"
+  },
+  "148": {
+   "id": 148,
+   "name": "人面兽",
+   "name_ja": "人面獣",
+   "rom_address": "0x07B5CC",
    "table": "0x0980D8"
   },
   "149": {
@@ -175,7 +161,7 @@
   "152": {
    "id": 152,
    "name": "会燃烧的水",
-   "name_ja": "エル",
+   "name_ja": "燃エル水",
    "rom_address": "0x07B5A2",
    "table": "0x0980D8"
   },
@@ -203,7 +189,7 @@
   "156": {
    "id": 156,
    "name": "阿瑜陀耶佛首",
-   "name_ja": "アユタヤ",
+   "name_ja": "アユタヤノ仏頭",
    "rom_address": "0x07B56C",
    "table": "0x0980D8"
   },
@@ -212,6 +198,55 @@
    "name": "犀鸟",
    "name_ja": "サイチョウ",
    "rom_address": "0x07B562",
+   "table": "0x0980D8"
+  },
+  "158": {
+   "id": 158,
+   "name": "吴哥窟",
+   "name_ja": "アンコールワット",
+   "rom_address": "0x07B554",
+   "table": "0x0980D8"
+  },
+  "159": {
+   "id": 159,
+   "name": "迦陵频伽",
+   "name_ja": "カリョウビンガ",
+   "rom_address": "0x07B546",
+   "table": "0x0980D8"
+  },
+  "160": {
+   "id": 160,
+   "name": "冬虫夏草",
+   "name_ja": "冬虫夏草",
+   "rom_address": "0x07B53C",
+   "table": "0x0980D8"
+  },
+  "161": {
+   "id": 161,
+   "name": "登吕遗址",
+   "name_ja": "登呂遺跡",
+   "rom_address": "0x07B532",
+   "table": "0x0980D8"
+  },
+  "162": {
+   "id": 162,
+   "name": "生剥鬼",
+   "name_ja": "ナマハゲ",
+   "rom_address": "0x07B52C",
+   "table": "0x0980D8"
+  },
+  "163": {
+   "id": 163,
+   "name": "乾陵",
+   "name_ja": "乾陵",
+   "rom_address": "0x07B526",
+   "table": "0x0980D8"
+  },
+  "164": {
+   "id": 164,
+   "name": "万里长城",
+   "name_ja": "万里ノ長城",
+   "rom_address": "0x07B51C",
    "table": "0x0980D8"
   },
   "165": {
@@ -242,10 +277,17 @@
    "rom_address": "0x07B4EE",
    "table": "0x098164"
   },
+  "169": {
+   "id": 169,
+   "name": "翡翠面具",
+   "name_ja": "翡翠ノ仮面",
+   "rom_address": "0x07B4E4",
+   "table": "0x098164"
+  },
   "170": {
    "id": 170,
    "name": "瓜塔维塔湖",
-   "name_ja": "グァタビータ",
+   "name_ja": "グァタビータ湖",
    "rom_address": "0x07B4D4",
    "table": "0x098164"
   },
@@ -266,14 +308,14 @@
   "173": {
    "id": 173,
    "name": "捕蝇草",
-   "name_ja": "ハエトリ",
+   "name_ja": "ハエトリ草",
    "rom_address": "0x07B4B4",
    "table": "0x098164"
   },
   "174": {
    "id": 174,
    "name": "尼亚加拉瀑布",
-   "name_ja": "ナイアガラ",
+   "name_ja": "ナイアガラノ滝",
    "rom_address": "0x07B4A6",
    "table": "0x098164"
   },
@@ -308,7 +350,7 @@
   "179": {
    "id": 179,
    "name": "轻木筏",
-   "name_ja": "バルサ",
+   "name_ja": "バルサ船",
    "rom_address": "0x07B46C",
    "table": "0x098164"
   },
@@ -347,6 +389,13 @@
    "rom_address": "0x07B432",
    "table": "0x098164"
   },
+  "185": {
+   "id": 185,
+   "name": "怪兽陶偶",
+   "name_ja": "怪獣ノ土偶",
+   "rom_address": "0x07B428",
+   "table": "0x098164"
+  },
   "186": {
    "id": 186,
    "name": "大地懒",
@@ -378,21 +427,21 @@
   "190": {
    "id": 190,
    "name": "的的喀喀湖",
-   "name_ja": "チチカカ",
+   "name_ja": "チチカカ湖",
    "rom_address": "0x07B3EA",
    "table": "0x098164"
   },
   "191": {
    "id": 191,
    "name": "太阳神庙遗址",
-   "name_ja": "ワカ・デル・ソル",
+   "name_ja": "ワカ・デル・ソル遺跡",
    "rom_address": "0x07B3D8",
    "table": "0x098164"
   },
   "192": {
    "id": 192,
    "name": "陶像",
-   "name_ja": "テラコッタ",
+   "name_ja": "テラコッタ像",
    "rom_address": "0x07B3CC",
    "table": "0x098164"
   },
@@ -401,6 +450,48 @@
    "name": "石球",
    "name_ja": "ストーン・ボール",
    "rom_address": "0x07B3BE",
+   "table": "0x098164"
+  },
+  "194": {
+   "id": 194,
+   "name": "马尔纳里科壁画",
+   "name_ja": "マルナリコノ壁画",
+   "rom_address": "0x07B3AE",
+   "table": "0x098164"
+  },
+  "195": {
+   "id": 195,
+   "name": "波波尔·乌",
+   "name_ja": "ポポルヴー",
+   "rom_address": "0x07B3A0",
+   "table": "0x098164"
+  },
+  "196": {
+   "id": 196,
+   "name": "水晶头骨",
+   "name_ja": "水晶ノドクロ",
+   "rom_address": "0x07B396",
+   "table": "0x098164"
+  },
+  "197": {
+   "id": 197,
+   "name": "石雕人面",
+   "name_ja": "石造顔",
+   "rom_address": "0x07B38E",
+   "table": "0x098164"
+  },
+  "198": {
+   "id": 198,
+   "name": "太阳石",
+   "name_ja": "太陽ノ石",
+   "rom_address": "0x07B386",
+   "table": "0x098164"
+  },
+  "199": {
+   "id": 199,
+   "name": "毒蜥",
+   "name_ja": "毒トカゲ",
+   "rom_address": "0x07B37A",
    "table": "0x098164"
   },
   "200": {
@@ -487,6 +578,13 @@
    "rom_address": "0x07B2D6",
    "table": "0x0981F0"
   },
+  "212": {
+   "id": 212,
+   "name": "火山岩雕像",
+   "name_ja": "火山岩ノ像",
+   "rom_address": "0x07B2CC",
+   "table": "0x0981F0"
+  },
   "213": {
    "id": 213,
    "name": "猪笼草",
@@ -497,14 +595,14 @@
   "214": {
    "id": 214,
    "name": "树栖蛇",
-   "name_ja": "キノボリ",
+   "name_ja": "キノボリ蛇",
    "rom_address": "0x07B2B2",
    "table": "0x0981F0"
   },
   "215": {
    "id": 215,
    "name": "伊隆戈特族",
-   "name_ja": "イロンゴット",
+   "name_ja": "イロンゴット族",
    "rom_address": "0x07B2A4",
    "table": "0x0981F0"
   },
@@ -569,6 +667,27 @@
    "name": "南洋宝螺",
    "name_ja": "ナンヨウ・タカラガイ",
    "rom_address": "0x07B238",
+   "table": "0x0981F0"
+  },
+  "225": {
+   "id": 225,
+   "name": "鼻行类",
+   "name_ja": "鼻行類",
+   "rom_address": "0x07B230",
+   "table": "0x0981F0"
+  },
+  "226": {
+   "id": 226,
+   "name": "加拉帕戈斯象龟",
+   "name_ja": "ガラパゴスゾウガメ",
+   "rom_address": "0x07B21C",
+   "table": "0x0981F0"
+  },
+  "227": {
+   "id": 227,
+   "name": "摩艾石像",
+   "name_ja": "モアイ",
+   "rom_address": "0x07B214",
    "table": "0x0981F0"
   }
  }

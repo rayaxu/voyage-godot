@@ -1,5 +1,6 @@
 extends RefCounted
 
+const FleetAI := preload("res://uw2_core/fleet_ai.gd")
 const Contacts := preload("res://fleet_contacts_catalog.gd")
 const State := preload("res://uw2_core/world_state.gd")
 const Fleet := preload("res://uw2_core/fleet_service.gd")
@@ -176,7 +177,7 @@ static func _apply_enemy(state: State, fleet_id: String, vessels: Dictionary, en
 	if fleet.has("flagship_id") and not survivors.any(func(ship: Dictionary) -> bool: return ship.get("id") == fleet.flagship_id):
 		fleet.erase("flagship_id")
 	if survivors.is_empty():
-		fleet.merge({"mode": "inactive", "port_id": -1, "dock_days": 0, "route": [], "route_step": 0}, true)
+		FleetAI.deactivate(fleet)
 	fleet.cooldown_until = mini(state.elapsed_days + 1, State.MAX_DAYS)
 	fleet.encounterable = fleet.mode == "at_sea" and int(fleet.cooldown_until) <= state.elapsed_days
 	if state.pending_encounter.get("fleet_id") == fleet_id:

@@ -1,5 +1,6 @@
 extends RefCounted
 ## Independent formations share the surveyed merchant lanes and campaign calendar.
+const Patrol = preload("res://eastern_patrol.gd")
 const Court = preload("res://court.gd")
 const Battle = preload("res://naval_battle.gd")
 const Catalog = preload("res://fleet_contacts_catalog.gd")
@@ -16,6 +17,7 @@ static func book(board) -> Dictionary:
 
 static func _name(board, row: Dictionary) -> String:
 	match row.kind:
+		"navy": return "%s%s" % [Court.COUNTRY_NAMES[int(row.nation)], row.station]
 		"expedition": return "%s远征舰队" % Court.COUNTRY_NAMES[int(row.nation)]
 		"reprisal": return "%s商会寻仇舰队" % board.label(row.owner)
 		"pirate": return "%s海盗据点巡袭舰队" % board.World.region(board, int(row.zone))
@@ -93,6 +95,27 @@ static func _lanes(board, game, zone: int) -> Array:
 	return board.Data.data.lanes[zone].filter(func(lane):
 		return Tracks.data.has(_track(lane)) and board.Voyage._port_open(game, int(lane.source)) and board.Voyage._port_open(game, int(lane.to)))
 
+# The trade graph is stored as spokes from one hub per region. Expedition
+# fleets may use either end of the surveyed route as a departure harbour.
+static func _expedition_route(board, lanes: Array, nation: int, enemy: int, owner: String) -> Dictionary:
+	var occupied := {}
+	for fleet in book(board).fleets.values():
+		if fleet.kind == "expedition" and not fleet.cleared and fleet.departure == board.state.day:
+			occupied[int(fleet.source)] = true
+	var best := -1
+	var routes := []
+	for lane in lanes:
+		var reverse := {"source": lane.to, "to": lane.source, "distance": lane.distance}
+		for leg in [lane, reverse]:
+			var flag := int(board.economy.port_state(int(leg.source)).owner)
+			var score := 4 if flag == nation else 0 if flag == enemy else 2
+			if not occupied.has(int(leg.source)): score += 1
+			if score > best:
+				routes.clear()
+				best = score
+			if score == best: routes.append(leg)
+	return routes[("%s/%d" % [owner, int(board.state.day)]).hash() % routes.size()]
+
 static func _dispatch_expeditions(board, game) -> void:
 	var wars: Dictionary = board.state.world.wars
 	var pairs: Array = wars.keys()
@@ -105,9 +128,8 @@ static func _dispatch_expeditions(board, game) -> void:
 		for nation in [int(war.a), int(war.c)]:
 			var owner := "%s/%d/%d" % [pair, int(war.since), nation]
 			if book(board).fleets.values().any(func(row): return row.kind == "expedition" and row.owner == owner and not row.cleared): continue
-			var friendly := lanes.filter(func(lane): return board.economy.port_state(int(lane.source)).owner == nation)
-			var routes := friendly if not friendly.is_empty() else lanes
-			var lane: Dictionary = routes[("%s/%d" % [owner, int(board.state.day)]).hash() % routes.size()]
+			var enemy := int(war.c) if nation == int(war.a) else int(war.a)
+			var lane := _expedition_route(board, lanes, nation, enemy, owner)
 			var commerce: int = int(board.economy.port_state(int(lane.source)).commerce) + int(board.economy.port_state(int(lane.to)).commerce)
 			var war_days := int(board.state.start + board.state.day) - int(war.since)
 			var ships := clampi(12 + floori(commerce / 250.0) + floori(war_days / 25.0), 15, 20)
@@ -154,10 +176,15 @@ static func _pirate_raid(board, game, row: Dictionary) -> void:
 		board.World.flash(board, game, int(board.state.start + board.state.day), "%s的护航击退了海盗，货船继续航行。" % board.label(fleet.id))
 		return
 	base.strength = mini(8, int(base.strength) + 1)
-	var lost := mini(int(fleet.freight.units), 12 + int(row.ships) * 2) if not fleet.paid else 0
-	fleet.freight.units -= lost
-	if fleet.freight.units == 0: fleet.freight.good = -1
-	fleet.profit = maxi(0, int(fleet.profit) - 40 * int(row.ships))
+	var lost := mini(int(fleet.freight.units),12+int(row.ships)*2) if not fleet.paid or fleet.has("trade") else 0
+	if fleet.has("trade"):
+		board.Books.write_off(board,fleet,lost)
+		fleet.trade.result-=40*int(row.ships)
+		fleet.trade.loss+=40*int(row.ships)
+	else:
+		fleet.freight.units-=lost
+		if fleet.freight.units==0:fleet.freight.good=-1
+	board.Books.debit(board,fleet.id,40*int(row.ships),"damage")
 	board.World.Growth.record_loss(board,str(fleet.id),40*int(row.ships))
 	var port := int(fleet.to if not fleet.paid else fleet.source)
 	var absolute: int = board.state.start + board.state.day
@@ -180,9 +207,30 @@ static func contact_pose(game, traffic, row: Dictionary, now: float) -> Dictiona
 	var path: Array = Tracks.data[_track(row)]
 	return {"position": traffic._point(path[floori(path.size() * 0.48)]), "heading": Vector2.DOWN}
 
+static func ship_model(row:Dictionary,index:int) -> String:
+	if row.kind == "navy":return Patrol.model(row,index)
+	return "md_ship_10" if index == 0 and row.kind == "expedition" else "brigantine" if index % 3 == 0 else "caravela_latina"
+
+static func chart_model(board,id:String) -> String:
+	var row:=_find(board.state,id)
+	if row.is_empty() or row.kind=="rescue":return ""
+	return ship_model(row,0)
+
+static func _find(data:Dictionary,id:String) -> Dictionary:
+	if id.begins_with(Patrol.PREFIX):return Patrol.lookup(data,id)
+	return data.world.living.fleets.get(id,{})
+
 static func movements(game, traffic, now: float) -> Array[Dictionary]:
 	var board = game.merchant_board
 	var result: Array[Dictionary] = []
+	for key in Patrol.ROSTER:
+		var patrol:=Patrol.current(board.state,key)
+		if patrol.is_empty():continue
+		var patrol_id:String=Patrol.PREFIX+key
+		var marker:=contact_pose(game,traffic,patrol,now)
+		if not marker.is_empty():
+			result.append(marker.merged({"id":"merchant/"+patrol_id,"name":_name(board,patrol),
+				"encounterable":board.state.engagement.get("id")!=patrol_id,"rescue":false}))
 	for id in book(board).fleets:
 		var row: Dictionary = book(board).fleets[id]
 		var pose := contact_pose(game, traffic, row, now)
@@ -193,18 +241,23 @@ static func movements(game, traffic, now: float) -> Array[Dictionary]:
 
 static func describe(game, id: String) -> Dictionary:
 	var b = game.merchant_board
-	var row: Dictionary = book(b).fleets.get(id.trim_prefix("merchant/"), {})
+	var row: Dictionary = _find(b.state,id.trim_prefix("merchant/"))
 	if row.is_empty(): return {}
 	var rescuable: bool = row.kind == "rescue"
 	var nation := int(row.nation)
 	var warning := "靠近后可救起幸存者。" if rescuable else "远征舰队，攻打将影响所属国好感。" if row.kind == "expedition" else "备战舰队，靠近后可交战。"
+	if row.kind == "navy":
+		warning = "本国水师，擅自开战将受本国追究。" if game.fleet_flag()==nation else "常驻水师。战果按国籍、交战状态与私掠证结算。"
 	if row.kind == "expedition" and int(row.ships) >= 15:
 		warning += " 附近的盟军和合作商会可派舰增援。"
-	return {"name": _name(b, row), "kind": "fleet", "rescue": rescuable, "merchant": false,
+	var captain := {"name":row.get("commander",_name(b,row)), "id":Patrol.PREFIX+row.owner if row.kind=="navy" else ""}
+	var detail := {"name": _name(b, row), "kind": "fleet", "rescue": rescuable, "merchant": false,
 		"warning": warning,
 		"freight": "遇险幸存者" if rescuable else "战舰 %d 艘" % int(row.ships), "ship_count": maxi(1, int(row.ships)),
-		"captain": {}, "nation_name": Court.COUNTRY_NAMES[nation] if nation in Court.COUNTRY_IDS else "无国籍",
-		"commander_name": _name(b, row), "target_port_name": b.Map.data[int(row.to)].name}
+		"captain": captain, "nation_name": Court.COUNTRY_NAMES[nation] if nation in Court.COUNTRY_IDS else "无国籍",
+		"commander_name": captain.name, "target_port_name": b.Map.data[int(row.source if b.state.day>=row.due else row.to)].name}
+	if row.kind=="navy": detail.commander_id=captain.id
+	return detail
 
 static func _within(game, row: Dictionary, position: Vector2, fraction: float, reach: float) -> Dictionary:
 	if not position.is_finite() or row.is_empty(): return {}
@@ -308,7 +361,7 @@ static func _support(board, realm, diplomacy, country: int, row: Dictionary, pos
 		var nation: int = board.Raids.FLAGS.find(board.firms[id].flag)
 		if not convoy.has("zone") or convoy.engaged or not _allied_flag(diplomacy, country, nation) or nation == int(row.nation):
 			continue
-		if board.state.partners[id] <= 0 or board.Raids.heat(board, id) > 0 or now < float(convoy.departure) or now >= float(convoy.ready):
+		if board.Agreement.goodwill(board,id) <= 0 or board.Raids.heat(board, id) > 0 or now < float(convoy.departure) or now >= float(convoy.ready):
 			continue
 		var pose: Dictionary = traffic._pose(convoy, now)
 		if pose.is_empty() or _distance(position, pose.position) > 16.0:
@@ -334,7 +387,7 @@ static func _ally_profile(source: Dictionary, index: int) -> Dictionary:
 
 
 static func valid_engagement(data: Dictionary, engagement: Dictionary) -> bool:
-	var row: Dictionary = data.world.living.fleets.get(engagement.id, {})
+	var row: Dictionary = _find(data,engagement.id)
 	if row.is_empty() or row.kind == "rescue" or row.cleared or data.day < row.departure or data.day >= row.ready:
 		return false
 	if engagement.size() == 1:
@@ -345,15 +398,15 @@ static func valid_engagement(data: Dictionary, engagement: Dictionary) -> bool:
 
 static func begin(game, id: String, position: Vector2, course: int, fraction: float, defense: bool) -> Battle:
 	var board = game.merchant_board
-	var row: Dictionary = book(board).fleets.get(id, {})
+	var row: Dictionary = _find(board.state,id)
 	if not board.state.engagement.is_empty() or not game.can_contact_fleets(): return null
 	if row.get("kind", "rescue") == "rescue" or (defense and row.kind not in ["reprisal", "pirate"]): return null
 	var pose := _within(game, row, position, fraction, 1.4 if defense else 2.5)
 	if pose.is_empty(): return null
 	var ships: Array = []
 	for index in int(row.ships):
-		var model := "md_ship_10" if index == 0 and row.kind == "expedition" else "brigantine" if index % 3 == 0 else "caravela_latina"
-		var spec := Catalog.encounter_specs(model).duplicate()
+		var model := ship_model(row,index)
+		var spec := Patrol.spec(model) if row.kind=="navy" else Catalog.encounter_specs(model).duplicate()
 		if index > 0:
 			spec.crew = maxi(10, roundi(spec.crew * 0.6))
 			spec.guns = maxi(2, roundi(spec.guns * 0.5))
@@ -390,7 +443,8 @@ static func begin(game, id: String, position: Vector2, course: int, fraction: fl
 
 static func matches(board, saved: Dictionary, realm, diplomacy, country: int) -> bool:
 	var id: String = board.state.engagement.id
-	var row: Dictionary = book(board).fleets[id]
+	var row: Dictionary = _find(board.state,id)
+	if row.is_empty():return false
 	if saved.get("gold") != 40 * int(row.ships) or saved.get("piracy_fame") != 15 + 5 * int(row.ships): return false
 	if saved.get("win_by_flagship") != true or not saved.get("enemy") is Dictionary or saved.enemy.get("id") != _ship_id(id, 0): return false
 	if not saved.get("enemy_escorts") is Array or saved.enemy_escorts.size() != int(row.ships) - 1: return false
@@ -434,7 +488,8 @@ static func matches(board, saved: Dictionary, realm, diplomacy, country: int) ->
 static func settle(game) -> bool:
 	var b = game.merchant_board
 	var id: String = b.state.engagement.id
-	var row: Dictionary = book(b).fleets[id]
+	var row: Dictionary = _find(b.state,id)
+	if row.is_empty():return false
 	var result: Dictionary = game.fleet_battle.claim_settlement(func(_settlement): return true)
 	if result.is_empty(): return false
 	game.apply_campaign_ship_damage(result)
@@ -454,6 +509,8 @@ static func settle(game) -> bool:
 				book(b).reinforced.erase(fleet.owner)
 	b.state.engagement = {}
 	game.fleet_battle = null
+	if row.kind == "navy":
+		Patrol.leave(b.state,row.owner,result.result=="win" and result.resolution!="enemy_escaped")
 	if result.result != "win" or result.resolution == "enemy_escaped":
 		row.cleared = true
 		game.last_receipt = "双方舰队已脱离，未获得战利品。"
@@ -462,9 +519,30 @@ static func settle(game) -> bool:
 		return true
 	row.cleared = true
 	var gold: int = game.credit_cash(int(result.gold))
-	var fame: int = game.credit_piracy_fame(int(result.piracy_fame))
+	var earned:int=result.piracy_fame
+	var sanction:=0
+	if row.kind=="navy":
+		var flag:int=game.fleet_flag()
+		var licensed:bool=game.has_privateer_permit(flag)
+		game.court.record_naval_victory(row.nation)
+		earned=game.diplomacy.victory_fame(earned,flag,row.nation,licensed)
+		if not game.merchant_realm.hostile(row.nation):
+			sanction=game.diplomacy.record_victory(flag,row.nation,licensed,result.diplomacy_rolls)
+			b.World.Wars.sync(game,game._bank_elapsed_days)
+			if sanction==1 and game._court_rank()==0:sanction=0
+			if sanction>0:
+				game.court.rank=0
+				if game.captain_id=="ali":game.ali.noble_rank=0
+				game.court.commission.clear()
+				game.court.invitation=-1
+	var fame: int = game.credit_piracy_fame(earned)
 	var reward := "击败%s，获得 %d 金和 %d 海盗声望。" % [_name(b, row), gold, fame]
-	if row.kind == "pirate":
+	if row.kind=="navy":
+		if sanction>0:reward+=" 本国已褫夺你的官爵。"
+		if game.merchant_realm.hostile(row.nation):
+			var war_credit:String=game.merchant_realm._credit("battle")
+			if not war_credit.is_empty():reward+=" "+war_credit
+	elif row.kind == "pirate":
 		var base: Dictionary = book(b).bases[row.owner]
 		base.blocked = int(b.state.day) + 120
 		base.strength = 3
@@ -497,7 +575,7 @@ static func valid(board, world: Dictionary, today: int) -> bool:
 		if not board._num(base.get("blocked"), today + 120): return false
 	for id in state.fleets:
 		var row: Variant = state.fleets[id]
-		if not row is Dictionary or not board._num(row.get("zone"), 13) or not _valid_track(board, row, int(row.zone)): return false
+		if not row is Dictionary or not board._num(row.get("zone"), 13) or not _valid_track(board, row, int(row.zone), row.get("kind") == "expedition"): return false
 		if row.get("kind") not in ["reprisal", "pirate", "expedition", "rescue"] or not row.get("owner") is String: return false
 		if not row.get("arrived") is bool or not row.get("cleared") is bool: return false
 		if not board._num(row.get("nation"), 8) or not board._num(row.get("ships"), 20): return false
@@ -529,7 +607,7 @@ static func _expedition_owner(owner: String) -> bool:
 	var c := int(pair[1])
 	return a in Court.COUNTRY_IDS and c in Court.COUNTRY_IDS and a < c and int(parts[1]) >= 0 and int(parts[2]) in [a, c]
 
-static func _valid_track(board, row: Variant, zone: int) -> bool:
+static func _valid_track(board, row: Variant, zone: int, allow_reverse := false) -> bool:
 	return row is Dictionary and board._num(row.get("source"), board.Map.data.size() - 1) \
 		and board._num(row.get("to"), board.Map.data.size() - 1) and board.region(int(row.source)) == zone \
-		and Tracks.data.has(_track(row))
+		and (Tracks.data.has(_track(row)) or (allow_reverse and Tracks.data.has("%d-%d" % [int(row.to), int(row.source)])))

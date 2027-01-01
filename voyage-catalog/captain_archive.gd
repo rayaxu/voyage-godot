@@ -1,6 +1,6 @@
 extends RefCounted
 const Profiles=preload("res://captain_profiles.gd")
-const SLOTS={"auto":"自动","manual":"即时","book1":"手记一","book2":"手记二","book3":"手记三","book4":"手记四"}
+const SLOTS={"auto":"自动","manual":"即时","book1":"手记一","book2":"手记二","book3":"手记三","book4":"手记四","edited":"编辑副本"}
 
 # Keep the two quick-access filenames usable by older clients and recovery tools.
 # Before either file rotates, preserve the most recent legacy captain record.
@@ -50,7 +50,7 @@ static func description(model,record:Dictionary)->String:
 static func browse(h,id:String)->void:
 	var own:bool=h.page=="play" and h.game!=null and h.game.captain_id==id
 	var body:VBoxContainer=h._open_ledger("%s　·　航程簿"%Profiles.ROWS[id][1],"CaptainArchive",Vector2(650,0))
-	var rows:VBoxContainer=h._ledger_rows(body,298)
+	var rows:VBoxContainer=h._sheet_items(body,316)
 	var first:Button
 	var calendar=h.Opening.new() if h.game==null else h.game
 	for key in SLOTS:
@@ -79,7 +79,10 @@ static func browse(h,id:String)->void:
 			load_btn.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 			load_btn.tooltip_text=label
 			if not first:first=load_btn
-			if writable and i==0:h._menu_button(strip,"覆写",confirm.bind(h,id,name),34)
+			if writable and i==0:
+				var rewrite:Button=h._menu_button(strip,"覆写",confirm.bind(h,id,name),34)
+				rewrite.custom_minimum_size.x=76
+				rewrite.add_theme_color_override("font_color",Color("#902411"))
 	h._ledger_back(body,select.bind(h))
 	if first:first.grab_focus()
 

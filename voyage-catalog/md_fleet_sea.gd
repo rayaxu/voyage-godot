@@ -10,6 +10,7 @@ const ICE = Color("#eeeeee")
 const HORIZON = 156
 const SEA_SCALE = 3
 const PIXEL_SEA = preload("res://regional_water.gdshader")
+var painting:ColorRect
 var sea: Texture2D
 var header: HBoxContainer
 var picture: Control
@@ -25,8 +26,52 @@ var equipment: HBoxContainer
 var book
 var members: Array
 
+
+const Drafts = preload("res://hd/side_keels.json")
+var _keel_id = ""
+var _water_style = -1
+
+# The active cell is an AtlasTexture. Only its source rectangle can be
+# reflected, regardless of the order in which the book was paged through.
+func track_keel(hull:Texture2D, center:Vector2, span:Vector2, roll:float) -> void:
+	if not painting.visible or painting.size.x<=0. or painting.size.y<=0.:return
+	var ink:ShaderMaterial = painting.material
+	var id:String = hull.get_meta("hd_model", "")
+	if not hull is AtlasTexture or not Drafts.data.has(id):
+		_keel_id=""
+		ink.set_shader_parameter("card",Vector4.ZERO)
+		return
+	if id!=_keel_id:
+		_keel_id=id
+		var page:Texture2D = hull.atlas
+		var r:Rect2 = hull.region
+		var location:=r.position/page.get_size()
+		var width:=r.size/page.get_size()
+		var k:Array = Drafts.data[id]
+		ink.set_shader_parameter("broadside",page)
+		ink.set_shader_parameter("region",Vector4(location.x,location.y,width.x,width.y))
+		ink.set_shader_parameter("ends",Vector2(k[0],k[1]))
+		ink.set_shader_parameter("sheer",Vector3(k[2],k[3],k[4]))
+	var mode:int = Art.Models.Art.ocean
+	if _water_style!=mode:
+		_water_style=mode
+		ink.set_shader_parameter("palette",2 if mode==6 else (3 if mode==7 else (1 if mode>=5 else 0)))
+	var base:Vector2=(center-.5*span)/painting.size
+	var width:Vector2=span/painting.size
+	ink.set_shader_parameter("card",Vector4(base.x,base.y,width.x,width.y))
+	ink.set_shader_parameter("heel",roll*span.x/span.y)
+
+
 func mount(owner_book) -> void:
 	book=owner_book
+	painting=ColorRect.new()
+	painting.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	painting.material=ShaderMaterial.new()
+	painting.material.shader=preload("res://hd/vitrine.gdshader")
+	painting.material.set_shader_parameter("ink",preload("res://hd/ocean.gd").grain())
+	painting.show_behind_parent=true
+	add_child(painting)
+	painting.visible=Art.Models.Art.on
 	name="MDSeaRegister"
 	mouse_filter=MOUSE_FILTER_IGNORE
 	texture_filter=TEXTURE_FILTER_NEAREST
@@ -78,11 +123,22 @@ func mount(owner_book) -> void:
 	resized.connect(_layout)
 
 func _layout() -> void:
+	var hi:=Art.Models.Art.on
+	painting.visible=hi
+	if hi:
+		painting.position=Vector2.ZERO
+		painting.size=size+Vector2.DOWN*61.
+		painting.material.set_shader_parameter("aspect",size.x/maxf(1.,size.y+61.))
+		painting.material.set_shader_parameter("skyline",(HORIZON+39.)/maxf(1.,size.y+61.))
 	header.position=Vector2(0,8)
 	header.size=Vector2(size.x,HORIZON-18)
 	caption.position=Vector2(0,size.y-38)
 	caption.size=Vector2(size.x,34)
 	if is_instance_valid(picture):
+		if hi:
+			var a:=minf(324.,maxf(96.,size.y-HORIZON-41.))
+			picture.custom_minimum_size=Vector2(1.48*a,a)
+			picture.size=picture.custom_minimum_size
 		picture.position=((Vector2(size.x,size.y-54)-picture.size-Vector2(0,HORIZON))*0.5).floor()+Vector2(0,HORIZON)
 	queue_redraw()
 
@@ -93,7 +149,7 @@ func inspect(ship:Dictionary, vessel:Control, native_plate:bool) -> void:
 	if picture.get_parent()!=self: picture.reparent(self,false)
 	picture.custom_minimum_size=Vector2(64,48)*SEA_SCALE if native_plate else Vector2(262,196)
 	picture.size=picture.custom_minimum_size
-	if not native_plate:
+	if not native_plate and not Art.Models.Art.on:
 		var tint := ShaderMaterial.new()
 		tint.shader=PIXEL_SEA
 		picture.material=tint
@@ -158,6 +214,7 @@ func _column() -> VBoxContainer:
 	return group
 
 func _draw()->void:
+	if Art.Models.Art.on:return
 	var water:=Vector2(0,HORIZON)
 	draw_rect(Rect2(0,0,size.x,HORIZON),SKY)
 	draw_rect(Rect2(0,HORIZON-16,size.x,12),HAZE)

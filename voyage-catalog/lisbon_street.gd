@@ -100,7 +100,7 @@ func _physics_process(delta: float) -> void:
 	if _timer > 0:
 		return
 	var previous := cell
-	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down") if has_focus() else Vector2.ZERO
+	var direction := preload("res://voyage_layout.gd").movement(self) if has_focus() else Vector2.ZERO
 	if direction != Vector2.ZERO:
 		_route.clear()
 		_arrival = ""

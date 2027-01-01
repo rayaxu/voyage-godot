@@ -122,8 +122,13 @@ func regional_revenues(nation_id: int) -> Array[int]:
 		var port: Dictionary = _ports[port_id]
 		if port.owner != nation_id: continue
 		var region: int = fiscal_region(port_id)
-		commerce[region] += port.commerce
+		commerce[region] += int(port.commerce) * (2 if port.get("developing",false) else 1)
 		industry[region] += port.industry
+	return calculate_revenues(nation_id, commerce, industry)
+
+
+@warning_ignore("integer_division")
+static func calculate_revenues(nation_id: int, commerce: Array, industry: Array) -> Array[int]:
 	var revenues: Array[int] = []
 	for region in 8:
 		revenues.append(commerce[region] / int(REGIONAL_DIVISORS[region]))
@@ -184,11 +189,7 @@ func quote_investment(port_id: int, nation_id: int, sector: String, amount: int,
 		influence = mini(influence, 100 - int(shares[nation_id]))
 		shares[nation_id] += influence
 	_reduce_rivals(shares, nation_id, mini(100, influence))
-	port.owner = NEUTRAL
-	for claimant in Court.COUNTRY_IDS:
-		if int(shares[claimant]) >= MAJORITY:
-			port.owner = claimant
-			break
+	reconcile_owner(port_id, port)
 	port[sector + "_pending"] += amount
 	var reward := 0
 	if Court._nation_valid(nation_id) and port.owner == nation_id and previous_owner != nation_id:
@@ -237,8 +238,40 @@ func wartime_transfer(port_id:int, nation:int) -> bool:
 	var gain:=maxi(0,MAJORITY-int(shares[nation]))
 	shares[nation]+=gain
 	_reduce_rivals(shares,nation,gain)
-	port.owner=nation
+	reconcile_owner(port_id, port)
 	return true
+
+
+## Daily support scan at $30E46. A remote harbor that changes hands below
+## 150 commerce temporarily doubles its tax base ($30DB0, $2EC74).
+## The owner scan does not award the player fame or diplomatic standing.
+static func reconcile_owner(id: int, port: Dictionary) -> void:
+	if port.protected: return
+	var winner := NEUTRAL
+	for side in port.shares.size():
+		if side != NEUTRAL and int(port.shares[side]) >= MAJORITY:
+			winner = side
+	if winner == port.owner: return
+	# $30DDE clears bit 3 if the previous owner is visited before the
+	# new one. A direct transfer in the opposite order preserves the bit.
+	if winner == NEUTRAL or int(port.owner) < winner:
+		port.erase("developing")
+	port.owner = winner
+	if winner != NEUTRAL and id > 41 and id < 100 and port.commerce < 150:
+		port.developing = true
+
+
+static func market_opens(port: Dictionary) -> bool:
+	return port.commerce >= 150 and port.erase("developing")
+
+
+func settle_support(rates: RefCounted) -> void:
+	for id in PORT_REGIONS.size():
+		var port: Dictionary = _ports[id]
+		reconcile_owner(id, port)
+		if market_opens(port):
+			rates.open_market(id)
+
 
 func settle_month() -> void:
 	for port: Dictionary in _ports.values():
@@ -305,6 +338,10 @@ func restore(data: Dictionary) -> bool:
 			"commerce_pending": 0 if legacy_capital else int(port.commerce_pending),
 			"industry_pending": 0 if legacy_capital else int(port.industry_pending),
 		}
+		if port.has("developing"):
+			if id <= 41 or id >= 100 or not port.developing is bool or not port.developing or owner == NEUTRAL or port.protected:
+				return false
+			restored_ports[id].developing = true
 	_ports = restored_ports
 	trade_fame = int(fame)
 	return true

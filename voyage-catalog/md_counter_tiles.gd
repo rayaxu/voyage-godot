@@ -9,6 +9,7 @@ static func texture(key: String) -> Texture2D:
 		return _cache[key]
 	if key in ["bank","luck"]:
 		_cache[key] = ImageTexture.create_from_image(_extra_tile(key))
+		_cache[key].set_meta(&"hd_subject","token/"+key)
 		return _cache[key]
 	if _tiles.is_empty():
 		_tiles = JSON.parse_string(FileAccess.get_file_as_string(DATA)).tiles
@@ -27,6 +28,7 @@ static func texture(key: String) -> Texture2D:
 	if key in ["sailors","crew","cannon","small_gun","water","food","ammo","cargo"]:
 		_restore_interior(image)
 	_cache[key] = ImageTexture.create_from_image(image)
+	_cache[key].set_meta(&"hd_subject","token/"+key)
 	return _cache[key]
 
 

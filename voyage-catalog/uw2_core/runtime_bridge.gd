@@ -20,7 +20,8 @@ const Ledger := preload("res://adventure_fame.gd")
 
 const SESSION_META := &"_uw2_bridge_session"
 const SOURCE_META := &"_uw2_bridge_source"
-const POSTS := {"vice": "vice", "navigator": "surveyor", "accountant": "accountant", "captain": "captain"}
+const DeckDuties := preload("res://deck_duties.gd")
+const POSTS := {"sailmaster":"sailmaster", "helmsman":"helmsman", "watchman":"watchman", "cook":"cook", "carpenter":"carpenter", "artillerist":"artillerist", "assault":"assault", "doctor":"doctor", "vice": "vice", "navigator": "surveyor", "accountant": "accountant", "captain": "captain"}
 const WARNINGS := {"warning": "storm", "calm_warning": "calm", "fog_warning": "fog"}
 const COMMAND_ALIASES := {"transfer_between_ships": "transfer", "jettison_cargo": "jettison",
 	"greet": "negotiate_greet", "trade_supply": "negotiate_supply", "demand_tribute": "negotiate_tribute",
@@ -142,6 +143,10 @@ func sync_from_legacy(game: Opening, sea_node: SeaMap = null) -> LiveWorld:
 	state.rng = live.world.rng.duplicate()
 	state.rng.market = game.market_rates.rng_state
 	state.rng.ai = navigation.rng.ai
+	if navigation.flags.has("fleet_orders"):
+		state.flags.fleet_orders = navigation.flags.fleet_orders.duplicate(true)
+	else:
+		state.flags.erase("fleet_orders")
 	state.ai_fleets = navigation.ai_fleets.duplicate(true)
 	state.pending_encounter = live.world.pending_encounter.duplicate(true)
 	state.ship_orders = live.world.ship_orders.duplicate(true)
@@ -269,7 +274,7 @@ static func _read_officers(game: Opening, state: World, template: Dictionary) ->
 			"port": int(member.get("port", -1)), "portrait_id": member.get("portrait_id", member.id)}, true)
 		state.officers[member.id] = person
 	for ship: Dictionary in state.ships:
-		var posts := ["vice", "navigator", "accountant"] if ship.id == state.flagship_id else ["captain"]
+		var posts := ["vice", "navigator", "accountant"] + DeckDuties.SLOTS if ship.id == state.flagship_id else ["captain"]
 		for post: String in posts:
 			var id := game.crew_officer(ship.id, post)
 			if state.officers.has(id) and state.officers[id].role == "reserve":

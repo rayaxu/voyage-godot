@@ -1,5 +1,6 @@
 class_name UW2SeaVoyage
 extends RefCounted
+const DeckDuties := preload("res://deck_duties.gd")
 const Regional = preload("res://regional_ships.gd")
 
 const State := preload("res://uw2_core/world_state.gd")
@@ -307,7 +308,7 @@ static func lookout_range(state: State) -> int:
 			lookouts = maxi(lookouts, int(Fleet.crew_allocation(state, ship.id).lookout))
 	if wind_at(state).condition == "fog":
 		return 2
-	return maxi(2, mini(12, lookouts) * (2 if state.inventory.any(func(item: int) -> bool: return item in SPYGLASS_IDS) else 1))
+	return maxi(2, mini(12, lookouts) * (2 if state.inventory.any(func(item: int) -> bool: return item in SPYGLASS_IDS) else 1)) + int(DeckDuties.in_session(state,["watchman"]).get("watchman",0))
 
 
 static func heading(state: State) -> float:
@@ -478,6 +479,7 @@ static func speed_at_heading(state: State, degrees: float, wind: Dictionary = {}
 					returning=false
 					break
 	speed*=Regional.speed_multiplier(lead,angle,returning)
+	speed*=1.0+DeckDuties.speed(DeckDuties.in_session(state,["sailmaster","helmsman"]),angle)/100.0
 	return minf(40.0,speed) * float(SAIL_FACTORS[sail_level(state)]) * 0.5
 
 
@@ -506,13 +508,14 @@ static func endurance(state: State) -> Dictionary:
 	var sea := voyage_data(state)
 	var camped := not landing(state).is_empty()
 	var frugal:bool=state.vessel(state.flagship_id).get("model_id","")=="variant_ot_2"
+	var cook:=int(DeckDuties.in_session(state,["cook"]).get("cook",0))
 	var result := {}
 	for kind: String in PROVISIONS:
 		var percent := float(sea.get(kind + "_percent", 100))
 		var daily := 0
 		for ship: Dictionary in state.ships:
 			if ship.hull > 0:
-				daily += SeaRations.provision_cost(_ration_cost(ship.crew, percent, camped),frugal)
+				daily += SeaRations.with_cook(SeaRations.provision_cost(_ration_cost(ship.crew, percent, camped),frugal),cook)
 		var supply := total_supply(state, kind)
 		result[kind] = {"stock": supply, "daily": daily, "days": floori(float(supply) / daily) if daily > 0 else 0,
 			"ratio": percent / 100.0, "percent": percent}
@@ -761,7 +764,7 @@ static func _sea_day(state: State, sea: Dictionary, events: Array[Dictionary]) -
 	for ship in staffed:
 		portions.append({"crew": ship.crew, "leader": ability(skipper(state, ship), "统率力"),
 			"morale": _crew_state(state, ship.id).morale, "food": ship.supplies.food, "water": ship.supplies.water})
-	SeaRations.issue(portions, {"food": sea.get("food_percent", 100), "water": sea.get("water_percent", 100)}, camped, state.vessel(state.flagship_id).get("model_id","")=="variant_ot_2")
+	SeaRations.issue(portions, {"food": sea.get("food_percent", 100), "water": sea.get("water_percent", 100)}, camped, state.vessel(state.flagship_id).get("model_id","")=="variant_ot_2",int(DeckDuties.in_session(state,["cook"]).get("cook",0)))
 	for index in staffed.size():
 		var ship := staffed[index]
 		var crew := _crew_state(state, ship.id)

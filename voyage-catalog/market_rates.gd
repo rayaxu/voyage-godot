@@ -138,8 +138,11 @@ func price_at(port: int,good: int,buy: bool,commerce: int,exempt: bool,rate: int
 		if offer.is_empty() or commerce<int(offer[0]):return 0
 		# The native buy list withholds only the local specialty at 140%.
 		if int(rules.special)==good and rate>=140:return 0
-		var net:=int(offer[1])*rate/100
+		var ask:=int(preload("res://voyage_rules.gd").quotes.get(port*256+good*2+1,offer[1]))
+		var net:=ask*rate/100
 		return net if exempt else net*12/10
+	var custom:=int(preload("res://voyage_rules.gd").quotes.get(port*256+good*2,0))
+	if custom>0:return custom*rate/100
 	if int(rules.special)==good:
 		return int(rules.special_base)*rate/200
 	var base:=int(rules.sales[good])
@@ -163,6 +166,13 @@ func record_trade(port: int,good: int,buying: bool,quantity: int,unit_price: int
 	if effect.y!=0:
 		for i in range(port*10,port*10+10):
 			_indices[i]=clampi(_indices[i]+effect.y,0,100)
+
+## $30DF4. Ten independent draws when a developing port reaches 150.
+func open_market(port_id: int) -> void:
+	for i in range(10 * port_id, 10 * port_id + 10):
+		rng_state = (rng_state * 0x41C64E6D + 0x3039) & 0xffffffff
+		_indices[i] = mini(100, _indices[i] + 10 + (((rng_state >> 16) & 32767) % 5))
+
 
 func settle_month() -> void:
 	var original_seed:=rng_state

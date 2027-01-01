@@ -58,6 +58,9 @@ func _field(title: String, key: String) -> void:
 		if delta == 0:
 			var field: Button = host._menu_button(row, "", _next.bind(index))
 			field.name = key
+			if host.md_ui.enabled:
+				var ink:=preload("res://ledger_cues.gd")
+				field.draw.connect(ink._action.bind(field,false))
 			field.size_flags_horizontal = SIZE_EXPAND_FILL
 			field.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			field.set_meta("sailor_step", _step.bind(index))
@@ -148,7 +151,9 @@ func _refresh(receipt := "") -> void:
 	elif limit == 0: status.text = "旗舰和航行中的船只须留一名水手。"
 	elif (a.crew - amount) * int(host.game.crew_watch(a.id)[0]) < 100:
 		status.text = "调出船将无人值航，请重新分工或补足水手。"
-	else: status.text = "左右调整，人数栏可直接输入数字。"
+	else: status.text = ""
+	status.visible=not status.text.is_empty()
+	labels[2].tooltip_text="左右调整人数，也可直接输入数字。"
 
 
 func _commit() -> void:
@@ -163,10 +168,12 @@ func _commit() -> void:
 		var result: Dictionary = host._runtime_bridge.execute_sea_command(host.game, "transfer",
 			{"from_idx": origin, "to_idx": destination, "crew": count}, host.sea)
 		if not result.ok:
+			status.show()
 			status.text = result.message
 			return
 		host._refresh_sailing_status()
 	elif not host.game.transfer_town_sailors(origin, destination, count):
+		status.show()
 		status.text = "当前无法调配水手。"
 		return
 	fleet = host.game.fleet_yard_roster()

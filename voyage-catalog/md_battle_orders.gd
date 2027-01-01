@@ -23,6 +23,7 @@ var enabled := false
 
 func attach(battle, instruments:PanelContainer, owner_view) -> void:
 	host = owner_view
+	_pad_ref=host.get_node_or_null("VoyageGamepad") if is_instance_valid(host) else null
 	view=battle
 	panel=instruments
 	stack=panel.get_child(0)
@@ -60,10 +61,13 @@ func attach(battle, instruments:PanelContainer, owner_view) -> void:
 	prompt=view._tactile_button("ShowBattleOrders","指令")
 	prompt.custom_minimum_size=Vector2(80,31)
 	prompt.size_flags_horizontal=Control.SIZE_SHRINK_END
-	prompt.pressed.connect(view.cancel_cursor)
+	prompt.pressed.connect(_step_back)
 	switcher=view._tactile_button("ChangeBattleShip","换舰 L1/R1")
+	var layout=preload("res://voyage_layout.gd")
+	var binding=layout.hint(view,"menu")
+	switcher.tooltip_text="换舰或选择攻击方式。%s 下一项，Shift + %s 上一项。手柄用 %s 和 %s。"%[binding,binding,layout.hint(view,"previous",true),layout.hint(view,"following",true)]
 	switcher.custom_minimum_size=Vector2(114,31)
-	switcher.pressed.connect(view.cycle_ship)
+	switcher.pressed.connect(_next_ship_or_attack)
 	contents.add_child(switcher)
 	contents.add_child(prompt)
 	for child in stack.get_children():
@@ -74,6 +78,7 @@ func attach(battle, instruments:PanelContainer, owner_view) -> void:
 func set_active(active:bool) -> void:
 	if not active and is_instance_valid(course_prompt): answer_course(false)
 	enabled=active
+	view.refresh_chart_captions()
 	var frame := view.get_node_or_null("BattleFrame") as PanelContainer
 	if frame != null:
 		if active:
@@ -128,14 +133,63 @@ func set_active(active:bool) -> void:
 			b.add_theme_font_size_override("font_size",16)
 	refresh()
 
+# Use the last control actually engaged. An idle pad plugged into the PC
+# should not erase Tab, and replayed pad button events should show L1/R1.
+var _pad_ref
+var _pad_seen:=false
+
+func poll_controls() -> void:
+	if not enabled or not is_instance_valid(switcher):return
+	var now:bool=is_instance_valid(_pad_ref) and _pad_ref.engaged
+	if now!=_pad_seen:_show_buttons()
+
+
+func _show_buttons() -> void:
+	_pad_seen=is_instance_valid(_pad_ref) and _pad_ref.engaged
+	var layout=preload("res://voyage_layout.gd")
+	var shortcut:String=" "+(layout.hint(view,"previous",true)+"/"+layout.hint(view,"following",true) if _pad_seen else layout.hint(view,"menu",true))
+	# One visibility assignment per refresh. Temporarily hiding the
+	# button drops a mouse press before its release in the attack menu.
+	var show_switch:bool=view.can_switch_ship() and not is_instance_valid(course_prompt)
+	var legend:="换舰"+shortcut
+	var back:="指令"
+	if view._aiming:
+		back="返回"
+		var picks:Array=view._attacks.get(view._cursor_cell,[])
+		show_switch=picks.size()>1
+		if picks.size()>1:
+			var at:=picks.find(view._cursor_orders.get(view._cursor_cell,{}))
+			var next_id:=str(picks[posmod(at+1,picks.size())].id).get_slice("_",0)
+			var next_mode:=str({"fire":"炮击","board":"接舷","challenge":"单挑"}.get(next_id,"切换"))
+			legend=("改"+next_mode if picks.size()==2 else "切换")+shortcut
+	elif not view._manual_legs.is_empty() or (view._plotting() and view._cursor_cell!=view._focus_cell()):
+		back="回航线" if view._attacks.has(view._cursor_cell) else "退一格"
+	elif view._state.get("pursuit_helm",false):
+		if view._state.get("choose_heading",false):back="返回"
+		elif view._state.get("follow_up",false):back="结束行动"
+
+	switcher.visible=show_switch
+	if switcher.text!=legend:switcher.text=legend
+	if prompt.text!=back:prompt.text=back
+
+
+func _next_ship_or_attack() -> void:
+	var keep:bool=view._aiming
+	view.cycle_ship()
+	if keep and is_instance_valid(view) and view.is_inside_tree() and view.is_cursor_active():
+		view._map.grab_focus()
+
+
+func _step_back() -> void:
+	view.cancel_cursor()
+	if is_instance_valid(view) and view.is_inside_tree() and view.is_cursor_active() and not view._deciding_plot():
+		view._map.grab_focus()
+
+
 func refresh() -> void:
 	if not enabled or not is_instance_valid(panel): return
 	if view.presenting(): return
-	switcher.text="换舰 L1/R1"
-	switcher.visible=view.can_switch_ship() and not is_instance_valid(course_prompt)
-	if view._aiming:
-		switcher.visible=view._attacks.get(view._cursor_cell, []).size()>1
-		switcher.text="切换 L1/R1"
+	_show_buttons()
 	var targeting: bool = view.is_cursor_active()
 	# A focusable ancestor covers the buttons' centers, so Godot would
 	# send every direction back to the map while the list is open.

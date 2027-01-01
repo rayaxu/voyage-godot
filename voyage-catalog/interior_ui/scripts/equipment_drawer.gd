@@ -9,6 +9,11 @@ const Outfitter := preload("res://outfitter.gd")
 const SLOTS := {"weapon": "佩剑 / 武器", "armor": "护甲 / 防具"}
 const REMOVE_ACTIONS := {"weapon": "unequip", "armor": "unequip_armor"}
 
+const Paper := preload("res://interior_ui/scripts/md_parchment.gd")
+const Cues := preload("res://ledger_cues.gd")
+# The street and the log already provide their own background. The
+# freestanding shop drawer can still use its normal counter skin.
+var paper_sheet := false
 var _data: Dictionary = {}
 var _slot_labels: Dictionary[String, Label] = {}
 var _slot_icons: Dictionary[String, TextureRect] = {}
@@ -21,7 +26,10 @@ func _ready() -> void:
 	if theme == null and not has_theme_stylebox("panel", "LedgerPanel"):
 		theme = InteriorSkin.build_theme()
 	theme_type_variation = "LedgerPanel"
-	custom_minimum_size = custom_minimum_size.max(Vector2(528, 440).min(get_viewport_rect().size - Vector2(56, 80)))
+	var size_hint := Vector2(580,0) if paper_sheet else Vector2(528,440)
+	custom_minimum_size = custom_minimum_size.max(size_hint.min(get_viewport_rect().size - Vector2(56,80)))
+	if paper_sheet:
+		add_theme_stylebox_override("panel",Paper.paper())
 	_build()
 	_refresh()
 
@@ -66,6 +74,7 @@ func _build() -> void:
 	for slot: String in SLOTS:
 		var card := PanelContainer.new()
 		card.theme_type_variation = "InsetPanel"
+		if paper_sheet:card.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slots.add_child(card)
 		var row := HBoxContainer.new()
@@ -76,13 +85,15 @@ func _build() -> void:
 		text.add_theme_constant_override("separation", 2)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text)
-		text.add_child(_label(SLOTS[slot], 12, InteriorSkin.COL_SEPIA))
+		var caption:String = ("武器" if slot=="weapon" else "防具") if paper_sheet else SLOTS[slot]
+		text.add_child(_label(caption, 15 if paper_sheet else 12, InteriorSkin.COL_SEPIA))
 		var value := _label("", 16, InteriorSkin.COL_CRIMSON)
 		value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		_slot_labels[slot] = value
 		text.add_child(value)
 
-	column.add_child(_label("行囊", 14, InteriorSkin.COL_SEPIA))
+	if paper_sheet:column.add_child(HSeparator.new())
+	column.add_child(_label("行囊", 16 if paper_sheet else 14, InteriorSkin.COL_SEPIA))
 	var scroll := ScrollContainer.new()
 	scroll.name = "PackScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -94,6 +105,12 @@ func _build() -> void:
 	_items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_items.add_theme_constant_override("separation", 4)
 	scroll.add_child(_items)
+	if paper_sheet:
+		scroll.custom_minimum_size.y = 280
+		_items.add_theme_constant_override("separation",8)
+		Cues.fit_rows(_items,24)
+		_items.resized.connect(Cues.align_tail.bind(_items),CONNECT_DEFERRED)
+		scroll.resized.connect(Cues.align_tail.bind(_items),CONNECT_DEFERRED)
 
 
 func _refresh() -> void:
@@ -104,6 +121,9 @@ func _refresh() -> void:
 	for slot: String in SLOTS:
 		var equipped := str(_data.get(slot, ""))
 		_slot_labels[slot].text = "空置" if equipped.is_empty() else equipped
+		if paper_sheet:
+			_slot_icons[slot].get_parent().visible=not equipped.is_empty()
+			if equipped.is_empty():_slot_labels[slot].text="未装备"
 		_slot_labels[slot].tooltip_text = equipped
 		_slot_icons[slot].texture = null if equipped.is_empty() else _item_texture(equipped)
 
@@ -122,7 +142,7 @@ func _refresh() -> void:
 		if not equipped.is_empty() and not slot in shown_equipment:
 			_add_item({}, equipped, slot, true)
 	if _items.get_child_count() == 0:
-		_items.add_child(_label("行囊为空", 14, InteriorSkin.COL_SEPIA))
+		_items.add_child(_label("暂无随身物品。" if paper_sheet else "行囊为空", 15, InteriorSkin.COL_SEPIA))
 
 
 func _pack_items() -> Array:
@@ -151,6 +171,7 @@ func _pack_items() -> Array:
 func _add_item(item: Dictionary, item_name: String, slot: String, equipped: bool) -> void:
 	var card := PanelContainer.new()
 	card.theme_type_variation = "InsetPanel"
+	if paper_sheet:card.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	_items.add_child(card)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -191,7 +212,7 @@ func _add_item(item: Dictionary, item_name: String, slot: String, equipped: bool
 		_anchors.append(held)
 		return
 	var button := _action("卸下" if equipped else "装备")
-	if not equipped:
+	if not equipped and not paper_sheet:
 		button.theme_type_variation = "CrimsonButton"
 		button.add_theme_color_override("font_focus_color", InteriorSkin.COL_PAPER_HI)
 	var action_id := str(REMOVE_ACTIONS[slot] if equipped else item.get("equip_action", "equip_" + item_name))
@@ -209,6 +230,7 @@ func scroll_page(step: int) -> bool:
 	var scroll := _items.get_parent() as ScrollContainer
 	var bar := scroll.get_v_scroll_bar()
 	var goal := clampi(scroll.scroll_vertical + step * maxi(40, int(bar.page)-40),0,maxi(0,int(bar.max_value-bar.page)))
+	if paper_sheet:goal=Cues.turn(scroll,goal,step)
 	scroll.scroll_vertical = goal
 	var best := 0
 	var gap := INF
@@ -233,6 +255,7 @@ func _add_icon(row: HBoxContainer) -> TextureRect:
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		style.set_content_margin(side, 3)
 	frame.add_theme_stylebox_override("panel", style)
+	if paper_sheet:frame.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	row.add_child(frame)
 
 	var icon := TextureRect.new()
@@ -257,6 +280,10 @@ func _action(caption: String) -> Button:
 	button.custom_minimum_size = Vector2(76, 36)
 	button.add_theme_font_size_override("font_size", 14)
 	button.add_theme_color_override("font_focus_color", InteriorSkin.COL_INK)
+	if paper_sheet:
+		Paper.choice(button,true)
+		Cues.link(button)
+		button.add_theme_font_size_override("font_size",16)
 	return button
 
 

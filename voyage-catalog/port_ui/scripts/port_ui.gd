@@ -99,6 +99,10 @@ var player_dir: String = "down"
 var walk_anim_t: float = 0.0
 var walk_path: Array[Vector2] = []
 var _walk_repath_delay := 0.0
+var _yield_floor := Vector2.INF
+var _blocked_seconds := 0.0
+var _passing_index := -1
+var _passing_steps: Array[Vector2i] = []
 var auto_enter_target: String = ""
 var _auto_talk_target: String = ""
 var _greet_resident := -1
@@ -443,6 +447,7 @@ var _base_npcs: Array = []
 var _drag_ring: Control
 var _drag_finger_id: int = -1
 var _mouse_drag_active: bool = false
+var _pressed_resident: TextureRect
 var _touch_input_seen := false
 var _last_touch_ms := 0
 var _pointer_on_dpad := false
@@ -758,7 +763,9 @@ func bind_live_state(external_state: Dictionary) -> void:
 		if bound_port != port_id and _load_md_town(bound_port):
 			stop_town_cutscene()
 			doors_changed = true
+			street_ground = null
 			port_id = bound_port
+			_recheck_ground_after_speech = false
 			map_w = 32
 			map_h = 32
 			tile_size = 32
@@ -778,9 +785,9 @@ func bind_live_state(external_state: Dictionary) -> void:
 		if _door_cells.has(cell):
 			cell = _approach_cell(_door_cells[cell])
 		# 新建房屋可能盖住旧档位置。保留有效的街道坐标，不借用里斯本的出生点。
-		if not _is_tile_walkable(cell.x, cell.y):
+		if not _is_player_street_cell(cell):
 			cell = _nearest_pier_street(cell)
-		if _is_tile_walkable(cell.x, cell.y):
+		if _is_player_street_cell(cell):
 			player_pos = _cell_center(cell)
 			_cancel_walk_path()
 			_door_press_latched = false
@@ -858,7 +865,12 @@ func _process(delta: float) -> void:
 	var move_vec := _read_movement_input()
 	var previous := player_pos
 	var pad_step := _host_bound and (_pad_goal.is_finite() or not gamepad_direction.is_zero_approx())
-	var door_consumed := _step_pad(delta) if pad_step else try_enter_ahead(move_vec)
+	# Continuous keyboard travel can touch the edge of a doorway half
+	# a tile before the actor reaches the row. Let the player turn at the
+	# middle of that row just as when using a controller. A deliberate new
+	# key press, a tap, and an explicit confirmation still respond at once.
+	var street_keys := _host_bound and not _drag_moved and dpad_vec.is_zero_approx()
+	var door_consumed := _step_pad(delta) if pad_step else try_enter_ahead(move_vec, street_keys)
 	if not is_visible_in_tree():
 		return
 	if door_consumed:
@@ -872,6 +884,13 @@ func _process(delta: float) -> void:
 	else:
 		_walk_repath_delay = maxf(0.0, _walk_repath_delay - delta)
 		_follow_walk_path(WALK_SPEED * delta)
+		if walk_path.is_empty():
+			if _blocked_seconds > 0.0 or _passing_index >= 0:
+				_forget_passing()
+		elif player_pos == previous and _passing_index < 0:
+			_blocked_seconds += delta
+		else:
+			_blocked_seconds = 0.0
 
 	walk_anim_t = walk_anim_t + delta if not door_consumed and player_pos != previous else 0.0
 	_update_world_camera(false, delta)
@@ -1222,7 +1241,47 @@ func _advance_cutscene_walks(delta: float, skip_motion := false) -> void:
 		_pose_cutscene_actor(id, point, facing, walk.elapsed)
 
 
+# A pedestrian can step into a cul-de-sac whose only permitted exit is
+# under the captain's feet (e.g. the alley south of Hamburg church). The
+# usual repath cannot succeed while both keep their squares. Yield one
+# legal step only on point-and-walk, keeping the player's actual goal.
+func _yield_at_dead_end(blocked: Vector2i) -> void:
+	if _greet_resident >= 0 or _yield_floor.is_finite() or not _npc_cells.has(blocked):
+		return
+	var here := player_cell()
+	if not _is_npc_street_cell(here) or here.distance_squared_to(blocked) != 1:
+		return
+	for offset: Vector2i in STREET_STEPS:
+		var exit := blocked + offset
+		if exit != here and _is_npc_street_cell(exit):
+			return # Keep normal street traffic and manual movement intact.
+	# Prefer a spot outside the resident's route. They must be able to
+	# move off 'here' in another direction after leaving 'blocked'.
+	for offset: Vector2i in STREET_STEPS:
+		var side := here + offset
+		if side == blocked or not _is_player_street_cell(side) or _pedestrian_occupies(side):
+			continue
+		for step: Vector2i in STREET_STEPS:
+			var lane := here + step
+			if lane == side or lane == blocked or not _is_npc_street_cell(lane) or _pedestrian_occupies(lane):
+				continue
+			_yield_floor = _cell_center(side)
+			walk_path.push_front(_yield_floor)
+			return
+
+
 func _follow_walk_path(distance: float) -> void:
+	# Keeping our own cell at the front prevents the path reservation from
+	# claiming the resident's exit a second time while we wait beside it.
+	if not walk_path.is_empty() and player_pos == _yield_floor:
+		if _walk_repath_delay > 0.0:
+			return
+		_walk_repath_delay = WALK_REPATH_SECONDS
+		var onward := _compute_bfs_path(_cell_at(walk_path.back()), true)
+		if onward.is_empty():
+			return
+		walk_path = onward
+		_yield_floor = Vector2.INF
 	while not walk_path.is_empty() and distance > 0.0:
 		var target := walk_path[0]
 		if _pedestrian_occupies(_cell_at(target)):
@@ -1231,12 +1290,17 @@ func _follow_walk_path(distance: float) -> void:
 				var path := _compute_bfs_path(_cell_at(walk_path.back()), true)
 				if not path.is_empty():
 					walk_path = path
+					_yield_floor = Vector2.INF
+				else:
+					_yield_at_dead_end(_cell_at(target))
 			return
 		var diff := target - player_pos
 		var length := diff.length()
 		_update_facing(diff)
 		if length <= distance:
 			player_pos = target
+			if target == _yield_floor:
+				return
 			walk_path.pop_front()
 			distance -= length
 		else:
@@ -1275,6 +1339,8 @@ func _cancel_walk_path() -> void:
 	_greet_resident = -1
 	_pad_goal = Vector2.INF
 	_walk_repath_delay = 0.0
+	_yield_floor = Vector2.INF
+	_forget_passing()
 	walk_path.clear()
 	auto_enter_target = ""
 	_auto_talk_target = ""
@@ -1306,7 +1372,7 @@ func _building_at_door(cell: Vector2i) -> Dictionary:
 ## Building thresholds face north. A southbound path can also end at a
 ## transition, but it is only entered from its marked approach cell.
 ## Returns true when the press was consumed by a door.
-func try_enter_ahead(direction: Vector2) -> bool:
+func try_enter_ahead(direction: Vector2, continuous_key := false) -> bool:
 	if is_cutscene_active():
 		return false
 	if absf(direction.y) < 0.1 or absf(direction.x) > absf(direction.y):
@@ -1318,6 +1384,10 @@ func try_enter_ahead(direction: Vector2) -> bool:
 		return false
 	if _door_press_latched:
 		return true
+	if continuous_key:
+		var centre := _cell_center(_approach_cell(door))
+		if (centre.y - player_pos.y) * signf(direction.y) > 0.05:
+			return false
 	_door_press_latched = true
 	_cancel_walk_path()
 	player_pos = _cell_center(_approach_cell(door))
@@ -1335,24 +1405,14 @@ func _push_door_once() -> void:
 	_door_press_latched = false
 
 
-func _door_input_held() -> bool:
-	return _drag_moved or _pointer_on_dpad or absf(gamepad_direction.y) > 0.5 or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
+const KeyLayout=preload("res://voyage_layout.gd")
 
+func _door_input_held() -> bool:
+	return _drag_moved or _pointer_on_dpad or absf(gamepad_direction.y)>0.5 or KeyLayout.movement(self).y!=0
 
 func _read_movement_input() -> Vector2:
-	if _drag_moved:
-		return dpad_vec
-	var v := dpad_vec + gamepad_direction
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		v.y -= 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		v.y += 1.0
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-		v.x -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		v.x += 1.0
-	return v
-
+	if _drag_moved:return dpad_vec
+	return dpad_vec+gamepad_direction+KeyLayout.movement(self)
 
 func _move_player_by(delta_pos: Vector2) -> void:
 	_update_facing(delta_pos)
@@ -1376,6 +1436,47 @@ func _movement_facing(v: Vector2) -> String:
 	if absf(v.x) > absf(v.y):
 		return "right" if v.x > 0 else "left"
 	return "down" if v.y > 0 else "up"
+
+
+# Optional player-only ground layer. Original street data, scripts and
+# pedestrian cell rules remain authoritative for all other actors.
+var street_ground = null
+var _recheck_ground_after_speech := false
+
+func use_ground(next) -> void:
+	if next == street_ground: return
+	street_ground = next
+	_recheck_ground_after_speech = false
+	if street_ground != null:
+		street_ground.configure(_md_tiles)
+		return
+	# F8 restores the old blocked plants. If the captain is on a plant
+	# (or has one foot across its edge), move only as far as necessary.
+	_cancel_walk_path()
+	if is_cutscene_active() or _ground_supports_feet(): return
+	# A pixel shrub can occupy the spot from which we hailed the resident.
+	# Hold that spot for the whole conversation, including an F8 round trip.
+	if _speaking_resident >= 0:
+		_recheck_ground_after_speech = true
+		return
+	_reseat_on_pixel_ground()
+
+
+func _reseat_on_pixel_ground() -> void:
+	var cell := player_cell()
+	if not _is_player_street_cell(cell) or _pedestrian_occupies(cell):
+		cell = _nearest_pier_street(cell)
+	player_pos = _cell_center(cell)
+	_update_player_sprite()
+	_sort_actors()
+	_update_world_camera(true)
+
+
+func _ground_supports_feet() -> bool:
+	var feet := _actor_feet(player_pos)
+	for q: Vector2 in [feet.position,feet.end,Vector2(feet.position.x,feet.end.y),Vector2(feet.end.x,feet.position.y)]:
+		if not _is_player_street_cell(_cell_at(q)): return false
+	return true
 
 
 func _cell_center(cell: Vector2i) -> Vector2:
@@ -1426,9 +1527,9 @@ func _npc_origin_cell(index: int) -> Vector2i:
 	return target - Vector2i((_cell_center(target) - _npc_positions[index]).sign())
 
 
-func _pedestrian_occupies(cell: Vector2i) -> bool:
+func _pedestrian_occupies(cell: Vector2i, vacating: int = -1) -> bool:
 	for index in _npc_nodes.size():
-		if _npc_nodes[index].visible and (cell == _npc_cells[index] or cell == _npc_origin_cell(index)):
+		if _npc_nodes[index].visible and (cell == _npc_cells[index] or (index != vacating and cell == _npc_origin_cell(index))):
 			return true
 	return false
 
@@ -1445,12 +1546,15 @@ func _nearest_pier_street(origin: Vector2i) -> Vector2i:
 
 
 func _is_player_street_cell(cell: Vector2i) -> bool:
-	return _is_tile_walkable(cell.x, cell.y) and (not _host_bound or not _door_cells.has(cell))
+	var ground_ok := _is_tile_walkable(cell.x,cell.y)
+	if not ground_ok and street_ground != null:
+		ground_ok = street_ground.opens(cell.x,cell.y)
+	return ground_ok and (not _host_bound or not _door_cells.has(cell))
 
 
-func _compute_bfs_path(goal_tile: Vector2i, avoid_pedestrians := false) -> Array[Vector2]:
+func _compute_bfs_path(goal_tile: Vector2i, avoid_pedestrians := false, vacating: int = -1) -> Array[Vector2]:
 	var start := player_cell()
-	if not _is_player_street_cell(goal_tile) or (avoid_pedestrians and _pedestrian_occupies(goal_tile)):
+	if not _is_player_street_cell(goal_tile) or (avoid_pedestrians and _pedestrian_occupies(goal_tile, vacating)):
 		return []
 	if start == goal_tile:
 		return [_cell_center(goal_tile)]
@@ -1466,7 +1570,7 @@ func _compute_bfs_path(goal_tile: Vector2i, avoid_pedestrians := false) -> Array
 			break
 		for d in STREET_STEPS:
 			var nxt: Vector2i = cur + d
-			if not came_from.has(nxt) and _is_player_street_cell(nxt) and (not avoid_pedestrians or not _pedestrian_occupies(nxt)):
+			if not came_from.has(nxt) and _is_player_street_cell(nxt) and (not avoid_pedestrians or not _pedestrian_occupies(nxt, vacating)):
 				came_from[nxt] = cur
 				queue.append(nxt)
 
@@ -1525,6 +1629,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_cycle_preview_profile()
 				get_viewport().set_input_as_handled()
 			KEY_F10:
+				if _host_bound:return
 				show_s23u_safe_overlay = not show_s23u_safe_overlay
 				_overlay_guide.visible = show_s23u_safe_overlay
 				_overlay_guide.queue_redraw()
@@ -1904,7 +2009,7 @@ func _build_top_right_radar() -> HBoxContainer:
 func _build_minimap_button() -> Button:
 	var map_btn := Button.new()
 	map_btn.custom_minimum_size = Vector2(108, 84)
-	map_btn.tooltip_text = "点击打开全城速行导览 [M]"
+	map_btn.tooltip_text = "点击打开全城速行导览 [%s]"%KeyLayout.hint(self,"directory",true)
 	map_btn.pressed.connect(open_quick_directory)
 
 	var mv := VBoxContainer.new()
@@ -1934,7 +2039,7 @@ func _build_minimap_button() -> Button:
 	_minimap_player_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_minimap_frame.add_child(_minimap_player_dot)
 
-	var map_lbl := _make_label("城内图 [M]", 11, PortUITheme.COL_SEPIA)
+	var map_lbl := _make_label("城内图 [%s]"%KeyLayout.hint(self,"directory",true), 11, PortUITheme.COL_SEPIA)
 	map_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mv.add_child(map_lbl)
 
@@ -2178,6 +2283,12 @@ func _input(event: InputEvent) -> void:
 				var action_id := _nearby_street_action()
 				if action_id.is_empty():
 					return
+				# A conversation can share a threshold (e.g. the London permit
+				# tip). Keep moving toward the door. Confirm or tap still talks.
+				var approach := player_cell() + Vector2i.UP
+				var ahead := _building_at_door(approach + Vector2i.UP)
+				if not ahead.is_empty() and _approach_cell(ahead) == approach:
+					return
 				get_viewport().set_input_as_handled()
 				street_action_requested.emit(action_id)
 		return
@@ -2319,6 +2430,18 @@ func _start_pointer(point: Vector2) -> bool:
 	if not _can_tap_world(point):
 		return false
 	_begin_drag(_pointer_local(_world_clip, point))
+	# 记住按下时指向的人，松开时他可能已经走出半格。只认头像和上衣中部，
+	# 透明边角仍可点选旁边的招牌。拖动则交回行走逻辑。
+	_pressed_resident = null
+	if _street_pedestrians_visible():
+		var pos := _pointer_local(_world_root, point)
+		var index := _pointed_resident(pos)
+		if index >= 0:
+			var person := _npc_nodes[index]
+			var box := person.get_rect()
+			var offset := (pos - box.get_center()).abs()
+			if offset.x <= box.size.x * 0.23 and offset.y <= box.size.y * 0.29:
+				_pressed_resident = person
 	return true
 
 
@@ -2358,12 +2481,19 @@ func _finish_pointer(point: Vector2) -> void:
 	if _drag_active and not _drag_moved:
 		_update_drag(local)
 	var is_tap := _drag_active and not _drag_moved and _can_tap_world(point)
+	var person := _pressed_resident
 	_cancel_pointer()
 	if is_tap:
+		if is_instance_valid(person) and person.visible and _street_pedestrians_visible():
+			var index := _npc_nodes.find(person)
+			if index >= 0:
+				_walk_to_resident(index)
+				return
 		_tap_walk(point)
 
 
 func _cancel_pointer() -> void:
+	_pressed_resident = null
 	_drag_finger_id = -1
 	_mouse_drag_active = false
 	_pointer_on_dpad = false
@@ -2396,7 +2526,9 @@ func _walk_to_resident(index: int) -> void:
 	var chosen: Array[Vector2] = []
 	for avoid in [true, false]:
 		for offset: Vector2i in STREET_STEPS:
-			var candidate := _compute_bfs_path(end + offset, avoid)
+			# 被喊住的行人会走完当前一步，桥头也可以选他正腾出的格子。
+			# 真正移动时仍由 _follow_walk_path 等待落脚，两人不会穿过彼此。
+			var candidate := _compute_bfs_path(end + offset, avoid, index)
 			if candidate.is_empty() or _cell_center(end) in candidate:
 				continue
 			if chosen.is_empty() or candidate.size() < chosen.size():
@@ -2447,7 +2579,7 @@ func _tap_walk(at: Vector2) -> void:
 	if not door.is_empty():
 		_walk_to_building(door["id"])
 		return
-	if _is_tile_walkable(cell.x, cell.y):
+	if _is_player_street_cell(cell):
 		_set_walk_destination(cell)
 		return
 	for building: Dictionary in buildings:
@@ -2466,6 +2598,8 @@ func _set_walk_destination(cell: Vector2i, facility_id := "", action_id := "") -
 		_greet_resident = -1
 		walk_path = path
 		_walk_repath_delay = 0.0
+		_yield_floor = Vector2.INF
+		_forget_passing()
 		auto_enter_target = facility_id
 		_auto_talk_target = action_id
 
@@ -2630,7 +2764,69 @@ func _resident_can_stand(index: int, cell: Vector2i) -> bool:
 	return not bounds.intersects(_actor_feet(player_pos))
 
 
+# A long single-file street (e.g. Naples) can keep the captain following
+# one stationary pedestrian indefinitely. Only assist a point-and-walk
+# that failed to detour for two seconds. Never steer a crowd, conversation,
+# manual walk or a resident that cannot reach a free side street.
+func _forget_passing() -> void:
+	_blocked_seconds = 0.0
+	_passing_index = -1
+	_passing_steps.clear()
+
+
+func _request_passing() -> void:
+	_blocked_seconds = 0.0
+	if not _host_bound or walk_path.is_empty() or _greet_resident >= 0 or _speaking_resident >= 0 or not _auto_talk_target.is_empty():
+		return
+	var goal := _cell_at(walk_path.back())
+	if not _compute_bfs_path(goal, true).is_empty():
+		return
+	var lane := {}
+	for point in _compute_bfs_path(goal):
+		lane[_cell_at(point)] = true
+	var who := -1
+	for index in _npc_nodes.size():
+		if not _npc_nodes[index].visible:
+			continue
+		var at := _npc_cells[index]
+		if lane.has(at):
+			if who >= 0 or player_cell().distance_squared_to(at) > 4:
+				return
+			who = index
+		elif player_cell().distance_squared_to(at) <= 4:
+			return
+	if who < 0 or _npc_positions[who] != _cell_center(_npc_cells[who]):
+		return
+	# Use only legal resident cells. Find the first space off the narrow
+	# stretch, leaving the exit and the player's route clear.
+	var start := _npc_cells[who]
+	var frontier: Array[Vector2i] = [start]
+	var visited := {start: start}
+	for _depth in 8:
+		var more: Array[Vector2i] = []
+		for cell in frontier:
+			for step: Vector2i in STREET_STEPS:
+				var side := cell + step
+				if visited.has(side) or not _resident_can_stand(who, side):
+					continue
+				visited[side] = cell
+				if not lane.has(side):
+					_passing_index = who
+					while side != start:
+						_passing_steps.push_front(side)
+						side = visited[side]
+					return
+				more.append(side)
+		if more.is_empty():
+			return
+		frontier = more
+
+
 func _plan_pedestrians() -> void:
+	if _blocked_seconds >= 2.0:
+		_request_passing()
+	if _passing_index >= 0 and (walk_path.is_empty() or _passing_index >= _npc_nodes.size() or not _npc_nodes[_passing_index].visible or _greet_resident >= 0 or _speaking_resident >= 0):
+		_forget_passing()
 	for index in _npc_nodes.size():
 		if index == _speaking_resident or index == _greet_resident or not _npc_nodes[index].visible:
 			continue
@@ -2639,6 +2835,17 @@ func _plan_pedestrians() -> void:
 			continue # 对话结束时先迈完上次被打断的步子。
 		var facing := TownWalk.HEADINGS.find(_npc_dirs[index])
 		var turn := _pedestrian_rng.choose(index, origin, facing, _resident_can_stand)
+		if index == _passing_index:
+			# Keep the standard step duration and both ends of a step reserved.
+			var next := _passing_steps[0]
+			var dir := TownWalk.DELTAS.find(next - origin)
+			if dir < 0 or not _resident_can_stand(index, next):
+				_forget_passing()
+			else:
+				turn = Vector3i(next.x, next.y, dir)
+				_passing_steps.pop_front()
+				if _passing_steps.is_empty():
+					_forget_passing()
 		_npc_cells[index] = Vector2i(turn.x, turn.y)
 		if turn.z != facing:
 			_npc_dirs[index] = TownWalk.HEADINGS[turn.z]
@@ -2775,6 +2982,12 @@ func _update_world_camera(instant: bool, delta := 0.0) -> void:
 	_world_root.scale = MDGrid.equal_axes(_world_frame, zoom) if pixel_mode else Vector2.ONE * zoom
 	var world_sz := _world_root.size * _world_root.scale
 	var focus := player_pos
+	# Optional framing for a preview instance. The movement, picking and
+	# doorway tests always operate in unmodified street coordinates.
+	if has_meta(&"opening_frame"):
+		var framing: Vector4 = get_meta(&"opening_frame")
+		var distance := player_pos.distance_to(Vector2(framing.x, framing.y))
+		focus += Vector2(framing.z, framing.w) * (1.0 - smoothstep(64.0, 336.0, distance))
 	if _md_mode:
 		focus.y -= ACTOR_SIZE.y * 0.5
 	if is_cutscene_active():
@@ -2965,6 +3178,9 @@ func _speak_to_resident(index: int) -> void:
 	_place_npc(index)
 	var resident: Dictionary = npcs[index]
 	var portrait := str(resident.get("portrait", ""))
+	# A street encounter and a counter in this port can reuse one MD portrait.
+	# Give the compositor the encounter, without tagging the shared Texture2D.
+	_speech_portrait.set_meta(&"hd_quayside", str(port_id))
 	_speech_portrait.texture = SpriteBank.load_texture(portrait) if portrait.begins_with("res://art/portraits_npc/") else null
 	_speech_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_speech_portrait.visible = _speech_portrait.texture != null
@@ -2981,6 +3197,8 @@ func _speak_to_resident(index: int) -> void:
 
 
 func _close_speech() -> void:
+	if is_instance_valid(_speech_portrait) and _speech_portrait.has_meta(&"hd_quayside"):
+		_speech_portrait.remove_meta(&"hd_quayside")
 	# If hailed in the middle of a stride, resume facing the destination.
 	if _speaking_resident >= 0 and _speaking_resident < _npc_cells.size():
 		var left := _cell_center(_npc_cells[_speaking_resident]) - _npc_positions[_speaking_resident]
@@ -2989,6 +3207,10 @@ func _close_speech() -> void:
 	_speaking_resident = -1
 	_closed_hint_timer = 0.0
 	_speech_panel.visible = false
+	if _recheck_ground_after_speech:
+		_recheck_ground_after_speech = false
+		if street_ground == null and not is_cutscene_active() and not _ground_supports_feet():
+			_reseat_on_pixel_ground()
 
 
 # ---------------------------------------------------------------------------
