@@ -6,6 +6,7 @@ uniform vec4 source_bounds=vec4(0.,0.,1.,1.);
 uniform vec2 inscribed=vec2(1.);
 uniform int outfit=-1;
 uniform bool last_log=false;
+uniform bool level_emblem=false;
 uniform vec2 extend_frame=vec2(0.);
 uniform float story_grow=0.;
 varying vec4 tint;
@@ -32,8 +33,12 @@ void fragment(){
 	// Region coordinates for the original atlas and the new painting are
 	// independent. Hold logical extents, clipping and layout unchanged.
 	vec2 q=(UV-source_bounds.xy)/source_bounds.zw;
+	// A level counter is a 32x16 source: keep the original 16x7 LEVEL
+	// lettering on the right, beside the newly painted 16x16 emblem.
+	bool letters=level_emblem && q.x>=.5;
+	if(level_emblem)q.x*=2.;
 	q=(q-.5)*inscribed+.5;
-	if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){discard;}
+	if(!letters && (q.x<0.||q.y<0.||q.x>1.||q.y>1.)){discard;}
 	vec2 uv=stroke.xy+clamp(q,.0,1.)*stroke.zw;
 	vec4 tex=texture(paint,uv);
 	if(outfit>=0 && b_cobalt_coat){
@@ -63,6 +68,10 @@ void fragment(){
 		float wash=1.-smoothstep(.71,.942,ink);
 		tex.rgb=mix(vec3(.133,.055,.015),vec3(.925,.817,.57),ink);
 		tex.a*=wash*margin;
+	}
+	if(letters){
+		vec2 pos=UV+vec2(0.,3./16.);
+		tex=(pos.y>=.5 && pos.y<15./16.)?texture(TEXTURE,pos):vec4(0.);
 	}
 	COLOR=tex*tint;
 }

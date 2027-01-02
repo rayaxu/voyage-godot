@@ -637,29 +637,56 @@ var voyage_lost: bool:
 	get: return _voyage_lost or fleet_defeated or (finale.stage == Finale.LOST and finale.scene.is_empty()) or pursuit.stage == 15 or (massawa.stage == Massawa.LOST and massawa.scene.is_empty())
 var sea_event_active: bool:
 	get: return _stowaway_step >= 0
-# Shared by the chart stamp and the longer status panel. Read the same
-# tenths and staffed vessels that take part in _issue_rations. A last
-# partial serving still counts, even when the stock rounds to zero barrels.
+# Use the same ships, portions and units (tenths of a barrel) as _issue_rations.
+# Only count complete days, without rounding the fleet's remaining stock first.
+# Crew, watch, the cook and any infestation are held at their current values.
+func sailing_supplies() -> Dictionary:
+	var water_left := 0
+	var food_left := 0
+	var water_need := 0
+	var food_need := 0
+	var spoilage := 0
+	var cook := deck_bonus("cook")
+	for index in cargo_ships():
+		var grain := ship_supply(index, "food")
+		var portion := _ship_ration(index, "food", cook)
+		water_left += ship_supply(index, "water")
+		food_left += grain
+		water_need += _ship_ration(index, "water", cook)
+		food_need += portion
+		if sea_health.rats:
+			spoilage += clampi(grain - portion, 0, SUPPLY_SCALE)
+	# Custom rules can turn consumption off. A missing stock still causes
+	# shortages in SeaRations.issue, even when the normal portion costs zero.
+	var days := -1
+	if _sailors == 0 or water_left <= 0 or food_left <= 0:
+		days = 0
+	else:
+		if water_need > 0:
+			days = floori(float(water_left) / water_need)
+		if food_need + spoilage > 0:
+			var food_days := floori(float(food_left) / (food_need + spoilage))
+			days = food_days if days < 0 else mini(days, food_days)
+	return {"water":water_left, "food":food_left, "days":days,
+			"water_need":water_need, "food_need":food_need, "spoilage":spoilage,
+			"crew":_fleet_crew_count(), "manned":_sailors > 0}
+
+
+func supply_warning(stock: Dictionary) -> String:
+	if not is_at_sea(): return ""
+	if _sailors == 0: return "水手已全部倒下"
+	if stock.water == 0 and stock.food == 0: return "水粮已尽"
+	if stock.water == 0: return "淡水已尽"
+	if stock.food == 0: return "粮食已尽"
+	if stock.water < stock.water_need and stock.food < stock.food_need: return "水粮不足一日"
+	if stock.water < stock.water_need: return "淡水不足一日"
+	if stock.food < stock.food_need: return "粮食不足一日"
+	return ""
+
+
 var supply_alert: String:
 	get:
-		if not is_at_sea(): return ""
-		if _sailors == 0: return "水手已全部倒下"
-		var water_left := 0
-		var food_left := 0
-		var water_needed := 0
-		var food_needed := 0
-		for index in cargo_ships():
-			water_left += ship_supply(index, "water")
-			food_left += ship_supply(index, "food")
-			water_needed += _ship_ration(index, "water")
-			food_needed += _ship_ration(index, "food")
-		if water_left == 0 and food_left == 0: return "水粮已尽"
-		if water_left == 0: return "淡水已尽"
-		if food_left == 0: return "粮食已尽"
-		if water_left < water_needed and food_left < food_needed: return "水粮不足一日"
-		if water_left < water_needed: return "淡水不足一日"
-		if food_left < food_needed: return "粮食不足一日"
-		return ""
+		return supply_warning(sailing_supplies()) if is_at_sea() else ""
 
 var supply_notice: String:
 	get:
@@ -4429,9 +4456,10 @@ func _issue_rations() -> void:
 			_set_escort_crew(fleet_prizes[ship.index - 1], ship.crew)
 
 
-func _ship_ration(index: int, kind: String) -> int:
+func _ship_ration(index: int, kind: String, cook := -1) -> int:
+	if cook < 0: cook = deck_bonus("cook")
 	var crew := _sailors if index == 0 else int(fleet_prizes[index - 1].staff)
-	return SeaRations.daily_amount(crew, int(sea_ration_percent[kind]), camp_cell != NO_CAMP or discoveries.village_id >= 0, _fleet_class=="variant_ot_2", deck_bonus("cook"))
+	return SeaRations.daily_amount(crew, int(sea_ration_percent[kind]), camp_cell != NO_CAMP or discoveries.village_id >= 0, _fleet_class=="variant_ot_2", cook)
 
 
 func _daily_ration(kind: String) -> int:

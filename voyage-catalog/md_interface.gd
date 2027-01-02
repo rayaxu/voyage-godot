@@ -9,6 +9,8 @@ const ASSETS := "res://art/md_interface/"
 const INK := Color("#291a17")
 var host
 var enabled := false
+const SupplyReadout := preload("res://sea_supply_readout.gd")
+var supplies: SupplyReadout
 var date: Label
 var clock: Label
 enum TitleStep { INTRO, PROMPT, MENU }
@@ -41,6 +43,8 @@ func _refresh_opening(previous: String) -> void:
 func apply() -> void:
 	if is_instance_valid(date): date.queue_free()
 	if is_instance_valid(clock): clock.queue_free()
+	if is_instance_valid(supplies): supplies.queue_free()
+	supplies = null
 	date = null
 	clock = null
 	if is_instance_valid(counter) and counter.is_inside_tree():
@@ -80,6 +84,9 @@ func apply() -> void:
 	if not enabled: return
 	var world = sea if is_instance_valid(sea) else town
 	if not is_instance_valid(world): return
+	if world == sea:
+		supplies = SupplyReadout.new()
+		world.add_child(supplies)
 	date = _stamp(world, false)
 	if world == town: clock = _stamp(world, true)
 	refresh()
@@ -115,14 +122,17 @@ func refresh() -> void:
 		stamp = "%d年\n%d月%d日" % [at.x, at.y, at.z]
 	# The normal voyage panel is hidden in controller mode. Leave its persistent
 	# hazards visible even after the one-shot sound has stopped.
-	if host.game.is_at_sea():
+	var at_sea: bool = host.game.is_at_sea()
+	if is_instance_valid(supplies): supplies.visible = at_sea
+	if at_sea:
 		var warning := PackedStringArray()
 		if host.game.sea_health.rats: warning.append("鼠患")
 		if host.game.sea_health.scurvy: warning.append("坏血病")
 		if host.game.low_crew_morale(): warning.append("士气低落")
+		if host.game.sailors == 0: warning.append("水手已全部倒下")
 		if not warning.is_empty(): stamp += "\n" + "　".join(warning)
-		var supply: String = host.game.supply_alert
-		if not supply.is_empty(): stamp += "\n" + supply
+		if is_instance_valid(supplies) and is_instance_valid(host.sea):
+			supplies.refresh(host, host.game.sailing_supplies())
 	if date.text != stamp:
 		date.text = stamp
 		date.offset_bottom = 44 + 28 * stamp.count("\n")

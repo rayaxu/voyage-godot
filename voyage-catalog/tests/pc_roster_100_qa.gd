@@ -22,8 +22,14 @@ static func full_roster() -> Game:
 		assert(g.act("door_6") and g.company_action("register") and g.act("to_street"))
 	assert(g.act("door_1"))
 	var zone:=b.region(g.current_port_id())
-	# Isolate roster limits from the company travel cooldown.
-	b.state.fleets.clear()
+	# Bring each company back before testing recruitment. The cashbox and
+	# any goods in transit must still balance when the save is reloaded.
+	for slot in b.state.fleets.keys():
+		var fleet:Dictionary=b.state.fleets[slot]
+		if fleet.has("trade"):
+			b.Exchange.return_home(b,fleet)
+			fleet.ready=b.state.day
+			b.Stations.reposition(b,b.state,slot,fleet.source,fleet.source)
 	var available: Array=[]
 	var others: Array=[]
 	for id in b.people:

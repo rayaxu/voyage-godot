@@ -21,6 +21,7 @@ func _run() -> void:
 	_view.slots.directory = "user://officer_dossier_%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(_view.slots.directory)
 	_view.md_ui.switch(true)
+	_check_emblems()
 	var game := Game.new()
 	game.start_east("ming", true)
 	game.east.finish(game, 0)
@@ -37,6 +38,10 @@ func _run() -> void:
 	if not _check(is_instance_valid(panel), "real officer roster mounted"):
 		_finish()
 		return
+	# Fleet appointments open on the duty page. Select Abilities just like
+	# the player would before inspecting the portrait and attributes.
+	panel.find_child("OfficerDossierTab0",true,false).pressed.emit()
+	await _settle()
 	var portrait := panel.find_child("DossierPortrait", true, false) as TextureRect
 	_check(portrait.texture != null, "officer portrait shown")
 	_check(panel.find_child("OfficerRadar", true, false) == null, "no radar")
@@ -124,8 +129,10 @@ func _run() -> void:
 	_check(panel.find_child("OfficerLevels",true,false).get_child_count()==2 and panel.find_child("NavLevelXP",true,false).text=="4 / 0" and panel.find_child("CombatLevelXP",true,false).text=="2 / 0", "meihua levels and XP")
 	_check(panel.find_child("Ability_know",true,false).text=="55" and panel.find_child("Ability_charm",true,false).text=="65","meihua attributes")
 	await _capture("officer-meihua.png")
-	var appoint: Button = panel.find_child("Appoint_vice", true, false)
-	_check(is_instance_valid(appoint) and not appoint.disabled, "vice appointment stays available")
+	panel.find_child("ShowDutyTable",true,false).pressed.emit()
+	await _settle()
+	var appoint: Button = panel.find_child("AppointDuty", true, false)
+	_check(is_instance_valid(appoint) and not appoint.disabled and panel._duty=="vice", "vice appointment stays available")
 	appoint.pressed.emit()
 	await _settle()
 	_check(game.crew_officer("flagship", "vice") == "meihua", "appointment applied by normal UI")
@@ -135,7 +142,7 @@ func _run() -> void:
 		"companion shows only her own known service record")
 	panel.find_child("OfficerTab1", true, false).pressed.emit()
 	await _settle()
-	_check(panel.find_child("Appoint_vice", true, false) == null, "officer list remains read-only")
+	_check(panel.find_child("AppointDuty", true, false) == null and panel.find_child("ShowDutyTable",true,false)==null, "officer list remains read-only")
 
 	_view._show_officer_roster(true)
 	await _settle()
@@ -154,7 +161,7 @@ func _run() -> void:
 	panel = _view._port_popup.find_child("OfficerAssignmentPanel", true, false)
 	await _settle()
 	_check("100 / 100" in panel._list_header.text and panel._list.get_child_count()==101, "100 available posts plus the admiral")
-	for name in ["OfficerTab0","OfficerDossierTab1","OfficerLegendButton","OfficerWagesButton","Appoint_vice","CloseOfficerRoster"]:
+	for name in ["OfficerTab0","OfficerDossierTab1","OfficerLegendButton","OfficerWagesButton","AppointDuty","CloseOfficerRoster"]:
 		var choice := panel.find_child(name,true,false) as Button
 		_check(choice.has_meta("md_pointer") and choice.get_theme_stylebox("normal") is StyleBoxEmpty and choice.get_theme_stylebox("focus") is StyleBoxEmpty,"frameless " + name)
 	var before_last := panel._list.get_child(99) as Button
@@ -172,8 +179,18 @@ func _run() -> void:
 	payroll.grab_focus()
 	await _press_pad(confirm)
 	_check(_view._port_popup.name == &"OfficerWagesPanel", "payroll opens by controller")
-	var lines := _view._port_popup.find_children("*","Label",true,false).filter(func(line): return "月薪" in line.text)
-	_check(lines.size()==101, "payroll lists all 101 records")
+	# The ledger has one column heading and a row per officer. Check the
+	# rendered amounts and roles instead of looking for 101 repeated labels.
+	var headers := _view._port_popup.find_children("*","Label",true,false).filter(func(line): return line.text=="月薪")
+	_check(headers.size()==1, "one salary heading")
+	if headers.size()==1:
+		var records := []
+		var table:Node=headers[0].get_parent().get_parent().get_parent()
+		for row in table.get_children():
+			if not row is HBoxContainer or row.is_ancestor_of(headers[0]):continue
+			records.append(row.find_children("*","Label",true,false).map(func(cell):return cell.text))
+		var expected:Array=snapshot.members.map(func(item):return [item.name,item.role,str(item.salary)])
+		_check(records.size()==101 and records==expected, "payroll lists all 101 names, roles and salaries")
 	_finish()
 
 
@@ -191,3 +208,20 @@ func _capture(filename: String) -> void:
 	var shot := _viewport.get_texture().get_image()
 	_check(shot != null and shot.get_size() == Vector2i(960, 540)
 		and shot.save_png(capture_dir.path_join(filename)) == OK, "captured " + filename)
+
+
+func _check_emblems() -> void:
+	const Book := preload("res://hd/artbook.gd")
+	var keys := ["lead", "courage", "nav", "sword", "know", "charm", "intuition", "nav_lv", "battle_lv",
+			"survey", "chart", "gunnery", "account", "negotiate", "sail", "trade_fame", "adventure_fame", "pirate_fame"]
+	var seen := {}
+	for item in keys:
+		var key: String = "token/" + item
+		var plate := Book.sample(key) as AtlasTexture
+		if not _check(plate != null and plate.atlas != null and plate == Book.Emblems.sample(key), "painted " + key):
+			continue
+		var bounds := Rect2(Vector2.ZERO, plate.atlas.get_size())
+		_check(bounds.encloses(plate.region) and plate.region.has_area(), "valid crop " + key)
+		var identity := [plate.atlas.resource_path, plate.region]
+		_check(not seen.has(identity), "distinct painting " + key)
+		seen[identity] = true

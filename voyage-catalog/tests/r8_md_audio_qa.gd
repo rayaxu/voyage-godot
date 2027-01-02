@@ -155,6 +155,7 @@ func _run() -> void:
 	var music := Music.new()
 	root.add_child(music)
 	music.set_soundtrack(Music.MD)
+	music.set_effect_mix(Music.MD)
 	music.set_sfx_muted(true)
 	var effects: Dictionary = data.effects
 	var names: Array = music.sfx_names()

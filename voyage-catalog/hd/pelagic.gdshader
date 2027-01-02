@@ -11,7 +11,8 @@ uniform bool combat=false;
 uniform bool coast=true;
 uniform vec2 wind=vec2(.66,.75);
 uniform float strength=1.;
-// E2 only. Keep all five previous looks, combat and storms unchanged.
+// Open-water palettes share their paint on the chart and the tactical sea.
+uniform bool tactical_reef=false;
 uniform float easesea=-1.0;
 uniform vec4 time_bands=vec4(0.,1.,0.,0.);
 const vec2 EAST1=vec2(1.,0.);
@@ -498,14 +499,17 @@ vec3 E2_paint(vec2 p,float t,float depth,float bay,float cliff,float veil){
 	stroke+=crest_ink(pen2+vec2(13.,0.),t*1.229,.626,1.,salt);
 	float shade=mix(.526,1.,smoothstep(.0,1.19,depth));
 	float crest=stroke.x*(.312+.15*force)+stroke.y*.109+stroke.a*(.292+.315*force);
+	// Leave fine foam to the moving hull. A quiet, broken ridge reads
+	// better behind small tactical pennants, cursors and damage numbers.
+	if(combat)crest*=.78;
 	sea*=1.-vec3(.238,.213,.147)*stroke.b*shade;
 	sea+=.096*shade*smoothstep(.36,.67,paper.g)*max(.0,rise);
 	sea=mix(sea,vec3(.349,.776,.903),clamp(crest*shade,0.,.79));
-	sea=mix(sea,BONE,min(.86,stroke.w*(.364+.346*force)*shade));
+	sea=mix(sea,BONE,min(.86,stroke.w*(.364+.346*force)*shade*(combat?.51:1.)));
 	// Compartmentalised glints on the lit plane only. A slow, broad cloud
 	// shadow gives long crossings light variation without sparkling noise.
 	float fleck=smoothstep(.795,.937,wisps.y*.52+salt.w*.45+.14*rise);
-	sea+=vec3(.112,.163,.166)*fleck*shade;
+	sea+=vec3(.112,.163,.166)*fleck*shade*(combat?.30:1.);
 	sea*=1.036-vec3(.15,.153,.101)*smoothstep(.444,.728,veil);
 	if(traces && wind_force>=5. && depth>.53){
 		float gust=silken_wind(p,t)*smoothstep(.17,.72,t-changed_at);
@@ -569,7 +573,17 @@ void fragment(){
 	vec3 frame;
 	float far_land=0.;
 	if(coast)far_land=field(p,2.45).r;
-	if(easesea>=0. && !combat && weather!=2 && coast){
+	bool painted_board=combat && easesea>=0.;
+	if(painted_board){
+		// Reuse the voyage pigments and moving pen strokes, without ever
+		// sampling the world coastline or placing land in navigable cells.
+		float clock=t*.55;
+		float depth=(tactical_reef?3.2:12.4)+3.4*(veil-.5);
+		frame=E2_paint(p,clock,depth,0.,0.,veil);
+		vec3 base=tactical_reef?vec3(.043,.387,.558):vec3(.035,.314,.581);
+		frame=mix(frame,base,.17);
+		frame=mix(frame,vec3(.12,.275,.399),gale*.24);
+	}else if(easesea>=0. && !combat && weather!=2 && coast){
 		vec2 cp=p;
 		float shore=0.;
 		vec4 core=vec4(0.);
@@ -613,8 +627,8 @@ void fragment(){
 			}
 		}
 	}
-	// Keep the tactical field light and still underneath the inked silhouettes.
-	if(combat){
+	// Preserve the five legacy palettes, including their tactical wash.
+	if(combat && !painted_board){
 		vec3 base=vec3(.037,.275,.662);
 		if(palette==0 || palette==2)base=vec3(.008,.398,.568);
 		if(palette==3)base=vec3(.073,.254,.441);

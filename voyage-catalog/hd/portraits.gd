@@ -424,6 +424,15 @@ func update_one(node:TextureRect):
 			if scene_card and painted<target:
 				inside.x=native/painted
 				native=painted
+	# The square skill slots also hold the 24x16 propulsion tile. Use the
+	# full slot here only, leaving the narrow fleet readout untouched.
+	if id=="token/sail" and node.name==&"Skill_sail" and node.size.y>0.:
+		var cell_aspect:float=node.size.aspect()
+		fit=Vector2(node.size.y*.5,native/cell_aspect-1.)
+		native=cell_aspect
+	var level_emblem:bool=id in ["token/nav_lv","token/battle_lv"]
+	mat.set_shader_parameter("level_emblem",level_emblem)
+	if level_emblem:native*=.5
 	mat.set_shader_parameter("extend_frame",fit)
 	# The eastern event player positions its portrait manually. Enlarge
 	# around its fixed center; labels, reply hitboxes and native settings

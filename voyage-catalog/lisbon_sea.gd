@@ -284,7 +284,6 @@ var _bump_helm_finger_id := -1
 var _bump_helm_mouse_held := false
 
 
-const _HDGuide=preload("res://hd/destination.gd")
 const _HDShips=preload("res://hd/flotilla.gd")
 var _story_ships = preload("res://hd/mission_sails.gd").new()
 var _painting
@@ -1928,23 +1927,8 @@ func _draw() -> void:
 			draw_string_outline(font,anchor,fleet.name,HORIZONTAL_ALIGNMENT_LEFT,-1,14,4,INK)
 			draw_string(font,anchor,fleet.name,HORIZONTAL_ALIGNMENT_LEFT,-1,14,PAPER)
 	var ship_pin := _project_chart_position(_camera_anchor(), chart, visible)
-	var hd_course:=Vector2.ZERO
 	var visual_pin:Vector2=ship_pin+cell_size*_painting.flagship_offset if _painting.enabled else ship_pin
-	if voyage_model!=null and (voyage_model.notes.target>=0 or voyage_model.notes.destination_site>=0):
-		var goal:Dictionary=voyage_model.notes.destination(voyage_model)
-		var delta:Vector2=voyage_model.notes.position(goal)-_ship
-		delta.x=wrapf(delta.x,-1080,1080)
-		if delta.length()>2:
-			var d:=delta.normalized()
-			if _painting.enabled:
-				hd_course=d
-			else:
-				var tip:=visual_pin+cell_size+d*29.0
-				var side:=d.orthogonal()*5.0
-				var arrow:=PackedVector2Array([tip,tip-d*13+side,tip-d*9,tip-d*13-side])
-				draw_colored_polygon(arrow,Color("#ffe29b"))
-				arrow.append(tip)
-				draw_polyline(arrow,Color("#602817"),1.4)
+	# Atlas pins stay on the chart. Only an active steering route is drawn here.
 	if _sailing_to_point:
 		var next: Vector2 = _destination if _route.is_empty() else _route.back()
 		draw_dashed_line(visual_pin + cell_size, _project(next, chart) + cell_size, Color("#eedfb0"), 1.2, 6, true)
@@ -1952,8 +1936,6 @@ func _draw() -> void:
 	if _painting.enabled:
 		var model:String=voyage_model._fleet_class if voyage_model!=null else "caravela_latina"
 		_painting.ship(model,ship_pin,cell_size,_heading,true)
-		if not hd_course.is_zero_approx():
-			_HDGuide.paint(self,chart,cell_size,_painting.ship_center(ship_pin,cell_size,true),model,hd_course,md_interface)
 		if labelled:_story_ships.label(self, chart, cell_size, visual_pin)
 	else:
 		draw_texture_rect_region(_flagship_sheet(), _ship_draw_rect(ship_pin, cell_size), _ship_sprite(_heading, int(_sail_phase)))

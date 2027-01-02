@@ -1,8 +1,8 @@
 extends AudioStreamPlayer
 ## Background music plus one-shot sound effects.
 ##
-## Playback cues are shared across both arrangements. Only the soundtrack
-## preference selects a recording. Ordinary sound effects use the MD catalogue.
+## Background music and short cues have independent profile preferences.
+## Both effects mixes share MD samples except for the softer inn jingle.
 
 const PortRegistry = preload("res://overseas_registry.gd")
 # There are six recorded sea themes. Reuse the explorer and trader themes
@@ -38,6 +38,8 @@ static func source() -> String:
 const HD := "hd"
 const MD := "md"
 const SOUNDTRACKS := [HD, MD]
+const SOFT := "soft"
+const EFFECT_MIXES := [SOFT, MD]
 const HD_ROOT := "res://music/hd/"
 const MD_EXTRA_ROOT := "res://music/md/"
 const MD_EXTRA := ["select", "duel_victory", "naval_victory", "prize", "palace", "resupply", "duke", "defeat"]
@@ -64,6 +66,7 @@ const HD_OFFSETS := {
 	"sea_pietro": 10.916, "tavern": 30.264,
 }
 var soundtrack := HD
+var effect_mix := SOFT
 # Pending only until the next action. Never serialize or infer it from a saved rank.
 var _duke_game: WeakRef
 var _cue_stamp := ""
@@ -297,8 +300,17 @@ func _bgm_path(key: String) -> String:
 	return SCENE_TRACKS.get(key, "res://music/%s.ogg" % key)
 
 
+func set_effect_mix(value: Variant) -> void:
+	var next := MD if value is String and value == MD else SOFT
+	if effect_mix == next:
+		return
+	effect_mix = next
+	# Adjust already playing voices without starting a new cue or seeking BGM.
+	_refresh_effect_levels()
+
+
 func _effect_path(id: String, entry: Dictionary) -> String:
-	if id == "inn_sleep" and soundtrack == HD and ResourceLoader.exists(HD_ROOT + "inn_sleep.wav"):
+	if id == "inn_sleep" and effect_mix == SOFT and ResourceLoader.exists(HD_ROOT + "inn_sleep.wav"):
 		return HD_ROOT + "inn_sleep.wav"
 	return _base() + str(entry.get("file", ""))
 
@@ -321,6 +333,10 @@ func set_levels(music_percent:float,effects_percent:float)->void:
 	music_volume_db=-8.0+linear_to_db(maxf(0.0001,music_percent/100.0))
 	sfx_volume_db=-7.0+linear_to_db(maxf(0.0001,effects_percent/100.0))
 	volume_db=music_volume_db
+	_refresh_effect_levels()
+
+
+func _refresh_effect_levels() -> void:
 	for child in get_children():
 		if child is AudioStreamPlayer and child.has_meta("sfx_id"):
 			child.volume_db = _sfx_level_db(str(child.get_meta("sfx_id", "")))
@@ -333,6 +349,8 @@ const MENU_PEAKS := {"ui_confirm": 2513.0, "ui_cancel": 1773.0, "ui_cursor": 365
 func _sfx_level_db(id: String) -> float:
 	if MENU_PEAKS.has(id):
 		return sfx_volume_db - 8.0 + linear_to_db(float(MENU_PEAKS[id]) / MENU_PEAKS.ui_cursor)
+	if effect_mix == MD:
+		return sfx_volume_db
 	return sfx_volume_db + linear_to_db(float(SFX_GAIN.get(id, 1.0)))
 
 func sfx_names() -> Array:

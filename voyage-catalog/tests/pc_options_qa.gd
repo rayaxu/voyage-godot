@@ -26,6 +26,14 @@ func run()->void:
 		await process_frame
 	assert(open_settings(host))
 	var options=host.get_node("PCSettings")
+	var music:OptionButton=host._port_popup.find_child("Soundtrack",true,false)
+	var effects:OptionButton=host._port_popup.find_child("EffectsEdition",true,false)
+	assert(music.selected==0 and effects.selected==0)
+	music.item_selected.emit(1)
+	assert(host.music.soundtrack=="md" and host.music.effect_mix=="soft")
+	effects.item_selected.emit(1)
+	music.item_selected.emit(0)
+	assert(host.music.soundtrack=="hd" and host.music.effect_mix=="md")
 	var balance:CheckButton=host._port_popup.find_child("StormBalance",true,false)
 	assert(balance.button_pressed and Options.Weather.storm_balance)
 	balance.button_pressed=false
@@ -43,17 +51,29 @@ func run()->void:
 	assert(is_equal_approx(host.music.sfx_volume_db,-7.0+linear_to_db(0.25)))
 	var spy:=KeyLog.new()
 	root.add_child(spy)
-	var rows:Array[Node]=host._port_popup.find_children("*","HBoxContainer",true,false)
-	for row in rows:
-		if row.get_child_count()==2 and row.get_child(0) is Label and row.get_child(0).text=="上／向北":
-			(row.get_child(1) as Button).pressed.emit()
-			break
-	assert(options._capture_target==KEY_UP)
-	key(KEY_W,true)
-	assert(options._capture_target==KEY_UP and options._key_for(KEY_UP)==KEY_NONE)
+	# Key settings now live in their own editor. A replacement affects
+	# play only after Apply. The secondary W binding must keep working.
+	var wind:OptionButton=host._port_popup.find_child("WindAtSea",true,false)
+	assert(is_instance_valid(wind) and wind.item_count==3)
+	assert(not host._port_popup.find_child("CoursePointer",true,false))
+	var open:Button=host._port_popup.find_child("OpenKeySettings",true,false)
+	open.pressed.emit()
+	await process_frame
+	var sheet=options.route.sheet
+	var north:Button=sheet.find_child("up_0",true,false)
+	north.pressed.emit()
+	assert(sheet.mode=="capture" and sheet.selected=="up")
+	key(KEY_SHIFT,true)
+	key(KEY_SHIFT,false)
+	assert(sheet.mode=="capture" and sheet.data.up[0]==KEY_UP)
 	key(KEY_F2,true)
 	key(KEY_F2,false)
-	assert(options._capture_target==KEY_NONE and options._key_for(KEY_UP)==KEY_F2)
+	await process_frame
+	assert(sheet.mode=="edit" and sheet.data.up[0]==KEY_F2)
+	assert(options.route.values.up[0]==KEY_UP)
+	sheet.find_child("Apply",true,false).pressed.emit()
+	await process_frame
+	assert(options.route.values.up[0]==KEY_F2 and options.route.values.up[1]==KEY_W)
 	spy.events.clear()
 	key(KEY_F2,true)
 	key(KEY_F2,false)
@@ -69,8 +89,24 @@ func run()->void:
 	restored.get_node("PCSettings")._change("gameplay","storm_balance",true)
 	assert(Options.Weather.storm_balance)
 	assert(restored.get_node("PCSettings")._resolution_index()==2)
-	assert(restored.get_node("PCSettings")._key_for(KEY_UP)==KEY_F2)
+	assert(restored.get_node("PCSettings").route.values.up[0]==KEY_F2)
 	assert(restored.music.sfx_muted and not restored.music.muted)
+	assert(restored.music.soundtrack=="hd" and restored.music.effect_mix=="md")
+	var legacy:=ConfigFile.new()
+	assert(legacy.load(Options.CONFIG)==OK)
+	legacy.erase_section_key("audio","effects_edition")
+	legacy.set_value("audio","soundtrack","md")
+	assert(legacy.save(Options.CONFIG)==OK)
+	restored.queue_free()
+	await process_frame
+	var migrated=Opening.instantiate()
+	root.add_child(migrated)
+	await process_frame
+	Options.apply_saved(migrated)
+	assert(migrated.music.soundtrack=="md" and migrated.music.effect_mix=="md")
+	migrated.get_node("PCSettings")._change("audio","soundtrack","hd")
+	assert(migrated.music.soundtrack=="hd" and migrated.music.effect_mix=="md")
+	assert(legacy.load(Options.CONFIG)==OK and legacy.get_value("audio","effects_edition")=="md")
 	print("PC_OPTIONS_OK")
 	quit()
 

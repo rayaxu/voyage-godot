@@ -62,6 +62,11 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_view.slots.directory)
 	await _settle()
 	_view.md_ui.switch(true)
+	# Exercise the MD sprites explicitly. The default HD hulls are painted
+	# at native density and cannot be used to check a 16-pixel plate pitch.
+	var art=preload("res://hd/bank.gd")
+	art.on=false
+	await _settle()
 	var g:=_fixture("pier")
 	g.sailing_weather.seed=1
 	g.sailing_lesson_seen=true

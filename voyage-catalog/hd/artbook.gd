@@ -1,10 +1,12 @@
 extends RefCounted
 const Art=preload("res://hd/bank.gd")
 const Assets=preload("res://hd/artbook.json")
+const Emblems=preload("res://hd/ledger_emblems.gd")
 
 static func sample(k:String):
 	var idx=Assets.data
 	var id=idx.alias.get(k,k)
+	if Emblems.MARKS.has(id): return Emblems.sample(id)
 	if Art.on and Art.paint_finds and id.begins_with("discoveries/"):
 		var sheet=Art.journal(id)
 		if sheet!=null:return sheet

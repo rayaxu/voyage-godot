@@ -225,28 +225,63 @@ static func action(play):
 		if play.struck:
 			_hit(c,end,(end-p).normalized(),u,time-duration,order.target_hull<=0)
 
+# Wake samples are in traversed hexes, not screen coordinates. Reprojecting
+# them each draw keeps both arms attached while the tactical camera pans.
+static func _along(track: PackedVector2Array, at: float) -> Vector2:
+	at = clampf(at, 0., float(track.size()-1))
+	var i := mini(floori(at), track.size()-2)
+	return track[i].lerp(track[i+1], at-i)
+
+
 static func wake(play):
-	var c=play.view._map
-	var u=float(play.view._view_scale)
-	var leg=play.current
-	var timing=play.elapsed-play.SELECT
-	if timing<.005:return
-	# Follow traversed bends. Cells still ahead of the bow stay clear.
-	for j in leg.faces.size():
-		var a=play.point(leg.cells[j])
-		var b=play.point(leg.cells[j+1])
-		var d=(b-a).normalized()
-		var side=d.orthogonal()
-		for k in 15:
-			var f=float(k)/15.
-			var age=timing-(j+f)*play.PER_HEX
-			if age<=0. or age>.63:continue
-			var w=(1.-smoothstep(.02,.617,age))*(1.-smoothstep(play.duration-.138,play.duration,play.elapsed))
-			var where=a.lerp(b,f)
-			for sign in [-1.,1.]:
-				var origin=where+u*side*sign*(.202+.457*age+.041*sin(k*2.17))-d*u*.248
-				var alpha=_r(k+7*j,sign)
-				_spot(c,origin,u*.083,Color("98e4ff"),.16*w)
-				var tip=origin+d*u*(.028+.079*alpha)
-				c.draw_line(origin,tip,Color(.805,.957,1.,w*(.31+alpha*.605)),maxf(.59,u*.029),true)
-				_spot(c,tip+side*u*sign*.039,u*.018,WHITE,w*.6)
+	var c: CanvasItem = play.view._map
+	var u := float(play.view._view_scale)
+	var count: int = play.current.faces.size()
+	var t: float = (play.elapsed-play.SELECT)/play.PER_HEX
+	if count < 1 or t <= 0.: return
+	var pos := minf(t, count)
+	var strength := smoothstep(0., .32, t) * (1.-smoothstep(count, count+play.HOLD/play.PER_HEX, t))
+	if strength < .01: return
+	var track := PackedVector2Array()
+	for cell in play.current.cells:
+		track.append(play.point(cell) + Vector2.DOWN * u * .079)
+	var d := (track[ceili(pos)]-track[ceili(pos)-1]).normalized()
+	var mid := _along(track, pos)
+	var start := maxi(0, floori((t-2.45)*14.))
+	for side in [-1., 1.]:
+		# Tangents span the turn. Never start painting the next leg early.
+		var foam := PackedVector2Array()
+		var mist := PackedColorArray()
+		var lights := PackedColorArray()
+		for k in range(start, ceili(pos*14.)):
+			var at := k/14.
+			var age := t-at
+			var fade := strength * (1.-smoothstep(.08, 2.44, age)) * smoothstep(0., .20, at+.03)
+			var tangent := (_along(track, minf(at+.33,pos)) - _along(track,at-.33)).normalized()
+			var normal := tangent.orthogonal() * float(side)
+			var rib := _r(k,side)
+			var breaking := .5+.5*sin(1.38*k+2.6*side+age*.93)
+			var edge := _along(track,at) + normal*u*(.178+.116*age+.035*rib+.022*breaking)
+			foam.append(edge)
+			mist.append(Color(.32,.82,.93, (.09+.18*breaking)*fade))
+			lights.append(Color(.89,.99,1.,(.06+.35*breaking+.39*rib*rib)*fade))
+			if rib>.47:
+				var froth := edge+normal*u*.075*(_r(k+27,side)-.5)
+				_spot(c,froth+normal*u*.039,u*(.011+.013*breaking),WHITE,.62*fade)
+				var churn := froth-normal*u*(.055+.17*_r(k+48,side))
+				c.draw_line(churn,churn-tangent*u*(.015+.093*rib),Color(.68,.94,1.,.31*fade*breaking),maxf(.56,u*.029),true)
+		if foam.size()>1:
+			c.draw_polyline_colors(foam, mist, maxf(1.,u*.136),true)
+			c.draw_polyline_colors(foam, lights, maxf(.65,u*.034),true)
+		# Two narrow curls split off the bow, behind both the hull and UI.
+		var bow := PackedVector2Array()
+		var n := d.orthogonal() * float(side)
+		var reach := .48 if absf(d.y)>.9 else .525
+		for j in 11:
+			var a := j*.1
+			var spray := _r(j,side)*sin(3.*j+12.*t)
+			var tip := mid + u*(d*(reach-.58*a) + n*(.012+.351*sqrt(a)+.023*spray))
+			bow.append(tip)
+			if j>2: _spot(c,tip+n*u*(.038+.049*spray),u*(.021+.012*spray),WHITE,(1.-a)*strength)
+		c.draw_polyline(bow, Color(.46,.89,1.,.45*strength),maxf(1.,u*.075),true)
+		c.draw_polyline(bow, Color(.94,1.,1.,.93*strength),maxf(.76,u*.032),true)

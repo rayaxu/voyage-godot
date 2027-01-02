@@ -23,6 +23,12 @@ static func _controller(host:Control):
 	options.name="PCSettings"
 	options._host=host
 	options.prefs.load(CONFIG)
+	# Older profiles tied the inn jingle to the selected soundtrack. Resolve
+	# once, before any new music choice, and persist on the next normal edit.
+	if not options.prefs.has_section_key("audio", "effects_edition"):
+		var previous: Variant = options.prefs.get_value("audio", "soundtrack", Music.HD)
+		var mix := Music.MD if previous is String and previous == Music.MD else Music.SOFT
+		options.prefs.set_value("audio", "effects_edition", mix)
 	host.add_child(options)
 	options.route=Bindings.new()
 	options.route.install(host,options.prefs)
@@ -65,6 +71,7 @@ func _apply_audio()->void:
 	music.set_sfx_muted(prefs.get_value("audio","effects_muted",music.sfx_muted)==true)
 	music.set_levels(_volume("music"),_volume("effects"))
 	music.set_soundtrack(prefs.get_value("audio", "soundtrack", Music.HD))
+	music.set_effect_mix(prefs.get_value("audio", "effects_edition", Music.SOFT))
 	_host._refresh_command_labels()
 
 func _volume(channel:String)->float:
@@ -139,7 +146,7 @@ func _show_window_size(control:OptionButton)->void:
 func _show()->void:
 	var body:VBoxContainer=_host._open_ledger("电脑设置",PANEL_NAME,Vector2(570,0))
 	body.get_parent().add_theme_stylebox_override("panel",Parchment.paper())
-	var rows:VBoxContainer=_host._ledger_rows(body,310)
+	var rows:VBoxContainer=_host._ledger_rows(body,340)
 	_open_keys=_host._menu_button(rows,"按键设置",route.open_sheet,34)
 	_open_keys.name="OpenKeySettings"
 	_open_keys.tooltip_text="更换键盘主键、副键和手柄按键。"
@@ -238,7 +245,7 @@ func _show()->void:
 	var cues:=OptionButton.new()
 	cues.name="WindAtSea"
 	for key in ["隐藏","只显示风向盘","风向盘和风纹"]:cues.add_item(key)
-	cues.tooltip_text="红针指向风吹去的方向，亮点表示风力。海面细长的风纹随风移动，白色航迹跟着船走。"
+	cues.tooltip_text="红针指向风吹去的方向，亮点表示风力。无风时收起罗盘。"
 	cues_row.add_child(cues)
 	cues.item_selected.connect(view.choose_cues)
 	var emblem_row:=_row(rows,"海战标记")
@@ -248,13 +255,6 @@ func _show()->void:
 	emblem.tooltip_text="手绘舰船开启后可选。小旗和浮标会在选中敌舰时显示船况。十字代表旗舰，数字代表僚舰。"
 	emblem.item_selected.connect(view.choose_tactical_ink)
 	emblem_row.add_child(emblem)
-	var route_row:=_row(rows,"目的地方向")
-	var pointer:=OptionButton.new()
-	pointer.name="CoursePointer"
-	for item in ["旗舰旁的金箭头","左上角小方位盘"]:pointer.add_item(item)
-	pointer.tooltip_text="在世界海图标记港口或村落后生效。金箭头指示目的地，红针显示风向。"
-	pointer.item_selected.connect(view.choose_pointer)
-	route_row.add_child(pointer)
 	var search_row:=_row(rows,"登船查验")
 	var cabin:=OptionButton.new()
 	cabin.name="CargoHold"
@@ -311,8 +311,6 @@ func _show()->void:
 		cues.select(renderer.cues)
 		emblem.disabled=not renderer.on or not renderer.paint_battle
 		emblem.select(renderer.tactics_ink)
-		pointer.disabled=not renderer.on
-		pointer.select(renderer.course_dial)
 		cabin.disabled=not renderer.on
 		cabin.select(renderer.hold_style)
 		detail.disabled=not renderer.on
@@ -331,18 +329,15 @@ func _show()->void:
 		if is_instance_valid(view) and view.display_changed.is_connected(refresh_display):
 			view.display_changed.disconnect(refresh_display))
 	refresh_display.call()
-	var score_row := _row(rows, "配乐版本")
-	var score := OptionButton.new()
-	score.name = "Soundtrack"
-	score.add_item("高音质原声")
-	score.add_item("MD 原声")
-	score.select(Music.SOUNDTRACKS.find(_host.music.soundtrack))
-	score.tooltip_text = "切换背景音乐和住宿曲，所有船长共用。音效和存档不变。"
-	score.item_selected.connect(func(index: int):
-		_change("audio", "soundtrack", Music.SOUNDTRACKS[index]))
-	score_row.add_child(score)
-	_audio_row(rows,"音乐","music",_host.music.muted)
-	_audio_row(rows,"音效","effects",_host.music.sfx_muted)
+	var separator := HSeparator.new()
+	separator.custom_minimum_size.y = 4
+	rows.add_child(separator)
+	_audio_edition(rows, "音乐版本", "Soundtrack", "soundtrack", Music.SOUNDTRACKS,
+		_host.music.soundtrack, "高清原声", "仅切换背景音乐，住宿曲跟随音效版本。")
+	_audio_edition(rows, "音效版本", "EffectsEdition", "effects_edition", Music.EFFECT_MIXES,
+		_host.music.effect_mix, "柔和混音", "柔和混音使用高清住宿曲，住宿、驻扎和登陆音量减半。MD 原版使用原版采样。")
+	_audio_row(rows,"音乐音量","music",_host.music.muted)
+	_audio_row(rows,"音效音量","effects",_host.music.sfx_muted)
 	var storm_row:=_row(rows,"风暴平衡模式")
 	var balance:=CheckButton.new()
 	balance.name="StormBalance"
@@ -386,6 +381,20 @@ func _row(parent:VBoxContainer,label:String)->HBoxContainer:
 	parent.add_child(row)
 	_host._ledger_text(row,label)
 	return row
+
+func _audio_edition(rows: VBoxContainer, label: String, control_name: String, key: String,
+		choices: Array, current: String, first: String, hint: String) -> void:
+	var row := _row(rows, label)
+	var picker := OptionButton.new()
+	picker.name = control_name
+	picker.add_item(first)
+	picker.add_item("MD 原版")
+	picker.custom_minimum_size.x = 140
+	picker.select(choices.find(current))
+	picker.tooltip_text = hint
+	picker.item_selected.connect(func(index: int): _change("audio", key, choices[index]))
+	row.add_child(picker)
+
 
 func _audio_row(parent:VBoxContainer,label:String,channel:String,muted:bool)->void:
 	var row:=_row(parent,label)

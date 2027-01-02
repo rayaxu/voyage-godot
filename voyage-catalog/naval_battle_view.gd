@@ -1397,7 +1397,9 @@ func _draw_chart() -> void:
 	if _md_orders==null or not _md_orders.enabled: _draw_grid()
 	var shimmer := 0.20 if _direct_commands else (1.0 if _sea_state == "wave" else 0.78)
 	if painted:
-		_coast.tactics(water,origin,scale_factor,_sea_state)
+		var sea_wind = _voyage.sailing_weather if _voyage != null else null
+		var shoals: bool = _state.has("battlefield") and not _state.battlefield.reefs.is_empty()
+		_coast.tactics(water, origin, scale_factor, _sea_state, sea_wind, shoals)
 	elif _classic_chart():
 		var density := MDGrid.target_scale(_map)
 		var step := maxf(1.0, roundf(scale_factor * density / 16.0))

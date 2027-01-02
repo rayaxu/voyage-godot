@@ -51,14 +51,29 @@ func _bank(mode: String) -> void:
 	var local := "res://music/hd/china.ogg" if mode == Music.HD else "res://music/town_86.ogg"
 	check(player._bgm_path("town_86") == local, "East Asian port music")
 	var effects: Dictionary = Music._effects()
-	for id: String in effects:
-		var path := player._effect_path(id, effects[id])
-		var changed := mode == Music.HD and id == "inn_sleep"
-		check(path.begins_with(Music.HD_ROOT) == changed, "sound effects " + path)
-		if id == "inn_sleep":
+	var playing := player.get_stream_playback() if player.playing else null
+	for mix: String in Music.EFFECT_MIXES:
+		player.set_effect_mix(mix)
+		check(player.soundtrack == mode and player.effect_mix == mix, "independent editions")
+		if playing != null:
+			check(player.get_stream_playback() == playing, "effect switch restarted BGM")
+		for id: String in effects:
+			var path := player._effect_path(id, effects[id])
+			var use_hd := mix == Music.SOFT and id == "inn_sleep"
+			var expected := Music.HD_ROOT + "inn_sleep.wav" if use_hd else Music._base() + str(effects[id].file)
+			check(path == expected, "sound effect source " + path)
 			var clip := load(path) as AudioStreamWAV
-			check(clip != null and clip.stereo and clip.format == AudioStreamWAV.FORMAT_16_BITS, "inn PCM")
-			check(clip != null and absf(clip.get_length() - 5.65728) < 0.001, "inn timing")
+			check(clip != null and clip.get_length() > 0.0, "unreadable " + path)
+			if id == "inn_sleep":
+				check(clip != null and clip.stereo and clip.format == AudioStreamWAV.FORMAT_16_BITS, "inn PCM")
+				check(clip != null and absf(clip.get_length() - 5.65728) < 0.001, "inn timing")
+			if id in ["land", "shore_camp", "inn_sleep"]:
+				var gain := 0.5 if mix == Music.SOFT else 1.0
+				check(is_equal_approx(player._sfx_level_db(id), player.sfx_volume_db + linear_to_db(gain)), "mix " + id)
+		player.set_soundtrack(Music.HD if mode == Music.MD else Music.MD)
+		check(player.effect_mix == mix, "music switch changed effect mix")
+		player.set_soundtrack(mode)
+		playing = player.get_stream_playback() if player.playing else null
 
 
 func _route(mode: String) -> void:
@@ -114,11 +129,13 @@ func _route(mode: String) -> void:
 func _run() -> void:
 	player = Music.new()
 	root.add_child(player)
-	check(player.soundtrack == Music.HD, "new profile")
+	check(player.soundtrack == Music.HD and player.effect_mix == Music.SOFT, "new profile")
 	for invalid: Variant in ["legacy", "", null, 1, true, []]:
 		player.set_soundtrack(Music.MD)
 		player.set_soundtrack(invalid)
-		check(player.soundtrack == Music.HD, "unknown preference")
+		player.set_effect_mix(Music.MD)
+		player.set_effect_mix(invalid)
+		check(player.soundtrack == Music.HD and player.effect_mix == Music.SOFT, "unknown preference")
 	for edition: String in [Music.MD, Music.HD]:
 		_bank(edition)
 		_route(edition)

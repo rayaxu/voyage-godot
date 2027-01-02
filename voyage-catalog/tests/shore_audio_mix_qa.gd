@@ -67,6 +67,17 @@ func _run() -> void:
 		# Concurrent copies have different node names but preserve the same mix.
 		assert(is_equal_approx(voice.volume_db, base + adjustment))
 
+	# Both copies of the sleep cue and the other live voices must follow
+	# an edition change without disturbing the existing volume sliders.
+	var soft_levels := {}
+	for voice in music.get_children():soft_levels[voice] = voice.volume_db
+	music.set_effect_mix(Music.MD)
+	for voice in music.get_children():
+		var full_gain: bool = voice.get_meta("sfx_id") in ["inn_sleep", "shore_camp", "land"]
+		assert(is_equal_approx(voice.volume_db, base if full_gain else soft_levels[voice]))
+	music.set_effect_mix(Music.SOFT)
+	for voice in music.get_children():assert(is_equal_approx(voice.volume_db, soft_levels[voice]))
+
 	var coast := Coast.new()
 	var shore := Shore.new()
 	root.add_child(shore)

@@ -105,44 +105,7 @@ var power=0
 var wind_axis=Vector2.RIGHT
 var prior_force=-2
 var last_cues=-1
-var brass:Texture2D
 var _drawing_logo=false
-func _gauge(canvas:CanvasItem):
-	if board or not canvas.md_interface or Art.cues==0 or not enabled:return
-	if brass==null:brass=Art.load_sheet("road_rose")
-	if brass==null:return
-	var radius=clampf(minf(extent.size.x*.032,extent.size.y*.055),19.,51.)
-	var at=(extent.position+Vector2(radius+11.,radius+10.)).round()
-	# Outer leather shadow and dial. A bright vermilion point faces where
-	# the moving air goes, i.e. the same convention as the steering model.
-	canvas.draw_circle(at+Vector2(.9,1.6),radius*.949,Color(.02,.038,.055,.581),true,-1.,true)
-	canvas.draw_texture_rect(brass,Rect2(at-Vector2(.499,.495)*radius*2.,Vector2.ONE*radius*2.),false)
-	var r=radius*.894
-	var pin=Color("402118")
-	var light=Color("fff1b5")
-	if power>0:
-		var to=wind_axis
-		var ortho=to.orthogonal()
-		var pts=PackedVector2Array([at-to*r*.49,at+ortho*r*.137,at+to*r*.926,at-ortho*r*.137])
-		var rim=pts.duplicate()
-		rim.append(pts[0])
-		canvas.draw_colored_polygon(pts,Color("f2d393"))
-		canvas.draw_colored_polygon(PackedVector2Array([pts[1],at,pts[2]]),Color("ff5331"))
-		canvas.draw_colored_polygon(PackedVector2Array([pts[2],at,pts[3]]),Color("a21413"))
-		canvas.draw_polyline(rim,pin,maxf(.9,r*.04),true)
-		canvas.draw_line(pts[1],pts[2],Color("ffd9a0"),r*.023,true)
-		var point=at+to*(1.221*r+.42*sin(clock*4.14))
-		var pennon=PackedVector2Array([point,at+to*r*1.044-ortho*r*.136,at+to*r*1.044+ortho*r*.136])
-		canvas.draw_colored_polygon(pennon,Color("e23c18"))
-		pennon.append(point)
-		canvas.draw_polyline(pennon,light,.91,true)
-	canvas.draw_circle(at,r*.103,pin,true,-1.,true)
-	canvas.draw_circle(at-Vector2(.42,.29),r*.064,light,true,-1.,true)
-	# Seven brass settings indicate wind force without another text box.
-	for i in 7:
-		var stud=at+Vector2.DOWN.rotated((i-3)*.171)*r*1.383
-		canvas.draw_circle(stud,.082*r,Color(.064,.065,.086,.788),true,-1.,true)
-		canvas.draw_circle(stud,.051*r,light if i<power else Color(.269,.336,.332,.72),true,-1.,true)
 func observe_weather(climate0):
 	var value=clampi(int(climate0.strength),0,7) if int(climate0.period)>=0 else 0
 	var bearing=posmod(int(climate0.direction),8)
@@ -153,7 +116,7 @@ func observe_weather(climate0):
 		wind_axis=Vector2.UP.rotated(float(bearing)*PI*.25)
 		shader_mat.set_shader_parameter("axis_to",wind_axis)
 		shader_mat.set_shader_parameter("wind_force",float(value))
-		shader_mat.set_shader_parameter("traces",Art.cues==2)
+		shader_mat.set_shader_parameter("traces",not board and Art.cues==2)
 		shader_mat.set_shader_parameter("changed_at",clock-.44 if prior_force==-2 else clock)
 		prior_force=value
 
@@ -428,7 +391,7 @@ func mount(node:Control,tactical:bool=false):
 	apply_surface(Art.ocean)
 	shader_mat.set_shader_parameter("flecks",grain())
 	shader_mat.set_shader_parameter("coast",not board)
-	if not board:shader_mat.set_shader_parameter("sea_paper",Art.load_sheet("harbour_swell"))
+	shader_mat.set_shader_parameter("sea_paper",Art.load_sheet("harbour_swell"))
 	shader_mat.set_shader_parameter("combat",board)
 	node.add_child(self)
 	enabled=Art.on
@@ -511,6 +474,8 @@ func _process(delta):
 		breeze=breeze.normalized().slerp(target.normalized(),minf(.13,delta*.83))
 	shader_mat.set_shader_parameter("sea_clock",clock)
 	shader_mat.set_shader_parameter("wind",breeze)
+	if board and not freeze and Art.is_open_water(Art.ocean):
+		_drift(minf(.09,delta)*.55)
 	if not board:
 		if not freeze:
 			if "_ship" in parent and "sail_level" in parent:
@@ -525,19 +490,22 @@ func dsq(p:Vector2,q:Vector2)->float:
 	var d=p-q
 	d.x=wrapf(d.x,-1080.,1080.)
 	return d.length_squared()
+func _drift(delta:float):
+	# Same fade at any frame rate as the 60 Hz E2 sailing study.
+	var amount:=1.0-pow(1.0-.0845,60.0*maxf(0.0,delta))
+	swell_weight=lerpf(swell_weight,smoothstep(2.2,6.85,float(power)),amount)
+	shader_mat.set_shader_parameter("easesea",swell_weight)
+	# Integrate, don't multiply global time by current wind. A change of
+	# bearing does not jump the pen strokes already on the water.
+	var travel=wind_axis*(.047+.263*swell_weight)*minf(1.,float(power)*.5)
+	ripple_drift=ripple_drift.lerp(travel,1.-exp(-maxf(0.,delta)*2.38))
+	ripple_offset+=ripple_drift*minf(delta,.09)
+	shader_mat.set_shader_parameter("ripple_offset",ripple_offset)
+
 func follow(position_:Vector2,delta:float,hull:=Vector2.INF,under_sail:=true):
 	if not is_instance_valid(trail):return
 	if Art.is_open_water(Art.ocean):
-		# Same fade at any frame rate as the 60 Hz E2 sailing study.
-		var amount:=1.0-pow(1.0-.0845,60.0*maxf(0.0,delta))
-		swell_weight=lerpf(swell_weight,smoothstep(2.2,6.85,float(power)),amount)
-		shader_mat.set_shader_parameter("easesea",swell_weight)
-		# Integrate, don't multiply global time by current wind. A change of
-		# bearing does not jump the pen strokes already on the water.
-		var travel=wind_axis*(.047+.263*swell_weight)*minf(1.,float(power)*.5)
-		ripple_drift=ripple_drift.lerp(travel,1.-exp(-maxf(0.,delta)*2.38))
-		ripple_offset+=ripple_drift*minf(delta,.09)
-		shader_mat.set_shader_parameter("ripple_offset",ripple_offset)
+		_drift(delta)
 	# Store each offset with its own sample so an old wake never follows
 	# the flagship sideways when it approaches a beach.
 	if hull.is_finite():
@@ -593,8 +561,17 @@ func survey(terrain,game,rect:Rect2,view:Rect2):
 	flagship_offset=bank_clearance(sea_cells,parent._camera_anchor(),Vector2i(parent._chart_anchor.floor()))
 	frame(rect,view,2 if terrain.storm_active else (1 if terrain.fog_active else 0))
 	landmarks(terrain)
-func tactics(rect:Rect2,offset:Vector2,unit:float,weather:String):
-	frame(rect,Rect2(-offset/unit,rect.size/unit*2.71),2 if weather=="storm" else 0)
+func tactics(rect:Rect2,offset:Vector2,unit:float,weather:String,climate0=null,reefs:=false):
+	var storm:=weather=="storm"
+	if not Art.is_open_water(Art.ocean):
+		frame(rect,Rect2(-offset/unit,rect.size/unit*2.71),2 if storm else 0)
+		return
+	# A battle has no chart mask. Anchor the brush strokes to the same
+	# projected cells as the ships so zoom and refocusing cannot shear them.
+	if climate0!=null:observe_weather(climate0)
+	var pitch:=2.20/maxf(unit,1.)
+	shader_mat.set_shader_parameter("tactical_reef",reefs or weather=="reef")
+	frame(rect,Rect2((rect.position-offset)*pitch,rect.size*pitch),2 if storm else 0)
 func ship_center(pin:Vector2,cell:Vector2,own:bool=false) -> Vector2:
 	var anchor:Vector2=window.position+(pin-extent.position)/cell
 	var shift:Vector2=flagship_offset if own else bank_clearance(sea_cells,anchor)
@@ -610,7 +587,7 @@ func ship(model:String,pin:Vector2,cell:Vector2,bearing:Vector2,own:=false,penna
 		strength_oar=trail.row_weight
 		sail_on=strength_oar>.001
 	Ships.chart(layer_,model,mid,cell*art_scale,bearing,clock,own,gale,sail_on,celestial,sky_weights.w,pennant,wind_axis*clampf(float(power)/4.,0.,1.),strength_oar)
-	if own:_gauge(layer_)
+
 func project(anchor:Vector2):
 	var off=anchor-window.position
 	off.x=wrapf(off.x,-1080.,1080.)
